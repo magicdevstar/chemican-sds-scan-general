@@ -1,7 +1,6 @@
 import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
-import { SdsAdminShowResponse } from '@/interfaces/api/admin/company';
 import {
   CompanySdsCountResponse,
   CompanySdsDataResponse,

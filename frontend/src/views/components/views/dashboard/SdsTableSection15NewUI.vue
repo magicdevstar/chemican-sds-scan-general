@@ -473,12 +473,12 @@ import {
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
+  SdsSection3,
   SdsSection15,
   SdsSection15Cas,
   SdsSection15Material,
-} from '@/interfaces/model/admin/sds';
+} from '@/interfaces/model/general/sds';
 import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
-import { SdsSection3 } from '@/views/components/views/dashboard/SdsTableSection3Admin.vue';
 import {
   textFormList,
   section15TypeList,

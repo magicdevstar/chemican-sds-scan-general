@@ -36,7 +36,7 @@
                       }"
                     >
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-material-name"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-acgih-material-name"
                       >
                         {{
                           acgih.material_list
@@ -45,7 +45,7 @@
                         }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-cas-number"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-acgih-cas-number"
                       >
                         {{
                           acgih.material_list
@@ -58,22 +58,22 @@
                         }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-category"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-acgih-category"
                       >
                         {{ acgih.category }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-concentration"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-acgih-concentration"
                       >
                         {{ parseConcentration(acgih) }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-amount"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-acgih-amount"
                       >
                         {{ parseAmount(acgih) }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-other"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-acgih-other"
                       >{{ acgih.other }}</td>
                       <td v-if="isEditing">
                         <v-btn
@@ -163,7 +163,7 @@
                       }"
                     >
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-material-name"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-material-name"
                       >
                         {{
                           jsoh.material_list
@@ -172,7 +172,7 @@
                         }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-cas-number"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-cas-number"
                       >
                         {{
                           jsoh.material_list
@@ -185,27 +185,27 @@
                         }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-category-dust"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-category-dust"
                       >
                         {{ jsoh.category_dust }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-category-dust-respirable"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-category-dust-respirable"
                       >
                         {{ jsoh.category_dust_respirable }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-concentration"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-concentration"
                       >
                         {{ parseConcentration(jsoh) }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-amount"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-amount"
                       >
                         {{ parseAmount(jsoh) }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-other"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-jsoh-other"
                       >
                         {{ jsoh.other }}
                       </td>
@@ -301,7 +301,7 @@
                       }"
                     >
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-material-name"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-material-name"
                       >
                         {{
                           dnelDmel.material_list
@@ -310,7 +310,7 @@
                         }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-cas-number"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-cas-number"
                       >
                         {{
                           dnelDmel.material_list
@@ -323,37 +323,37 @@
                         }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-category-user"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-category-user"
                       >
                         {{ dnelDmel.category_user }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-category-term"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-category-term"
                       >
                         {{ dnelDmel.category_term }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-category-dust-route"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-category-dust-route"
                       >
                         {{ dnelDmel.category_dust_route }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-category-measurement"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-category-measurement"
                       >
                         {{ dnelDmel.category_measurement }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-concentration"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-concentration"
                       >
                         {{ parseConcentration(dnelDmel) }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-amount"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-amount"
                       >
                         {{ parseAmount(dnelDmel) }}
                       </td>
                       <td
-                        data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-other"
+                        data-cy="sds_table_section8_general_section8__data-table__section8-dnel-dmel-other"
                       >
                         {{ dnelDmel.other }}
                       </td>
@@ -978,10 +978,12 @@ import {
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
+  SdsSection3,
+  SdsProduct,
   SdsSection8ACGIH,
   SdsSection8JSOH,
   SdsSection8DNELDMEL,
-} from '@/interfaces/model/admin/sds';
+} from '@/interfaces/model/general/sds';
 import {
   NewSdsSection8ACGIH,
   NewSdsSection8JSOH,
@@ -1003,8 +1005,6 @@ import {
   section8AmountList,
   materialNameList,
 } from '@/lib/formItem';
-import { SdsSection3 } from '@/views/components/views/dashboard/SdsTableSection3Admin.vue';
-import { SdsProduct } from '@/views/components/views/dashboard/SdsTableSection1AdminProduct.vue';
 import {
   isNumberAndAlphabetsAndHyphenArray,
   required,
