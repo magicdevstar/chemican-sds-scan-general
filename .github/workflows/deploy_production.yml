@@ -9,38 +9,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    # pytestのためのpostgres起動
-    services:
-      postgres:
-        image: postgres:13
-        env:
-          POSTGRES_USER: ${{ secrets.TEST_DB_USER_NAME }}
-          POSTGRES_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-          POSTGRES_DB: ${{ secrets.TEST_DB_DATABASE }}
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
         with:
           fetch-depth: 0  # fetch all history so we can access tags
-
-      # どのフォルダに変更があったかを検知
-      - name: Check changes in directories
-        id: diff
-        run: |
-          # get the latest tag
-          LATEST_TAG=$(git describe --tags `git rev-list --tags --max-count=1`)
-          # get the tag before the latest tag
-          PREV_TAG=$(git describe --tags `git rev-list --tags --skip=1 --max-count=1`)
-          # check for changes in the backend/app/alembic directory
-          echo "ALEMBIC_CHANGED=$(git diff --name-only $PREV_TAG..$LATEST_TAG | grep '^backend/app/alembic/' | tr '\n' ' ' || true))" >> $GITHUB_ENV
 
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
@@ -69,7 +42,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `リリースタグが作成されたので、Productionへデプロイを開始します。`,
+                text: `sds_scan_general_frontendリポジトリにリリースタグが作成されたので、Productionへデプロイを開始します。`,
               }]
             }
         env:
@@ -108,87 +81,6 @@ jobs:
           # 環境変数の読み込みとデプロイ
           ./scripts/deploy.frontend.sh prod
 
-      # backend用のGCP Service Accountの認証
-      - name: 'GCP Service Account Authorization for Backend'
-        id: auth_backend
-        uses: 'google-github-actions/auth@v1'
-        with:
-          credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
-
-      #pytest実行のためpythonとpoetryイントール
-      - name: Set up Python
-        uses: actions/setup-python@v2
-        with:
-          python-version: '3.9.x'
-
-      - name: Install Poetry
-        run: |
-          curl -sSL https://install.python-poetry.org | python3 -
-      
-      - name: Configure Poetry
-        run: |
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-          
-      - name: Install dependencies
-        run: |
-          cd backend/app
-          poetry install
-
-      # pytest実行
-      - name: Run pytest
-        run: |
-          # GCP Service Accountの認証
-          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-          # 環境変数の読み込みとテスト実行
-          cd backend/app/scripts
-          # alembicのmigrationを実行
-          ./migration.sh test upgrade auto
-          # pytest実行
-          ./test.sh
-        env:
-          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
-          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
-          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
-          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-      
-      # postgresqlの停止とポートの解放
-      - name: stop postgresql and free up the port
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          sudo service postgresql stop
-          pid=$(sudo lsof -t -i:5432)
-          if [ ! -z "$pid" ]; then
-            sudo kill $pid
-          fi
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-
-      # Cloud SQL Proxyのインストールと起動
-      - name: Install and start Cloud SQL Proxy
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
-          chmod +x cloud_sql_proxy
-          mkdir /tmp/cloudsql
-          ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
-          sleep 10  # Allow time for the proxy to start
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-        
-      # Cloud SQLのバックアップとマイグレーション
-      - name: Backup Cloud SQL and alemic upgrade
-        if: env.ALEMBIC_CHANGED != '' 
-        run: |
-          cd backend/app/scripts
-          ./cloud_sql_migration.sh prod upgrade
-        env:
-          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
-
-      # backendをCloud Runにデプロイ
-      - name: Deploy to Google Cloud Run
-        run: |
-          ./scripts/deploy.backend.sh prod
-      
       # リリース名を取得するために、リリースAPIを呼び出す
       - id: get_release_info
         run: |
@@ -202,6 +94,7 @@ jobs:
       
       # Slackに通知
       - name: Notify Slack
+        if: ${{ always() }}
         uses: 8398a7/action-slack@v3
         with:
           status: custom
@@ -210,7 +103,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `<!here> Productionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`,
+                text: `<!here> sds_scan_general_frontendのProductionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`,
               }]
             }
         env:
