@@ -126,11 +126,18 @@
       :productFormItems.sync="productFormItems"
       :materialFormItems.sync="materialFormItems"
       :casFormItems.sync="casFormItems"
+      :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
+      :cannotExportCreateSimpleCount.sync="cannotExportCreateSimpleCount"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
+      @exportCreateSimple="exportCreateSimple(sds.uuid)"
+    />
+    <DownloadProgress
+      :dialogShow="dialogShow"
+      @cancelExportCreateSimple="cancelExportCreateSimple"
     />
   </div>
 </template>
@@ -162,6 +169,8 @@ import {
   dispatchGetDynamicList,
   dispatchGetDynamicListResults,
   dispatchGetExportDynamicListResults,
+  dispatchGetExportCreateSimple,
+  dispatchCancelCreateSimpleExportRequest,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -178,6 +187,11 @@ import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vu
 import router from '@/router';
 import { formatToDate } from '@/lib/formatter';
 
+import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
+import { readLoadingDialog } from '@/store/main/getters';
+import { commitSetLoadingDialog } from '@/store/main/mutations';
+import { casNumberPattern } from '@/lib/regex';
+
 export default defineComponent({
   components: {
     BottomSheet,
@@ -189,6 +203,7 @@ export default defineComponent({
     dispatchGetCompanySdsesCount,
     DynamicListResultTable,
     formatToDate,
+    DownloadProgress,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -243,6 +258,8 @@ export default defineComponent({
     const uploadedTotal = ref<number>(0);
     const lastCount = ref<number>(0);
     const companyFiles = ref<CompanySds[]>([]);
+    const canExportCreateSimpleCount = ref<number>(0);
+    const cannotExportCreateSimpleCount = ref<number>(0);
     const {
       sds,
       sdses,
@@ -259,6 +276,14 @@ export default defineComponent({
     const uploadingToCompletedStatusIdList = ref<Array<number>>([
       ...StatusId.uploadingToCompletedValues(),
     ]);
+
+    const dialogShow = computed((): boolean => {
+      return readLoadingDialog(store);
+    });
+
+    const cancelExportCreateSimple = (): void => {
+      dispatchCancelCreateSimpleExportRequest(store);
+    };
 
     watch(allSdsCheck, (next, prev) => {
       sdses.value.forEach((row) => (row.check = next));
@@ -301,6 +326,8 @@ export default defineComponent({
       // 一旦ビューを出す
       showSdsDetailView.value = true;
       isLoadingSds.value = true;
+      canExportCreateSimpleCount.value = 0;
+      cannotExportCreateSimpleCount.value = 0;
 
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
@@ -330,6 +357,17 @@ export default defineComponent({
               text: cas.cas_number,
               value: cas.cas_number,
             });
+            if (cas.cas_number.match(casNumberPattern)) {
+              canExportCreateSimpleCount.value++;
+            }
+          }
+          // materialの中にcasNumberPatternにマッチするものが一つもない場合は、cannotExportCreateSimpleCountをインクリメントする
+          if (
+            material.cas_list.filter((cas) =>
+              cas.cas_number.match(casNumberPattern)
+            ).length === 0
+          ) {
+            cannotExportCreateSimpleCount.value++;
           }
         }
       }
@@ -930,6 +968,45 @@ export default defineComponent({
       }
     };
 
+    const exportCreateSimple = async (sdsId): Promise<void> => {
+      const res = await dispatchGetExportCreateSimple(store, {
+        sdsId: sdsId,
+      });
+      if (res) {
+        const blob = new Blob([res.data], {
+          type: 'application/zip',
+        });
+        const exportSds = sdses.value.find((x) => x.uuid === sdsId);
+        const link = document.createElement('a');
+        const now = new Date();
+
+        // 日本のタイムゾーンに変換
+        const japanTime = new Intl.DateTimeFormat('ja-JP', {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }).format(now);
+
+        // YYYY-MM-DD HH:mm:ss 形式に整形
+        const timestampString = japanTime
+          .replace(/\//g, '-')
+          .replace(/\s/, ' ')
+          .replace(/:/g, '');
+
+        link.href = URL.createObjectURL(blob);
+        link.download = `${exportSds.name}_${timestampString}_CREATE SIMPLE.zip`;
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+      }
+    };
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
@@ -1007,6 +1084,11 @@ export default defineComponent({
       lastCount,
       companyFiles,
       nextUpdateDate,
+      exportCreateSimple,
+      dialogShow,
+      cancelExportCreateSimple,
+      canExportCreateSimpleCount,
+      cannotExportCreateSimpleCount,
     };
   },
 });
