@@ -15,6 +15,12 @@ jobs:
         with:
           fetch-depth: 0  # fetch all history so we can access tags
 
+      # 最新のコミットメッセージを取得
+      - id: get_commit
+        run: |
+          msg=$(git log --format=%B -n 1 | sed 's/[\/&: ]/\\&/g' | tr '\n' ' ')
+          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
+      
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
         id: auth_slack_webhook
@@ -33,12 +39,6 @@ jobs:
       - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
         run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
 
-      # 最新のコミットメッセージを取得
-      - id: get_commit
-        run: |
-          msg=$(git log --format=%B -n 1 | sed 's/[\/&: ]/\\&/g' | tr '\n' ' ')
-          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
-      
       # Slackに通知
       - name: Notify Slack
         uses: 8398a7/action-slack@v3
