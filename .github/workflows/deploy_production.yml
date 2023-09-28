@@ -103,7 +103,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: '${{ job.status }}' === 'success' ? `<!here> sds_scan_general_frontendのProductionへのデプロイが完了しました。\n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}` : `<!here> sds_scan_general_frontendのProductionへのデプロイが失敗しました！\nGithub ActionsのURL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`
+                text: '${{ job.status }}' === 'success' ? `<!here> sds_scan_general_frontendのProductionへのデプロイが成功しました。\n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}` : `<!here> sds_scan_general_frontendのProductionへのデプロイが失敗しました！\nGithub ActionsのURL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`
               }]
             }
         env:
