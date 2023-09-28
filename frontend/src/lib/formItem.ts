@@ -35,20 +35,6 @@ export const prices: Array<FormItem> = [
   },
 ];
 
-export const adminPlans: Array<FormItem> = [
-  {
-    value: PlanId.FREE.value,
-    text: 'フリープラン',
-  },
-  { value: PlanId.STARTER.value, text: 'スタータープラン' },
-  { value: PlanId.GROWTH.value, text: 'グロースプラン' },
-  { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
-  {
-    value: PlanId.ENTERPRISE.value,
-    text: 'エンタープライズプラン',
-  },
-];
-
 export const quotations: Array<FormItem> = [
   // { value: PlanId.STARTER.value, text: 'スタータープラン' },
   { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
@@ -88,27 +74,6 @@ export const statusList: Array<FormItem> = [
   // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
   // { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
-];
-
-export const adminStatusList: Array<FormItem> = [
-  { value: StatusId.UPLOADING.value, text: StatusId.UPLOADING.adminText },
-  { value: StatusId.ASSORT_DONE.value, text: StatusId.ASSORT_DONE.adminText },
-  {
-    value: StatusId.FIRST_CHECK_PROCESSING.value,
-    text: StatusId.FIRST_CHECK_PROCESSING.adminText,
-  },
-  {
-    value: StatusId.SECOND_CHECK_PROCESSING.value,
-    text: StatusId.SECOND_CHECK_PROCESSING.adminText,
-  },
-  {
-    value: StatusId.SECOND_CHECK_DONE.value,
-    text: StatusId.SECOND_CHECK_DONE.adminText,
-  },
-  // 現状使われていないものなので、コメントアウト
-  // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.adminText },
-  // { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.adminText },
-  { value: StatusId.ERROR.value, text: StatusId.ERROR.adminText },
 ];
 
 export const pdfDisplayOptions: Array<Object> = [

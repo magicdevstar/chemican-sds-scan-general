@@ -749,7 +749,7 @@ import {
   SdsSection9,
   SdsSection9FlashPoint,
   SdsSection9BoilingPoint,
-} from '@/interfaces/model/admin/sds';
+} from '@/interfaces/model/general/sds';
 import { NewSdsSection9 } from '@/lib/constructor/model/general/sds';
 import { formatInequality } from '@/lib/formatter';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';

@@ -17,10 +17,10 @@
         <tbody>
           <tr
             v-if="!section3.material_list.length"
-            data-cy="sds_table_section1_admin_section3__data-table__section3"
+            data-cy="sds_table_section1_general_section3__data-table__section3"
           >
             <td
-              data-cy="sds_table_section1_admin_section3__data-table__section3-composition"
+              data-cy="sds_table_section1_general_section3__data-table__section3-composition"
             >
               {{ section3.composition }}
             </td>
@@ -28,12 +28,12 @@
           <tr
             v-else
             v-for="(material, index) in section3.material_list"
-            data-cy="sds_table_section1_admin_section3__data-table__section3"
+            data-cy="sds_table_section1_general_section3__data-table__section3"
           >
             <td
               v-if="index==0"
               :rowspan="section3.material_list.length"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-composition"
+              data-cy="sds_table_section1_general_section3__data-table__section3-composition"
             >
               {{ section3.composition }}
             </td>
@@ -41,7 +41,7 @@
               :style="{
                 textDecoration: material.deleted_at ? 'line-through' : 'none',
               }"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-material-name"
+              data-cy="sds_table_section1_general_section3__data-table__section3-material-name"
             >
               {{ material.material_name }}
             </td>
@@ -49,7 +49,7 @@
               :style="{
                 textDecoration: material.deleted_at ? 'line-through' : 'none',
               }"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-cas-name"
+              data-cy="sds_table_section1_general_section3__data-table__section3-cas-name"
             >
               {{
                 material.cas_list
@@ -61,7 +61,7 @@
               :style="{
                 textDecoration: material.deleted_at ? 'line-through' : 'none',
               }"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-material-encs-number"
+              data-cy="sds_table_section1_general_section3__data-table__section3-material-encs-number"
             >
               {{ material.encs_number.replace("|", ", ") }}
             </td>
@@ -69,7 +69,7 @@
               :style="{
                 textDecoration: material.deleted_at ? 'line-through' : 'none',
               }"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-material-ishl-number"
+              data-cy="sds_table_section1_general_section3__data-table__section3-material-ishl-number"
             >
               {{ material.ishl_number.replace("|", ", ") }}
             </td>
@@ -77,7 +77,7 @@
               :style="{
                 textDecoration: material.deleted_at ? 'line-through' : 'none',
               }"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-material-concentration"
+              data-cy="sds_table_section1_general_section3__data-table__section3-material-concentration"
             >
               <div>
                 {{ concentrationText(material) }}
@@ -87,7 +87,7 @@
               :style="{
                 textDecoration: material.deleted_at ? 'line-through' : 'none',
               }"
-              data-cy="sds_table_section1_admin_section3__data-table__section3-material-concentration-unit"
+              data-cy="sds_table_section1_general_section3__data-table__section3-material-concentration-unit"
             >
               {{ material.concentration_unit }}
             </td>
@@ -378,7 +378,7 @@ import { PropType, ref, reactive, computed, onMounted } from 'vue';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import { FormItem } from '@/interfaces/lib/model';
 import { formatInequality } from '@/lib/formatter';
-import { SdsSection3, SdsSection3Material, SdsSection3Cas } from '@/interfaces/model/admin/sds';
+import { SdsSection3, SdsSection3Material, SdsSection3Cas } from '@/interfaces/model/general/sds';
 import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
 import {
   textFormList,
