@@ -16,6 +16,7 @@ const defaultState: MainState = {
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,
   notifications: [],
+  loadingDialog: false,
 };
 
 export const mainModule = {

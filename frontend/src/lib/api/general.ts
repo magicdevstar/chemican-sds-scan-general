@@ -4,6 +4,7 @@ import { apiUrl } from '@/env';
 import {
   CompanySdsCountResponse,
   CompanySdsDataResponse,
+  CompanySdsIndexResponse,
   CompanySdsShowResponse,
   CompanyShowResponse,
   CompanySubscriptionScheduleCreateRequestBody,
@@ -18,7 +19,6 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
-  CompanySdsIndexResponse,
 } from '@/interfaces/api/general/company';
 import { GetDynamicLists } from '@/interfaces/api/general/dynamicList';
 import {
@@ -35,7 +35,9 @@ import {
   UserUpdateRequestBody,
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
-import axios from 'axios';
+import axios, { CancelTokenSource } from 'axios';
+
+let cancelTokenSource: CancelTokenSource | null = null;
 
 function authHeaders(token: string) {
   return {
@@ -392,5 +394,33 @@ export const generalApi = {
       data,
       authHeaders(token)
     );
+  },
+
+  async getExportCreateSimple(token: string, sdsId: string) {
+    cancelTokenSource = axios.CancelToken.source();
+
+    try {
+      const response = await axios.get<CompanySdsCountResponse>(
+        `${apiUrl}/api/v1/create_simple/${sdsId}`,
+        {
+          ...authHeaders(token),
+          responseType: 'arraybuffer',
+          cancelToken: cancelTokenSource.token,
+        }
+      );
+
+      return response;
+    } catch (error) {
+      if (axios.isCancel(error)) {
+        console.log('Request was cancelled');
+      }
+      throw error;
+    }
+  },
+
+  cancelCreateSimpleExportRequest() {
+    if (cancelTokenSource) {
+      cancelTokenSource.cancel('User cancelled the request');
+    }
   },
 };
