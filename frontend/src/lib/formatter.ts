@@ -88,3 +88,10 @@ export const formatInequality = (inequality: string): string => {
       return '';
   }
 };
+
+export const removeLastPdfExtension = (s: string): string => {
+  if (s.toLowerCase().endsWith('.pdf')) {
+    return s.slice(0, -4);
+  }
+  return s;
+};
