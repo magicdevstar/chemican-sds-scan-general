@@ -120,8 +120,19 @@
         </div>
       </div>
       <div class="wrap-container d-flex flex-row mb-5">
-        <div class="row mx-3">
+        <div class="row mx-3 mb-1">
           <div class="mr-1 text-caption">
+            <div class="mb-1">
+              URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
+              <v-tooltip bottom>
+                <span>{{ tooltipMessage }}</span>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon @click="copyText" v-bind="attrs" v-on="on">
+                    mdi-content-copy
+                  </v-icon>
+                </template>
+              </v-tooltip>
+            </div>
             <div v-if="canExportCreateSimpleCount > 0">
               CREATE SIMPLE：<a @click.stop="emits('exportCreateSimple', uuid)"
                 >{{
@@ -132,22 +143,12 @@
               >
             </div>
             <div v-else>
-              ファイルを生成できる対象成分がありません（非公開成分が{{
+              CREATE
+              SIMPLE：ファイルを生成できる対象成分がありません（非公開成分が{{
                 cannotExportCreateSimpleCount
               }}件）
             </div>
-            <div>
-              URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
-            </div>
           </div>
-          <v-tooltip bottom>
-            <span>{{ tooltipMessage }}</span>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon @click="copyText" v-bind="attrs" v-on="on">
-                mdi-content-copy
-              </v-icon>
-            </template>
-          </v-tooltip>
         </div>
       </div>
       <div class="wrap-container d-flex flex-row">

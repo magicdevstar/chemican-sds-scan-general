@@ -116,7 +116,8 @@
                 >
               </template>
               <span
-                >ファイルを生成できる対象成分がありません（非公開成分が{{
+                >CREATE
+                SIMPLE：ファイルを生成できる対象成分がありません（非公開成分が{{
                   privateMaterialCount(item)
                 }}件）</span
               >

@@ -185,7 +185,7 @@ import DynamicListResultTable from '@/views/components/views/dashboard/DynamicLi
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import router from '@/router';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate, removeLastPdfExtension } from '@/lib/formatter';
 
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import { readLoadingDialog } from '@/store/main/getters';
@@ -976,8 +976,11 @@ export default defineComponent({
         const blob = new Blob([res.data], {
           type: 'application/zip',
         });
-        const exportSds = sdses.value.find((x) => x.uuid === sdsId);
+
+        const exportSds = companyFiles.value.find((x) => x.uuid === sdsId);
         const link = document.createElement('a');
+
+        const fileName = removeLastPdfExtension(exportSds.name);
         const now = new Date();
 
         // 日本のタイムゾーンに変換
@@ -998,7 +1001,7 @@ export default defineComponent({
           .replace(/:/g, '');
 
         link.href = URL.createObjectURL(blob);
-        link.download = `${exportSds.name}_${timestampString}_CREATE SIMPLE.zip`;
+        link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
         document.body.appendChild(link);
 
         link.click();

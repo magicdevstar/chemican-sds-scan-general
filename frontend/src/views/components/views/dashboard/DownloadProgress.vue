@@ -3,7 +3,7 @@
     <v-dialog v-model="dialogShow" hide-overlay persistent width="300">
       <v-card color="primary" dark>
         <v-card-text class="pt-3">
-          ダウンロード準備中です
+          ダウンロード準備中です。ファイル数が多い場合、数分かかる場合があります。
           <v-progress-linear
             indeterminate
             color="white"

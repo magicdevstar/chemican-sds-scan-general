@@ -165,6 +165,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { Sds } from '@/interfaces/model/general/sds';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { StatusId } from '@/lib/enum';
+import { removeLastPdfExtension } from '@/lib/formatter';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
@@ -878,6 +879,8 @@ export default defineComponent({
         });
         const exportSds = sdses.value.find((x) => x.uuid === sdsId);
         const link = document.createElement('a');
+
+        const fileName = removeLastPdfExtension(exportSds.name);
         const now = new Date();
 
         // 日本のタイムゾーンに変換
@@ -898,7 +901,7 @@ export default defineComponent({
           .replace(/:/g, '');
 
         link.href = URL.createObjectURL(blob);
-        link.download = `${exportSds.name}_${timestampString}_CREATE SIMPLE.zip`;
+        link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
         document.body.appendChild(link);
 
         link.click();
