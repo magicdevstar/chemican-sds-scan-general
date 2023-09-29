@@ -3,13 +3,11 @@
     {
       "public": "dist",
       "target": "stg-sds-ocr",
-      "rewrites": [
-        {
-          "source": "**",
-          "function": "firebaseAuth"
-        }
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
       ],
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "headers": [
         {
           "source": "**/*",
@@ -43,7 +41,11 @@
     {
       "public": "dist",
       "target": "sds-ocr",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
       "headers": [
         {
           "source": "**/*",
