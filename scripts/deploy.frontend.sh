@@ -62,7 +62,7 @@ if [ "$1" = "prod" ]; then
   fi
   echo "{\"revision\": \"$revision\"}" > ./dist/revision.json
   
-  firebase deploy --project=sds-ocr --only hosting:sds-ocr,functions
+  firebase deploy --project=sds-ocr --only hosting:sds-ocr
   echo "フロントエンドが本番環境へデプロイされました"
 # ステージング環境へのデプロイ
 elif [ "$1" = "stg" ]; then
@@ -73,14 +73,14 @@ elif [ "$1" = "stg" ]; then
   # OSによってsedコマンドを出し分け
   if [ "$os" = "Darwin" ]; then
     # macOS (Darwin) の場合
-    sed -E -i '' "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+    sed -E -i '' "s/g_revision *= *'0'/g_revision='$revision'/g" ./dist/index.html
   else
     # それ以外（主にLinux）の場合
-    sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+    sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./dist/index.html
   fi
-  echo "{\"revision\": \"$revision\"}" > ./functions/dist/revision.json
+  echo "{\"revision\": \"$revision\"}" > ./dist/revision.json
   
-  firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
+  firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr
   echo "フロントエンドがステージング環境へデプロイされました"
 fi
 cd ../
