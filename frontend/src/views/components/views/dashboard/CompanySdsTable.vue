@@ -26,14 +26,9 @@
         />
       </template>
       <template v-slot:item.name="{ item, index }">
-        <div v-if="!item.deleted_at" class="sds-list-pdf-name">
-          <v-icon
-            class="mr-3"
-            @click.stop="emits('showSdsDetail', item, index)"
-          >
-            mdi-file-pdf-box
-          </v-icon>
-          <span @click.stop="emits('showSdsDetail', item, index)">
+        <div v-if="!item.deleted_at" class="sds-list-pdf-name" @click.stop="emits('showSdsDetail', item, index)">
+          <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
+          <span>
             {{ omitString(item.name, 30) }}
           </span>
         </div>
