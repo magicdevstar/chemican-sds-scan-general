@@ -134,6 +134,7 @@ export interface CompanySdsIndexResponseUnit {
   id: number;
   uuid: string;
   name: string;
+  replaced_name: string;
   note: string;
   company_id: string;
   status_id: number;
@@ -192,6 +193,7 @@ export interface CompanySdsDataResponse {
 export interface CreateCompanySdsRequestUnit {
   sds_uuid: string;
   filename: string;
+  replaced_name: string;
   upload_filename: string;
   timestamp: number;
   gcs_signed_url: string | null;
@@ -531,6 +533,7 @@ export interface CompanySdsShowResponse {
     id: number;
     uuid: string;
     name: string;
+    replaced_name: string;
     note: string;
     status_id: number;
     timestamp: number;
@@ -914,6 +917,7 @@ export interface CompanySdsIndexResponse {
     id: number;
     uuid: string;
     name: string;
+    replaced_name: string;
     note: string;
     status_id: number;
     timestamp: number;
