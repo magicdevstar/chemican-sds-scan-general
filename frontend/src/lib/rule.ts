@@ -14,6 +14,7 @@ import {
   patternPasswordForLogin,
   positionNamePattern,
   sqlSelectRegex,
+  patternPdfExtension,
 } from '@/lib/regex';
 
 export const required = (value: any): boolean | string => {
@@ -142,3 +143,11 @@ export const isFloatOrNull = (value: any): boolean | string => {
   !!value == null ||
   '半角数字(小数を含む)のみ使用可能です';
 }
+
+export const hasPdfExtension = (value: string): boolean | string => {
+  if (new RegExp(patternPdfExtension).test(value)) {
+    return true;
+  } else {
+    return '拡張子が.pdfではありません';
+  }
+};
