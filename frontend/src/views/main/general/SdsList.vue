@@ -191,8 +191,6 @@ import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue'
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import router from '@/router';
-import { readLoadingDialog } from '@/store/main/getters';
-import { commitSetLoadingDialog } from '@/store/main/mutations';
 import { casNumberPattern } from '@/lib/regex';
 
 export default defineComponent({
@@ -233,6 +231,7 @@ export default defineComponent({
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
     const canExportCreateSimpleCount = ref<number>(0);
     const cannotExportCreateSimpleCount = ref<number>(0);
+    const dialogShow = ref<boolean>(false);
     const {
       sds,
       sdses,
@@ -247,12 +246,9 @@ export default defineComponent({
       deleteCompanySdses,
     } = useSdsComposable();
 
-    const dialogShow = computed((): boolean => {
-      return readLoadingDialog(store);
-    });
-
     const cancelExportCreateSimple = (): void => {
       dispatchCancelCreateSimpleExportRequest(store);
+      dialogShow.value = false;
     };
 
     watch(allSdsCheck, (next, prev) => {
@@ -870,43 +866,51 @@ export default defineComponent({
     };
 
     const exportCreateSimple = async (sdsId): Promise<void> => {
-      const res = await dispatchGetExportCreateSimple(store, {
-        sdsId: sdsId,
-      });
-      if (res) {
-        const blob = new Blob([res.data], {
-          type: 'application/zip',
+      try {
+        dialogShow.value = true;
+
+        const res = await dispatchGetExportCreateSimple(store, {
+          sdsId: sdsId,
         });
-        const exportSds = sdses.value.find((x) => x.uuid === sdsId);
-        const link = document.createElement('a');
+        if (res) {
+          const blob = new Blob([res.data], {
+            type: 'application/zip',
+          });
+          const exportSds = sdses.value.find((x) => x.uuid === sdsId);
+          const link = document.createElement('a');
 
-        const fileName = removeLastPdfExtension(exportSds.name);
-        const now = new Date();
+          const fileName = removeLastPdfExtension(exportSds.name);
+          const now = new Date();
 
-        // 日本のタイムゾーンに変換
-        const japanTime = new Intl.DateTimeFormat('ja-JP', {
-          timeZone: 'Asia/Tokyo',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        }).format(now);
+          // 日本のタイムゾーンに変換
+          const japanTime = new Intl.DateTimeFormat('ja-JP', {
+            timeZone: 'Asia/Tokyo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          }).format(now);
 
-        // YYYY-MM-DD HH:mm:ss 形式に整形
-        const timestampString = japanTime
-          .replace(/\//g, '-')
-          .replace(/\s/, ' ')
-          .replace(/:/g, '');
+          // YYYY-MM-DD HH:mm:ss 形式に整形
+          const timestampString = japanTime
+            .replace(/\//g, '-')
+            .replace(/\s/, ' ')
+            .replace(/:/g, '');
 
-        link.href = URL.createObjectURL(blob);
-        link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
-        document.body.appendChild(link);
+          link.href = URL.createObjectURL(blob);
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
+          document.body.appendChild(link);
 
-        link.click();
+          link.click();
 
-        document.body.removeChild(link);
+          document.body.removeChild(link);
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        dialogShow.value = false;
       }
     };
 
