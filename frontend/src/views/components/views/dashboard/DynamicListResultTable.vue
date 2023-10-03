@@ -15,20 +15,17 @@
       <template v-slot:item.name="{ item, index }">
         <div
           v-if="!item.deleted_at"
-          class="sds-list-pdf-name d-flex flex-row align-start"
+          class="d-flex flex-row align-start"
         >
           <div :class="newLabel(item.updated_at) ? 'new-label' : 'fake-label'">
             NEW
           </div>
-          <v-icon
-            class="mr-3"
-            @click.stop="emits('showSdsDetail', item, index)"
-          >
-            mdi-file-pdf-box
-          </v-icon>
-          <span @click.stop="emits('showSdsDetail', item, index)">
-            {{ omitString(item.name, 30) }}
-          </span>
+          <div @click.stop="emits('showSdsDetail', item, index)" class="sds-list-pdf-name flex-grow-1">
+            <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
+            <span>
+              {{ omitString(item.name, 30) }}
+            </span>
+          </div>
         </div>
         <v-tooltip top v-else>
           <template v-slot:activator="{ on, attrs }">
@@ -261,7 +258,6 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
   padding: 10px !important;
-  cursor: pointer;
 }
 .fake-label {
   color: transparent;

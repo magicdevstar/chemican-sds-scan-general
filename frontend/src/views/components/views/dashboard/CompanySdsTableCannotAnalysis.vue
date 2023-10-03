@@ -27,7 +27,7 @@
       </template>
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
-          <v-icon>mdi-file-pdf-box</v-icon>
+          <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
           <span>
             {{ omitString(item.name, 20) }}
           </span>
