@@ -121,7 +121,7 @@
       :revisedAt.sync="sdsDetailItem.revised_at"
       :createdAt="sdsDetailItem.created_at"
       :updatedAt="sdsDetailItem.updated_at"
-      :fileName.sync="sdsDetailItem.name"
+      :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"

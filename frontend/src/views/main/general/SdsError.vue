@@ -131,7 +131,7 @@
       :publishedAt.sync="sdsDetailItem.published_at"
       :revisedAt.sync="sdsDetailItem.revised_at"
       :updatedAt="sdsDetailItem.updated_at"
-      :fileName.sync="sdsDetailItem.name"
+      :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
