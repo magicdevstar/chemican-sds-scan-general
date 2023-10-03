@@ -434,12 +434,11 @@ export const actionsMain = {
       router.currentRoute.path === '/login' ||
       router.currentRoute.path === '/signup'
     ) {
-
-      const redirect = router.currentRoute.query.redirect
+      const redirect = router.currentRoute.query.redirect;
       if (typeof redirect === 'string' && redirect.startsWith('/')) {
-        router.push({ path: redirect })
+        router.push({ path: redirect });
       } else {
-        router.push({ name: 'sdsUpload' })
+        router.push({ name: 'sdsUpload' });
       }
     }
   },
@@ -1279,6 +1278,38 @@ export const actionsMain = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionGetExportCreateSimple(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getExportCreateSimple(
+        context.state.token,
+        payload.sdsId
+      );
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+  async actionCancelExportCreateSimple(context: MainContext) {
+    try {
+      const response = await generalApi.cancelCreateSimpleExportRequest();
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
@@ -1385,4 +1416,10 @@ export const dispatchGetExportDynamicListResults = dispatch(
 );
 export const dispatchRequestDynamicList = dispatch(
   actionsMain.actionRequestDynamicList
+);
+export const dispatchGetExportCreateSimple = dispatch(
+  actionsMain.actionGetExportCreateSimple
+);
+export const dispatchCancelCreateSimpleExportRequest = dispatch(
+  actionsMain.actionCancelExportCreateSimple
 );

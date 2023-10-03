@@ -92,6 +92,39 @@
           {{ formatToDate(item.created_at) }}
         </div>
       </template>
+      <template v-slot:item.actions="{ item }">
+        <div v-if="statusIdList.includes(item.status_id)">
+          <div v-if="disabledExportCreateSimple(item)">
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-icon
+                  class="mr-3 action-icon"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click.stop="emits('exportCreateSimple', item.uuid)"
+                  >mdi-file-document-check-outline</v-icon
+                >
+              </template>
+              <span>CREATE SIMPLEを出力</span>
+            </v-tooltip>
+          </div>
+          <div v-else>
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
+                  >mdi-file-document-minus-outline</v-icon
+                >
+              </template>
+              <span
+                >CREATE
+                SIMPLE：ファイルを生成できる対象成分がありません（非公開成分が{{
+                  privateMaterialCount(item)
+                }}件）</span
+              >
+            </v-tooltip>
+          </div>
+        </div>
+      </template>
       <template v-slot:footer.page-text>
         <v-select
           label="ページ選択"
@@ -112,6 +145,7 @@ import { PropType, computed } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
+import { casNumberPattern } from '@/lib/regex';
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -217,6 +251,10 @@ const fetchItems = () => {
   emits('fetchItems');
 };
 
+const exportCreateSimple = (sdsId: string) => {
+  emits('exportCreateSimple', sdsId);
+};
+
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
@@ -229,6 +267,18 @@ const headers = [
     sortable: false,
     width: '140px',
   },
+  {
+    text: '',
+    value: 'actions',
+    sortable: false,
+    width: '140px',
+  },
+];
+
+const statusIdList = [
+  StatusId.SECOND_CHECK_DONE.value,
+  StatusId.PROCESSED.value,
+  StatusId.COMPLETED.value,
 ];
 
 const footerProps = {
@@ -246,6 +296,37 @@ const overageWarning = (reviseDate: string | undefined): string => {
     : '';
 };
 
+const disabledExportCreateSimple = (item: any): boolean => {
+  let count = 0;
+  for (const product of item.sds_products) {
+    for (const material of product.sds_section3.material_list) {
+      for (const cas of material.cas_list) {
+        if (cas.cas_number.match(casNumberPattern)) {
+          count++;
+        }
+      }
+    }
+  }
+  return count > 0;
+};
+
+const privateMaterialCount = (item: any): number => {
+  let count = 0;
+  for (const product of item.sds_products) {
+    for (const material of product.sds_section3.material_list) {
+      // materialの中にcasNumberPatternにマッチするものが一つもない場合は、cannotExportCreateSimpleCountをインクリメントする
+      if (
+        material.cas_list.filter((cas) =>
+          cas.cas_number.match(casNumberPattern)
+        ).length === 0
+      ) {
+        count++;
+      }
+    }
+  }
+  return count;
+};
+
 const pageSelectItems = computed((): Array<FormItem> => {
   return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
     (i) => {
@@ -259,3 +340,12 @@ const pageSelectItems = computed((): Array<FormItem> => {
   );
 });
 </script>
+<style scoped lang="scss">
+.action-icon {
+  cursor: pointer;
+}
+.disabled-icon {
+  opacity: 0.5;
+  cursor: default;
+}
+</style>

@@ -120,18 +120,35 @@
         </div>
       </div>
       <div class="wrap-container d-flex flex-row mb-5">
-        <div class="row mx-3">
+        <div class="row mx-3 mb-1">
           <div class="mr-1 text-caption">
-            URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
+            <div class="mb-1">
+              URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
+              <v-tooltip bottom>
+                <span>{{ tooltipMessage }}</span>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon @click="copyText" v-bind="attrs" v-on="on">
+                    mdi-content-copy
+                  </v-icon>
+                </template>
+              </v-tooltip>
+            </div>
+            <div v-if="canExportCreateSimpleCount > 0">
+              CREATE SIMPLE：<a @click.stop="emits('exportCreateSimple', uuid)"
+                >{{
+                  canExportCreateSimpleCount
+                }}件ファイルを生成できます（非公開成分が{{
+                  cannotExportCreateSimpleCount
+                }}件）</a
+              >
+            </div>
+            <div v-else>
+              CREATE
+              SIMPLE：ファイルを生成できる対象成分がありません（非公開成分が{{
+                cannotExportCreateSimpleCount
+              }}件）
+            </div>
           </div>
-          <v-tooltip bottom>
-            <span>{{ tooltipMessage }}</span>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon @click="copyText" v-bind="attrs" v-on="on">
-                mdi-content-copy
-              </v-icon>
-            </template>
-          </v-tooltip>
         </div>
       </div>
       <div class="wrap-container d-flex flex-row">
@@ -349,7 +366,6 @@
                 @update:dnelDmel="updateSection8DNELDMEL"
               />
               <!--  -->
-
             </v-card>
 
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -568,6 +584,16 @@ const props = defineProps({
   width: {
     type: String,
     default: '70%',
+    required: false,
+  },
+  canExportCreateSimpleCount: {
+    type: Number,
+    default: 0,
+    required: false,
+  },
+  cannotExportCreateSimpleCount: {
+    type: Number,
+    default: 0,
     required: false,
   },
 });
@@ -947,7 +973,9 @@ const updateSection2Label = (e: SdsSection2Label) => {
   emits('update:products', updatedData);
 };
 
-const updateReproductiveToxicities = (e: Array<SdsSection2GhsReproductiveToxicity>) => {
+const updateReproductiveToxicities = (
+  e: Array<SdsSection2GhsReproductiveToxicity>
+) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
 
@@ -1075,6 +1103,10 @@ const updatePdf = (e: Object) => {
   emits('update:pdf', e);
 };
 
+const exportCreateSimple = (sdsId: string) => {
+  emits('exportCreateSimple', sdsId);
+};
+
 const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayDetailViewOption.value == 'max'
     ? 'page-width'
@@ -1129,7 +1161,7 @@ const lastUpdatedAt = computed((): string => {
     updatedAtList.push(...product.sds_section9_list.map((x) => x.updated_at));
 
     for (const material of product.sds_section3.material_list) {
-      updatedAtList.push(...material.cas_list.map(x => x.updated_at));
+      updatedAtList.push(...material.cas_list.map((x) => x.updated_at));
       updatedAtList.push(material.updated_at);
     }
 
