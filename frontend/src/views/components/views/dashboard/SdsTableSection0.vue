@@ -8,6 +8,12 @@
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
+          <td class="content-item-title col-4">ファイル名</td>
+          <td>
+            {{ name }}
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">PDFアップロード日</td>
           <td>
             <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
@@ -667,6 +673,10 @@ const props = defineProps({
   },
   statusId: {
     type: Number,
+    default: null,
+  },
+  name: {
+    type: String,
     default: null,
   },
   createdAt: {

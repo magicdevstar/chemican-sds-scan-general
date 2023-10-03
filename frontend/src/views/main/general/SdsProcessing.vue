@@ -222,6 +222,7 @@ export default defineComponent({
 
       sdsDetailItem.id = item.id;
       sdsDetailItem.name = item.name;
+      sdsDetailItem.replaced_name = item.replaced_name;
       sdsDetailItem.uuid = item.uuid;
       sdsDetailItem.updated_by = item.updated_by;
       sdsDetailItem.timestamp = item.timestamp;

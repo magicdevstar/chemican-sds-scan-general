@@ -166,6 +166,7 @@
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
+                :name="name"
                 :createdAt="createdAt"
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
