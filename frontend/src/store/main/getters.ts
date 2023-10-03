@@ -29,7 +29,6 @@ export const getters = {
     state.userProfile?.role_id >= RoleId.SUPERVISOR.value,
   isAssistantAndMore: (state: MainState): boolean =>
     state.userProfile?.role_id >= RoleId.ASSISTANT.value,
-  loadingDialog: (state: MainState): boolean => state.loadingDialog,
 };
 
 const { read } = getStoreAccessors<MainState, State>('');
@@ -48,4 +47,3 @@ export const readIsAdmin = read(getters.isAdmin);
 export const readIsManagerAndMore = read(getters.isManagerAndMore);
 export const readIsSupervisorAndMore = read(getters.isSupervisorAndMore);
 export const readIsAssistantAndMore = read(getters.isAssistantAndMore);
-export const readLoadingDialog = read(getters.loadingDialog);

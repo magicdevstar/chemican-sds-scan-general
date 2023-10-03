@@ -30,7 +30,6 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
-  commitSetLoadingDialog,
   commitSetLogInError,
   commitSetLoggedIn,
   commitSetPaymentMethods,
@@ -1286,12 +1285,10 @@ export const actionsMain = {
     }
   ) {
     try {
-      commitSetLoadingDialog(context, true);
       const response = await generalApi.getExportCreateSimple(
         context.state.token,
         payload.sdsId
       );
-      commitSetLoadingDialog(context, false);
       return response;
     } catch (error) {
       // @ts-ignore
@@ -1307,7 +1304,6 @@ export const actionsMain = {
   async actionCancelExportCreateSimple(context: MainContext) {
     try {
       const response = await generalApi.cancelCreateSimpleExportRequest();
-      commitSetLoadingDialog(context, false);
       return response;
     } catch (error) {
       // @ts-ignore
