@@ -195,7 +195,7 @@
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { pdfDisplayOptions } from '@/lib/formItem';
-import { SYMBOL_REGEX } from '@/lib/regex';
+import { SYMBOL_REGEX, patternExtractFileExtension } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
@@ -257,16 +257,14 @@ const clickForm = (): void => {
   input.value?.click();
 };
 
-const renameFile = (file): File => {
-  const fileName = file.name;
-  const extension = fileName.split('.').pop();
-  const fileNameWithoutExtension = fileName.replace(/\.[^/.]+$/, '');
+const replaceFileName = (name: string): string => {
+  const extension = name.split('.').pop();
+  const fileNameWithoutExtension = name.replace(patternExtractFileExtension, '');
   const newFileName = `${fileNameWithoutExtension.replace(
     SYMBOL_REGEX,
     '_'
   )}.${extension}`;
-  const renamedFile = new File([file], newFileName, { type: file.type });
-  return renamedFile;
+  return newFileName;
 };
 
 const isPDFEncrypted = (file: File): Promise<boolean> => {
@@ -340,20 +338,15 @@ const selectFile = async (e): Promise<void> => {
     return;
   }
 
-  // ファイル名に使用できない文字をアンダーバーに置き換える
-  res = res.map((file: File) => {
-    return renameFile(file);
-  });
-
   const metas: Array<CreateCompanySdsRequestUnit> = res.map((file: File) => {
     const timestamp = Math.floor(Date.now() / 1000);
-    const filename = file.name;
 
     const obj: CreateCompanySdsRequestUnit = {
       sds_uuid: UUID.generate(),
-      filename: filename,
+      filename: file.name,
+      replaced_name: replaceFileName(file.name),
       timestamp: timestamp,
-      upload_filename: `${timestamp}.${filename}`,
+      upload_filename: `${timestamp}.${file.name}`,
       gcs_signed_url: '',
       note: '',
     };
