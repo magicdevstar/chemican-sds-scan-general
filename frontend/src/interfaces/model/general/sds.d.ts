@@ -1,6 +1,7 @@
 export interface Sds {
   id: number;
   uuid: string;
+  replaced_name: string;
   name: string;
   note: string;
   status_id: number;

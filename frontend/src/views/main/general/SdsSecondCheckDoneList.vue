@@ -122,7 +122,7 @@
       :revisedAt.sync="sdsDetailItem.revised_at"
       :createdAt="sdsDetailItem.created_at"
       :updatedAt="sdsDetailItem.updated_at"
-      :fileName.sync="sdsDetailItem.name"
+      :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
@@ -224,6 +224,7 @@ export default defineComponent({
 
       sdsDetailItem.id = item.id;
       sdsDetailItem.name = item.name;
+      sdsDetailItem.replaced_name = item.replaced_name;
       sdsDetailItem.uuid = item.uuid;
       sdsDetailItem.updated_by = item.updated_by;
       sdsDetailItem.timestamp = item.timestamp;

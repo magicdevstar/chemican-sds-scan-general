@@ -103,6 +103,7 @@ export const useSdsComposable = (): any => {
       sds.value.id = res.data.sds.id;
       sds.value.uuid = res.data.sds.uuid;
       sds.value.name = res.data.sds.name;
+      sds.value.replaced_name = res.data.sds.replaced_name;
       sds.value.note = res.data.sds.note;
       sds.value.company_id = res.data.sds.company_id;
       sds.value.status_id = res.data.sds.status_id;

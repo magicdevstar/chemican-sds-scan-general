@@ -97,7 +97,7 @@
       class="main-container d-flex flex-column pt-3 sds-detail-attach fill-height"
     >
       <div class="d-flex flex-row align-center wrap-container pb-5">
-        <div class="content-subtitle">SDS名：{{ fileName }}</div>
+        <div class="content-subtitle">SDS名：{{ name }}</div>
         <v-spacer></v-spacer>
         <div
           class="d-flex flex-row align-center text-center pdf-display-selector"
@@ -166,6 +166,7 @@
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
+                :name="name"
                 :createdAt="createdAt"
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
@@ -428,7 +429,7 @@
           >
             <PdfViewer
               v-if="selectedPdfDisplayDetailViewOption != 'none'"
-              :fileName="props.fileName"
+              :fileName="props.name"
               :pdf="pdf"
               :pdpageScalefApp="pdpageScalefApp"
             >
@@ -533,7 +534,7 @@ const props = defineProps({
     default: '',
     required: true,
   },
-  fileName: {
+  name: {
     type: String,
   },
   publishedAt: {
@@ -643,7 +644,7 @@ const tooltipMessage = ref<string>('コピーする');
 const generateUrl = (): string => {
   const protocol = window.location.protocol;
   const host = window.location.host;
-  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}&name=${props.fileName}`;
+  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}&name=${props.name}`;
   return url;
 };
 
