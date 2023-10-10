@@ -10,7 +10,6 @@
             <th style="width: 13%;" v-if="section3.material_list.length">化審法番号</th>
             <th style="width: 13%;" v-if="section3.material_list.length">安衛法番号</th>
             <th style="width: 13%;" v-if="section3.material_list.length">含有割合・含有量・濃度</th>
-            <th style="width: 13%;" v-if="section3.material_list.length">単位</th>
             <th style="width: 9%;" v-if="section3.material_list.length && isEditing"></th>
           </tr>
         </thead>
@@ -82,14 +81,6 @@
               <div>
                 {{ concentrationText(material) }}
               </div>
-            </td>
-            <td
-              :style="{
-                textDecoration: material.deleted_at ? 'line-through' : 'none',
-              }"
-              data-cy="sds_table_section1_general_section3__data-table__section3-material-concentration-unit"
-            >
-              {{ material.concentration_unit }}
             </td>
             <td v-if="isEditing">
               <v-btn
@@ -505,14 +496,17 @@ const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
 const concentrationText = (material: SdsSection3Material): string => {
   let text = '';
 
-  text += material.concentration;
-  if (material.concentration_min == null && material.concentration_max == null) {
-    text += '非公開';
-  } else if (material.concentration_inequarity_sign_min === '=') {
-    text += material.concentration_min + material.concentration_unit + 'と等しい';
+  if (material.concentration != '') {
+    text += material.concentration;
   } else {
-    text += material.concentration_min + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_min) + material.concentration_max + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_max)
-  };
+    if (material.concentration_min == null && material.concentration_max == null) {
+      text += '非公開';
+    } else if (material.concentration_inequarity_sign_min === '=') {
+      text += material.concentration_min + material.concentration_unit + 'と等しい';
+    } else {
+      text += material.concentration_min + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_min) + material.concentration_max + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_max)
+    };
+  }
 
   return text;
 };
