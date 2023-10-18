@@ -99,6 +99,22 @@ export const signalWordsList: Array<FormItem> = [
 
 export const textFormList: Array<FormItem> = [{ value: '-', text: '-' }];
 
+export const compositionList: Array<FormItem> = [
+  { value: 'なし ; None', text: 'なし ; None' },
+  {
+    value: '単一製品・化学物質 ; Substance',
+    text: '単一製品・化学物質 ; Substance',
+  },
+  {
+    value: '混合物 ; Mixtures (preparation)',
+    text: '混合物 ; Mixtures (preparation)',
+  },
+  {
+    value: 'UVCB',
+    text: 'UVCB',
+  },
+];
+
 export const skinProtectionList: Array<FormItem> = [
   { value: '-', text: '-' },
   { value: 'あり', text: 'あり' },
