@@ -54,7 +54,7 @@ if [ "$1" = "prod" ]; then
     fi
     echo "{\"revision\": \"$revision\"}" > ./dist/revision.json
     
-    firebase deploy --project=sds-ocr --only hosting:admin-sds-ocr
+    firebase deploy --project=sds-ocr --only hosting:sds-ocr
     echo "フロントエンドが本番環境へデプロイされました"
   fi
   cd ../
