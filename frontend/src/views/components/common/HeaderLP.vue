@@ -35,7 +35,7 @@ import { onMounted } from 'vue';
 
 onMounted(async () => {
   const env = process.env.VUE_APP_ENV;
-  if (env === 'production' || env === 'staging') {
+  if (env === 'production') {
     try {
       await checkRevision();
     } catch (error) {
