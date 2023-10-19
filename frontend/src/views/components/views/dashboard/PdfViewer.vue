@@ -65,6 +65,7 @@ const renderPdf = async () => {
 };
 
 onMounted(async () => {
+  pdfview.value;
   await initPdfjsExpressInstance();
   await renderPdf();
 });
