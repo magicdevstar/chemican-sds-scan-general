@@ -309,19 +309,13 @@
                       </td>
                       <td>{{ s9.form }}</td>
                       <td>
-                        <div v-for="(x, j) in parseFlashPointNote(s9)">
-                          {{ j+1 }}: {{ x }}
-                        </div>
                         <div v-for="(x, j) in s9.flash_point_list">
-                          {{ parseFlashPointNote(s9).length + j+1 }}: {{ parseFlashPoint(x) }}
+                          {{ j+1 }}: {{ parseFlashPoint(x) }}
                         </div>
                       </td>
                       <td>
-                        <div v-for="(x, j) in parseMeasurementMethodNote(s9)">
-                          {{ j+1 }}: {{ x }}
-                        </div>
                         <div v-for="(x, j) in s9.flash_point_list">
-                          {{ parseMeasurementMethodNote(s9).length + j+1 }}: {{ x.measurement_method }}
+                          {{ j+1 }}: {{ x.measurement_method }}
                         </div>
                       </td>
                       <td>
@@ -1305,14 +1299,6 @@ const parseBoilingPoint = (bp: SdsSection9BoilingPoint):string => {
     }
   }
   return parsedBoilingPoint;
-};
-
-const parseFlashPointNote = (fp: SdsSection9): Array<string> => {
-  return fp.flash_point.split('|').filter((note: string) => note != '');
-};
-
-const parseMeasurementMethodNote = (fp: SdsSection9): Array<string> => {
-  return fp.measurement_method.split('|').filter((note: string) => note != '');
 };
 
 onMounted((): void => {
