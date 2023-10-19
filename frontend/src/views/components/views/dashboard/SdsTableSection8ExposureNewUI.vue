@@ -1111,9 +1111,7 @@ const parseConcentration = (section8: SdsSection8ACGIH | SdsSection8DNELDMEL | S
   if (!!section8.concentration) {
     text += section8.concentration ?? '';
     text += section8.concentration_unit ?? '';
-  } else {
-    text += section8.concentration_note;
-  } 
+  }
   return text;
 };
 
@@ -1122,8 +1120,6 @@ const parseAmount = (section8: SdsSection8ACGIH | SdsSection8DNELDMEL | SdsSecti
   if (!!section8.amount) {
     text += section8.amount ?? '';
     text += section8.amount_unit ?? '';
-  } else {
-    text += section8.amount_note;
   }
   return text;
 };
