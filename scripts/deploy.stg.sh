@@ -1,25 +1,31 @@
 #!/bin/bash
-
+# netlify login でログインしてください
 set -e
 
-# ブランチ名をユーザーから入力
-read -p "デプロイ先のステージングブランチ名を入力してください (staging1, staging2, staging3): " branch_name
-
-# 入力されたブランチ名が有効かどうかを確認
-if [ "$branch_name" = "staging1" ] || [ "$branch_name" = "staging2" ] || [ "$branch_name" = "staging3" ]; then
-  echo "フロントエンドを $branch_name ブランチにデプロイしています..."
-  revision=$(date +"%Y%m%d%I%M%S")
-  
-  # 強制的にリモートブランチにプッシュ
-  git push -f origin "$branch_name"
-  
-  # プッシュが成功したかを確認
-  if [ $? -eq 0 ]; then
-    echo "デプロイが成功しました。"
-  else
-    echo "デプロイが失敗しました。"
-  fi
-else
-  echo "無効なブランチ名です。staging1, staging2, staging3 のいずれかを指定してください。"
-  exit 1
+# Netlify CLIがインストールされているか確認
+if ! command -v netlify &> /dev/null
+then
+    echo "Netlify CLI がインストールされていません。"
+    echo "npm install -g netlify-cli でインストールしてください。"
+    exit 1
 fi
+
+# NetlifyサイトIDを変数に保持
+SITE_ID="5a868a61-59f0-415f-8f2c-7797c2a570be"
+
+# Netlifyサイトとリンク
+netlify link --id $SITE_ID
+
+# 現在のブランチを取得
+current_branch=$(git branch --show-current)
+
+echo "現在のブランチ（$current_branch）をNetlifyにデプロイしています..."
+
+cd frontend
+# ビルドコマンドを実行
+npm run build:stg
+
+# Netlifyにデプロイ
+netlify deploy --dir=dist --branch=$current_branch --prod
+
+echo "デプロイが成功しました。"
