@@ -7,6 +7,7 @@
       :rules="[required]"
       name="email"
       type="text"
+      data-cy="email-input"
       outlined
       dense
     />
@@ -23,6 +24,7 @@
           type="text"
           outlined
           dense
+          data-cy="last-name-input"
         />
       </v-col>
       <v-col cols="4">
@@ -35,6 +37,7 @@
           type="text"
           outlined
           dense
+          data-cy="first-name-input"
         />
       </v-col>
       <v-col cols="4">
@@ -46,6 +49,7 @@
           type="text"
           outlined
           dense
+          data-cy="middle-name-input"
         />
       </v-col>
     </v-row>
@@ -59,6 +63,7 @@
       type="text"
       outlined
       dense
+      data-cy="company-name-input"
     />
 
     <p class="mb-0">部署名（部署がない場合は「なし」と記載ください）</p>
@@ -70,6 +75,7 @@
       type="text"
       outlined
       dense
+      data-cy="department-input"
     />
 
     <p class="mb-0">役職・職位（役職がない場合は「なし」と記載ください）</p>
@@ -81,6 +87,7 @@
       type="text"
       outlined
       dense
+      data-cy="position-input"
     />
 
     <p class="mb-0">連絡先電話番号</p>
@@ -92,6 +99,7 @@
       :rules="[required, phoneNumber]"
       outlined
       dense
+      data-cy="phone-input"
     />
 
     <p class="mb-0">パスワード</p>
@@ -107,6 +115,7 @@
       :hint="passwordHint"
       outlined
       dense
+      data-cy="password-input"
     />
 
     <p class="mb-0">パスワード(確認用)</p>
@@ -123,6 +132,7 @@
       :hint="passwordHint"
       outlined
       dense
+      data-cy="password-comfirmation-input"
     />
   </v-form>
 </template>

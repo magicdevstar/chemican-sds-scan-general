@@ -5,6 +5,7 @@
       :key="message"
       type="error"
       dismissible
+      data-cy="sds-upload-alert"
     >
       {{ message }}
     </v-alert>
@@ -93,6 +94,7 @@
               multiple
               accept="application/pdf"
               @change="selectFile"
+              data-cy="file-input"
             />
             <v-card-text>
               <div class="text-body1 text-center my-2">
@@ -132,6 +134,7 @@
               text="キャンセル"
               @click="reset"
               :isLoading="isUploading"
+              dataCy="upload-button-cancel"
             />
             <BaseButtonSubmit
               style="width: 150px"
@@ -139,6 +142,7 @@
               text="登録"
               @click="createFiles"
               :isLoading="isUploading"
+              dataCy="upload-button"
             />
           </div>
           <div v-if="isUploading" class="text-body1 text-left my-2">
