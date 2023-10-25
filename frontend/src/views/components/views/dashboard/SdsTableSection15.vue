@@ -18,7 +18,6 @@
                 :items-per-page="section15.length"
                 no-data-text="データが登録されていません"
                 data-cy="sds_table_section3_admin_section3_data-table"
-                class="pa-5"
               >
                 <template v-slot:item="{ item, index }">
                   <tr v-show="item.applicable">
@@ -143,7 +142,6 @@
                 hide-default-footer
                 no-data-text="データが登録されていません"
                 data-cy="sds_table_section3_admin_section3_data-table"
-                class="pa-5"
               >
                 <template v-slot:item="{ item, index }">
                   <tr v-show="!item.applicable">

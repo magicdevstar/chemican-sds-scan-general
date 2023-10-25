@@ -18,7 +18,6 @@
                 hide-default-footer
                 no-data-text="データが登録されていません"
                 data-cy="sds_table_section3_admin_section9_data-table"
-                class="pa-5"
               >
                 <template v-slot:item.condition="{ item }">
                   <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
