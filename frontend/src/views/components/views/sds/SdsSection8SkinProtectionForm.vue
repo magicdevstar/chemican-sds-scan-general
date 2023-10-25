@@ -1,0 +1,68 @@
+<template>
+  <v-form :value="isValid" @input="updateIsValid" ref="form">
+    <v-combobox
+      :items="skinProtectionList"
+      :value="skinProtection"
+      :rules="[hasNoNullText, required]"
+      :readonly="!isEditing"
+      @change="updateSkinProtection"
+      name="skinProtection"
+      label="皮膚の保護具"
+      hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+    />
+  </v-form>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+
+import { skinProtectionList } from '@/lib/formItem';
+import { required, hasNoNullText } from '@/lib/rule';
+import { FormItem } from '@/interfaces/lib/model';
+
+const props = defineProps({
+  skinProtection: {
+    type: String,
+    required: true,
+  },
+  isEditing: {
+    type: Boolean,
+    default: false,
+  },
+  isValid: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emits = defineEmits<{
+  (e: 'update:isValid', data: boolean): void;
+  (e: 'update:skinProtection', data: string): void;
+}>();
+
+const form = ref<any | null>(null);
+
+const updateIsValid = (e: boolean) => {
+  emits('update:isValid', e);
+};
+
+const updateSkinProtection = (e: string | FormItem) => {
+  let data = ''
+  if (e == null) {
+    data = '-';
+  } else if (typeof e == 'string') {
+    data = e;
+  } else if (e?.text) {
+    data = e.text;
+  } else {
+    data = '-';
+  }
+  emits('update:skinProtection', data);
+};
+
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
+</script>
