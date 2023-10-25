@@ -3,6 +3,9 @@ import {
   SdsSection1Importer,
   SdsSection1Manufacturer,
   SdsSection15,
+  SdsSection2GhsReproductiveToxicity,
+  SdsSection2GhsToxicityRepeatedExposure,
+  SdsSection2GhsToxicitySingleExposure,
   SdsSection3,
   SdsSection3Material,
   SdsSection8,
@@ -60,6 +63,36 @@ export const NewSdsSection1Importer: SdsSection1Importer = {
   address: '',
   phone: '',
   email: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection2GhsReproductiveToxicity: SdsSection2GhsReproductiveToxicity = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  text: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection2GhsToxicitySingleExposure: SdsSection2GhsToxicitySingleExposure = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  text: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection2GhsToxicityRepeatedExposure: SdsSection2GhsToxicityRepeatedExposure = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  text: '',
   created_at: '',
   updated_at: '',
   deleted_at: null,
