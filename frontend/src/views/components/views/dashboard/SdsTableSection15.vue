@@ -1,432 +1,268 @@
 <template>
-  <v-form
-    class="sds-table-section15"
-    v-model="isValid"
-    @input="updateIsValid"
-    ref="form"
-  >
-    <v-simple-table
-      class="pl-5 pr-5 pb-5"
-      :class="isEditing ? 'editable' : 'non-editable'"
-      style="position: relative"
-    >
-      <v-overlay absolute :value="!!section15.deleted_at" opacity="0.2"
-        >削除するアイテム</v-overlay
-      >
-      <tbody>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">
-            関連する成分及びCAS番号
-            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
-          </td>
-          <td>
-            <v-row
-              v-for="(material, i) in section15.material_list"
-              style="position: relative"
-            >
-              <v-overlay absolute :value="!!material.deleted_at" opacity="0.2"
-                >削除するアイテム</v-overlay
+  <v-form class="sds-table-section1 flex-table-container">
+    <template>
+      <v-expansion-panels readonly multiple flat v-model="expanded">
+        <v-expansion-panel>
+          <v-expansion-panel-header>
+            <span class="font-weight-bold"
+              >{{ products[productIndex]?.name }}が該当する法令</span
+            ></v-expansion-panel-header
+          >
+          <v-divider></v-divider>
+          <v-expansion-panel-content class="pt-3 primary-bg">
+            <div class="detail-table">
+              <v-data-table
+                :headers="headerSection15Applicable"
+                :items="section15"
+                hide-default-footer
+                :items-per-page="section15.length"
+                no-data-text="データが登録されていません"
+                data-cy="sds_table_section3_admin_section3_data-table"
+                class="pa-5"
               >
-              <v-col
-                cols="1"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
-                  fab
-                  color="error"
-                  x-small
-                  @click="
-                    updateSelectedMaterialIndex(i),
-                      openDeleteSection15MaterialModal()
-                  "
-                >
-                  <v-icon> mdi-minus </v-icon>
-                </v-btn>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="materialFormItems"
-                  :value="material.material_name"
-                  :rules="[hasNoNullText, required]"
-                  @change="
-                    updateMaterialName($event, i), updateMaterialList($event)
-                  "
-                  name="material_name"
-                  label="成分名"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :disabled="!isEditing || !material.material_name"
-                  :items="casFormItems"
-                  :value="convCasList(material.cas_list, i)"
-                  :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
-                  @change="updateCasNumber($event, i), updateCasList($event)"
-                  name="casNumber"
-                  label="CAS番号"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                  multiple
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :close="isEditing"
-                          @click:close="
-                            comboboxActivator.parent.selectItem(
-                              comboboxActivator.item
+                <template v-slot:item="{ item, index }">
+                  <tr v-show="item.applicable">
+                    <td>
+                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+                        {{
+                          item.material_list.filter((x) => !x.deleted_at)
+                            .map((x) => x.material_name)
+                            .join(', ')
+                        }}
+                      </span>
+                    </td>
+                    <td>
+                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+                        {{
+                          item.material_list.filter((x) => !x.deleted_at)
+                            .map((x) =>
+                              x.cas_list.filter((y) => !y.deleted_at)
+                                .map((cas) => cas.cas_number)
+                                .join(', ')
                             )
-                          "
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-            </v-row>
-            <v-row v-if="isEditing">
-              <v-col cols="12" class="d-flex justify-center align-center">
-                <v-btn fab color="primary" x-small @click="addMaterial">
-                  <v-icon> mdi-plus </v-icon>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing">
-            <v-dialog v-model="deleteSection15Modal" width="500">
-              <template v-slot:activator="dialogActivator">
-                <v-btn
-                  fab
-                  color="error"
-                  x-small
-                  @click="openDeleteSection15Modal"
-                  v-on="dialogActivator.on"
-                  v-bind="dialogActivator.attrs"
-                >
-                  <v-icon> mdi-minus </v-icon>
-                </v-btn>
-              </template>
-
-              <v-card>
-                <v-card-title class="text-h5 lighten-2">
-                  第15章のデータを削除しますか
-                </v-card-title>
-
-                <v-divider></v-divider>
-
-                <v-card-text>
-                  「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-                  <p>削除するデータ</p>
-                  成分名及びCAS:
-                  {{
-                    section15.material_list
-                      .map(
-                        (x) =>
-                          `${x.material_name}(${x.cas_list
-                            .map((y) => y.cas_number)
-                            .join(',')})`
-                      )
-                      .join(', ')
-                  }}<br />
-                  区分: {{ section15.applicable ? '該当' : '非該当' }}<br />
-                  区分: {{ section15.law }}<br />
-                  区分: {{ section15.regulation1 }}<br />
-                  区分: {{ section15.regulation2 }}<br />
-                  区分: {{ section15.regulation3 }}<br />
-                  区分: {{ section15.regulation4 }}<br />
-                </v-card-text>
-
-                <v-card-actions>
-                  <v-btn
-                    color="error"
-                    text
-                    @click="deleteData(), closeDeleteSection15Modal()"
-                  >
-                    削除する
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-btn color="gray" text @click="closeDeleteSection15Modal">
-                    キャンセル
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-dialog>
-          </td>
-          <td class="content-item-title col-4">法令</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section15List"
-              :value="section15.law"
-              :rules="[hasNoNullText, required]"
-              @change="updateLaw"
-              name="law"
-              label="法令"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
+                            .join(', ')
+                        }}
+                      </span>
+                    </td>
+                    <td>
+                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+                        {{ extractJapaneseLawName(item.law) }}
+                      </span>
+                    </td>
+                    <td v-if="isEditing">
+                      <v-btn
+                        @click="
+                          openEditSection15Modal();
+                          section15Index = index;
+                          parseSection15(item);
+                        "
+                        :disabled="!isEditing || !!item.deleted_at"
+                        x-small
+                        fab
+                        depressed
+                        outlined
+                        color="primary"
+                        class="mr-2"
+                      >
+                        <v-icon>mdi-pencil</v-icon>
+                      </v-btn>
+                      <v-btn
+                        v-if="!item.deleted_at"
+                        @click="
+                          openDeleteSection15Modal();
+                          section15Index = index;
+                        "
+                        :disabled="!isEditing || !!item.deleted_at"
+                        x-small
+                        fab
+                        depressed
+                        outlined
+                        color="error"
+                      >
+                        <v-icon>mdi-delete</v-icon>
+                      </v-btn>
+                      <v-btn
+                        v-else
+                        :disabled="!isEditing || !item.deleted_at"
+                        @click="
+                          section15Index = index;
+                          openRescueSection15Modal();
+                        "
+                        x-small
+                        fab
+                        depressed
+                        outlined
+                        color="primary"
+                      >
+                        <v-icon>mdi-delete-clock-outline</v-icon>
+                      </v-btn>
+                    </td>
+                  </tr>
+                </template>
+                <template v-slot:foot v-if="isEditing">
+                  <tr>
+                    <td colspan="5">
+                      <v-btn
+                        block
+                        outlined
+                        color="primary"
+                        width="100%"
+                        @click="
+                          newSection15.applicable = true;
+                          openAddSection15Modal();
+                        "
+                      >
+                        <v-icon> mdi-plus </v-icon>該当する法令を追加
+                      </v-btn>
+                    </td>
+                  </tr>
+                </template>
+              </v-data-table>
+            </div>
+          </v-expansion-panel-content>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </template>
+    <template>
+      <v-expansion-panels readonly multiple flat v-model="expanded">
+        <v-expansion-panel>
+          <v-expansion-panel-header>
+            <span class="font-weight-bold"
+              >{{ products[productIndex]?.name }}が<span
+                style="color: red; flex: initial"
+                >非該当</span
+              >の法令</span
             >
-              <template v-slot:selection="{ item, index }">
-                <v-chip
-                  v-show="item"
-                  :key="index"
-                  :input-value="index === item"
-                  :disabled="!isEditing"
-                  :class="{ 'opacity-1': !isEditing }"
-                  @click:close="deleteSelectedLaw(index)"
-                >
-                  {{ extractJapaneseLawName(item) }}
-                  <v-icon small @click.stop="deleteSelectedLaw(index)"
-                    >mdi-close</v-icon
-                  >
-                </v-chip>
-              </template></v-combobox
-            >
-          </td>
-        </tr>
-        <tr v-if="section15.applicable && section15.law">
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">細則1</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="selectedLawChildren"
-              :value="section15.regulation1"
-              :rules="[hasNoNullText]"
-              @change="updateRegulation1"
-              name="regulation1"
-              label="細則1"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-            >
-              <template v-slot:selection="{ item, index }">
-                <v-chip
-                  v-show="item"
-                  :key="index"
-                  :input-value="index === item"
-                  :disabled="!isEditing"
-                  :class="{ 'opacity-1': !isEditing }"
-                  @click:close="deleteSelectedRegulation1(index)"
-                >
-                  {{ extractJapaneseRegulationName(item) }}
-                  <v-icon small @click.stop="deleteSelectedRegulation1(index)"
-                    >mdi-close</v-icon
-                  >
-                </v-chip>
-              </template></v-combobox
-            >
-          </td>
-        </tr>
-        <tr v-if="section15.applicable && section15.regulation1">
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">細則2</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="selectedRegulation1Children"
-              :value="section15.regulation2"
-              :rules="[hasNoNullText]"
-              @change="updateRegulation2"
-              name="regulation2"
-              label="細則2"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              ><template v-slot:selection="{ item, index }">
-                <v-chip
-                  v-show="item"
-                  :key="index"
-                  :input-value="index === item"
-                  :disabled="!isEditing"
-                  :class="{ 'opacity-1': !isEditing }"
-                  @click:close="deleteSelectedRegulation2(index)"
-                >
-                  {{ extractJapaneseRegulationName(item) }}
-                  <v-icon small @click.stop="deleteSelectedRegulation2(index)"
-                    >mdi-close</v-icon
-                  >
-                </v-chip>
-              </template></v-combobox
-            >
-          </td>
-        </tr>
-        <tr v-if="section15.applicable && section15.regulation2">
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">細則3</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="[]"
-              :rules="[hasNoNullText]"
-              :value="section15.regulation3"
-              @change="updateRegulation3"
-              name="regulation3"
-              label="細則3"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              ><template v-slot:selection="{ item, index }">
-                <v-chip
-                  v-show="item"
-                  :key="index"
-                  :input-value="index === item"
-                  :disabled="!isEditing"
-                  :class="{ 'opacity-1': !isEditing }"
-                  @click:close="deleteSelectedRegulation3(index)"
-                >
-                  {{ item }}
-                  <v-icon small @click.stop="deleteSelectedRegulation3(index)"
-                    >mdi-close</v-icon
-                  >
-                </v-chip>
-              </template></v-combobox
-            >
-          </td>
-        </tr>
-        <tr v-if="section15.applicable && section15.regulation3">
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">細則4</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="[]"
-              :rules="[hasNoNullText]"
-              :value="section15.regulation4"
-              @change="updateRegulation4"
-              name="regulation4"
-              label="細則4"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              ><template v-slot:selection="{ item, index }">
-                <v-chip
-                  v-show="item"
-                  :key="index"
-                  :input-value="index === item"
-                  :disabled="!isEditing"
-                  :class="{ 'opacity-1': !isEditing }"
-                  @click:close="deleteSelectedRegulation4(index)"
-                >
-                  {{ item }}
-                  <v-icon small @click.stop="deleteSelectedRegulation4(index)"
-                    >mdi-close</v-icon
-                  >
-                </v-chip>
-              </template></v-combobox
-            >
-          </td>
-        </tr>
-        <tr v-if="section15.applicable && section15.regulation4">
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">細則5</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="[]"
-              :rules="[hasNoNullText]"
-              :value="section15.regulation5"
-              @change="updateRegulation5"
-              name="regulation5"
-              label="細則5"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              ><template v-slot:selection="{ item, index }">
-                <v-chip
-                  v-show="item"
-                  :key="index"
-                  :input-value="index === item"
-                  :disabled="!isEditing"
-                  :class="{ 'opacity-1': !isEditing }"
-                  @click:close="deleteSelectedRegulation5(index)"
-                >
-                  {{ item }}
-                  <v-icon small @click.stop="deleteSelectedRegulation5(index)"
-                    >mdi-close</v-icon
-                  >
-                </v-chip>
-              </template></v-combobox
-            >
-          </td>
-        </tr>
-      </tbody>
-    </v-simple-table>
+          </v-expansion-panel-header>
+          <v-expansion-panel-content class="pt-3 primary-bg">
+            <div class="detail-table">
+              <v-data-table
+                :headers="headerSection15NotApplicable"
+                :items="section15"
+                :items-per-page="section15.length"
+                hide-default-footer
+                no-data-text="データが登録されていません"
+                data-cy="sds_table_section3_admin_section3_data-table"
+                class="pa-5"
+              >
+                <template v-slot:item="{ item, index }">
+                  <tr v-show="!item.applicable">
+                    <td>
+                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+                        {{
+                          item.material_list.filter((x) => !x.deleted_at)
+                            .map((x) => x.material_name)
+                            .join(', ')
+                        }}
+                      </span>
+                    </td>
+                    <td>
+                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+                        {{
+                          item.material_list.filter((x) => !x.deleted_at)
+                            .map((x) =>
+                              x.cas_list.filter((y) => !y.deleted_at)
+                                .map((cas) => cas.cas_number)
+                                .join(', ')
+                            )
+                            .join(', ')
+                        }}
+                      </span>
+                    </td>
+                    <td>
+                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+                        {{ extractJapaneseLawName(item.law) }}
+                      </span>
+                    </td>
+                    <td v-if="isEditing">
+                      <v-btn
+                        @click="
+                          openEditSection15Modal();
+                          section15Index = index;
+                          parseSection15(item);
+                        "
+                        :disabled="!isEditing || !!item.deleted_at"
+                        x-small
+                        fab
+                        depressed
+                        outlined
+                        color="primary"
+                        class="mr-2"
+                      >
+                        <v-icon>mdi-pencil</v-icon>
+                      </v-btn>
+                      <v-btn
+                        v-if="!item.deleted_at"
+                        :disabled="!isEditing || !!item.deleted_at"
+                        @click="
+                          openDeleteSection15Modal();
+                          section15Index = index;
+                        "
+                        x-small
+                        fab
+                        depressed
+                        outlined
+                        color="error"
+                      >
+                        <v-icon>mdi-delete</v-icon>
+                      </v-btn>
+                      <v-btn
+                        v-else
+                        :disabled="!isEditing || !item.deleted_at"
+                        @click="
+                          section15Index = index;
+                          openRescueSection15Modal();
+                        "
+                        x-small
+                        fab
+                        depressed
+                        outlined
+                        color="primary"
+                      >
+                        <v-icon>mdi-delete-clock-outline</v-icon>
+                      </v-btn>
+                    </td>
+                  </tr>
+                </template>
+                <template v-slot:foot v-if="isEditing">
+                  <tr>
+                    <td colspan="5">
+                      <v-btn
+                        block
+                        outlined
+                        color="primary"
+                        width="100%"
+                        @click="
+                          newSection15.applicable = false;
+                          openAddSection15Modal();
+                        "
+                      >
+                        <v-icon> mdi-plus </v-icon>非該当の法令を追加
+                      </v-btn>
+                    </td>
+                  </tr>
+                </template>
+              </v-data-table>
+            </div>
+          </v-expansion-panel-content>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </template>
     <v-dialog
-      v-if="isEditing && deleteSection15MaterialModal"
-      v-model="deleteSection15MaterialModal"
+      v-if="isEditing && modalDeleteSection15"
+      v-model="modalDeleteSection15"
       width="500"
     >
-      <template v-slot:activator="dialogActivator">
-        <v-btn
-          fab
-          color="error"
-          x-small
-          @click="openDeleteSection15MaterialModal()"
-          v-on="dialogActivator.on"
-          v-bind="dialogActivator.attrs"
-        >
-          <v-icon> mdi-minus </v-icon>
-        </v-btn>
-      </template>
-
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第15章の成分情報のデータを削除しますか
+          第15章のデータを削除しますか
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          成分名及びCAS:
-          {{
-            `${
-              section15.material_list[selectedMaterialIndex].material_name
-            }(${section15.material_list[selectedMaterialIndex].cas_list
-              .map((x) => x.cas_number)
-              .join(',')})`
-          }}<br />
+          「削除する」をクリックすると、データに削除フラグが付与されます。<br />
+          付与された削除フラグは、画面上部の「保存」をクリックすることでデータベースに反映されます。<br />
         </v-card-text>
 
         <v-card-actions>
@@ -434,15 +270,149 @@
             color="error"
             text
             @click="
-              deleteMaterial(selectedMaterialIndex),
-                closeDeleteSection15MaterialModal()
+              deleteSection15Data();
+              closeDeleteSection15Modal();
             "
           >
             削除する
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="gray" text @click="closeDeleteSection15MaterialModal()">
-            キャンセル
+          <v-btn color="cancel" text @click="closeDeleteSection15Modal()">
+            戻る
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && modalRescueSection15"
+      v-model="modalRescueSection15"
+      width="500"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第15章のデータの削除フラグを外しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeRescueSection15Modal()">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            @click="
+              rescueSection15Data();
+              closeRescueSection15Modal();
+            "
+          >
+            削除フラグを外す
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && modalAddSection15"
+      v-model="modalAddSection15"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          法令の入力を行なってください
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <template v-if="isEditing">
+          <SdsSection15Form
+            :isValid.sync="isValidAddForm"
+            :isEditing="isEditing"
+            :law.sync="newSection15.law"
+            :regulation1.sync="newSection15.regulation1"
+            :regulation2.sync="newSection15.regulation2"
+            :regulation3.sync="newSection15.regulation3"
+            :regulation4.sync="newSection15.regulation4"
+            :regulation5.sync="newSection15.regulation5"
+            :applicable.sync="newSection15.applicable"
+          />
+        </template>
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="
+              closeAddSection15Modal();
+              clearNewSection15Form();
+            "
+          >
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled = "!isValidAddForm"
+            @click="
+              closeAddSection15Modal();
+              addSection15();
+              clearNewSection15Form();
+            "
+          >
+            変更する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && modalEditSection15"
+      v-model="modalEditSection15"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          編集を行なってください
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <template v-if="isEditing">
+          <SdsSection15Form
+            :isValid.sync="isValidEditForm"
+            :isEditing="isEditing"
+            :law.sync="updatedSection15.law"
+            :regulation1.sync="updatedSection15.regulation1"
+            :regulation2.sync="updatedSection15.regulation2"
+            :regulation3.sync="updatedSection15.regulation3"
+            :regulation4.sync="updatedSection15.regulation4"
+            :regulation5.sync="updatedSection15.regulation5"
+            :applicable.sync="updatedSection15.applicable"
+          />
+        </template>
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="
+              closeEditSection15Modal();
+              clearNewSection15Form();
+            "
+          >
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled = "!isValidEditForm"
+            @click="
+              closeEditSection15Modal();
+              editSection15();
+              clearNewSection15Form();
+            "
+          >
+            変更する
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -452,441 +422,194 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { PropType, computed, onMounted, onUpdated, ref } from 'vue';
-import { uniqBy } from 'lodash';
+import {
+  onMounted,
+  PropType,
+  reactive,
+  ref,
+} from 'vue';
 
-import { FormItem } from '@/interfaces/lib/model';
-import { section15List } from '@/lib/formItem';
-import { hasNoNullText, hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
-
-interface LawItem {
-  text: string;
-  value: string;
-  children?: LawItem[];
-}
-
-type ComputedChildren = LawItem[] | [];
-
-interface SdsSection15 {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  law: string;
-  regulation1: string;
-  regulation2: string;
-  regulation3: string;
-  regulation4: string;
-  regulation5: string;
-  applicable: boolean;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-  material_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_section15_id: number;
-    material_name: string;
-    cas_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section15_material_id: number;
-      cas_number: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-}
+import {
+  SdsProduct,
+  SdsSection15,
+  SdsSection15Cas,
+  SdsSection15Material,
+} from '@/interfaces/model/general/sds';
+import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
+import SdsSection15Form from '@/views/components/views/sds/SdsSection15Form.vue';
 
 const props = defineProps({
-  section15: {
-    type: Object as PropType<SdsSection15>,
-    required: true,
-    default: () => {},
-  },
   isEditing: {
     type: Boolean,
     default: false,
   },
-  materialFormItems: {
-    type: Array as PropType<Array<FormItem>>,
-    value: () => [],
+  section15: {
+    type: Array as PropType<Array<SdsSection15>>,
     required: true,
+    default: () => [],
   },
-  casFormItems: {
-    type: Array as PropType<Array<FormItem>>,
-    value: () => [],
-    required: true,
-  },
-  index: {
+  productIndex: {
     type: Number,
-    required: true,
     default: 0,
+  },
+  products: {
+    type: Array as PropType<Array<SdsProduct>>,
+    default: () => [],
   },
 });
 
-const emits = defineEmits<{
-  (e: 'update:isValid', data: boolean): void;
-  (e: 'update:section15', data: SdsSection15): void;
-  (e: 'update:materialFormItems', data: Array<FormItem>): void;
-  (e: 'update:casFormItems', data: Array<FormItem>): void;
-  (e: 'deleteData'): void;
-}>();
+const headerSection15Applicable = [
+  { text: '成分名', value: 'materialName', sortable: false },
+  { text: 'CAS番号', value: 'casNumber', sortable: false },
+  { text: '該当する法令', value: 'law', sortable: false },
+  { text: '', value: 'action', sortable: false },
+];
+
+const headerSection15NotApplicable = [
+  { text: '成分名', value: 'materialName', sortable: false },
+  { text: 'CAS番号', value: 'casNumber', sortable: false },
+  { text: '該当しない(非該当)法令', value: 'law', sortable: false },
+  { text: '', value: 'action', sortable: false },
+];
 
 const form = ref<any | null>(null);
-const isValid = ref<boolean>(false);
-const deleteSection15Modal = ref<boolean>(false);
-const deleteSection15MaterialModal = ref<boolean>(false);
-const selectedMaterialIndex = ref<number>(0);
+const expanded = ref<Array<number>>([0]);
+const modalAddSection15 = ref<boolean>(false);
+const modalDeleteSection15 = ref<boolean>(false);
+const modalRescueSection15 = ref<boolean>(false);
+const modalEditSection15 = ref<boolean>(false);
+const isValidAddForm = ref<boolean>(false);
+const isValidEditForm = ref<boolean>(false);
 
-const updateSelectedMaterialIndex = (index: number): void => {
-  selectedMaterialIndex.value = index;
+const newSection15 = reactive({...NewSdsSection15})
+const updatedSection15 = reactive({...NewSdsSection15})
+
+const section15Index = ref<number>(0);
+
+const emits = defineEmits<{
+  (e: 'update:isValid', data: boolean): void;
+  (e: 'update:section15', data: Array<SdsSection15>): void;
+}>();
+
+const parseSection15 = (section15: SdsSection15): void => {
+  updatedSection15.applicable = section15.applicable;
+  updatedSection15.law = section15.law;
+  updatedSection15.material_list = structuredClone(section15.material_list);
+  updatedSection15.regulation1 = section15.regulation1;
+  updatedSection15.regulation2 = section15.regulation2;
+  updatedSection15.regulation3 = section15.regulation3;
+  updatedSection15.regulation4 = section15.regulation4;
+  updatedSection15.regulation5 = section15.regulation5;
 };
 
-const convCasList = (casList: any, i: number): Array<FormItem | string> => {
-  const list: Array<string> = casList.map((x) => {
-    return x.cas_number;
-  });
-  return list;
+const editSection15 = () => {
+  const data = [...structuredClone(props.section15)];
+  data[section15Index.value] = structuredClone(updatedSection15);
+
+  emits('update:section15', data);
 };
 
-const updateIsValid = (e: boolean) => {
-  emits('update:isValid', e);
-};
-
-const extractJapaneseLawName = (text) => {
-  const parts = text.split(';');
+const extractJapaneseLawName = (text: string): string => {
+  const parts: Array<string> = text.split(';');
   if (parts.length <= 1) {
     return text;
   }
   return parts[0].trim() + ' ; ' + parts[1].trim();
 };
 
-const extractJapaneseRegulationName = (text) => {
-  const parts = text.split(';');
-  if (parts.length <= 1) {
-    return text;
-  }
-  return parts[0].trim();
-};
-
-const deleteSelectedLaw = (index) => {
-  const data = { ...props.section15 };
-  data.law = '';
-  data.regulation1 = '';
-  data.regulation2 = '';
-  data.regulation3 = '';
-  data.regulation4 = '';
-  data.regulation5 = '';
-  emits('update:section15', data);
-};
-
-const updateLaw = (e: null | string | FormItem) => {
-  const data = { ...props.section15 };
-
-  if (e == null) {
-    data.law = '';
-  } else if (typeof e == 'string') {
-    data.law = e;
-  } else if (e?.text) {
-    data.law = e.text;
-  } else {
-    data.law = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const deleteSelectedRegulation1 = (index) => {
-  const data = { ...props.section15 };
-  data.regulation1 = '';
-  data.regulation2 = '';
-  data.regulation3 = '';
-  data.regulation4 = '';
-  data.regulation5 = '';
-  emits('update:section15', data);
-};
-
-const deleteSelectedRegulation2 = (index) => {
-  const data = { ...props.section15 };
-  data.regulation2 = '';
-  data.regulation3 = '';
-  data.regulation4 = '';
-  data.regulation5 = '';
-  emits('update:section15', data);
-};
-
-const deleteSelectedRegulation3 = (index) => {
-  const data = { ...props.section15 };
-  data.regulation3 = '';
-  data.regulation4 = '';
-  data.regulation5 = '';
-  emits('update:section15', data);
-};
-
-const deleteSelectedRegulation4 = (index) => {
-  const data = { ...props.section15 };
-  data.regulation4 = '';
-  data.regulation5 = '';
-  emits('update:section15', data);
-};
-
-const deleteSelectedRegulation5 = (index) => {
-  const data = { ...props.section15 };
-  data.regulation5 = '';
-  emits('update:section15', data);
-};
-
-const updateRegulation1 = (e: null | string | FormItem) => {
-  const data = { ...props.section15 };
-
-  if (e == null) {
-    data.regulation1 = '';
-  } else if (typeof e == 'string') {
-    data.regulation1 = e;
-  } else if (e?.text) {
-    data.regulation1 = e.text;
-  } else {
-    data.regulation1 = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const updateRegulation2 = (e: null | string | FormItem) => {
-  const data = { ...props.section15 };
-
-  if (e == null) {
-    data.regulation2 = '';
-  } else if (typeof e == 'string') {
-    data.regulation2 = e;
-  } else if (e?.text) {
-    data.regulation2 = e.text;
-  } else {
-    data.regulation2 = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const updateRegulation3 = (e: null | string | FormItem) => {
-  const data = { ...props.section15 };
-
-  if (e == null) {
-    data.regulation3 = '';
-  } else if (typeof e == 'string') {
-    data.regulation3 = e;
-  } else if (e?.text) {
-    data.regulation3 = e.text;
-  } else {
-    data.regulation3 = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const updateRegulation4 = (e: null | string | FormItem) => {
-  const data = { ...props.section15 };
-
-  if (e == null) {
-    data.regulation4 = '-';
-  } else if (typeof e == 'string') {
-    data.regulation4 = e;
-  } else if (e?.text) {
-    data.regulation4 = e.text;
-  } else {
-    data.regulation4 = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const updateRegulation5 = (e: null | string | FormItem) => {
-  const data = { ...props.section15 };
-
-  if (e == null) {
-    data.regulation5 = '-';
-  } else if (typeof e == 'string') {
-    data.regulation5 = e;
-  } else if (e?.text) {
-    data.regulation5 = e.text;
-  } else {
-    data.regulation5 = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const updateMaterialName = (e: string | FormItem, i: number) => {
-  const data = { ...props.section15 };
-
-  if (typeof e == 'string') {
-    data.material_list[i].material_name = e;
-  } else if (e?.text) {
-    data.material_list[i].material_name = e.text;
-  } else {
-    data.material_list[i].material_name = '';
-  }
-
-  emits('update:section15', data);
-};
-
-const updateMaterialList = (e: null | string | FormItem) => {
-  const data = [...props.materialFormItems];
-  if (typeof e == 'string') {
-    data.push({
-      text: e,
-      value: e,
-    });
-  } else if (e?.text) {
-    data.push({
-      text: String(e.value),
-      value: e.value,
-    });
-  }
-
-  emits('update:materialFormItems', uniqBy(data, 'value'));
-};
-
-const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
-  const data = { ...props.section15 };
-  data.material_list[i].cas_list = [];
-
-  for (const cas of e) {
-    if (typeof cas == 'string') {
-      data.material_list[i].cas_list.push({
-        id: 0,
-        sds_id: '',
-        sds_section15_material_id: data.material_list[i].id,
-        cas_number: cas,
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      });
-    } else if (cas?.text) {
-      data.material_list[i].cas_list.push({
-        id: 0,
-        sds_id: '',
-        sds_section15_material_id: data.material_list[i].id,
-        cas_number: cas.text,
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      });
-    } else {
-      data.material_list[i].cas_list.push({
-        id: 0,
-        sds_id: '',
-        sds_section15_material_id: data.material_list[i].id,
-        cas_number: cas.text,
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      });
-    }
-  }
-
-  emits('update:section15', data);
-};
-
-const updateCasList = (e: Array<string | FormItem>) => {
-  const data = [...props.casFormItems];
-
-  for (const item of e) {
-    if (typeof item == 'string') {
-      data.push({
-        text: item,
-        value: item,
-      });
-    } else if (item.value) {
-      data.push({
-        text: String(item.value),
-        value: item.value,
-      });
-    }
-  }
-
-  emits('update:casFormItems', uniqBy(data, 'value'));
-};
-
-const addMaterial = (): void => {
-  const data = { ...props.section15 };
-
-  data.material_list.push({
-    id: 0,
-    sds_id: props.section15.sds_id,
-    sds_section15_id: props.section15.id,
-    material_name: '',
-    cas_list: [],
-    created_at: '',
-    updated_at: '',
+const addSection15 = (): void => {
+  const data: Array<SdsSection15> = structuredClone(props.section15);
+  data.push({
+    ...structuredClone(newSection15),
+    sds_id: props.products[props.productIndex].sds_id,
+    sds_product_id: props.products[props.productIndex].id,
+    law: newSection15.law,
+    regulation1: newSection15.regulation1,
+    regulation2: newSection15.regulation2,
+    regulation3: newSection15.regulation3,
+    regulation4: newSection15.regulation4,
+    regulation5: newSection15.regulation5,
+    applicable: newSection15.applicable,
+    created_at: DateTime.utc().toString(),
+    updated_at: DateTime.utc().toString(),
     deleted_at: null,
+    material_list: [],
   });
 
   emits('update:section15', data);
 };
 
-const deleteMaterial = (materialIndex: number): void => {
-  const data = { ...props.section15 };
+const clearNewSection15Form = () => {
+  newSection15.applicable = false;
+  newSection15.law = '';
+  newSection15.regulation1 = '';
+  newSection15.regulation2 = '';
+  newSection15.regulation3 = '';
+  newSection15.regulation4 = '';
+  newSection15.regulation5 = '';
+  newSection15.material_list.splice(0);
+  newSection15.deleted_at = null;
+};
 
-  const deleted_at = DateTime.local().toString();
-  data.material_list[materialIndex].deleted_at = deleted_at;
-  for (let j = 0; j < data.material_list[materialIndex].cas_list.length; j++) {
-    data.material_list[materialIndex].cas_list[j].deleted_at = deleted_at;
-  }
+const deleteSection15Data = (): void => {
+  const data = props.section15;
+  data[section15Index.value].deleted_at = DateTime.utc().toString();
+  data[section15Index.value].material_list.forEach((material: SdsSection15Material) => {
+    material.deleted_at = DateTime.utc().toString();
+    material.cas_list.forEach((cas: SdsSection15Cas) => {
+      cas.deleted_at = DateTime.utc().toString();
+    });
+  });
 
   emits('update:section15', data);
 };
 
-const deleteData = (): void => {
-  const data = { ...props.section15 };
-
-  const deleted_at = DateTime.local().toString();
-  data.deleted_at = deleted_at;
-  for (let i = 0; i < data.material_list.length; i++) {
-    data.material_list[i].deleted_at = deleted_at;
-    for (let j = 0; j < data.material_list[i].cas_list.length; j++) {
-      data.material_list[i].cas_list[j].deleted_at = deleted_at;
-    }
-  }
+const rescueSection15Data = (): void => {
+  const data = props.section15;
+  data[section15Index.value].deleted_at = null;
+  data[section15Index.value].material_list.forEach((material: SdsSection15Material) => {
+    material.deleted_at = null;
+    material.cas_list.forEach((cas: SdsSection15Cas) => {
+      cas.deleted_at = null;
+    });
+  });
 
   emits('update:section15', data);
 };
 
-const findSelected = (list: LawItem[], value: string): ComputedChildren => {
-  const selected = list.find((item) => item.value === value);
-  return selected && selected.children ? selected.children : [];
+const openAddSection15Modal = (): void => {
+  modalAddSection15.value = true;
 };
 
-const selectedLawChildren = computed<ComputedChildren>(() => {
-  return findSelected(section15List, props.section15.law);
-});
+const closeAddSection15Modal = (): void => {
+  modalAddSection15.value = false;
+};
 
-const selectedRegulation1Children = computed<ComputedChildren>(() => {
-  return findSelected(selectedLawChildren.value, props.section15.regulation1);
-});
+const openEditSection15Modal = (): void => {
+  modalEditSection15.value = true;
+};
+
+const closeEditSection15Modal = (): void => {
+  modalEditSection15.value = false;
+};
+
 const openDeleteSection15Modal = (): void => {
-  deleteSection15Modal.value = true;
+  modalDeleteSection15.value = true;
 };
-const closeDeleteSection15Modal = (): void => {
-  deleteSection15Modal.value = false;
-};
-const openDeleteSection15MaterialModal = (): void => {
-  deleteSection15MaterialModal.value = true;
-};
-const closeDeleteSection15MaterialModal = (): void => {
-  deleteSection15MaterialModal.value = false;
-};
-onMounted((): void => {
-  if (form.value) {
-    form.value.validate();
-  }
-});
 
-onUpdated((): void => {
+const closeDeleteSection15Modal = (): void => {
+  modalDeleteSection15.value = false;
+};
+
+const openRescueSection15Modal = (): void => {
+  modalRescueSection15.value = true;
+};
+
+const closeRescueSection15Modal = (): void => {
+  modalRescueSection15.value = false;
+};
+
+onMounted((): void => {
   if (form.value) {
     form.value.validate();
   }
