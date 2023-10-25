@@ -8,9 +8,24 @@
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
-          <td class="content-item-title col-4">ファイル名</td>
+          <td class="content-item-title col-4">SDS ID</td>
           <td>
+            {{ uuid }}
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">SDS名</td>
+          <td v-if="!isEditing">
             {{ name }}
+          </td>
+          <td v-else>
+            <v-text-field
+              v-model="calcName"
+              :rules="[hasPdfExtension]"
+              label="SDS名"
+              class="sds-input"
+              data-cy="input__sds-table-section0__replaced_name"
+            />
           </td>
         </tr>
         <tr>
@@ -673,6 +688,10 @@ const props = defineProps({
   },
   statusId: {
     type: Number,
+    default: null,
+  },
+  uuid: {
+    type: String,
     default: null,
   },
   name: {

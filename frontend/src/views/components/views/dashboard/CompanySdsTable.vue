@@ -252,7 +252,7 @@ const exportCreateSimple = (sdsId: string) => {
 
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
-  { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
+  { text: 'SDS名', value: 'name', sortable: false, width: '200px' },
   { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
   { text: 'ステータス', value: 'status_id', sortable: false, width: '120px' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },

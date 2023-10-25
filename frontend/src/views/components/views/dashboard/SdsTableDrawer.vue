@@ -166,6 +166,7 @@
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
+                :uuid="uuid"
                 :name="name"
                 :createdAt="createdAt"
                 :publishedAt="publishedAt"
@@ -177,6 +178,7 @@
                 :statusList="statusList"
                 :productIndex.sync="productIndex"
                 :products="products"
+                @update:name="updateName"
                 @update:publishedAt="updatePublishedAt"
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
@@ -608,6 +610,7 @@ const emits = defineEmits<{
   (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:materialFormItems', data: Array<FormItem>): void;
   (e: 'update:casFormItems', data: Array<FormItem>): void;
+  (e: 'update:name', d: string): void;
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
@@ -720,6 +723,10 @@ const currentDnelDmels = computed((): Array<SdsSection8DNELDMEL> => {
 const currentSection15 = computed((): Array<SdsSection15> => {
   return props.products[productIndex.value]?.sds_section15_list;
 });
+
+const updateName = (e: string) => {
+  emits('update:name', e);
+};
 
 const showPrevSds = () => {
   emits('showPrevSds');
