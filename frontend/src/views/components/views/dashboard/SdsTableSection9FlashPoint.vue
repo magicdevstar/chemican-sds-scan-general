@@ -1,42 +1,8 @@
 <template>
   <div>
-    <template v-if="isEditing">
-			<v-container>
-				<v-row>
-					<v-col>
-						<SdsSection9FlashPointForm
-							:isEditing="isEditing"
-							:isValid.sync="isValidNewFlashPoint"
-							:flashPointUnit.sync="newFlashPoint.flash_point_unit"
-							:flashPointMin.sync="newFlashPoint.flash_point_min"
-							:flashPointMax.sync="newFlashPoint.flash_point_max"
-							:flashPointInequaritySignMin.sync="newFlashPoint.flash_point_inequarity_sign_min"
-							:flashPointInequaritySignMax.sync="newFlashPoint.flash_point_inequarity_sign_max"
-							:measurementMethod.sync="newFlashPoint.measurement_method"
-							:flashPointInequaritySign.sync="newFlashPointInequaritySign"
-						/>
-					</v-col>
-				</v-row>
-				<v-row>
-					<v-col aria-controls="2">
-						<v-btn
-							:disabled="!isEditing || !isValidNewFlashPoint"
-							@click="addFlashPoint(), clearNewForm()"
-							color="primary"
-							height="56"
-							data-cy="input__sds-table-section9_flash_point__new-add-button"
-							>
-							以上の引火点を登録する
-							</v-btn>
-					</v-col>
-				</v-row>
-			</v-container>
-    </template>
-    <v-divider></v-divider>
     <template>
       <v-expansion-panels readonly multiple flat v-model="expanded">
         <v-expansion-panel>
-          <v-divider></v-divider>
           <v-expansion-panel-content class="primary-bg">
 						<v-data-table
 							:headers="headerSection9"
@@ -76,6 +42,7 @@
 									x-small
 									fab
 									depressed
+									outlined
 									color="primary"
 									class="mr-2"
 								>
@@ -91,6 +58,7 @@
 									x-small
 									fab
 									depressed
+									outlined
 									color="error"
 								>
 									<v-icon>mdi-delete</v-icon>
@@ -105,10 +73,27 @@
 									x-small
 									fab
 									depressed
+									outlined
 									color="primary"
 								>
 									<v-icon>mdi-delete-clock-outline</v-icon>
 								</v-btn>
+							</template>
+							<template v-slot:foot>
+								<tr>
+									<td colspan="8">
+										<v-btn
+											v-if="isEditing"
+											block
+											outlined
+											color="primary"
+											width="100%"
+											@click="openNewFlashPointModal"
+										>
+											<v-icon> mdi-plus </v-icon>沸点を追加
+										</v-btn>
+									</td>
+								</tr>
 							</template>
 						</v-data-table>
           </v-expansion-panel-content>
@@ -216,6 +201,54 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <v-dialog v-if="isEditing" v-model="modalNewFlashPoint">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          引火点のデータを作成してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+					<v-container>
+						<v-row>
+							<v-col>
+								<SdsSection9FlashPointForm
+									:isEditing="isEditing"
+									:isValid.sync="isValidNewFlashPoint"
+									:flashPointUnit.sync="newFlashPoint.flash_point_unit"
+									:flashPointMin.sync="newFlashPoint.flash_point_min"
+									:flashPointMax.sync="newFlashPoint.flash_point_max"
+									:flashPointInequaritySignMin.sync="newFlashPoint.flash_point_inequarity_sign_min"
+									:flashPointInequaritySignMax.sync="newFlashPoint.flash_point_inequarity_sign_max"
+									:measurementMethod.sync="newFlashPoint.measurement_method"
+									:flashPointInequaritySign.sync="newFlashPointInequaritySign"
+								/>
+							</v-col>
+						</v-row>
+					</v-container>
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeNewFlashPointModal">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidNewFlashPoint"
+            @click="
+              addFlashPoint();
+              closeNewFlashPointModal();
+							clearNewForm();
+            "
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -267,6 +300,15 @@ const flashPointIndex = ref<number>(0);
 const modalDeleteFlashPoint = ref<boolean>(false);
 const modalRescueFlashPoint = ref<boolean>(false);
 const modalEditFlashPoint = ref<boolean>(false);
+const modalNewFlashPoint = ref<boolean>(false);
+
+const openNewFlashPointModal = (): void => {
+  modalNewFlashPoint.value = true;
+};
+
+const closeNewFlashPointModal = (): void => {
+  modalNewFlashPoint.value = false;
+};
 
 const openDeleteFlashPointModal = (): void => {
   modalDeleteFlashPoint.value = true;

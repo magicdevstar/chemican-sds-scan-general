@@ -327,39 +327,29 @@
 
               <SdsTableSection9
                 v-if="products.length"
+                :isEditing="isEditing"
                 :productIndex.sync="productIndex"
                 :products="products"
                 :section9="products[productIndex].sds_section9_list"
-                :isEditing="isEditing"
                 @update:section9="updateSection9"
               />
+
+              <SdsTableSection9FlashPoint
+                v-if="products.length"
+                :flashPointList="products[productIndex].sds_section9_flash_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewFlashPoint"
+                @update:flashPointList="updateSection9FlashPoint"
+              />
+
+              <SdsTableSection9BoilingPoint
+                v-if="products.length"
+                :boilingPointList="products[productIndex].sds_section9_boiling_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewBoilingPoint"
+                @update:boilingPointList="updateSection9BoilingPoint"
+              />
             </v-card>
-
-            <v-card elevation="0" class="sds-detail-table mb-5">
-                <v-card-text>
-                  <div class="content-subtitle">9. 引火点</div>
-                </v-card-text>
-                <SdsTableSection9FlashPoint
-                  v-if="products.length"
-                  :flashPointList="products[productIndex].sds_section9_flash_point_list"
-                  :isEditing="isEditing"
-                  :isValid.sync="isValidSection9NewFlashPoint"
-                  @update:flashPointList="updateSection9FlashPoint"
-                />
-              </v-card>
-
-              <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-                <v-card-text>
-                  <div class="content-subtitle">9. 沸点</div>
-                </v-card-text>
-                <SdsTableSection9BoilingPoint
-                  v-if="products.length"
-                  :boilingPointList="products[productIndex].sds_section9_boiling_point_list"
-                  :isEditing="isEditing"
-                  :isValid.sync="isValidSection9NewBoilingPoint"
-                  @update:boilingPointList="updateSection9BoilingPoint"
-                />
-              </v-card>
 
             <!-- Section14 -->
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -797,6 +787,20 @@ const updateSection9 = (e: Array<SdsSection9>) => {
 
   emits('update:products', updatedData);
 };
+
+const updateSection9FlashPoint = (e: Array<SdsSection9FlashPoint>): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_flash_point_list = e;
+
+  emits('update:products', updatedData);
+}
+
+const updateSection9BoilingPoint = (e: Array<SdsSection9BoilingPoint>): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_boiling_point_list = e;
+
+  emits('update:products', updatedData);
+}
 
 const updateUnNumber = (e: string) => {
   emits('update:unNumber', e);

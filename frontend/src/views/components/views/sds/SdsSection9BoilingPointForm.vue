@@ -150,7 +150,7 @@ const updateIsValid = (e: boolean): void => {
 };
 
 const updateBoilingPointUnit = (e: string): void => {
-	emits('update:boilingPointUnit', e.value ?? e);
+	emits('update:boilingPointUnit', e);
 }
 
 const updateBoilingPointMin = (e: string): void => {

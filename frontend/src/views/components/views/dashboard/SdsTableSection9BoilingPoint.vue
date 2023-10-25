@@ -1,120 +1,103 @@
 <template>
 	<div>
-    <template v-if="isEditing">
-			<v-container>
-				<v-row>
-					<v-col>
-						<SdsSection9BoilingPointForm
-							:isEditing="isEditing"
-							:isValid.sync="isValidNewBoilingPoint"
-							:boilingPointUnit.sync="newBoilingPoint.boiling_point_unit"
-							:boilingPointMin.sync="newBoilingPoint.boiling_point_min"
-							:boilingPointMax.sync="newBoilingPoint.boiling_point_max"
-							:boilingPointInequaritySignMin.sync="newBoilingPoint.boiling_point_inequarity_sign_min"
-							:boilingPointInequaritySignMax.sync="newBoilingPoint.boiling_point_inequarity_sign_max"
-							:measurementMethod.sync="newBoilingPoint.measurement_method"
-							:boilingPointInequaritySign.sync="newBoilingPointInequaritySign"
-						/>
-					</v-col>
-				</v-row>
-				<v-row>
-					<v-col aria-controls="2" class="add-button-position">
-						<v-btn
-							:disabled="!isEditing || !isValidNewBoilingPoint"
-							@click="addBoilingPoint(), clearNewForm()"
-							color="primary"
-							height="56"
-							data-cy="input__sds-table-section9_boiling_point__new-add-button"
+		<v-expansion-panels readonly multiple flat v-model="expanded">
+			<v-expansion-panel>
+				<v-expansion-panel-content class="pt-3 primary-bg">
+					<v-data-table
+						:headers="headerSection9"
+						:items="boilingPointList"
+						:items-per-page="boilingPointList.length"
+						hide-default-footer
+						no-data-text="データが登録されていません"
+						data-cy="sds_table_section3_admin_section9_data-table"
+						class="primary-bg"
+					>
+						<template v-slot:item.boilingPoint="{ item }">
+							<div
+								:style="{
+									textDecoration: item.deleted_at ? 'line-through' : 'none',
+								}"
 							>
-							以上の沸点を登録する
+								{{ parseBoilingPoint(item) }}
+							</div>
+						</template>
+						<template v-slot:item.boilingPointMeasurement="{ item }">
+							<div
+								:style="{
+									textDecoration: item.deleted_at ? 'line-through' : 'none',
+								}"
+							>
+								{{ item.measurement_method }}
+							</div>
+						</template>
+						<template v-slot:item.action="{ item, index }" v-if="isEditing">
+							<v-btn
+								@click="
+									boilingPointIndex = index;
+									openEditBoilingPointModal();
+									bindBoilingPoint();
+								"
+								:disabled="!isEditing || !!item.deleted_at"
+								x-small
+								fab
+								depressed
+								outlined
+								color="primary"
+								class="mr-2"
+							>
+								<v-icon>mdi-pencil</v-icon>
 							</v-btn>
-					</v-col>
-				</v-row>
-			</v-container>
-    </template>
-    <v-divider></v-divider>
-    <template>
-      <v-expansion-panels readonly multiple flat v-model="expanded">
-        <v-expansion-panel>
-          <v-divider></v-divider>
-          <v-expansion-panel-content class="pt-3 primary-bg">
-						<v-data-table
-							:headers="headerSection9"
-							:items="boilingPointList"
-							:items-per-page="boilingPointList.length"
-							hide-default-footer
-							no-data-text="データが登録されていません"
-							data-cy="sds_table_section3_admin_section9_data-table"
-							class="primary-bg"
-						>
-							<template v-slot:item.boilingPoint="{ item }">
-								<div
-									:style="{
-										textDecoration: item.deleted_at ? 'line-through' : 'none',
-									}"
-								>
-									{{ parseBoilingPoint(item) }}
-								</div>
-							</template>
-							<template v-slot:item.boilingPointMeasurement="{ item }">
-								<div
-									:style="{
-										textDecoration: item.deleted_at ? 'line-through' : 'none',
-									}"
-								>
-									{{ item.measurement_method }}
-								</div>
-							</template>
-							<template v-slot:item.action="{ item, index }" v-if="isEditing">
-								<v-btn
-									@click="
-										boilingPointIndex = index;
-										openEditBoilingPointModal();
-										bindBoilingPoint();
-									"
-									:disabled="!isEditing || !!item.deleted_at"
-									x-small
-									fab
-									depressed
-									color="primary"
-									class="mr-2"
-								>
-									<v-icon>mdi-pencil</v-icon>
-								</v-btn>
-								<v-btn
-									v-if="!item.deleted_at"
-									@click="
-										openDeleteBoilingPointModal();
-										boilingPointIndex = index;
-									"
-									:disabled="!isEditing || !!item.deleted_at"
-									x-small
-									fab
-									depressed
-									color="error"
-								>
-									<v-icon>mdi-delete</v-icon>
-								</v-btn>
-								<v-btn
-									v-else
-									:disabled="!isEditing || !item.deleted_at"
-									@click="
-										boilingPointIndex = index;
-										openRescueBoilingPointModal();
-									"
-									x-small
-									fab
-									depressed
-									color="primary"
-								>
-									<v-icon>mdi-delete-clock-outline</v-icon>
-								</v-btn>
-							</template>
-						</v-data-table>
-          </v-expansion-panel-content>
-        </v-expansion-panel>
-      </v-expansion-panels>
-    </template>
+							<v-btn
+								v-if="!item.deleted_at"
+								@click="
+									openDeleteBoilingPointModal();
+									boilingPointIndex = index;
+								"
+								:disabled="!isEditing || !!item.deleted_at"
+								x-small
+								fab
+								depressed
+								outlined
+								color="error"
+							>
+								<v-icon>mdi-delete</v-icon>
+							</v-btn>
+							<v-btn
+								v-else
+								:disabled="!isEditing || !item.deleted_at"
+								@click="
+									boilingPointIndex = index;
+									openRescueBoilingPointModal();
+								"
+								x-small
+								fab
+								depressed
+								outlined
+								color="primary"
+							>
+								<v-icon>mdi-delete-clock-outline</v-icon>
+							</v-btn>
+						</template>
+						<template v-slot:foot>
+							<tr>
+								<td colspan="8">
+									<v-btn
+										v-if="isEditing"
+										block
+										outlined
+										color="primary"
+										width="100%"
+										@click="openNewBoilingPointModal"
+									>
+										<v-icon> mdi-plus </v-icon>沸点を追加
+									</v-btn>
+								</td>
+							</tr>
+						</template>
+					</v-data-table>
+				</v-expansion-panel-content>
+			</v-expansion-panel>
+		</v-expansion-panels>
     <v-dialog v-if="isEditing" v-model="modalDeleteBoilingPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
@@ -216,6 +199,47 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <v-dialog v-if="isEditing" v-model="modalNewBoilingPoint">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          沸点のデータを登録してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+					<SdsSection9BoilingPointForm
+						:isEditing="isEditing"
+						:isValid.sync="isValidUpdatedBoilingPoint"
+						:boilingPointUnit.sync="newBoilingPoint.boiling_point_unit"
+						:boilingPointMin.sync="newBoilingPoint.boiling_point_min"
+						:boilingPointMax.sync="newBoilingPoint.boiling_point_max"
+						:boilingPointInequaritySignMin.sync="newBoilingPoint.boiling_point_inequarity_sign_min"
+						:boilingPointInequaritySignMax.sync="newBoilingPoint.boiling_point_inequarity_sign_max"
+						:measurementMethod.sync="newBoilingPoint.measurement_method"
+						:boilingPointInequaritySign.sync="newBoilingPointInequaritySign"
+					/>
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeNewBoilingPointModal">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidUpdatedBoilingPoint"
+            @click="
+              addBoilingPoint();
+              closeNewBoilingPointModal();
+            "
+          >
+            変更する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 	</div>
 </template>
 
@@ -264,9 +288,18 @@ const updatedBoilingPointInequaritySign = ref<number>(0);
 
 const boilingPointIndex = ref<number>(0);
 
+const modalNewBoilingPoint = ref<boolean>(false);
 const modalDeleteBoilingPoint = ref<boolean>(false);
 const modalRescueBoilingPoint = ref<boolean>(false);
 const modalEditBoilingPoint = ref<boolean>(false);
+
+const openNewBoilingPointModal = (): void => {
+  modalNewBoilingPoint.value = true;
+};
+
+const closeNewBoilingPointModal = (): void => {
+  modalNewBoilingPoint.value = false;
+};
 
 const openDeleteBoilingPointModal = (): void => {
   modalDeleteBoilingPoint.value = true;
