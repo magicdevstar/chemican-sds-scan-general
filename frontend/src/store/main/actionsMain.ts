@@ -97,13 +97,29 @@ export const actionsMain = {
     }
   ) {
     try {
-      await generalApi.signUp(payload);
+      const response = await generalApi.signUp(payload);
       commitAddNotification(context, {
         content:
           '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
         color: 'success',
       });
-      await dispatchLogOut(context);
+
+      const loginResponse = await generalApi.logInGetToken(
+        payload.email,
+        payload.password
+      );
+      const token = loginResponse.data.access_token;
+      if (token) {
+        saveLocalToken(token);
+        commitSetToken(context, token);
+        commitSetLoggedIn(context, true);
+        commitSetLogInError(context, false);
+        await dispatchGetUserProfile(context);
+        await dispatchGetCompany(context, {
+          companyId: context.state.userProfile?.company_id ?? '',
+        });
+        await dispatchRouteLoggedIn(context);
+      }
     } catch (err) {
       commitSetLogInError(context, true);
       commitAddNotification(context, {
@@ -264,6 +280,7 @@ export const actionsMain = {
           company_id: response.data.company_id,
           is_active: response.data.is_active,
           role_id: response.data.role_id,
+          created_at: response.data.created_at,
         });
       }
     } catch (error) {
@@ -301,6 +318,7 @@ export const actionsMain = {
         company_id: response.data.company_id,
         is_active: response.data.is_active,
         role_id: response.data.role_id,
+        created_at: response.data.created_at,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -343,6 +361,7 @@ export const actionsMain = {
             company_id: response.data.company_id,
             is_active: response.data.is_active,
             role_id: response.data.role_id,
+            created_at: response.data.created_at,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
