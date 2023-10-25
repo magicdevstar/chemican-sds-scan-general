@@ -269,75 +269,52 @@
               <v-card-text>
                 <div class="content-subtitle">8. 曝露限界値</div>
               </v-card-text>
-              <div class="mx-auto mb-5 ml-5">
-                <div class="text-subtitle-1">皮膚の保護具</div>
-                <SdsTableSection8
-                  :isValid.sync="isValidSection8[index]"
-                  v-for="(section8, index) in sdsSection8List"
-                  :section8="section8"
-                  :isEditing="isEditing"
-                  @update:section8="updateSection8($event, index)"
-                />
-              </div>
+              <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
+              <SdsTableSection8
+                :isValid.sync="isValidSection8[index]"
+                v-for="(section8, index) in sdsSection8List"
+                :section8="section8"
+                :isEditing="isEditing"
+                @update:section8="updateSection8($event, index)"
+                class="mx-5 mb-2"
+              />
               <!-- section8 exposure -->
-              <v-expansion-panels readonly multiple flat v-model="expanded">
-                <v-expansion-panel>
-                  <v-expansion-panel-header
-                    ><span class="font-weight-bold"
-                      >ACGIH・ACGIH OEL</span
-                    ></v-expansion-panel-header
-                  >
-                  <v-divider></v-divider>
-                  <v-expansion-panel-content class="pt-3 primary-bg">
-                    <SdsTableSection8ACGIH
-                      v-if="products.length"
-                      :acgihs="currentAcgihs"
-                      :products="products"
-                      :productIndex.sync="productIndex"
-                      :isEditing="isEditing"
-                      @update:acgih="updateSection8ACGIH"
-                    /> 
-                  </v-expansion-panel-content>
-                </v-expansion-panel>
-              </v-expansion-panels>
-              <v-expansion-panels readonly multiple flat v-model="expanded">
-                <v-expansion-panel>
-                  <v-expansion-panel-header
-                    ><span class="font-weight-bold"
-                      >日本産業衛生学会（産衛学会） ; Japanese Society of Occupational Health（JSOH）、OEL</span
-                    ></v-expansion-panel-header
-                  >
-                  <v-divider></v-divider>
-                  <v-expansion-panel-content class="pt-3 primary-bg">
-                    <SdsTableSection8JSOH
-                      v-if="products.length"
-                      :jsohs="currentJsohs"
-                      :products="products"
-                      :isEditing="isEditing"
-                      @update:jsoh="updateSection8JSOH"
-                    /> 
-                  </v-expansion-panel-content>
-                </v-expansion-panel>
-              </v-expansion-panels>
-              <v-expansion-panels readonly multiple flat v-model="expanded">
-                <v-expansion-panel>
-                  <v-expansion-panel-header
-                    ><span class="font-weight-bold"
-                      >DNEL・DMEL</span
-                    ></v-expansion-panel-header
-                  >
-                  <v-divider></v-divider>
-                  <v-expansion-panel-content class="pt-3 primary-bg">
-                    <SdsTableSection8DNELDMEL
-                      v-if="products.length"
-                      :dnelDmels="currentDnelDmels"
-                      :products="products"
-                      :isEditing="isEditing"
-                      @update:dnelDmel="updateSection8DNELDMEL"
-                    /> 
-                  </v-expansion-panel-content>
-                </v-expansion-panel>
-              </v-expansion-panels>
+              <div class="text-subtitle-1 ml-5">
+                ACGIH・ACGIH OEL
+              </div>
+              <SdsTableSection8ACGIH
+                v-if="products.length"
+                :acgihs="currentAcgihs"
+                :products="products"
+                :productIndex.sync="productIndex"
+                :isEditing="isEditing"
+                @update:acgih="updateSection8ACGIH"
+                class="mx-5 mb-5"
+              /> 
+
+              <div class="text-subtitle-1 ml-5">
+                日本産業衛生学会（産衛学会） ; Japanese Society of Occupational Health（JSOH）、OEL
+              </div>
+              <SdsTableSection8JSOH
+                v-if="products.length"
+                :jsohs="currentJsohs"
+                :products="products"
+                :isEditing="isEditing"
+                @update:jsoh="updateSection8JSOH"
+                class="mx-5 mb-5"
+              /> 
+
+              <div class="text-subtitle-1 ml-5">
+                DNEL・DMEL
+              </div>
+              <SdsTableSection8DNELDMEL
+                v-if="products.length"
+                :dnelDmels="currentDnelDmels"
+                :products="products"
+                :isEditing="isEditing"
+                @update:dnelDmel="updateSection8DNELDMEL"
+                class="mx-5 mb-5"
+              /> 
             </v-card>
 
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
