@@ -6,6 +6,7 @@
     :loading="isLoading"
     :width="width"
     :disabled="disabled"
+    :data-cy="dataCy"
   >
     {{ text }}
   </v-btn>
@@ -28,6 +29,11 @@ defineProps({
   width: {
     type: String,
     default: '100%',
+  },
+  dataCy: {
+    type: String,
+    default: 'submit',
+    required: false,
   },
 });
 </script>
