@@ -5,7 +5,7 @@
     @input="updateIsValid"
     ref="form"
   >
-    <v-simple-table class="pl-5 pr-5 pb-5">
+    <v-simple-table class="pa-5">
       <tbody>
         <tr>
           <td class="content-item-title col-4">爆発物</td>
@@ -537,25 +537,24 @@
             <v-row
               v-for="(toxicity, i) in reproductiveToxicities"
               style="position: relative"
+              v-show="!toxicity.deleted_at"
             >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
-                <v-overlay absolute :value="!!toxicity.deleted_at" opacity="0.2"
-                  >削除するアイテム</v-overlay
-                >
                 <v-btn
                   fab
                   color="error"
                   x-small
+                  outlined
                   @click="
                     openDeleteSection2ReproductiveToxicityModal(),
                       (selectedReproductiveToxicityIndex = i)
                   "
                 >
-                  <v-icon> mdi-minus </v-icon>
+                  <v-icon> mdi-delete </v-icon>
                 </v-btn>
               </v-col>
               <v-col cols="5">
@@ -651,19 +650,20 @@
                 </v-combobox>
               </v-col>
             </v-row>
-            <v-row>
+            <v-row class="my-1">
               <v-col
                 cols="12"
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
                 <v-btn
-                  fab
+                  block
+                  outlined
                   color="primary"
-                  x-small
-                  @click="addReproductiveToxicities"
+                  width="100%"
+                  @click="openAddSection2ReproductiveToxicityModal"
                 >
-                  <v-icon> mdi-plus </v-icon>
+                  <v-icon> mdi-plus </v-icon>危険有害性情報を追加
                 </v-btn>
               </v-col>
             </v-row>
@@ -679,10 +679,8 @@
                 exposure, i
               ) in specificTargetOrganToxicitySingleExposures"
               style="position: relative"
+              v-show="!exposure.deleted_at"
             >
-              <v-overlay absolute :value="!!exposure.deleted_at" opacity="0.2"
-                >削除するアイテム</v-overlay
-              >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
@@ -692,12 +690,13 @@
                   fab
                   color="error"
                   x-small
+                  outlined
                   @click="
                     openDeleteSection2SingleExposureModal(),
                       (selectedSingleExposureIndex = i)
                   "
                 >
-                  <v-icon> mdi-minus </v-icon>
+                  <v-icon> mdi-delete </v-icon>
                 </v-btn>
               </v-col>
               <v-col cols="5">
@@ -809,19 +808,20 @@
                 </v-combobox>
               </v-col>
             </v-row>
-            <v-row>
+            <v-row class="my-1">
               <v-col
                 cols="12"
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
                 <v-btn
-                  fab
+                  block
+                  outlined
                   color="primary"
-                  x-small
-                  @click="addSpecificTargetOrganToxicitySingleExposures"
+                  width="100%"
+                  @click="openAddSection2SingleExposureModal"
                 >
-                  <v-icon> mdi-plus </v-icon>
+                  <v-icon> mdi-plus </v-icon>危険有害性情報を追加
                 </v-btn>
               </v-col>
             </v-row>
@@ -837,10 +837,8 @@
                 exposure, i
               ) in specificTargetOrganToxicityRepeatedExposures"
               style="position: relative"
+              v-show="!exposure.deleted_at"
             >
-              <v-overlay absolute :value="!!exposure.deleted_at" opacity="0.2"
-                >削除するアイテム</v-overlay
-              >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
@@ -850,12 +848,13 @@
                   fab
                   color="error"
                   x-small
+                  outlined
                   @click="
                     openDeleteSection2RepeatedExposureModal(),
                       (selectedRepeatedExposureIndex = i)
                   "
                 >
-                  <v-icon> mdi-minus </v-icon>
+                  <v-icon> mdi-delete </v-icon>
                 </v-btn>
               </v-col>
               <v-col cols="5">
@@ -967,20 +966,20 @@
                 </v-combobox>
               </v-col>
             </v-row>
-            <v-row>
+            <v-row class="my-1">
               <v-col
                 cols="12"
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
                 <v-btn
-                  fab
+                  block
+                  outlined
                   color="primary"
-                  x-small
-                  v-if="isEditing"
-                  @click="addSpecificTargetOrganToxicityRepeatedExposureHazard"
+                  width="100%"
+                  @click="openAddSection2RepeatedExposureModal"
                 >
-                  <v-icon> mdi-plus </v-icon>
+                  <v-icon> mdi-plus </v-icon>危険有害性情報を追加
                 </v-btn>
               </v-col>
             </v-row>
@@ -1060,6 +1059,138 @@
         </tr>
       </tbody>
     </v-simple-table>
+    <v-dialog
+      v-if="isEditing && addSection2ReproductiveToxicityModal"
+      v-model="addSection2ReproductiveToxicityModal"
+      width="800"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          生殖毒性を入力してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <v-card-text>
+          <SdsSection2GHSReproductiveToxicityForm
+            :isEditing="isEditing"
+            :isValid.sync="isValidNewReproductiveToxicity"
+            :text.sync="newReproductiveToxicity.text"
+          />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="closeAddSection2ReproductiveToxicityModal()"
+          >
+            キャンセル
+          </v-btn>
+          <v-spacer></v-spacer>
+
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidNewReproductiveToxicity"
+            @click="
+              addReproductiveToxicities();
+              clearNewReproductiveToxicitiesForm();
+              closeAddSection2ReproductiveToxicityModal();
+            "
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>          
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && addSection2SingleExposureModal"
+      v-model="addSection2SingleExposureModal"
+      width="800"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          特定標的臓器・全身毒性（単回ばく露）のデータを入力してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          <SdsSection2GHSSingleExposureForm
+            :isEditing="isEditing"
+            :isValid.sync="isValidNewSingleExposure"
+            :text.sync="newSingleExposure.text"
+          />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="closeAddSection2SingleExposureModal()"
+            >
+            キャンセル
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidNewSingleExposure"
+            @click="
+              addSpecificTargetOrganToxicitySingleExposures();
+              clearNewSpecificTargetOrganToxicitySingleExposuresForm();
+              closeAddSection2SingleExposureModal();
+            "
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && addSection2RepeatedExposureModal"
+      v-model="addSection2RepeatedExposureModal"
+      width="800"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          特定標的臓器・全身毒性（反復ばく露）を入力してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          <SdsSection2GHSRepeatedExposureForm
+            :isEditing="isEditing"
+            :isValid.sync="isValidNewRepeatedExposure"
+            :text.sync="newRepeatedExposure.text"
+          />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="closeAddSection2RepeatedExposureModal()"
+            >
+            キャンセル
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidNewRepeatedExposure"
+            @click="
+              addSpecificTargetOrganToxicityRepeatedExposure();
+              clearNewSpecificTargetOrganToxicityRepeatedExposureForm();
+              closeAddSection2RepeatedExposureModal();
+            "
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
     <v-dialog
       v-if="isEditing && deleteSection2ReproductiveToxicityModal"
       v-model="deleteSection2ReproductiveToxicityModal"
@@ -1240,7 +1371,7 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref, watch, onUpdated } from 'vue';
+import { computed, onMounted, PropType, ref, reactive, onUpdated } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -1284,79 +1415,21 @@ import {
   section2GhsSpecificTargetOrganToxicitySingleHazardsList,
   section2GhsSubstancesAndMixturesList,
 } from '@/lib/formItem';
+import {
+  SdsSection2Ghs,
+  SdsSection2GhsReproductiveToxicity,
+  SdsSection2GhsToxicitySingleExposure,
+  SdsSection2GhsToxicityRepeatedExposure,
+} from '@/interfaces/model/general/sds';
+import {
+  NewSdsSection2GhsReproductiveToxicity,
+  NewSdsSection2GhsToxicityRepeatedExposure,
+  NewSdsSection2GhsToxicitySingleExposure,  
+} from '@/lib/constructor/model/general/sds';
 import { required, requiredSelection, hasNoNullTextArray, hasNoNullText } from '@/lib/rule';
-
-export interface SdsSection2Ghs {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  explosives: string;
-  flammableGases: string;
-  aerosols: string;
-  oxidizingGases: string;
-  gasesUnderPressure: string;
-  flammableLiquids: string;
-  flammableSolids: string;
-  selfReactive: string;
-  pyrophoricLiquids: string;
-  pyrophoricSolids: string;
-  selfHeating: string;
-  substancesAndMixtures: string;
-  oxidizingLiquids: string;
-  oxidizingSolids: string;
-  organicPeroxides: string;
-  corrosiveToMetals: string;
-  desensitizedExplosives: string;
-  acuteToxicityOral: string;
-  acuteToxicityDermal: string;
-  acuteToxicityInhalationGases: string;
-  acuteToxicityInhalationVapours: string;
-  acuteToxicityInhalationDusts: string;
-  acuteToxicityInhalationMists: string;
-  skinCorrosionIrritation: string;
-  seriousEyeDamageIrritation: string;
-  respiratorySensitization: string;
-  skinSensitization: string;
-  germCellMutagenicity: string;
-  carcinogenicity: string;
-  aspirationHazard: string;
-  hazardousToTheAquaticEnvironmentAcute: string;
-  hazardousToTheAquaticEnvironmentLongTerm: string;
-  hazardousToTheOzoneLayer: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface ReproductiveToxicity {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  text: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface ToxicitySingleExposure {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  text: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface ToxicityRepeatedExposure {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  text: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
+import SdsSection2GHSRepeatedExposureForm from '@/views/components/views/sds/SdsSection2GHSRepeatedExposureForm.vue';
+import SdsSection2GHSReproductiveToxicityForm from '@/views/components/views/sds/SdsSection2GHSReproductiveToxicityForm.vue';
+import SdsSection2GHSSingleExposureForm from '@/views/components/views/sds/SdsSection2GHSSingleExposureForm.vue';
 
 const props = defineProps({
   sdsSection2Ghs: {
@@ -1364,17 +1437,17 @@ const props = defineProps({
     required: true,
   },
   reproductiveToxicities: {
-    type: Array as PropType<Array<ReproductiveToxicity>>,
+    type: Array as PropType<Array<SdsSection2GhsReproductiveToxicity>>,
     required: true,
     default: () => [],
   },
   specificTargetOrganToxicitySingleExposures: {
-    type: Array as PropType<Array<ToxicitySingleExposure>>,
+    type: Array as PropType<Array<SdsSection2GhsToxicitySingleExposure>>,
     required: true,
     default: () => [],
   },
   specificTargetOrganToxicityRepeatedExposures: {
-    type: Array as PropType<Array<ToxicityRepeatedExposure>>,
+    type: Array as PropType<Array<SdsSection2GhsToxicityRepeatedExposure>>,
     required: true,
     default: () => [],
   },
@@ -1389,14 +1462,14 @@ const hint = '|(半角バーティカルバー)区切りでCSV出力時に複数
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:sdsSection2Ghs', data: SdsSection2Ghs): void;
-  (e: 'update:reproductiveToxicities', data: Array<ReproductiveToxicity>): void;
+  (e: 'update:reproductiveToxicities', data: Array<SdsSection2GhsReproductiveToxicity>): void;
   (
     e: 'update:specificTargetOrganToxicitySingleExposures',
-    data: Array<ToxicitySingleExposure>
+    data: Array<SdsSection2GhsToxicitySingleExposure>
   ): void;
   (
     e: 'update:specificTargetOrganToxicityRepeatedExposures',
-    data: Array<ToxicityRepeatedExposure>
+    data: Array<SdsSection2GhsToxicityRepeatedExposure>
   ): void;
 }>();
 
@@ -1404,10 +1477,37 @@ const form = ref<any | null>(null);
 const selectedReproductiveToxicityIndex = ref<number>(0);
 const selectedSingleExposureIndex = ref<number>(0);
 const selectedRepeatedExposureIndex = ref<number>(0);
+const newReproductiveToxicity = reactive<SdsSection2GhsReproductiveToxicity>({...NewSdsSection2GhsReproductiveToxicity});
+const newRepeatedExposure = reactive<SdsSection2GhsToxicityRepeatedExposure>({...NewSdsSection2GhsToxicityRepeatedExposure});
+const newSingleExposure = reactive<SdsSection2GhsToxicitySingleExposure>({...NewSdsSection2GhsToxicitySingleExposure});
 
+const addSection2ReproductiveToxicityModal = ref<boolean>(false);
+const addSection2SingleExposureModal = ref<boolean>(false);
+const addSection2RepeatedExposureModal = ref<boolean>(false);
 const deleteSection2ReproductiveToxicityModal = ref<boolean>(false);
 const deleteSection2SingleExposureModal = ref<boolean>(false);
 const deleteSection2RepeatedExposureModal = ref<boolean>(false);
+const isValidNewRepeatedExposure = ref<boolean>(false);
+const isValidNewReproductiveToxicity = ref<boolean>(false);
+const isValidNewSingleExposure = ref<boolean>(false);
+const openAddSection2ReproductiveToxicityModal = (): void => {
+  addSection2ReproductiveToxicityModal.value = true;
+};
+const openAddSection2SingleExposureModal = (): void => {
+  addSection2SingleExposureModal.value = true;
+};
+const openAddSection2RepeatedExposureModal = (): void => {
+  addSection2RepeatedExposureModal.value = true;
+};
+const closeAddSection2ReproductiveToxicityModal = (): void => {
+  addSection2ReproductiveToxicityModal.value = false;
+};
+const closeAddSection2SingleExposureModal = (): void => {
+  addSection2SingleExposureModal.value = false;
+};
+const closeAddSection2RepeatedExposureModal = (): void => {
+  addSection2RepeatedExposureModal.value = false;
+};
 const openDeleteSection2ReproductiveToxicityModal = (): void => {
   deleteSection2ReproductiveToxicityModal.value = true;
 };
@@ -2110,47 +2210,38 @@ const updateSpecificTargetOrganToxicityRepeatedExposuresHazards = (
   emits('update:specificTargetOrganToxicityRepeatedExposures', data);
 };
 
+const clearNewReproductiveToxicitiesForm = (): void => {
+  newReproductiveToxicity.text = '';
+  newReproductiveToxicity.deleted_at = null;
+};
+
 const addReproductiveToxicities = (): void => {
   let data = [...props.reproductiveToxicities];
-  data.push({
-    id: 0,
-    sds_id: props.sdsSection2Ghs.sds_id,
-    sds_product_id: props.sdsSection2Ghs.sds_product_id,
-    text: '-',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
+  data.push(structuredClone(newReproductiveToxicity));
 
   emits('update:reproductiveToxicities', data);
 };
 
+const clearNewSpecificTargetOrganToxicitySingleExposuresForm = (): void => {
+  newSingleExposure.text = '';
+  newSingleExposure.deleted_at = null;
+};
+
 const addSpecificTargetOrganToxicitySingleExposures = (): void => {
   let data = [...props.specificTargetOrganToxicitySingleExposures];
-  data.push({
-    id: 0,
-    sds_id: props.sdsSection2Ghs.sds_id,
-    sds_product_id: props.sdsSection2Ghs.sds_product_id,
-    text: '-',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
+  data.push(structuredClone(newSingleExposure));
 
   emits('update:specificTargetOrganToxicitySingleExposures', data);
 };
 
-const addSpecificTargetOrganToxicityRepeatedExposureHazard = (): void => {
+const clearNewSpecificTargetOrganToxicityRepeatedExposureForm = (): void => {
+  newRepeatedExposure.text = '';
+  newRepeatedExposure.deleted_at = null;
+};
+
+const addSpecificTargetOrganToxicityRepeatedExposure = (): void => {
   let data = [...props.specificTargetOrganToxicityRepeatedExposures];
-  data.push({
-    id: 0,
-    sds_id: props.sdsSection2Ghs.sds_id,
-    sds_product_id: props.sdsSection2Ghs.sds_product_id,
-    text: '-',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
+  data.push(structuredClone(newRepeatedExposure));
 
   emits('update:specificTargetOrganToxicityRepeatedExposures', data);
 };

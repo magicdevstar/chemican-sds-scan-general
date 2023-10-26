@@ -217,8 +217,8 @@ export interface SdsSection3Material {
   ishl_number: string;
   concentration_inequarity_sign_min: string;
   concentration_inequarity_sign_max: string;
-  concentration_min: number;
-  concentration_max: number;
+  concentration_min: number | null;
+  concentration_max: number | null;
   concentration_unit: string;
   cas_list: Array<SdsSection3Cas>;
   created_at: string;

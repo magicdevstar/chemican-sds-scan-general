@@ -289,15 +289,14 @@ export default defineComponent({
     };
 
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
-      // 一旦ビューを出す
+      await doFetchCompanySds(item.uuid);
+      await doFetchPdf(item.uuid);
+
       showSdsDetailView.value = true;
       isLoadingSds.value = true;
 
       canExportCreateSimpleCount.value = 0;
       cannotExportCreateSimpleCount.value = 0;
-
-      await doFetchCompanySds(item.uuid);
-      await doFetchPdf(item.uuid);
 
       selectedPdfDisplayOption.value = 'none';
       currentIndex.value = index;
@@ -437,7 +436,7 @@ export default defineComponent({
       sdsId: string,
       data: SdsTable
     ): Promise<void> => {
-      const res = await updateCompanySds(store.state.main.company.uuid, sdsId, {
+      await updateCompanySds(store.state.main.company.uuid, sdsId, {
         name: data.name,
         note: data.note,
         status_id: data.status_id,
@@ -750,8 +749,42 @@ export default defineComponent({
                 form: s9.form,
                 measurement_method: s9.measurement_method,
                 deleted_at: s9.deleted_at,
-                flash_point_list: [],
-                boiling_point_list: [],
+                flash_point_list: s9.flash_point_list.map((f) => {
+                  return {
+                    id: f.id,
+                    sds_id: f.sds_id,
+                    sds_section9_id: f.sds_section9_id,
+                    flash_point_min: f.flash_point_min,
+                    flash_point_max: f.flash_point_max,
+                    flash_point_inequarity_sign_min: f.flash_point_inequarity_sign_min,
+                    flash_point_inequarity_sign_max: f.flash_point_inequarity_sign_max,
+                    flash_point_unit: f.flash_point_unit,
+                    flash_point: f.flash_point,
+                    measurement_method: f.measurement_method,
+                    note: f.note,
+                    created_at: f.created_at,
+                    updated_at: f.updated_at,
+                    deleted_at: f.deleted_at,
+                  };
+                }),
+                boiling_point_list: s9.boiling_point_list.map((f) => {
+                  return {
+                    id: f.id,
+                    sds_id: f.sds_id,
+                    sds_section9_id: f.sds_section9_id,
+                    boiling_point_min: f.boiling_point_min,
+                    boiling_point_max: f.boiling_point_max,
+                    boiling_point_inequarity_sign_min: f.boiling_point_inequarity_sign_min,
+                    boiling_point_inequarity_sign_max: f.boiling_point_inequarity_sign_max,
+                    boiling_point_unit: f.boiling_point_unit,
+                    boiling_point: f.boiling_point,
+                    measurement_method: f.measurement_method,
+                    note: f.note,
+                    created_at: f.created_at,
+                    updated_at: f.updated_at,
+                    deleted_at: f.deleted_at,
+                  };
+                }),
               };
             }),
             sds_section15_list: x.sds_section15_list.map((section15) => {
@@ -791,12 +824,10 @@ export default defineComponent({
           };
         }),
       });
-      if (res) {
-        await doFetchCompanySds(data.uuid);
-        await doFetchCompanySdses();
-        await doFetchCompanySdsesCount();
-        await doFetchCompanySdsesCountWithCondition();
-      }
+      await doFetchCompanySds(data.uuid);
+      await doFetchCompanySdses();
+      await doFetchCompanySdsesCount();
+      await doFetchCompanySdsesCountWithCondition();
     };
 
     const downloadExportData = (): void => {
