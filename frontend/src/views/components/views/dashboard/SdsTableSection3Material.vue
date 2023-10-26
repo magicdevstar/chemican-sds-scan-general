@@ -185,8 +185,6 @@
             :concentration.sync="newMaterial.concentration"
             :concentrationMin.sync="newMaterial.concentration_min"
             :concentrationMax.sync="newMaterial.concentration_max"
-            :concentrationInequaritySignMin.sync="newMaterial.concentration_inequarity_sign_min"
-            :concentrationInequaritySignMax.sync="newMaterial.concentration_inequarity_sign_max"
             :concentrationUnit.sync="newMaterial.concentration_unit"
             :concentrationInequarity.sync="newConcentrationInequarity"
           />
@@ -235,8 +233,6 @@
             :concentration.sync="updatedMaterial.concentration"
             :concentrationMin.sync="updatedMaterial.concentration_min"
             :concentrationMax.sync="updatedMaterial.concentration_max"
-            :concentrationInequaritySignMin.sync="updatedMaterial.concentration_inequarity_sign_min"
-            :concentrationInequaritySignMax.sync="updatedMaterial.concentration_inequarity_sign_max"
             :concentrationUnit.sync="updatedMaterial.concentration_unit"
             :concentrationInequarity.sync="concentrationInequarity"
           />
@@ -451,6 +447,7 @@ const clearNewMaterial = (): void => {
   newMaterial.ishl_number = '';
   newMaterial.cas_list = [];
   newMaterial.deleted_at = null;
+  newConcentrationInequarity.value = 1;
 };
 
 const updateMaterial = (material: SdsSection3Material, index: number): void => {
