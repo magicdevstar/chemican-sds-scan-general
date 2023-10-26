@@ -34,46 +34,6 @@
                     {{ item.form }}
                   </span>
                 </template>
-                <template v-slot:item.flashPoint="{ item }">
-                  <div
-                    v-for="(x, j) in item.flash_point_list"
-                    :style="{
-                      textDecoration: x.deleted_at ? 'line-through' : 'none',
-                    }"
-                  >
-                    {{ j+1 }}: {{ parseFlashPoint(x) }}
-                  </div>
-                </template>
-                <template v-slot:item.flashPointMeasurement="{ item }">
-                  <div
-                    v-for="(x, j) in item.flash_point_list"
-                    :style="{
-                      textDecoration: x.deleted_at ? 'line-through' : 'none',
-                    }"
-                  >
-                    {{ j+1 }}: {{ x.measurement_method }}
-                  </div>
-                </template>
-                <template v-slot:item.boilingPoint="{ item }">
-                  <div
-                    v-for="(x, j) in item.boiling_point_list"
-                    :style="{
-                      textDecoration: x.deleted_at ? 'line-through' : 'none',
-                    }"
-                  >
-                    {{ j+1 }}: {{ parseBoilingPoint(x) }}
-                  </div>
-                </template>
-                <template v-slot:item.boilingPointMeasurement="{ item }">
-                  <div
-                    v-for="(x, j) in item.boiling_point_list"
-                    :style="{
-                      textDecoration: x.deleted_at ? 'line-through' : 'none',
-                    }"
-                  >
-                    {{ j+1 }}: {{ x.measurement_method }}
-                  </div>
-                </template>
                 <template v-slot:item.action="{ item, index }" v-if="isEditing">
                   <v-btn
                     @click="
@@ -216,17 +176,9 @@
           <SdsSection9Form
             :isValid.sync="isValidNewSection9"
             :isEditing="isEditing"
-            :sdsId="newSection9.sds_id"
-            :sdsSection9Id="newSection9.id"
             :condition.sync="newSection9.condition"
             :physicalCondition.sync="newSection9.physical_condition"
             :form.sync="newSection9.form"
-            :flashPointList.sync="newSection9.flash_point_list"
-            :boilingPointList.sync="newSection9.boiling_point_list"
-            :products="products"
-            :productIndex="productIndex"
-            :flashPointInequaritySignList.sync="newFlashPointInequaritySignList"
-            :boilingPointInequaritySignList.sync="newBoilingPointInequaritySignList"
           />
         </v-card-text>
 
@@ -262,17 +214,9 @@
           <SdsSection9Form
             :isValid.sync="isValidUpdatedSection9"
             :isEditing="isEditing"
-            :sdsId="updatedSection9.sds_id"
-            :sdsSection9Id="updatedSection9.id"
             :condition.sync="updatedSection9.condition"
             :physicalCondition.sync="updatedSection9.physical_condition"
             :form.sync="updatedSection9.form"
-            :flashPointList.sync="updatedSection9.flash_point_list"
-            :boilingPointList.sync="updatedSection9.boiling_point_list"
-            :products="products"
-            :productIndex="productIndex"
-            :flashPointInequaritySignList.sync="updatedFlashPointInequaritySignList"
-            :boilingPointInequaritySignList.sync="updatedBoilingPointInequaritySignList"
           />
         </v-card-text>
 
@@ -309,12 +253,8 @@ import {
 import {
   SdsProduct,
   SdsSection9,
-  SdsSection9FlashPoint,
-  SdsSection9BoilingPoint,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9 } from '@/lib/constructor/model/general/sds';
-import { formatInequality } from '@/lib/formatter';
-import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import SdsSection9Form from '@/views/components/views/sds/SdsSection9Form.vue';
 
 const props = defineProps({
@@ -341,10 +281,6 @@ const headerSection9 = [
   { text: '外観', value: 'condition', sortable: false },
   { text: '物理的状態', value: 'physicalCondition', sortable: false },
   { text: '形状・性状', value: 'form', sortable: false },
-  { text: '引火点', value: 'flashPoint', sortable: false },
-  { text: '計測方法・測定方法・方法', value: 'flashPointMeasurement', sortable: false },
-  { text: '沸点', value: 'boilingPoint', sortable: false },
-  { text: '計測方法・測定方法・方法', value: 'boilingPointMeasurement', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -354,10 +290,6 @@ const expanded = ref<Array<number>>([0]);
 
 const newSection9 = reactive<SdsSection9>(structuredClone(NewSdsSection9))
 const updatedSection9 = reactive<SdsSection9>(structuredClone(NewSdsSection9))
-const newFlashPointInequaritySignList = ref<Array<number>>([]);
-const newBoilingPointInequaritySignList = ref<Array<number>>([]);
-const updatedFlashPointInequaritySignList = ref<Array<number>>([]);
-const updatedBoilingPointInequaritySignList = ref<Array<number>>([]);
 
 const section9Index = ref<number>(0);
 
@@ -413,93 +345,6 @@ const bindSection9 = () => {
   updatedSection9.created_at = props.section9[section9Index.value].created_at;
   updatedSection9.updated_at = props.section9[section9Index.value].updated_at;
   updatedSection9.deleted_at = props.section9[section9Index.value].deleted_at;
-  updatedSection9.flash_point_list = structuredClone(props.section9[section9Index.value].flash_point_list);
-  updatedSection9.boiling_point_list = structuredClone(props.section9[section9Index.value].boiling_point_list);
-  updatedFlashPointInequaritySignList.value.splice(0);
-  updatedBoilingPointInequaritySignList.value.splice(0);
-
-  updatedSection9.flash_point_list.forEach((flashPoint: SdsSection9FlashPoint, index: number) => {
-    if (flashPoint.flash_point_min == flashPoint.flash_point_max) {
-      updatedFlashPointInequaritySignList.value.push(1);
-    } else if (flashPoint.flash_point_max == TEMPERATURE_MAXIMUM) {
-      switch (flashPoint.flash_point_inequarity_sign_min) {
-        case '≧':
-          updatedFlashPointInequaritySignList.value.push(2);
-          break;
-        case '>':
-          updatedFlashPointInequaritySignList.value.push(3);
-          break;
-        default:
-          updatedFlashPointInequaritySignList.value.push(9);
-          break;
-      }
-    } else if (flashPoint.flash_point_min == TEMPERATURE_MINIMUM) {
-      switch (flashPoint.flash_point_inequarity_sign_max) {
-        case '≦':
-          updatedFlashPointInequaritySignList.value.push(4);
-          break;
-        case '<':
-          updatedFlashPointInequaritySignList.value.push(5);
-          break;
-        default:
-          updatedFlashPointInequaritySignList.value.push(9);
-          break;
-      }
-    } else {
-      if (flashPoint.flash_point_inequarity_sign_min == '≧' && flashPoint.flash_point_inequarity_sign_max == '≦') {
-        updatedFlashPointInequaritySignList.value.push(6);
-      } else if (flashPoint.flash_point_inequarity_sign_min == '≧' && flashPoint.flash_point_inequarity_sign_max == '<') {
-        updatedFlashPointInequaritySignList.value.push(7);
-      } else if (flashPoint.flash_point_inequarity_sign_min == '>' && flashPoint.flash_point_inequarity_sign_max == '≦') {
-        updatedFlashPointInequaritySignList.value.push(8);
-      } else if (flashPoint.flash_point_inequarity_sign_min == '>' && flashPoint.flash_point_inequarity_sign_max == '<') {
-        updatedFlashPointInequaritySignList.value.push(9);
-      } else {
-        updatedFlashPointInequaritySignList.value.push(9);
-      }
-    }
-  })
-  updatedSection9.boiling_point_list.forEach((boilingPoint: SdsSection9BoilingPoint, index: number) => {
-    if (boilingPoint.boiling_point_min == boilingPoint.boiling_point_max) {
-      updatedBoilingPointInequaritySignList.value.push(1);
-    } else if (boilingPoint.boiling_point_max == TEMPERATURE_MAXIMUM) {
-      switch (boilingPoint.boiling_point_inequarity_sign_min) {
-        case '≧':
-          updatedBoilingPointInequaritySignList.value.push(2);
-          break;
-        case '>':
-          updatedBoilingPointInequaritySignList.value.push(3);
-          break;
-        default:
-          updatedBoilingPointInequaritySignList.value.push(9);
-          break;
-      }
-    } else if (boilingPoint.boiling_point_min == TEMPERATURE_MINIMUM) {
-      switch (boilingPoint.boiling_point_inequarity_sign_max) {
-        case '≦':
-          updatedBoilingPointInequaritySignList.value.push(4);
-          break;
-        case '<':
-          updatedBoilingPointInequaritySignList.value.push(5);
-          break;
-        default:
-          updatedBoilingPointInequaritySignList.value.push(9);
-          break;
-      }
-    } else {
-      if (boilingPoint.boiling_point_inequarity_sign_min == '≧' && boilingPoint.boiling_point_inequarity_sign_max == '≦') {
-        updatedBoilingPointInequaritySignList.value.push(6);
-      } else if (boilingPoint.boiling_point_inequarity_sign_min == '≧' && boilingPoint.boiling_point_inequarity_sign_max == '<') {
-        updatedBoilingPointInequaritySignList.value.push(7);
-      } else if (boilingPoint.boiling_point_inequarity_sign_min == '>' && boilingPoint.boiling_point_inequarity_sign_max == '≦') {
-        updatedBoilingPointInequaritySignList.value.push(8);
-      } else if (boilingPoint.boiling_point_inequarity_sign_min == '>' && boilingPoint.boiling_point_inequarity_sign_max == '<') {
-        updatedBoilingPointInequaritySignList.value.push(9);
-      } else {
-        updatedBoilingPointInequaritySignList.value.push(9);
-      }
-    }
-  });
 };
 
 const clearNewSection9Form = () => {
@@ -510,8 +355,6 @@ const clearNewSection9Form = () => {
   newSection9.physical_condition = '';
   newSection9.form = '';
   newSection9.measurement_method = '';
-  newSection9.flash_point_list = [];
-  newSection9.boiling_point_list = [];
   newSection9.deleted_at = null;
 };
 
@@ -528,114 +371,13 @@ const editSection9 = () => {
   data[section9Index.value].physical_condition = updatedSection9.physical_condition;
   data[section9Index.value].form = updatedSection9.form;
   data[section9Index.value].measurement_method = updatedSection9.measurement_method;
-  data[section9Index.value].flash_point_list = updatedSection9.flash_point_list;
-  data[section9Index.value].boiling_point_list = updatedSection9.boiling_point_list;
-
-  updatedFlashPointInequaritySignList.value.forEach((sign: number, index: number) => {
-    switch (sign) {
-      case 1:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '=';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '=';
-      data[section9Index.value].flash_point_list[index].flash_point_max = data[section9Index.value].flash_point_list[index].flash_point_min
-      break
-    case 2:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '≧';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '≦';
-      break
-    case 3:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '>';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '≦';
-      break
-    case 4:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '≧';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '≦';
-      break
-    case 5:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '≧';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '<';
-      break
-    case 6:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '≧';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '≦';
-      break
-    case 7:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '≧';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '<';
-      break
-    case 8:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '>';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '≦';
-      break
-    case 9:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '>';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '<';
-      break
-    default:
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_min = '=';
-      data[section9Index.value].flash_point_list[index].flash_point_inequarity_sign_max = '=';
-      break
-    }
-  });
   
-  updatedBoilingPointInequaritySignList.value.forEach((sign: number, index: number) => {
-    switch (sign) {
-      case 1:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '=';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '=';
-      data[section9Index.value].boiling_point_list[index].boiling_point_max = data[section9Index.value].boiling_point_list[index].boiling_point_min
-      break
-    case 2:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '≧';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '≦';
-      break
-    case 3:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '>';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '≦';
-      break
-    case 4:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '≧';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '≦';
-      break
-    case 5:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '≧';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '<';
-      break
-    case 6:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '≧';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '≦';
-      break
-    case 7:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '≧';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '<';
-      break
-    case 8:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '>';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '≦';
-      break
-    case 9:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '>';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '<';
-      break
-    default:
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_min = '=';
-      data[section9Index.value].boiling_point_list[index].boiling_point_inequarity_sign_max = '=';
-      break
-    }
-  });
   emits('update:section9', data);
 };
 
 const deleteSection9 = (): void => {
   const data = props.section9;
   data[section9Index.value].deleted_at = DateTime.utc().toString();
-  for (const flashPoint of data[section9Index.value]
-    .flash_point_list) {
-    flashPoint.deleted_at = DateTime.utc().toString();
-  }
-  for (const boilingPoint of data[section9Index.value]
-    .boiling_point_list) {
-    boilingPoint.deleted_at = DateTime.utc().toString();
-  }
 
   emits('update:section9', data);
 };
@@ -643,46 +385,8 @@ const deleteSection9 = (): void => {
 const rescueSection9 = (): void => {
   const data = props.section9;
   data[section9Index.value].deleted_at = null;
-  for (const flashPoint of data[section9Index.value]
-    .flash_point_list) {
-    flashPoint.deleted_at = null;
-  }
-  for (const boilingPoint of data[section9Index.value]
-    .boiling_point_list) {
-    boilingPoint.deleted_at = null;
-  }
 
   emits('update:section9', data);
-};
-
-const parseFlashPoint = (fp: SdsSection9FlashPoint):string => {
-  let parsedFlashPoint = '';
-  if (fp.flash_point_inequarity_sign_min == '=') {
-    parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}${formatInequality(fp.flash_point_inequarity_sign_min)}`;
-  } else {
-    if (fp.flash_point_min != TEMPERATURE_MINIMUM) {
-      parsedFlashPoint += `${fp.flash_point_min}${fp.flash_point_unit}${formatInequality(fp.flash_point_inequarity_sign_min)}`;
-    }
-    if (fp.flash_point_max != TEMPERATURE_MAXIMUM) {
-      parsedFlashPoint += `${fp.flash_point_max}${fp.flash_point_unit}${formatInequality(fp.flash_point_inequarity_sign_max)}`;
-    }
-  }
-  return parsedFlashPoint;
-};
-
-const parseBoilingPoint = (bp: SdsSection9BoilingPoint):string => {
-  let parsedBoilingPoint = '';
-  if (bp.boiling_point_inequarity_sign_min == '=') {
-    parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}${formatInequality(bp.boiling_point_inequarity_sign_min)}`;
-  } else {
-    if (bp.boiling_point_min != TEMPERATURE_MINIMUM) {
-      parsedBoilingPoint += `${bp.boiling_point_min}${bp.boiling_point_unit}${formatInequality(bp.boiling_point_inequarity_sign_min)}`;
-    }
-    if (bp.boiling_point_max != TEMPERATURE_MAXIMUM) {
-      parsedBoilingPoint += `${bp.boiling_point_max}${bp.boiling_point_unit}${formatInequality(bp.boiling_point_inequarity_sign_max)}`;
-    }
-  }
-  return parsedBoilingPoint;
 };
 
 </script>

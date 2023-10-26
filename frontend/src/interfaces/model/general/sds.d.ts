@@ -41,6 +41,8 @@ export interface SdsProduct {
   sds_section8_jsoh_list: Array<SdsSection8JSOH>;
   sds_section8_dnel_dmel_list: Array<SdsSection8DNELDMEL>;
   sds_section9_list: Array<SdsSection9>;
+  sds_section9_flash_point_list: Array<SdsSection9FlashPoint>;
+  sds_section9_boiling_point_list: Array<SdsSection9BoilingPoint>;
   sds_section15_list: Array<{
     id: number;
     sds_id: string;
@@ -376,8 +378,6 @@ export interface SdsSection9 {
   physical_condition: string;
   flash_point: string;
   measurement_method: string;
-  flash_point_list: Array<SdsSection9FlashPoint>;
-  boiling_point_list: Array<SdsSection9BoilingPoint>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -386,7 +386,7 @@ export interface SdsSection9 {
 export interface SdsSection9FlashPoint {
   id: number;
   sds_id: string;
-  sds_section9_id: number;
+  sds_product_id: number;
   flash_point_min: number;
   flash_point_max: number;
   flash_point_inequarity_sign_min: string;
@@ -403,7 +403,7 @@ export interface SdsSection9FlashPoint {
 export interface SdsSection9BoilingPoint {
   id: number;
   sds_id: string;
-  sds_section9_id: number;
+  sds_product_id: number;
   boiling_point_min: number;
   boiling_point_max: number;
   boiling_point_inequarity_sign_min: string;

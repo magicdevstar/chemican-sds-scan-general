@@ -327,11 +327,27 @@
 
               <SdsTableSection9
                 v-if="products.length"
+                :isEditing="isEditing"
                 :productIndex.sync="productIndex"
                 :products="products"
                 :section9="products[productIndex].sds_section9_list"
-                :isEditing="isEditing"
                 @update:section9="updateSection9"
+              />
+
+              <SdsTableSection9FlashPoint
+                v-if="products.length"
+                :flashPointList="products[productIndex].sds_section9_flash_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewFlashPoint"
+                @update:flashPointList="updateSection9FlashPoint"
+              />
+
+              <SdsTableSection9BoilingPoint
+                v-if="products.length"
+                :boilingPointList="products[productIndex].sds_section9_boiling_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewBoilingPoint"
+                @update:boilingPointList="updateSection9BoilingPoint"
               />
             </v-card>
 
@@ -415,6 +431,8 @@ import {
   SdsSection8DNELDMEL,
   SdsSection8JSOH,
   SdsSection9,
+  SdsSection9BoilingPoint,
+  SdsSection9FlashPoint,
   SdsSection15,
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
@@ -435,6 +453,8 @@ import SdsTableSection8DNELDMEL from '@/views/components/views/dashboard/SdsTabl
 import SdsTableSection8JSOH from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
+import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
+import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
 
 const props = defineProps({
   productFormItems: {
@@ -584,6 +604,8 @@ const isValidSection8ACGIH = ref<Array<Array<boolean>>>([]);
 const isValidSection8JSOH = ref<Array<Array<boolean>>>([]);
 const isValidSection8DNELDMEL = ref<Array<Array<boolean>>>([]);
 const isValidSection9 = ref<Array<Array<boolean>>>([]);
+const isValidSection9NewFlashPoint = ref<boolean>(false);
+const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
@@ -765,6 +787,20 @@ const updateSection9 = (e: Array<SdsSection9>) => {
 
   emits('update:products', updatedData);
 };
+
+const updateSection9FlashPoint = (e: Array<SdsSection9FlashPoint>): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_flash_point_list = e;
+
+  emits('update:products', updatedData);
+}
+
+const updateSection9BoilingPoint = (e: Array<SdsSection9BoilingPoint>): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_boiling_point_list = e;
+
+  emits('update:products', updatedData);
+}
 
 const updateUnNumber = (e: string) => {
   emits('update:unNumber', e);

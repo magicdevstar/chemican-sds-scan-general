@@ -13,6 +13,8 @@ import {
   SdsSection8DNELDMEL,
   SdsSection8JSOH,
   SdsSection9,
+  SdsSection9BoilingPoint,
+  SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
 
 export const NewSds: Sds = {
@@ -205,8 +207,40 @@ export const NewSdsSection9: SdsSection9 = {
   physical_condition: '',
   flash_point: '',
   measurement_method: '',
-  flash_point_list: [],
-  boiling_point_list: [],
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection9FlashPoint: SdsSection9FlashPoint = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  flash_point_min: 0,
+  flash_point_max: 0,
+  flash_point_inequarity_sign_min: '',
+  flash_point_inequarity_sign_max: '',
+  flash_point_unit: '',
+  flash_point: '',
+  measurement_method: '',
+  note: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection9BoilingPoint: SdsSection9BoilingPoint = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  boiling_point_min: 0,
+  boiling_point_max: 0,
+  boiling_point_inequarity_sign_min: '',
+  boiling_point_inequarity_sign_max: '',
+  boiling_point_unit: '',
+  boiling_point: '',
+  measurement_method: '',
+  note: '',
   created_at: '',
   updated_at: '',
   deleted_at: null,

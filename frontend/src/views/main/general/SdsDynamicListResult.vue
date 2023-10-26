@@ -147,37 +147,27 @@ import {
   computed,
   defineComponent,
   onMounted,
-  reactive,
   ref,
   watch,
 } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
-import { Sds } from '@/interfaces/model/general/sds';
-import { NewSds } from '@/lib/constructor/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
-  dispatchDeleteCompanySdses,
-  dispatchGetCompanySds,
-  dispatchGetCompanySdsPdf,
-  dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchUpdateCompanySds,
   dispatchGetDynamicList,
   dispatchGetDynamicListResults,
   dispatchGetExportDynamicListResults,
   dispatchGetExportCreateSimple,
   dispatchCancelCreateSimpleExportRequest,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
-import { commitSetCompany } from '@/store/main/mutations';
 import {
   useSdsComposable,
   SdsTable,
-} from '@/views/composables/main/general/useSds.ts';
+} from '@/views/composables/main/general/useSds';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -781,6 +771,42 @@ export default defineComponent({
                 deleted_at: s9.deleted_at,
                 flash_point_list: [],
                 boiling_point_list: [],
+              };
+            }),
+            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map((f) => {
+              return {
+                id: f.id,
+                sds_id: f.sds_id,
+                sds_product_id: f.sds_product_id,
+                flash_point_min: f.flash_point_min,
+                flash_point_max: f.flash_point_max,
+                flash_point_inequarity_sign_min: f.flash_point_inequarity_sign_min,
+                flash_point_inequarity_sign_max: f.flash_point_inequarity_sign_max,
+                flash_point_unit: f.flash_point_unit,
+                flash_point: f.flash_point,
+                measurement_method: f.measurement_method,
+                note: f.note,
+                created_at: f.created_at,
+                updated_at: f.updated_at,
+                deleted_at: f.deleted_at,
+              };
+            }),
+            sds_section9_boiling_point_list: x.sds_section9_boiling_point_list.map((f) => {
+              return {
+                id: f.id,
+                sds_id: f.sds_id,
+                sds_product_id: f.sds_product_id,
+                boiling_point_min: f.boiling_point_min,
+                boiling_point_max: f.boiling_point_max,
+                boiling_point_inequarity_sign_min: f.boiling_point_inequarity_sign_min,
+                boiling_point_inequarity_sign_max: f.boiling_point_inequarity_sign_max,
+                boiling_point_unit: f.boiling_point_unit,
+                boiling_point: f.boiling_point,
+                measurement_method: f.measurement_method,
+                note: f.note,
+                created_at: f.created_at,
+                updated_at: f.updated_at,
+                deleted_at: f.deleted_at,
               };
             }),
             sds_section15_list: x.sds_section15_list.map((section15) => {

@@ -749,42 +749,42 @@ export default defineComponent({
                 form: s9.form,
                 measurement_method: s9.measurement_method,
                 deleted_at: s9.deleted_at,
-                flash_point_list: s9.flash_point_list.map((f) => {
-                  return {
-                    id: f.id,
-                    sds_id: f.sds_id,
-                    sds_section9_id: f.sds_section9_id,
-                    flash_point_min: f.flash_point_min,
-                    flash_point_max: f.flash_point_max,
-                    flash_point_inequarity_sign_min: f.flash_point_inequarity_sign_min,
-                    flash_point_inequarity_sign_max: f.flash_point_inequarity_sign_max,
-                    flash_point_unit: f.flash_point_unit,
-                    flash_point: f.flash_point,
-                    measurement_method: f.measurement_method,
-                    note: f.note,
-                    created_at: f.created_at,
-                    updated_at: f.updated_at,
-                    deleted_at: f.deleted_at,
-                  };
-                }),
-                boiling_point_list: s9.boiling_point_list.map((f) => {
-                  return {
-                    id: f.id,
-                    sds_id: f.sds_id,
-                    sds_section9_id: f.sds_section9_id,
-                    boiling_point_min: f.boiling_point_min,
-                    boiling_point_max: f.boiling_point_max,
-                    boiling_point_inequarity_sign_min: f.boiling_point_inequarity_sign_min,
-                    boiling_point_inequarity_sign_max: f.boiling_point_inequarity_sign_max,
-                    boiling_point_unit: f.boiling_point_unit,
-                    boiling_point: f.boiling_point,
-                    measurement_method: f.measurement_method,
-                    note: f.note,
-                    created_at: f.created_at,
-                    updated_at: f.updated_at,
-                    deleted_at: f.deleted_at,
-                  };
-                }),
+              };
+            }),
+            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map((f) => {
+              return {
+                id: f.id,
+                sds_id: f.sds_id,
+                sds_product_id: f.sds_product_id,
+                flash_point_min: f.flash_point_min,
+                flash_point_max: f.flash_point_max,
+                flash_point_inequarity_sign_min: f.flash_point_inequarity_sign_min,
+                flash_point_inequarity_sign_max: f.flash_point_inequarity_sign_max,
+                flash_point_unit: f.flash_point_unit,
+                flash_point: f.flash_point,
+                measurement_method: f.measurement_method,
+                note: f.note,
+                created_at: f.created_at,
+                updated_at: f.updated_at,
+                deleted_at: f.deleted_at,
+              };
+            }),
+            sds_section9_boiling_point_list: x.sds_section9_boiling_point_list.map((f) => {
+              return {
+                id: f.id,
+                sds_id: f.sds_id,
+                sds_product_id: f.sds_product_id,
+                boiling_point_min: f.boiling_point_min,
+                boiling_point_max: f.boiling_point_max,
+                boiling_point_inequarity_sign_min: f.boiling_point_inequarity_sign_min,
+                boiling_point_inequarity_sign_max: f.boiling_point_inequarity_sign_max,
+                boiling_point_unit: f.boiling_point_unit,
+                boiling_point: f.boiling_point,
+                measurement_method: f.measurement_method,
+                note: f.note,
+                created_at: f.created_at,
+                updated_at: f.updated_at,
+                deleted_at: f.deleted_at,
               };
             }),
             sds_section15_list: x.sds_section15_list.map((section15) => {
