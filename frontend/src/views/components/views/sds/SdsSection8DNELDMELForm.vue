@@ -62,55 +62,54 @@
       </v-row>
       <v-row>
         <v-col>
-          <v-select
+          <v-autocomplete
             :readonly="!isEditing"
-            :value="categoryUser"
+            :value="categoryUserId"
             :items="section8DNELDMELCateoryUserList"
-            @input="updateCategoryUser"
+            @input="updateCategoryUserId"
             label="対象者 / DNEL/DMEL Concerned"
             outlined
             hide-details
-          ></v-select>
+          />
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <v-select
+          <v-autocomplete
             :readonly="!isEditing"
-            :value="categoryTerm"
+            :value="categoryTermId"
             :items="section8DNELDMELCateoryTermList"
-            @input="updateCategoryTerm"
+            @input="updateCategoryTermId"
             label="期間 / DNEL/DMEL Term"
             outlined
             hide-details
-          ></v-select>
+          />
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <v-select
+          <v-autocomplete
             :readonly="!isEditing"
-            :value="categoryDustRoute"
+            :value="categoryDustRouteId"
             :items="section8DNELDMELCateoryDustRouteList"
-            @input="updateCategoryDustRoute"
+            @input="updateCategoryDustRouteId"
             label="経路 / DNEL/DMEL Path"
             outlined
             hide-details
-          ></v-select>
+          />
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <v-select
+          <v-autocomplete
             :items="section8DNELDMELCateoryMeasurementList"
-            :value="categoryMeasurement"
+            :value="categoryMeasurementId"
             :readonly="!isEditing"
-            @input="updateCategoryMeasurement"
+            @input="updateCategoryMeasurementId"
             name="categoryMeasurement"
             label="計測区分 / DNEL/DMEL Measurement"
             type="text"
             hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            chips
             outlined
             hide-details
           />
@@ -205,20 +204,20 @@ const props = defineProps({
     type: Number,
     required: true,
   },
-  categoryUser: {
-    type: String,
+  categoryUserId: {
+    type: Number,
     required: true,
   },
-  categoryTerm: {
-    type: String,
+  categoryTermId: {
+    type: Number,
     required: true,
   },
-  categoryDustRoute: {
-    type: String,
+  categoryDustRouteId: {
+    type: Number,
     required: true,
   },
-  categoryMeasurement: {
-    type: String,
+  categoryMeasurementId: {
+    type: Number,
     required: true,
   },
   concentration: {
@@ -263,10 +262,10 @@ const form = ref<any | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:categoryUser', data: string): void;
-  (e: 'update:categoryTerm', data: string): void;
-  (e: 'update:categoryDustRoute', data: string): void;
-  (e: 'update:categoryMeasurement', data: string): void;
+  (e: 'update:categoryUserId', data: number): void;
+  (e: 'update:categoryTermId', data: number): void;
+  (e: 'update:categoryDustRouteId', data: number): void;
+  (e: 'update:categoryMeasurementId', data: number): void;
   (e: 'update:concentration', data: number | null): void;
   (e: 'update:concentrationUnit', data: string): void;
   (e: 'update:concentrationNote', data: string): void;
@@ -281,20 +280,20 @@ const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
 };
 
-const updateCategoryUser = (e: string): void => {
-  emits('update:categoryUser', e);
+const updateCategoryUserId = (e: number): void => {
+  emits('update:categoryUserId', e);
 };
 
-const updateCategoryTerm = (e: string): void => {
-  emits('update:categoryTerm', e);
+const updateCategoryTermId = (e: number): void => {
+  emits('update:categoryTermId', e);
 };
 
-const updateCategoryDustRoute = (e: string): void => {
-  emits('update:categoryDustRoute', e);
+const updateCategoryDustRouteId = (e: number): void => {
+  emits('update:categoryDustRouteId', e);
 };
 
-const updateCategoryMeasurement = (e: string): void => {
-  emits('update:categoryMeasurement', e);
+const updateCategoryMeasurementId = (e: number): void => {
+  emits('update:categoryMeasurementId', e);
 };
 
 const updateConcentration = (e: string | null): void => {
