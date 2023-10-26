@@ -1195,6 +1195,18 @@ export const section15List = [
       '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
   },
   {
+    text: '労働安全衛生法 ; 安衛法 | 労安法_既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
+    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
+    value:
+      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    children: [
+      {
+        text: '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
+        value: '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
+      },
+    ],
+  },
+  {
     text: '労働安全衛生法 ; 安衛法 | 労安法_名称公表化学物質 ; Existing Chemical Substances',
     tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_名称公表化学物質 ; Existing Chemical Substances',
     value:
