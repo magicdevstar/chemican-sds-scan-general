@@ -13,7 +13,9 @@
     "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress"
   },
   "dependencies": {
+    "@babel/plugin-proposal-optional-chaining": "^7.21.0",
     "@babel/polyfill": "^7.2.5",
+    "@babel/preset-env": "^7.23.2",
     "@pdftron/pdfjs-express-viewer": "^8.4.0",
     "@typescript-eslint/eslint-plugin": "^5.38.1",
     "@typescript-eslint/parser": "^5.38.1",
@@ -27,6 +29,7 @@
     "libphonenumber-js": "^1.10.13",
     "lodash": "^4.17.21",
     "luxon": "^3.0.3",
+    "pdfjs-dist": "^3.11.174",
     "prettier": "^2.7.1",
     "qs": "^6.11.0",
     "register-service-worker": "^1.0.0",
@@ -42,7 +45,8 @@
     "vue-router": "^3.0.2",
     "vuetify": "^2.6.9",
     "vuex": "^3.1.0",
-    "vuex-persistedstate": "^4.1.0"
+    "vuex-persistedstate": "^4.1.0",
+    "worker-loader": "^3.0.8"
   },
   "devDependencies": {
     "@mdi/font": "^7.0.96",

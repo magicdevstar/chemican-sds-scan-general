@@ -17,6 +17,13 @@ module.exports = {
         }
       );
     }
+    config.module.rules.push({
+      test: /\.m?js$/,
+      exclude: /node_modules\/(?!pdfjs-dist)/, // pdfjs-distを除外しないように更新
+      use: {
+        loader: 'babel-loader',
+      },
+    });
   },
   chainWebpack: (config) => {
     config.module
