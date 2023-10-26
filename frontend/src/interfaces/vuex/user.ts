@@ -10,4 +10,5 @@ export interface User {
   company_id: string;
   is_active: boolean;
   role_id: number;
+  created_at: string | null;
 }
