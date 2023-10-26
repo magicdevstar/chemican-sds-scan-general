@@ -549,10 +549,21 @@ const addProduct = (): void => {
       sds_section2_ghs_reproductive_toxicities: [],
       sds_section2_ghs_toxicity_single_exposures: [],
       sds_section2_ghs_toxicity_repeated_exposures: [],
-      sds_section3_list: [],
+      sds_section3: {
+        id: 0,
+        sds_id: '',
+        sds_product_id: 0,
+        composition: 'なし',
+        material_list: [],
+        created_at: '',
+        updated_at: '',
+        deleted_at: null,
+      },
       sds_section1_manufacturers: [],
       sds_section1_importers: [],
       sds_section9_list: [],
+      sds_section9_boiling_point_list: [],
+      sds_section9_flash_point_list: [],
       sds_section8_dnel_dmel_list: [],
       sds_section8_jsoh_list: [],
       sds_section8_acgih_list: [],
@@ -603,7 +614,8 @@ const deleteProduct = (): void => {
     .sds_section2_ghs_toxicity_repeated_exposures) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section3_list) {
+  updatedData[selectedProductIndex.value].sds_section3.deleted_at = DateTime.local().toString();
+  for (const x of updatedData[selectedProductIndex.value].sds_section3.material_list) {
     x.deleted_at = DateTime.local().toString();
     for (const y of x.cas_list) {
       y.deleted_at = DateTime.local().toString();
@@ -640,6 +652,12 @@ const deleteProduct = (): void => {
     }
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section9_flash_point_list) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section9_boiling_point_list) {
     x.deleted_at = DateTime.local().toString();
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {
