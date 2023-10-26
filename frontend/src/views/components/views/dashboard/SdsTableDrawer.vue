@@ -33,36 +33,38 @@
       </v-btn>
       <v-spacer></v-spacer>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
-      <div v-if="isEditing">
-        <v-btn
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          @click="cancelEdit"
-          outlined
-        >
-          キャンセル
-        </v-btn>
-        <v-btn
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          @click="
-            resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
-          "
-          >保存</v-btn
-        >
-      </div>
-      <div v-else>
-        <v-btn
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          @click="startEdit"
-        >
-          編集
-        </v-btn>
-      </div>
+      <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+        <div v-if="isEditing">
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="cancelEdit"
+            outlined
+          >
+            キャンセル
+          </v-btn>
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="
+              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
+            "
+            >保存</v-btn
+          >
+        </div>
+        <div v-else>
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="startEdit"
+          >
+            編集
+          </v-btn>
+        </div>
+      </template>
     </v-toolbar>
     <v-divider></v-divider>
 
@@ -455,6 +457,7 @@ import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection
 import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
 import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
+import { StatusId } from '@/lib/enum';
 
 const props = defineProps({
   productFormItems: {
