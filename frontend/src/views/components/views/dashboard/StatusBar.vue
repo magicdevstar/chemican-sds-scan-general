@@ -7,19 +7,19 @@
         v-if="!store.state.main.userProfile.is_active && timeRemaining !== null"
       >
         <div>
-          アカウント登録がまだ完了していません。メールアドレスにメールが送信されています。登録を完了させてください。
-
-          <span v-if="timeRemaining.unit === 'hours'"
-            >あと{{ timeRemaining.value }}時間有効です。</span
+          ご本人様確認メールに記載のURLをクリックして、本人確認手続きを完了させてください。<span
+            v-if="timeRemaining.unit === 'hours'"
+            >あと{{ timeRemaining.value }}時間</span
           >
-          <span v-else>あと{{ timeRemaining.value }}日有効です。</span>
+          <span v-else>あと{{ timeRemaining.value }}日</span
+          >以内に完了しない場合、ログインができなくなります。
         </div>
         <div>
-          メールが見当たらない場合、<a
+          本人確認メールが届かない方は<a
             @click="dialog = true"
             class="resend-email"
             >こちら</a
-          >をクリックしてメールを再送してください。
+          >
         </div>
       </v-alert></template
     >
@@ -42,7 +42,7 @@
         <v-dialog v-model="dialog" persistent max-width="600px">
           <v-card>
             <v-card-title>
-              <span class="text-h5">アカウント登録メールの再送</span>
+              <span class="text-h5">ご本人様確認メールの再送</span>
             </v-card-title>
             <v-card-text>
               <v-container>
