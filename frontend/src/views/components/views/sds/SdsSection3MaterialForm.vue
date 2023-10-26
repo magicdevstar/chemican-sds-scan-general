@@ -216,14 +216,6 @@ const props = defineProps({
     type: Number,
     required: false,
   },
-  concentrationInequaritySignMin: {
-    type: String,
-    required: true,
-  },
-  concentrationInequaritySignMax: {
-    type: String,
-    required: true,
-  },
   concentrationUnit: {
     type: String,
     required: true,
@@ -232,7 +224,6 @@ const props = defineProps({
 
 const isMaterialConcentrationSecret = ref<boolean>(false);
 const form = ref<any | null>(null);
-const updatedMaterial = reactive<SdsSection3Material>({...NewSdsSection3Material});
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -240,8 +231,6 @@ const emits = defineEmits<{
   (e: 'update:casList', data: Array<SdsSection3Cas>): void;
   (e: 'update:encsNumber', data: string): void;
   (e: 'update:ishlNumber', data: string): void;
-  (e: 'update:concentrationInequaritySignMin', data: string): void;
-  (e: 'update:concentrationInequaritySignMax', data: string): void;
   (e: 'update:concentrationMin', data: number | null): void;
   (e: 'update:concentrationMax', data: number | null): void;
   (e: 'update:concentrationUnit', data: string): void;
@@ -436,15 +425,15 @@ const updateCas = (e: Array<string | FormItem>) => {
 
 watch(isMaterialConcentrationSecret, (next, prev) => {
   if (next) {
-    updatedMaterial.concentration_min = null;
-    updatedMaterial.concentration_max = null;
-    updatedMaterial.concentration_inequarity_sign_max = '=';
-    updatedMaterial.concentration_inequarity_sign_min = '=';
+    updateConcentrationMin(null);
+    updateConcentrationMax(null);
+    updateConcentrationInequarity(1);
+    updateConcentrationUnit('%');
   } else {
-    updatedMaterial.concentration_min = 0;
-    updatedMaterial.concentration_max = 0;
-    updatedMaterial.concentration_inequarity_sign_max = '=';
-    updatedMaterial.concentration_inequarity_sign_min = '=';
+    updateConcentrationMin(0);
+    updateConcentrationMax(0);
+    updateConcentrationUnit('%');
+    updateConcentrationInequarity(1);
   }
 });
 
