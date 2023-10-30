@@ -87,6 +87,12 @@
           {{ formatToDate(item.created_at) }}
         </div>
       </template>
+      <template v-slot:item.created_user="{ item }">
+        <div v-if="item.created_user">
+          <div>{{ item.created_user.last_name }} {{ item.created_user.middle_name }} {{ item.created_user.first_name }}</div>
+          <div>部署: {{ item.created_user.department }}</div>
+        </div>
+      </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
           <div v-if="disabledExportCreateSimple(item)">
@@ -254,14 +260,15 @@ const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   { text: 'SDS名', value: 'name', sortable: false, width: '200px' },
   { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
-  { text: 'ステータス', value: 'status_id', sortable: false, width: '120px' },
-  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
+  { text: 'ステータス', value: 'status_id', sortable: false, width: '105px' },
+  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '125px' },
   {
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
-    width: '140px',
+    width: '125px',
   },
+  { text: 'アップロードユーザー', value: 'created_user', sortable: false, width: '135px' },
   {
     text: '',
     value: 'actions',
