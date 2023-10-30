@@ -690,6 +690,16 @@ export const section2GhsReproductiveHazardsList = [
     text: '発生への影響 ; Developmental Effects',
     value: '発生への影響 ; Developmental Effects',
   },
+  {
+    text: '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus',
+    value:
+      '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus',
+  },
+  {
+    text: '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus',
+    value:
+      '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus',
+  },
 ];
 export const section2GhsSpecificTargetOrganToxicitySingleExposuresList = [
   {
@@ -773,6 +783,38 @@ export const section2GhsSpecificTargetOrganToxicitySingleHazardsList = [
     value: '末梢神経系 ; Peripheral Nervous System',
   },
   { text: '脾臓 ; Spleen', value: '脾臓 ; Spleen' },
+  { text: '吸入 ; Inhalation', value: '吸入 ; Inhalation' },
+  { text: '全身 ; Whole body', value: '全身 ; Whole body' },
+  { text: '胃 ; Stomach', value: '胃 ; Stomach' },
+  { text: '消化器系 ; Digestive system', value: '消化器系 ; Digestive system' },
+  { text: '免疫系 ; Immune system', value: '免疫系 ; Immune system' },
+  {
+    text: '全身毒性 ; Systemic toxicity',
+    value: '全身毒性 ; Systemic toxicity',
+  },
+  {
+    text: '全身（吸入） ; Whole body (Inhalation)',
+    value: '全身（吸入） ; Whole body (Inhalation)',
+  },
+  {
+    text: '呼吸器（吸入） ; Respiratory Tract (Inhalation)',
+    value: '呼吸器（吸入） ; Respiratory Tract (Inhalation)',
+  },
+  { text: '気道 ; Respiratory tract', value: '気道 ; Respiratory tract' },
+  {
+    text: '腸間膜リンパ節 ; Mesenteric Lymph Nodes',
+    value: '腸間膜リンパ節 ; Mesenteric Lymph Nodes',
+  },
+  {
+    text: '肺（吸入） ; Lung (Inhalation)',
+    value: '肺（吸入） ; Lung (Inhalation)',
+  },
+  { text: '鼻腔 ; Nasal Cavity', value: '鼻腔 ; Nasal Cavity' },
+  {
+    text: '上気道 ; Upper respiratory tract',
+    value: '上気道 ; Upper respiratory tract',
+  },
+  { text: '神経 ; Nerve', value: '神経 ; Nerve' },
 ];
 export const section2GhsSpecificTargetOrganToxicityRepeatedExposuresList = [
   {
@@ -911,12 +953,14 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_第一種特定化学物質 ; Class I Specified Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_第一種特定化学物質 ; Class I Specified Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '第一種特定化学物質 ; Class I Specified Chemical Substances',
@@ -927,7 +971,8 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_第二種特定化学物質 ; Class II Specified Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_第二種特定化学物質 ; Class II Specified Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '第二種特定化学物質 ; Class II Specified Chemical Substances',
@@ -938,7 +983,8 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_監視化学物質 ; Monitoring Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_監視化学物質 ; Monitoring Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '監視化学物質 ; Monitoring Chemical Substances',
@@ -949,7 +995,8 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_優先評価化学物質 ; Priority Assessment Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_優先評価化学物質 ; Priority Assessment Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '優先評価化学物質 ; Priority Assessment Chemical Substances',
@@ -960,18 +1007,21 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
-        value: '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
+        value:
+          '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
       },
     ],
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_新規公示化学物質 ; Newly Announced Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質 ; Newly Announced Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '新規公示化学物質 ; Newly Announced Chemical Substances',
@@ -982,29 +1032,34 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-        value: '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
+        value:
+          '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
       },
     ],
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-        value: '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
+        value:
+          '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
       },
     ],
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_既存化学物質 ; Existing Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_既存化学物質 ; Existing Chemical Substances',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '既存化学物質 ; Existing Chemical Substances',
@@ -1015,45 +1070,53 @@ export const section15List = [
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
-        value: '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
+        value:
+          '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
       },
     ],
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
-        value: '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
+        value:
+          '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
       },
     ],
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
-    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value:
+      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     children: [
       {
         text: '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
-        value: '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
+        value:
+          '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
       },
     ],
   },
   {
     text: '化学物質管理促進法 ; 化管法',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
   },
   {
     text: '化学物質管理促進法 ; 化管法_指定化学物質',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_指定化学物質',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '指定化学物質',
@@ -1064,7 +1127,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_第一種指定化学物質 ; Class I',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第一種指定化学物質 ; Class I',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '第一種指定化学物質 ; Class I',
@@ -1075,7 +1139,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_第二種指定化学物質 ; Class II',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第二種指定化学物質 ; Class II',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '第二種指定化学物質 ; Class II',
@@ -1086,7 +1151,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_特定第一種指定化学物質 ; Specified Class I',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_特定第一種指定化学物質 ; Specified Class I',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '特定第一種指定化学物質 ; Specified Class I',
@@ -1097,7 +1163,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
@@ -1109,7 +1176,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
@@ -1121,7 +1189,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
@@ -1133,7 +1202,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
@@ -1145,7 +1215,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
@@ -1157,7 +1228,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
@@ -1169,7 +1241,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年3月31日まで',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで',
@@ -1180,7 +1253,8 @@ export const section15List = [
   {
     text: '化学物質管理促進法 ; 化管法_2023年4月1日から',
     tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から',
-    value: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value:
+      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から',
@@ -1202,7 +1276,8 @@ export const section15List = [
     children: [
       {
         text: '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
-        value: '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
+        value:
+          '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
       },
     ],
   },
@@ -1235,13 +1310,13 @@ export const section15List = [
     tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
     value:
       '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-      children: [
-        {
-          text: '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
-          value:
-            '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
-        },
-      ],
+    children: [
+      {
+        text: '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
+        value:
+          '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
+      },
+    ],
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc',
@@ -1362,7 +1437,8 @@ export const section15List = [
     children: [
       {
         text: '特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
-        value: '特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
+        value:
+          '特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
       },
     ],
   },
@@ -1395,7 +1471,8 @@ export const section15List = [
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
     tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
-    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value:
+      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
     children: [
       {
         text: '特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
@@ -1692,8 +1769,7 @@ export const section15List = [
     children: [
       {
         text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
-        value:
-          'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+        value: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
       },
     ],
   },
@@ -1765,7 +1841,7 @@ export const section15List = [
       {
         text: '第1類 ; Category1',
         value: '第1類 ; Category1',
-      }
+      },
     ],
   },
   {
@@ -1780,9 +1856,9 @@ export const section15List = [
           {
             text: '酸化性固体 ; Oxidizing Solids',
             value: '酸化性固体 ; Oxidizing Solids',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1797,9 +1873,9 @@ export const section15List = [
           {
             text: '酸化性固体_第1種 ; Oxidizing Solids_Class1',
             value: '酸化性固体_第1種 ; Oxidizing Solids_Class1',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1814,9 +1890,9 @@ export const section15List = [
           {
             text: '酸化性固体_第2種 ; Oxidizing Solids_Class2',
             value: '酸化性固体_第2種 ; Oxidizing Solids_Class2',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1831,9 +1907,9 @@ export const section15List = [
           {
             text: '酸化性固体_第3種 ; Oxidizing Solids_Class3',
             value: '酸化性固体_第3種 ; Oxidizing Solids_Class3',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1844,7 +1920,7 @@ export const section15List = [
       {
         text: '第2類 ; Category2',
         value: '第2類 ; Category2',
-      }
+      },
     ],
   },
   {
@@ -1859,9 +1935,9 @@ export const section15List = [
           {
             text: '可燃性固体 ; Flammable Solids',
             value: '可燃性固体 ; Flammable Solids',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1876,9 +1952,9 @@ export const section15List = [
           {
             text: '可燃性固体_第1種 ; Flammable Solids_Class1',
             value: '可燃性固体_第1種 ; Flammable Solids_Class1',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1893,9 +1969,9 @@ export const section15List = [
           {
             text: '可燃性固体_第2種 ; Flammable Solids_Class2',
             value: '可燃性固体_第2種 ; Flammable Solids_Class2',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1906,7 +1982,7 @@ export const section15List = [
       {
         text: '第3類 ; Category3',
         value: '第3類 ; Category3',
-      }
+      },
     ],
   },
   {
@@ -1920,10 +1996,11 @@ export const section15List = [
         children: [
           {
             text: '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
-            value: '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
-          }
-        ]
-      }
+            value:
+              '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
+          },
+        ],
+      },
     ],
   },
   {
@@ -1937,10 +2014,11 @@ export const section15List = [
         children: [
           {
             text: '自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
-            value: '自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
-          }
-        ]
-      }
+            value:
+              '自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
+          },
+        ],
+      },
     ],
   },
   {
@@ -1954,10 +2032,11 @@ export const section15List = [
         children: [
           {
             text: '自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
-            value: '自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
-          }
-        ]
-      }
+            value:
+              '自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
+          },
+        ],
+      },
     ],
   },
   {
@@ -1973,9 +2052,9 @@ export const section15List = [
             text: '自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
             value:
               '自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -1986,7 +2065,7 @@ export const section15List = [
       {
         text: '第4類 ; Category4',
         value: '第4類 ; Category4',
-      }
+      },
     ],
   },
   {
@@ -2001,9 +2080,9 @@ export const section15List = [
           {
             text: '引火性液体 ; Flammable Liquids',
             value: '引火性液体 ; Flammable Liquids',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2019,9 +2098,9 @@ export const section15List = [
             text: '引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
             value:
               '引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2037,9 +2116,9 @@ export const section15List = [
             text: '引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
             value:
               '引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2055,9 +2134,9 @@ export const section15List = [
             text: '引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
             value:
               '引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2073,9 +2152,9 @@ export const section15List = [
             text: '引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
             value:
               '引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2090,9 +2169,9 @@ export const section15List = [
           {
             text: '引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
             value: '引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2108,9 +2187,9 @@ export const section15List = [
             text: '引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
             value:
               '引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2126,9 +2205,9 @@ export const section15List = [
             text: '引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
             value:
               '引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2144,9 +2223,9 @@ export const section15List = [
             text: '引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
             value:
               '引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2162,9 +2241,9 @@ export const section15List = [
             text: '引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
             value:
               '引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2180,9 +2259,9 @@ export const section15List = [
             text: '引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
             value:
               '引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2198,9 +2277,9 @@ export const section15List = [
             text: '引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
             value:
               '引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
   {
@@ -2217,8 +2296,8 @@ export const section15List = [
             value:
               '引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2235,8 +2314,8 @@ export const section15List = [
             value:
               '引火性液体_第4石油類_非水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Insoluble',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2253,8 +2332,8 @@ export const section15List = [
             value:
               '引火性液体_第4石油類_水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Soluble',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2271,8 +2350,8 @@ export const section15List = [
             value:
               '引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2283,7 +2362,7 @@ export const section15List = [
       {
         text: '第5類 ; Category5',
         value: '第5類 ; Category5',
-      }
+      },
     ],
   },
   {
@@ -2299,8 +2378,8 @@ export const section15List = [
             text: '自己反応性物質 ; Self-Reactive Substances',
             value: '自己反応性物質 ; Self-Reactive Substances',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2316,8 +2395,8 @@ export const section15List = [
             text: '自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
             value: '自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2333,8 +2412,8 @@ export const section15List = [
             text: '自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
             value: '自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2345,7 +2424,7 @@ export const section15List = [
       {
         text: '第6類 ; Category6',
         value: '第6類 ; Category6',
-      }
+      },
     ],
   },
   {
@@ -2361,8 +2440,8 @@ export const section15List = [
             text: '酸化性液体 ; Oxidizing Liquids',
             value: '酸化性液体 ; Oxidizing Liquids',
           },
-        ]
-      }
+        ],
+      },
     ],
   },
   {
@@ -2559,8 +2638,9 @@ export const section15List = [
     children: [
       {
         text: '危険物船舶運送及び貯蔵規則（危規則）；Regulations for the Carriage and Storage of Dangerous Goods in Ship',
-        value: '危険物船舶運送及び貯蔵規則（危規則）；Regulations for the Carriage and Storage of Dangerous Goods in Ship',
-      }
+        value:
+          '危険物船舶運送及び貯蔵規則（危規則）；Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+      },
     ],
   },
   {
