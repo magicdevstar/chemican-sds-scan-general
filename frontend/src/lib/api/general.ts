@@ -423,4 +423,17 @@ export const generalApi = {
       cancelTokenSource.cancel('User cancelled the request');
     }
   },
+
+  async createReanalysisSds(
+    token: string,
+    data: { sdsId: string; comment: string }
+  ) {
+    const sdsId = data.sdsId;
+    const comment = data.comment;
+    return axios.post(
+      `${apiUrl}/api/v1/sdses/${sdsId}/reanalysis`,
+      { comment },
+      authHeaders(token)
+    );
+  },
 };

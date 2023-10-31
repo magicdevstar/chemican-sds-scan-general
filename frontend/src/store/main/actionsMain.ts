@@ -1329,6 +1329,36 @@ export const actionsMain = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionCreateReanalysisSds(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+      comment: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.createReanalysisSds(
+        context.state.token,
+        payload
+      );
+
+      commitAddNotification(context, {
+        content: '再データ化依頼を行いました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
 };
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
@@ -1441,4 +1471,7 @@ export const dispatchGetExportCreateSimple = dispatch(
 );
 export const dispatchCancelCreateSimpleExportRequest = dispatch(
   actionsMain.actionCancelExportCreateSimple
+);
+export const dispatchCreateReanalysisSds = dispatch(
+  actionsMain.actionCreateReanalysisSds
 );

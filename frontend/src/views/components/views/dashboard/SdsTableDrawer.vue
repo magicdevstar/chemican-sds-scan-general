@@ -59,8 +59,12 @@
             elevation="0"
             color="primary"
             class="ml-3"
-            @click="startEdit"
+            @click="openReanalysisSdsModal(uuid, name)"
+            outlined
           >
+            再データ化依頼
+          </v-btn>
+          <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit">
             編集
           </v-btn>
         </div>
@@ -171,7 +175,9 @@
                 >
               </v-card-text>
               <SdsTableSection1Manufacturer
-                :manufacturers="products[productIndex].sds_section1_manufacturers"
+                :manufacturers="
+                  products[productIndex].sds_section1_manufacturers
+                "
                 @update:manufacturers="updateSection1Manufacturers"
                 :isEditing="isEditing"
               />
@@ -281,9 +287,7 @@
                 class="mx-5 mb-2"
               />
               <!-- section8 exposure -->
-              <div class="text-subtitle-1 ml-5">
-                ACGIH・ACGIH OEL
-              </div>
+              <div class="text-subtitle-1 ml-5">ACGIH・ACGIH OEL</div>
               <SdsTableSection8ACGIH
                 v-if="products.length"
                 :acgihs="currentAcgihs"
@@ -292,10 +296,11 @@
                 :isEditing="isEditing"
                 @update:acgih="updateSection8ACGIH"
                 class="mx-5 mb-5"
-              /> 
+              />
 
               <div class="text-subtitle-1 ml-5">
-                日本産業衛生学会（産衛学会） ; Japanese Society of Occupational Health（JSOH）、OEL
+                日本産業衛生学会（産衛学会） ; Japanese Society of Occupational
+                Health（JSOH）、OEL
               </div>
               <SdsTableSection8JSOH
                 v-if="products.length"
@@ -304,11 +309,9 @@
                 :isEditing="isEditing"
                 @update:jsoh="updateSection8JSOH"
                 class="mx-5 mb-5"
-              /> 
+              />
 
-              <div class="text-subtitle-1 ml-5">
-                DNEL・DMEL
-              </div>
+              <div class="text-subtitle-1 ml-5">DNEL・DMEL</div>
               <SdsTableSection8DNELDMEL
                 v-if="products.length"
                 :dnelDmels="currentDnelDmels"
@@ -316,7 +319,7 @@
                 :isEditing="isEditing"
                 @update:dnelDmel="updateSection8DNELDMEL"
                 class="mx-5 mb-5"
-              /> 
+              />
             </v-card>
 
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -338,7 +341,9 @@
 
               <SdsTableSection9FlashPoint
                 v-if="products.length"
-                :flashPointList="products[productIndex].sds_section9_flash_point_list"
+                :flashPointList="
+                  products[productIndex].sds_section9_flash_point_list
+                "
                 :isEditing="isEditing"
                 :isValid.sync="isValidSection9NewFlashPoint"
                 @update:flashPointList="updateSection9FlashPoint"
@@ -346,7 +351,9 @@
 
               <SdsTableSection9BoilingPoint
                 v-if="products.length"
-                :boilingPointList="products[productIndex].sds_section9_boiling_point_list"
+                :boilingPointList="
+                  products[productIndex].sds_section9_boiling_point_list
+                "
                 :isEditing="isEditing"
                 :isValid.sync="isValidSection9NewBoilingPoint"
                 @update:boilingPointList="updateSection9BoilingPoint"
@@ -593,6 +600,7 @@ const emits = defineEmits<{
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
+  (e: 'openReanalysisSdsModal', sdsId: string, name: string): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -796,14 +804,16 @@ const updateSection9FlashPoint = (e: Array<SdsSection9FlashPoint>): void => {
   updatedData[productIndex.value].sds_section9_flash_point_list = e;
 
   emits('update:products', updatedData);
-}
+};
 
-const updateSection9BoilingPoint = (e: Array<SdsSection9BoilingPoint>): void => {
+const updateSection9BoilingPoint = (
+  e: Array<SdsSection9BoilingPoint>
+): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section9_boiling_point_list = e;
 
   emits('update:products', updatedData);
-}
+};
 
 const updateUnNumber = (e: string) => {
   emits('update:unNumber', e);
@@ -854,6 +864,10 @@ const updatePdf = (e: Object) => {
 
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
+};
+
+const openReanalysisSdsModal = (sdsId: string, name: string) => {
+  emits('openReanalysisSdsModal', sdsId, name);
 };
 
 const pdpageScalefApp = computed((): string => {
