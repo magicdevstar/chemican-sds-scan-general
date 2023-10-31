@@ -1107,16 +1107,16 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
   },
   {
-    text: '化学物質管理促進法 ; 化管法_指定化学物質',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_指定化学物質',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_指定化学物質',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_指定化学物質',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '指定化学物質',
@@ -1125,10 +1125,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_第一種指定化学物質 ; Class I',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第一種指定化学物質 ; Class I',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_第一種指定化学物質 ; Class I',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第一種指定化学物質 ; Class I',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '第一種指定化学物質 ; Class I',
@@ -1137,10 +1137,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_第二種指定化学物質 ; Class II',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第二種指定化学物質 ; Class II',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_第二種指定化学物質 ; Class II',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第二種指定化学物質 ; Class II',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '第二種指定化学物質 ; Class II',
@@ -1149,10 +1149,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_特定第一種指定化学物質 ; Specified Class I',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_特定第一種指定化学物質 ; Specified Class I',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_特定第一種指定化学物質 ; Specified Class I',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_特定第一種指定化学物質 ; Specified Class I',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '特定第一種指定化学物質 ; Specified Class I',
@@ -1161,10 +1161,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
@@ -1174,10 +1174,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
@@ -1187,10 +1187,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
@@ -1200,10 +1200,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
@@ -1213,10 +1213,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
@@ -1226,10 +1226,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
@@ -1239,10 +1239,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年3月31日まで',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年3月31日まで',
@@ -1251,10 +1251,10 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質管理促進法 ; 化管法_2023年4月1日から',
-    tag: '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から',
+    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から',
     value:
-      '化学物質管理促進法 ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     children: [
       {
         text: '2023年4月1日から',
