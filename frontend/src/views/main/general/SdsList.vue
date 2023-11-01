@@ -155,32 +155,43 @@ import {
   computed,
   defineComponent,
   onMounted,
+  reactive,
   ref,
   watch,
 } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
-
+import router from '@/router';
 import { FormItem } from '@/interfaces/lib/model';
+import { Sds } from '@/interfaces/model/general/sds';
+import { NewSds } from '@/lib/constructor/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { removeLastPdfExtension } from '@/lib/formatter';
-import { casNumberPattern } from '@/lib/regex';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
-import router from '@/router';
 import { store } from '@/store/index';
 import {
+  dispatchDeleteCompanySdses,
+  dispatchGetCompanySds,
+  dispatchGetCompanySdsPdf,
+  dispatchGetCompanySdses,
+  dispatchGetCompanySdsesCount,
+  dispatchUpdateCompanySds,
   dispatchGetExportCreateSimple,
   dispatchCancelCreateSimpleExportRequest,
 } from '@/store/main/actionsMain';
+import { readCompany } from '@/store/main/getters';
+import { commitSetCompany } from '@/store/main/mutations';
 import {
   useSdsComposable,
   SdsTable,
-} from '@/views/composables/main/general/useSds';
+} from '@/views/composables/main/general/useSds.ts';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
+import router from '@/router';
+import { casNumberPattern } from '@/lib/regex';
 
 export default defineComponent({
   components: {
@@ -590,8 +601,10 @@ export default defineComponent({
                   sds_section3_id: s3.sds_section3_id,
                   material_name: s3.material_name,
                   concentration: s3.concentration,
-                  concentration_inequality_sign:
-                    s3.concentration_inequality_sign,
+                  concentration_inequarity_sign_min:
+                    s3.concentration_inequarity_sign_min,
+                  concentration_inequarity_sign_max:
+                    s3.concentration_inequarity_sign_max,
                   concentration_unit: s3.concentration_unit,
                   concentration_min: s3.concentration_min,
                   concentration_max: s3.concentration_max,
