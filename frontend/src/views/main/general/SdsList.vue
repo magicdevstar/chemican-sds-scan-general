@@ -310,6 +310,12 @@ export default defineComponent({
       };
       await dispatchCreateReanalysisSds(store, payload);
       closeReanalysisSdsModal();
+
+      await doFetchCompanySdses();
+      await doFetchCompanySdsesCount();
+      await doFetchCompanySdsesCountWithCondition();
+
+      await doFetchCompanySds(reanalysisSdsComment.value.sds_id);
     };
 
     watch(allSdsCheck, (next, prev) => {
