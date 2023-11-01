@@ -1,18 +1,6 @@
 import { FormItem } from '@/interfaces/lib/model';
 import { PlanId, RoleId, StatusId } from '@/lib/enum';
 
-export const inequaritySignListMax = [
-  { text: '<, 未満', value: '<' },
-  { text: '≦, 以下, max, -', value: '≦' },
-  { text: '', value: '' },
-];
-
-export const inequaritySignListMin = [
-  { text: '<, ~', value: '<' },
-  { text: '≦, 以上, min, -', value: '≦' },
-  { text: '', value: '' },
-];
-
 export const unitList = [
   { text: '%', value: '%' },
   { text: 'ppm', value: 'ppm' },
