@@ -32,17 +32,17 @@
       </template>
       <template v-slot:item.categoryConcentration="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8JSOHCategoryConcentrationList.find((x) => x.value === item.category_concentration_id)?.text }}
+          {{ item.category_concentration }}
         </span>
       </template>
       <template v-slot:item.categoryDust="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8JSOHCategoryDustList.find((x) => x.value === item.category_dust_id)?.text }}
+          {{ item.category_dust }}
         </span>
       </template>
       <template v-slot:item.categoryDustRespirable="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8JSOHCategoryDustRespirableList.find((x) => x.value === item.category_dust_respirable_id)?.text }}
+          {{ item.category_dust_respirable }}
         </span>
       </template>
       <template v-slot:item.concentration="{ item }">
@@ -202,9 +202,9 @@
             :isEditing="isEditing"
             :sdsId="newSection8JSOH.sds_id"
             :sdsSection8JSOHId="newSection8JSOH.id"
-            :categoryConcentrationId.sync="newSection8JSOH.category_concentration_id"
-            :categoryDustId.sync="newSection8JSOH.category_dust_id"
-            :categoryDustRespirableId.sync="newSection8JSOH.category_dust_respirable_id"
+            :categoryConcentration.sync="newSection8JSOH.category_concentration"
+            :categoryDust.sync="newSection8JSOH.category_dust"
+            :categoryDustRespirable.sync="newSection8JSOH.category_dust_respirable"
             :concentration.sync="newSection8JSOH.concentration"
             :concentrationUnit.sync="newSection8JSOH.concentration_unit"
             :concentrationNote.sync="newSection8JSOH.concentration_note"
@@ -256,9 +256,9 @@
             :isEditing="isEditing"
             :sdsId="updatedSection8JSOH.sds_id"
             :sdsSection8JSOHId="updatedSection8JSOH.id"
-            :categoryConcentrationId.sync="updatedSection8JSOH.category_concentration_id"
-            :categoryDustId.sync="updatedSection8JSOH.category_dust_id"
-            :categoryDustRespirableId.sync="updatedSection8JSOH.category_dust_respirable_id"
+            :categoryConcentration.sync="updatedSection8JSOH.category_concentration"
+            :categoryDust.sync="updatedSection8JSOH.category_dust"
+            :categoryDustRespirable.sync="updatedSection8JSOH.category_dust_respirable"
             :concentration.sync="updatedSection8JSOH.concentration"
             :concentrationUnit.sync="updatedSection8JSOH.concentration_unit"
             :concentrationNote.sync="updatedSection8JSOH.concentration_note"
@@ -317,7 +317,6 @@ import {
   NewSdsSection8JSOH,
 } from '@/lib/constructor/model/general/sds'
 import SdsSection8JSOHForm from '@/views/components/views/sds/SdsSection8JSOHForm.vue';
-import { section8JSOHCategoryConcentrationList, section8JSOHCategoryDustList, section8JSOHCategoryDustRespirableList } from '@/lib/formItem';
 
 const props = defineProps({
   isEditing: {
@@ -405,9 +404,9 @@ const parseSection8JSOH = (item: SdsSection8JSOH): void => {
     }
   }
 
-  updatedSection8JSOH.category_concentration_id = item.category_concentration_id;
-  updatedSection8JSOH.category_dust_id = item.category_dust_id;
-  updatedSection8JSOH.category_dust_respirable_id = item.category_dust_respirable_id;
+  updatedSection8JSOH.category_concentration = item.category_concentration;
+  updatedSection8JSOH.category_dust = item.category_dust;
+  updatedSection8JSOH.category_dust_respirable = item.category_dust_respirable;
   updatedSection8JSOH.concentration = item.concentration;
   updatedSection8JSOH.concentration_unit = item.concentration_unit;
   updatedSection8JSOH.concentration_note = item.concentration_note;
@@ -421,9 +420,9 @@ const parseSection8JSOH = (item: SdsSection8JSOH): void => {
 const editJSOH = () => {
   const data = structuredClone(props.jsohs);
   
-  data[section8JSOHIndex.value].category_concentration_id =  updatedSection8JSOH.category_concentration_id;
-  data[section8JSOHIndex.value].category_dust_id =  updatedSection8JSOH.category_dust_id;
-  data[section8JSOHIndex.value].category_dust_respirable_id =  updatedSection8JSOH.category_dust_respirable_id;
+  data[section8JSOHIndex.value].category_concentration =  updatedSection8JSOH.category_concentration;
+  data[section8JSOHIndex.value].category_dust =  updatedSection8JSOH.category_dust;
+  data[section8JSOHIndex.value].category_dust_respirable =  updatedSection8JSOH.category_dust_respirable;
   data[section8JSOHIndex.value].concentration =  updatedSection8JSOH.concentration;
   data[section8JSOHIndex.value].concentration_unit =  updatedSection8JSOH.concentration_unit;
   data[section8JSOHIndex.value].concentration_note =  updatedSection8JSOH.concentration_note;
@@ -495,9 +494,9 @@ const closeRescueJSOHModal = (): void => {
 };
 
 const clearNewJSOH = (): void => {
-  newSection8JSOH.category_concentration_id = 0;
-  newSection8JSOH.category_dust_id = 0;
-  newSection8JSOH.category_dust_respirable_id = 0;
+  newSection8JSOH.category_concentration = '';
+  newSection8JSOH.category_dust = '';
+  newSection8JSOH.category_dust_respirable = '';
   newSection8JSOH.concentration = null;
   newSection8JSOH.concentration_unit = 'ppm';
   newSection8JSOH.concentration_note = '';

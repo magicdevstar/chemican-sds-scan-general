@@ -32,7 +32,7 @@
       </template>
       <template v-slot:item.category="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8ACGIHCateoryList.find((x) => x.value === item.category_id)?.text }}
+          {{ item.category }}
         </span>
       </template>
       <template v-slot:item.concentration="{ item }">
@@ -191,7 +191,7 @@
             :isEditing="isEditing"
             :sdsId="newSection8ACGIH.sds_id"
             :sdsSection8ACGIHId="newSection8ACGIH.id"
-            :categoryId.sync="newSection8ACGIH.category_id"
+            :category.sync="newSection8ACGIH.category"
             :concentration.sync="newSection8ACGIH.concentration"
             :concentrationUnit.sync="newSection8ACGIH.concentration_unit"
             :concentrationNote.sync="newSection8ACGIH.concentration_note"
@@ -242,7 +242,7 @@
             :isEditing="isEditing"
             :sdsId="updatedSection8ACGIH.sds_id"
             :sdsSection8ACGIHId="updatedSection8ACGIH.id"
-            :categoryId.sync="updatedSection8ACGIH.category_id"
+            :category.sync="updatedSection8ACGIH.category"
             :concentration.sync="updatedSection8ACGIH.concentration"
             :concentrationUnit.sync="updatedSection8ACGIH.concentration_unit"
             :concentrationNote.sync="updatedSection8ACGIH.concentration_note"
@@ -301,7 +301,6 @@ import {
 } from '@/lib/constructor/model/general/sds'
 
 import SdsSection8ACGIHForm from '@/views/components/views/sds/SdsSection8ACGIHForm.vue';
-import { section8ACGIHCateoryList } from '@/lib/formItem';
 
 const props = defineProps({
   isEditing: {
@@ -381,7 +380,7 @@ const parseSection8ACGIH = (item: SdsSection8ACGIH): void => {
     }
   }
 
-  updatedSection8ACGIH.category_id = item.category_id;
+  updatedSection8ACGIH.category = item.category;
   updatedSection8ACGIH.concentration = item.concentration;
   updatedSection8ACGIH.concentration_unit = item.concentration_unit;
   updatedSection8ACGIH.concentration_note = item.concentration_note;
@@ -395,7 +394,7 @@ const parseSection8ACGIH = (item: SdsSection8ACGIH): void => {
 const editACGIH = () => {
   const data = structuredClone(props.acgihs);
   
-  data[section8ACGIHIndex.value].category_id =  updatedSection8ACGIH.category_id;
+  data[section8ACGIHIndex.value].category =  updatedSection8ACGIH.category;
   data[section8ACGIHIndex.value].concentration =  updatedSection8ACGIH.concentration;
   data[section8ACGIHIndex.value].concentration_unit =  updatedSection8ACGIH.concentration_unit;
   data[section8ACGIHIndex.value].concentration_note =  updatedSection8ACGIH.concentration_note;
@@ -467,7 +466,7 @@ const closeRescueACGIHModal = (): void => {
 };
 
 const clearNewACGIH = (): void => {
-  newSection8ACGIH.category_id = 0;
+  newSection8ACGIH.category = '';
   newSection8ACGIH.concentration = null;
   newSection8ACGIH.concentration_unit = 'ppm';
   newSection8ACGIH.concentration_note = '';
