@@ -83,27 +83,26 @@
         <v-col>
           <v-checkbox
             v-model="isMaterialConcentrationSecret"
-            @change="updateConcentrationSecret"
             label="含有量が非公開または不明の場合はチェック"
             color="primary"
           />
         </v-col>
       </v-row>
-      <v-row v-if="concentrationInequalitySign !== 0">
+      <v-row v-if="!isMaterialConcentrationSecret && concentrationInequarity !== 0">
         <v-col>
           <v-select
             :readonly="!isEditing"
             :rules="[required]"
-            :items="concentrationInequalityList"
-            :value="concentrationInequalitySign"
-            @input="updateConcentrationInequalitySign"
-            name="concentrationInequality"
+            :items="concentrationInequarityList"
+            :value="concentrationInequarity"
+            @input="updateConcentrationInequarity"
+            name="concentrationInequarity"
             label="重量%・含有割合・含有量・濃度 / Concentration・Content %"
             outlined
             hide-details
           />
         </v-col>
-        <v-col v-if="showInequalityMin(concentrationInequalitySign)">
+        <v-col v-if="showInequalityMin(concentrationInequarity)">
           <v-text-field
             :readonly="!isEditing"
             :rules="[isFloat]"
@@ -112,11 +111,11 @@
             outlined
             type="number"
             hide-details
-            :label="concentrationInequalitySign == 1 ? '値' : '最小値'"
-            :suffix="concentrationUnit + ' ' + inequalityMin(concentrationInequalitySign)"
+            :label="concentrationInequarity == 1 ? '値' : '最小値'"
+            :suffix="concentrationUnit + ' ' + inequalityMin(concentrationInequarity)"
           ></v-text-field>
         </v-col>
-        <v-col v-if="showInequalityMax(concentrationInequalitySign)">
+        <v-col v-if="showInequalityMax(concentrationInequarity)">
           <v-text-field
             :readonly="!isEditing"
             :rules="[isFloat]"
@@ -126,7 +125,7 @@
             type="number"
             hide-details
             label="最大値"
-            :suffix="concentrationUnit + ' ' + inequalityMax(concentrationInequalitySign)"
+            :suffix="concentrationUnit + ' ' + inequalityMax(concentrationInequarity)"
           ></v-text-field>
         </v-col>
         <v-col>
@@ -156,7 +155,7 @@ SdsSection3Material,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
 import {
-concentrationInequalityList,
+concentrationInequarityList,
 concentrationUnitList,
 textFormList,
 } from '@/lib/formItem';
@@ -182,6 +181,10 @@ const props = defineProps({
     required: true,
   },
   sdsSection3Id: {
+    type: Number,
+    required: true,
+  },
+  concentrationInequarity: {
     type: Number,
     required: true,
   },
@@ -213,10 +216,6 @@ const props = defineProps({
     type: Number,
     required: false,
   },
-  concentrationInequalitySign: {
-    type: Number,
-    required: true,
-  },
   concentrationUnit: {
     type: String,
     required: true,
@@ -232,10 +231,10 @@ const emits = defineEmits<{
   (e: 'update:casList', data: Array<SdsSection3Cas>): void;
   (e: 'update:encsNumber', data: string): void;
   (e: 'update:ishlNumber', data: string): void;
-  (e: 'update:concentrationInequalitySign', data: number): void;
   (e: 'update:concentrationMin', data: number | null): void;
   (e: 'update:concentrationMax', data: number | null): void;
   (e: 'update:concentrationUnit', data: string): void;
+  (e: 'update:concentrationInequarity', data: number): void;
 }>();
 
 const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
@@ -244,8 +243,8 @@ const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
   });
 };
 
-const showInequalityMin = (concentrationInequalitySign: number): boolean => {
-  switch (concentrationInequalitySign) {
+const showInequalityMin = (concentrationInequarityMin: number): boolean => {
+  switch (concentrationInequarityMin) {
     case 1:
       return true;
     case 2:
@@ -269,8 +268,8 @@ const showInequalityMin = (concentrationInequalitySign: number): boolean => {
   }
 };
 
-const showInequalityMax = (concentrationInequalitySign: number): boolean => {
-  switch (concentrationInequalitySign) {
+const showInequalityMax = (concentrationInequarityMax: number): boolean => {
+  switch (concentrationInequarityMax) {
     case 1:
       return false;
     case 2:
@@ -294,8 +293,8 @@ const showInequalityMax = (concentrationInequalitySign: number): boolean => {
   }
 };
 
-const inequalityMin = (concentrationInequalitySign: number): string => {
-  switch (concentrationInequalitySign) {
+const inequalityMin = (inequarityMin: number): string => {
+  switch (inequarityMin) {
     case 1:
       return 'と等しい';
     case 2:
@@ -319,8 +318,8 @@ const inequalityMin = (concentrationInequalitySign: number): string => {
   }
 };
 
-const inequalityMax = (concentrationInequalitySign: number): string => {
-  switch (concentrationInequalitySign) {
+const inequalityMax = (inequarityMax: number): string => {
+  switch (inequarityMax) {
     case 1:
       return '';
     case 2:
@@ -404,8 +403,8 @@ const updateConcentrationUnit = (e: null | string | FormItem): void => {
   emits('update:concentrationUnit' ,e?.value ?? e ?? '');
 };
 
-const updateConcentrationInequalitySign = (e: number): void => {
-  emits('update:concentrationInequalitySign' ,e);
+const updateConcentrationInequarity = (e: number): void => {
+  emits('update:concentrationInequarity' ,e);
 };
 
 const updateCas = (e: Array<string | FormItem>) => {
@@ -424,25 +423,25 @@ const updateCas = (e: Array<string | FormItem>) => {
   emits('update:casList', casList);
 };
 
-const updateConcentrationSecret = (e: boolean): void => {
-  if (e) {
+watch(isMaterialConcentrationSecret, (next, prev) => {
+  if (next) {
     updateConcentrationMin(null);
     updateConcentrationMax(null);
-    updateConcentrationUnit('');
-    updateConcentrationInequalitySign(0);
+    updateConcentrationInequarity(1);
+    updateConcentrationUnit('%');
   } else {
     updateConcentrationMin(0);
     updateConcentrationMax(0);
     updateConcentrationUnit('%');
-    updateConcentrationInequalitySign(1);
+    updateConcentrationInequarity(1);
   }
-}
+});
 
 onMounted((): void => {
   if (form.value) {
     form.value.validate();
   }
-  if (props.concentrationInequalitySign == 0) {
+  if (props.concentrationMin == null && props.concentrationMax == null) {
     isMaterialConcentrationSecret.value = true;
   } else {
     isMaterialConcentrationSecret.value = false;
