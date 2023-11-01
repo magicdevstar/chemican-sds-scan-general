@@ -6,6 +6,7 @@
       :rules="[required]"
       name="login"
       type="text"
+      data-cy="email-input"
       outlined
       dense
     />
@@ -15,6 +16,7 @@
       :rules="[required, isRightLengthPasswordForLogin]"
       name="password"
       id="password"
+      data-cy="password-input"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"

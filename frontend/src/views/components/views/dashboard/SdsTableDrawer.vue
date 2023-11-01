@@ -33,63 +33,38 @@
       </v-btn>
       <v-spacer></v-spacer>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
-      <div v-if="isEditing">
-        <v-btn elevation="0" color="error" class="ml-3" @click="cancelEdit"
-          >キャンセル</v-btn
-        >
-        <v-btn
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          @click="
-            resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
-          "
-          >保存</v-btn
-        >
-      </div>
-      <div v-else>
-        <v-dialog v-model="dialog" width="500">
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              elevation="0"
-              color="error"
-              class="ml-3"
-              v-bind="attrs"
-              v-on="on"
-              >削除</v-btn
-            >
-          </template>
-          <BaseFormCard header="表示中のSDSを削除しますか?">
-            <template v-slot:content>
-              <v-card-text class="mt-2">
-                「実行する」をクリックすると、表示しているSDSファイルが削除されます。操作は取り消すことはできません。
-              </v-card-text>
-            </template>
-            <template v-slot:action>
-              <BaseCardAction
-                isDeletable
-                valid
-                @delete="
-                  updatePdf(''),
-                    closeModal(),
-                    deleteCompanySds(),
-                    closeSdsDetail()
-                "
-                @deactivate="updatePdf(''), closeModal()"
-              />
-            </template>
-          </BaseFormCard>
-        </v-dialog>
-        <v-btn
-          v-if="readIsAssistantAndMore(store)"
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          @click="startEdit"
-        >
-          編集
-        </v-btn>
-      </div>
+      <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+        <div v-if="isEditing">
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="cancelEdit"
+            outlined
+          >
+            キャンセル
+          </v-btn>
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="
+              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
+            "
+            >保存</v-btn
+          >
+        </div>
+        <div v-else>
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="startEdit"
+          >
+            編集
+          </v-btn>
+        </div>
+      </template>
     </v-toolbar>
     <v-divider></v-divider>
 
@@ -105,7 +80,6 @@
         >
           <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
           <v-select
-            :disabled="isEditing"
             class="custom-form-item overflow-visible"
             :items="pdfDisplayOptions"
             item-text="name"
@@ -134,7 +108,7 @@
               </v-tooltip>
             </div>
             <div v-if="canExportCreateSimpleCount > 0">
-              CREATE SIMPLE：<a @click.stop="emits('exportCreateSimple', uuid)"
+              CREATE SIMPLE：<a @click.stop="exportCreateSimple(uuid)"
                 >{{
                   canExportCreateSimpleCount
                 }}件ファイルを生成できます（非公開成分が{{
@@ -166,6 +140,7 @@
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
+                :uuid="uuid"
                 :name="name"
                 :createdAt="createdAt"
                 :publishedAt="publishedAt"
@@ -177,6 +152,7 @@
                 :statusList="statusList"
                 :productIndex.sync="productIndex"
                 :products="products"
+                @update:name="updateName"
                 @update:publishedAt="updatePublishedAt"
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
@@ -195,29 +171,10 @@
                 >
               </v-card-text>
               <SdsTableSection1Manufacturer
-                v-for="(manufacturer, index) in products[productIndex]
-                  ?.sds_section1_manufacturers ?? []"
-                :manufacturer="manufacturer"
-                @update:manufacturer="
-                  updateSection1Manufacturers($event, index)
-                "
+                :manufacturers="products[productIndex].sds_section1_manufacturers"
+                @update:manufacturers="updateSection1Manufacturers"
                 :isEditing="isEditing"
-                :isValid.sync="
-                  isValidSection1Manufacturers[productIndex][index]
-                "
-                :index="index"
               />
-              <v-card-actions class="d-flex justify-center">
-                <v-btn
-                  fab
-                  color="primary"
-                  x-small
-                  v-if="isEditing && products.length"
-                  @click="addSection1Manufacturer"
-                >
-                  <v-icon> mdi-plus </v-icon>
-                </v-btn>
-              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -229,25 +186,10 @@
                 >
               </v-card-text>
               <SdsTableSection1Importer
-                v-for="(importer, index) in products[productIndex]
-                  ?.sds_section1_importers ?? []"
-                :importer="importer"
-                @update:importer="updateSection1Importers($event, index)"
+                :importers="products[productIndex].sds_section1_importers ?? []"
+                @update:importers="updateSection1Importers"
                 :isEditing="isEditing"
-                :isValid.sync="isValidSection1Importers[productIndex][index]"
-                :index="index"
               />
-              <v-card-actions class="d-flex justify-center">
-                <v-btn
-                  fab
-                  color="primary"
-                  x-small
-                  v-if="isEditing && products.length"
-                  @click="addSection1Importer"
-                >
-                  <v-icon> mdi-plus </v-icon>
-                </v-btn>
-              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -306,7 +248,7 @@
                 >
               </v-card-text>
 
-              <SdsTableSection3NewUI
+              <SdsTableSection3
                 v-if="products.length"
                 :productIndex.sync="productIndex"
                 :products="products"
@@ -314,59 +256,67 @@
                 :isEditing="isEditing"
                 @update:section3="updateSection3"
               />
-              <v-card-actions class="d-flex justify-center">
-                <v-btn
-                  fab
-                  color="primary"
-                  v-if="isEditing && products.length"
-                  x-small
-                  @click="addSection3"
-                >
-                  <v-icon> mdi-plus </v-icon>
-                </v-btn>
-              </v-card-actions>
+
+              <SdsTableSection3Material
+                v-if="products.length"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :section3="products[productIndex].sds_section3"
+                :isEditing="isEditing"
+                @update:section3="updateSection3"
+              />
             </v-card>
 
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">8. 曝露限界値</div>
               </v-card-text>
-              <div class="mx-auto mb-5 ml-5">
-                <div class="text-subtitle-1">皮膚の保護具</div>
-                <SdsTableSection8
-                  :isValid.sync="isValidSection8[index]"
-                  v-for="(section8, index) in sdsSection8List"
-                  :section8="section8"
-                  :isEditing="isEditing"
-                  @update:section8="updateSection8($event, index)"
-                />
-                <div class="d-flex justify-center">
-                  <v-btn
-                    fab
-                    color="primary"
-                    x-small
-                    v-if="isEditing"
-                    @click="addSection8"
-                  >
-                    <v-icon> mdi-plus </v-icon>
-                  </v-btn>
-                </div>
-              </div>
+              <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
+              <SdsTableSection8
+                :isValid.sync="isValidSection8[index]"
+                v-for="(section8, index) in sdsSection8List"
+                :section8="section8"
+                :isEditing="isEditing"
+                @update:section8="updateSection8($event, index)"
+                class="mx-5 mb-2"
+              />
               <!-- section8 exposure -->
-
-              <SdsTableSection8ExposureNewUI
+              <div class="text-subtitle-1 ml-5">
+                ACGIH・ACGIH OEL
+              </div>
+              <SdsTableSection8ACGIH
                 v-if="products.length"
                 :acgihs="currentAcgihs"
-                :jsohs="currentJsohs"
-                :dnelDmels="currentDnelDmels"
                 :products="products"
                 :productIndex.sync="productIndex"
                 :isEditing="isEditing"
                 @update:acgih="updateSection8ACGIH"
+                class="mx-5 mb-5"
+              /> 
+
+              <div class="text-subtitle-1 ml-5">
+                日本産業衛生学会（産衛学会） ; Japanese Society of Occupational Health（JSOH）、OEL
+              </div>
+              <SdsTableSection8JSOH
+                v-if="products.length"
+                :jsohs="currentJsohs"
+                :products="products"
+                :isEditing="isEditing"
                 @update:jsoh="updateSection8JSOH"
+                class="mx-5 mb-5"
+              /> 
+
+              <div class="text-subtitle-1 ml-5">
+                DNEL・DMEL
+              </div>
+              <SdsTableSection8DNELDMEL
+                v-if="products.length"
+                :dnelDmels="currentDnelDmels"
+                :products="products"
+                :isEditing="isEditing"
                 @update:dnelDmel="updateSection8DNELDMEL"
-              />
-              <!--  -->
+                class="mx-5 mb-5"
+              /> 
             </v-card>
 
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -377,13 +327,29 @@
                 >
               </v-card-text>
 
-              <SdsTableSection9NewUI
+              <SdsTableSection9
                 v-if="products.length"
+                :isEditing="isEditing"
                 :productIndex.sync="productIndex"
                 :products="products"
                 :section9="products[productIndex].sds_section9_list"
-                :isEditing="isEditing"
                 @update:section9="updateSection9"
+              />
+
+              <SdsTableSection9FlashPoint
+                v-if="products.length"
+                :flashPointList="products[productIndex].sds_section9_flash_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewFlashPoint"
+                @update:flashPointList="updateSection9FlashPoint"
+              />
+
+              <SdsTableSection9BoilingPoint
+                v-if="products.length"
+                :boilingPointList="products[productIndex].sds_section9_boiling_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewBoilingPoint"
+                @update:boilingPointList="updateSection9BoilingPoint"
               />
             </v-card>
 
@@ -407,9 +373,8 @@
 
               <!-- Section15 -->
               <div elevation="0" class="mx-auto mb-5 ml-5">
-                <SdsTableSection15NewUI
+                <SdsTableSection15
                   v-if="products.length"
-                  :section3="products[productIndex].sds_section3.material_list"
                   :productIndex.sync="productIndex"
                   :products="products"
                   :section15="currentSection15"
@@ -454,9 +419,7 @@ import {
 import { DateTime } from 'luxon';
 
 import { FormItem } from '@/interfaces/lib/model';
-import { RoleId } from '@/lib/enum';
 import {
-  Sds,
   SdsSection1Importer,
   SdsSection1Manufacturer,
   SdsSection2Label,
@@ -464,70 +427,78 @@ import {
   SdsSection2Ghs,
   SdsSection2GhsToxicityRepeatedExposure,
   SdsSection2GhsToxicitySingleExposure,
+  SdsSection3,
   SdsSection8,
   SdsSection8ACGIH,
   SdsSection8DNELDMEL,
   SdsSection8JSOH,
   SdsSection9,
+  SdsSection9BoilingPoint,
+  SdsSection9FlashPoint,
   SdsSection15,
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
-import { formatToDateTime } from '@/lib/formatter';
-import { store } from '@/store/index';
 import { SdsProduct } from '@/interfaces/model/general/sds';
-import { readUserProfile, readIsAssistantAndMore } from '@/store/main/getters';
-import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
-import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection2Label from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
-import SdsTableSection3NewUI from '@/views/components/views/dashboard/SdsTableSection3NewUI.vue';
+import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
+import SdsTableSection3Material from '@/views/components/views/dashboard/SdsTableSection3Material.vue';
 import SdsTableSection8 from '@/views/components/views/dashboard/SdsTableSection8.vue';
 import SdsTableSection8ACGIH from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
 import SdsTableSection8DNELDMEL from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
 import SdsTableSection8JSOH from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
-import SdsTableSection8ExposureNewUI from '@/views/components/views/dashboard/SdsTableSection8ExposureNewUI.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
-import SdsTableSection9NewUI from '@/views/components/views/dashboard/SdsTableSection9NewUI.vue';
-import SdsTableSection15NewUI from '@/views/components/views/dashboard/SdsTableSection15NewUI.vue';
+import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
+import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
+import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
+import { StatusId } from '@/lib/enum';
 
 const props = defineProps({
   productFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+    required: true,
   },
   materialFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+    required: true,
   },
   casFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+    required: true,
   },
   statusList: {
     type: Array as PropType<Array<FormItem>>,
     default: () => [],
+    required: true,
   },
   isEditing: {
     type: Boolean,
     defalt: false,
+    required: true,
   },
   isLoadingSds: {
     type: Boolean,
     defalt: false,
+    required: true,
   },
   showSdsDetailView: {
     type: Boolean,
     defalt: false,
+    required: true,
   },
   pdf: {
     type: String,
     default: '',
+    required: true,
   },
   uuid: {
     type: String,
@@ -566,6 +537,7 @@ const props = defineProps({
   products: {
     type: Array as PropType<Array<SdsProduct>>,
     default: () => [],
+    required: true,
   },
   sdsSection8List: {
     type: Array as PropType<Array<SdsSection8>>,
@@ -608,6 +580,7 @@ const emits = defineEmits<{
   (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:materialFormItems', data: Array<FormItem>): void;
   (e: 'update:casFormItems', data: Array<FormItem>): void;
+  (e: 'update:name', d: string): void;
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
@@ -623,6 +596,7 @@ const emits = defineEmits<{
 }>();
 
 const dialog = ref<boolean>(false);
+const expanded = ref<Array<number>>([0]);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
@@ -633,6 +607,8 @@ const isValidSection8ACGIH = ref<Array<Array<boolean>>>([]);
 const isValidSection8JSOH = ref<Array<Array<boolean>>>([]);
 const isValidSection8DNELDMEL = ref<Array<Array<boolean>>>([]);
 const isValidSection9 = ref<Array<Array<boolean>>>([]);
+const isValidSection9NewFlashPoint = ref<boolean>(false);
+const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
@@ -660,49 +636,18 @@ const copyText = async () => {
   }
 };
 
-const getFilteredSection15List = (isApplicable) => {
-  return (
-    props.products[productIndex.value]?.sds_section15_list?.filter(
-      (section15) => section15.applicable === isApplicable
-    ) ?? []
-  );
-};
-
-const closeModal = (): void => {
-  dialog.value = false;
-};
-
 const startEdit = () => {
-  selectedPdfDisplayDetailViewOption.value = 'none';
-
   updateIsEditing(true);
 };
 
 // 保存完了時とキャンセル時で挙動を変える。キャンセルをクリックしたら入力前に戻るようにする
 const cancelEdit = () => {
-  selectedPdfDisplayDetailViewOption.value = 'none';
-
   emits('cancelEdit');
   updateIsEditing(false);
 };
 
 const endEdit = () => {
-  selectedPdfDisplayDetailViewOption.value = 'none';
-
   updateIsEditing(false);
-};
-
-const findIndexOfApplicable = (data, index, applicable) => {
-  let count = 0;
-  for (let i = 0; i < data.length; i++) {
-    if (data[i].applicable === applicable) {
-      if (count === index) {
-        return i;
-      }
-      count++;
-    }
-  }
-  return -1;
 };
 
 const currentAcgihs = computed((): Array<SdsSection8ACGIH> => {
@@ -720,6 +665,10 @@ const currentDnelDmels = computed((): Array<SdsSection8DNELDMEL> => {
 const currentSection15 = computed((): Array<SdsSection15> => {
   return props.products[productIndex.value]?.sds_section15_list;
 });
+
+const updateName = (e: string) => {
+  emits('update:name', e);
+};
 
 const showPrevSds = () => {
   emits('showPrevSds');
@@ -739,223 +688,20 @@ const updateProductFormItems = (data: Array<FormItem>): void => {
   emits('update:productFormItems', data);
 };
 
-const updateMaterialFormItems = (data: Array<FormItem>): void => {
-  emits('update:materialFormItems', data);
-};
-
-const updateCasFormItems = (data: Array<FormItem>): void => {
-  emits('update:casFormItems', data);
-};
-
 const updateProducts = (data: Array<SdsProduct>): void => {
   emits('update:products', data);
 };
 
-const addSection1Manufacturer = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section1_manufacturers.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    name: '',
-    address: '',
-    phone: '',
-    email: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection1Manufacturers.value[productIndex.value].push(false);
+const updateSection1Manufacturers = (e: Array<SdsSection1Manufacturer>) => {
+  const updatedData = structuredClone(props.products);
+  updatedData[productIndex.value].sds_section1_manufacturers = e;
 
   emits('update:products', updatedData);
 };
 
-const addSection1Importer = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section1_importers.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    name: '',
-    address: '',
-    phone: '',
-    email: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection1Importers.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection3 = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section3_list.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    material_name: '',
-    concentration: '',
-    encs_number: '',
-    ishl_number: '',
-    concentration_inequarity_sign_min: '',
-    concentration_inequarity_sign_max: '',
-    concentration_unit: '',
-    concentration_min: 0,
-    concentration_max: 0,
-    cas_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection3.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection8 = (): void => {
-  const updatedData = [...props.sdsSection8List];
-  updatedData.push({
-    id: 0,
-    sds_id: props.uuid,
-    skin_protection: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection8.value.push(false);
-
-  emits('update:sdsSection8List', updatedData);
-};
-
-const addSection8ACGIH = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_acgih_list.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    category: '',
-    ppm: 0,
-    amount: 0,
-    other: '',
-    concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection8ACGIH.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection8DNELDMEL = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_dnel_dmel_list.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    category_user: '',
-    category_term: '',
-    category_dust_route: '',
-    category_measurement: '',
-    ppm: 0,
-    amount: 0,
-    concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
-    other: '',
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection8DNELDMEL.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection8JSOH = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_jsoh_list.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    category_concentration: '',
-    category_dust: '',
-    category_dust_respirable: '',
-    ppm: 0,
-    amount: 0,
-    concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
-    other: '',
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection8JSOH.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection9 = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section9_list.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    condition: '',
-    flash_point: '',
-    physical_condition: '',
-    form: '',
-    measurement_method: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection9.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection15 = (applicable: number): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section15_list.push({
-    id: 0,
-    sds_id: props.uuid,
-    sds_product_id: updatedData[productIndex.value].id,
-    law: '',
-    regulation1: '',
-    regulation2: '',
-    regulation3: '',
-    regulation4: '',
-    regulation5: '',
-    applicable: !!applicable,
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  isValidSection15.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const updateSection1Manufacturers = (
-  e: SdsSection1Manufacturer,
-  index: number
-) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section1_manufacturers[index] = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateSection1Importers = (e: SdsSection1Importer, index: number) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section1_importers[index] = e;
+const updateSection1Importers = (e: Array<SdsSection1Importer>) => {
+  const updatedData = structuredClone(props.products);
+  updatedData[productIndex.value].sds_section1_importers = e;
 
   emits('update:products', updatedData);
 };
@@ -1003,9 +749,9 @@ const updateSpecificTargetOrganToxicityRepeatedExposures = (
   emits('update:products', updatedData);
 };
 
-const updateSection3 = (e: SdsSection3, index: number) => {
+const updateSection3 = (e: SdsSection3) => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section3_list[index] = e;
+  updatedData[productIndex.value].sds_section3 = e;
 
   emits('update:products', updatedData);
 };
@@ -1017,53 +763,55 @@ const updateSection8 = (e: SdsSection8, section8Index: number) => {
   emits('update:sdsSection8List', updatedData);
 };
 
-const updateSection8ACGIH = (e: SdsSection8ACGIH, section8Index: number) => {
+const updateSection8ACGIH = (e: Array<SdsSection8ACGIH>): void => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_acgih_list[section8Index] = e;
+  updatedData[productIndex.value].sds_section8_acgih_list = e;
 
   emits('update:products', updatedData);
 };
 
-const updateSection8DNELDMEL = (
-  e: SdsSection8DNELDMEL,
-  section8Index: number
-) => {
+const updateSection8DNELDMEL = (e: Array<SdsSection8DNELDMEL>): void => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_dnel_dmel_list[section8Index] =
-    e;
+  updatedData[productIndex.value].sds_section8_dnel_dmel_list = e;
 
   emits('update:products', updatedData);
 };
 
-const updateSection8JSOH = (e: SdsSection8JSOH, section8Index: number) => {
+const updateSection8JSOH = (e: Array<SdsSection8JSOH>): void => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_jsoh_list[section8Index] = e;
+  updatedData[productIndex.value].sds_section8_jsoh_list = e;
 
   emits('update:products', updatedData);
 };
 
-const updateSection9 = (e: SdsSection9, index: number) => {
+const updateSection9 = (e: Array<SdsSection9>) => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section9_list[index] = e;
+  updatedData[productIndex.value].sds_section9_list = e;
 
   emits('update:products', updatedData);
 };
+
+const updateSection9FlashPoint = (e: Array<SdsSection9FlashPoint>): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_flash_point_list = e;
+
+  emits('update:products', updatedData);
+}
+
+const updateSection9BoilingPoint = (e: Array<SdsSection9BoilingPoint>): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_boiling_point_list = e;
+
+  emits('update:products', updatedData);
+}
 
 const updateUnNumber = (e: string) => {
   emits('update:unNumber', e);
 };
 
-const updateSection15 = (e: SdsSection15, section15Index: number) => {
+const updateSection15 = (e: Array<SdsSection15>) => {
   const updatedData = [...props.products];
-  const data = updatedData[productIndex.value].sds_section15_list;
-  const indexOfApplicable = findIndexOfApplicable(
-    data,
-    section15Index,
-    e.applicable
-  );
-
-  data.splice(indexOfApplicable, 1, e);
-  isValidSection15.value[productIndex.value].splice(section15Index, 1);
+  updatedData[productIndex.value].sds_section15_list = e;
 
   emits('update:products', updatedData);
 };

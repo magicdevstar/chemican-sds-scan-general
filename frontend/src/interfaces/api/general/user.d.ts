@@ -10,9 +10,9 @@ export interface UserShowResponse {
   company_id: string;
   is_active: boolean;
   role_id: number;
-  created_at: Date | null;
-  updated_at: Date | null;
-  deleted_at: Date | null;
+  created_at: string | null;
+  updated_at: string | null;
+  deleted_at: string | null;
 }
 
 export interface UserUpdateRequestBody {
@@ -26,9 +26,9 @@ export interface UserUpdateRequestBody {
   position: string;
   company_id: string;
   is_active: boolean;
-  created_at: Date | null;
-  updated_at: Date | null;
-  deleted_at: Date | null;
+  created_at: string | null;
+  updated_at: string | null;
+  deleted_at: string | null;
 }
 
 export interface UserUpdateResponse {
@@ -43,7 +43,7 @@ export interface UserUpdateResponse {
   company_id: string;
   is_active: boolean;
   role_id: number;
-  created_at: Date | null;
-  updated_at: Date | null;
-  deleted_at: Date | null;
+  created_at: string | null;
+  updated_at: string | null;
+  deleted_at: string | null;
 }

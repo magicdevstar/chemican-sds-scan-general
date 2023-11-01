@@ -21,6 +21,7 @@
                   @click="submit"
                   :disabled="!isValidForm"
                   :isLoading="isLoading"
+                  dataCy="login-button"
                 />
               </v-card-actions>
               <v-card-actions>

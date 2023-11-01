@@ -1,270 +1,383 @@
 <template>
-  <v-form
-    class="sds-table-section1"
-    v-model="isValid"
-    @input="updateIsValid"
-    ref="form"
-  >
-    <v-simple-table class="pl-5 pr-5 pb-5" style="position: relative">
-      <v-overlay absolute :value="!!importer.deleted_at" opacity="0.2"
-        >削除するアイテム</v-overlay
-      >
-      <tbody>
+  <div>
+    <v-data-table
+      :headers="headerSection1"
+      :items="importers"
+      :items-per-page="importers.length"
+      hide-default-footer
+      no-data-text="データが登録されていません"
+      data-cy="sds_table_section1_admin_section1__importer_data-table"
+      class="pa-5"
+    >
+      <template v-slot:item.name="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.name }}
+        </span>
+      </template>
+      <template v-slot:item.address="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.address }}
+        </span>
+      </template>
+      <template v-slot:item.phone="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.phone.replaceAll('|', ', ') }}
+        </span>
+      </template>
+      <template v-slot:item.email="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.email }}
+        </span>
+      </template>
+      <template v-if="isEditing" v-slot:item.action="{ item, index }">
+        <v-btn
+          v-if="!item.deleted_at"
+          :disabled="!isEditing || !!item.deleted_at"
+          x-small
+          fab
+          depressed
+          outlined
+          color="primary"
+          class="mr-2"
+          @click="
+            openEditImporterModal();
+            bindImporter(index);
+            importerIndex = index;
+          "
+        >
+          <v-icon>mdi-pencil</v-icon>
+        </v-btn>
+        <v-btn
+          v-if="!item.deleted_at"
+          @click="
+            openDeleteImporterModal();
+            importerIndex = index;
+          "
+          :disabled="!isEditing || !!item.deleted_at"
+          x-small
+          fab
+          depressed
+          outlined
+          color="error"
+        >
+          <v-icon>mdi-delete</v-icon>
+        </v-btn>
+        <v-btn
+          v-else
+          @click="
+            openRescueImporterModal();
+            importerIndex = index;
+          "
+          :disabled="!isEditing || !item.deleted_at"
+          x-small
+          fab
+          depressed
+          outlined
+          color="primary"
+        >
+          <v-icon>mdi-delete-clock-outline</v-icon>
+        </v-btn>
+      </template>
+      <template v-slot:foot>
         <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">
-            製造者または輸入者の名称
-            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
-          </td>
-          <td v-if="!isEditing">
-            <div>{{ importer.name }}</div>
-          </td>
-          <td v-else>
-            <v-text-field
-              :value="importer.name"
-              :rules="[hasNoNullText]"
-              @input="updateName"
-              name="name"
-              label="製造者または輸入者の名称"
-              type="text"
-            />
+          <td colspan="5">
+            <v-btn
+              v-if="isEditing"
+              block
+              outlined
+              color="primary"
+              @click="openAddImporterModal"
+            >
+              <v-icon> mdi-plus </v-icon>輸入者・販売者情報を追加
+            </v-btn>
           </td>
         </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing">
-            <v-dialog v-model="deleteSection1Modal" width="500">
-              <template v-slot:activator="dialogActivator">
-                <v-btn
-                  fab
-                  color="error"
-                  x-small
-                  @click="openDeleteSection1Modal"
-                  v-on="dialogActivator.on"
-                  v-bind="dialogActivator.attrs"
-                >
-                  <v-icon> mdi-minus </v-icon>
-                </v-btn>
-              </template>
+      </template>
+    </v-data-table>
+    <v-dialog v-if="isEditing" v-model="modalDeleteImporter" width="500">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          本当に削除しますか
+        </v-card-title>
 
-              <v-card>
-                <v-card-title class="text-h5 lighten-2">
-                  第1章の輸入者・販売者情報のデータを削除しますか
-                </v-card-title>
+        <v-divider></v-divider>
 
-                <v-divider></v-divider>
+        <v-card-text>
+          「削除する」をクリックすると、データに削除フラグが付与されます。<br />
+        </v-card-text>
 
-                <v-card-text>
-                  「削除する」をクリックして、「保存」をすると、データベースからデータが削除されます。<br />
-                  <p>削除するデータ</p>
-                  名前: {{ importer.name }}<br />
-                  電話番号: {{ importer.phone }}<br />
-                  住所: {{ importer.address }}<br />
-                </v-card-text>
+        <v-card-actions>
+          <v-btn
+            color="error"
+            text
+            @click="
+              deleteImporterData();
+              closeDeleteImporterModal();
+            "
+          >
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="cancel" text @click="closeDeleteImporterModal">
+            戻る
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="modalRescueImporter"
+      v-model="modalRescueImporter"
+      width="500"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第1章輸入者・販売者のデータの削除フラグを外しますか
+        </v-card-title>
 
-                <v-card-actions>
-                  <v-btn
-                    color="error"
-                    text
-                    @click="deleteData(), closeDeleteSection1Modal()"
-                  >
-                    削除する
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-btn color="gray" text @click="closeDeleteSection1Modal">
-                    キャンセル
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-dialog>
-          </td>
-          <td class="content-item-title col-4">製造者または輸入者の住所</td>
-          <td v-if="!isEditing">
-            <div>{{ importer.address }}</div>
-          </td>
-          <td v-else>
-            <v-text-field
-              :value="importer.address"
-              :rules="[hasNoNullText]"
-              @input="updateAddress"
-              name="address"
-              label="製造者または輸入者の住所"
-              type="text"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">製造者または輸入者の電話番号</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="textFormList"
-              :value="phoneValue"
-              @change="updatePhone"
-              :rules="[hasNoNullTextArray, requiredSelection, isNumberAndHyphenArray]"
-              name="phone"
-              label="製造者または輸入者の電話番号(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="製造者または輸入者の電話番号(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">製造者または輸入者のEmail</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="textFormList"
-              :value="emailValue"
-              @change="updateEmail"
-              :rules="[requiredSelection]"
-              name="email"
-              label="製造者または輸入者のEmail(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="製造者または輸入者のEmail(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-      </tbody>
-    </v-simple-table>
-  </v-form>
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeRescueImporterModal()">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            @click="
+              rescueImporterData();
+              closeRescueImporterModal();
+            "
+          >
+            削除フラグを外す
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="modalAddImporter"
+      v-model="modalAddImporter"
+      width="1200"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第1章輸入者・販売者のデータを追加してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          <SdsSection1ImporterForm
+            :isValid.sync="isValidAddImporter"
+            :isEditing="isEditing"
+            :name.sync="newImporter.name"
+            :address.sync="newImporter.address"
+            :phone.sync="newImporter.phone"
+            :email.sync="newImporter.email"
+          />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeAddImporterModal()">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidAddImporter"
+            @click="
+              addImporter();
+              clearNewSection1Importer();
+              closeAddImporterModal();
+            "
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="modalEditImporter"
+      v-model="modalEditImporter"
+      width="1200"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第1章製造者のデータを編集してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          <SdsSection1ImporterForm
+            :isValid.sync="isValidEditImporter"
+            :isEditing="isEditing"
+            :name.sync="updatedImporter.name"
+            :address.sync="updatedImporter.address"
+            :phone.sync="updatedImporter.phone"
+            :email.sync="updatedImporter.email"
+          />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeEditImporterModal()">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            :disabled="!isValidEditImporter"
+            color="primary"
+            text
+            @click="
+              editImporter();
+              closeEditImporterModal();
+            "
+          >
+            更新する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
+import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 
-import { FormItem } from '@/interfaces/lib/model';
-import { textFormList } from '@/lib/formItem';
 import {
-  isNumberAndHyphenArray,
-  hasNoNullText,
-  hasNoNullTextArray,
-  requiredSelection,
-} from '@/lib/rule';
-
-export interface SdsSection1Importer {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  name: string;
-  address: string;
-  phone: string;
-  email: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
+  NewSdsSection1Importer,
+} from '@/lib/constructor/model/general/sds';
+import { SdsSection1Importer } from '@/interfaces/model/general/sds';
+import { FormItem } from '@/interfaces/lib/model';
+import SdsSection1ImporterForm from '@/views/components/views/sds/SdsSection1ImporterForm.vue';
 
 const props = defineProps({
   isEditing: {
     type: Boolean,
     default: false,
   },
-  importer: {
-    type: Object as PropType<SdsSection1Importer>,
+  importers: {
+    type: Array as PropType<Array<SdsSection1Importer>>,
     required: true,
-    default: () => {},
-  },
-  index: {
-    type: Number,
-    required: true,
-    default: 0,
+    default: () => [],
   },
 });
 
-const isValid = ref<boolean>(false);
+const headerSection1 = [
+  { text: '名前', value: 'name', sortable: false },
+  { text: '住所', value: 'address', sortable: false },
+  { text: '電話番号', value: 'phone', sortable: false },
+  { text: 'メールアドレス', value: 'email', sortable: false },
+  { text: '', value: 'action', sortable: false },
+];
+
 const form = ref<any | null>(null);
-const deleteSection1Modal = ref<boolean>(false);
+const importerIndex = ref<number>(0);
+const isValidAddImporter = ref<boolean>(false);
+const isValidEditImporter = ref<boolean>(false);
+const modalAddImporter = ref<boolean>(false);
+const modalEditImporter = ref<boolean>(false);
+const modalDeleteImporter = ref<boolean>(false);
+const modalRescueImporter = ref<boolean>(false);
+
+const newImporter = reactive<SdsSection1Importer>(structuredClone(NewSdsSection1Importer));
+const updatedImporter = reactive<SdsSection1Importer>(structuredClone(NewSdsSection1Importer));
+
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:importer', data: SdsSection1Importer): void;
+  (e: 'update:importers', data: Array<SdsSection1Importer>): void;
 }>();
 
-const updateIsValid = (e: boolean) => {
-  emits('update:isValid', e);
+const bindImporter = (index: number): void => {
+  updatedImporter.id = props.importers[index].id;
+  updatedImporter.sds_id = props.importers[index].sds_id;
+  updatedImporter.sds_product_id = props.importers[index].sds_product_id;
+  updatedImporter.name = props.importers[index].name;
+  updatedImporter.address = props.importers[index].address;
+  updatedImporter.phone = props.importers[index].phone;
+  updatedImporter.email = props.importers[index].email;
+  updatedImporter.created_at = props.importers[index].created_at;
+  updatedImporter.updated_at = props.importers[index].updated_at;
+  updatedImporter.deleted_at = props.importers[index].deleted_at;
 };
 
-const updateName = (e: string) => {
-  const data = { ...props.importer };
-  data.name = e;
-
-  emits('update:importer', data);
-};
-const updateAddress = (e: string) => {
-  const data = { ...props.importer };
-  data.address = e;
-
-  emits('update:importer', data);
-};
-const phoneValue = computed((): Array<string> => {
-  const phone = props.importer.phone;
-
-  return phone.split('|').filter((x) => x !== '');
-});
-const emailValue = computed((): Array<string> => {
-  const email = props.importer.email;
-
-  return email.split('|').filter((x) => x !== '');
-});
-
-const updatePhone = (e: Array<null | FormItem | string>) => {
-  const phone = e.map((item) => {
-    if (item == null) {
-      return '-';
-    } else if (typeof item == 'string') {
-      return item;
-    } else if (item?.value) {
-      return item.value;
-    } else {
-      return '-';
-    }
-  });
-
-  const data = { ...props.importer };
-  data.phone = phone.join('|');
-
-  emits('update:importer', data);
+const openAddImporterModal = (): void => {
+  modalAddImporter.value = true;
 };
 
-const updateEmail = (e: Array<null | FormItem | string>) => {
-  const email = e.map((item) => {
-    if (item == null) {
-      return '-';
-    } else if (typeof item == 'string') {
-      return item;
-    } else if (item?.value) {
-      return item.value;
-    } else {
-      return '-';
-    }
-  });
-
-  const data = { ...props.importer };
-  data.email = email.join('|');
-
-  emits('update:importer', data);
+const openDeleteImporterModal = (): void => {
+  modalDeleteImporter.value = true;
 };
 
-const deleteData = (): void => {
-  const data = { ...props.importer };
-  data.deleted_at = DateTime.local().toString();
-
-  emits('update:importer', data);
+const openRescueImporterModal = (): void => {
+  modalRescueImporter.value = true;
 };
 
-const openDeleteSection1Modal = (): void => {
-  deleteSection1Modal.value = true;
+const openEditImporterModal = (): void => {
+  modalEditImporter.value = true;
 };
 
-const closeDeleteSection1Modal = (): void => {
-  deleteSection1Modal.value = false;
+const closeAddImporterModal = (): void => {
+  modalAddImporter.value = false;
+};
+
+const closeEditImporterModal = (): void => {
+  modalEditImporter.value = false;
+};
+
+const closeDeleteImporterModal = (): void => {
+  modalDeleteImporter.value = false;
+};
+
+const closeRescueImporterModal = (): void => {
+  modalRescueImporter.value = false;
+};
+
+const addImporter = (): void => {
+  const data = structuredClone(props.importers);
+  data.push(structuredClone(newImporter));
+
+  emits('update:importers', data);
+};
+
+const clearNewSection1Importer = () => {
+  newImporter.name = '';
+  newImporter.address = '';
+  newImporter.phone = '';
+  newImporter.email = '';
+  newImporter.deleted_at = null;
+};
+
+const editImporter = () => {
+  const data = structuredClone(props.importers);
+  data[importerIndex.value].name = updatedImporter.name;
+  data[importerIndex.value].address = updatedImporter.address;
+  data[importerIndex.value].phone = updatedImporter.phone;
+  data[importerIndex.value].email = updatedImporter.email;
+  data[importerIndex.value].deleted_at = updatedImporter.deleted_at;
+
+  emits('update:importers', data);
+};
+
+const deleteImporterData = (): void => {
+  const data = structuredClone(props.importers);
+  data[importerIndex.value].deleted_at = DateTime.local().toString();
+
+  emits('update:importers', data);
+};
+
+const rescueImporterData = (): void => {
+  const data = structuredClone(props.importers);
+  data[importerIndex.value].deleted_at = null;
+
+  emits('update:importers', data);
 };
 
 onMounted((): void => {

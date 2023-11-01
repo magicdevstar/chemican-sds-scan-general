@@ -48,6 +48,7 @@
                       @click="submit"
                       :disabled="!isValidForm"
                       :isLoading="isLoading"
+                      dataCy="signup-button"
                     />
                   </v-card-actions>
                 </template>

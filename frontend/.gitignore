@@ -158,3 +158,5 @@ dist
 
 # PDF.js Express Viewer
 pdfjsexpress
+
+cypress/config

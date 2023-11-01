@@ -167,22 +167,6 @@ export default new Router({
             ),
         },
         {
-          path: 'sds/index/processing',
-          name: 'sdsProcessing',
-          component: () =>
-            import(
-              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsProcessing.vue'
-            ),
-        },
-        {
-          path: 'sds/index/processed',
-          name: 'sdsSecondCheckDone',
-          component: () =>
-            import(
-              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsSecondCheckDoneList.vue'
-            ),
-        },
-        {
           path: 'dynamic/list',
           name: 'sdsDynamicList',
           component: () =>

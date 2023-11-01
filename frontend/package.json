@@ -10,7 +10,9 @@
     "build:prod": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode production",
     "test:unit": "vue-cli-service test:unit",
     "lint": "eslint src",
-    "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress"
+    "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress",
+    "cypress:open": "cypress open --config-file cypress/config/cypress.config.ts",
+    "cypress:run": "cypress run --e2e --config-file cypress/config/cypress.config.ts"
   },
   "dependencies": {
     "@babel/plugin-proposal-optional-chaining": "^7.21.0",
@@ -58,6 +60,8 @@
     "@vue/cli-service": "^4.1.1",
     "@vue/test-utils": "^1.0.0-beta.28",
     "babel-core": "7.0.0-bridge.0",
+    "cypress": "^13.3.2",
+    "cypress-file-upload": "^5.0.8",
     "eslint": "^8.23.0",
     "eslint-plugin-vue": "^9.4.0",
     "sass": "~1.32.12",

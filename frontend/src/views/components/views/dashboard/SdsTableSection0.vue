@@ -8,9 +8,24 @@
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
-          <td class="content-item-title col-4">ファイル名</td>
+          <td class="content-item-title col-4">SDS ID</td>
           <td>
+            {{ uuid }}
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">SDS名</td>
+          <td v-if="!isEditing">
             {{ name }}
+          </td>
+          <td v-else>
+            <v-text-field
+              v-model="calcName"
+              :rules="[hasPdfExtension]"
+              label="SDS名"
+              class="sds-input"
+              data-cy="input__sds-table-section0__replaced_name"
+            />
           </td>
         </tr>
         <tr>
@@ -127,107 +142,7 @@
               label="製品名の変更(製品名を入力してください)"
               :rules="[hasNoNullTextItem]"
             >
-              <template v-slot:no-data>
-                <v-dialog
-                  v-if="isEditing && !productFormItems.length"
-                  v-model="modalAddProduct"
-                  width="500"
-                >
-                  <template v-slot:activator="dialogActivator">
-                    <v-list-item
-                      ripple
-                      @mousedown.prevent
-                      v-on="dialogActivator.on"
-                      v-bind="dialogActivator.attr"
-                      style="cursor: pointer"
-                      @click="openAddProductModal"
-                    >
-                      <v-list-item-action>
-                        <v-icon> mdi-plus-circle-outline </v-icon>
-                      </v-list-item-action>
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </template>
-
-                  <v-card>
-                    <v-card-title class="text-h5 lighten-2">
-                      製品を追加しますか
-                    </v-card-title>
-
-                    <v-divider></v-divider>
-
-                    <v-card-actions>
-                      <v-btn color="gray" text @click="closeAddProductModal">
-                        キャンセル
-                      </v-btn>
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        color="primary"
-                        text
-                        @click="addProduct(), closeAddProductModal()"
-                      >
-                        追加する
-                      </v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </v-dialog>
-              </template>
-              <template v-slot:prepend-item>
-                <v-dialog
-                  v-if="isEditing && productFormItems.length"
-                  v-model="modalAddProduct"
-                  width="500"
-                >
-                  <template v-slot:activator="dialogActivator">
-                    <v-list-item
-                      ripple
-                      @mousedown.prevent
-                      @click="modalAddProduct = true"
-                      v-on="dialogActivator.on"
-                      v-bind="dialogActivator.attr"
-                      style="cursor: pointer"
-                    >
-                      <v-list-item-action>
-                        <v-icon> mdi-plus-circle-outline </v-icon>
-                      </v-list-item-action>
-                      <v-list-item-content>
-                        <v-list-item-title>
-                          製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </template>
-
-                  <v-card>
-                    <v-card-title class="text-h5 lighten-2">
-                      製品を追加しますか
-                    </v-card-title>
-
-                    <v-divider></v-divider>
-
-                    <v-card-actions>
-                      <v-btn color="gray" text @click="closeAddProductModal">
-                        キャンセル
-                      </v-btn>
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        color="primary"
-                        text
-                        @click="addProduct(), closeAddProductModal()"
-                      >
-                        追加する
-                      </v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </v-dialog>
-                <v-divider class="mt-2"></v-divider>
-              </template>
-
-              <template v-slot:item="vSelectActivator">
+              <!-- <template v-slot:item="vSelectActivator">
                 <v-list-item
                   v-on="vSelectActivator.on"
                   v-bind="vSelectActivator.attrs"
@@ -261,56 +176,7 @@
                     </v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
-              </template>
-              <template v-slot:append-outer>
-                <v-dialog
-                  v-if="isEditing"
-                  v-model="modalAddProduct"
-                  width="500"
-                >
-                  <template v-slot:activator="dialogActivator">
-                    <v-tooltip bottom v-if="isEditing">
-                      <template v-slot:activator="tooltipActivator">
-                        <v-icon
-                          v-on="(tooltipActivator.on, dialogActivator.on)"
-                          v-bind="
-                            (tooltipActivator.attrs, dialogActivator.attrs)
-                          "
-                          @click="openAddProductModal"
-                          style="cursor: pointer"
-                          color="success"
-                          >mdi-plus-circle</v-icon
-                        >
-                      </template>
-                      <span
-                        >クリックすると製品を追加します(選択中の製品の第2,3,8,9,15章のデータもコピーされます)</span
-                      >
-                    </v-tooltip>
-                  </template>
-
-                  <v-card>
-                    <v-card-title class="text-h5 lighten-2">
-                      製品を追加しますか
-                    </v-card-title>
-
-                    <v-divider></v-divider>
-
-                    <v-card-actions>
-                      <v-btn color="gray" text @click="closeAddProductModal">
-                        キャンセル
-                      </v-btn>
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        color="primary"
-                        text
-                        @click="addProduct(), closeAddProductModal()"
-                      >
-                        追加する
-                      </v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </v-dialog>
-              </template>
+              </template> -->
             </v-combobox>
           </td>
         </tr>
@@ -359,307 +225,13 @@ import { cloneDeep } from 'lodash';
 import { computed, onMounted, PropType, ref } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { hasNoNullTextItem } from '@/lib/rule';
+import { hasNoNullTextItem, hasPdfExtension } from '@/lib/rule';
 import { formatToDate } from '@/lib/formatter';
 import store from '@/store';
 import { readHasAdminAccess } from '@/store/main/getters';
-
-export interface SdsProduct {
-  id: number;
-  name: string;
-  sds_id: string;
-  sds_section2_label: {
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    bomb: boolean;
-    fire: boolean;
-    fire_circle: boolean;
-    gas: boolean;
-    toxic: boolean;
-    corrosion: boolean;
-    exclamation: boolean;
-    health: boolean;
-    environment: boolean;
-    signal_words: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
-  sds_section2_ghs: {
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    explosives: string;
-    flammableGases: string;
-    aerosols: string;
-    oxidizingGases: string;
-    gasesUnderPressure: string;
-    flammableLiquids: string;
-    flammableSolids: string;
-    selfReactive: string;
-    pyrophoricLiquids: string;
-    pyrophoricSolids: string;
-    selfHeating: string;
-    substancesAndMixtures: string;
-    oxidizingLiquids: string;
-    oxidizingSolids: string;
-    organicPeroxides: string;
-    corrosiveToMetals: string;
-    desensitizedExplosives: string;
-    acuteToxicityOral: string;
-    acuteToxicityDermal: string;
-    acuteToxicityInhalationGases: string;
-    acuteToxicityInhalationVapours: string;
-    acuteToxicityInhalationDusts: string;
-    acuteToxicityInhalationMists: string;
-    skinCorrosionIrritation: string;
-    seriousEyeDamageIrritation: string;
-    respiratorySensitization: string;
-    skinSensitization: string;
-    germCellMutagenicity: string;
-    carcinogenicity: string;
-    aspirationHazard: string;
-    hazardousToTheAquaticEnvironmentAcute: string;
-    hazardousToTheAquaticEnvironmentLongTerm: string;
-    hazardousToTheOzoneLayer: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
-  sds_section2_ghs_reproductive_toxicities: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_single_exposures: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_repeated_exposures: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section3_list: Array<{
-    id: number;
-    material_name: string;
-    concentration: string;
-    encs_number: string;
-    ishl_number: string;
-    concentration_inequarity_sign_min: string;
-    concentration_inequarity_sign_max: string;
-    concentration_unit: string;
-    concentration_min: number | null;
-    concentration_max: number | null;
-    sds_id: string;
-    sds_product_id: number;
-    cas_list: Array<{
-      id: number;
-      cas_number: string;
-      sds_id: string;
-      sds_section3_id: number;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section1_manufacturers: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    name: string;
-    address: string;
-    phone: string;
-    email: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section1_importers: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    name: string;
-    address: string;
-    phone: string;
-    email: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_acgih_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    category: string;
-    ppm: number;
-    amount: number;
-    concentration_unit: string;
-    amount_unit: string;
-    other: string;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_acgih_id: number;
-      material_name: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section8_acgih_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_jsoh_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    category_concentration: string;
-    category_dust: string;
-    category_dust_respirable: string;
-    ppm: number;
-    amount: number;
-    concentration_unit: string;
-    amount_unit: string;
-    other: string;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_jsoh_id: number;
-      material_name: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section8_jsoh_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_dnel_dmel_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    category_user: string;
-    category_term: string;
-    category_dust_route: string;
-    category_measurement: string;
-    ppm: number;
-    amount: number;
-    concentration_unit: string;
-    amount_unit: string;
-    other: string;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_dnel_dmel_id: number;
-      material_name: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section8_dnel_dmel_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section15_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    law: string;
-    regulation1: string;
-    regulation2: string;
-    regulation3: string;
-    regulation4: string;
-    regulation5: string;
-    applicable: boolean;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section15_id: number;
-      material_name: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section15_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section9_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    condition: string;
-    flash_point: string;
-    physical_condition: string;
-    form: string;
-    measurement_method: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface FormItem {
-  text: string;
-  value: number;
-}
+import { patternExtractFileExtension } from '@/lib/regex';
+import { FormItem } from '@/interfaces/lib/model';
+import { SdsProduct } from '@/interfaces/model/general/sds';
 
 const props = defineProps({
   productFormItems: {
@@ -673,6 +245,10 @@ const props = defineProps({
   },
   statusId: {
     type: Number,
+    default: null,
+  },
+  uuid: {
+    type: String,
     default: null,
   },
   name: {
@@ -744,8 +320,20 @@ const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
 };
 
+const calcName = computed({ 
+  get: (): string => {
+    return props.name;
+  },
+  set: (e : string): void => {
+    const fileNameWithoutExtension = e.replace(patternExtractFileExtension, '');
+
+    emits('update:name', `${fileNameWithoutExtension}.pdf`);
+  },
+});
+
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
+  (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
   (e: 'update:statusId', data: Object): void;
@@ -961,10 +549,21 @@ const addProduct = (): void => {
       sds_section2_ghs_reproductive_toxicities: [],
       sds_section2_ghs_toxicity_single_exposures: [],
       sds_section2_ghs_toxicity_repeated_exposures: [],
-      sds_section3_list: [],
+      sds_section3: {
+        id: 0,
+        sds_id: '',
+        sds_product_id: 0,
+        composition: 'なし',
+        material_list: [],
+        created_at: '',
+        updated_at: '',
+        deleted_at: null,
+      },
       sds_section1_manufacturers: [],
       sds_section1_importers: [],
       sds_section9_list: [],
+      sds_section9_boiling_point_list: [],
+      sds_section9_flash_point_list: [],
       sds_section8_dnel_dmel_list: [],
       sds_section8_jsoh_list: [],
       sds_section8_acgih_list: [],
@@ -1015,7 +614,8 @@ const deleteProduct = (): void => {
     .sds_section2_ghs_toxicity_repeated_exposures) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section3_list) {
+  updatedData[selectedProductIndex.value].sds_section3.deleted_at = DateTime.local().toString();
+  for (const x of updatedData[selectedProductIndex.value].sds_section3.material_list) {
     x.deleted_at = DateTime.local().toString();
     for (const y of x.cas_list) {
       y.deleted_at = DateTime.local().toString();
@@ -1052,6 +652,12 @@ const deleteProduct = (): void => {
     }
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section9_flash_point_list) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section9_boiling_point_list) {
     x.deleted_at = DateTime.local().toString();
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {

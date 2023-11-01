@@ -1,363 +1,138 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
-    <v-simple-table class="pl-5 pr-5 pb-5" style="position: relative">
-      <v-overlay absolute :value="!!section8JSOH.deleted_at" opacity="0.2"
-        >削除するアイテム</v-overlay
-      >
-      <tbody>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">
-            関連する成分及びCAS番号
-            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
-          </td>
-          <td>
-            <v-row
-              v-for="(material, i) in section8JSOH.material_list"
-              style="position: relative"
-            >
-              <v-overlay absolute :value="!!material.deleted_at" opacity="0.2"
-                >削除するアイテム</v-overlay
-              >
-              <v-col
-                cols="1"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
-                  fab
-                  color="error"
-                  x-small
-                  @click="
-                    updateSelectedMaterialIndex(i), openDeleteMaterialModal()
-                  "
-                >
-                  <v-icon> mdi-minus </v-icon>
-                </v-btn>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :disabled="!isEditing"
-                  :items="materialFormItems"
-                  :value="material.material_name"
-                  @change="
-                    updateMaterialName($event, i), updateMaterialList($event)
-                  "
-                  :rules="[hasNoNullText, required]"
-                  name="material_name"
-                  label="成分名"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :disabled="!isEditing || !material.material_name"
-                  :items="casFormItems"
-                  :value="convCasList(material.cas_list, i)"
-                  @change="updateCasNumber($event, i), updateCasList($event)"
-                  :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
-                  name="casNumber"
-                  label="CAS番号"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                  multiple
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :close="isEditing"
-                          @click:close="
-                            comboboxActivator.parent.selectItem(
-                              comboboxActivator.item
-                            )
-                          "
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-            </v-row>
-            <v-row v-if="isEditing">
-              <v-col cols="12" class="d-flex justify-center align-center">
-                <v-btn fab color="primary" x-small @click="addMaterial">
-                  <v-icon> mdi-plus </v-icon>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">区分</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section8JSOHCategoryConcentrationList"
-              :value="section8JSOH.category_concentration"
-              @change="updateCategoryConcentration"
-              :rules="[hasNoNullText, required]"
-              name="categoryConcentration"
-              label="区分"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">粉塵の区分</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section8JSOHCategoryDustList"
-              :value="section8JSOH.category_dust"
-              @change="updateCategoryDust"
-              :rules="[hasNoNullText, required]"
-              name="categoryDust"
-              label="粉塵の区分"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing">
-            <v-dialog v-model="deleteSection8Modal" width="500">
-              <template v-slot:activator="dialogActivator">
-                <v-btn
-                  fab
-                  color="error"
-                  x-small
-                  @click="openDeleteSection8Modal"
-                  v-on="dialogActivator.on"
-                  v-bind="dialogActivator.attrs"
-                >
-                  <v-icon> mdi-minus </v-icon>
-                </v-btn>
-              </template>
-
-              <v-card>
-                <v-card-title class="text-h5 lighten-2">
-                  第8章の成分情報のデータを削除しますか
-                </v-card-title>
-
-                <v-divider></v-divider>
-
-                <v-card-text>
-                  「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-                  <p>削除するデータ</p>
-                  成分名及びCAS:
-                  {{
-                    section8JSOH.material_list
-                      .map(
-                        (x) =>
-                          `${x.material_name}(${x.cas_list
-                            .map((y) => y.cas_number)
-                            .join(',')})`
-                      )
-                      .join(', ')
-                  }}<br />
-                  区分: {{ section8JSOH.category_concentration }}<br />
-                  粉塵の区分: {{ section8JSOH.category_dust }}<br />
-                  吸引性区分: {{ section8JSOH.category_dust_respirable }}<br />
-                  ppm: {{ section8JSOH.ppm }}<br />
-                  含有量: {{ section8JSOH.amount }}<br />
-                </v-card-text>
-
-                <v-card-actions>
-                  <v-btn
-                    color="error"
-                    text
-                    @click="deleteData(), closeDeleteSection8Modal()"
-                  >
-                    削除する
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-btn color="gray" text @click="closeDeleteSection8Modal()">
-                    キャンセル
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-dialog>
-          </td>
-          <td class="content-item-title col-4">吸引性区分</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section8JSOHCategoryDustRespirableList"
-              :value="section8JSOH.category_dust_respirable"
-              @change="updateCategoryDustRespirable"
-              :rules="[hasNoNullText, required]"
-              name="categoryDustRespirable"
-              label="吸引性区分"
-              type="text"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">ppm</td>
-          <td>
-            <v-row>
-              <v-col cols="9">
-                <v-text-field
-                  :items="textFormList"
-                  :value="section8JSOH.ppm"
-                  :readonly="!isEditing"
-                  @change="updatePpm"
-                  hide-selected
-                  name="ppm"
-                  label="ppm"
-                  type="number"
-                  step="0.0001"
-                  min="0"
-                />
-              </v-col>
-              <v-col cols="3">
-                <v-combobox
-                  :rules="[hasNoNullText, required]"
-                  :items="unitList"
-                  :value="section8JSOH.concentration_unit"
-                  @change="updateConcentrationUnit"
-                  hide-selected
-                  name="concentrationUnit"
-                  label="単位"
-                  type="text"
-                  :readonly="!isEditing"
-                />
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">mg/m3</td>
-          <td>
-            <v-row>
-              <v-col cols="9">
-                <v-text-field
-                  :items="textFormList"
-                  :value="section8JSOH.amount"
-                  :readonly="!isEditing"
-                  @change="updateAmount"
-                  hide-selected
-                  name="amount"
-                  label="mg/m3"
-                  type="number"
-                  step="0.0001"
-                  min="0"
-                />
-              </v-col>
-              <v-col cols="3">
-                <v-combobox
-                  :rules="[hasNoNullText, required]"
-                  :items="unitList"
-                  :value="section8JSOH.amount_unit"
-                  @change="updateAmountUnit"
-                  hide-selected
-                  name="amountUnit"
-                  label="単位"
-                  type="text"
-                  :readonly="!isEditing"
-                />
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">その他</td>
-          <td>
-            <v-combobox
-              :rules="[hasNoNullText, required]"
-              :items="textFormList"
-              :value="section8JSOH.other"
-              @change="updateOther"
-              hide-selected
-              name="other"
-              label="その他"
-              type="text"
-              chips
-              :readonly="!isEditing"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </v-simple-table>
-    <v-dialog
-      v-if="isEditing && deleteMaterialModal"
-      v-model="deleteMaterialModal"
-      width="500"
+  <div>
+    <v-data-table
+      :headers="headerSection8"
+      :items="jsohs"
+      :items-per-page="jsohs.length || 1"
+      hide-default-footer
+      no-data-text="データが登録されていません"
+      data-cy="sds_table_section3_admin_section3_data-table"
     >
-      <template v-slot:activator="dialogActivator">
-        <v-btn
-          fab
-          color="error"
-          x-small
-          @click="openDeleteMaterialModal"
-          v-on="dialogActivator.on"
-          v-bind="dialogActivator.attrs"
-        >
-          <v-icon> mdi-minus </v-icon>
-        </v-btn>
+      <template v-slot:item.materialName="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{
+            item.material_list.filter((x) => !x.deleted_at)
+              .map((x) => x.material_name)
+              .join(', ')
+          }}
+        </span>
       </template>
-
+      <template v-slot:item.casNumber="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{
+            item.material_list.filter((x) => !x.deleted_at)
+              .map((x) =>
+                x.cas_list.filter((y) => !y.deleted_at)
+                  .map((cas) => cas.cas_number)
+                  .join(', ')
+              )
+              .join(', ')
+          }}
+        </span>
+      </template>
+      <template v-slot:item.categoryConcentration="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.category_concentration }}
+        </span>
+      </template>
+      <template v-slot:item.categoryDust="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.category_dust }}
+        </span>
+      </template>
+      <template v-slot:item.categoryDustRespirable="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.category_dust_respirable }}
+        </span>
+      </template>
+      <template v-slot:item.concentration="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ parseConcentration(item) }}
+        </span>
+      </template>
+      <template v-slot:item.amount="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ parseAmount(item) }}
+        </span>
+      </template>
+      <template v-slot:item.other="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.other }}
+        </span>
+      </template>
+      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+        <v-btn
+          @click="
+            openEditJSOHModal();
+            section8JSOHIndex = index;
+            parseSection8JSOH(item);
+          "
+          :disabled="!isEditing || !!item.deleted_at"
+          x-small
+          fab
+          depressed
+          outlined
+          color="primary"
+          class="mr-2"
+        >
+          <v-icon>mdi-pencil</v-icon>
+        </v-btn>
+        <v-btn
+          v-if="!item.deleted_at"
+          @click="
+            openDeleteJSOHModal();
+            section8JSOHIndex = index;
+          "
+          :disabled="!isEditing || !!item.deleted_at"
+          x-small
+          fab
+          depressed
+          outlined
+          color="error"
+        >
+          <v-icon>mdi-delete</v-icon>
+        </v-btn>
+        <v-btn
+          v-else
+          :disabled="!isEditing || !item.deleted_at"
+          @click="
+            section8JSOHIndex = index;
+            openRescueJSOHModal();
+          "
+          x-small
+          fab
+          depressed
+          outlined
+          color="primary"
+        >
+          <v-icon>mdi-delete-clock-outline</v-icon>
+        </v-btn>   
+      </template>
+      <template v-slot:foot v-if="isEditing">
+        <tr>
+          <td colspan="9">
+            <v-btn
+              block
+              outlined
+              color="primary"
+              width="100%"
+              @click="openAddJSOHModal"
+            >
+              <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
+            </v-btn>          </td>
+        </tr>
+      </template>
+    </v-data-table>
+    <v-dialog v-if="isEditing" v-model="modalDeleteJSOH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第8章の成分情報のデータを削除しますか
+          本当に削除しますか
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
           「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          成分名:
-          {{
-            `${
-              section8JSOH.material_list[selectedMaterialIndex].material_name
-            }(${section8JSOH.material_list[selectedMaterialIndex].cas_list
-              .map((x) => x.cas_number)
-              .join(',')})`
-          }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -365,375 +140,382 @@
             color="error"
             text
             @click="
-              deleteMaterial(selectedMaterialIndex), closeDeleteMaterialModal()
+              deleteJSOHData();
+              closeDeleteJSOHModal();
             "
           >
             削除する
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="gray" text @click="closeDeleteMaterialModal()">
-            キャンセル
+          <v-btn color="cancel" text @click="closeDeleteJSOHModal">
+            戻る
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </v-form>
+
+    <v-dialog
+      v-if="modalRescueJSOH"
+      v-model="modalRescueJSOH"
+      width="500"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第8章のデータの削除フラグを外しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeRescueJSOHModal()">
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            @click="
+              rescueJSOHData();
+              closeRescueJSOHModal();
+            "
+          >
+            削除フラグを外す
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-if="isEditing" v-model="modalAddJSOH" width="1200">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          追加する暴露限界値を入力してください
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <template>
+          <SdsSection8JSOHForm
+            :isValid.sync="isValidAddForm"
+            :isEditing="isEditing"
+            :sdsId="newSection8JSOH.sds_id"
+            :sdsSection8JSOHId="newSection8JSOH.id"
+            :categoryConcentration.sync="newSection8JSOH.category_concentration"
+            :categoryDust.sync="newSection8JSOH.category_dust"
+            :categoryDustRespirable.sync="newSection8JSOH.category_dust_respirable"
+            :concentration.sync="newSection8JSOH.concentration"
+            :concentrationUnit.sync="newSection8JSOH.concentration_unit"
+            :concentrationNote.sync="newSection8JSOH.concentration_note"
+            :amount.sync="newSection8JSOH.amount"
+            :amountUnit.sync="newSection8JSOH.amount_unit"
+            :amountNote.sync="newSection8JSOH.amount_note"
+            :other.sync="newSection8JSOH.other"
+            :products="products"
+            :materialList.sync="newSection8JSOH.material_list"
+          />
+        </template>
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="
+              closeAddJSOHModal();
+            "
+          >
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidAddForm"
+            @click="
+              addJSOH();
+              closeAddJSOHModal();
+              clearNewJSOH();
+            "
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-if="isEditing" v-model="modalEditJSOH" width="1200">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          編集を行なってください
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <template v-if="isEditing">
+          <SdsSection8JSOHForm
+            :isValid.sync="isValidEditForm"
+            :isEditing="isEditing"
+            :sdsId="updatedSection8JSOH.sds_id"
+            :sdsSection8JSOHId="updatedSection8JSOH.id"
+            :categoryConcentration.sync="updatedSection8JSOH.category_concentration"
+            :categoryDust.sync="updatedSection8JSOH.category_dust"
+            :categoryDustRespirable.sync="updatedSection8JSOH.category_dust_respirable"
+            :concentration.sync="updatedSection8JSOH.concentration"
+            :concentrationUnit.sync="updatedSection8JSOH.concentration_unit"
+            :concentrationNote.sync="updatedSection8JSOH.concentration_note"
+            :amount.sync="updatedSection8JSOH.amount"
+            :amountUnit.sync="updatedSection8JSOH.amount_unit"
+            :amountNote.sync="updatedSection8JSOH.amount_note"
+            :other.sync="updatedSection8JSOH.other"
+            :products="products"
+            :materialList.sync="updatedSection8JSOH.material_list"
+          />
+        </template>
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="
+              closeEditJSOHModal();
+            "
+          >
+            戻る
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :disabled="!isValidEditForm"
+            @click="
+              closeEditJSOHModal();
+              editJSOH();
+            "
+          >
+            変更する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { uniqBy } from 'lodash';
 import { DateTime } from 'luxon';
-import { PropType, onMounted, onUpdated, ref } from 'vue';
+import {
+  computed,
+  onMounted,
+  PropType,
+  ref,
+  reactive,
+} from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
-section8JSOHCategoryConcentrationList,
-section8JSOHCategoryDustList,
-section8JSOHCategoryDustRespirableList, textFormList, unitList
-} from '@/lib/formItem';
-import { isNumberAndAlphabetsAndHyphenArray, required, hasNoNullText, hasNoNullTextArray } from '@/lib/rule';
-
-export interface SdsSection8JSOH {
-  id: number;
-  sds_id: string;
-  sds_product_id: number;
-  category_concentration: string;
-  category_dust: string;
-  category_dust_respirable: string;
-  ppm: number;
-  amount: number;
-  other: string;
-  concentration_unit: string;
-  amount_unit: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-  material_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_section8_jsoh_id: number;
-    material_name: string;
-    cas_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_jsoh_material_id: number;
-      cas_number: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-}
+  SdsProduct,
+  SdsSection8JSOH,
+} from '@/interfaces/model/general/sds';
+import {
+  NewSdsSection8JSOH,
+} from '@/lib/constructor/model/general/sds'
+import SdsSection8JSOHForm from '@/views/components/views/sds/SdsSection8JSOHForm.vue';
 
 const props = defineProps({
-  section8JSOH: {
-    type: Object as PropType<SdsSection8JSOH>,
-    required: true,
-    default: () => {},
-  },
   isEditing: {
     type: Boolean,
     default: false,
   },
-  materialFormItems: {
-    type: Array as PropType<Array<FormItem>>,
-    value: () => [],
-    required: true,
-  },
-  casFormItems: {
-    type: Array as PropType<Array<FormItem>>,
-    value: () => [],
-    required: true,
-  },
-  index: {
+  productIndex: {
     type: Number,
-    required: true,
     default: 0,
+  },
+  products: {
+    type: Array as PropType<Array<SdsProduct>>,
+    required: true,
+    default: () => [],
+  },
+  jsohs: {
+    type: Array as PropType<Array<SdsSection8JSOH>>,
+    required: true,
+    default: () => [],
   },
 });
 
+const headerSection8 = [
+  { text: '成分名', value: 'materialName', sortable: false },
+  { text: 'CAS番号', value: 'casNumber', sortable: false },
+  { text: '区分', value: 'categoryConcentration', sortable: false },
+  { text: '粉塵の区分', value: 'categoryDust', sortable: false },
+  { text: '吸引性区分', value: 'categoryDustRespirable', sortable: false },
+  { text: 'ppm', value: 'concentration', sortable: false },
+  { text: 'mg/m3', value: 'amount', sortable: false },
+  { text: 'その他', value: 'other', sortable: false },
+  { text: '', value: 'action', sortable: false },
+];
+
 const form = ref<any | null>(null);
-const isValid = ref<boolean>(false);
-const deleteMaterialModal = ref<boolean>(false);
-const deleteSection8Modal = ref<boolean>(false);
-const selectedMaterialIndex = ref<number>(0);
+const isValidAddForm = ref<any | null>(null);
+const isValidEditForm = ref<any | null>(null);
+const modalAddJSOH = ref<boolean>(false);
+const modalDeleteJSOH = ref<boolean>(false);
+const modalEditJSOH = ref<boolean>(false);
+const modalRescueJSOH = ref<boolean>(false);
 
-const updateSelectedMaterialIndex = (index: number): void => {
-  selectedMaterialIndex.value = index;
-};
+const newSection8JSOH = reactive<SdsSection8JSOH>(structuredClone({
+  ...NewSdsSection8JSOH,
+  concentration_unit: 'ppm',
+  amount_unit: 'mg/m3',
+}));
+const updatedSection8JSOH = reactive<SdsSection8JSOH>({...NewSdsSection8JSOH});
 
-const openDeleteMaterialModal = (): void => {
-  deleteMaterialModal.value = true;
-};
+const materialName = ref<string | FormItem>('');
+const cas = ref<Array<string>>([]);
 
-const openDeleteSection8Modal = (): void => {
-  deleteSection8Modal.value = true;
-};
-
-const closeDeleteMaterialModal = (): void => {
-  deleteMaterialModal.value = false;
-};
-
-const closeDeleteSection8Modal = (): void => {
-  deleteSection8Modal.value = false;
-};
-
-const convCasList = (casList: any, i: number): Array<FormItem | string> => {
-  const list: Array<string> = casList.map((x) => {
-    return x.cas_number;
-  });
-  return list;
-};
+const section8JSOHIndex = ref<number>(0);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:section8JSOH', data: SdsSection8JSOH): void;
-  (e: 'update:materialFormItems', data: Array<FormItem>): void;
-  (e: 'update:casFormItems', data: Array<FormItem>): void;
-  (e: 'deleteData'): void;
+  (e: 'update:jsoh', data: Array<SdsSection8JSOH>): void;
 }>();
 
-const updateIsValid = (e: boolean) => {
-  emits('update:isValid', e);
-};
-
-const updateMaterialName = (e: string | FormItem, i: number) => {
-  const data = { ...props.section8JSOH };
-
-  if (typeof e == 'string') {
-    data.material_list[i].material_name = e;
-  } else if (e?.text) {
-    data.material_list[i].material_name = e.text;
-  } else {
-    data.material_list[i].material_name = '';
+const parseConcentration = (section8: SdsSection8JSOH): string => {
+  let text = '';
+  if (!!section8.concentration) {
+    text += section8.concentration ?? '';
+    text += section8.concentration_unit ?? '';
   }
 
-  emits('update:section8JSOH', data);
+  return text;
 };
 
-const updateMaterialList = (e: null | string | FormItem) => {
-  const data = [...props.materialFormItems];
-  if (typeof e == 'string') {
-    data.push({
-      text: e,
-      value: e,
-    });
-  } else if (e?.text) {
-    data.push({
-      text: String(e.value),
-      value: e.value,
-    });
+const parseAmount = (section8: SdsSection8JSOH): string => {
+  let text = '';
+  if (!!section8.amount) {
+    text += section8.amount ?? '';
+    text += section8.amount_unit ?? '';
   }
 
-  emits('update:materialFormItems', uniqBy(data, 'value'));
+  return text;
 };
 
-const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
-  const data = { ...props.section8JSOH };
-  data.material_list[i].cas_list = [];
-
-  for (const cas of e) {
-    if (typeof cas == 'string') {
-      data.material_list[i].cas_list.push({
-        id: 0,
-        sds_id: '',
-        sds_section8_jsoh_material_id: data.material_list[i].id,
-        cas_number: cas,
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      });
-    } else if (cas?.text) {
-      data.material_list[i].cas_list.push({
-        id: 0,
-        sds_id: '',
-        sds_section8_jsoh_material_id: data.material_list[i].id,
-        cas_number: cas.text,
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      });
-    } else {
-      data.material_list[i].cas_list.push({
-        id: 0,
-        sds_id: '',
-        sds_section8_jsoh_material_id: data.material_list[i].id,
-        cas_number: cas.text,
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      });
+const parseSection8JSOH = (item: SdsSection8JSOH): void => {
+  if (!!item.material_list.length) {
+    materialName.value = item.material_list[0].material_name
+    if (!!item.material_list[0].cas_list.length) {
+      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number)
     }
   }
 
-  emits('update:section8JSOH', data);
+  updatedSection8JSOH.category_concentration = item.category_concentration;
+  updatedSection8JSOH.category_dust = item.category_dust;
+  updatedSection8JSOH.category_dust_respirable = item.category_dust_respirable;
+  updatedSection8JSOH.concentration = item.concentration;
+  updatedSection8JSOH.concentration_unit = item.concentration_unit;
+  updatedSection8JSOH.concentration_note = item.concentration_note;
+  updatedSection8JSOH.amount = item.amount;
+  updatedSection8JSOH.amount_unit = item.amount_unit;
+  updatedSection8JSOH.amount_note = item.amount_note;
+  updatedSection8JSOH.other = item.other;
+  updatedSection8JSOH.material_list = item.material_list;
 };
 
-const updateCasList = (e: Array<string | FormItem>) => {
-  const data = [...props.casFormItems];
-
-  for (const item of e) {
-    if (typeof item == 'string') {
-      data.push({
-        text: item,
-        value: item,
-      });
-    } else if (item.value) {
-      data.push({
-        text: String(item.value),
-        value: item.value,
-      });
-    }
-  }
-
-  emits('update:casFormItems', uniqBy(data, 'value'));
+const editJSOH = () => {
+  const data = structuredClone(props.jsohs);
+  
+  data[section8JSOHIndex.value].category_concentration =  updatedSection8JSOH.category_concentration;
+  data[section8JSOHIndex.value].category_dust =  updatedSection8JSOH.category_dust;
+  data[section8JSOHIndex.value].category_dust_respirable =  updatedSection8JSOH.category_dust_respirable;
+  data[section8JSOHIndex.value].concentration =  updatedSection8JSOH.concentration;
+  data[section8JSOHIndex.value].concentration_unit =  updatedSection8JSOH.concentration_unit;
+  data[section8JSOHIndex.value].concentration_note =  updatedSection8JSOH.concentration_note;
+  data[section8JSOHIndex.value].amount =  updatedSection8JSOH.amount;
+  data[section8JSOHIndex.value].amount_unit =  updatedSection8JSOH.amount_unit;
+  data[section8JSOHIndex.value].amount_note =  updatedSection8JSOH.amount_note;
+  data[section8JSOHIndex.value].other =  updatedSection8JSOH.other;
+  data[section8JSOHIndex.value].material_list =  updatedSection8JSOH.material_list;
+  
+  emits('update:jsoh', data);
 };
 
-const addMaterial = (): void => {
-  const data = { ...props.section8JSOH };
-
-  data.material_list.push({
-    id: 0,
-    sds_id: '',
-    sds_section8_jsoh_id: data.id,
-    material_name: '',
-    cas_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
+const deleteJSOHData = (): void => {
+  const data = props.jsohs;
+  data[section8JSOHIndex.value].deleted_at = DateTime.local().toString();
+  data[section8JSOHIndex.value].material_list.forEach((material) => {
+    material.deleted_at = DateTime.local().toString();
+    material.cas_list.forEach((cas) => {
+      cas.deleted_at = DateTime.local().toString();
+    });
   });
 
-  emits('update:section8JSOH', data);
+  emits('update:jsoh', data);
 };
 
-const deleteMaterial = (i: number): void => {
-  const data = { ...props.section8JSOH };
+const rescueJSOHData = (): void => {
+  const data = props.jsohs;
+  data[section8JSOHIndex.value].deleted_at = null;
+  data[section8JSOHIndex.value].material_list.forEach((material) => {
+    material.deleted_at = null;
+    material.cas_list.forEach((cas) => {
+      cas.deleted_at = null;
+    });
+  });
 
-  const deleted_at = DateTime.local().toString();
-  data.material_list[i].deleted_at = deleted_at;
-  for (let j = 0; j < data.material_list[i].cas_list.length; j++) {
-    data.material_list[i].cas_list[j].deleted_at = deleted_at;
-  }
-
-  emits('update:section8JSOH', data);
-};
-const updateCategoryConcentration = (e: null | string | FormItem) => {
-  const data = { ...props.section8JSOH };
-
-  if (e == null) {
-    data.category_concentration = '-';
-  } else if (typeof e == 'string') {
-    data.category_concentration = e;
-  } else if (e?.text) {
-    data.category_concentration = e.text;
-  } else {
-    data.category_concentration = '-';
-  }
-
-  emits('update:section8JSOH', data);
+  emits('update:jsoh', data);
 };
 
-const updateCategoryDust = (e: null | string | FormItem) => {
-  const data = { ...props.section8JSOH };
-
-  if (e == null) {
-    data.category_dust = '-';
-  } else if (typeof e == 'string') {
-    data.category_dust = e;
-  } else if (e?.text) {
-    data.category_dust = e.text;
-  } else {
-    data.category_dust = '-';
-  }
-
-  emits('update:section8JSOH', data);
+const openAddJSOHModal = (): void => {
+  modalAddJSOH.value = true;
 };
 
-const updateCategoryDustRespirable = (e: null | string | FormItem) => {
-  const data = { ...props.section8JSOH };
-
-  if (e == null) {
-    data.category_dust_respirable = '-';
-  } else if (typeof e == 'string') {
-    data.category_dust_respirable = e;
-  } else if (e?.text) {
-    data.category_dust_respirable = e.text;
-  } else {
-    data.category_dust_respirable = '-';
-  }
-
-  emits('update:section8JSOH', data);
+const closeAddJSOHModal = (): void => {
+  modalAddJSOH.value = false;
 };
 
-const updatePpm = (e: null | string) => {
-  const data = { ...props.section8JSOH };
-  data.ppm = Number(e ?? 0);
-
-  emits('update:section8JSOH', data);
+const openDeleteJSOHModal = (): void => {
+  modalDeleteJSOH.value = true;
 };
 
-const updateAmount = (e: null | string) => {
-  const data = { ...props.section8JSOH };
-  data.amount = Number(e ?? 0);
-
-  emits('update:section8JSOH', data);
+const closeDeleteJSOHModal = (): void => {
+  modalDeleteJSOH.value = false;
 };
 
-const updateOther = (e: null | string | FormItem) => {
-  const data = { ...props.section8JSOH };
-  if (e == null) {
-    data.other = '-';
-  } else if (typeof e == 'string') {
-    data.other = e;
-  } else if (e?.text) {
-    data.other = e.text;
-  } else {
-    data.other = '-';
-  }
-
-  emits('update:section8JSOH', data);
+const openEditJSOHModal = (): void => {
+  modalEditJSOH.value = true;
 };
 
-const updateConcentrationUnit = (e: null | string | FormItem) => {
-  const data = { ...props.section8JSOH };
-  // @ts-ignore
-  data.concentration_unit = e?.value ?? '';
-
-  emits('update:section8JSOH', data);
+const closeEditJSOHModal = (): void => {
+  modalEditJSOH.value = false;
 };
 
-const updateAmountUnit = (e: null | string | FormItem) => {
-  const data = { ...props.section8JSOH };
-  // @ts-ignore
-  data.amount_unit = e?.value ?? '';
-
-  emits('update:section8JSOH', data);
+const openRescueJSOHModal = (): void => {
+  modalRescueJSOH.value = true;
 };
-const deleteData = (): void => {
-  const data = { ...props.section8JSOH };
 
-  const deleted_at = DateTime.local().toString();
-  data.deleted_at = deleted_at;
-  for (let i = 0; i < data.material_list.length; i++) {
-    data.material_list[i].deleted_at = deleted_at;
-    for (let j = 0; j < data.material_list[i].cas_list.length; j++) {
-      data.material_list[i].cas_list[j].deleted_at = deleted_at;
-    }
-  }
+const closeRescueJSOHModal = (): void => {
+  modalRescueJSOH.value = false;
+};
 
-  emits('update:section8JSOH', data);
+const clearNewJSOH = (): void => {
+  newSection8JSOH.category_concentration = '';
+  newSection8JSOH.category_dust = '';
+  newSection8JSOH.category_dust_respirable = '';
+  newSection8JSOH.concentration = null;
+  newSection8JSOH.concentration_unit = 'ppm';
+  newSection8JSOH.concentration_note = '';
+  newSection8JSOH.amount = null;
+  newSection8JSOH.amount_unit = 'mg/m3';
+  newSection8JSOH.amount_note = '';
+  newSection8JSOH.other = '';
+  newSection8JSOH.material_list = [];
+  newSection8JSOH.deleted_at = null;
+};
+
+const addJSOH = (): void => {
+  const data: Array<SdsSection8JSOH> = structuredClone(props.jsohs);
+  data.push(structuredClone(newSection8JSOH));
+  
+  emits('update:jsoh', data);
 };
 
 onMounted((): void => {
-  if (form.value) {
-    form.value.validate();
-  }
-});
-
-onUpdated((): void => {
   if (form.value) {
     form.value.validate();
   }
