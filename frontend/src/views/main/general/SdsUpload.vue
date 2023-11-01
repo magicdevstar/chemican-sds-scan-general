@@ -203,23 +203,27 @@ import { SYMBOL_REGEX, patternExtractFileExtension } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
-dispatchCreateCompanySdses,
-dispatchGetCompanySdsesCount,
-dispatchGetGcsSignedUrl,
+  dispatchCreateCompanySdses,
+  dispatchGetCompanySdsesCount,
+  dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import {
-commitAddNotification,
-commitSetCompany,
+  commitAddNotification,
+  commitSetCompany,
 } from '@/store/main/mutations';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import UploadFileTable, {
-UploadFile,
+  UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
+
+const PdfjsWorker = require('worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js');
+pdfjs.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
 const helpPageUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const selectedPdfDisplayOption = ref<string>('none');
@@ -263,7 +267,10 @@ const clickForm = (): void => {
 
 const replaceFileName = (name: string): string => {
   const extension = name.split('.').pop();
-  const fileNameWithoutExtension = name.replace(patternExtractFileExtension, '');
+  const fileNameWithoutExtension = name.replace(
+    patternExtractFileExtension,
+    ''
+  );
   const newFileName = `${fileNameWithoutExtension.replace(
     SYMBOL_REGEX,
     '_'
@@ -274,22 +281,29 @@ const replaceFileName = (name: string): string => {
 const isPDFEncrypted = (file: File): Promise<boolean> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = function () {
-      const files = new Blob([reader.result], { type: 'application/pdf' });
-      const fileReader = new FileReader();
-      fileReader.onload = function () {
-        const fileContent = fileReader.result as string;
-        const isEncrypted = fileContent.includes('Encrypt');
-        resolve(isEncrypted);
+    reader.onload = function (event) {
+      const pdfData = new Uint8Array(event.target.result as ArrayBuffer);
+
+      // pdf.jsにPDFデータをセット
+      const loadingTask = pdfjsLib.getDocument({ data: pdfData });
+
+      loadingTask.onPassword = (updatePassword, reason) => {
+        resolve(true); // PDF is password protected
       };
-      fileReader.onerror = function (error) {
-        reject(error);
-      };
-      fileReader.readAsText(files);
+
+      loadingTask.promise
+        .then((pdf) => {
+          resolve(false); // PDF is not password protected
+        })
+        .catch((error) => {
+          reject(error); // An error occurred
+        });
     };
+
     reader.onerror = function (error) {
       reject(error);
     };
+
     reader.readAsArrayBuffer(file);
   });
 };

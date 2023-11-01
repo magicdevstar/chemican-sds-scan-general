@@ -1,5 +1,6 @@
 module.exports = {
   presets: [
+    '@babel/preset-env',
     [
       '@vue/cli-plugin-babel/preset',
       {
@@ -7,4 +8,5 @@ module.exports = {
       },
     ],
   ],
+  plugins: ['@babel/plugin-proposal-optional-chaining'],
 };
