@@ -1,6 +1,18 @@
 import { FormItem } from '@/interfaces/lib/model';
 import { PlanId, RoleId, StatusId } from '@/lib/enum';
 
+export const inequaritySignListMax = [
+  { text: '<, 未満', value: '<' },
+  { text: '≦, 以下, max, -', value: '≦' },
+  { text: '', value: '' },
+];
+
+export const inequaritySignListMin = [
+  { text: '<, ~', value: '<' },
+  { text: '≦, 以上, min, -', value: '≦' },
+  { text: '', value: '' },
+];
+
 export const unitList = [
   { text: '%', value: '%' },
   { text: 'ppm', value: 'ppm' },
@@ -202,7 +214,7 @@ export const section9BoilingPointList: Array<FormItem> = [
   { value: 'K', text: 'K（ケルビン）' },
 ];
 
-export const section9InequalityList: Array<FormItem> = [
+export const section9InequarityList: Array<FormItem> = [
   { value: 1, text: 'と等しい(=)' },
   { value: 2, text: '以上(≧)' },
   { value: 3, text: 'より大きい(>)' },

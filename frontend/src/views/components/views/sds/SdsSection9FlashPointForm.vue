@@ -31,11 +31,11 @@
         <v-col>
           <v-select
             :readonly="!isEditing"
-            :value="flashPointInequalitySign"
+            :value="flashPointInequaritySign"
             :rules="[required]"
-            :items="section9InequalityList"
-            @input="updateFlashPointInequalitySign"
-            name="section9InequalityList"
+            :items="section9InequarityList"
+            @input="updateFlashPointInequaritySign"
+            name="section9InequarityList"
             label="引火点不等号"
             outlined
           />
@@ -43,7 +43,7 @@
       </v-row>
       <v-row>
         <v-col
-          v-if="flashPointInequalitySign <= 3 || flashPointInequalitySign >= 6"
+          v-if="flashPointInequaritySign <= 3 || flashPointInequaritySign >= 6"
         >
           <v-text-field
             :readonly="!isEditing"
@@ -54,11 +54,11 @@
             outlined
             type="text"
             width="100px"
-            :suffix="flashPointUnit + inequalityMin(flashPointInequalitySign)"
+            :suffix="flashPointUnit + inequalityMin(flashPointInequaritySign)"
           ></v-text-field>
         </v-col>
         <v-col
-          v-if="flashPointInequalitySign >= 4"
+          v-if="flashPointInequaritySign >= 4"
         >
           <v-text-field
             :readonly="!isEditing"
@@ -70,7 +70,7 @@
             outlined
             type="text"
             width="100px"
-            :suffix="flashPointUnit + inequalityMax(flashPointInequalitySign)"
+            :suffix="flashPointUnit + inequalityMax(flashPointInequaritySign)"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -87,7 +87,7 @@ ref,
 import { TEMPERATURE_MAXIMUM, TEMPERATURE_MINIMUM } from '@/lib/constant';
 import {
 	section9FlashPointList,
-	section9InequalityList,
+	section9InequarityList,
 } from '@/lib/formItem';
 import {
 	isFloat,
@@ -116,11 +116,19 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  flashPointInequaritySignMin: {
+    type: String,
+    required: true,
+  },
+  flashPointInequaritySignMax: {
+    type: String,
+    required: true,
+  },
   measurementMethod: {
     type: String,
     required: true,
   },
-  flashPointInequalitySign: {
+  flashPointInequaritySign: {
     type: Number,
     required: true,
   },
@@ -134,7 +142,7 @@ const emits = defineEmits<{
   (e: 'update:flashPointMin', data: number):void;
   (e: 'update:flashPointMax', data: number):void;
   (e: 'update:measurementMethod', data: string):void;
-  (e: 'update:flashPointInequalitySign', data: number):void;
+  (e: 'update:flashPointInequaritySign', data: number):void;
 }>();
 
 const updateIsValid = (e: boolean): void => {
@@ -160,16 +168,16 @@ const updateFlashPointMax = (e: string): void => {
 	emits('update:flashPointMax', Number(e));
 }
 
-const updateFlashPointInequalitySign = (e: number): void => {
-	emits('update:flashPointInequalitySign', e);
+const updateFlashPointInequaritySign = (e: number): void => {
+	emits('update:flashPointInequaritySign', e);
 }
 
 const updateMeasurementMethod = (e: string): void => {
 	emits('update:measurementMethod', e);
 }
 
-const inequalityMin = (inequalityMin: number): string => {
-  switch (inequalityMin) {
+const inequalityMin = (inequarityMin: number): string => {
+  switch (inequarityMin) {
     case 1:
       return 'と等しい(=)';
     case 2:
@@ -193,8 +201,8 @@ const inequalityMin = (inequalityMin: number): string => {
   }
 };
 
-const inequalityMax = (inequalityMax: number): string => {
-  switch (inequalityMax) {
+const inequalityMax = (inequarityMax: number): string => {
+  switch (inequarityMax) {
     case 1:
       return '';
     case 2:
@@ -223,6 +231,46 @@ onMounted((): void => {
     // @ts-ignore
     form.value.validate();
   }
+
+	if (props.flashPointMin == props.flashPointMax) {
+		updateFlashPointInequaritySign(1);
+	} else if (props.flashPointMax == TEMPERATURE_MAXIMUM) {
+		switch (props.flashPointInequaritySignMin) {
+			case '≧':
+				updateFlashPointInequaritySign(2);
+				break;
+			case '>':
+				updateFlashPointInequaritySign(3);
+				break;
+			default:
+				updateFlashPointInequaritySign(9);
+				break;
+		}
+	} else if (props.flashPointMin == TEMPERATURE_MINIMUM) {
+		switch (props.flashPointInequaritySignMax) {
+			case '≦':
+				updateFlashPointInequaritySign(4);
+				break;
+			case '<':
+				updateFlashPointInequaritySign(5);
+				break;
+			default:
+				updateFlashPointInequaritySign(9);
+				break;
+		}
+	} else {
+		if (props.flashPointInequaritySignMin == '≧' && props.flashPointInequaritySignMax == '≦') {
+			updateFlashPointInequaritySign(6);
+		} else if (props.flashPointInequaritySignMin == '≧' && props.flashPointInequaritySignMax == '<') {
+			updateFlashPointInequaritySign(7);
+		} else if (props.flashPointInequaritySignMin == '>' && props.flashPointInequaritySignMax == '≦') {
+			updateFlashPointInequaritySign(8);
+		} else if (props.flashPointInequaritySignMin == '>' && props.flashPointInequaritySignMax == '<') {
+			updateFlashPointInequaritySign(9);
+		} else {
+			updateFlashPointInequaritySign(9);
+		}
+	}
 });
 </script>
 <style scoped>
