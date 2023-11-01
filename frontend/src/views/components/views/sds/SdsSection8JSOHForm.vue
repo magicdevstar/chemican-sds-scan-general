@@ -62,41 +62,41 @@
       </v-row>
       <v-row>
         <v-col>
-          <v-autocomplete
+          <v-select
             :readonly="!isEditing"
             :items="section8JSOHCategoryConcentrationList"
-            :value="categoryConcentrationId"
-            @change="updateCategoryConcentrationId"
+            :value="categoryConcentration"
+            @change="updateCategoryConcentration"
             label="区分 / Class"
             outlined
             hide-details
-          />
+          ></v-select>
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <v-autocomplete
+          <v-select
             :readonly="!isEditing"
-            :value="categoryDustId"
+            :value="categoryDust"
             :items="section8JSOHCategoryDustList"
-            @input="updateCategoryDustId"
+            @input="updateCategoryDust"
             label="粉塵の区分 / JSOH Dust Class"
             outlined
             hide-details
-          />
+          ></v-select>
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <v-autocomplete
+          <v-select
             :readonly="!isEditing"
-            :value="categoryDustRespirableId"
+            :value="categoryDustRespirable"
             :items="section8JSOHCategoryDustRespirableList"
-            @input="updateCategoryDustRespirableId"
+            @input="updateCategoryDustRespirable"
             label="吸引性区分"
             outlined
             hide-details
-          />
+          ></v-select>
         </v-col>
       </v-row>
       <v-row>
@@ -187,16 +187,16 @@ const props = defineProps({
     type: Number,
     required: true,
   },
-  categoryConcentrationId: {
-    type: Number,
+  categoryConcentration: {
+    type: String,
     required: true,
   },
-  categoryDustId: {
-    type: Number,
+  categoryDust: {
+    type: String,
     required: true,
   },
-  categoryDustRespirableId: {
-    type: Number,
+  categoryDustRespirable: {
+    type: String,
     required: true,
   },
   concentration: {
@@ -241,9 +241,9 @@ const form = ref<any | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:categoryConcentrationId', data: number): void;
-  (e: 'update:categoryDustId', data: number): void;
-  (e: 'update:categoryDustRespirableId', data: number): void;
+  (e: 'update:categoryConcentration', data: string): void;
+  (e: 'update:categoryDust', data: string): void;
+  (e: 'update:categoryDustRespirable', data: string): void;
   (e: 'update:concentration', data: number | null): void;
   (e: 'update:concentrationUnit', data: string): void;
   (e: 'update:concentrationNote', data: string): void;
@@ -258,16 +258,16 @@ const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
 };
 
-const updateCategoryConcentrationId = (e: number): void => {
-  emits('update:categoryConcentrationId', e);
+const updateCategoryConcentration = (e: string): void => {
+  emits('update:categoryConcentration', e);
 };
 
-const updateCategoryDustId = (e: number): void => {
-  emits('update:categoryDustId', e);
+const updateCategoryDust = (e: string): void => {
+  emits('update:categoryDust', e);
 };
 
-const updateCategoryDustRespirableId = (e: number): void => {
-  emits('update:categoryDustRespirableId', e);
+const updateCategoryDustRespirable = (e: string): void => {
+  emits('update:categoryDustRespirable', e);
 };
 
 const updateConcentration = (e: string | null): void => {

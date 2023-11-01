@@ -32,22 +32,22 @@
       </template>
       <template v-slot:item.categoryUser="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryUserList.find((x) => x.value === item.category_user_id)?.text }}
+          {{ item.category_user }}
         </span>
       </template>
       <template v-slot:item.categoryTerm="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryTermList.find((x) => x.value === item.category_term_id)?.text }}
+          {{ item.category_term }}
         </span>
       </template>
       <template v-slot:item.categoryDustRoute="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryDustRouteList.find((x) => x.value === item.category_dust_route_id)?.text }}
+          {{ item.category_dust_route }}
         </span>
       </template>
       <template v-slot:item.categoryMeasurement="{ item }">
         <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryMeasurementList.find((x) => x.value === item.category_measurement_id)?.text }}
+          {{ item.category_measurement }}
         </span>
       </template>
       <template v-slot:item.concentration="{ item }">
@@ -206,10 +206,10 @@
             :isEditing="isEditing"
             :sdsId="newSection8DNELDMEL.sds_id"
             :sdsSection8DNELDMELId="newSection8DNELDMEL.id"
-            :categoryUserId.sync="newSection8DNELDMEL.category_user_id"
-            :categoryTermId.sync="newSection8DNELDMEL.category_term_id"
-            :categoryMeasurementId.sync="newSection8DNELDMEL.category_measurement_id"
-            :categoryDustRouteId.sync="newSection8DNELDMEL.category_dust_route_id"
+            :categoryUser.sync="newSection8DNELDMEL.category_user"
+            :categoryTerm.sync="newSection8DNELDMEL.category_term"
+            :categoryMeasurement.sync="newSection8DNELDMEL.category_measurement"
+            :categoryDustRoute.sync="newSection8DNELDMEL.category_dust_route"
             :concentration.sync="newSection8DNELDMEL.concentration"
             :concentrationUnit.sync="newSection8DNELDMEL.concentration_unit"
             :concentrationNote.sync="newSection8DNELDMEL.concentration_note"
@@ -260,10 +260,10 @@
             :isEditing="isEditing"
             :sdsId="updatedSection8DNELDMEL.sds_id"
             :sdsSection8DNELDMELId="updatedSection8DNELDMEL.id"
-            :categoryUserId.sync="updatedSection8DNELDMEL.category_user_id"
-            :categoryTermId.sync="updatedSection8DNELDMEL.category_term_id"
-            :categoryMeasurementId.sync="updatedSection8DNELDMEL.category_measurement_id"
-            :categoryDustRouteId.sync="updatedSection8DNELDMEL.category_dust_route_id"
+            :categoryUser.sync="updatedSection8DNELDMEL.category_user"
+            :categoryTerm.sync="updatedSection8DNELDMEL.category_term"
+            :categoryMeasurement.sync="updatedSection8DNELDMEL.category_measurement"
+            :categoryDustRoute.sync="updatedSection8DNELDMEL.category_dust_route"
             :concentration.sync="updatedSection8DNELDMEL.concentration"
             :concentrationUnit.sync="updatedSection8DNELDMEL.concentration_unit"
             :concentrationNote.sync="updatedSection8DNELDMEL.concentration_note"
@@ -323,7 +323,6 @@ import {
 } from '@/lib/constructor/model/general/sds'
 
 import SdsSection8DNELDMELForm from '../sds/SdsSection8DNELDMELForm.vue';
-import { section8DNELDMELCateoryDustRouteList, section8DNELDMELCateoryMeasurementList, section8DNELDMELCateoryTermList, section8DNELDMELCateoryUserList } from '@/lib/formItem';
 
 const props = defineProps({
   isEditing: {
@@ -405,10 +404,10 @@ const parseSection8DNELDMEL = (item: SdsSection8DNELDMEL): void => {
     }
   }
 
-  updatedSection8DNELDMEL.category_user_id = item.category_user_id;
-  updatedSection8DNELDMEL.category_term_id = item.category_term_id;
-  updatedSection8DNELDMEL.category_dust_route_id = item.category_dust_route_id;
-  updatedSection8DNELDMEL.category_measurement_id = item.category_measurement_id;
+  updatedSection8DNELDMEL.category_user = item.category_user;
+  updatedSection8DNELDMEL.category_term = item.category_term;
+  updatedSection8DNELDMEL.category_dust_route = item.category_dust_route;
+  updatedSection8DNELDMEL.category_measurement = item.category_measurement;
   updatedSection8DNELDMEL.concentration = item.concentration;
   updatedSection8DNELDMEL.concentration_unit = item.concentration_unit;
   updatedSection8DNELDMEL.concentration_note = item.concentration_note;
@@ -422,10 +421,10 @@ const parseSection8DNELDMEL = (item: SdsSection8DNELDMEL): void => {
 const editDNELDMEL = () => {
   const data = structuredClone(props.dnelDmels);
   
-  data[section8DNELDMELIndex.value].category_user_id =  updatedSection8DNELDMEL.category_user_id;
-  data[section8DNELDMELIndex.value].category_term_id =  updatedSection8DNELDMEL.category_term_id;
-  data[section8DNELDMELIndex.value].category_dust_route_id =  updatedSection8DNELDMEL.category_dust_route_id;
-  data[section8DNELDMELIndex.value].category_measurement_id =  updatedSection8DNELDMEL.category_measurement_id;
+  data[section8DNELDMELIndex.value].category_user =  updatedSection8DNELDMEL.category_user;
+  data[section8DNELDMELIndex.value].category_term =  updatedSection8DNELDMEL.category_term;
+  data[section8DNELDMELIndex.value].category_dust_route =  updatedSection8DNELDMEL.category_dust_route;
+  data[section8DNELDMELIndex.value].category_measurement =  updatedSection8DNELDMEL.category_measurement;
   data[section8DNELDMELIndex.value].concentration =  updatedSection8DNELDMEL.concentration;
   data[section8DNELDMELIndex.value].concentration_unit =  updatedSection8DNELDMEL.concentration_unit;
   data[section8DNELDMELIndex.value].concentration_note =  updatedSection8DNELDMEL.concentration_note;
@@ -497,10 +496,10 @@ const closeRescueDNELDMELModal = (): void => {
 };
 
 const clearNewDNELDMEL = (): void => {
-  newSection8DNELDMEL.category_user_id = 0;
-  newSection8DNELDMEL.category_term_id = 0;
-  newSection8DNELDMEL.category_dust_route_id = 0;
-  newSection8DNELDMEL.category_measurement_id = 0;
+  newSection8DNELDMEL.category_user = '';
+  newSection8DNELDMEL.category_term = '';
+  newSection8DNELDMEL.category_dust_route = '';
+  newSection8DNELDMEL.category_measurement = '';
   newSection8DNELDMEL.concentration = null;
   newSection8DNELDMEL.concentration_unit = 'ppm';
   newSection8DNELDMEL.concentration_note = '';

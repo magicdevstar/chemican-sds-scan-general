@@ -63,16 +63,17 @@
       </v-row>
       <v-row>
         <v-col>
-          <v-autocomplete
+          <v-select
             :readonly="!isEditing"
-            :value="categoryId"
-            @input="updateCategoryId"
+            :value="category"
+            @input="updateCategory"
             :items="section8ACGIHCateoryList"
+            :rules="[required]"
             label="区分 / Category"
             outlined
             hide-details
             class="sds-input"
-          />
+          ></v-select>
         </v-col>
       </v-row>
       <v-row>
@@ -163,8 +164,8 @@ const props = defineProps({
     type: Number,
     required: true,
   },
-  categoryId: {
-    type: Number,
+  category: {
+    type: String,
     required: true,
   },
   concentration: {
@@ -209,7 +210,7 @@ const form = ref<any | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:categoryId', data: number): void;
+  (e: 'update:category', data: string): void;
   (e: 'update:concentration', data: number | null): void;
   (e: 'update:concentrationUnit', data: string): void;
   (e: 'update:concentrationNote', data: string): void;
@@ -224,8 +225,8 @@ const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
 };
 
-const updateCategoryId = (e: number): void => {
-  emits('update:categoryId', e);
+const updateCategory = (e: string): void => {
+  emits('update:category', e);
 };
 
 const updateConcentration = (e: string | null): void => {
