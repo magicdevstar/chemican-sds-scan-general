@@ -267,7 +267,6 @@ import { cloneDeep } from 'lodash';
 import { DateTime } from 'luxon';
 import { PropType, ref, reactive, onMounted } from 'vue';
 
-import { formatInequality } from '@/lib/formatter';
 import {
   SdsProduct,
   SdsSection3,

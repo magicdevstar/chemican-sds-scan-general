@@ -255,7 +255,6 @@ import {
   SdsSection9BoilingPoint,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds';
-import { formatInequality } from '@/lib/formatter';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9BoilingPointForm from '@/views/components/views/sds/SdsSection9BoilingPointForm.vue';

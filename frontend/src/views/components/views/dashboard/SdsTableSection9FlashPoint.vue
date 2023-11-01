@@ -264,7 +264,6 @@ import {
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
-import { formatInequality } from '@/lib/formatter';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9FlashPointForm from '@/views/components/views/sds/SdsSection9FlashPointForm.vue';
