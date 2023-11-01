@@ -202,7 +202,7 @@ export const section9BoilingPointList: Array<FormItem> = [
   { value: 'K', text: 'K（ケルビン）' },
 ];
 
-export const section9InequarityList: Array<FormItem> = [
+export const section9InequalityList: Array<FormItem> = [
   { value: 1, text: 'と等しい(=)' },
   { value: 2, text: '以上(≧)' },
   { value: 3, text: 'より大きい(>)' },

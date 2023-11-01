@@ -173,10 +173,8 @@
 						:boilingPointUnit.sync="updatedBoilingPoint.boiling_point_unit"
 						:boilingPointMin.sync="updatedBoilingPoint.boiling_point_min"
 						:boilingPointMax.sync="updatedBoilingPoint.boiling_point_max"
-						:boilingPointInequaritySignMin.sync="updatedBoilingPoint.boiling_point_inequarity_sign_min"
-						:boilingPointInequaritySignMax.sync="updatedBoilingPoint.boiling_point_inequarity_sign_max"
+						:boilingPointInequalitySign.sync="updatedBoilingPoint.boiling_point_inequality_sign"
 						:measurementMethod.sync="updatedBoilingPoint.measurement_method"
-						:boilingPointInequaritySign.sync="updatedBoilingPointInequaritySign"
 					/>
         </v-card-text>
 
@@ -210,14 +208,12 @@
         <v-card-text>
 					<SdsSection9BoilingPointForm
 						:isEditing="isEditing"
-						:isValid.sync="isValidUpdatedBoilingPoint"
+						:isValid.sync="isValidNewBoilingPoint"
 						:boilingPointUnit.sync="newBoilingPoint.boiling_point_unit"
 						:boilingPointMin.sync="newBoilingPoint.boiling_point_min"
 						:boilingPointMax.sync="newBoilingPoint.boiling_point_max"
-						:boilingPointInequaritySignMin.sync="newBoilingPoint.boiling_point_inequarity_sign_min"
-						:boilingPointInequaritySignMax.sync="newBoilingPoint.boiling_point_inequarity_sign_max"
+						:boilingPointInequalitySign.sync="newBoilingPoint.boiling_point_inequality_sign"
 						:measurementMethod.sync="newBoilingPoint.measurement_method"
-						:boilingPointInequaritySign.sync="newBoilingPointInequaritySign"
 					/>
         </v-card-text>
 
@@ -229,13 +225,14 @@
           <v-btn
             color="primary"
             text
-            :disabled="!isValidUpdatedBoilingPoint"
+            :disabled="!isValidNewBoilingPoint"
             @click="
               addBoilingPoint();
+							clearNewForm();
               closeNewBoilingPointModal();
             "
           >
-            変更する
+            追加する
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -282,8 +279,6 @@ const expanded = ref<Array<number>>([0]);
 
 const newBoilingPoint = reactive<SdsSection9BoilingPoint>(structuredClone(NewSdsSection9BoilingPoint))
 const updatedBoilingPoint = reactive<SdsSection9BoilingPoint>(structuredClone(NewSdsSection9BoilingPoint))
-const newBoilingPointInequaritySign = ref<number>(0);
-const updatedBoilingPointInequaritySign = ref<number>(0);
 
 const boilingPointIndex = ref<number>(0);
 
@@ -336,105 +331,48 @@ const bindBoilingPoint = () => {
 	updatedBoilingPoint.boiling_point = props.boilingPointList[boilingPointIndex.value].boiling_point;
 	updatedBoilingPoint.boiling_point_min = props.boilingPointList[boilingPointIndex.value].boiling_point_min;
 	updatedBoilingPoint.boiling_point_max = props.boilingPointList[boilingPointIndex.value].boiling_point_max;
-	updatedBoilingPoint.boiling_point_inequarity_sign_min = props.boilingPointList[boilingPointIndex.value].boiling_point_inequarity_sign_min;
-	updatedBoilingPoint.boiling_point_inequarity_sign_max = props.boilingPointList[boilingPointIndex.value].boiling_point_inequarity_sign_max;
+	updatedBoilingPoint.boiling_point_inequality_sign = props.boilingPointList[boilingPointIndex.value].boiling_point_inequality_sign;
 	updatedBoilingPoint.boiling_point_unit = props.boilingPointList[boilingPointIndex.value].boiling_point_unit;
 	updatedBoilingPoint.measurement_method = props.boilingPointList[boilingPointIndex.value].measurement_method;
-	if (updatedBoilingPoint.boiling_point_min == updatedBoilingPoint.boiling_point_max) {
-		updatedBoilingPointInequaritySign.value = 1;
-	} else if (updatedBoilingPoint.boiling_point_max == TEMPERATURE_MAXIMUM) {
-		switch (updatedBoilingPoint.boiling_point_inequarity_sign_min) {
-			case '≧':
-				updatedBoilingPointInequaritySign.value = 2;
-				break;
-			case '>':
-				updatedBoilingPointInequaritySign.value = 3;
-				break;
-			default:
-				updatedBoilingPointInequaritySign.value = 9;
-				break;
-		}
-	} else if (updatedBoilingPoint.boiling_point_min == TEMPERATURE_MINIMUM) {
-		switch (updatedBoilingPoint.boiling_point_inequarity_sign_max) {
-			case '≦':
-				updatedBoilingPointInequaritySign.value = 4;
-				break;
-			case '<':
-				updatedBoilingPointInequaritySign.value = 5;
-				break;
-			default:
-				updatedBoilingPointInequaritySign.value = 9;
-				break;
-		}
-	} else {
-		if (updatedBoilingPoint.boiling_point_inequarity_sign_min == '≧' && updatedBoilingPoint.boiling_point_inequarity_sign_max == '≦') {
-			updatedBoilingPointInequaritySign.value = 6;
-		} else if (updatedBoilingPoint.boiling_point_inequarity_sign_min == '≧' && updatedBoilingPoint.boiling_point_inequarity_sign_max == '<') {
-			updatedBoilingPointInequaritySign.value = 7;
-		} else if (updatedBoilingPoint.boiling_point_inequarity_sign_min == '>' && updatedBoilingPoint.boiling_point_inequarity_sign_max == '≦') {
-			updatedBoilingPointInequaritySign.value = 8;
-		} else if (updatedBoilingPoint.boiling_point_inequarity_sign_min == '>' && updatedBoilingPoint.boiling_point_inequarity_sign_max == '<') {
-			updatedBoilingPointInequaritySign.value = 9;
-		} else {
-			updatedBoilingPointInequaritySign.value = 9;
-		}
-	}
 };
 
 const clearNewForm = () => {
   newBoilingPoint.boiling_point = '';
-  newBoilingPoint.boiling_point_inequarity_sign_max = '';
-  newBoilingPoint.boiling_point_inequarity_sign_min = '';
+  newBoilingPoint.boiling_point_inequality_sign = 1;
   newBoilingPoint.boiling_point_min = 0;
   newBoilingPoint.boiling_point_max = 0;
-  newBoilingPoint.boiling_point_unit = '';
+  newBoilingPoint.boiling_point_unit = '℃';
   newBoilingPoint.measurement_method = '';
-
-  newBoilingPointInequaritySign.value = 1;
 };
 
 const addBoilingPoint = () => {
-	switch (newBoilingPointInequaritySign.value) {
+	switch (newBoilingPoint.boiling_point_inequality_sign) {
+		case 0:
+			newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
+			newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
+			break;
 		case 1:
 			newBoilingPoint.boiling_point_max = newBoilingPoint.boiling_point_min;
-			newBoilingPoint.boiling_point_inequarity_sign_min = '=';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '=';
 			break;
 		case 2:
 			newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			newBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 3:
 			newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			newBoilingPoint.boiling_point_inequarity_sign_min = '>';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 4:
 			newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			newBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 5:
 			newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			newBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '<';
 			break;
 		case 6:
-			newBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 7:
-			newBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '<';
 			break;
 		case 8:
-			newBoilingPoint.boiling_point_inequarity_sign_min = '>';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 9:
-			newBoilingPoint.boiling_point_inequarity_sign_min = '>';
-			newBoilingPoint.boiling_point_inequarity_sign_max = '<';
 			break;
 		default:
 			break;
@@ -446,47 +384,29 @@ const addBoilingPoint = () => {
 };
 
 const editBoilingPoint = () => {
-	switch (updatedBoilingPointInequaritySign.value) {
+	switch (updatedBoilingPoint.boiling_point_inequality_sign) {
 		case 1:
 			updatedBoilingPoint.boiling_point_max = updatedBoilingPoint.boiling_point_min;
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '=';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '=';
 			break;
 		case 2:
 			updatedBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 3:
 			updatedBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '>';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 4:
 			updatedBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 5:
 			updatedBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '<';
 			break;
 		case 6:
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 7:
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '≧';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '<';
 			break;
 		case 8:
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '>';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '≦';
 			break;
 		case 9:
-			updatedBoilingPoint.boiling_point_inequarity_sign_min = '>';
-			updatedBoilingPoint.boiling_point_inequarity_sign_max = '<';
 			break;
 		default:
 			break;
@@ -511,18 +431,41 @@ const rescueBoilingPoint = (): void => {
   emits('update:boilingPointList', data);
 };
 
-const parseBoilingPoint = (fp: SdsSection9BoilingPoint):string => {
+const parseBoilingPoint = (bp: SdsSection9BoilingPoint):string => {
   let parsedBoilingPoint = '';
-  if (fp.boiling_point_inequarity_sign_min == '=') {
-    parsedBoilingPoint = `${fp.boiling_point_min}${fp.boiling_point_unit}${formatInequality(fp.boiling_point_inequarity_sign_min)}`;
-  } else {
-    if (fp.boiling_point_min != TEMPERATURE_MINIMUM) {
-      parsedBoilingPoint += `${fp.boiling_point_min}${fp.boiling_point_unit}${formatInequality(fp.boiling_point_inequarity_sign_min)}`;
-    }
-    if (fp.boiling_point_max != TEMPERATURE_MAXIMUM) {
-      parsedBoilingPoint += `${fp.boiling_point_max}${fp.boiling_point_unit}${formatInequality(fp.boiling_point_inequarity_sign_max)}`;
-    }
+
+  switch(bp.boiling_point_inequality_sign) {
+    case 1:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}と等しい(=)`;
+      break
+    case 2:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}以上(≧)`;
+      break
+    case 3:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}より大きい(>)`;
+      break
+    case 4:
+			parsedBoilingPoint = `${bp.boiling_point_max}${bp.boiling_point_unit}以下(≦)`;
+      break
+    case 5:
+			parsedBoilingPoint = `${bp.boiling_point_max}${bp.boiling_point_unit}未満(<)`;
+      break
+    case 6:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}以上(≧), ${bp.boiling_point_max}${bp.boiling_point_unit}以下(≦)`;
+      break
+    case 7:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}以上(≧), ${bp.boiling_point_max}${bp.boiling_point_unit}未満(<)`;
+      break
+    case 8:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}より大きい(>), ${bp.boiling_point_max}${bp.boiling_point_unit}以下(≦)`;
+      break
+    case 9:
+			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}より大きい(>), ${bp.boiling_point_max}${bp.boiling_point_unit}未満(<)`;
+      break
+    default:
+      break
   }
+
   return parsedBoilingPoint;
 };
 
