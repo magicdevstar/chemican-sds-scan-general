@@ -30,11 +30,11 @@
 				<v-col>
 					<v-select
 						:readonly="!isEditing"
-						:value="boilingPointInequalitySign"
+						:value="boilingPointInequaritySign"
 						:rules="[required]"
-						:items="section9InequalityList"
-						@input="updateBoilingPointInequalitySign"
-						name="section9InequalityList"
+						:items="section9InequarityList"
+						@input="updateBoilingPointInequaritySign"
+						name="section9InequarityList"
 						label="沸点不等号"
 						outlined
 					/>
@@ -42,7 +42,7 @@
 			</v-row>
 			<v-row>
 				<v-col
-					v-if="boilingPointInequalitySign <= 3 || boilingPointInequalitySign >= 6"
+					v-if="boilingPointInequaritySign <= 3 || boilingPointInequaritySign >= 6"
 				>
 					<v-text-field
 						:readonly="!isEditing"
@@ -53,11 +53,11 @@
 						outlined
 						type="text"
 						width="100px"
-						:suffix="boilingPointUnit + inequalityMin(boilingPointInequalitySign)"
+						:suffix="boilingPointUnit + inequalityMin(boilingPointInequaritySign)"
 					></v-text-field>
 				</v-col>
 				<v-col
-					v-if="boilingPointInequalitySign >= 4"
+					v-if="boilingPointInequaritySign >= 4"
 				>
 					<v-text-field
 						:readonly="!isEditing"
@@ -69,7 +69,7 @@
 						outlined
 						type="text"
 						width="100px"
-						:suffix="boilingPointUnit + inequalityMax(boilingPointInequalitySign)"
+						:suffix="boilingPointUnit + inequalityMax(boilingPointInequaritySign)"
 					></v-text-field>
 				</v-col>
 			</v-row>
@@ -85,8 +85,8 @@ ref,
 
 import { TEMPERATURE_MAXIMUM, TEMPERATURE_MINIMUM } from '@/lib/constant';
 import {
-	section9BoilingPointList,
-	section9InequalityList,
+section9BoilingPointList,
+section9InequarityList,
 } from '@/lib/formItem';
 import {
 isFloat,
@@ -116,11 +116,19 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  boilingPointInequaritySignMin: {
+    type: String,
+    required: true,
+  },
+  boilingPointInequaritySignMax: {
+    type: String,
+    required: true,
+  },
   measurementMethod: {
     type: String,
     required: true,
   },
-  boilingPointInequalitySign: {
+  boilingPointInequaritySign: {
     type: Number,
     required: true,
   },
@@ -134,7 +142,7 @@ const emits = defineEmits<{
   (e: 'update:boilingPointMin', data: number):void;
   (e: 'update:boilingPointMax', data: number):void;
   (e: 'update:measurementMethod', data: string):void;
-  (e: 'update:boilingPointInequalitySign', data: number):void;
+  (e: 'update:boilingPointInequaritySign', data: number):void;
 }>();
 
 const updateIsValid = (e: boolean): void => {
@@ -161,16 +169,16 @@ const updateBoilingPointMax = (e: string): void => {
 	emits('update:boilingPointMax', Number(e));
 }
 
-const updateBoilingPointInequalitySign = (e: number): void => {
-	emits('update:boilingPointInequalitySign', e);
+const updateBoilingPointInequaritySign = (e: number): void => {
+	emits('update:boilingPointInequaritySign', e);
 }
 
 const updateMeasurementMethod = (e: string): void => {
 	emits('update:measurementMethod', e);
 }
 
-const inequalityMin = (inequalityMin: number): string => {
-  switch (inequalityMin) {
+const inequalityMin = (inequarityMin: number): string => {
+  switch (inequarityMin) {
     case 1:
       return 'と等しい(=)';
     case 2:
@@ -194,8 +202,8 @@ const inequalityMin = (inequalityMin: number): string => {
   }
 };
 
-const inequalityMax = (inequalityMax: number): string => {
-  switch (inequalityMax) {
+const inequalityMax = (inequarityMax: number): string => {
+  switch (inequarityMax) {
     case 1:
       return '';
     case 2:
@@ -224,6 +232,46 @@ onMounted((): void => {
 		// @ts-ignore
     form.value.validate();
   }
+
+	if (props.boilingPointMin == props.boilingPointMax) {
+		updateBoilingPointInequaritySign(1);
+	} else if (props.boilingPointMax == TEMPERATURE_MAXIMUM) {
+		switch (props.boilingPointInequaritySignMin) {
+			case '≧':
+				updateBoilingPointInequaritySign(2);
+				break;
+			case '>':
+				updateBoilingPointInequaritySign(3);
+				break;
+			default:
+				updateBoilingPointInequaritySign(9);
+				break;
+		}
+	} else if (props.boilingPointMin == TEMPERATURE_MINIMUM) {
+		switch (props.boilingPointInequaritySignMax) {
+			case '≦':
+				updateBoilingPointInequaritySign(4);
+				break;
+			case '<':
+				updateBoilingPointInequaritySign(5);
+				break;
+			default:
+				updateBoilingPointInequaritySign(9);
+				break;
+		}
+	} else {
+		if (props.boilingPointInequaritySignMin == '≧' && props.boilingPointInequaritySignMax == '≦') {
+			updateBoilingPointInequaritySign(6);
+		} else if (props.boilingPointInequaritySignMin == '≧' && props.boilingPointInequaritySignMax == '<') {
+			updateBoilingPointInequaritySign(7);
+		} else if (props.boilingPointInequaritySignMin == '>' && props.boilingPointInequaritySignMax == '≦') {
+			updateBoilingPointInequaritySign(8);
+		} else if (props.boilingPointInequaritySignMin == '>' && props.boilingPointInequaritySignMax == '<') {
+			updateBoilingPointInequaritySign(9);
+		} else {
+			updateBoilingPointInequaritySign(9);
+		}
+	}
 });
 </script>
 <style scoped>

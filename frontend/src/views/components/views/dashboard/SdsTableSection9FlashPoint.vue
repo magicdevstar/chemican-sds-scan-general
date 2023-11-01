@@ -175,8 +175,10 @@
 						:flashPointUnit.sync="updatedFlashPoint.flash_point_unit"
 						:flashPointMin.sync="updatedFlashPoint.flash_point_min"
 						:flashPointMax.sync="updatedFlashPoint.flash_point_max"
-						:flashPointInequalitySign.sync="updatedFlashPoint.flash_point_inequality_sign"
+						:flashPointInequaritySignMin.sync="updatedFlashPoint.flash_point_inequarity_sign_min"
+						:flashPointInequaritySignMax.sync="updatedFlashPoint.flash_point_inequarity_sign_max"
 						:measurementMethod.sync="updatedFlashPoint.measurement_method"
+						:flashPointInequaritySign.sync="updatedFlashPointInequaritySign"
 					/>
         </v-card-text>
 
@@ -217,8 +219,10 @@
 									:flashPointUnit.sync="newFlashPoint.flash_point_unit"
 									:flashPointMin.sync="newFlashPoint.flash_point_min"
 									:flashPointMax.sync="newFlashPoint.flash_point_max"
-									:flashPointInequalitySign.sync="newFlashPoint.flash_point_inequality_sign"
+									:flashPointInequaritySignMin.sync="newFlashPoint.flash_point_inequarity_sign_min"
+									:flashPointInequaritySignMax.sync="newFlashPoint.flash_point_inequarity_sign_max"
 									:measurementMethod.sync="newFlashPoint.measurement_method"
+									:flashPointInequaritySign.sync="newFlashPointInequaritySign"
 								/>
 							</v-col>
 						</v-row>
@@ -260,6 +264,7 @@ import {
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
+import { formatInequality } from '@/lib/formatter';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9FlashPointForm from '@/views/components/views/sds/SdsSection9FlashPointForm.vue';
@@ -287,6 +292,8 @@ const expanded = ref<Array<number>>([0]);
 
 const newFlashPoint = reactive<SdsSection9FlashPoint>(structuredClone(NewSdsSection9FlashPoint))
 const updatedFlashPoint = reactive<SdsSection9FlashPoint>(structuredClone(NewSdsSection9FlashPoint))
+const newFlashPointInequaritySign = ref<number>(0);
+const updatedFlashPointInequaritySign = ref<number>(0);
 
 const flashPointIndex = ref<number>(0);
 
@@ -339,48 +346,105 @@ const bindFlashPoint = () => {
 	updatedFlashPoint.flash_point = props.flashPointList[flashPointIndex.value].flash_point;
 	updatedFlashPoint.flash_point_min = props.flashPointList[flashPointIndex.value].flash_point_min;
 	updatedFlashPoint.flash_point_max = props.flashPointList[flashPointIndex.value].flash_point_max;
-	updatedFlashPoint.flash_point_inequality_sign = props.flashPointList[flashPointIndex.value].flash_point_inequality_sign;
+	updatedFlashPoint.flash_point_inequarity_sign_min = props.flashPointList[flashPointIndex.value].flash_point_inequarity_sign_min;
+	updatedFlashPoint.flash_point_inequarity_sign_max = props.flashPointList[flashPointIndex.value].flash_point_inequarity_sign_max;
 	updatedFlashPoint.flash_point_unit = props.flashPointList[flashPointIndex.value].flash_point_unit;
 	updatedFlashPoint.measurement_method = props.flashPointList[flashPointIndex.value].measurement_method;
+	if (updatedFlashPoint.flash_point_min == updatedFlashPoint.flash_point_max) {
+		updatedFlashPointInequaritySign.value = 1;
+	} else if (updatedFlashPoint.flash_point_max == TEMPERATURE_MAXIMUM) {
+		switch (updatedFlashPoint.flash_point_inequarity_sign_min) {
+			case '≧':
+				updatedFlashPointInequaritySign.value = 2;
+				break;
+			case '>':
+				updatedFlashPointInequaritySign.value = 3;
+				break;
+			default:
+				updatedFlashPointInequaritySign.value = 9;
+				break;
+		}
+	} else if (updatedFlashPoint.flash_point_min == TEMPERATURE_MINIMUM) {
+		switch (updatedFlashPoint.flash_point_inequarity_sign_max) {
+			case '≦':
+				updatedFlashPointInequaritySign.value = 4;
+				break;
+			case '<':
+				updatedFlashPointInequaritySign.value = 5;
+				break;
+			default:
+				updatedFlashPointInequaritySign.value = 9;
+				break;
+		}
+	} else {
+		if (updatedFlashPoint.flash_point_inequarity_sign_min == '≧' && updatedFlashPoint.flash_point_inequarity_sign_max == '≦') {
+			updatedFlashPointInequaritySign.value = 6;
+		} else if (updatedFlashPoint.flash_point_inequarity_sign_min == '≧' && updatedFlashPoint.flash_point_inequarity_sign_max == '<') {
+			updatedFlashPointInequaritySign.value = 7;
+		} else if (updatedFlashPoint.flash_point_inequarity_sign_min == '>' && updatedFlashPoint.flash_point_inequarity_sign_max == '≦') {
+			updatedFlashPointInequaritySign.value = 8;
+		} else if (updatedFlashPoint.flash_point_inequarity_sign_min == '>' && updatedFlashPoint.flash_point_inequarity_sign_max == '<') {
+			updatedFlashPointInequaritySign.value = 9;
+		} else {
+			updatedFlashPointInequaritySign.value = 9;
+		}
+	}
 };
 
 const clearNewForm = () => {
   newFlashPoint.flash_point = '';
-  newFlashPoint.flash_point_inequality_sign = 1;
+  newFlashPoint.flash_point_inequarity_sign_max = '';
+  newFlashPoint.flash_point_inequarity_sign_min = '';
   newFlashPoint.flash_point_min = 0;
   newFlashPoint.flash_point_max = 0;
-  newFlashPoint.flash_point_unit = '℃';
+  newFlashPoint.flash_point_unit = '';
   newFlashPoint.measurement_method = '';
+
+  newFlashPointInequaritySign.value = 1;
 };
 
 const addFlashPoint = () => {
-	switch (newFlashPoint.flash_point_inequality_sign) {
-		case 0:
-			newFlashPoint.flash_point_min = TEMPERATURE_MINIMUM;
-			newFlashPoint.flash_point_max = TEMPERATURE_MAXIMUM;
-			break;
+	switch (newFlashPointInequaritySign.value) {
 		case 1:
 			newFlashPoint.flash_point_max = newFlashPoint.flash_point_min;
+			newFlashPoint.flash_point_inequarity_sign_min = '=';
+			newFlashPoint.flash_point_inequarity_sign_max = '=';
 			break;
 		case 2:
 			newFlashPoint.flash_point_max = TEMPERATURE_MAXIMUM;
+			newFlashPoint.flash_point_inequarity_sign_min = '≧';
+			newFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 3:
 			newFlashPoint.flash_point_max = TEMPERATURE_MAXIMUM;
+			newFlashPoint.flash_point_inequarity_sign_min = '>';
+			newFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 4:
 			newFlashPoint.flash_point_min = TEMPERATURE_MINIMUM;
+			newFlashPoint.flash_point_inequarity_sign_min = '≧';
+			newFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 5:
 			newFlashPoint.flash_point_min = TEMPERATURE_MINIMUM;
+			newFlashPoint.flash_point_inequarity_sign_min = '≧';
+			newFlashPoint.flash_point_inequarity_sign_max = '<';
 			break;
 		case 6:
+			newFlashPoint.flash_point_inequarity_sign_min = '≧';
+			newFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 7:
+			newFlashPoint.flash_point_inequarity_sign_min = '≧';
+			newFlashPoint.flash_point_inequarity_sign_max = '<';
 			break;
 		case 8:
+			newFlashPoint.flash_point_inequarity_sign_min = '>';
+			newFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 9:
+			newFlashPoint.flash_point_inequarity_sign_min = '>';
+			newFlashPoint.flash_point_inequarity_sign_max = '<';
 			break;
 		default:
 			break;
@@ -392,33 +456,47 @@ const addFlashPoint = () => {
 };
 
 const editFlashPoint = () => {
-	switch (updatedFlashPoint.flash_point_inequality_sign) {
-		case 0:
-			updatedFlashPoint.flash_point_min = TEMPERATURE_MINIMUM;
-			updatedFlashPoint.flash_point_max = TEMPERATURE_MAXIMUM;
-			break;
+	switch (updatedFlashPointInequaritySign.value) {
 		case 1:
 			updatedFlashPoint.flash_point_max = updatedFlashPoint.flash_point_min;
+			updatedFlashPoint.flash_point_inequarity_sign_min = '=';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '=';
 			break;
 		case 2:
 			updatedFlashPoint.flash_point_max = TEMPERATURE_MAXIMUM;
+			updatedFlashPoint.flash_point_inequarity_sign_min = '≧';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 3:
 			updatedFlashPoint.flash_point_max = TEMPERATURE_MAXIMUM;
+			updatedFlashPoint.flash_point_inequarity_sign_min = '>';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 4:
 			updatedFlashPoint.flash_point_min = TEMPERATURE_MINIMUM;
+			updatedFlashPoint.flash_point_inequarity_sign_min = '≧';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 5:
 			updatedFlashPoint.flash_point_min = TEMPERATURE_MINIMUM;
+			updatedFlashPoint.flash_point_inequarity_sign_min = '≧';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '<';
 			break;
 		case 6:
+			updatedFlashPoint.flash_point_inequarity_sign_min = '≧';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 7:
+			updatedFlashPoint.flash_point_inequarity_sign_min = '≧';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '<';
 			break;
 		case 8:
+			updatedFlashPoint.flash_point_inequarity_sign_min = '>';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '≦';
 			break;
 		case 9:
+			updatedFlashPoint.flash_point_inequarity_sign_min = '>';
+			updatedFlashPoint.flash_point_inequarity_sign_max = '<';
 			break;
 		default:
 			break;
@@ -445,39 +523,16 @@ const rescueFlashPoint = (): void => {
 
 const parseFlashPoint = (fp: SdsSection9FlashPoint):string => {
   let parsedFlashPoint = '';
-
-  switch(fp.flash_point_inequality_sign) {
-    case 1:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}と等しい(=)`;
-      break
-    case 2:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}以上(≧)`;
-      break
-    case 3:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}より大きい(>)`;
-      break
-    case 4:
-			parsedFlashPoint = `${fp.flash_point_max}${fp.flash_point_unit}以下(≦)`;
-      break
-    case 5:
-			parsedFlashPoint = `${fp.flash_point_max}${fp.flash_point_unit}未満(<)`;
-      break
-    case 6:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}以上(≧), ${fp.flash_point_max}${fp.flash_point_unit}以下(≦)`;
-      break
-    case 7:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}以上(≧), ${fp.flash_point_max}${fp.flash_point_unit}未満(<)`;
-      break
-    case 8:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}より大きい(>), ${fp.flash_point_max}${fp.flash_point_unit}以下(≦)`;
-      break
-    case 9:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}より大きい(>), ${fp.flash_point_max}${fp.flash_point_unit}未満(<)`;
-      break
-    default:
-      break
+  if (fp.flash_point_inequarity_sign_min == '=') {
+    parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}${formatInequality(fp.flash_point_inequarity_sign_min)}`;
+  } else {
+    if (fp.flash_point_min != TEMPERATURE_MINIMUM) {
+      parsedFlashPoint += `${fp.flash_point_min}${fp.flash_point_unit}${formatInequality(fp.flash_point_inequarity_sign_min)}`;
+    }
+    if (fp.flash_point_max != TEMPERATURE_MAXIMUM) {
+      parsedFlashPoint += `${fp.flash_point_max}${fp.flash_point_unit}${formatInequality(fp.flash_point_inequarity_sign_max)}`;
+    }
   }
-
   return parsedFlashPoint;
 };
 
