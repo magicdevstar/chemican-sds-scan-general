@@ -4,6 +4,7 @@ export interface Sds {
   replaced_name: string;
   name: string;
   note: string;
+  admin_note: string;
   status_id: number;
   timestamp: number;
   updated_by: string;
