@@ -147,6 +147,7 @@
                 :revisedAt="revisedAt"
                 :statusId="statusId"
                 :note="note"
+                :adminNote="adminNote"
                 :isEditing="isEditing"
                 :productFormItems="productFormItems"
                 :statusList="statusList"
@@ -528,6 +529,10 @@ const props = defineProps({
   },
   statusId: {
     type: Number,
+    required: true,
+  },
+  adminNote: {
+    type: String,
     required: true,
   },
   note: {
