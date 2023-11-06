@@ -59,7 +59,7 @@
             elevation="0"
             color="primary"
             class="ml-3"
-            @click="openReanalysisSdsModal(uuid, name)"
+            @click="openReanalysisSdsModal(uuid)"
             outlined
           >
             再データ化依頼
@@ -600,7 +600,7 @@ const emits = defineEmits<{
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
-  (e: 'openReanalysisSdsModal', sdsId: string, name: string): void;
+  (e: 'openReanalysisSdsModal', sdsId: string): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -866,8 +866,8 @@ const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
 };
 
-const openReanalysisSdsModal = (sdsId: string, name: string) => {
-  emits('openReanalysisSdsModal', sdsId, name);
+const openReanalysisSdsModal = (sdsId: string) => {
+  emits('openReanalysisSdsModal', sdsId);
 };
 
 const pdpageScalefApp = computed((): string => {

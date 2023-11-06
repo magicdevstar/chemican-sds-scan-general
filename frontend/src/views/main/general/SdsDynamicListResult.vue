@@ -134,7 +134,7 @@
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
-      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid, sds.name)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
     />
     <DownloadProgress
       :dialogShow="dialogShow"
@@ -279,7 +279,6 @@ export default defineComponent({
     const reanalysisSdsModalShow = ref<boolean>(false);
     const reanalysisSdsComment = ref<object>({
       comment: '',
-      name: '',
       sds_id: '',
     });
     const {
@@ -304,11 +303,10 @@ export default defineComponent({
       dialogShow.value = false;
     };
 
-    const openReanalysisSdsModal = (sdsId: string, name: string): void => {
+    const openReanalysisSdsModal = (sdsId: string): void => {
       reanalysisSdsModalShow.value = true;
       reanalysisSdsComment.value = {
         comment: '',
-        name: name,
         sds_id: sdsId,
       };
     };
