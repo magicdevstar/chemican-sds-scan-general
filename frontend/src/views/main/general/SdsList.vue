@@ -143,11 +143,43 @@
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
     />
     <DownloadProgress
       :dialogShow="dialogShow"
       @cancelExportCreateSimple="cancelExportCreateSimple"
     />
+    <v-dialog v-model="reanalysisSdsModalShow" width="500">
+      <v-card>
+        <v-card-title>
+          <span class="text-h5 mb-2">再データ化依頼</span>
+        </v-card-title>
+        <v-card-text>
+          <p class="mb-3">問題のあった項目、不足点を記入してください</p>
+
+          <v-textarea
+            v-model="reanalysisSdsComment.comment"
+            outlined
+            name="input"
+            hide-details="auto"
+          ></v-textarea>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn color="gray" text @click="closeReanalysisSdsModal">
+            キャンセル
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            :disabled="reanalysisSdsComment.comment === ''"
+            color="primary"
+            text
+            @click="reanalysisSds()"
+          >
+            再データ化依頼
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -178,6 +210,7 @@ import {
   dispatchUpdateCompanySds,
   dispatchGetExportCreateSimple,
   dispatchCancelCreateSimpleExportRequest,
+  dispatchCreateReanalysisSds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -233,6 +266,11 @@ export default defineComponent({
     const canExportCreateSimpleCount = ref<number>(0);
     const cannotExportCreateSimpleCount = ref<number>(0);
     const dialogShow = ref<boolean>(false);
+    const reanalysisSdsModalShow = ref<boolean>(false);
+    const reanalysisSdsComment = ref<object>({
+      comment: '',
+      sds_id: '',
+    });
     const {
       sds,
       sdses,
@@ -250,6 +288,33 @@ export default defineComponent({
     const cancelExportCreateSimple = (): void => {
       dispatchCancelCreateSimpleExportRequest(store);
       dialogShow.value = false;
+    };
+
+    const openReanalysisSdsModal = (sdsId: string): void => {
+      reanalysisSdsModalShow.value = true;
+      reanalysisSdsComment.value = {
+        comment: '',
+        sds_id: sdsId,
+      };
+    };
+
+    const closeReanalysisSdsModal = (): void => {
+      reanalysisSdsModalShow.value = false;
+    };
+
+    const reanalysisSds = async (): Promise<void> => {
+      const payload = {
+        sdsId: reanalysisSdsComment.value.sds_id,
+        comment: reanalysisSdsComment.value.comment,
+      };
+      await dispatchCreateReanalysisSds(store, payload);
+      closeReanalysisSdsModal();
+
+      await doFetchCompanySdses();
+      await doFetchCompanySdsesCount();
+      await doFetchCompanySdsesCountWithCondition();
+
+      await doFetchCompanySds(reanalysisSdsComment.value.sds_id);
     };
 
     watch(allSdsCheck, (next, prev) => {
@@ -752,42 +817,49 @@ export default defineComponent({
                 deleted_at: s9.deleted_at,
               };
             }),
-            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map((f) => {
-              return {
-                id: f.id,
-                sds_id: f.sds_id,
-                sds_product_id: f.sds_product_id,
-                flash_point_min: f.flash_point_min,
-                flash_point_max: f.flash_point_max,
-                flash_point_inequarity_sign_min: f.flash_point_inequarity_sign_min,
-                flash_point_inequarity_sign_max: f.flash_point_inequarity_sign_max,
-                flash_point_unit: f.flash_point_unit,
-                flash_point: f.flash_point,
-                measurement_method: f.measurement_method,
-                note: f.note,
-                created_at: f.created_at,
-                updated_at: f.updated_at,
-                deleted_at: f.deleted_at,
-              };
-            }),
-            sds_section9_boiling_point_list: x.sds_section9_boiling_point_list.map((f) => {
-              return {
-                id: f.id,
-                sds_id: f.sds_id,
-                sds_product_id: f.sds_product_id,
-                boiling_point_min: f.boiling_point_min,
-                boiling_point_max: f.boiling_point_max,
-                boiling_point_inequarity_sign_min: f.boiling_point_inequarity_sign_min,
-                boiling_point_inequarity_sign_max: f.boiling_point_inequarity_sign_max,
-                boiling_point_unit: f.boiling_point_unit,
-                boiling_point: f.boiling_point,
-                measurement_method: f.measurement_method,
-                note: f.note,
-                created_at: f.created_at,
-                updated_at: f.updated_at,
-                deleted_at: f.deleted_at,
-              };
-            }),
+            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map(
+              (f) => {
+                return {
+                  id: f.id,
+                  sds_id: f.sds_id,
+                  sds_product_id: f.sds_product_id,
+                  flash_point_min: f.flash_point_min,
+                  flash_point_max: f.flash_point_max,
+                  flash_point_inequarity_sign_min:
+                    f.flash_point_inequarity_sign_min,
+                  flash_point_inequarity_sign_max:
+                    f.flash_point_inequarity_sign_max,
+                  flash_point_unit: f.flash_point_unit,
+                  flash_point: f.flash_point,
+                  measurement_method: f.measurement_method,
+                  note: f.note,
+                  created_at: f.created_at,
+                  updated_at: f.updated_at,
+                  deleted_at: f.deleted_at,
+                };
+              }
+            ),
+            sds_section9_boiling_point_list:
+              x.sds_section9_boiling_point_list.map((f) => {
+                return {
+                  id: f.id,
+                  sds_id: f.sds_id,
+                  sds_product_id: f.sds_product_id,
+                  boiling_point_min: f.boiling_point_min,
+                  boiling_point_max: f.boiling_point_max,
+                  boiling_point_inequarity_sign_min:
+                    f.boiling_point_inequarity_sign_min,
+                  boiling_point_inequarity_sign_max:
+                    f.boiling_point_inequarity_sign_max,
+                  boiling_point_unit: f.boiling_point_unit,
+                  boiling_point: f.boiling_point,
+                  measurement_method: f.measurement_method,
+                  note: f.note,
+                  created_at: f.created_at,
+                  updated_at: f.updated_at,
+                  deleted_at: f.deleted_at,
+                };
+              }),
             sds_section15_list: x.sds_section15_list.map((section15) => {
               return {
                 id: section15.id,
@@ -1018,6 +1090,11 @@ export default defineComponent({
       cancelExportCreateSimple,
       canExportCreateSimpleCount,
       cannotExportCreateSimpleCount,
+      reanalysisSdsModalShow,
+      openReanalysisSdsModal,
+      closeReanalysisSdsModal,
+      reanalysisSds,
+      reanalysisSdsComment,
     };
   },
 });
