@@ -27,6 +27,8 @@ export const NewSds: Sds = {
   note: '',
   admin_note: '',
   company_id: '',
+  created_by: '',
+  created_user: null,
   updated_by: '',
   published_at: null,
   revised_at: null,

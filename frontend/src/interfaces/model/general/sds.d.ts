@@ -1,3 +1,5 @@
+import { User } from '@/interfaces/model/general/user';
+
 export interface Sds {
   id: number;
   uuid: string;
@@ -7,6 +9,8 @@ export interface Sds {
   admin_note: string;
   status_id: number;
   timestamp: number;
+  created_by: string;
+  created_user: User | null;
   updated_by: string;
   company_id: string;
   published_at: string | null;

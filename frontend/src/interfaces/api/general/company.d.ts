@@ -1,3 +1,5 @@
+import { User } from '@/interfaces/model/general/user';
+
 export interface CompanyShowResponse {
   uuid: string;
   name: string;
@@ -928,6 +930,8 @@ export interface CompanySdsIndexResponse {
     admin_note: string;
     status_id: number;
     timestamp: number;
+    created_by: string;
+    created_user: User | null;
     updated_by: string;
     company_id: string;
     published_at: string | null;
