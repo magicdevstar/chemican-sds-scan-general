@@ -478,8 +478,7 @@ export interface UpdateCompanySdsRequestBody {
       sds_product_id: number;
       flash_point_min: number;
       flash_point_max: number;
-      flash_point_inequarity_sign_min: string;
-      flash_point_inequarity_sign_max: string;
+      flash_point_inequality_sign: number;
       flash_point_unit: string;
       flash_point: string;
       measurement_method: string;
@@ -494,8 +493,7 @@ export interface UpdateCompanySdsRequestBody {
       sds_product_id: number;
       boiling_point_min: number;
       boiling_point_max: number;
-      boiling_point_inequarity_sign_min: string;
-      boiling_point_inequarity_sign_max: string;
+      boiling_point_inequality_sign: number;
       boiling_point_unit: string;
       boiling_point: string;
       measurement_method: string;
@@ -731,8 +729,7 @@ export interface CompanySdsShowResponse {
         sds_product_id: number;
         flash_point_min: number;
         flash_point_max: number;
-        flash_point_inequarity_sign_min: string;
-        flash_point_inequarity_sign_max: string;
+        flash_point_inequality_sign: number;
         flash_point_unit: string;
         flash_point: string;
         measurement_method: string;
@@ -747,8 +744,7 @@ export interface CompanySdsShowResponse {
         sds_product_id: number;
         boiling_point_min: number;
         boiling_point_max: number;
-        boiling_point_inequarity_sign_min: string;
-        boiling_point_inequarity_sign_max: string;
+        boiling_point_inequality_sign: number;
         boiling_point_unit: string;
         boiling_point: string;
         measurement_method: string;
@@ -1117,8 +1113,7 @@ export interface CompanySdsIndexResponse {
         sds_product_id: number;
         flash_point_min: number;
         flash_point_max: number;
-        flash_point_inequarity_sign_min: string;
-        flash_point_inequarity_sign_max: string;
+        flash_point_inequality_sign: number;
         flash_point_unit: string;
         flash_point: string;
         measurement_method: string;
@@ -1133,8 +1128,7 @@ export interface CompanySdsIndexResponse {
         sds_product_id: number;
         boiling_point_min: number;
         boiling_point_max: number;
-        boiling_point_inequarity_sign_min: string;
-        boiling_point_inequarity_sign_max: string;
+        boiling_point_inequality_sign: number;
         boiling_point_unit: string;
         boiling_point: string;
         measurement_method: string;
