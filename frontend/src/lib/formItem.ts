@@ -1014,32 +1014,6 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
-    children: [
-      {
-        text: '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-        value:
-          '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-      },
-    ],
-  },
-  {
-    text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
-    children: [
-      {
-        text: '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-        value:
-          '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-      },
-    ],
-  },
-  {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_既存化学物質 ; Existing Chemical Substances',
     tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_既存化学物質 ; Existing Chemical Substances',
     value:
@@ -1095,18 +1069,6 @@ export const section15List = [
     tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
     value:
       '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
-  },
-  {
-    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_指定化学物質',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_指定化学物質',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
-    children: [
-      {
-        text: '指定化学物質',
-        value: '指定化学物質',
-      },
-    ],
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_第一種指定化学物質 ; Class I',
@@ -1223,34 +1185,23 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
-    children: [
-      {
-        text: '2023年3月31日まで',
-        value: '2023年3月31日まで',
-      },
-    ],
-  },
-  {
-    text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
-    children: [
-      {
-        text: '2023年4月1日から',
-        value: '2023年4月1日から',
-      },
-    ],
-  },
-  {
     text: '労働安全衛生法 ; 安衛法 | 労安法',
     tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
     value:
       '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+  },
+  {
+    text: '労働安全衛生法 ; 安衛法 | 労安法_名称公表化学物質 ; Existing Chemical Substances',
+    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_名称公表化学物質 ; Existing Chemical Substances',
+    value:
+      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    children: [
+      {
+        text: '名称公表化学物質 ; Existing Chemical Substances',
+        value:
+          '名称公表化学物質 ; Existing Chemical Substances',
+      },
+    ],
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
@@ -1262,18 +1213,6 @@ export const section15List = [
         text: '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
         value:
           '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_名称公表化学物質 ; Existing Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_名称公表化学物質 ; Existing Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '名称公表化学物質 ; Existing Chemical Substances',
-        value: '名称公表化学物質 ; Existing Chemical Substances',
       },
     ],
   },
@@ -1531,32 +1470,6 @@ export const section15List = [
     ],
   },
   {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_強い変異原性が認められた化学物質（変異原性:57条の4）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_強い変異原性が認められた化学物質（変異原性:57条の4）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '強い変異原性が認められた化学物質（変異原性:57条の4）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
-        value:
-          '強い変異原性が認められた化学物質（変異原性:57条の4）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_強い変異原性が認められた化学物質（変異原性:57条の4）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_強い変異原性が認められた化学物質（変異原性:57条の4）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '強い変異原性が認められた化学物質（変異原性:57条の4）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
-        value:
-          '強い変異原性が認められた化学物質（変異原性:57条の4）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
-      },
-    ],
-  },
-  {
     text: '労働安全衛生法 ; 安衛法 | 労安法_変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
     tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
     value:
@@ -1566,32 +1479,6 @@ export const section15List = [
         text: '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
         value:
           '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
-        value:
-          '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
-        value:
-          '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
       },
     ],
   },
@@ -1648,18 +1535,6 @@ export const section15List = [
     ],
   },
   {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_腐食性液体 ; Corrosive Liquids',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_腐食性液体 ; Corrosive Liquids',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '腐食性液体 ; Corrosive Liquids',
-        value: '腐食性液体 ; Corrosive Liquids',
-      },
-    ],
-  },
-  {
     text: '労働安全衛生法 ; 安衛法 | 労安法_健康診断対象物質 ; Substances Subject to Medical Examination',
     tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_健康診断対象物質 ; Substances Subject to Medical Examination',
     value:
@@ -1668,44 +1543,6 @@ export const section15List = [
       {
         text: '健康診断対象物質 ; Substances Subject to Medical Examination',
         value: '健康診断対象物質 ; Substances Subject to Medical Examination',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_酸素欠乏症防止規則 ; Ordinance on Prevention of Anoxia',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_酸素欠乏症防止規則 ; Ordinance on Prevention of Anoxia',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '酸素欠乏症防止規則 ; Ordinance on Prevention of Anoxia',
-        value: '酸素欠乏症防止規則 ; Ordinance on Prevention of Anoxia',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: '事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
-        value:
-          '事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
-      },
-    ],
-  },
-  {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    children: [
-      {
-        text: 'リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
-        value:
-          'リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
       },
     ],
   },
