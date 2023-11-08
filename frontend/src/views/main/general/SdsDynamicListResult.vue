@@ -119,6 +119,7 @@
       :check="sds.check"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
+      :adminNote="sds.admin_note"
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
@@ -1025,6 +1026,7 @@ export default defineComponent({
               uuid: x.sds.uuid,
               name: x.sds.name,
               note: x.sds.note,
+              admin_note: x.sds.admin_note,
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
               updated_at: x.updated_at,

@@ -135,6 +135,7 @@
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
+      :adminNote.sync="sdsDetailItem.admin_note"
       :explosives.sync="sdsDetailItem.sds_section2_ghs.explosives"
       :flammableGases.sync="sdsDetailItem.sds_section2_ghs.flammableGases"
       :aerosols.sync="sdsDetailItem.sds_section2_ghs.aerosols"
@@ -292,6 +293,7 @@ export default defineComponent({
       status_id: 20000,
       timestamp: 1671151105,
       note: '',
+      admin_note: '',
       company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
       updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
       published_at: null,
@@ -363,6 +365,7 @@ export default defineComponent({
       sdsDetailItem.updated_by = item.updated_by;
       sdsDetailItem.timestamp = item.timestamp;
       sdsDetailItem.note = item.note;
+      sdsDetailItem.admin_note = item.admin_note;
       sdsDetailItem.status_id = item.status_id;
       sdsDetailItem.company_id = item.company_id;
       sdsDetailItem.published_at = item.published_at;

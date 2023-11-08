@@ -151,6 +151,7 @@
                 :revisedAt="revisedAt"
                 :statusId="statusId"
                 :note="note"
+                :adminNote="adminNote"
                 :isEditing="isEditing"
                 :productFormItems="productFormItems"
                 :statusList="statusList"
@@ -338,17 +339,6 @@
                 :section9="products[productIndex].sds_section9_list"
                 @update:section9="updateSection9"
               />
-
-              <SdsTableSection9FlashPoint
-                v-if="products.length"
-                :flashPointList="
-                  products[productIndex].sds_section9_flash_point_list
-                "
-                :isEditing="isEditing"
-                :isValid.sync="isValidSection9NewFlashPoint"
-                @update:flashPointList="updateSection9FlashPoint"
-              />
-
               <SdsTableSection9BoilingPoint
                 v-if="products.length"
                 :boilingPointList="
@@ -357,6 +347,14 @@
                 :isEditing="isEditing"
                 :isValid.sync="isValidSection9NewBoilingPoint"
                 @update:boilingPointList="updateSection9BoilingPoint"
+              />
+
+              <SdsTableSection9FlashPoint
+                v-if="products.length"
+                :flashPointList="products[productIndex].sds_section9_flash_point_list"
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewFlashPoint"
+                @update:flashPointList="updateSection9FlashPoint"
               />
             </v-card>
 
@@ -535,6 +533,10 @@ const props = defineProps({
   },
   statusId: {
     type: Number,
+    required: true,
+  },
+  adminNote: {
+    type: String,
     required: true,
   },
   note: {

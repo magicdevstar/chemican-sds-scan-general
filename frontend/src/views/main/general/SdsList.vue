@@ -127,6 +127,7 @@
       :check="sds.check"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
+      :adminNote="sds.admin_note"
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"

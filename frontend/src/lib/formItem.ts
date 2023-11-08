@@ -789,10 +789,6 @@ export const section2GhsSpecificTargetOrganToxicitySingleHazardsList = [
   { text: '消化器系 ; Digestive system', value: '消化器系 ; Digestive system' },
   { text: '免疫系 ; Immune system', value: '免疫系 ; Immune system' },
   {
-    text: '全身毒性 ; Systemic toxicity',
-    value: '全身毒性 ; Systemic toxicity',
-  },
-  {
     text: '全身（吸入） ; Whole body (Inhalation)',
     value: '全身（吸入） ; Whole body (Inhalation)',
   },
