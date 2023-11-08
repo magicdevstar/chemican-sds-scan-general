@@ -255,7 +255,7 @@ export interface SdsSection8ACGIH {
   id: number;
   sds_id: string;
   sds_product_id: number;
-  category: string;
+  category_id: number;
   concentration: number | null;
   concentration_unit: string;
   concentration_note: string;
@@ -294,9 +294,9 @@ export interface SdsSection8JSOH {
   id: number;
   sds_id: string;
   sds_product_id: number;
-  category_dust: string;
-  category_dust_respirable: string;
-  category_concentration: string;
+  category_dust_id: number;
+  category_dust_respirable_id: number;
+  category_concentration_id: number;
   concentration: number | null;
   concentration_unit: string;
   concentration_note: string;
@@ -335,10 +335,10 @@ export interface SdsSection8DNELDMEL {
   id: number;
   sds_id: string;
   sds_product_id: number;
-  category_user: string;
-  category_term: string;
-  category_dust_route: string;
-  category_measurement: string;
+  category_user_id: number;
+  category_term_id: number;
+  category_dust_route_id: number;
+  category_measurement_id: number;
   concentration: number | null;
   concentration_unit: string;
   concentration_note: string;

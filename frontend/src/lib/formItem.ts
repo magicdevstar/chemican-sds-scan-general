@@ -125,79 +125,79 @@ export const materialNameList: Array<FormItem> = [
 ];
 
 export const section8ACGIHCateoryList: Array<FormItem> = [
-  { value: '-', text: '-' },
-  { value: 'TLV-TWA', text: 'TLV-TWA' },
-  { value: 'TLV-STEL', text: 'TLV-STEL' },
-  { value: 'C(Ceiling)', text: 'C(Ceiling)' },
+  { value: 0, text: '-' },
+  { value: 100, text: 'TLV-TWA' },
+  { value: 101, text: 'TLV-STEL' },
+  { value: 102, text: 'C(Ceiling)' },
 ];
 
 export const section8DNELDMELCateoryUserList: Array<FormItem> = [
-  { value: '-', text: '-' },
-  { value: '作業者 ; Worker', text: '作業者 ; Worker' },
-  { value: '消費者 ; Consumer', text: '消費者 ; Consumer' },
-  { value: 'その他 ; Other', text: 'その他 ; Other' },
+  { value: 0, text: '-' },
+  { value: 200, text: '作業者 ; Worker' },
+  { value: 201, text: '消費者 ; Consumer' },
+  { value: 202, text: 'その他 ; Other' },
 ];
 
 export const section8DNELDMELCateoryTermList: Array<FormItem> = [
-  { value: '-', text: '-' },
-  { value: 'Long-term', text: 'Long-term' },
-  { value: 'Short-term', text: 'Short-term' },
+  { value: 0, text: '-' },
+  { value: 300, text: 'Long-term' },
+  { value: 301, text: 'Short-term' },
 ];
 
 export const section8DNELDMELCateoryDustRouteList: Array<FormItem> = [
-  { value: '-', text: '-' },
-  { value: '経皮 ; Dermal', text: '経皮 ; Dermal' },
-  { value: '吸入 ; Inhalation', text: '吸入 ; Inhalation' },
-  { value: '経口 ; Oral', text: '経口 ; Oral' },
-  { value: 'その他 ; Other', text: 'その他 ; Other' },
+  { value: 0, text: '-' },
+  { value: 400, text: '経皮 ; Dermal' },
+  { value: 401, text: '吸入 ; Inhalation' },
+  { value: 402, text: '経口 ; Oral' },
+  { value: 403, text: 'その他 ; Other' },
 ];
 
 export const section8DNELDMELCateoryMeasurementList: Array<FormItem> = [
-  { value: '-', text: '-' },
-  { value: 'Systemic', text: 'Systemic' },
-  { value: 'Local', text: 'Local' },
+  { value: 0, text: '-' },
+  { value: 500, text: 'Systemic' },
+  { value: 501, text: 'Local' },
 ];
 
 export const section8JSOHCategoryConcentrationList: Array<FormItem> = [
-  { value: '-', text: '-' },
+  { value: 0, text: '-' },
   {
-    value: '許容濃度 ; Allowable Concentration',
+    value: 600,
     text: '許容濃度 ; Allowable Concentration',
   },
   {
-    value: '最大許容濃度 ; Maximum Permissible Concentration ; Ceiling',
+    value: 601,
     text: '最大許容濃度 ; Maximum Permissible Concentration ; Ceiling',
   },
 ];
 
 export const section8JSOHCategoryDustList: Array<FormItem> = [
-  { value: '-', text: '-' },
+  { value: 0, text: '-' },
   {
-    value: '第1種粉塵 ; Class1',
+    value: 701,
     text: '第1種粉塵 ; Class1',
   },
   {
-    value: '第2種粉塵 ; Class2',
+    value: 702,
     text: '第2種粉塵 ; Class2',
   },
   {
-    value: '第3種粉塵 ; Class3',
+    value: 703,
     text: '第3種粉塵 ; Class3',
   },
 ];
 
 export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
-  { value: '-', text: '-' },
+  { value: 0, text: '-' },
   {
-    value: '吸入性粉じん ; Inhalant',
+    value: 800,
     text: '吸入性粉じん ; Inhalant',
   },
   {
-    value: '総粉じん ; Total',
+    value: 801,
     text: '総粉じん ; Total',
   },
   {
-    value: 'その他 ; Other',
+    value: 802,
     text: 'その他 ; Other',
   },
 ];
