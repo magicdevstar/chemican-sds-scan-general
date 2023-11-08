@@ -235,7 +235,7 @@ export const concentrationUnitList: Array<FormItem> = [
   { value: '%', text: '%' },
 ];
 
-export const concentrationInequarityList: Array<FormItem> = [
+export const concentrationInequalityList: Array<FormItem> = [
   { value: 1, text: 'と等しい(=)' },
   { value: 2, text: '以上(≧)' },
   { value: 3, text: 'より大きい(>)' },

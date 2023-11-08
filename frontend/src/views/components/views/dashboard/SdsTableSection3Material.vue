@@ -44,7 +44,6 @@
             section3Index = index;
             openEditSection3MaterialModal();
             bindUpdatedMaterial(item);
-            bindMaterialInequality(item);
           "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
@@ -185,8 +184,8 @@
             :concentration.sync="newMaterial.concentration"
             :concentrationMin.sync="newMaterial.concentration_min"
             :concentrationMax.sync="newMaterial.concentration_max"
+            :concentrationInequalitySign.sync="newMaterial.concentration_inequality_sign"
             :concentrationUnit.sync="newMaterial.concentration_unit"
-            :concentrationInequarity.sync="newConcentrationInequarity"
           />
         </template>
         <v-card-actions>
@@ -233,8 +232,8 @@
             :concentration.sync="updatedMaterial.concentration"
             :concentrationMin.sync="updatedMaterial.concentration_min"
             :concentrationMax.sync="updatedMaterial.concentration_max"
+            :concentrationInequalitySign.sync="updatedMaterial.concentration_inequality_sign"
             :concentrationUnit.sync="updatedMaterial.concentration_unit"
-            :concentrationInequarity.sync="concentrationInequarity"
           />
         </template>
         <v-card-actions>
@@ -306,18 +305,14 @@ const headerSection3 = [
   { text: '', value: 'action', sortable: false },
 ];
 
-const isNewMaterialConcentrationSecret = ref<boolean>(false);
 const isMaterialConcentrationSecret = ref<boolean>(false);
 const isValidUpdateForm = ref<boolean>(false);
 const isValidAddForm = ref<boolean>(false);
 const form = ref<any | null>(null);
-const concentrationInequarity = ref<number>(1);
-const newConcentrationInequarity = ref<number>(1);
 const section3Index = ref<number>(0);
 const modalAddSection3Material = ref<boolean>(false);
 const modalRescueSection3 = ref<boolean>(false);
 const modalDeleteSection3 = ref<boolean>(false);
-const modalEditSection3 = ref<boolean>(false);
 const modalEditSection3Material = ref<boolean>(false);
 const newMaterial = reactive<SdsSection3Material>({
   ...cloneDeep(NewSdsSection3Material),
@@ -325,7 +320,6 @@ const newMaterial = reactive<SdsSection3Material>({
   sds_section3_id: props.section3.id,
   concentration_unit: '%',
 });
-const updatedComposition = ref<string>('');
 const updatedMaterial = reactive<SdsSection3Material>({...NewSdsSection3Material});
 
 const openAddSection3MaterialModal = (): void => {
@@ -371,8 +365,7 @@ const bindUpdatedMaterial = (material: SdsSection3Material): void => {
   updatedMaterial.sds_section3_id = material.sds_section3_id;
   updatedMaterial.material_name = material.material_name;
   updatedMaterial.concentration = material.concentration;
-  updatedMaterial.concentration_inequarity_sign_min = material.concentration_inequarity_sign_min;
-  updatedMaterial.concentration_inequarity_sign_max = material.concentration_inequarity_sign_max;
+  updatedMaterial.concentration_inequality_sign = material.concentration_inequality_sign;
   updatedMaterial.concentration_min = material.concentration_min;
   updatedMaterial.concentration_max = material.concentration_max;
   updatedMaterial.concentration_unit = material.concentration_unit;
@@ -387,59 +380,49 @@ const bindUpdatedMaterial = (material: SdsSection3Material): void => {
 const concentrationText = (material: SdsSection3Material): string => {
   let text = '';
 
-  if (material.concentration_min == null && material.concentration_max == null) {
-    text += '非公開';
-  } else if (material.concentration_inequarity_sign_min === '=') {
-    text += material.concentration_min + material.concentration_unit + 'と等しい';
-  } else {
-    text += material.concentration_min + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_min) + material.concentration_max + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_max)
-  };
+  switch(material.concentration_inequality_sign) {
+    case 0:
+      text = '非公開';
+      break
+    case 1:
+      text = material.concentration_min + material.concentration_unit + 'と等しい(=)';
+      break
+    case 2:
+      text = material.concentration_min + material.concentration_unit + '以上(≧)';
+      break
+    case 3:
+      text = material.concentration_min + material.concentration_unit + 'より大きい(>)';
+      break
+    case 4:
+      text = material.concentration_max + material.concentration_unit + '以下(≦)';
+      break
+    case 5:
+      text = material.concentration_max + material.concentration_unit + '未満(<)';
+      break
+    case 6:
+      text = material.concentration_min + material.concentration_unit + '以上(≧)' + material.concentration_max + material.concentration_unit + '以下(≦)';
+      break
+    case 7:
+      text = material.concentration_min + material.concentration_unit + '以上(≧)' + material.concentration_max + material.concentration_unit + '未満(<)';
+      break
+    case 8:
+      text = material.concentration_min + material.concentration_unit + 'より大きい(>)' + material.concentration_max + material.concentration_unit + '以下(≦)';
+      break
+    case 9:
+      text = material.concentration_min + material.concentration_unit + 'より大きい(>)' + material.concentration_max + material.concentration_unit + '未満(<)';
+      break
+    default:
+      text = '非公開';
+      break
+  }
 
   return text;
-};
-
-const bindMaterialInequality = (material: SdsSection3Material) => {
-  switch (material.concentration_inequarity_sign_min) {
-    case '=':
-      concentrationInequarity.value = 1;
-      break;
-    case '≧':
-      switch (material.concentration_inequarity_sign_max) {
-        case '≦':
-          concentrationInequarity.value = 6;
-          break;
-        case '<':
-          concentrationInequarity.value = 7;
-          break;
-        default:
-          concentrationInequarity.value = 1;
-          break;
-      }
-      break;
-    case '>':
-      switch (material.concentration_inequarity_sign_max) {
-        case '≦':
-          concentrationInequarity.value = 8;
-          break;
-        case '<':
-          concentrationInequarity.value = 9;
-          break;
-        default:
-          concentrationInequarity.value = 1;
-          break;
-      }
-      break;
-    default:
-      concentrationInequarity.value = 1;
-      break;
-  }
 };
 
 const clearNewMaterial = (): void => {
   newMaterial.material_name = '';
   newMaterial.concentration = '';
-  newMaterial.concentration_inequarity_sign_min = '=';
-  newMaterial.concentration_inequarity_sign_max = '=';
+  newMaterial.concentration_inequality_sign = 0;
   newMaterial.concentration_min = 0;
   newMaterial.concentration_max = 0;
   newMaterial.concentration_unit = '%';
@@ -457,8 +440,7 @@ const updateMaterial = (material: SdsSection3Material, index: number): void => {
   section3.material_list[index].sds_section3_id = material.sds_section3_id;
   section3.material_list[index].material_name = material.material_name;
   section3.material_list[index].concentration = material.concentration;
-  section3.material_list[index].concentration_inequarity_sign_min = material.concentration_inequarity_sign_min;
-  section3.material_list[index].concentration_inequarity_sign_max = material.concentration_inequarity_sign_max;
+  section3.material_list[index].concentration_inequality_sign = material.concentration_inequality_sign;
   section3.material_list[index].concentration_min = material.concentration_min;
   section3.material_list[index].concentration_max = material.concentration_max;
   section3.material_list[index].concentration_unit = material.concentration_unit;
@@ -492,56 +474,36 @@ const deleteSection3 = (): void => {
 
 const addMaterial = (): void => {
   const updatedData = structuredClone(props.section3);
-  switch (newConcentrationInequarity.value) {
+  switch (newMaterial.concentration_inequality_sign) {
+    case 0:
+      newMaterial.concentration_min = null;
+      newMaterial.concentration_max = null;
+      break
     case 1:
-      newMaterial.concentration_inequarity_sign_min = '=';
-      newMaterial.concentration_inequarity_sign_max = '=';
       newMaterial.concentration_max = newMaterial.concentration_min;
       break
     case 2:
-      newMaterial.concentration_inequarity_sign_min = '≧';
-      newMaterial.concentration_inequarity_sign_max = '≦';
       newMaterial.concentration_max = 100;
       break
     case 3:
-      newMaterial.concentration_inequarity_sign_min = '>';
-      newMaterial.concentration_inequarity_sign_max = '≦';
       newMaterial.concentration_max = 100;
       break
     case 4:
-      newMaterial.concentration_inequarity_sign_min = '≧';
-      newMaterial.concentration_inequarity_sign_max = '≦';
       newMaterial.concentration_min = 0;
       break
     case 5:
-      newMaterial.concentration_inequarity_sign_min = '≧';
-      newMaterial.concentration_inequarity_sign_max = '<';
       newMaterial.concentration_min = 0;
       break
     case 6:
-      newMaterial.concentration_inequarity_sign_min = '≧';
-      newMaterial.concentration_inequarity_sign_max = '≦';
       break
     case 7:
-      newMaterial.concentration_inequarity_sign_min = '≧';
-      newMaterial.concentration_inequarity_sign_max = '<';
       break
     case 8:
-      newMaterial.concentration_inequarity_sign_min = '>';
-      newMaterial.concentration_inequarity_sign_max = '≦';
       break
     case 9:
-      newMaterial.concentration_inequarity_sign_min = '>';
-      newMaterial.concentration_inequarity_sign_max = '<';
       break
     default:
-      newMaterial.concentration_inequarity_sign_min = '=';
-      newMaterial.concentration_inequarity_sign_max = '=';
       break
-  }
-  if (isNewMaterialConcentrationSecret.value) {
-    newMaterial.concentration_min = null;
-    newMaterial.concentration_max = null;
   }
 
   updatedData.material_list.push(structuredClone(newMaterial));

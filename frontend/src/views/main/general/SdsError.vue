@@ -661,8 +661,7 @@ export default defineComponent({
                 return {
                   material_name: s3.material_name,
                   concentration: s3.concentration,
-                  concentration_inequarity_sign_min: s3.concentration_inequarity_sign_min,
-                  concentration_inequarity_sign_max: s3.concentration_inequarity_sign_max,
+                  concentration_inequality_sign: s3.concentration_inequarity_sign,
                   concentration_unit: s3.concentration_unit,
                   concentration_min: s3.concentration_min,
                   concentration_max: s3.concentration_max,

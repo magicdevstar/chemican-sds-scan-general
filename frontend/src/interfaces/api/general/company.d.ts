@@ -358,8 +358,7 @@ export interface UpdateCompanySdsRequestBody {
         concentration: string;
         encs_number: string;
         ishl_number: string;
-        concentration_inequarity_sign_min: string;
-        concentration_inequarity_sign_max: string;
+        concentration_inequality_sign: number;
         concentration_min: number;
         concentration_max: number;
         concentration_unit: string;
@@ -695,8 +694,7 @@ export interface CompanySdsShowResponse {
           concentration: string;
           encs_number: string;
           ishl_number: string;
-          concentration_inequarity_sign_min: string;
-          concentration_inequarity_sign_max: string;
+          concentration_inequality_sign: number;
           concentration_min: number;
           concentration_max: number;
           concentration_unit: string;
@@ -1082,8 +1080,7 @@ export interface CompanySdsIndexResponse {
           concentration: string;
           encs_number: string;
           ishl_number: string;
-          concentration_inequarity_sign_min: string;
-          concentration_inequarity_sign_max: string;
+          concentration_inequality_sign: number;
           concentration_min: number;
           concentration_max: number;
           concentration_unit: string;
