@@ -174,6 +174,7 @@ const props = defineProps({
         uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
         name: 'ethanol.pdf',
         note: 'メモ',
+        admin_note: 'メモ',
         timestamp: 1560000000,
         status_id: 10000,
         company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',

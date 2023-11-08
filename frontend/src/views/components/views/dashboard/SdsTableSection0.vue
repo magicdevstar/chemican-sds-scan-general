@@ -131,6 +131,12 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">ケミカンからのコメント</td>
+          <td>
+            <div>{{ adminNote }}</div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">製品情報</td>
           <td>
             <v-combobox
@@ -268,6 +274,10 @@ const props = defineProps({
     default: null,
   },
   note: {
+    type: String,
+    default: '',
+  },
+  adminNote: {
     type: String,
     default: '',
   },

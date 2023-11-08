@@ -136,6 +136,7 @@ export interface CompanySdsIndexResponseUnit {
   name: string;
   replaced_name: string;
   note: string;
+  admin_note: string;
   company_id: string;
   status_id: number;
   sds_products: Array<CompanySdsIndexResponseUnitSdsProduct>;
@@ -539,6 +540,7 @@ export interface CompanySdsShowResponse {
     name: string;
     replaced_name: string;
     note: string;
+    admin_note: string;
     status_id: number;
     timestamp: number;
     updated_by: string;
@@ -923,6 +925,7 @@ export interface CompanySdsIndexResponse {
     name: string;
     replaced_name: string;
     note: string;
+    admin_note: string;
     status_id: number;
     timestamp: number;
     updated_by: string;
