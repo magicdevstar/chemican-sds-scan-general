@@ -141,6 +141,19 @@
           >
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
+                <div class="content-subtitle">チェックリスト</div>
+              </v-card-text>
+              <SdsTableSection0DynamicList
+                :dynamicLists="dynamicLists"
+                :dynamicListResult="dynamicListResult"
+                :isEditing="isEditing"
+                :sdsId="uuid"
+                @addDynamicListResult="addDynamicListResult"
+                @deleteDynamicListResult="deleteDynamicListResult"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
@@ -351,10 +364,22 @@
 
               <SdsTableSection9FlashPoint
                 v-if="products.length"
-                :flashPointList="products[productIndex].sds_section9_flash_point_list"
+                :flashPointList="
+                  products[productIndex].sds_section9_flash_point_list
+                "
                 :isEditing="isEditing"
                 :isValid.sync="isValidSection9NewFlashPoint"
                 @update:flashPointList="updateSection9FlashPoint"
+              />
+
+              <SdsTableSection9BoilingPoint
+                v-if="products.length"
+                :boilingPointList="
+                  products[productIndex].sds_section9_boiling_point_list
+                "
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewBoilingPoint"
+                @update:boilingPointList="updateSection9BoilingPoint"
               />
             </v-card>
 
@@ -441,12 +466,15 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
   SdsSection15,
+  SdsDynamicListResult,
 } from '@/interfaces/model/general/sds';
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
+import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
@@ -578,6 +606,16 @@ const props = defineProps({
     default: 0,
     required: false,
   },
+  dynamicLists: {
+    type: Array as PropType<Array<DynamicList>>,
+    required: true,
+    default: () => [],
+  },
+  dynamicListResult: {
+    type: Array as PropType<Array<SdsDynamicListResult>>,
+    required: true,
+    default: () => ({}),
+  },
 });
 
 const emits = defineEmits<{
@@ -603,6 +641,8 @@ const emits = defineEmits<{
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
+  (e: 'addDynamicListResult', sds_id: str, dynamic_list_id: str): void;
+  (e: 'deleteDynamicListResult', sds_id: str, dynamic_list_id: str): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -870,6 +910,13 @@ const exportCreateSimple = (sdsId: string) => {
 
 const openReanalysisSdsModal = (sdsId: string) => {
   emits('openReanalysisSdsModal', sdsId);
+};
+const addDynamicListResult = (sds_id: str, dynamic_list_id: number) => {
+  emits('addDynamicListResult', sds_id, dynamic_list_id);
+};
+
+const deleteDynamicListResult = (sds_id: str, dynamic_list_id: number) => {
+  emits('deleteDynamicListResult', sds_id, dynamic_list_id);
 };
 
 const pdpageScalefApp = computed((): string => {

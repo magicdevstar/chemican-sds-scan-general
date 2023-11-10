@@ -1347,6 +1347,8 @@ export const actionsMain = {
         content: '再データ化依頼を行いました',
         color: 'success',
       });
+
+      return response;
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);

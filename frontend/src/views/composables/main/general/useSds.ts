@@ -506,10 +506,7 @@ export const useSdsComposable = (): any => {
                 sds_product_id: f.sds_product_id,
                 boiling_point_min: f.boiling_point_min,
                 boiling_point_max: f.boiling_point_max,
-                boiling_point_inequarity_sign_min:
-                  f.boiling_point_inequarity_sign_min,
-                boiling_point_inequarity_sign_max:
-                  f.boiling_point_inequarity_sign_max,
+                boiling_point_inequality_sign: f.boiling_point_inequality_sign,
                 boiling_point_unit: f.boiling_point_unit,
                 boiling_point: f.boiling_point,
                 measurement_method: f.measurement_method,
