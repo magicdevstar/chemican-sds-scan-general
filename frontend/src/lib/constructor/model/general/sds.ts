@@ -36,6 +36,7 @@ export const NewSds: Sds = {
   updated_at: '',
   deleted_at: null,
   sds_products: [],
+  dynamic_list_result: [],
   sds_section8_list: [],
   sds_section14: {
     id: 0,
@@ -58,7 +59,7 @@ export const NewSdsSection1Manufacturer: SdsSection1Manufacturer = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection1Importer: SdsSection1Importer = {
   id: 0,
@@ -71,37 +72,40 @@ export const NewSdsSection1Importer: SdsSection1Importer = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
-export const NewSdsSection2GhsReproductiveToxicity: SdsSection2GhsReproductiveToxicity = {
-  id: 0,
-  sds_id: '',
-  sds_product_id: 0,
-  text: '',
-  created_at: '',
-  updated_at: '',
-  deleted_at: null,
-}
+export const NewSdsSection2GhsReproductiveToxicity: SdsSection2GhsReproductiveToxicity =
+  {
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    text: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  };
 
-export const NewSdsSection2GhsToxicitySingleExposure: SdsSection2GhsToxicitySingleExposure = {
-  id: 0,
-  sds_id: '',
-  sds_product_id: 0,
-  text: '',
-  created_at: '',
-  updated_at: '',
-  deleted_at: null,
-}
+export const NewSdsSection2GhsToxicitySingleExposure: SdsSection2GhsToxicitySingleExposure =
+  {
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    text: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  };
 
-export const NewSdsSection2GhsToxicityRepeatedExposure: SdsSection2GhsToxicityRepeatedExposure = {
-  id: 0,
-  sds_id: '',
-  sds_product_id: 0,
-  text: '',
-  created_at: '',
-  updated_at: '',
-  deleted_at: null,
-}
+export const NewSdsSection2GhsToxicityRepeatedExposure: SdsSection2GhsToxicityRepeatedExposure =
+  {
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    text: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  };
 
 export const NewSdsSection3: SdsSection3 = {
   id: 0,
@@ -112,7 +116,7 @@ export const NewSdsSection3: SdsSection3 = {
   updated_at: '',
   deleted_at: null,
   material_list: [],
-}
+};
 
 export const NewSdsSection3Material: SdsSection3Material = {
   id: 0,
@@ -130,7 +134,7 @@ export const NewSdsSection3Material: SdsSection3Material = {
   updated_at: '',
   deleted_at: null,
   cas_list: [],
-}
+};
 
 export const NewSdsSection8: SdsSection8 = {
   id: 0,
@@ -139,7 +143,7 @@ export const NewSdsSection8: SdsSection8 = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection8ACGIH: SdsSection8ACGIH = {
   id: 0,
@@ -157,7 +161,7 @@ export const NewSdsSection8ACGIH: SdsSection8ACGIH = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection8JSOH: SdsSection8JSOH = {
   id: 0,
@@ -177,7 +181,7 @@ export const NewSdsSection8JSOH: SdsSection8JSOH = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection8DNELDMEL: SdsSection8DNELDMEL = {
   id: 0,
@@ -198,7 +202,7 @@ export const NewSdsSection8DNELDMEL: SdsSection8DNELDMEL = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection9: SdsSection9 = {
   id: 0,
@@ -212,7 +216,7 @@ export const NewSdsSection9: SdsSection9 = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection9FlashPoint: SdsSection9FlashPoint = {
   id: 0,
@@ -228,7 +232,7 @@ export const NewSdsSection9FlashPoint: SdsSection9FlashPoint = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection9BoilingPoint: SdsSection9BoilingPoint = {
   id: 0,
@@ -244,7 +248,7 @@ export const NewSdsSection9BoilingPoint: SdsSection9BoilingPoint = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};
 
 export const NewSdsSection15: SdsSection15 = {
   id: 0,
@@ -261,4 +265,4 @@ export const NewSdsSection15: SdsSection15 = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-}
+};

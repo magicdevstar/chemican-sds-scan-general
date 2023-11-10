@@ -18,6 +18,7 @@ export interface Sds {
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
+  dynamic_list_result: Array<SdsDynamicListResult>;
   sds_section8_list: Array<SdsSection8>;
   sds_section14: {
     id: number;
@@ -452,6 +453,19 @@ export interface SdsSection15Cas {
   sds_id: string;
   sds_section15_material_id: number;
   cas_number: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsDynamicListResult {
+  id: number;
+  sds_id: string;
+  source: string;
+  cause: string | null;
+  dynamic_list_id: number;
+  company_id: string | null;
+  user_id: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
