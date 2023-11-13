@@ -141,19 +141,6 @@
           >
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
-                <div class="content-subtitle">チェックリスト</div>
-              </v-card-text>
-              <SdsTableSection0DynamicList
-                :dynamicLists="dynamicLists"
-                :dynamicListResult="dynamicListResult"
-                :isEditing="isEditing"
-                :sdsId="uuid"
-                @addDynamicListResult="addDynamicListResult"
-                @deleteDynamicListResult="deleteDynamicListResult"
-              />
-            </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-              <v-card-text>
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
@@ -177,6 +164,19 @@
                 @update:note="updateNote"
                 @update:products="updateProducts"
                 @update:productFormItems="updateProductFormItems"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">0. チェックリスト</div>
+              </v-card-text>
+              <SdsTableSection0DynamicList
+                :dynamicLists="dynamicLists"
+                :dynamicListResult="dynamicListResult"
+                :isEditing="isEditing"
+                :sdsId="uuid"
+                @addDynamicListResult="addDynamicListResult"
+                @deleteDynamicListResult="deleteDynamicListResult"
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">

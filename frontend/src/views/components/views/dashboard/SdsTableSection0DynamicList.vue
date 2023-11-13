@@ -33,12 +33,15 @@
       <template v-slot:item.action="{ item, index }" v-if="isEditing">
         <div style="cursor: pointer">
           <div
-            v-if="includesJudge(item)"
+            v-if="includesAndManualJudge(item)"
             @click="openDeleteDynamicListModal(index)"
           >
             <v-icon class="red--text">mdi-tag-minus-outline</v-icon>
           </div>
-          <div v-else @click="openAddDynamicListModal(index)">
+          <div
+            v-if="!includesJudge(item)"
+            @click="openAddDynamicListModal(index)"
+          >
             <v-icon class="primary--text">mdi-tag-plus-outline</v-icon>
           </div>
         </div>
@@ -121,7 +124,7 @@ const props = defineProps({
   dynamicListResult: {
     type: Array as PropType<Array<SdsDynamicListResult>>,
     required: true,
-    default: () => ({}),
+    default: () => [],
   },
 });
 
@@ -187,6 +190,13 @@ const includesJudge = (dynamicList): boolean => {
     .includes(dynamicList.id);
 };
 
+const includesAndManualJudge = (dynamicList): boolean => {
+  return props.dynamicListResult
+    .filter((item) => item.source === 'user')
+    .map((item) => item.dynamic_list_id)
+    .includes(dynamicList.id);
+};
+
 const findCause = (dynamicList): string => {
   const result = props.dynamicListResult.find(
     (item) => item.dynamic_list_id === dynamicList.id
@@ -212,6 +222,7 @@ onUpdated((): void => {
 
 <style scoped lang="scss">
 .dynamic-list-name a {
+  color: #000000;
   text-decoration: none;
   font-weight: bold;
 }
