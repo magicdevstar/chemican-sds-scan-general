@@ -881,7 +881,7 @@ export default defineComponent({
       await doFetchCompanySdsesCountWithCondition();
     };
 
-    const downloadExportData = (): void => {
+    const downloadExportData = async(): Promise<void> => {
       const params = new URLSearchParams(location.href.split('?')[1]);
       const isExport = params.get('export');
 
@@ -900,7 +900,11 @@ export default defineComponent({
         };
         const urlSearchParam = new URLSearchParams(query).toString();
         const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}?${urlSearchParam}`;
-        link.href = url;
+        const response = await fetch(url);
+        const blob = await response.blob(); 
+        const newBlob = new Blob([blob]);
+        const objUrl = window.URL.createObjectURL(newBlob);
+        link.href = objUrl;
         link.download = `SDS一覧.xlsx`;
         link.click();
       }
