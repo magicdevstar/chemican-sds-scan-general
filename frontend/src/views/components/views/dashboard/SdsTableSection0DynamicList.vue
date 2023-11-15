@@ -105,6 +105,7 @@ import { reactive, onMounted, PropType, ref, onUpdated, computed } from 'vue';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
+import { SourceTypeId } from '@/lib/enum';
 
 const props = defineProps({
   sdsId: {
@@ -152,8 +153,8 @@ const dynamicListId = computed(() => {
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'addDynamicListResult', sds_id: str, dynamic_list_id: number): void;
-  (e: 'deleteDynamicListResult', sds_id: str, dynamic_list_id: number): void;
+  (e: 'addDynamicListResult', sdsId: str, dynamicListId: number): void;
+  (e: 'deleteDynamicListResult', sdsId: str, dynamicListId: number): void;
 }>();
 
 const openAddDynamicListModal = (index): void => {
@@ -192,7 +193,7 @@ const includesJudge = (dynamicList): boolean => {
 
 const includesAndManualJudge = (dynamicList): boolean => {
   return props.dynamicListResult
-    .filter((item) => item.source === 'user')
+    .filter((item) => item.source === SourceTypeId.USER.value)
     .map((item) => item.dynamic_list_id)
     .includes(dynamicList.id);
 };

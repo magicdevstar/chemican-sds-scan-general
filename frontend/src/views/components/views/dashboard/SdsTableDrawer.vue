@@ -371,16 +371,6 @@
                 :isValid.sync="isValidSection9NewFlashPoint"
                 @update:flashPointList="updateSection9FlashPoint"
               />
-
-              <SdsTableSection9BoilingPoint
-                v-if="products.length"
-                :boilingPointList="
-                  products[productIndex].sds_section9_boiling_point_list
-                "
-                :isEditing="isEditing"
-                :isValid.sync="isValidSection9NewBoilingPoint"
-                @update:boilingPointList="updateSection9BoilingPoint"
-              />
             </v-card>
 
             <!-- Section14 -->
@@ -641,8 +631,8 @@ const emits = defineEmits<{
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
-  (e: 'addDynamicListResult', sds_id: str, dynamic_list_id: str): void;
-  (e: 'deleteDynamicListResult', sds_id: str, dynamic_list_id: str): void;
+  (e: 'addDynamicListResult', sdsId: str, dynamicListId: str): void;
+  (e: 'deleteDynamicListResult', sdsId: str, dynamicListId: str): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -911,12 +901,12 @@ const exportCreateSimple = (sdsId: string) => {
 const openReanalysisSdsModal = (sdsId: string) => {
   emits('openReanalysisSdsModal', sdsId);
 };
-const addDynamicListResult = (sds_id: str, dynamic_list_id: number) => {
-  emits('addDynamicListResult', sds_id, dynamic_list_id);
+const addDynamicListResult = (sdsId: str, dynamicListId: number) => {
+  emits('addDynamicListResult', sdsId, dynamicListId);
 };
 
-const deleteDynamicListResult = (sds_id: str, dynamic_list_id: number) => {
-  emits('deleteDynamicListResult', sds_id, dynamic_list_id);
+const deleteDynamicListResult = (sdsId: str, dynamicListId: number) => {
+  emits('deleteDynamicListResult', sdsId, dynamicListId);
 };
 
 const pdpageScalefApp = computed((): string => {
