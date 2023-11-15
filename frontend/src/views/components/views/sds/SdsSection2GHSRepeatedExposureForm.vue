@@ -60,7 +60,7 @@
               toxicitiesValue(text),
             )
           "
-          :rules="[hasNoNullTextArray, requiredSelection]"
+          :rules="[hasNoNullTextArray]"
           name="specificTargetOrganToxicityRepeatedExposureHazard"
           label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
           type="text"
@@ -111,7 +111,7 @@ import {
   section2GhsSpecificTargetOrganToxicityRepeatedHazardsList,
 } from '@/lib/formItem';
 
-import { required, requiredSelection, hasNoNullTextArray, hasNoNullText } from '@/lib/rule';
+import { required, hasNoNullTextArray, hasNoNullText } from '@/lib/rule';
 
 defineProps({
   isEditing: {
