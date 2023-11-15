@@ -184,6 +184,7 @@ import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
@@ -1019,6 +1020,7 @@ export default defineComponent({
       if (res) {
         total.value = res.data.total;
         companyFiles.value.splice(0);
+        console.log(res.data);
         companyFiles.value.push(
           ...res.data.map((x) => {
             return {
@@ -1028,6 +1030,7 @@ export default defineComponent({
               name: x.sds.name,
               note: x.sds.note,
               admin_note: x.sds.admin_note,
+              cause: x.cause,
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
               updated_at: x.updated_at,
@@ -1064,7 +1067,7 @@ export default defineComponent({
 
       const res = await dispatchGetDynamicLists(store, {
         page: page.value - 1,
-        limit: 99999,
+        limit: MAX_LIMIT,
       });
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];

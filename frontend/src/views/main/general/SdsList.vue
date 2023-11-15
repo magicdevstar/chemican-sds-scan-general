@@ -192,6 +192,7 @@ import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
@@ -893,7 +894,7 @@ export default defineComponent({
 
       const res = await dispatchGetDynamicLists(store, {
         page: page.value - 1,
-        limit: 99999,
+        limit: MAX_LIMIT,
       });
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];
