@@ -460,12 +460,13 @@ export interface SdsSection15Cas {
 
 export interface SdsDynamicListResult {
   id: number;
+  name: string;
+  company_id: string;
   sds_id: string;
+  user_id: string | null;
+  dynamic_list_id: number;
   source: string;
   cause: string | null;
-  dynamic_list_id: number;
-  company_id: string | null;
-  user_id: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
