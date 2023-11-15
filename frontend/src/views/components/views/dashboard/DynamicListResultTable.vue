@@ -13,14 +13,14 @@
       hide-default-footer
     >
       <template v-slot:item.name="{ item, index }">
-        <div
-          v-if="!item.deleted_at"
-          class="d-flex flex-row align-start"
-        >
+        <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
           <div :class="newLabel(item.updated_at) ? 'new-label' : 'fake-label'">
             NEW
           </div>
-          <div @click.stop="emits('showSdsDetail', item, index)" class="sds-list-pdf-name flex-grow-1">
+          <div
+            @click.stop="emits('showSdsDetail', item, index)"
+            class="sds-list-pdf-name flex-grow-1"
+          >
             <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
             <span>
               {{ omitString(item.name, 30) }}
@@ -200,7 +200,8 @@ const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
   { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
-  { text: 'メモ', value: 'note', sortable: false, width: '120px' },
+  { text: 'メモ', value: 'note', sortable: false, width: '100px' },
+  { text: '要因', value: 'cause', sortable: false, width: '200px' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
   {
     text: 'データ更新日',
