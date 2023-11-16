@@ -546,6 +546,19 @@ export interface CompanySdsShowResponse {
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
+    dynamic_list_result: Array<{
+      id: number;
+      name: string;
+      company_id: string;
+      sds_id: string;
+      user_id: string | null;
+      dynamic_list_id: number;
+      source: string;
+      cause: string | null;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section8_list: Array<{
       id: number;
       sds_id: string;
@@ -930,6 +943,19 @@ export interface CompanySdsIndexResponse {
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
+    dynamic_list_result: Array<{
+      id: number;
+      name: string;
+      company_id: string;
+      sds_id: string;
+      user_id: string | null;
+      dynamic_list_id: number;
+      source: string;
+      cause: string | null;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section8_list: Array<{
       id: number;
       sds_id: string;

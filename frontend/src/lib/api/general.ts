@@ -436,4 +436,27 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+
+  async postDynamicListResult(
+    token: string,
+    sdsId: string,
+    dynamicListId: number
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      {},
+      authHeaders(token)
+    );
+  },
+
+  async deleteDynamicListResult(
+    token: string,
+    sdsId: string,
+    dynamicListId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      authHeaders(token)
+    );
+  },
 };

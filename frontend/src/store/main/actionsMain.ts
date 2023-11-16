@@ -1352,6 +1352,71 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionPostDynamicListResult(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+      dynamicListId: number;
+    }
+  ) {
+    try {
+      const response = await generalApi.postDynamicListResult(
+        context.state.token,
+        payload.sdsId,
+        payload.dynamicListId
+      );
+      commitAddNotification(context, {
+        content: 'チェックリストに追加しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+  async actionDeleteDynamicListResult(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+      dynamicListId: number;
+    }
+  ) {
+    try {
+      const response = await generalApi.deleteDynamicListResult(
+        context.state.token,
+        payload.sdsId,
+        payload.dynamicListId
+      );
+      commitAddNotification(context, {
+        content: 'チェックリストから削除しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
       // @ts-ignore
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1474,4 +1539,10 @@ export const dispatchCancelCreateSimpleExportRequest = dispatch(
 );
 export const dispatchCreateReanalysisSds = dispatch(
   actionsMain.actionCreateReanalysisSds
+);
+export const dispatchPostDynamicListResult = dispatch(
+  actionsMain.actionPostDynamicListResult
+);
+export const dispatchDeleteDynamicListResult = dispatch(
+  actionsMain.actionDeleteDynamicListResult
 );

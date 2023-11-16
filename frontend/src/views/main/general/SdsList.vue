@@ -137,6 +137,8 @@
       :casFormItems.sync="casFormItems"
       :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
       :cannotExportCreateSimpleCount.sync="cannotExportCreateSimpleCount"
+      :dynamicLists="dynamicLists"
+      :dynamicListResult="sds.dynamic_list_result"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
@@ -144,6 +146,8 @@
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
+      @addDynamicListResult="addDynamicListResult"
+      @deleteDynamicListResult="deleteDynamicListResult"
     />
     <DownloadProgress
       :dialogShow="dialogShow"
@@ -184,16 +188,11 @@
 </template>
 
 <script lang="ts">
-import {
-  computed,
-  defineComponent,
-  onMounted,
-  ref,
-  watch,
-} from 'vue';
+import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
@@ -204,6 +203,9 @@ import {
   dispatchGetExportCreateSimple,
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
+  dispatchGetDynamicLists,
+  dispatchPostDynamicListResult,
+  dispatchDeleteDynamicListResult,
 } from '@/store/main/actionsMain';
 import {
   useSdsComposable,
@@ -260,6 +262,7 @@ export default defineComponent({
       comment: '',
       sds_id: '',
     });
+    const dynamicLists = ref<Array<DynamicList>>([]);
     const {
       sds,
       sdses,
@@ -720,7 +723,8 @@ export default defineComponent({
                 sds_product_id: section8.sds_product_id,
                 category_concentration_id: section8.category_concentration_id,
                 category_dust_id: section8.category_dust_id,
-                category_dust_respirable_id: section8.category_dust_respirable_id,
+                category_dust_respirable_id:
+                  section8.category_dust_respirable_id,
                 concentration: section8.concentration,
                 concentration_unit: section8.concentration_unit,
                 concentration_note: section8.concentration_note,
@@ -804,40 +808,44 @@ export default defineComponent({
                 deleted_at: s9.deleted_at,
               };
             }),
-            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map((f) => {
-              return {
-                id: f.id,
-                sds_id: f.sds_id,
-                sds_product_id: f.sds_product_id,
-                flash_point_min: f.flash_point_min,
-                flash_point_max: f.flash_point_max,
-                flash_point_inequality_sign: f.flash_point_inequality_sign,
-                flash_point_unit: f.flash_point_unit,
-                flash_point: f.flash_point,
-                measurement_method: f.measurement_method,
-                note: f.note,
-                created_at: f.created_at,
-                updated_at: f.updated_at,
-                deleted_at: f.deleted_at,
-              };
-            }),
-            sds_section9_boiling_point_list: x.sds_section9_boiling_point_list.map((f) => {
-              return {
-                id: f.id,
-                sds_id: f.sds_id,
-                sds_product_id: f.sds_product_id,
-                boiling_point_min: f.boiling_point_min,
-                boiling_point_max: f.boiling_point_max,
-                boiling_point_inequality_sign: f.boiling_point_inequality_sign,
-                boiling_point_unit: f.boiling_point_unit,
-                boiling_point: f.boiling_point,
-                measurement_method: f.measurement_method,
-                note: f.note,
-                created_at: f.created_at,
-                updated_at: f.updated_at,
-                deleted_at: f.deleted_at,
-              };
-            }),
+            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map(
+              (f) => {
+                return {
+                  id: f.id,
+                  sds_id: f.sds_id,
+                  sds_product_id: f.sds_product_id,
+                  flash_point_min: f.flash_point_min,
+                  flash_point_max: f.flash_point_max,
+                  flash_point_inequality_sign: f.flash_point_inequality_sign,
+                  flash_point_unit: f.flash_point_unit,
+                  flash_point: f.flash_point,
+                  measurement_method: f.measurement_method,
+                  note: f.note,
+                  created_at: f.created_at,
+                  updated_at: f.updated_at,
+                  deleted_at: f.deleted_at,
+                };
+              }
+            ),
+            sds_section9_boiling_point_list:
+              x.sds_section9_boiling_point_list.map((f) => {
+                return {
+                  id: f.id,
+                  sds_id: f.sds_id,
+                  sds_product_id: f.sds_product_id,
+                  boiling_point_min: f.boiling_point_min,
+                  boiling_point_max: f.boiling_point_max,
+                  boiling_point_inequality_sign:
+                    f.boiling_point_inequality_sign,
+                  boiling_point_unit: f.boiling_point_unit,
+                  boiling_point: f.boiling_point,
+                  measurement_method: f.measurement_method,
+                  note: f.note,
+                  created_at: f.created_at,
+                  updated_at: f.updated_at,
+                  deleted_at: f.deleted_at,
+                };
+              }),
             sds_section15_list: x.sds_section15_list.map((section15) => {
               return {
                 id: section15.id,
@@ -879,6 +887,18 @@ export default defineComponent({
       await doFetchCompanySdses();
       await doFetchCompanySdsesCount();
       await doFetchCompanySdsesCountWithCondition();
+    };
+
+    const fetchDynamicLists = async () => {
+      dynamicLists.value.splice(0);
+
+      const res = await dispatchGetDynamicLists(store, {
+        page: page.value - 1,
+        limit: MAX_LIMIT,
+      });
+      if (res && res.data) {
+        dynamicLists.value = [...res.data.items];
+      }
     };
 
     const downloadExportData = async(): Promise<void> => {
@@ -1000,6 +1020,40 @@ export default defineComponent({
       }
     };
 
+    const addDynamicListResult = async (
+      sdsId: string,
+      dynamicListId: number
+    ): Promise<void> => {
+      try {
+        const res = await dispatchPostDynamicListResult(store, {
+          sdsId: sdsId,
+          dynamicListId: dynamicListId,
+        });
+        if (res) {
+          await doFetchCompanySds(sdsId);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    const deleteDynamicListResult = async (
+      sdsId: string,
+      dynamicListId: number
+    ): Promise<void> => {
+      try {
+        const res = await dispatchDeleteDynamicListResult(store, {
+          sdsId: sdsId,
+          dynamicListId: dynamicListId,
+        });
+        if (res) {
+          await doFetchCompanySds(sdsId);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
@@ -1010,6 +1064,7 @@ export default defineComponent({
         await doFetchCompanySdses();
         await doFetchCompanySdsesCount();
         await doFetchCompanySdsesCountWithCondition();
+        fetchDynamicLists();
 
         currentIndex.value = sdses.value.findIndex(
           (x) => x.uuid === router.currentRoute.query.uuid
@@ -1024,6 +1079,7 @@ export default defineComponent({
         await doFetchCompanySdses();
         await doFetchCompanySdsesCount();
         await doFetchCompanySdsesCountWithCondition();
+        fetchDynamicLists();
       }
     });
 
@@ -1077,6 +1133,10 @@ export default defineComponent({
       closeReanalysisSdsModal,
       reanalysisSds,
       reanalysisSdsComment,
+      dynamicLists,
+      fetchDynamicLists,
+      addDynamicListResult,
+      deleteDynamicListResult,
     };
   },
 });

@@ -6,3 +6,5 @@ export const passwordHint = `8文字以上かつ半角英大文字・半角英�
 // 上限下限が存在しない場合は、-1000000, 1000000を設定する
 export const TEMPERATURE_MINIMUM = -1000000;
 export const TEMPERATURE_MAXIMUM = 1000000;
+
+export const MAX_LIMIT = 99999;
