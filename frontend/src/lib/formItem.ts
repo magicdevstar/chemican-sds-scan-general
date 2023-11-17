@@ -935,16 +935,25 @@ export const section2GhsHazardousToTheOzoneLayerList = [
 
 export const section15List = [
   {
-    text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
     value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    lawId: 100000000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_第一種特定化学物質 ; Class I Specified Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_第一種特定化学物質 ; Class I Specified Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_第一種特定化学物質 ; Class I Specified Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第一種特定化学物質 ; Class I Specified Chemical Substances',
@@ -954,9 +963,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_第二種特定化学物質 ; Class II Specified Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_第二種特定化学物質 ; Class II Specified Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_第二種特定化学物質 ; Class II Specified Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000001,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第二種特定化学物質 ; Class II Specified Chemical Substances',
@@ -966,9 +979,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_監視化学物質 ; Monitoring Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_監視化学物質 ; Monitoring Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_監視化学物質 ; Monitoring Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000002,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '監視化学物質 ; Monitoring Chemical Substances',
@@ -978,9 +995,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_優先評価化学物質 ; Priority Assessment Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_優先評価化学物質 ; Priority Assessment Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_優先評価化学物質 ; Priority Assessment Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000003,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '優先評価化学物質 ; Priority Assessment Chemical Substances',
@@ -990,9 +1011,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000004,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
@@ -1003,9 +1028,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_新規公示化学物質 ; Newly Announced Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質 ; Newly Announced Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_新規公示化学物質 ; Newly Announced Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000005,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '新規公示化学物質 ; Newly Announced Chemical Substances',
@@ -1015,9 +1044,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_既存化学物質 ; Existing Chemical Substances',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_既存化学物質 ; Existing Chemical Substances',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_既存化学物質 ; Existing Chemical Substances',
+    lawId: 100000000,
+    regulation1Id: 200000008,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '既存化学物質 ; Existing Chemical Substances',
@@ -1027,9 +1060,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
+    lawId: 100000000,
+    regulation1Id: 200000009,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
@@ -1040,9 +1077,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
+    lawId: 100000000,
+    regulation1Id: 200000010,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
@@ -1053,9 +1094,13 @@ export const section15List = [
   },
   {
     text: '化学物質の審査及び製造等の規制に関する法律 ; 化審法_製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
-    tag: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
-    value:
-      '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS',
+    value: '化学物質の審査及び製造等の規制に関する法律 ; 化審法 ; Chemical Substances Control Law ; CSCL | ENCS_製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
+    lawId: 100000000,
+    regulation1Id: 200000011,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
@@ -1065,16 +1110,24 @@ export const section15List = [
     ],
   },
   {
-    text: '化学物質排出把握管理促進法（PRTR） ; 化管法',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    text: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    lawId: 100010000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_第一種指定化学物質 ; Class I',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第一種指定化学物質 ; Class I',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第一種指定化学物質 ; Class I',
+    lawId: 100010000,
+    regulation1Id: 200010000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第一種指定化学物質 ; Class I',
@@ -1084,9 +1137,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_第二種指定化学物質 ; Class II',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第二種指定化学物質 ; Class II',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_第二種指定化学物質 ; Class II',
+    lawId: 100010000,
+    regulation1Id: 200010000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第二種指定化学物質 ; Class II',
@@ -1096,9 +1153,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_特定第一種指定化学物質 ; Specified Class I',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_特定第一種指定化学物質 ; Specified Class I',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_特定第一種指定化学物質 ; Specified Class I',
+    lawId: 100010000,
+    regulation1Id: 200010001,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定第一種指定化学物質 ; Specified Class I',
@@ -1108,9 +1169,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
+    lawId: 100010000,
+    regulation1Id: 200010004,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
@@ -1121,9 +1186,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
+    lawId: 100010000,
+    regulation1Id: 200010005,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
@@ -1134,9 +1203,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
+    lawId: 100010000,
+    regulation1Id: 200010006,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
@@ -1147,9 +1220,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
+    lawId: 100010000,
+    regulation1Id: 200010007,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
@@ -1160,9 +1237,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
+    lawId: 100010000,
+    regulation1Id: 200010008,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
@@ -1173,9 +1254,13 @@ export const section15List = [
   },
   {
     text: '化学物質排出把握管理促進法（PRTR） ; 化管法_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
-    tag: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
-    value:
-      '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR',
+    value: '化学物質排出把握管理促進法（PRTR） ; 化管法 ; Act on Confirmation, etc. of Release Amounts of Specific Chemical Substances in the Environment and Promotion of Improvements to the Management Thereof ; PRTR_2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
+    lawId: 100010000,
+    regulation1Id: 200010009,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
@@ -1185,16 +1270,24 @@ export const section15List = [
     ],
   },
   {
-    text: '労働安全衛生法 ; 安衛法 | 労安法',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    text: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    lawId: 100020000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_名称公表化学物質 ; Existing Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_名称公表化学物質 ; Existing Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_名称公表化学物質 ; Existing Chemical Substances',
+    lawId: 100020000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '名称公表化学物質 ; Existing Chemical Substances',
@@ -1205,9 +1298,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
+    lawId: 100020000,
+    regulation1Id: 200020000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '既存化学物質（名称公表化学物質、新規名称公表化学物質）;Existing Chemical Substances (including Newly Announced Chemical Substances)',
@@ -1218,9 +1315,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_新規名称公表化学物質 ; Newly Announced Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_新規名称公表化学物質 ; Newly Announced Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_新規名称公表化学物質 ; Newly Announced Chemical Substances',
+    lawId: 100020000,
+    regulation1Id: 200020001,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '新規名称公表化学物質 ; Newly Announced Chemical Substances',
@@ -1230,9 +1331,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
+    lawId: 100020000,
+    regulation1Id: 200020002,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
@@ -1243,9 +1348,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc',
+    lawId: 100020000,
+    regulation1Id: 200020003,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc',
@@ -1256,9 +1365,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条 ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条 ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条 ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
+    lawId: 100020000,
+    regulation1Id: 200020004,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条 ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
@@ -1269,9 +1382,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
+    lawId: 100020000,
+    regulation1Id: 200020005,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
@@ -1282,9 +1399,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険物 ; Dangerous Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物 ; Dangerous Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物 ; Dangerous Substances',
+    lawId: 100020000,
+    regulation1Id: 200020006,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険物 ; Dangerous Substances',
@@ -1294,9 +1415,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険物_爆発性 ; Dangerous Substances_Explosive',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_爆発性 ; Dangerous Substances_Explosive',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_爆発性 ; Dangerous Substances_Explosive',
+    lawId: 100020000,
+    regulation1Id: 200020005,
+    regulation2Id: 300020012,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険物_爆発性 ; Dangerous Substances_Explosive',
@@ -1306,9 +1431,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険物_発火性 ; Dangerous Substances_Ignitable',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_発火性 ; Dangerous Substances_Ignitable',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_発火性 ; Dangerous Substances_Ignitable',
+    lawId: 100020000,
+    regulation1Id: 200020005,
+    regulation2Id: 300020000,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険物_発火性 ; Dangerous Substances_Ignitable',
@@ -1318,9 +1447,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険物_酸化性 ; Dangerous Substances_Oxidizing',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_酸化性 ; Dangerous Substances_Oxidizing',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_酸化性 ; Dangerous Substances_Oxidizing',
+    lawId: 100020000,
+    regulation1Id: 200020005,
+    regulation2Id: 300020001,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険物_酸化性 ; Dangerous Substances_Oxidizing',
@@ -1330,9 +1463,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険物_引火性 ; Dangerous Substances_Flammable',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_引火性 ; Dangerous Substances_Flammable',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_引火性 ; Dangerous Substances_Flammable',
+    lawId: 100020000,
+    regulation1Id: 200020005,
+    regulation2Id: 300020003,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険物_引火性 ; Dangerous Substances_Flammable',
@@ -1342,9 +1479,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険物_可燃性ガス ; Dangerous Substances_Flammable Gas',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_可燃性ガス ; Dangerous Substances_Flammable Gas',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険物_可燃性ガス ; Dangerous Substances_Flammable Gas',
+    lawId: 100020000,
+    regulation1Id: 200020005,
+    regulation2Id: 300020002,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険物_可燃性ガス ; Dangerous Substances_Flammable Gas',
@@ -1354,9 +1495,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
+    lawId: 100020000,
+    regulation1Id: 200020007,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
@@ -1367,9 +1512,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_特定化学物質障害予防規則（特定化学物質等・特化則）_第一類特定化学物質 ; Specified Chemical Substances_Class I',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第一類特定化学物質 ; Specified Chemical Substances_Class I',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第一類特定化学物質 ; Specified Chemical Substances_Class I',
+    lawId: 100020000,
+    regulation1Id: 200020029,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定化学物質障害予防規則（特定化学物質等・特化則）_第一類特定化学物質 ; Specified Chemical Substances_Class I',
@@ -1380,9 +1529,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_特定化学物質障害予防規則（特定化学物質等・特化則）_第二類特定化学物質 ; Specified Chemical Substances_Class II',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第二類特定化学物質 ; Specified Chemical Substances_Class II',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第二類特定化学物質 ; Specified Chemical Substances_Class II',
+    lawId: 100020000,
+    regulation1Id: 200020030,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定化学物質障害予防規則（特定化学物質等・特化則）_第二類特定化学物質 ; Specified Chemical Substances_Class II',
@@ -1393,9 +1546,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
+    lawId: 100020000,
+    regulation1Id: 200020031,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定化学物質障害予防規則（特定化学物質等・特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
@@ -1406,9 +1563,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_有機溶剤中毒予防規則（有機溶剤等・有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
+    lawId: 100020000,
+    regulation1Id: 200020008,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '有機溶剤中毒予防規則（有機溶剤等・有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
@@ -1419,9 +1580,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_有機溶剤中毒予防規則（有機溶剤等・有機則）_第一種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class I',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則）_第一種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class I',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則）_第一種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class I',
+    lawId: 100020000,
+    regulation1Id: 200020008,
+    regulation2Id: 300020007,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '有機溶剤中毒予防規則（有機溶剤等・有機則）_第一種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class I',
@@ -1432,9 +1597,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_有機溶剤中毒予防規則（有機溶剤等・有機則）_第二種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class II',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則）_第二種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class II',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則）_第二種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class II',
+    lawId: 100020000,
+    regulation1Id: 200020008,
+    regulation2Id: 300020008,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '有機溶剤中毒予防規則（有機溶剤等・有機則）_第二種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class II',
@@ -1445,9 +1614,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_有機溶剤中毒予防規則（有機溶剤等・有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_有機溶剤中毒予防規則（有機溶剤等・有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
+    lawId: 100020000,
+    regulation1Id: 200020008,
+    regulation2Id: 300020009,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '有機溶剤中毒予防規則（有機溶剤等・有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
@@ -1458,9 +1631,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
+    lawId: 100020000,
+    regulation1Id: 200020009,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
@@ -1471,9 +1648,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
+    lawId: 100020000,
+    regulation1Id: 200020010,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
@@ -1484,9 +1665,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
+    lawId: 100020000,
+    regulation1Id: 200020013,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
@@ -1497,9 +1682,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
+    lawId: 100020000,
+    regulation1Id: 200020014,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
@@ -1510,9 +1699,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
+    lawId: 100020000,
+    regulation1Id: 200020015,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
@@ -1523,9 +1716,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_粉塵障害防止規則 ; Ordinance on Prevention of Hazards due to Dust',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_粉塵障害防止規則 ; Ordinance on Prevention of Hazards due to Dust',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_粉塵障害防止規則 ; Ordinance on Prevention of Hazards due to Dust',
+    lawId: 100020000,
+    regulation1Id: 200020016,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '粉塵障害防止規則 ; Ordinance on Prevention of Hazards due to Dust',
@@ -1536,9 +1733,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_健康診断対象物質 ; Substances Subject to Medical Examination',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_健康診断対象物質 ; Substances Subject to Medical Examination',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_健康診断対象物質 ; Substances Subject to Medical Examination',
+    lawId: 100020000,
+    regulation1Id: 200020018,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '健康診断対象物質 ; Substances Subject to Medical Examination',
@@ -1548,9 +1749,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_危険有害化学物質等(規則第24条の14)',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険有害化学物質等(規則第24条の14)',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_危険有害化学物質等(規則第24条の14)',
+    lawId: 100020000,
+    regulation1Id: 200020032,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '危険有害化学物質等(規則第24条の14)',
@@ -1560,9 +1765,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_特定危険有害化学物質等(規則第24条の15)',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定危険有害化学物質等(規則第24条の15)',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_特定危険有害化学物質等(規則第24条の15)',
+    lawId: 100020000,
+    regulation1Id: 200020033,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定危険有害化学物質等(規則第24条の15)',
@@ -1572,9 +1781,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
+    lawId: 100020000,
+    regulation1Id: 200020024,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
@@ -1584,9 +1797,13 @@ export const section15List = [
   },
   {
     text: '労働安全衛生法 ; 安衛法 | 労安法_がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
-    tag: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
-    value:
-      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    value: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+    lawId: 100020000,
+    regulation1Id: 200020025,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
@@ -1595,16 +1812,24 @@ export const section15List = [
     ],
   },
   {
-    text: '毒物及び劇物取締法 ; 毒劇法',
-    tag: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
-    value:
-      '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    text: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    value: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    lawId: 100030000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '毒物及び劇物取締法 ; 毒劇法_毒物 ; Poisonous Substances',
-    tag: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_毒物 ; Poisonous Substances',
-    value:
-      '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    value: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_毒物 ; Poisonous Substances',
+    lawId: 100030000,
+    regulation1Id: 200030010,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '毒物 ; Poisonous Substances',
@@ -1614,9 +1839,13 @@ export const section15List = [
   },
   {
     text: '毒物及び劇物取締法 ; 毒劇法_劇物 ; Deleterious Substances',
-    tag: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_劇物 ; Deleterious Substances',
-    value:
-      '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    value: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_劇物 ; Deleterious Substances',
+    lawId: 100030000,
+    regulation1Id: 200030011,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '劇物 ; Deleterious Substances',
@@ -1626,9 +1855,13 @@ export const section15List = [
   },
   {
     text: '毒物及び劇物取締法 ; 毒劇法_特定毒物 ; Specified Poisonous Substances',
-    tag: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_特定毒物 ; Specified Poisonous Substances',
-    value:
-      '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    value: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_特定毒物 ; Specified Poisonous Substances',
+    lawId: 100030000,
+    regulation1Id: 200030012,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '特定毒物 ; Specified Poisonous Substances',
@@ -1638,9 +1871,13 @@ export const section15List = [
   },
   {
     text: '毒物及び劇物取締法 ; 毒劇法_有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
-    tag: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
-    value:
-      '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
+    value: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -_有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
+    lawId: 100030000,
+    regulation1Id: 200030000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
@@ -1650,14 +1887,24 @@ export const section15List = [
     ],
   },
   {
-    text: '消防法',
-    tag: '消防法 ; - ; Fire Service Act ; -',
+    text: '消防法 ; - ; Fire Service Act ; -',
     value: '消防法 ; - ; Fire Service Act ; -',
+    lawId: 100040000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '消防法_第1類 ; Category1',
-    tag: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1',
+    lawId: 100040000,
+    regulation1Id: 200040000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第1類 ; Category1',
@@ -1667,8 +1914,13 @@ export const section15List = [
   },
   {
     text: '消防法_第1類 ; Category1_酸化性固体 ; Oxidizing Solids',
-    tag: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体 ; Oxidizing Solids',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体 ; Oxidizing Solids',
+    lawId: 100040000,
+    regulation1Id: 200040000,
+    regulation2Id: 300040002,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第1類 ; Category1',
@@ -1684,8 +1936,13 @@ export const section15List = [
   },
   {
     text: '消防法_第1類 ; Category1_酸化性固体_第1種 ; Oxidizing Solids_Class1',
-    tag: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体_第1種 ; Oxidizing Solids_Class1',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体_第1種 ; Oxidizing Solids_Class1',
+    lawId: 100040000,
+    regulation1Id: 200040000,
+    regulation2Id: 300040002,
+    regulation3Id: 400040000,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第1類 ; Category1',
@@ -1701,8 +1958,13 @@ export const section15List = [
   },
   {
     text: '消防法_第1類 ; Category1_酸化性固体_第2種 ; Oxidizing Solids_Class2',
-    tag: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体_第2種 ; Oxidizing Solids_Class2',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体_第2種 ; Oxidizing Solids_Class2',
+    lawId: 100040000,
+    regulation1Id: 200040000,
+    regulation2Id: 300040002,
+    regulation3Id: 400040001,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第1類 ; Category1',
@@ -1718,8 +1980,13 @@ export const section15List = [
   },
   {
     text: '消防法_第1類 ; Category1_酸化性固体_第3種 ; Oxidizing Solids_Class3',
-    tag: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体_第3種 ; Oxidizing Solids_Class3',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第1類 ; Category1_酸化性固体_第3種 ; Oxidizing Solids_Class3',
+    lawId: 100040000,
+    regulation1Id: 200040000,
+    regulation2Id: 300040002,
+    regulation3Id: 400040002,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第1類 ; Category1',
@@ -1735,8 +2002,13 @@ export const section15List = [
   },
   {
     text: '消防法_第2類 ; Category2',
-    tag: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2',
+    lawId: 100040000,
+    regulation1Id: 200040001,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第2類 ; Category2',
@@ -1746,8 +2018,13 @@ export const section15List = [
   },
   {
     text: '消防法_第2類 ; Category2_可燃性固体 ; Flammable Solids',
-    tag: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2_可燃性固体 ; Flammable Solids',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2_可燃性固体 ; Flammable Solids',
+    lawId: 100040000,
+    regulation1Id: 200040001,
+    regulation2Id: 300040004,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第2類 ; Category2',
@@ -1763,8 +2040,13 @@ export const section15List = [
   },
   {
     text: '消防法_第2類 ; Category2_可燃性固体_第1種 ; Flammable Solids_Class1',
-    tag: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2_可燃性固体_第1種 ; Flammable Solids_Class1',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2_可燃性固体_第1種 ; Flammable Solids_Class1',
+    lawId: 100040000,
+    regulation1Id: 200040001,
+    regulation2Id: 300040004,
+    regulation3Id: 400040000,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第2類 ; Category2',
@@ -1780,8 +2062,13 @@ export const section15List = [
   },
   {
     text: '消防法_第2類 ; Category2_可燃性固体_第2種 ; Flammable Solids_Class2',
-    tag: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2_可燃性固体_第2種 ; Flammable Solids_Class2',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第2類 ; Category2_可燃性固体_第2種 ; Flammable Solids_Class2',
+    lawId: 100040000,
+    regulation1Id: 200040001,
+    regulation2Id: 300040004,
+    regulation3Id: 400040001,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第2類 ; Category2',
@@ -1797,8 +2084,13 @@ export const section15List = [
   },
   {
     text: '消防法_第3類 ; Category3',
-    tag: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3',
+    lawId: 100040000,
+    regulation1Id: 200040002,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第3類 ; Category3',
@@ -1808,8 +2100,13 @@ export const section15List = [
   },
   {
     text: '消防法_第3類 ; Category3_自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
-    tag: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
+    lawId: 100040000,
+    regulation1Id: 200040002,
+    regulation2Id: 300040000,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第3類 ; Category3',
@@ -1826,8 +2123,13 @@ export const section15List = [
   },
   {
     text: '消防法_第3類 ; Category3_自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
-    tag: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
+    lawId: 100040000,
+    regulation1Id: 200040002,
+    regulation2Id: 300040000,
+    regulation3Id: 400040000,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第3類 ; Category3',
@@ -1844,8 +2146,13 @@ export const section15List = [
   },
   {
     text: '消防法_第3類 ; Category3_自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
-    tag: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
+    lawId: 100040000,
+    regulation1Id: 200040002,
+    regulation2Id: 300040000,
+    regulation3Id: 400040001,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第3類 ; Category3',
@@ -1862,8 +2169,13 @@ export const section15List = [
   },
   {
     text: '消防法_第3類 ; Category3_自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
-    tag: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第3類 ; Category3_自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
+    lawId: 100040000,
+    regulation1Id: 200040002,
+    regulation2Id: 300040000,
+    regulation3Id: 400040002,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第3類 ; Category3',
@@ -1880,8 +2192,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1891,8 +2208,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体 ; Flammable Liquids',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体 ; Flammable Liquids',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体 ; Flammable Liquids',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1908,8 +2230,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040003,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1926,8 +2253,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040005,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1944,8 +2276,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040003,
+    regulation4Id: 500040000,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1962,8 +2299,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040003,
+    regulation4Id: 500040001,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1980,8 +2322,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040004,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -1997,8 +2344,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040006,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2015,8 +2367,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040006,
+    regulation4Id: 500040000,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2033,8 +2390,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040006,
+    regulation4Id: 500040001,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2051,8 +2413,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040007,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2069,8 +2436,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040007,
+    regulation4Id: 500040000,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2087,8 +2459,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040007,
+    regulation4Id: 500040001,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2105,8 +2482,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040008,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2123,8 +2505,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第4石油類_非水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Insoluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第4石油類_非水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Insoluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第4石油類_非水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Insoluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040008,
+    regulation4Id: 500040000,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2141,8 +2528,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_第4石油類_水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Soluble',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第4石油類_水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Soluble',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_第4石油類_水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Soluble',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040008,
+    regulation4Id: 500040001,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2159,8 +2551,13 @@ export const section15List = [
   },
   {
     text: '消防法_第4類 ; Category4_引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
-    tag: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第4類 ; Category4_引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
+    lawId: 100040000,
+    regulation1Id: 200040003,
+    regulation2Id: 300040005,
+    regulation3Id: 400040009,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第4類 ; Category4',
@@ -2177,8 +2574,13 @@ export const section15List = [
   },
   {
     text: '消防法_第5類 ; Category5',
-    tag: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5',
+    lawId: 100040000,
+    regulation1Id: 200040004,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '第5類 ; Category5',
@@ -2188,8 +2590,13 @@ export const section15List = [
   },
   {
     text: '消防法_第5類 ; Category5_自己反応性物質 ; Self-Reactive Substances',
-    tag: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5_自己反応性物質 ; Self-Reactive Substances',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5_自己反応性物質 ; Self-Reactive Substances',
+    lawId: 100040000,
+    regulation1Id: 200040004,
+    regulation2Id: 300040001,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第5類 ; Category5',
@@ -2205,8 +2612,13 @@ export const section15List = [
   },
   {
     text: '消防法_第5類 ; Category5_自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
-    tag: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5_自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5_自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
+    lawId: 100040000,
+    regulation1Id: 200040004,
+    regulation2Id: 300040001,
+    regulation3Id: 400040000,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第5類 ; Category5',
@@ -2222,8 +2634,13 @@ export const section15List = [
   },
   {
     text: '消防法_第5類 ; Category5_自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
-    tag: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5_自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第5類 ; Category5_自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
+    lawId: 100040000,
+    regulation1Id: 200040004,
+    regulation2Id: 300040001,
+    regulation3Id: 400040001,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第5類 ; Category5',
@@ -2239,8 +2656,13 @@ export const section15List = [
   },
   {
     text: '消防法_第6類 ; Category6',
-    tag: '消防法 ; - ; Fire Service Act ; -_第6類 ; Category6',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第6類 ; Category6',
+    lawId: 100040000,
+    regulation1Id: 200040005,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '第6類 ; Category6',
@@ -2250,8 +2672,13 @@ export const section15List = [
   },
   {
     text: '消防法_第6類 ; Category6_酸化性液体 ; Oxidizing Liquids',
-    tag: '消防法 ; - ; Fire Service Act ; -_第6類 ; Category6_酸化性液体 ; Oxidizing Liquids',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_第6類 ; Category6_酸化性液体 ; Oxidizing Liquids',
+    lawId: 100040000,
+    regulation1Id: 200040005,
+    regulation2Id: 300040003,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     children: [
       {
         text: '第6類 ; Category6',
@@ -2267,8 +2694,13 @@ export const section15List = [
   },
   {
     text: '消防法_指定可燃物 ; Specified Combustibles',
-    tag: '消防法 ; - ; Fire Service Act ; -_指定可燃物 ; Specified Combustibles',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_指定可燃物 ; Specified Combustibles',
+    lawId: 100040000,
+    regulation1Id: 200040007,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '指定可燃物 ; Specified Combustibles',
@@ -2278,8 +2710,13 @@ export const section15List = [
   },
   {
     text: '消防法_貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
-    tag: '消防法 ; - ; Fire Service Act ; -_貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
+    lawId: 100040000,
+    regulation1Id: 200040008,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
@@ -2290,8 +2727,13 @@ export const section15List = [
   },
   {
     text: '消防法_火災予防条例 ; Fire Prevention Ordinance',
-    tag: '消防法 ; - ; Fire Service Act ; -_火災予防条例 ; Fire Prevention Ordinance',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_火災予防条例 ; Fire Prevention Ordinance',
+    lawId: 100040000,
+    regulation1Id: 200040009,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '火災予防条例 ; Fire Prevention Ordinance',
@@ -2301,8 +2743,13 @@ export const section15List = [
   },
   {
     text: '消防法_非危険物 ; Non-Hazardous Material',
-    tag: '消防法 ; - ; Fire Service Act ; -_非危険物 ; Non-Hazardous Material',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_非危険物 ; Non-Hazardous Material',
+    lawId: 100040000,
+    regulation1Id: 200040014,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '非危険物 ; Non-Hazardous Material',
@@ -2312,8 +2759,13 @@ export const section15List = [
   },
   {
     text: '消防法_危険等級 I ; Hazard Class 1',
-    tag: '消防法 ; - ; Fire Service Act ; -_危険等級 I ; Hazard Class 1',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_危険等級 I ; Hazard Class 1',
+    lawId: 100040000,
+    regulation1Id: 200040010,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '危険等級 I ; Hazard Class 1',
@@ -2323,8 +2775,13 @@ export const section15List = [
   },
   {
     text: '消防法_危険等級 II ; Hazard Class 2',
-    tag: '消防法 ; - ; Fire Service Act ; -_危険等級 II ; Hazard Class 2',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_危険等級 II ; Hazard Class 2',
+    lawId: 100040000,
+    regulation1Id: 200040011,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '危険等級 II ; Hazard Class 2',
@@ -2334,8 +2791,13 @@ export const section15List = [
   },
   {
     text: '消防法_危険等級 III ; Hazard Class 3',
-    tag: '消防法 ; - ; Fire Service Act ; -_危険等級 III ; Hazard Class 3',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_危険等級 III ; Hazard Class 3',
+    lawId: 100040000,
+    regulation1Id: 200040012,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '危険等級 III ; Hazard Class 3',
@@ -2345,8 +2807,13 @@ export const section15List = [
   },
   {
     text: '消防法_危険等級 - 非該当 ; Non Hazard Class',
-    tag: '消防法 ; - ; Fire Service Act ; -_危険等級 - 非該当 ; Non Hazard Class',
-    value: '消防法 ; - ; Fire Service Act ; -',
+    value: '消防法 ; - ; Fire Service Act ; -_危険等級 - 非該当 ; Non Hazard Class',
+    lawId: 100040000,
+    regulation1Id: 200040013,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '危険等級 - 非該当 ; Non Hazard Class',
@@ -2356,15 +2823,23 @@ export const section15List = [
   },
   {
     text: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
-    tag: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
-    value:
-      '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
+    value: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
+    lawId: 100050000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -_輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)',
-    tag: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -_輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)',
-    value:
-      '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
+    value: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -_輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)',
+    lawId: 100050000,
+    regulation1Id: 200050000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)',
@@ -2375,9 +2850,13 @@ export const section15List = [
   },
   {
     text: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -_輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
-    tag: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -_輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
-    value:
-      '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
+    value: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -_輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
+    lawId: 100050000,
+    regulation1Id: 200050001,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,    
+    regulation5Id: 0,
     children: [
       {
         text: '輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
@@ -2387,16 +2866,24 @@ export const section15List = [
     ],
   },
   {
-    text: 'オゾン層保護法',
-    tag: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -',
-    value:
-      '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -',
+    text: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -',
+    value: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -',
+    lawId: 100060000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
-    text: 'オゾン層保護法_特定物質 ; Specified substance',
-    tag: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -_特定物質 ; Specified substance',
-    value:
-      '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -',
+    text: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法_特定物質 ; Specified substance',
+    value: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -_特定物質 ; Specified substance',
+    lawId: 100060000,
+    regulation1Id: 200060000,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     ja: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法',
     children: [
       {
@@ -2406,10 +2893,14 @@ export const section15List = [
     ],
   },
   {
-    text: 'オゾン層保護法_特定物質代替物質 ; Alternatives',
-    tag: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -_特定物質代替物質 ; Alternatives',
-    value:
-      '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -',
+    text: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法_特定物質代替物質 ; Alternatives',
+    value: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法 ; Act on the Protection of the Ozone Layer through the Control and Other Measures on Specified Substances and Other Substances ; -_特定物質代替物質 ; Alternatives',
+    lawId: 100060000,
+    regulation1Id: 200060001,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     ja: '特定物質等の規制等によるオゾン層の保護に関する法律 ; オゾン層保護法',
     children: [
       {
@@ -2419,42 +2910,75 @@ export const section15List = [
     ],
   },
   {
-    text: '大気汚染防止法',
-    tag: '大気汚染防止法 ; - ; Air Pollution Control Act ; -',
+    text: '大気汚染防止法 ; - ; Air Pollution Control Act ; -',
     value: '大気汚染防止法 ; - ; Air Pollution Control Act ; -',
+    lawId: 100070000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '水質汚濁防止法 ; - ; Water Pollution Prevention Act ; -',
-    tag: '水質汚濁防止法 ; - ; Water Pollution Prevention Act ; -',
     value: '水質汚濁防止法 ; - ; Water Pollution Prevention Act ; -',
+    lawId: 100080000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '土壌汚染対策法 ; - ; Soil Contamination Countermeasures Act ; -',
-    tag: '土壌汚染対策法 ; - ; Soil Contamination Countermeasures Act ; -',
     value: '土壌汚染対策法 ; - ; Soil Contamination Countermeasures Act ; -',
+    lawId: 100090000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '食品衛生法 ; - ; Food Sanitation Act ; -',
-    tag: '食品衛生法 ; - ; Food Sanitation Act ; -',
     value: '食品衛生法 ; - ; Food Sanitation Act ; -',
+    lawId: 100100000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '海洋汚染等及び海上災害の防止に関する法律 ; 海洋汚染防止法 ; Act on Prevention of Marine Pollution and Maritime Disaster ; -',
-    tag: '海洋汚染等及び海上災害の防止に関する法律 ; 海洋汚染防止法 ; Act on Prevention of Marine Pollution and Maritime Disaster ; -',
-    value:
-      '海洋汚染等及び海上災害の防止に関する法律 ; 海洋汚染防止法 ; Act on Prevention of Marine Pollution and Maritime Disaster ; -',
+    value: '海洋汚染等及び海上災害の防止に関する法律 ; 海洋汚染防止法 ; Act on Prevention of Marine Pollution and Maritime Disaster ; -',
+    lawId: 100110000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     ja: '海洋汚染等及び海上災害の防止に関する法律 ; 海洋汚染防止法',
   },
   {
-    text: '船舶安全法',
-    tag: '船舶安全法 ; - ; Ship Safety Law ; -',
+    text: '船舶安全法 ; - ; Ship Safety Law ; -',
     value: '船舶安全法 ; - ; Ship Safety Law ; -',
-    ja: '船舶安全法 ; -',
+    lawId: 100120000,
+    regulation1Id: 0,
+    regulationId: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '船舶安全法_危険物船舶運送及び貯蔵規則（危規則）；Regulations for the Carriage and Storage of Dangerous Goods in Ship',
-    tag: '船舶安全法 ; - ; Ship Safety Law ; -_危険物船舶運送及び貯蔵規則（危規則）；Regulations for the Carriage and Storage of Dangerous Goods in Ship',
-    value: '船舶安全法 ; - ; Ship Safety Law ; -',
+    value: '船舶安全法 ; - ; Ship Safety Law ; -_危険物船舶運送及び貯蔵規則（危規則）；Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+    lawId: 100120000,
+    regulation1Id: 200110010,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
     ja: '船舶安全法 ; -',
     children: [
       {
@@ -2466,627 +2990,304 @@ export const section15List = [
   },
   {
     text: '航空法 ; - ; Civil Aeronautics Act ; -',
-    tag: '航空法 ; - ; Civil Aeronautics Act ; -',
     value: '航空法 ; - ; Civil Aeronautics Act ; -',
-    ja: '航空法 ; -',
+    lawId: 100130000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '港則法  ; - ; Port Regulations Act ; -',
-    tag: '港則法  ; - ; Port Regulations Act ; -',
     value: '港則法  ; - ; Port Regulations Act ; -',
-    ja: '港則法  ; -',
+    lawId: 100140000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法 ; Waste Management and Public Cleansing Act ; -',
-    tag: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法 ; Waste Management and Public Cleansing Act ; -',
-    value:
-      '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法 ; Waste Management and Public Cleansing Act ; -',
+    value: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法 ; Waste Management and Public Cleansing Act ; -',
+    lawId: 100150000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '化学兵器の禁止及び特定物質の規制等に関する法律 ; 化学兵器禁止法 ; Act on Prohibition of Chemical Weapons and Control, etc. of Specific Chemicals ; -',
-    tag: '化学兵器の禁止及び特定物質の規制等に関する法律 ; 化学兵器禁止法 ; Act on Prohibition of Chemical Weapons and Control, etc. of Specific Chemicals ; -',
-    value:
-      '化学兵器の禁止及び特定物質の規制等に関する法律 ; 化学兵器禁止法 ; Act on Prohibition of Chemical Weapons and Control, etc. of Specific Chemicals ; -',
+    value: '化学兵器の禁止及び特定物質の規制等に関する法律 ; 化学兵器禁止法 ; Act on Prohibition of Chemical Weapons and Control, etc. of Specific Chemicals ; -',
     ja: '化学兵器の禁止及び特定物質の規制等に関する法律 ; 化学兵器禁止法',
+    lawId: 100160000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '有害物質を含有する家庭用品の規制に関する法律 ; 家庭用品規制法 ; Act on the Control of Household Products Containing Harmful Substances ; -',
-    tag: '有害物質を含有する家庭用品の規制に関する法律 ; 家庭用品規制法 ; Act on the Control of Household Products Containing Harmful Substances ; -',
-    value:
-      '有害物質を含有する家庭用品の規制に関する法律 ; 家庭用品規制法 ; Act on the Control of Household Products Containing Harmful Substances ; -',
+    value: '有害物質を含有する家庭用品の規制に関する法律 ; 家庭用品規制法 ; Act on the Control of Household Products Containing Harmful Substances ; -',
+    lawId: 100170000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '高圧ガス保安法 ; - ; High Pressure Gas Safety Act ; -',
-    tag: '高圧ガス保安法 ; - ; High Pressure Gas Safety Act ; -',
     value: '高圧ガス保安法 ; - ; High Pressure Gas Safety Act ; -',
     ja: '高圧ガス保安法 ; -',
+    lawId: 100180000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: 'じん肺法 ; - ; The Pneumoconiosis Law ; -',
-    tag: 'じん肺法 ; - ; The Pneumoconiosis Law ; -',
     value: 'じん肺法 ; - ; The Pneumoconiosis Law ; -',
-    ja: 'じん肺法 ; -',
+    lawId: 100190000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: 'アルコール事業法 ; - ; Ethanol Business Act ; -',
-    tag: 'アルコール事業法 ; - ; Ethanol Business Act ; -',
     value: 'アルコール事業法 ; - ; Ethanol Business Act ; -',
-    ja: 'アルコール事業法 ; -',
+    lawId: 100200000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '酒税法 ; - ; Liquor Tax Law ; -',
-    tag: '酒税法 ; - ; Liquor Tax Law ; -',
     value: '酒税法 ; - ; Liquor Tax Law ; -',
-    ja: '酒税法 ; -',
+    lawId: 100210000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '地球温暖化対策の推進に関わる法律 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
-    tag: '地球温暖化対策の推進に関わる法律 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
-    value:
-      '地球温暖化対策の推進に関わる法律 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
-    ja: '地球温暖化対策の推進に関わる法律 ; -',
+    value: '地球温暖化対策の推進に関わる法律 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
+    lawId: 100220000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '水道法 ; - ; Water Supply Act ; -',
-    tag: '水道法 ; - ; Water Supply Act ; -',
     value: '水道法 ; - ; Water Supply Act ; -',
+    lawId: 100230000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '下水道法 ; - ; Sewerage Act ; -',
-    tag: '下水道法 ; - ; Sewerage Act ; -',
     value: '下水道法 ; - ; Sewerage Act ; -',
+    lawId: 100240000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '労働基準法 ; - ; Labor Standards Act ; -',
-    tag: '労働基準法 ; - ; Labor Standards Act ; -',
     value: '労働基準法 ; - ; Labor Standards Act ; -',
-    ja: '労働基準法 ; -',
+    lawId: 100250000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '道路法 ; - ; Road Act ; -',
-    tag: '道路法 ; - ; Road Act ; -',
     value: '道路法 ; - ; Road Act ; -',
-    ja: '道路法 ; -',
+    lawId: 100260000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '特定有害廃棄物輸出入規制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
-    tag: '特定有害廃棄物輸出入規制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
-    value:
-      '特定有害廃棄物輸出入規制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
-    ja: '特定有害廃棄物輸出入規制法（バーゼル法） ; -',
+    value: '特定有害廃棄物輸出入規制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
+    lawId: 100270000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '農薬取締法 ; - ; Order for Enforcement of the Agricultural Chemicals Regulation Act ; -',
-    tag: '農薬取締法 ; - ; Order for Enforcement of the Agricultural Chemicals Regulation Act ; -',
-    value:
-      '農薬取締法 ; - ; Order for Enforcement of the Agricultural Chemicals Regulation Act ; -',
-    ja: '農薬取締法 ; -',
+    value: '農薬取締法 ; - ; Order for Enforcement of the Agricultural Chemicals Regulation Act ; -',
+    lawId: 100280000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '悪臭防止法 ; - ; Offensive Odor Control Act ; -',
-    tag: '悪臭防止法 ; - ; Offensive Odor Control Act ; -',
     value: '悪臭防止法 ; - ; Offensive Odor Control Act ; -',
-    ja: '悪臭防止法 ; -',
+    lawId: 100290000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '医薬品医療機器等法 ; 薬機法 ; Pharmaceutical and Medical Device Act ; PMD Act',
-    tag: '医薬品医療機器等法 ; 薬機法 ; Pharmaceutical and Medical Device Act ; PMD Act',
-    value:
-      '医薬品医療機器等法 ; 薬機法 ; Pharmaceutical and Medical Device Act ; PMD Act',
-    ja: '医薬品医療機器等法 ; 薬機法',
+    value: '医薬品医療機器等法 ; 薬機法 ; Pharmaceutical and Medical Device Act ; PMD Act',
+    lawId: 100300000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '火薬類取締法 ; - ; Explosives Control Act ; -',
-    tag: '火薬類取締法 ; - ; Explosives Control Act ; -',
     value: '火薬類取締法 ; - ; Explosives Control Act ; -',
-    ja: '火薬類取締法 ; -',
+    lawId: 100310000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '麻薬及び向精神薬取締法 ; - ; Narcotics and Psychotropics Control Act ; -',
-    tag: '麻薬及び向精神薬取締法 ; - ; Narcotics and Psychotropics Control Act ; -',
-    value:
-      '麻薬及び向精神薬取締法 ; - ; Narcotics and Psychotropics Control Act ; -',
-    ja: '麻薬及び向精神薬取締法 ; -',
+    value: '麻薬及び向精神薬取締法 ; - ; Narcotics and Psychotropics Control Act ; -',
+    lawId: 100320000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '覚せい剤取締法 ; - ; Stimulants Control Act ; -',
-    tag: '覚せい剤取締法 ; - ; Stimulants Control Act ; -',
     value: '覚せい剤取締法 ; - ; Stimulants Control Act ; -',
-    ja: '覚せい剤取締法 ; -',
-  },
-  {
-    text: '地球温暖化対策推進法 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
-    tag: '地球温暖化対策推進法 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
-    value:
-      '地球温暖化対策推進法 ; - ; Act on Promotion of Global Warming Countermeasures ; -',
-    ja: '地球温暖化対策推進法 ; -',
+    lawId: 100330000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '日本農林規格等に関する法律 ; JAS法 ; Japanese Agricultural Standard ; JAS',
-    tag: '日本農林規格等に関する法律 ; JAS法 ; Japanese Agricultural Standard ; JAS',
-    value:
-      '日本農林規格等に関する法律 ; JAS法 ; Japanese Agricultural Standard ; JAS',
-    ja: '日本農林規格等に関する法律 ; JAS法',
+    value: '日本農林規格等に関する法律 ; JAS法 ; Japanese Agricultural Standard ; JAS',
+    lawId: 100340000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '計量法 ; - ; Measurement Act ; -',
-    tag: '計量法 ; - ; Measurement Act ; -',
     value: '計量法 ; - ; Measurement Act ; -',
-    ja: '計量法 ; -',
+    lawId: 100350000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '作業環境測定法 ; - ; Working Environment Measurement Act ; -',
-    tag: '作業環境測定法 ; - ; Working Environment Measurement Act ; -',
     value: '作業環境測定法 ; - ; Working Environment Measurement Act ; -',
-    ja: '作業環境測定法 ; -',
+    lawId: 100360000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '砕石法 ; - ; Crushed Stone Act ; -',
-    tag: '砕石法 ; - ; Crushed Stone Act ; -',
     value: '砕石法 ; - ; Crushed Stone Act ; -',
-    ja: '砕石法 ; -',
+    lawId: 100370000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法 ; Act on Safety Assurance and Quality Improvement of Feeds ; -',
-    tag: '飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法 ; Act on Safety Assurance and Quality Improvement of Feeds ; -',
-    value:
-      '飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法 ; Act on Safety Assurance and Quality Improvement of Feeds ; -',
-    ja: '飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法',
+    value: '飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法 ; Act on Safety Assurance and Quality Improvement of Feeds ; -',
+    lawId: 100380000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -',
-    tag: '肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -',
     value: '肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -',
-    ja: '肥料の品質の確保等に関する法律 ; -',
+    lawId: 100390000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '船員法 ; - ; Mariners Law ; -',
-    tag: '船員法 ; - ; Mariners Law ; -',
     value: '船員法 ; - ; Mariners Law ; -',
-    ja: '船員法 ; -',
+    lawId: 100400000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '医薬部外品原料規格 ; - ; Japanese Standards of Quasi-drug Ingredients ; JSQI',
-    tag: '医薬部外品原料規格 ; - ; Japanese Standards of Quasi-drug Ingredients ; JSQI',
-    value:
-      '医薬部外品原料規格 ; - ; Japanese Standards of Quasi-drug Ingredients ; JSQI',
-    ja: '医薬部外品原料規格 ; -',
+    value: '医薬部外品原料規格 ; - ; Japanese Standards of Quasi-drug Ingredients ; JSQI',
+    lawId: 100410000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
   {
     text: '化粧品原料基準 ; - ; The Japanese Standards of Cosmetic Ingredients ; JSCI',
-    tag: '化粧品原料基準 ; - ; The Japanese Standards of Cosmetic Ingredients ; JSCI',
-    value:
-      '化粧品原料基準 ; - ; The Japanese Standards of Cosmetic Ingredients ; JSCI',
-    ja: '化粧品原料基準 ; -',
+    value: '化粧品原料基準 ; - ; The Japanese Standards of Cosmetic Ingredients ; JSCI',
+    lawId: 100420000,
+    regulation1Id: 0,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
   },
-  /* {
-    text: '有害物質規制法 ; - ; Toxic Substances Control Act ; TSCA',
-    value: '有害物質規制法 ; - ; Toxic Substances Control Act ; TSCA',
-    ja: '有害物質規制法 ; -',
-    children: [
-      { text: 'Section SNUR', value: 'Section SNUR' },
-      { text: 'Section 5', value: 'Section 5' },
-      { text: 'Section 6', value: 'Section 6' },
-      { text: 'Section 12', value: 'Section 12' },
-    ],
-  },
-  {
-    text: '- ; - ; Proposition 65 ; Prop 65',
-    value: '- ; - ; Proposition 65 ; Prop 65',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; SARA (Superfund Amendments and Reauthorization Act) ; -',
-    value: '- ; - ; SARA (Superfund Amendments and Reauthorization Act) ; -',
-    ja: '- ; -',
-  },
-  { text: '- ; - ; SARA 304 ; -', value: '- ; - ; SARA 304 ; -', ja: '- ; -' },
-  {
-    text: '- ; - ; SARA 302 Status ; -',
-    value: '- ; - ; SARA 302 Status ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; SARA 311/312 Classification ; -',
-    value: '- ; - ; SARA 311/312 Classification ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; SARA 313 Chemical ; -',
-    value: '- ; - ; SARA 313 Chemical ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Clean Water Act ; CWA',
-    value: '- ; - ; Clean Water Act ; CWA',
-    ja: '- ; -',
-  },
-  {
-    text: '大気清浄法 ; VOC規制 ; Clean Air Act ; VOC',
-    value: '大気清浄法 ; VOC規制 ; Clean Air Act ; VOC',
-    ja: '大気清浄法 ; VOC規制',
-  },
-  {
-    text: '- ; - ; Occupational Safety and Health Administration ; OSHA',
-    value: '- ; - ; Occupational Safety and Health Administration ; OSHA',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; U.S. State Right-to-Know Regulations ; EPCRA、SARA Title III',
-    value:
-      '- ; - ; U.S. State Right-to-Know Regulations ; EPCRA、SARA Title III',
-    ja: '- ; -',
-    children: [
-      { text: '40 CFR 350', value: '40 CFR 350' },
-      { text: '40 CFR 355', value: '40 CFR 355' },
-      { text: '40 CFR 370', value: '40 CFR 370' },
-      { text: '40 CFR 372', value: '40 CFR 372' },
-    ],
-  },
-  {
-    text: '- ; - ; U.S. Department of Transportation ; -',
-    value: '- ; - ; U.S. Department of Transportation ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; U.S. Department of Homeland Security ; DHS',
-    value: '- ; - ; U.S. Department of Homeland Security ; DHS',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Comprehensive Environmental Response, Compensation and Liability Act ; CERCLA',
-    value:
-      '- ; - ; Comprehensive Environmental Response, Compensation and Liability Act ; CERCLA',
-    ja: '- ; -',
-  },
-  {
-    text: '米国国家毒性プログラム ; - ; National Toxicology Program ; NTP',
-    value: '米国国家毒性プログラム ; - ; National Toxicology Program ; NTP',
-    ja: '米国国家毒性プログラム ; -',
-  },
-  {
-    text: '国際がん研究機関 ; - ; International Agency for Research on Cancer ; IARC',
-    value:
-      '国際がん研究機関 ; - ; International Agency for Research on Cancer ; IARC',
-    ja: '国際がん研究機関 ; -',
-  },
-  {
-    text: '- ; - ; Workplace Hazardous Materials Information System ; WHMIS',
-    value: '- ; - ; Workplace Hazardous Materials Information System ; WHMIS',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; REACH規則 ; Regulation (EC) No 1907/2006 ; REACH',
-    value: '- ; REACH規則 ; Regulation (EC) No 1907/2006 ; REACH',
-    ja: '- ; REACH規則',
-    children: [
-      {
-        text: 'SVHC (substances of very high concern)',
-        value: 'SVHC (substances of very high concern)',
-      },
-      {
-        text: 'REACH規則附属書XIV 認可対象物質リスト ; EU Authorisation List, ANNEX XIV',
-        value:
-          'REACH規則附属書XIV 認可対象物質リスト ; EU Authorisation List, ANNEX XIV',
-      },
-      {
-        text: 'REACH規則附属書XVII 制限物質リスト ; EU Restriction list, ANNEX XVII',
-        value:
-          'REACH規則附属書XVII 制限物質リスト ; EU Restriction list, ANNEX XVII',
-      },
-    ],
-  },
-  {
-    text: '- ; RoHS指令 ; 2011/65/EC ; RoHS',
-    value: '- ; RoHS指令 ; 2011/65/EC ; RoHS',
-    ja: '- ; RoHS指令',
-  },
-  {
-    text: '- ; CLP、CLP規則 ; Regulation (EC) No 1272/2008 ; CLP',
-    value: '- ; CLP、CLP規則 ; Regulation (EC) No 1272/2008 ; CLP',
-    ja: '- ; CLP、CLP規則',
-  },
-  {
-    text: 'ストックホルム条約 ; POPS ; Regulation (EC) No 1005/2009 ; POPS',
-    value: 'ストックホルム条約 ; POPS ; Regulation (EC) No 1005/2009 ; POPS',
-    ja: 'ストックホルム条約 ; POPS',
-  },
-  {
-    text: '- ; - ; Regulation (EC) No 1223/2009 ; -',
-    value: '- ; - ; Regulation (EC) No 1223/2009 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EU) 2019/1021 ; -',
-    value: '- ; - ; Regulation (EU) 2019/1021 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EU) No 528/2012 ; -',
-    value: '- ; - ; Regulation (EU) No 528/2012 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EU) No 649/2012 ; -',
-    value: '- ; - ; Regulation (EU) No 649/2012 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EU) 2020/878 ; -',
-    value: '- ; - ; Regulation (EU) 2020/878 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation EU 2015/830 ; -',
-    value: '- ; - ; Regulation EU 2015/830 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EC) No 273/2004 ; -',
-    value: '- ; - ; Regulation (EC) No 273/2004 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EC) No 111/2005 ; -',
-    value: '- ; - ; Regulation (EC) No 111/2005 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EU) 2019/1148 ; -',
-    value: '- ; - ; Regulation (EU) 2019/1148 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; 67/548/EEC ; -',
-    value: '- ; - ; 67/548/EEC ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; 1999/45/EC ; -',
-    value: '- ; - ; 1999/45/EC ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; 2012/18/EU ; -',
-    value: '- ; - ; 2012/18/EU ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Regulation (EU) 453/2010 ; -',
-    value: '- ; - ; Regulation (EU) 453/2010 ; -',
-    ja: '- ; -',
-  },
-  {
-    text: '国際貿易の対象となる特定の有害な化学物質及び駆除剤についての事前のかつ情報に基づく同意の手続に関するロッテルダム条約） ; PIC条約 ; Rotterdam Convention listed ingredients ; PIC',
-    value:
-      '国際貿易の対象となる特定の有害な化学物質及び駆除剤についての事前のかつ情報に基づく同意の手続に関するロッテルダム条約） ; PIC条約 ; Rotterdam Convention listed ingredients ; PIC',
-    ja: '国際貿易の対象となる特定の有害な化学物質及び駆除剤についての事前のかつ情報に基づく同意の手続に関するロッテルダム条約） ; PIC条約',
-  },
-  {
-    text: 'オゾン層を破壊する物質に関するモントリオール議定書 ; モントリオール議定書 ; Montreal Protocol on Substances that Deplete the Ozone Layer ; Montreal Protocol',
-    value:
-      'オゾン層を破壊する物質に関するモントリオール議定書 ; モントリオール議定書 ; Montreal Protocol on Substances that Deplete the Ozone Layer ; Montreal Protocol',
-    ja: 'オゾン層を破壊する物質に関するモントリオール議定書 ; モントリオール議定書',
-  },
-  {
-    text: '- ; - ; German Water Hazard Class  ; WGK',
-    value: '- ; - ; German Water Hazard Class  ; WGK',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Lagerung von Gefahrstoffen: TRGS 510 aktualisiert, TRGS 509 neu ; TRGS 510',
-    value:
-      '- ; - ; Lagerung von Gefahrstoffen: TRGS 510 aktualisiert, TRGS 509 neu ; TRGS 510',
-    ja: '- ; -',
-  },
-  {
-    text: '危険化学品目録 ; - ; China Catalog of Hazardous chemicals 2015 ; -',
-    value: '危険化学品目録 ; - ; China Catalog of Hazardous chemicals 2015 ; -',
-    ja: '危険化学品目録 ; -',
-  },
-  {
-    text: '安全衛生関係の内務省令 ; - ; Notification of the Ministry of Interior ; -',
-    value:
-      '安全衛生関係の内務省令 ; - ; Notification of the Ministry of Interior ; -',
-    ja: '安全衛生関係の内務省令 ; -',
-    children: [
-      {
-        text: 'Explosive Substances & Precursors (ministry of defence notification re: arms subject to imports license)',
-        value:
-          'Explosive Substances & Precursors (ministry of defence notification re: arms subject to imports license)',
-      },
-      {
-        text: 'Notification of the Ministry of Interior Re:Work Safety Relating to Dangerous Chemicals',
-        value:
-          'Notification of the Ministry of Interior Re:Work Safety Relating to Dangerous Chemicals',
-      },
-      {
-        text: 'Notification of the Ministry of Interior Re:Work Safety Relating to More Dangerous Chemicals',
-        value:
-          'Notification of the Ministry of Interior Re:Work Safety Relating to More Dangerous Chemicals',
-      },
-      {
-        text: 'Reportable Hazardous Substances (Notification of Ministry of Industry Re:Bases respecting report of quantity of hazardous materials under Department of Industrial Works, B.E. 2547)',
-        value:
-          'Reportable Hazardous Substances (Notification of Ministry of Industry Re:Bases respecting report of quantity of hazardous materials under Department of Industrial Works, B.E. 2547)',
-      },
-      {
-        text: '労働者の健康又は身体に潜在的な危険な作業を定める内務省令 ; Notification of the Ministry of Interior Re: Prescribing Won(s Potentially　Harmful to health or Person of Employees',
-        value:
-          '労働者の健康又は身体に潜在的な危険な作業を定める内務省令 ; Notification of the Ministry of Interior Re: Prescribing Won(s Potentially　Harmful to health or Person of Employees',
-      },
-      {
-        text: '作業に関連して発生する疾病を定める内務省令 ; Notification of the Ministry of Interior Re: Diseases Arising in Connection with　Work',
-        value:
-          '作業に関連して発生する疾病を定める内務省令 ; Notification of the Ministry of Interior Re: Diseases Arising in Connection with　Work',
-      },
-      {
-        text: '機械作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re:　Safety in Working with Machinery',
-        value:
-          '機械作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re:　Safety in Working with Machinery',
-      },
-      {
-        text: '作業環境に係る作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Respect to Environmental Conditions',
-        value:
-          '作業環境に係る作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Respect to Environmental Conditions',
-      },
-      {
-        text: '作業環境（化学品）に係る作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Respect to Environmental Conditions (Chemical)',
-        value:
-          '作業環境（化学品）に係る作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Respect to Environmental Conditions (Chemical)',
-      },
-      {
-        text: '電気安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Connection with Electricity',
-        value:
-          '電気安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Connection with Electricity',
-      },
-      {
-        text: '潜水作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Respect to Environmental Conditions (Diving)',
-        value:
-          '潜水作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Respect to Environmental Conditions (Diving)',
-      },
-      {
-        text: '材料運搬用仮設リフトに係る建設作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Construction Work Relating to Temporary Lift for Carriage of Materials',
-        value:
-          '材料運搬用仮設リフトに係る建設作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Construction Work Relating to Temporary Lift for Carriage of Materials',
-      },
-      {
-        text: '足場の建設作業に係る作業安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Construction Work Relating to Scaffoldings',
-        value:
-          '足場の建設作業に係る作業安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Construction Work Relating to Scaffoldings',
-      },
-      {
-        text: "労働者の作業安全に関する内務省令 ; Notification of the Ministry of Interior Subject: Employees' Work Safety",
-        value:
-          "労働者の作業安全に関する内務省令 ; Notification of the Ministry of Interior Subject: Employees' Work Safety",
-      },
-      {
-        text: '建設工事区域内作業安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Construction Work Governing Construction Areas',
-        value:
-          '建設工事区域内作業安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Construction Work Governing Construction Areas',
-      },
-      {
-        text: '労働者の健康および衛生に係る福祉を定める内務省令 ; Notification of the Ministry of Interior Re:　Prescribing welfare in connection with the health and sanitation of employees',
-        value:
-          '労働者の健康および衛生に係る福祉を定める内務省令 ; Notification of the Ministry of Interior Re:　Prescribing welfare in connection with the health and sanitation of employees',
-      },
-      {
-        text: 'クレーン及びデリック作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety when Working With Cranes or Derricks',
-        value:
-          'クレーン及びデリック作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety when Working With Cranes or Derricks',
-      },
-      {
-        text: '基礎杭打作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Safety in Performing Work Connected with Piling',
-        value:
-          '基礎杭打作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Safety in Performing Work Connected with Piling',
-      },
-      {
-        text: '換気の悪い場所における作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Working Safety in Confined Space',
-        value:
-          '換気の悪い場所における作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Working Safety in Confined Space',
-      },
-      {
-        text: '危険化学品に係る作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Working Safety Relating to Harmful Chemicals',
-        value:
-          '危険化学品に係る作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Working Safety Relating to Harmful Chemicals',
-      },
-      {
-        text: 'ボイラーに係る作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Working Safety Connected to Boilers',
-        value:
-          'ボイラーに係る作業の安全に関する内務省令 ; Notification of the Ministry Interior Re: Working Safety Connected to Boilers',
-      },
-      {
-        text: '材料の飛来・落下、転落又は崩壊のおそれのある場所における作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Sites where Have the Danger of Falling from High Elevations, and Bounced Materials , Falls and Collapses',
-        value:
-          '材料の飛来・落下、転落又は崩壊のおそれのある場所における作業の安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety in Sites where Have the Danger of Falling from High Elevations, and Bounced Materials , Falls and Collapses',
-      },
-      {
-        text: '労働者に対する火災からの防護と予防についての作業安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety Relating to Protection and Prevention of Fire for Empoyees',
-        value:
-          '労働者に対する火災からの防護と予防についての作業安全に関する内務省令 ; Notification of the Ministry of Interior Re: Working Safety Relating to Protection and Prevention of Fire for Empoyees',
-      },
-    ],
-  },
-  {
-    text: '- ; - ; EINECS ; EINECS',
-    value: '- ; - ; EINECS ; EINECS',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; ELINCS ; ELINCS',
-    value: '- ; - ; ELINCS ; ELINCS',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; REACH ; REACH、92/32/EEC、NLP',
-    value: '- ; - ; REACH ; REACH、92/32/EEC、NLP',
-    ja: '- ; -',
-  },
-  {
-    text: 'オーストラリア工業化学品インベントリ ; - ; Australian Inventory of Industrial Chemicals ; AIIC、AICS',
-    value:
-      'オーストラリア工業化学品インベントリ ; - ; Australian Inventory of Industrial Chemicals ; AIIC、AICS',
-    ja: 'オーストラリア工業化学品インベントリ ; -',
-  },
-  {
-    text: '中国現有化学物質名録 ; - ; China. Inventory of Existing Chemical Substances ; IECSC',
-    value:
-      '中国現有化学物質名録 ; - ; China. Inventory of Existing Chemical Substances ; IECSC',
-    ja: '中国現有化学物質名録 ; -',
-  },
-  {
-    text: '- ; - ; Taiwan Existing Chemical Substance Inventory ; TCSI、NECI、CSNN、NCSR',
-    value:
-      '- ; - ; Taiwan Existing Chemical Substance Inventory ; TCSI、NECI、CSNN、NCSR',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Canada. Domestic Substances List ; DSL',
-    value: '- ; - ; Canada. Domestic Substances List ; DSL',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Canada. Non-Domestic Substance Listing ; NDSL',
-    value: '- ; - ; Canada. Non-Domestic Substance Listing ; NDSL',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Philippines. Inventory of Chemicals / Chemical Substances ; PICCS',
-    value:
-      '- ; - ; Philippines. Inventory of Chemicals / Chemical Substances ; PICCS',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Korea. Existing Chemicals Inventory ; KECI、KECL、ECL、K-REACH',
-    value:
-      '- ; - ; Korea. Existing Chemicals Inventory ; KECI、KECL、ECL、K-REACH',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Mexico. National Inventory of Chemical Substances ; INSQ',
-    value: '- ; - ; Mexico. National Inventory of Chemical Substances ; INSQ',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; New Zealand. Inventory of Chemicals ; NZIoC、HSNO',
-    value: '- ; - ; New Zealand. Inventory of Chemicals ; NZIoC、HSNO',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Switzerland. Inventory of Notified New Substances ; ChemO、Swiss',
-    value:
-      '- ; - ; Switzerland. Inventory of Notified New Substances ; ChemO、Swiss',
-    ja: '- ; -',
-  },
-  {
-    text: '- ; - ; Thailand Existing Chemicals Inventory ; TECI',
-    value: '- ; - ; Thailand Existing Chemicals Inventory ; TECI',
-    ja: '- ; -',
-  },
-  {
-    text: '国家化学品インベントリ ; - ; Vietnam National Chemical Inventory ; NCI',
-    value:
-      '国家化学品インベントリ ; - ; Vietnam National Chemical Inventory ; NCI',
-    ja: '国家化学品インベントリ ; -',
-  }, */
 ];
