@@ -97,8 +97,8 @@
           </v-select>
         </div>
       </div>
-      <div class="wrap-container d-flex flex-row mb-5">
-        <div class="row mx-3 mb-1">
+      <div class="wrap-container mb-5">
+        <div class="mx-3 mb-1">
           <div class="mr-1 text-caption">
             <div class="mb-1">
               URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
