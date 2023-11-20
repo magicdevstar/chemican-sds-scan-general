@@ -73,7 +73,7 @@
     <v-divider></v-divider>
 
     <div
-      class="main-container d-flex flex-column pt-3 sds-detail-attach fill-height"
+      class="main-container d-flex flex-column pt-3 sds-detail-attach height-auto"
     >
       <div class="d-flex flex-row align-center wrap-container pb-5">
         <div class="content-subtitle">SDS名：{{ name }}</div>
@@ -1132,6 +1132,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.height-auto {
+  height: auto;
+}
 .pdf-sticky {
   top: 0;
   position: sticky;
