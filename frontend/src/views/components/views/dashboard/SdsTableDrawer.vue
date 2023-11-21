@@ -1,7 +1,7 @@
 <template>
   <v-navigation-drawer
     :value="showSdsDetailView"
-    absolute
+    fixed
     right
     :width="width"
     permanent
