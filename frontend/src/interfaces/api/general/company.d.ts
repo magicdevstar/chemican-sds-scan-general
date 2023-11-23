@@ -559,6 +559,7 @@ export interface CompanySdsShowResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
     sds_section8_list: Array<{
       id: number;
       sds_id: string;
@@ -1321,5 +1322,6 @@ export interface CompanySdsIndexResponse {
       updated_at: string;
       deleted_at: string | null;
     };
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
   }>;
 }
