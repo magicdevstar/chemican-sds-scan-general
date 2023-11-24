@@ -188,6 +188,7 @@
               >
             </v-card-text>
             <SdsTableSection1Manufacturer
+              v-if="products.length"
               :manufacturers="
                 products[productIndex].sds_section1_manufacturers
               "
@@ -205,6 +206,7 @@
               >
             </v-card-text>
             <SdsTableSection1Importer
+              v-if="products.length"
               :importers="products[productIndex].sds_section1_importers ?? []"
               @update:importers="updateSection1Importers"
               :isEditing="isEditing"
