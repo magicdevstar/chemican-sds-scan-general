@@ -209,7 +209,7 @@ export interface SdsSection3 {
   id: number;
   sds_id: string;
   sds_product_id: number;
-  composition: string;
+  composition_id: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
