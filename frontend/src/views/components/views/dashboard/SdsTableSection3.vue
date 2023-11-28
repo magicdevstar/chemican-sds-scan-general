@@ -13,7 +13,7 @@
           data-cy="sds_table_section3_admin_section3_data-table__section3-composition"
         >
           <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-            {{ section3.composition }}
+            {{ CompositionId.fromId(section3.composition_id).text }}
           </span>
         </td>
       </template>
@@ -47,7 +47,7 @@
           <SdsSection3Form
             :isEditing="isEditing"
             :isValid.sync="isValidSection3EditForm"
-            :composition.sync="updatedComposition"
+            :compositionId.sync="updatedCompositionId"
           />
         </template>
         <v-card-actions>
@@ -79,6 +79,7 @@
 <script setup lang="ts">
 import { PropType, ref, onMounted } from 'vue';
 
+import { CompositionId } from '@/lib/enum';
 import {
   SdsProduct,
   SdsSection3,
@@ -113,7 +114,7 @@ const headerSection3 = [
 const isValidSection3EditForm = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalEditSection3 = ref<boolean>(false);
-const updatedComposition = ref<string>('');
+const updatedCompositionId = ref<number>(0);
 
 const openEditSection3Modal = (): void => {
   modalEditSection3.value = true;
@@ -129,12 +130,12 @@ const emits = defineEmits<{
 }>();
 
 const bindUpdatedComposition = (section3: SdsSection3): void => {
-  updatedComposition.value = section3.composition;
+  updatedCompositionId.value = section3.composition_id;
 };
 
 const updateComposition = (): void => {
   const section3 = { ...props.section3 };
-  section3.composition = updatedComposition.value;
+  section3.composition_id = updatedCompositionId.value;
 
   emits('update:section3', section3);
 };

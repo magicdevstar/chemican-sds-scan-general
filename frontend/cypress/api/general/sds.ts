@@ -418,7 +418,7 @@ for (let i = 1; i < 6; i++) {
             id: productId,
             sds_id: sdsId,
             sds_product_id: productId,
-            composition: "なし",
+            composition_id: 0,
             created_at: createdAt,
             updated_at: updatedAt,
             deleted_at: null,
@@ -640,7 +640,7 @@ export const sampleResponse = {
         ],
         "sds_section3": {
           "sds_id": "728ba2b2-f0f3-4286-a500-4557b7f77adc",
-          "composition": "単一製品・化学物質 ; Substance",
+          "composition_id": 100,
           "updated_at": "2023-09-06T14:20:55.117878",
           "sds_product_id": 6634,
           "id": 126,
@@ -1231,7 +1231,7 @@ export const sampleResponse = {
         "sds_section2_ghs_toxicity_repeated_exposures": [],
         "sds_section3": {
           "sds_id": "728ba2b2-f0f3-4286-a500-4557b7f77adc",
-          "composition": "なし ; None",
+          "composition_id": 100,
           "updated_at": "2023-09-06T14:20:55.117878",
           "sds_product_id": 6635,
           "id": 127,
@@ -1320,7 +1320,7 @@ export const sampleResponse = {
         "sds_section2_ghs_toxicity_repeated_exposures": [],
         "sds_section3": {
           "sds_id": "728ba2b2-f0f3-4286-a500-4557b7f77adc",
-          "composition": "なし ; None",
+          "composition_id": 100,
           "updated_at": "2023-09-06T14:20:55.117878",
           "sds_product_id": 6636,
           "id": 128,

@@ -653,7 +653,7 @@ export default defineComponent({
               id: x.sds_section3.id,
               sds_id: x.sds_section3.sds_id,
               sds_product_id: x.sds_section3.sds_product_id,
-              composition: x.sds_section3.composition,
+              composition_id: x.sds_section3.composition_id,
               deleted_at: x.sds_section3.deleted_at,
               material_list: x.sds_section3.material_list.map((s3) => {
                 return {

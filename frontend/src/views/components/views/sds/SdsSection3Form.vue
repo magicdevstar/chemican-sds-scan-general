@@ -4,11 +4,10 @@
       <v-row>
         <v-col>
           <v-select
-            :value="composition"
-            :rules="[requiredSelection]"
+            :value="compositionId"
             :items="compositionList"
-            @input="updateComposition"
-            name="composition"
+            @input="updateCompositionId"
+            name="compositionId"
             label="単一 or 混合物（Substance or mixture）"
             class="sds-input"
             data-cy="sds_table_admin_section3__new--composition"
@@ -25,10 +24,6 @@ import {
 compositionList,
 } from '@/lib/formItem';
 
-import {
-requiredSelection,
-} from '@/lib/rule';
-
 defineProps({
   isEditing: {
     type: Boolean,
@@ -38,8 +33,8 @@ defineProps({
     type: Boolean,
     required: true,
   },
-  composition: {
-    type: String,
+  compositionId: {
+    type: Number,
     required: true,
   },
 });
@@ -48,15 +43,15 @@ const form = ref<any | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:composition', data: string): void;
+  (e: 'update:compositionId', data: number): void;
 }>();
 
 const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
 };
 
-const updateComposition = (e: string): void => {
-  emits('update:composition', e);
+const updateCompositionId = (e: number): void => {
+  emits('update:compositionId', e);
 };
 
 onMounted((): void => {
