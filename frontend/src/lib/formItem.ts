@@ -1,5 +1,5 @@
 import { FormItem } from '@/interfaces/lib/model';
-import { PlanId, RoleId, StatusId } from '@/lib/enum';
+import { PlanId, RoleId, StatusId, CompositionId } from '@/lib/enum';
 
 export const unitList = [
   { text: '%', value: '%' },
@@ -88,18 +88,18 @@ export const signalWordsList: Array<FormItem> = [
 export const textFormList: Array<FormItem> = [{ value: '-', text: '-' }];
 
 export const compositionList: Array<FormItem> = [
-  { value: 'なし ; None', text: 'なし ; None' },
+  { value: CompositionId.DEFAULT.value, text: CompositionId.DEFAULT.text },
   {
-    value: '単一製品・化学物質 ; Substance',
-    text: '単一製品・化学物質 ; Substance',
+    value: CompositionId.SUBSTANCE.value,
+    text: CompositionId.SUBSTANCE.text,
   },
   {
-    value: '混合物 ; Mixtures (preparation)',
-    text: '混合物 ; Mixtures (preparation)',
+    value: CompositionId.MIXTURES.value,
+    text: CompositionId.MIXTURES.text,
   },
   {
-    value: 'UVCB',
-    text: 'UVCB',
+    value: CompositionId.UVCB.value,
+    text: CompositionId.UVCB.text,
   },
 ];
 
