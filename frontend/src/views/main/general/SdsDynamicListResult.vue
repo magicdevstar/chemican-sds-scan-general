@@ -138,6 +138,7 @@
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
+      @editDynamicListResult="editDynamicListResult"
       @addDynamicListResult="addDynamicListResult"
       @deleteDynamicListResult="deleteDynamicListResult"
     />
@@ -184,6 +185,7 @@ import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
@@ -197,6 +199,7 @@ import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
   dispatchGetDynamicLists,
+  dispatchPutDynamicListResult,
   dispatchPostDynamicListResult,
   dispatchDeleteDynamicListResult,
 } from '@/store/main/actionsMain';
@@ -1010,6 +1013,13 @@ export default defineComponent({
       }
     };
 
+    const findDynamicListNote = (dynamicListId, dynamicListResult): string => {
+      const note =
+        dynamicListResult.find((x) => x.dynamic_list_id === dynamicListId)
+          .note ?? '';
+      return note;
+    };
+
     const fetchDynamicListResults = async (): Promise<void> => {
       isLoadingSdses.value = true;
       companyFiles.value.splice(0);
@@ -1020,7 +1030,6 @@ export default defineComponent({
       if (res) {
         total.value = res.data.total;
         companyFiles.value.splice(0);
-        console.log(res.data);
         companyFiles.value.push(
           ...res.data.map((x) => {
             return {
@@ -1028,8 +1037,10 @@ export default defineComponent({
               dynamic_list_id: x.dynamic_list_id,
               uuid: x.sds.uuid,
               name: x.sds.name,
-              note: x.sds.note,
-              admin_note: x.sds.admin_note,
+              note: findDynamicListNote(
+                x.dynamic_list_id,
+                x.sds.dynamic_list_result
+              ),
               cause: x.cause,
               created_user: x.sds.created_user,
               created_department: x.sds.created_department,
@@ -1122,6 +1133,25 @@ export default defineComponent({
         console.log(error);
       } finally {
         dialogShow.value = false;
+      }
+    };
+
+    const editDynamicListResult = async (
+      sdsId: string,
+      dynamicListId: number,
+      dynamicListResult: SdsDynamicListResult
+    ): Promise<void> => {
+      try {
+        const res = await dispatchPutDynamicListResult(store, {
+          sdsId: sdsId,
+          dynamicListId: dynamicListId,
+          dynamicListResult: dynamicListResult,
+        });
+        if (res) {
+          await doFetchCompanySds(sdsId);
+        }
+      } catch (error) {
+        console.log(error);
       }
     };
 
@@ -1250,6 +1280,7 @@ export default defineComponent({
       reanalysisSdsComment,
       dynamicLists,
       fetchDynamicLists,
+      editDynamicListResult,
       addDynamicListResult,
       deleteDynamicListResult,
     };
