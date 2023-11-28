@@ -174,23 +174,20 @@
               :dynamicListResult="dynamicListResult"
               :isEditing="isEditing"
               :sdsId="uuid"
+              @editDynamicListResult="editDynamicListResult"
               @addDynamicListResult="addDynamicListResult"
               @deleteDynamicListResult="deleteDynamicListResult"
             />
           </v-card>
           <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
             <v-card-text>
-              <div class="content-subtitle">
-                1. 化学品及び会社情報(製造者)
-              </div>
+              <div class="content-subtitle">1. 化学品及び会社情報(製造者)</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing"
                 >製品を選択すると入力できるようになります</v-chip
               >
             </v-card-text>
             <SdsTableSection1Manufacturer
-              :manufacturers="
-                products[productIndex].sds_section1_manufacturers
-              "
+              :manufacturers="products[productIndex].sds_section1_manufacturers"
               @update:manufacturers="updateSection1Manufacturers"
               :isEditing="isEditing"
             />
@@ -223,8 +220,7 @@
               v-if="!!products[productIndex]"
               :sdsSection2Ghs="products[productIndex].sds_section2_ghs"
               :reproductiveToxicities="
-                products[productIndex]
-                  .sds_section2_ghs_reproductive_toxicities
+                products[productIndex].sds_section2_ghs_reproductive_toxicities
               "
               :specificTargetOrganToxicitySingleExposures="
                 products[productIndex]
@@ -630,6 +626,12 @@ const emits = defineEmits<{
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
+  (
+    e: 'editDynamicListResult',
+    sdsId: str,
+    dynamicListId: str,
+    dynamicListResult: SdsDynamicListResult
+  ): void;
   (e: 'addDynamicListResult', sdsId: str, dynamicListId: str): void;
   (e: 'deleteDynamicListResult', sdsId: str, dynamicListId: str): void;
 }>();
@@ -900,6 +902,15 @@ const exportCreateSimple = (sdsId: string) => {
 const openReanalysisSdsModal = (sdsId: string) => {
   emits('openReanalysisSdsModal', sdsId);
 };
+
+const editDynamicListResult = (
+  sdsId: str,
+  dynamicListId: number,
+  dynamicListResult: SdsDynamicListResult
+) => {
+  emits('editDynamicListResult', sdsId, dynamicListId, dynamicListResult);
+};
+
 const addDynamicListResult = (sdsId: str, dynamicListId: number) => {
   emits('addDynamicListResult', sdsId, dynamicListId);
 };
