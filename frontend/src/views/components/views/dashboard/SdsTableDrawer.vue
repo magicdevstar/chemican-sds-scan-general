@@ -32,6 +32,7 @@
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
+      <div v-if="lastCrossCheckEndedAt" class="mr-4">分析完了日時: {{ lastCrossCheckEndedAt }}</div>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
       <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
         <div v-if="isEditing">
@@ -426,6 +427,7 @@
 </template>
 
 <script setup lang="ts">
+import { nonNullable } from '@/utils/nonNullable';
 import {
   PropType,
   computed,
@@ -456,6 +458,7 @@ import {
   SdsSection9FlashPoint,
   SdsSection15,
   SdsDynamicListResult,
+  AssistantLogCrossCheck,
 } from '@/interfaces/model/general/sds';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { pdfDisplayOptions } from '@/lib/formItem';
@@ -604,6 +607,11 @@ const props = defineProps({
     type: Array as PropType<Array<SdsDynamicListResult>>,
     required: true,
     default: () => ({}),
+  },
+  assistantLogCrossChecks: {
+    type: Array as PropType<Array<AssistantLogCrossCheck>>,
+    required: true,
+    default: () => [],
   },
 });
 
@@ -930,6 +938,21 @@ watchEffect((): void => {
     isValidSection15.value.flat().every((value) => value == true);
   emits('update:isValid', isValid);
 });
+
+const lastCrossCheckEndedAt = computed(() => {
+  if (!props.assistantLogCrossChecks || props.assistantLogCrossChecks.length === 0) {
+    return;
+  }
+  const endedAtList =  props.assistantLogCrossChecks
+    .filter(item => !item.deleted_at)
+    .map(item => item.ended_at)
+    .filter(nonNullable);
+  const maxEndedAt = DateTime.max(
+    ...endedAtList.map((x) => DateTime.fromISO(x))
+  );
+
+  return maxEndedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm');
+})
 
 const lastUpdatedAt = computed((): string => {
   const updatedAtList: Array<string> = [];
