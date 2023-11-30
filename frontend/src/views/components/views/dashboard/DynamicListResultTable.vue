@@ -77,6 +77,19 @@
           {{ formatToDate(item.updated_at) }}
         </div>
       </template>
+      <template v-slot:item.created_user="{ item }">
+        <div v-if="item.created_user">
+          <div>
+            {{ item.created_user.last_name }}
+            {{ item.created_user.middle_name }}
+            {{ item.created_user.first_name }}
+          </div>
+          <div>部署: {{ item.created_user.department }}</div>
+        </div>
+      </template>
+      <template v-slot:item.created_department="{ item }">
+        <div>{{ item.created_department }}</div>
+      </template>
       <template v-slot:footer.page-text> </template>
     </v-data-table>
   </div>
@@ -208,6 +221,18 @@ const headers = [
     value: 'updated_at',
     sortable: false,
     width: '140px',
+  },
+  {
+    text: 'アップロードユーザー',
+    value: 'created_user',
+    sortable: false,
+    width: '155px',
+  },
+  {
+    text: '担当部署',
+    value: 'created_department',
+    sortable: false,
+    width: '120px',
   },
 ];
 
