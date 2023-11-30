@@ -428,46 +428,48 @@
 
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
-import {
-  PropType,
-  computed,
-  onBeforeMount,
-  onMounted,
-  ref,
-  watch,
-  watchEffect,
-} from 'vue';
 import { DateTime } from 'luxon';
+import {
+PropType,
+computed,
+onBeforeMount,
+onMounted,
+ref,
+watch,
+watchEffect,
+} from 'vue';
 
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import {
-  SdsSection1Importer,
-  SdsSection1Manufacturer,
-  SdsSection2Label,
-  SdsSection2GhsReproductiveToxicity,
-  SdsSection2Ghs,
-  SdsSection2GhsToxicityRepeatedExposure,
-  SdsSection2GhsToxicitySingleExposure,
-  SdsSection3,
-  SdsSection8,
-  SdsSection8ACGIH,
-  SdsSection8DNELDMEL,
-  SdsSection8JSOH,
-  SdsSection9,
-  SdsSection9BoilingPoint,
-  SdsSection9FlashPoint,
-  SdsSection15,
-  SdsDynamicListResult,
-  AssistantLogCrossCheck,
+AssistantLogCrossCheck,
+SdsDynamicListResult,
+SdsProduct,
+SdsSection15,
+SdsSection1Importer,
+SdsSection1Manufacturer,
+SdsSection2Ghs,
+SdsSection2GhsReproductiveToxicity,
+SdsSection2GhsToxicityRepeatedExposure,
+SdsSection2GhsToxicitySingleExposure,
+SdsSection2Label,
+SdsSection3,
+SdsSection8,
+SdsSection8ACGIH,
+SdsSection8DNELDMEL,
+SdsSection8JSOH,
+SdsSection9,
+SdsSection9BoilingPoint,
+SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
-import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { pdfDisplayOptions } from '@/lib/formItem';
-import { SdsProduct } from '@/interfaces/model/general/sds';
 
+import { StatusId } from '@/lib/enum';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
+import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
@@ -479,10 +481,8 @@ import SdsTableSection8ACGIH from '@/views/components/views/dashboard/SdsTableSe
 import SdsTableSection8DNELDMEL from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
 import SdsTableSection8JSOH from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
-import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
-import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
 import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
-import { StatusId } from '@/lib/enum';
+import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
 
 const props = defineProps({
   productFormItems: {
@@ -966,7 +966,7 @@ const lastCrossCheckEndedAt = computed(() => {
     ...endedAtList.map((x) => DateTime.fromISO(x))
   );
 
-  return maxEndedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm');
+  return maxEndedAt ? maxEndedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm') : '';
 })
 
 const lastUpdatedAt = computed((): string => {
@@ -1045,7 +1045,7 @@ const lastUpdatedAt = computed((): string => {
     ...updatedAtList.map((x) => DateTime.fromISO(x))
   );
 
-  return maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm');
+  return maxUpdatedAt ? maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm') : '';
 });
 
 onBeforeMount(() => {
