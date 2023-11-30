@@ -44,9 +44,24 @@
                       </span>
                     </td>
                     <td>
-                      <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-                        {{ extractJapaneseLawName(item.law) }}
-                      </span>
+                      <div v-if="item.law_id">
+                        {{ LawId.fromId(item.law_id).textJp }}
+                      </div>
+                      <div v-if="item.regulation1_id">
+                        {{ RegulationId.fromId(item.regulation1_id).textJp }}
+                      </div>
+                      <div v-if="item.regulation2_id">
+                        {{ RegulationId.fromId(item.regulation2_id).textJp }}
+                      </div>
+                      <div v-if="item.regulation3_id">
+                        {{ RegulationId.fromId(item.regulation3_id).textJp }}
+                      </div>
+                      <div v-if="item.regulation4_id">
+                        {{ RegulationId.fromId(item.regulation4_id).textJp }}
+                      </div>
+                      <div v-if="item.regulation5_id">
+                        {{ RegulationId.fromId(item.regulation5_id).textJp }}
+                      </div>
                     </td>
                     <td v-if="isEditing">
                       <v-btn
@@ -169,7 +184,24 @@
                     </td>
                     <td>
                       <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-                        {{ extractJapaneseLawName(item.law) }}
+                        <div v-if="item.law_id">
+                          {{ LawId.fromId(item.law_id).textJp }}
+                        </div>
+                        <div v-if="item.regulation1_id">
+                          {{ RegulationId.fromId(item.regulation1_id).textJp }}
+                        </div>
+                        <div v-if="item.regulation2_id">
+                          {{ RegulationId.fromId(item.regulation2_id).textJp }}
+                        </div>
+                        <div v-if="item.regulation3_id">
+                          {{ RegulationId.fromId(item.regulation3_id).textJp }}
+                        </div>
+                        <div v-if="item.regulation4_id">
+                          {{ RegulationId.fromId(item.regulation4_id).textJp }}
+                        </div>
+                        <div v-if="item.regulation5_id">
+                          {{ RegulationId.fromId(item.regulation5_id).textJp }}
+                        </div>
                       </span>
                     </td>
                     <td v-if="isEditing">
@@ -329,12 +361,12 @@
           <SdsSection15Form
             :isValid.sync="isValidAddForm"
             :isEditing="isEditing"
-            :law.sync="newSection15.law"
-            :regulation1.sync="newSection15.regulation1"
-            :regulation2.sync="newSection15.regulation2"
-            :regulation3.sync="newSection15.regulation3"
-            :regulation4.sync="newSection15.regulation4"
-            :regulation5.sync="newSection15.regulation5"
+            :lawId.sync="newSection15.law_id"
+            :regulation1Id.sync="newSection15.regulation1_id"
+            :regulation2Id.sync="newSection15.regulation2_id"
+            :regulation3Id.sync="newSection15.regulation3_id"
+            :regulation4Id.sync="newSection15.regulation4_id"
+            :regulation5Id.sync="newSection15.regulation5_id"
             :applicable.sync="newSection15.applicable"
           />
         </template>
@@ -379,12 +411,12 @@
           <SdsSection15Form
             :isValid.sync="isValidEditForm"
             :isEditing="isEditing"
-            :law.sync="updatedSection15.law"
-            :regulation1.sync="updatedSection15.regulation1"
-            :regulation2.sync="updatedSection15.regulation2"
-            :regulation3.sync="updatedSection15.regulation3"
-            :regulation4.sync="updatedSection15.regulation4"
-            :regulation5.sync="updatedSection15.regulation5"
+            :lawId.sync="updatedSection15.law_id"
+            :regulation1Id.sync="updatedSection15.regulation1_id"
+            :regulation2Id.sync="updatedSection15.regulation2_id"
+            :regulation3Id.sync="updatedSection15.regulation3_id"
+            :regulation4Id.sync="updatedSection15.regulation4_id"
+            :regulation5Id.sync="updatedSection15.regulation5_id"
             :applicable.sync="updatedSection15.applicable"
           />
         </template>
@@ -433,6 +465,10 @@ import {
   SdsSection15Cas,
   SdsSection15Material,
 } from '@/interfaces/model/general/sds';
+import {
+  LawId,
+  RegulationId,
+} from '@/lib/enum';
 import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import SdsSection15Form from '@/views/components/views/sds/SdsSection15Form.vue';
 
@@ -491,13 +527,13 @@ const emits = defineEmits<{
 
 const parseSection15 = (section15: SdsSection15): void => {
   updatedSection15.applicable = section15.applicable;
-  updatedSection15.law = section15.law;
   updatedSection15.material_list = structuredClone(section15.material_list);
-  updatedSection15.regulation1 = section15.regulation1;
-  updatedSection15.regulation2 = section15.regulation2;
-  updatedSection15.regulation3 = section15.regulation3;
-  updatedSection15.regulation4 = section15.regulation4;
-  updatedSection15.regulation5 = section15.regulation5;
+  updatedSection15.law_id = section15.law_id;
+  updatedSection15.regulation1_id = section15.regulation1_id;
+  updatedSection15.regulation2_id = section15.regulation2_id;
+  updatedSection15.regulation3_id = section15.regulation3_id;
+  updatedSection15.regulation4_id = section15.regulation4_id;
+  updatedSection15.regulation5_id = section15.regulation5_id;
 };
 
 const editSection15 = () => {
@@ -507,26 +543,18 @@ const editSection15 = () => {
   emits('update:section15', data);
 };
 
-const extractJapaneseLawName = (text: string): string => {
-  const parts: Array<string> = text.split(';');
-  if (parts.length <= 1) {
-    return text;
-  }
-  return parts[0].trim() + ' ; ' + parts[1].trim();
-};
-
 const addSection15 = (): void => {
   const data: Array<SdsSection15> = structuredClone(props.section15);
   data.push({
     ...structuredClone(newSection15),
     sds_id: props.products[props.productIndex].sds_id,
     sds_product_id: props.products[props.productIndex].id,
-    law: newSection15.law,
-    regulation1: newSection15.regulation1,
-    regulation2: newSection15.regulation2,
-    regulation3: newSection15.regulation3,
-    regulation4: newSection15.regulation4,
-    regulation5: newSection15.regulation5,
+    law_id: newSection15.law_id,
+    regulation1_id: newSection15.regulation1_id,
+    regulation2_id: newSection15.regulation2_id,
+    regulation3_id: newSection15.regulation3_id,
+    regulation4_id: newSection15.regulation4_id,
+    regulation5_id: newSection15.regulation5_id,
     applicable: newSection15.applicable,
     created_at: DateTime.utc().toString(),
     updated_at: DateTime.utc().toString(),
@@ -539,12 +567,12 @@ const addSection15 = (): void => {
 
 const clearNewSection15Form = () => {
   newSection15.applicable = false;
-  newSection15.law = '';
-  newSection15.regulation1 = '';
-  newSection15.regulation2 = '';
-  newSection15.regulation3 = '';
-  newSection15.regulation4 = '';
-  newSection15.regulation5 = '';
+  newSection15.law_id = 0;
+  newSection15.regulation1_id = 0;
+  newSection15.regulation2_id = 0;
+  newSection15.regulation3_id = 0;
+  newSection15.regulation4_id = 0;
+  newSection15.regulation5_id = 0;
   newSection15.material_list.splice(0);
   newSection15.deleted_at = null;
 };

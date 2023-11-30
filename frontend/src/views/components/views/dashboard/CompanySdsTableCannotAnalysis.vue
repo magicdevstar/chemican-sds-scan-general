@@ -286,12 +286,12 @@ export interface SdsProduct {
     id: number;
     sds_id: string;
     sds_product_id: number;
-    law: string;
-    regulation1: string;
-    regulation2: string;
-    regulation3: string;
-    regulation4: string;
-    regulation5: string;
+    law_id: number;
+    regulation1_id: number;
+    regulation2_id: number;
+    regulation3_id: number;
+    regulation4_id: number;
+    regulation5_id: number;
     applicable: boolean;
     created_at: string;
     updated_at: string;

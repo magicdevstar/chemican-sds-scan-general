@@ -1,171 +1,168 @@
 <template>
-  <v-form ref="form" :value="isValid" @input="updateIsValid">
-    <v-container class="px-5 mt-5">
-      <v-row>
-        <v-col>
-          <v-select
-            :readonly="!isEditing"
-            :value="applicable"
-            :items="section15TypeList"
-            @input="updateApplicable"
-            label="Type"
-            outlined
-            hide-details
-          ></v-select>
-        </v-col>
-      </v-row>
-      <v-row>
-        <v-col>
-          <v-autocomplete
-            v-model="section15LawAndRegulation"
-            :readonly="!isEditing"
-            :items="section15List"
-            item-value="tag"
-            return-object
-            name="law"
-            label="法令"
-            type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            outlined
-            class="sds-input"
-            data-cy="sds__section15--updated-law"
-          ></v-autocomplete>
-        </v-col>
-      </v-row>
-    </v-container>
-  </v-form>
+	<v-form
+		:value="isValid"
+		@input="updateIsValid"
+		ref="form"
+	>
+		<v-container class="px-5">
+			<v-row>
+				<v-col cols="12">
+					<v-select
+						:readonly="!isEditing"
+						:value="applicable"
+						@input="updateApplicable"
+						:items="section15TypeList"
+						label="Type"
+						outlined
+						class="sds-input"
+						data-cy="sds__section15--new-applicable"
+					/>
+					<v-autocomplete
+						:items="section15List"
+						:value="parseSection15(
+							lawId,
+							regulation1Id,
+							regulation2Id,
+							regulation3Id,
+							regulation4Id,
+							regulation5Id,
+						)"
+						@input="updateLawAndRegulation"
+						:rules=[required]
+						return-object
+						item-value="value"
+						item-text="text"
+						name="law"
+						label="法令"
+						hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+						outlined
+						:search-input.sync="newSearchValue"
+						@change="newSearchValue = ''"
+						class="sds-input"
+						data-cy="sds__section15--new-law"
+					/>
+				</v-col>
+			</v-row>
+		</v-container>
+	</v-form>
 </template>
 
 <script setup lang="ts">
 import {
-  onMounted,
-  ref,
-  computed,
+	onMounted,
+	ref,
 } from 'vue';
 
 import {
-  section15TypeList,
-  section15List,
+	section15TypeList,
+	section15List,
 } from '@/lib/formItem';
+import {
+	required,
+} from '@/lib/rule';
 
 const props = defineProps({
-  isValid: {
-    type: Boolean,
-    default: false,
-  },
-  isEditing: {
-    type: Boolean,
-    default: false,
-  },
-  applicable: {
-    type: Boolean,
-    required: true,
-  },
-  law: {
-    type: String,
-    required: true,
-  },
-  regulation1: {
-    type: String,
-    required: true,
-  },
-  regulation2: {
-    type: String,
-    required: true,
-  },
-  regulation3: {
-    type: String,
-    required: true,
-  },
-  regulation4: {
-    type: String,
-    required: true,
-  },
-  regulation5: {
-    type: String,
-    required: true,
-  },
+	isValid: {
+		type: Boolean,
+		required: true,
+	},
+	isEditing: {
+		type: Boolean,
+		required: true,
+	},
+	lawId: {
+		type: Number,
+		required: true,
+	},
+	applicable: {
+		type: Boolean,
+		required: true,
+	},
+	regulation1Id: {
+		type: Number,
+		required: true,
+	},
+	regulation2Id: {
+		type: Number,
+		required: true,
+	},
+	regulation3Id: {
+		type: Number,
+		required: true,
+	},
+	regulation4Id: {
+		type: Number,
+		required: true,
+	},
+	regulation5Id: {
+		type: Number,
+		required: true,
+	},
 });
 
 const form = ref<any | null>(null);
-
+const newSearchValue = ref<string>('');
 
 const emits = defineEmits<{
-  (e: 'update:isValid', data: boolean): void;
-  (e: 'update:applicable', data: boolean): void;
-  (e: 'update:law', data: string): void;
-  (e: 'update:regulation1', data: string): void;
-  (e: 'update:regulation2', data: string): void;
-  (e: 'update:regulation3', data: string): void;
-  (e: 'update:regulation4', data: string): void;
-  (e: 'update:regulation5', data: string): void;
+	(e: 'update:isValid', data: boolean): void;
+	(e: 'update:applicable', data: boolean): void;
+	(e: 'update:lawId', data: number): void;
+	(e: 'update:regulation1Id', data: number): void;
+	(e: 'update:regulation2Id', data: number): void;
+	(e: 'update:regulation3Id', data: number): void;
+	(e: 'update:regulation4Id', data: number): void;
+	(e: 'update:regulation5Id', data: number): void;
 }>();
 
-const section15LawAndRegulation = computed({
-  get(): Object {
-    console.log(props.law);
-    let data = { tag: '', text: '', value: ''};
-    let tag = '';
-    tag = `${props.law}`;
-    if (props.regulation1 != '') {
-      tag += `_${props.regulation1}`;
-      if (props.regulation2 != '') {
-        tag += `_${props.regulation2}`;
-      }
-    }
-    data = section15List.find((e) => e.tag == tag) ?? { tag: '', text: '', value: ''};
-    return data;
-  },
-  set(e: Object): void {
-    let law = props.law;
-    let regulation1 = props.regulation1;
-    let regulation2 = props.regulation2;
-    let regulation3 = props.regulation3;
-    let regulation4 = props.regulation4;
-    let regulation5 = props.regulation5;
-
-    law = e.value;
-    if (e?.children?.length) {
-      regulation1 = e.children[0].value;
-      if (e?.children[0]?.children?.length) {
-        regulation2 = e.children[0].children[0].value;
-      } else {
-        regulation2 = '';
-        regulation3 = '';
-        regulation4 = '';
-        regulation5 = '';
-      }
-    } else {
-      regulation1 = '';
-      regulation2 = '';
-      regulation3 = '';
-      regulation4 = '';
-      regulation5 = '';
-    }
-    emits('update:law', law);
-    emits('update:regulation1', regulation1);
-    emits('update:regulation2', regulation2);
-    emits('update:regulation3', regulation3);
-    emits('update:regulation4', regulation4);
-    emits('update:regulation5', regulation5);
-  },
-});
-
-const updateIsValid = (e: boolean): void => {
-  emits('update:isValid', e);
+const updateLawAndRegulation = (e: {
+	value: string,
+	text: string,
+	lawId: number,
+	regulation1Id: number,
+	regulation2Id: number,
+	regulation3Id: number,
+	regulation4Id: number,
+	regulation5Id: number,
+}): void => {
+	console.log(e);
+	emits('update:lawId', e.lawId)
+	emits('update:regulation1Id', e.regulation1Id)
+	emits('update:regulation2Id', e.regulation2Id)
+	emits('update:regulation3Id', e.regulation3Id)
+	emits('update:regulation4Id', e.regulation4Id)
+	emits('update:regulation5Id', e.regulation5Id)
 };
 
-const updateLaw = (e: string): void => {
-  emits('update:law', e);
+const parseSection15 = (
+	lawId: number,
+	regulation1Id: number,
+	regulation2Id: number,
+	regulation3Id: number,
+	regulation4Id: number,
+	regulation5Id: number,
+): string => {
+	const result = section15List.find((e) => {
+		return e.lawId == lawId
+			&& e.regulation1Id == regulation1Id
+			&& e.regulation2Id == regulation2Id
+			&& e.regulation3Id == regulation3Id
+			&& e.regulation4Id == regulation4Id
+			&& e.regulation5Id == regulation5Id
+	});
+	return result?.value ?? '';
+};
+
+const updateIsValid = (e: boolean): void => {
+	emits('update:isValid', e);
 };
 
 const updateApplicable = (e: boolean): void => {
-  emits('update:applicable', e);
+	emits('update:applicable', e);
 };
 
 onMounted((): void => {
-  if (form.value) {
-    form.value.validate();
-  }
+	if (form.value) {
+		form.value.validate();
+	}
 });
 </script>
