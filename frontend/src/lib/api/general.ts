@@ -21,6 +21,7 @@ import {
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
 import { GetDynamicLists } from '@/interfaces/api/general/dynamicList';
+import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
@@ -433,6 +434,19 @@ export const generalApi = {
     return axios.post(
       `${apiUrl}/api/v1/sdses/${sdsId}/reanalysis`,
       { comment },
+      authHeaders(token)
+    );
+  },
+
+  async putDynamicListResult(
+    token: string,
+    sdsId: string,
+    dynamicListId: number,
+    dynamicListResult: DynamicListResultRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      dynamicListResult,
       authHeaders(token)
     );
   },

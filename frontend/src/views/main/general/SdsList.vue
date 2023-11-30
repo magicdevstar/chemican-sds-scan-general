@@ -147,6 +147,7 @@
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
+      @editDynamicListResult="editDynamicListResult"
       @addDynamicListResult="addDynamicListResult"
       @deleteDynamicListResult="deleteDynamicListResult"
     />
@@ -205,6 +206,7 @@ import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
   dispatchGetDynamicLists,
+  dispatchPutDynamicListResult,
   dispatchPostDynamicListResult,
   dispatchDeleteDynamicListResult,
 } from '@/store/main/actionsMain';
@@ -902,7 +904,7 @@ export default defineComponent({
       }
     };
 
-    const downloadExportData = async(): Promise<void> => {
+    const downloadExportData = async (): Promise<void> => {
       const params = new URLSearchParams(location.href.split('?')[1]);
       const isExport = params.get('export');
 
@@ -922,7 +924,7 @@ export default defineComponent({
         const urlSearchParam = new URLSearchParams(query).toString();
         const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}?${urlSearchParam}`;
         const response = await fetch(url);
-        const blob = await response.blob(); 
+        const blob = await response.blob();
         const newBlob = new Blob([blob]);
         const objUrl = window.URL.createObjectURL(newBlob);
         link.href = objUrl;
@@ -1018,6 +1020,25 @@ export default defineComponent({
         console.log(error);
       } finally {
         dialogShow.value = false;
+      }
+    };
+
+    const editDynamicListResult = async (
+      sdsId: string,
+      dynamicListId: number,
+      dynamicListResult: SdsDynamicListResult
+    ): Promise<void> => {
+      try {
+        const res = await dispatchPutDynamicListResult(store, {
+          sdsId: sdsId,
+          dynamicListId: dynamicListId,
+          dynamicListResult: dynamicListResult,
+        });
+        if (res) {
+          await doFetchCompanySds(sdsId);
+        }
+      } catch (error) {
+        console.log(error);
       }
     };
 
@@ -1136,6 +1157,7 @@ export default defineComponent({
       reanalysisSdsComment,
       dynamicLists,
       fetchDynamicLists,
+      editDynamicListResult,
       addDynamicListResult,
       deleteDynamicListResult,
     };
