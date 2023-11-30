@@ -1,4 +1,4 @@
-import { User } from '@/interfaces/model/general/user';
+import { UserResponse } from '@/interfaces/api/general/user';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -559,6 +559,7 @@ export interface CompanySdsShowResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
     sds_section8_list: Array<{
       id: number;
       sds_id: string;
@@ -938,7 +939,7 @@ export interface CompanySdsIndexResponse {
     status_id: number;
     timestamp: number;
     created_by: string;
-    created_user: User | null;
+    created_user: UserResponse | null;
     updated_by: string;
     company_id: string;
     published_at: string | null;
@@ -1321,5 +1322,6 @@ export interface CompanySdsIndexResponse {
       updated_at: string;
       deleted_at: string | null;
     };
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
   }>;
 }

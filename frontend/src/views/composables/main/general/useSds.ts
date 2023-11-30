@@ -114,6 +114,16 @@ export const useSdsComposable = (): any => {
       sds.value.sds_section14 = res.data.sds.sds_section14;
       sds.value.sds_section8_list = res.data.sds.sds_section8_list;
       sds.value.dynamic_list_result = res.data.sds.dynamic_list_result;
+      sds.value.assistant_log_cross_checks = res.data.sds.assistant_log_cross_checks.map(x => {
+        const { id, sds_id, started_at, ended_at, deleted_at } = x;
+        return {
+          id,
+          sds_id,
+          started_at,
+          ended_at,
+          deleted_at
+        }
+      });
       sds.value.sds_products = res.data.sds.sds_products.map((x) => {
         return {
           id: x.id,

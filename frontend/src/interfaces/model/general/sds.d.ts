@@ -29,6 +29,7 @@ export interface Sds {
     deleted_at: string | null;
   };
   sds_products: Array<SdsProduct>;
+  assistant_log_cross_checks: Array<AssistantLogCrossCheck>;
 }
 
 export interface SdsProduct {
@@ -469,5 +470,13 @@ export interface SdsDynamicListResult {
   cause: string | null;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
+}
+
+export type AssistantLogCrossCheck = {
+  id: number;
+  sds_id: string;
+  started_at: string | null;
+  ended_at: string | null
   deleted_at: string | null;
 }
