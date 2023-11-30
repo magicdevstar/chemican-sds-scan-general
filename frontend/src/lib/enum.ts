@@ -253,7 +253,7 @@ export class LawId {
   static readonly LAW_WORKING_ENVIRONMENT_MEASUREMENT_ACT = new LawId(100360000, "作業環境測定法 ; - ; Working Environment Measurement Act ; -", "作業環境測定法", "Working Environment Measurement Act")
   static readonly LAW_CRUSHED_STONE_ACT = new LawId(100370000, "砕石法 ; - ; Crushed Stone Act ; -", "砕石法", "Crushed Stone Act")
   static readonly LAW_ACT_ON_SAFETY_ASSURANCE = new LawId(100380000, "飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法 ; Act on Safety Assurance and Quality Improvement of Feeds ; -", "飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法", "Act on Safety Assurance and Quality Improvement of Feeds")
-  static readonly LAW_FERTILIZER_CONTROL_ACT = new LawId(100490000, "肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -", "肥料の品質の確保等に関する法律", "Fertilizer Control Act")
+  static readonly LAW_FERTILIZER_CONTROL_ACT = new LawId(100390000, "肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -", "肥料の品質の確保等に関する法律", "Fertilizer Control Act")
   static readonly LAW_MARINERS_LAW = new LawId(100400000, "船員法 ; - ; Mariners Law ; -", "船員法", "Mariners Law")
   static readonly LAW_JSQI = new LawId(100410000, "医薬部外品原料規格 ; - ; Japanese Standards of Quasi-drug Ingredients ; JSQI", "医薬部外品原料規格", "Japanese Standards of Quasi-drug Ingredients ; JSQI")
   static readonly LAW_JSCI = new LawId(100420000, "化粧品原料基準 ; - ; The Japanese Standards of Cosmetic Ingredients ; JSCI", "化粧品原料基準", "The Japanese Standards of Cosmetic Ingredients ; JSCI")
