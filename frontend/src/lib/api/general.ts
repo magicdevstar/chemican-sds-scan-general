@@ -52,6 +52,9 @@ export const generalApi = {
   async inquiry(data: InquiryRequestBody) {
     return axios.post(`${apiUrl}/api/v1/info/inquiry`, data);
   },
+  async inquiryEn(data: InquiryRequestBody) {
+    return axios.post(`${apiUrl}/api/v1/info/en/inquiry`, data);
+  },
   async quotation(data: QuotationRequestBody) {
     return axios.post(`${apiUrl}/api/v1/info/quotation`, data);
   },

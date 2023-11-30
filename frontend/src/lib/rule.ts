@@ -12,13 +12,16 @@ import {
   patternNumberAndHyphen,
   patternPassword,
   patternPasswordForLogin,
+  patternPdfExtension,
   positionNamePattern,
   sqlSelectRegex,
-  patternPdfExtension,
 } from '@/lib/regex';
 
 export const required = (value: any): boolean | string => {
   return !!value || '必須';
+};
+export const requiredEn = (value: any): boolean | string => {
+  return !!value || 'Required';
 };
 export const requiredSelection = (value: Array<any>): boolean | string =>
   value.length > 0 || '必須';
@@ -54,17 +57,41 @@ export const phoneNumber = (value: any): boolean | string => {
   );
 };
 
+export const phoneNumberEn = (value: any): boolean | string => {
+  // 空文字の場合は許可
+  if (!value) {
+    return false;
+  }
+  const phoneNumber = parsePhoneNumberFromString(value, 'JP');
+  return (
+    (phoneNumber && phoneNumber.isValid()) ||
+    `Please enter in half-width numbers (without half-width hyphens). It will be automatically converted to half-width numbers + half-width hyphens.`
+  );
+};
+
 export const isCompanyName = (value: any): boolean | string =>
   !!value.match(companyNamePattern) ||
   '企業名が無効です。企業名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+
+export const isCompanyNameEn = (value: any): boolean | string =>
+  !!value.match(companyNamePattern) ||
+  'Company name is invalid. Please use alphabet number. for company name (special characters, etc. cannot be used at the beginning of the sentence).';
 
 export const isDepartmentName = (value: any): boolean | string =>
   !!value.match(departmentNamePattern) ||
   '部署名が無効です。部署名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
 
+export const isDepartmentNameEn = (value: any): boolean | string =>
+  !!value.match(departmentNamePattern) ||
+  'Department name is invalid. Please use alphabet number. for department name (special characters, etc. cannot be used at the beginning of the sentence).';
+
 export const isPositionName = (value: any): boolean | string =>
   !!value.match(positionNamePattern) ||
   '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+
+export const isPositionNameEn = (value: any): boolean | string =>
+  !!value.match(positionNamePattern) ||
+  'Position name is invalid. Please use alphabet number. for position name (special characters, etc. cannot be used at the beginning of the sentence).';
 
 export const isNumberAndHyphen = (value: any): boolean | string =>
   !!value.match(patternNumberAndHyphen) ||
@@ -139,10 +166,12 @@ export const isFloatOrNull = (value: any): boolean | string => {
   if (value == null) {
     return true;
   }
-  return !!String(value).match(/^[-]?\d+(\.\d+)?$/) ||
-  !!value == null ||
-  '半角数字(小数を含む)のみ使用可能です';
-}
+  return (
+    !!String(value).match(/^[-]?\d+(\.\d+)?$/) ||
+    !!value == null ||
+    '半角数字(小数を含む)のみ使用可能です'
+  );
+};
 
 export const hasPdfExtension = (value: string): boolean | string => {
   if (new RegExp(patternPdfExtension).test(value)) {
