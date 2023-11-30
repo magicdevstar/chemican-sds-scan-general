@@ -187,6 +187,7 @@
                 >製品を選択すると入力できるようになります</v-chip
               >
             </v-card-text>
+            <SdsTableSection1Manufacturer
               v-if="products.length"
               :manufacturers="
                 products[productIndex].sds_section1_manufacturers
