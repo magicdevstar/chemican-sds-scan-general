@@ -29,6 +29,7 @@ export const getters = {
     state.userProfile?.role_id >= RoleId.SUPERVISOR.value,
   isAssistantAndMore: (state: MainState): boolean =>
     state.userProfile?.role_id >= RoleId.ASSISTANT.value,
+  userLocale: (state: MainState) => state.locale,
 };
 
 const { read } = getStoreAccessors<MainState, State>('');

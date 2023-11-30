@@ -3,9 +3,7 @@ import Router, { Route } from 'vue-router';
 
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
-import {
-  readIsLoggedIn,
-} from '@/store/main/getters';
+import { readIsLoggedIn } from '@/store/main/getters';
 
 Vue.use(Router);
 
@@ -100,6 +98,14 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "login" */ './views/main/general/Inquiry.vue'
+            ),
+        },
+        {
+          path: 'en/contact',
+          name: 'contacten',
+          component: () =>
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/ContactEn.vue'
             ),
         },
         // 料金体系は各社で異なるため、一旦コメントアウト

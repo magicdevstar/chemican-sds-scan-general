@@ -39,6 +39,9 @@ export const mutations = {
       (notification) => notification !== payload
     );
   },
+  setUserLocale(state: MainState, payload: string) {
+    state.locale = payload;
+  },
 };
 
 const { commit } = getStoreAccessors<MainState | any, State>('');
@@ -57,3 +60,4 @@ export const commitSetPaymentMethods = commit(mutations.setPaymentMethods);
 export const commitSetUserProfile = commit(mutations.setUserProfile);
 export const commitAddNotification = commit(mutations.addNotification);
 export const commitRemoveNotification = commit(mutations.removeNotification);
+export const commitSetUserLocale = commit(mutations.setUserLocale);

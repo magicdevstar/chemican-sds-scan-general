@@ -16,6 +16,7 @@ const defaultState: MainState = {
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,
   notifications: [],
+  locale: 'ja', // 一旦ベタ書き
 };
 
 export const mainModule = {

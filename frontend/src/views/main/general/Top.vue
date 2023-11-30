@@ -3,55 +3,37 @@
     <section class="first-visual" id="s01">
       <div class="first-visual--wrap">
         <div class="first-visual--main">
-          <h1>SDSから必要情報を<br />正確にデータ化</h1>
-          <p class="read">
-            ケミカンはSDSを正確にデータ化し、<br />企業の化学物質管理をサポートするクラウドサービスです。<br />安衛法や化管法など、法改正への対応にも最適です。
-          </p>
+          <h1>{{ $t('top.sdsInformation1') }}<br>{{ $t('top.sdsInformation2') }} </h1>
+          <p class="read">{{ $t('top.supportDescription1') }}<br>{{ $t('top.supportDescription2') }}<br>{{ $t('top.supportDescription3') }}</p>
           <ul class="first-visual--button">
-            <li>
-              <router-link to="/signup" class="button"
-                >無料で試してみる</router-link
-              >
-            </li>
-            <li>
-              <router-link to="/inquiry" class="button button_line"
-                >資料ダウンロード</router-link
-              >
-            </li>
+            <!-- 日本語の時だけ表示 -->
+            <template v-if="$i18n.locale === 'ja'">
+              <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
+              <li><router-link to="/inquiry" class="button button_line">{{ $t('top.downloadMaterials') }}</router-link></li>
+            </template>
+            <!-- その他の言語で表示 -->
+            <template v-else>
+              <li><router-link to="/en/contact" class="button">{{ $t('top.contactUs') }}</router-link></li>
+            </template>
           </ul>
         </div>
         <div class="first-visual--picture">
-          <div class="first-visual--picture--wrap">
-            <a
-              href="/files/sample.xlsx"
-              target="_blank"
-              class="first-visual--picture--pop first-visual--picture--pop_1"
-            >
-              <img
-                src="/img/top/icon_download.min.png"
-                alt=""
-                width="57"
-                height="57"
-              />
+          <div :class="$i18n.locale === 'ja' ? 'first-visual--picture--wrap' : 'first-visual--picture--wrap-en'">
+            <!-- 日本語の時だけ表示 -->
+            <template v-if="$i18n.locale === 'ja'">
+              <a href="/files/sample.xlsx" target="_blank" class="first-visual--picture--pop first-visual--picture--pop_1">
+                <img src="/img/top/icon_download.min.png" alt="" width="57" height="57" />
+                <div>
+                  <h2>{{ $t('top.downloadExcel') }}</h2>
+                  <p>{{ $t('top.viewSample') }}</p>
+                </div>
+              </a>
+            </template>
+            <router-link :to="{ name: 'top', hash: '#s03' }" class="first-visual--picture--pop first-visual--picture--pop_2">
+              <img src="/img/top/icon_data.min.png" alt="" width="57" height="57" />
               <div>
-                <h2>Excelでダウンロード可能</h2>
-                <p>サンプルファイルを見る</p>
-              </div>
-            </a>
-
-            <router-link
-              :to="{ name: 'top', hash: '#s03' }"
-              class="first-visual--picture--pop first-visual--picture--pop_2"
-            >
-              <img
-                src="/img/top/icon_data.min.png"
-                alt=""
-                width="57"
-                height="57"
-              />
-              <div>
-                <h2>主要7章分の項目をデータ化</h2>
-                <p>対象項目一覧</p>
+                <h2>{{ $t('top.dataizeSevenChapters') }}</h2>
+                <p>{{ $t('top.itemList') }}</p>
               </div>
             </router-link>
           </div>
@@ -70,31 +52,17 @@
 
     <section class="beginning" id="s02">
       <div class="beginning--wrap">
-        <h2>化学物質管理の第一歩は<br />SDS管理から</h2>
-        <p>
-          保管しているSDSは、すべて最新ですか？<br />法令改正の影響があるSDSをすぐ見つけられますか？<br />化学物質のリスクを自立的に管理するためには、<br />まずはSDSを正確なデータで管理する必要があります。
-        </p>
-
-        <div class="beginning--image">
-          <img
-            src="/img/top/beginning_01.min.png"
-            alt=""
-            width="513"
-            height="513"
-          />
-        </div>
-
-        <h2>ケミカンならSDSを<br />正確にデータ化できます</h2>
-        <p>
-          PDFをアップロードするだけで、必要情報を正確にデータ化。<br />AI-OCRと人力チェックによって精度99%を実現します。<br />データはExcelでダウンロードできるので様々な業務に活用できます。
-        </p>
+        <h2>{{ $t('top.chemicalManagement') }}</h2>
+        <p>{{ $t('top.sdsManagement1') }}<br>{{ $t('top.sdsManagement2') }}<br>{{ $t('top.sdsManagement3') }}<br>{{ $t('top.sdsManagement4') }}</p>
+        <div class="beginning--image"><img src="/img/top/beginning_01.min.png" alt="" width="513" height="513" /></div>
+        <h2>{{ $t('top.accurateDataization') }}</h2>
+        <p>{{ $t('top.dataizationDescription1') }}<br>{{ $t('top.dataizationDescription2') }}<br>{{ $t('top.dataizationDescription3') }}</p>
         <br />
-        <p>
-          <span class="font-weight-bold">導入いただいている企業様</span>
+        <p><span class="font-weight-bold">{{ $t('top.companyTestimonials') }}</span>
           <div class="testimonial-wrapper">
             <img src="/img/top/kao_logo.png" />
             <img src="/img/top/tok_logo.png" />
-            <img src="/img/top/emtr_logo.png"  />
+            <img src="/img/top/emtr_logo.png" />
           </div>
         </p>
       </div>
@@ -106,63 +74,16 @@
 
     <section class="digitization" id="s03">
       <div class="digitization--wrap">
-        <h2>SDSの主要7章分のデータ化に対応</h2>
-        <p class="read">
-          言語は日本語と英語にのみ対応（対象範囲及び対象言語は随時拡大）
-        </p>
+        <h2>{{ $t('top.sdsDataization') }}</h2>
+        <p class="read">{{ $t('top.languageSupport') }}</p>
 
-        <div class="digitization--chapter">
+        <!-- 各章のデータ化に関する内容 -->
+        <div class="digitization--chapter" v-for="chapter in $t('top.chapters')" :key="chapter.id">
           <h3>
-            <span class="digitization--chapter--num">第1章</span>
-            <span class="digitization--chapter--title">化学品及び会社情報</span>
+            <span :class="$i18n.locale === 'ja' ? 'digitization--chapter--num' : 'digitization--chapter--num-en'">{{ chapter.number }}</span>
+            <span :class="$i18n.locale === 'ja' ? 'digitization--chapter--title' : 'digitization--chapter--title-en'">{{ chapter.title }}</span>
           </h3>
-          <p>化学品名称、SDS作成日、改訂日、SDS発行企業の情報</p>
-        </div>
-        <div class="digitization--chapter">
-          <h3>
-            <span class="digitization--chapter--num">第2章</span>
-            <span class="digitization--chapter--title">危険有害性の要約</span>
-          </h3>
-          <p>GHS分類、GHSラベル等</p>
-        </div>
-        <div class="digitization--chapter">
-          <h3>
-            <span class="digitization--chapter--num">第3章</span>
-            <span class="digitization--chapter--title">組成及び成分情報</span>
-          </h3>
-          <p>成分情報、CAS、含有量等</p>
-        </div>
-        <div class="digitization--chapter">
-          <h3>
-            <span class="digitization--chapter--num">第8章</span>
-            <span class="digitization--chapter--title"
-              >ばく露防止及び保護措置</span
-            >
-          </h3>
-          <p>ばく露限界値等</p>
-        </div>
-        <div class="digitization--chapter">
-          <h3>
-            <span class="digitization--chapter--num">第9章</span>
-            <span class="digitization--chapter--title"
-              >物理的及び化学的性質</span
-            >
-          </h3>
-          <p>物理的状態、形状、引火点等</p>
-        </div>
-        <div class="digitization--chapter">
-          <h3>
-            <span class="digitization--chapter--num">第14章</span>
-            <span class="digitization--chapter--title">輸送上の注意</span>
-          </h3>
-          <p>国連番号</p>
-        </div>
-        <div class="digitization--chapter">
-          <h3>
-            <span class="digitization--chapter--num">第15章</span>
-            <span class="digitization--chapter--title">適用法令</span>
-          </h3>
-          <p>安衛法、化管法、毒劇法、化審法はじめ、日本の主要法令すべて</p>
+          <p>{{ chapter.description }}</p>
         </div>
 
         <div class="digitization--point">
@@ -174,9 +95,10 @@
               height="57"
             />
             <div>
-              <h3>便利な条件検索</h3>
+              <h3>{{ $t('top.convenientSearch') }}</h3>
               <p>
-                特定条件を満たすSDSを簡単にリスト化できます<br />今後もアップデートにより利便性が増す予定です
+                {{ $t('top.searchDescription1') }}
+                <br />{{ $t('top.searchDescription2') }}
               </p>
             </div>
           </div>
@@ -189,12 +111,12 @@
               height="57"
             />
             <div>
-              <h3>一括ダウンロード（Excel）</h3>
+              <h3>{{$t('top.batchDownload')}}</h3>
               <p>
-                基幹システムへのインポートも可能です<br /><a
+                {{ $t('top.batchDownloadDescription1')}}<br /><a
                   href="/files/sample.xlsx"
                   target="_blank"
-                  >サンプルファイルを見る</a
+                  >{{ $t('top.batchDownloadDescription2')}}</a
                 >
               </p>
             </div>
@@ -208,9 +130,9 @@
               height="57"
             />
             <div>
-              <h3>手動編集可能</h3>
+              <h3>{{$t('top.manualEditing')}}</h3>
               <p>
-                データ化された内容を手動で編集出来ます<br />備考メモ欄も用意しています
+                {{$t('top.manualEditingDescription1')}}<br />{{$t('top.manualEditingDescription2')}}
               </p>
             </div>
           </div>
@@ -223,9 +145,9 @@
               height="57"
             />
             <div>
-              <h3>セキュリティ対策</h3>
+              <h3>{{$t('top.securityMeasures')}}</h3>
               <p>
-                IP制限はもちろん、閲覧権限の管理も可能です<br />情報の取り扱い上、ISO27001（ISMS認証）も取得しています。
+                {{$t('top.securityMeasuresDescription1')}}<br />{{$t('top.securityMeasuresDescription2')}}
               </p>
             </div>
           </div>
@@ -238,8 +160,10 @@
               height="57"
             />
             <div>
-              <h3>法令チェック</h3>
-              <p>特定の法令に関するSDSのみを簡単にリストアップ出来ます</p>
+              <h3>{{$t('top.legalCheck')}}</h3>
+              <p>
+                {{$t('top.legalCheckDescription1')}}
+              </p>
             </div>
           </div>
 
@@ -251,9 +175,9 @@
               height="57"
             />
             <div>
-              <h3>SDS更新アラート</h3>
+              <h3>{{$t('top.sdsUpdateAlert')}}</h3>
               <p>
-                最新の改訂から特定年数が経過したら教えてくれます<br />年数は自由に設定いただけます
+                {{$t('top.sdsUpdateAlertDescription1')}}<br />{{$t('top.sdsUpdateAlertDescription2')}}
               </p>
             </div>
           </div>
@@ -271,25 +195,29 @@
 
     <section class="choose" id="s04">
       <div class="choose--wrap">
-        <h2>選ばれる理由は、安心の精度99%</h2>
+        <h2>{{$t('top.reasonsToChoose')}}</h2>
         <p class="choose--read">
-          データ化精度は99%を実現、専門スタッフが念入りなチェックを行います
+          {{$t('top.dataAccuracy')}}
         </p>
 
         <div class="choose--point">
           <div class="choose--point--section choose--point--section_1">
-            <h3>SDSアップロード</h3>
+            <h3>{{$t('top.sdsUpload')}}</h3>
             <p>
-              操作は簡単、SDSをアップロードするだけ<br />一度に複数枚も一括でアップできます
+              {{$t('top.sdsUploadDescription1')}}<br />{{$t('top.sdsUploadDescription2')}}
             </p>
           </div>
           <div class="choose--point--section choose--point--section_2">
-            <h3>AI-OCR</h3>
-            <p>SDS専用に用意したOCRエンジンが各章からデータを抽出</p>
+            <h3>{{$t('top.aiOcr')}}</h3>
+            <p>
+              {{$t('top.aiOcrDescription1')}}<br />{{$t('top.aiOcrDescription2')}}
+            </p>
           </div>
           <div class="choose--point--section choose--point--section_3">
-            <h3>人力チェック</h3>
-            <p>化学の知識を持った専門スタッフが各項目をしっかり目で確認</p>
+            <h3>{{$t('top.manualCheck')}}</h3>
+            <p>
+              {{$t('top.manualCheckDescription1')}}
+            </p>
           </div>
         </div>
       </div>
@@ -299,90 +227,99 @@
 
     <section class="price" id="s05">
       <div class="price--wrap">
-        <h2>まずは無料でお試しください</h2>
+        <h2>{{$t('top.tryForFreeHeader')}}</h2>
         <p>
-          無料体験は企業単位ではなく、部署や担当者単位で体験いただけますのでお気軽にお試しください
+          {{$t('top.tryForFreeMain')}}
         </p>
 
         <div class="price--cose">
           <div class="price--cose--section price--cose--section_1">
-            <h3>トライアル</h3>
+            <h3>{{$t('top.trialPlan')}}</h3>
             <p class="price--cose--read">
-              まずは試してみたい方へ<br />SDSを10枚まで無料でデータ化出来ます
+              {{$t('top.trialDescription1')}}<br />{{$t('top.trialDescription2')}}
             </p>
-            <p class="price--cose--month">¥0 /月</p>
+            <p class="price--cose--month">{{$t('top.trialPrice')}}</p>
 
             <hr />
 
-            <h4>アップロード可能枚数</h4>
-            <p class="price--cose--detail">10枚まで</p>
+            <h4>{{$t('top.numberOfUpload')}}</h4>
+            <p class="price--cose--detail">{{$t('top.trialNumberOfUpload')}}</p>
 
-            <h4>ご利用可能ユーザー数</h4>
-            <p class="price--cose--detail">上限なし</p>
+            <h4>{{$t('top.numberOfUsers')}}</h4>
+            <p class="price--cose--detail">{{$t('top.trialNumberOfUsers')}}</p>
 
-            <h4>SDS保存期間</h4>
-            <p class="price--cose--detail">無期限</p>
+            <h4>{{$t('top.sdsStoragePeriod')}}</h4>
+            <p class="price--cose--detail">{{$t('top.trialSdsStoragePeriod')}}</p>
 
             <p class="price--cose--button">
-              <router-link to="/signup" class="button"
-                >無料で試してみる</router-link
-              >
+              <!-- 日本語の時だけ表示 -->
+              <template v-if="$i18n.locale === 'ja'">
+                <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
+              </template>
+              <!-- その他の言語で表示 -->
+              <template v-else>
+                <li><router-link to="/en/contact" class="button">{{ $t('top.contactUs') }}</router-link></li>
+              </template>
             </p>
           </div>
 
           <div class="price--cose--section price--cose--section_2">
-            <h3>スターター</h3>
+            <h3>{{$t('top.starterPlan')}}</h3>
             <p class="price--cose--read">
-              中小規模の組織向けプラン<br />すべての機能をご利用いただけます
+              {{$t('top.starterDescription1')}}<br />{{$t('top.starterDescription2')}}
             </p>
-            <p class="price--cose--month">¥40,000 /月</p>
+            <p class="price--cose--month">{{$t('top.starterPrice')}}</p>
 
             <hr />
 
-            <h4>アップロード可能枚数</h4>
-            <p class="price--cose--detail">1,000枚まで</p>
+            <h4>{{$t('top.numberOfUpload')}}</h4>
+            <p class="price--cose--detail">{{$t('top.starterNumberOfUpload')}}</p>
 
-            <h4>ご利用可能ユーザー数</h4>
-            <p class="price--cose--detail">上限なし</p>
+            <h4>{{$t('top.numberOfUsers')}}</h4>
+            <p class="price--cose--detail">{{$t('top.starterNumberOfUsers')}}</p>
 
-            <h4>SDS保存期間</h4>
-            <p class="price--cose--detail">無期限</p>
+            <h4>{{$t('top.sdsStoragePeriod')}}</h4>
+            <p class="price--cose--detail">{{$t('top.starterSdsStoragePeriod')}}</p>
 
             <p class="price--cose--button">
-              <a
-                href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
-                target="_blank"
-                class="button button_line"
-                >お問い合わせ</a
-              >
+              <!-- 日本語の時だけ表示 -->
+              <template v-if="$i18n.locale === 'ja'">
+                <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
+              </template>
+              <!-- その他の言語で表示 -->
+              <template v-else>
+                <li><router-link to="/en/contact" class="button">{{ $t('top.contactUs') }}</router-link></li>
+              </template>
             </p>
           </div>
 
           <div class="price--cose--section price--cose--section_3">
-            <h3>ビジネス</h3>
+            <h3>{{$t('top.businessPlan')}}</h3>
             <p class="price--cose--read">
-              本格的にSDS管理を行う企業におすすめ<br />すべての機能をご利用いただけます
+              {{$t('top.businessDescription1')}}<br />{{$t('top.businessDescription2')}}
             </p>
-            <p class="price--cose--month">¥100,000 /月</p>
+            <p class="price--cose--month">{{$t('top.businessPrice')}}</p>
 
             <hr />
 
-            <h4>アップロード可能枚数</h4>
-            <p class="price--cose--detail">10,000枚まで</p>
+            <h4>{{$t('top.numberOfUpload')}}</h4>
+            <p class="price--cose--detail">{{$t('top.businessNumberOfUpload')}}</p>
 
-            <h4>ご利用可能ユーザー数</h4>
-            <p class="price--cose--detail">上限なし</p>
+            <h4>{{$t('top.numberOfUsers')}}</h4>
+            <p class="price--cose--detail">{{$t('top.businessNumberOfUsers')}}</p>
 
-            <h4>SDS保存期間</h4>
-            <p class="price--cose--detail">無期限</p>
+            <h4>{{$t('top.sdsStoragePeriod')}}</h4>
+            <p class="price--cose--detail">{{$t('top.businessSdsStoragePeriod')}}</p>
 
             <p class="price--cose--button">
-              <a
-                href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
-                target="_blank"
-                class="button button_line"
-                >お問い合わせ</a
-              >
+              <!-- 日本語の時だけ表示 -->
+              <template v-if="$i18n.locale === 'ja'">
+                <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
+              </template>
+              <!-- その他の言語で表示 -->
+              <template v-else>
+                <li><router-link to="/en/contact" class="button">{{ $t('top.contactUs') }}</router-link></li>
+              </template>
             </p>
           </div>
         </div>

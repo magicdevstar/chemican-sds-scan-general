@@ -35,6 +35,7 @@ import {
   commitSetLoggedIn,
   commitSetPaymentMethods,
   commitSetToken,
+  commitSetUserLocale,
   commitSetUserProfile,
 } from './mutations';
 import { AppNotification, MainState } from './state';
@@ -54,6 +55,27 @@ export const actionsMain = {
         commitAddNotification(context, {
           content:
             '入力されたメールアドレスに資料を送信しました。メールボックスをご確認ください。',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      throw error;
+    }
+  },
+  async actionPostInquiryEn(
+    context: MainContext,
+    payload: {
+      payload: InquiryRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.inquiryEn(payload.payload);
+      if (response.data) {
+        commitAddNotification(context, {
+          content:
+            'Thank you for your inquiry, we will reply within 2-3 business days.',
           color: 'success',
         });
       }
@@ -1462,10 +1484,16 @@ export const actionsMain = {
       throw error;
     }
   },
+
+  actionSetUserLocale(context: MainContext, locale: string) {
+    console.log(locale);
+    commitSetUserLocale(context, locale);
+  },
 };
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
 export const dispatchPostInquiry = dispatch(actionsMain.actionPostInquiry);
+export const dispatchPostInquiryEn = dispatch(actionsMain.actionPostInquiryEn);
 export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
@@ -1587,3 +1615,4 @@ export const dispatchPostDynamicListResult = dispatch(
 export const dispatchDeleteDynamicListResult = dispatch(
   actionsMain.actionDeleteDynamicListResult
 );
+export const dispatchSetUserLocale = dispatch(actionsMain.actionSetUserLocale);

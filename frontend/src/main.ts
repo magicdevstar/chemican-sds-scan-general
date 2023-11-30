@@ -1,5 +1,6 @@
 import '@babel/polyfill';
 // Import Component hooks before component definitions
+import { i18n } from '@/plugins/vue-i18n';
 import vuetify from '@/plugins/vuetify';
 import store from '@/store';
 import Vue from 'vue';
@@ -19,4 +20,13 @@ new Vue({
   store,
   render: (h) => h(App),
   vuetify,
+  i18n,
+  beforeCreate() {
+    store.watch(
+      (state) => store.state.main.locale,
+      (newLocale) => {
+        i18n.locale = newLocale;
+      }
+    );
+  },
 }).$mount('#app');
