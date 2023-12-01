@@ -29,11 +29,11 @@
           }}</router-link>
         </li>
         <li>
-          <a href="https://goodmoneyger.com/" target="_blank">{{
+          <a href="https://chemican.net/" target="_blank">{{
             $t('header.company')
           }}</a>
         </li>
-        <li>
+        <li v-if="$i18n.locale === 'ja'">
           <router-link to="/login">{{ $t('header.login') }}</router-link>
         </li>
         <li>
@@ -44,7 +44,7 @@
                 <v-icon right>mdi-chevron-down</v-icon>
               </div>
             </template>
-            <v-list>
+            <v-list style="cursor: pointer">
               <v-list-item>
                 <v-list-item-title @click="changeLocale('ja')">{{
                   $t('header.japanese')
@@ -114,5 +114,6 @@ onMounted(async () => {
 }
 .change-locale-btn {
   color: #057857;
+  cursor: pointer;
 }
 </style>
