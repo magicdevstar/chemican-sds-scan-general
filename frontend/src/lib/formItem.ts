@@ -2965,7 +2965,7 @@ export const section15List = [
     value: '船舶安全法 ; - ; Ship Safety Law ; -',
     lawId: 100120000,
     regulation1Id: 0,
-    regulationId: 0,
+    regulation2Id: 0,
     regulation3Id: 0,
     regulation4Id: 0,
     regulation5Id: 0,
