@@ -2263,7 +2263,7 @@ export const section15List = [
     lawId: 100040000,
     regulation1Id: 200040003,
     regulation2Id: 300040005,
-    regulation3Id: 400040003,
+    regulation3Id: 400040005,
     regulation4Id: 500040000,
     regulation5Id: 0,
     children: [
@@ -2286,7 +2286,7 @@ export const section15List = [
     lawId: 100040000,
     regulation1Id: 200040003,
     regulation2Id: 300040005,
-    regulation3Id: 400040003,
+    regulation3Id: 400040005,
     regulation4Id: 500040001,
     regulation5Id: 0,
     children: [
