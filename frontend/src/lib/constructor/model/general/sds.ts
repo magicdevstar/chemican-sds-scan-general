@@ -112,7 +112,7 @@ export const NewSdsSection3: SdsSection3 = {
   id: 0,
   sds_id: '',
   sds_product_id: 0,
-  composition: '',
+  composition_id: 0,
   created_at: '',
   updated_at: '',
   deleted_at: null,

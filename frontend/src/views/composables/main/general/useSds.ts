@@ -272,7 +272,7 @@ export const useSdsComposable = (): any => {
             created_at: x.sds_section3.created_at,
             updated_at: x.sds_section3.updated_at,
             deleted_at: x.sds_section3.deleted_at,
-            composition: x.sds_section3.composition,
+            composition_id: x.sds_section3.composition_id,
             material_list: x.sds_section3.material_list.map((s3) => {
               return {
                 id: s3.id,

@@ -563,7 +563,7 @@ const addProduct = (): void => {
         id: 0,
         sds_id: '',
         sds_product_id: 0,
-        composition: 'なし',
+        composition_id: 0,
         material_list: [],
         created_at: '',
         updated_at: '',
