@@ -117,6 +117,7 @@
       <BottomSheet
         :selectedSds="sdsSelectedBottomSheetCheckedSum"
         :isDownloadable="false"
+        @delete="deleteSelectedSds"
       />
     </v-main>
 
@@ -215,7 +216,7 @@
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
-      @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
+      @deleteCompanySds="deleteSds(sdsDetailItem.uuid)"
       @cancelEdit="fetchCompanySds(sdsDetailItem.uuid)"
     />
   </div>
@@ -282,8 +283,11 @@ export default defineComponent({
       companyFiles.value.forEach((row) => (row.check = next));
     });
 
+    const selectedSds = computed(() => {
+      return companyFiles.value.filter((row) => row.check === true);
+    })
     const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-      return companyFiles.value.filter((row) => row.check === true).length;
+      return selectedSds.value.length;
     });
 
     const sdsDetailItem = reactive<Sds>({
@@ -710,11 +714,11 @@ export default defineComponent({
       }
     };
 
-    const deleteCompanySds = async (fileUuid: string): Promise<void> => {
+    const deleteCompanySds = async (uuidList: Array<string>): Promise<void> => {
       const res = await dispatchDeleteCompanySdses(store, {
         companyId: store.state.main.company.uuid,
         form: {
-          sds_uuid_list: [fileUuid],
+          sds_uuid_list: uuidList,
         },
       });
       if (res) {
@@ -723,6 +727,15 @@ export default defineComponent({
         await fetchCompanySdsesCountWithCondition();
       }
     };
+
+    const deleteSelectedSds = async (): Promise<void> => {
+      const uuidList = selectedSds.value.map(s => s.uuid);
+      await deleteCompanySds(uuidList)
+    }
+
+    const deleteSds = async (fileUuid: string): Promise<void> => {
+      await deleteCompanySds([fileUuid])
+    }
 
     const confirmSave = (event): void => {
       if (isEditing.value) {
@@ -765,7 +778,8 @@ export default defineComponent({
       hasNextSds,
       showPdf,
       showSdsDetail,
-      deleteCompanySds,
+      deleteSelectedSds,
+      deleteSds,
       updateCompanySds,
       resetPagenation,
       resetSearchForm,

@@ -106,8 +106,10 @@
       </div>
 
       <BottomSheet
+        :isExportable="true"
         :selectedSds="sdsSelectedBottomSheetCheckedSum"
         @delete="doDeleteCompanySdses"
+        @export="exportSelectedSds"
       />
     </v-main>
     <SdsTableDrawer
@@ -190,6 +192,7 @@
 </template>
 
 <script lang="ts">
+import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
@@ -209,6 +212,7 @@ import {
   dispatchPutDynamicListResult,
   dispatchPostDynamicListResult,
   dispatchDeleteDynamicListResult,
+  dispatchGetCompanySdsesAsExcel,
 } from '@/store/main/actionsMain';
 import {
   useSdsComposable,
@@ -316,8 +320,12 @@ export default defineComponent({
       sdses.value.forEach((row) => (row.check = next));
     });
 
+    const selectedSds = computed(() => {
+      return sdses.value.filter((row) => row.check === true);
+    })
+
     const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-      return sdses.value.filter((row) => row.check === true).length;
+      return selectedSds.value.length;
     });
 
     const currentIndex = ref(0);
@@ -1076,6 +1084,25 @@ export default defineComponent({
       }
     };
 
+    const exportSelectedSds = async (): Promise<void> => {
+      const res = await dispatchGetCompanySdsesAsExcel(store, {
+        companyId: store.state.main.company.uuid,
+        statusIdList: [
+          StatusId.SECOND_CHECK_DONE.value,
+          StatusId.PROCESSED.value,
+          StatusId.COMPLETED.value,
+        ],
+        sdsUuidList: selectedSds.value.map(sds => sds.uuid),
+      });
+      if (res && res.data) {
+        commitAddNotification(store, {
+          content:
+            'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
+          color: 'success',
+        });
+      }
+    };
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
@@ -1160,6 +1187,7 @@ export default defineComponent({
       editDynamicListResult,
       addDynamicListResult,
       deleteDynamicListResult,
+      exportSelectedSds,
     };
   },
 });

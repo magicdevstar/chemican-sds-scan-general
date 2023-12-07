@@ -1022,13 +1022,15 @@ export const actionsMain = {
     payload: {
       companyId: string;
       statusIdList: Array<number>;
+      sdsUuidList?: Array<string>;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
-        payload.statusIdList
+        payload.statusIdList,
+        payload.sdsUuidList
       );
 
       return response;

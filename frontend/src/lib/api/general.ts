@@ -255,10 +255,11 @@ export const generalApi = {
   async getCompanySdsesExport(
     token: string,
     companyId: string,
-    statusIdList: Array<number>
+    statusIdList: Array<number>,
+    sdsUuidList?: Array<string>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList },
+      { status_id_list: statusIdList, sds_uuid_list: sdsUuidList },
       { indices: false }
     );
 
