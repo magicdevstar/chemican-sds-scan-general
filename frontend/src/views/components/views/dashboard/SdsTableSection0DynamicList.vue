@@ -207,12 +207,12 @@ const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (
     e: 'editDynamicListResult',
-    sdsId: str,
+    sdsId: string,
     dynamicListId: number,
     dynamicListResult: SdsDynamicListResult
   ): void;
-  (e: 'addDynamicListResult', sdsId: str, dynamicListId: number): void;
-  (e: 'deleteDynamicListResult', sdsId: str, dynamicListId: number): void;
+  (e: 'addDynamicListResult', sdsId: string, dynamicListId: number): void;
+  (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: number): void;
 }>();
 
 const setDynamicListResult = (index): void => {
