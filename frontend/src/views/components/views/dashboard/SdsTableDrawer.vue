@@ -213,38 +213,20 @@
             />
           </v-card>
           <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">2. 危険有害性の要約</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-            </v-card-text>
-            <SdsTableSection2Ghs
-              :isValid.sync="isValidSection2Ghs[productIndex]"
-              :isEditing="isEditing"
-              v-if="!!products[productIndex]"
-              :sdsSection2Ghs="products[productIndex].sds_section2_ghs"
-              :reproductiveToxicities="
-                products[productIndex].sds_section2_ghs_reproductive_toxicities
-              "
-              :specificTargetOrganToxicitySingleExposures="
-                products[productIndex]
-                  .sds_section2_ghs_toxicity_single_exposures
-              "
-              :specificTargetOrganToxicityRepeatedExposures="
-                products[productIndex]
-                  .sds_section2_ghs_toxicity_repeated_exposures
-              "
-              @update:sdsSection2Ghs="updateSection2Ghs"
-              @update:reproductiveToxicities="updateReproductiveToxicities"
-              @update:specificTargetOrganToxicitySingleExposures="
-                updateSpecificTargetOrganToxicitySingleExposures
-              "
-              @update:specificTargetOrganToxicityRepeatedExposures="
-                updateSpecificTargetOrganToxicityRepeatedExposures
-              "
-            />
-          </v-card>
+              <v-card-text>
+                <div class="content-subtitle">2. 危険有害性の要約</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
+                <v-divider></v-divider>
+                <SdsTableSection2Ghs
+                  v-if="products.length"
+                  :isEditing="isEditing"
+                  :sdsSection2List="products[productIndex].sds_section2_list"
+                  @update:sdsSection2List="updateSection2"
+                />
+              </v-card-text>
+            </v-card>
           <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
             <v-card-text>
               <div class="content-subtitle">2. GHSラベル</div>
@@ -448,10 +430,7 @@ SdsProduct,
 SdsSection15,
 SdsSection1Importer,
 SdsSection1Manufacturer,
-SdsSection2Ghs,
-SdsSection2GhsReproductiveToxicity,
-SdsSection2GhsToxicityRepeatedExposure,
-SdsSection2GhsToxicitySingleExposure,
+SdsSection2,
 SdsSection2Label,
 SdsSection3,
 SdsSection8,
@@ -460,14 +439,13 @@ SdsSection8DNELDMEL,
 SdsSection8JSOH,
 SdsSection9,
 SdsSection9BoilingPoint,
-SdsSection9FlashPoint,
+SdsSection9FlashPoint
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
 
 import { StatusId } from '@/lib/enum';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
-import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
@@ -759,9 +737,9 @@ const updateSection1Importers = (e: Array<SdsSection1Importer>) => {
   emits('update:products', updatedData);
 };
 
-const updateSection2Ghs = (e: SdsSection2Ghs) => {
+const updateSection2 = (e: Array<SdsSection2>) => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs = e;
+  updatedData[productIndex.value].sds_section2_list = e;
 
   emits('update:products', updatedData);
 };
@@ -769,35 +747,6 @@ const updateSection2Ghs = (e: SdsSection2Ghs) => {
 const updateSection2Label = (e: SdsSection2Label) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_label = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateReproductiveToxicities = (
-  e: Array<SdsSection2GhsReproductiveToxicity>
-) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateSpecificTargetOrganToxicitySingleExposures = (
-  e: Array<SdsSection2GhsToxicitySingleExposure>
-) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs_toxicity_single_exposures =
-    e;
-
-  emits('update:products', updatedData);
-};
-
-const updateSpecificTargetOrganToxicityRepeatedExposures = (
-  e: Array<SdsSection2GhsToxicityRepeatedExposure>
-) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs_toxicity_repeated_exposures =
-    e;
 
   emits('update:products', updatedData);
 };
@@ -974,7 +923,6 @@ const lastUpdatedAt = computed((): string => {
   updatedAtList.push(props.updatedAt);
   for (const product of props.products) {
     updatedAtList.push(product.updated_at);
-    updatedAtList.push(product.sds_section2_ghs.updated_at);
     updatedAtList.push(product.sds_section2_label.updated_at);
     updatedAtList.push(
       ...product.sds_section1_importers.map((x) => x.updated_at)
@@ -983,17 +931,7 @@ const lastUpdatedAt = computed((): string => {
       ...product.sds_section1_manufacturers.map((x) => x.updated_at)
     );
     updatedAtList.push(
-      ...product.sds_section2_ghs_reproductive_toxicities.map(
-        (x) => x.updated_at
-      )
-    );
-    updatedAtList.push(
-      ...product.sds_section2_ghs_toxicity_repeated_exposures.map(
-        (x) => x.updated_at
-      )
-    );
-    updatedAtList.push(
-      ...product.sds_section2_ghs_toxicity_single_exposures.map(
+      ...product.sds_section2_list.map(
         (x) => x.updated_at
       )
     );
@@ -1059,9 +997,6 @@ onBeforeMount(() => {
       return true;
     });
   });
-  isValidSection2Ghs.value = props.products.map((product) => {
-    return true;
-  });
   isValidSection2Label.value = props.products.map((product) => {
     return true;
   });
@@ -1110,9 +1045,6 @@ watch(
         return product.sds_section1_manufacturers.map((x) => {
           return true;
         });
-      });
-      isValidSection2Ghs.value = props.products.map((product) => {
-        return true;
       });
       isValidSection2Label.value = props.products.map((product) => {
         return true;

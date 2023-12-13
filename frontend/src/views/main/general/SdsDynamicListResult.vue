@@ -583,58 +583,27 @@ export default defineComponent({
                 };
               }
             ),
-            sds_section2_ghs: {
-              id: x.sds_section2_ghs.id,
-              sds_id: x.sds_section2_ghs.sds_id,
-              sds_product_id: x.sds_section2_ghs.sds_product_id,
-              explosives: x.sds_section2_ghs.explosives,
-              flammable_gases: x.sds_section2_ghs.flammable_gases,
-              aerosols: x.sds_section2_ghs.aerosols,
-              oxidizing_gases: x.sds_section2_ghs.oxidizing_gases,
-              gases_under_pressure: x.sds_section2_ghs.gases_under_pressure,
-              flammable_liquids: x.sds_section2_ghs.flammable_liquids,
-              flammable_solids: x.sds_section2_ghs.flammable_solids,
-              self_reactive: x.sds_section2_ghs.self_reactive,
-              pyrophoric_liquids: x.sds_section2_ghs.pyrophoric_liquids,
-              pyrophoric_solids: x.sds_section2_ghs.pyrophoric_solids,
-              self_heating: x.sds_section2_ghs.self_heating,
-              substances_and_mixtures:
-                x.sds_section2_ghs.substances_and_mixtures,
-              oxidizing_liquids: x.sds_section2_ghs.oxidizing_liquids,
-              oxidizing_solids: x.sds_section2_ghs.oxidizing_solids,
-              organic_peroxides: x.sds_section2_ghs.organic_peroxides,
-              corrosive_to_metals: x.sds_section2_ghs.corrosive_to_metals,
-              desensitized_explosives:
-                x.sds_section2_ghs.desensitized_explosives,
-              acute_toxicity_oral: x.sds_section2_ghs.acute_toxicity_oral,
-              acute_toxicity_dermal: x.sds_section2_ghs.acute_toxicity_dermal,
-              acute_toxicity_inhalation_gases:
-                x.sds_section2_ghs.acute_toxicity_inhalation_gases,
-              acute_toxicity_inhalation_vapours:
-                x.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-              acute_toxicity_inhalation_dusts:
-                x.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-              acute_toxicity_inhalation_mists:
-                x.sds_section2_ghs.acute_toxicity_inhalation_mists,
-              skin_corrosion_irritation:
-                x.sds_section2_ghs.skin_corrosion_irritation,
-              serious_eye_damage_irritation:
-                x.sds_section2_ghs.serious_eye_damage_irritation,
-              respiratory_sensitization:
-                x.sds_section2_ghs.respiratory_sensitization,
-              skin_sensitization: x.sds_section2_ghs.skin_sensitization,
-              germ_cell_mutagenicity: x.sds_section2_ghs.germ_cell_mutagenicity,
-              carcinogenicity: x.sds_section2_ghs.carcinogenicity,
-              aspiration_hazard: x.sds_section2_ghs.aspiration_hazard,
-              hazardous_to_the_aquatic_environment_acute:
-                x.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-              hazardous_to_the_aquatic_environment_long_term:
-                x.sds_section2_ghs
-                  .hazardous_to_the_aquatic_environment_long_term,
-              hazardous_to_the_ozone_layer:
-                x.sds_section2_ghs.hazardous_to_the_ozone_layer,
-              deleted_at: x.sds_section2_ghs.deleted_at,
-            },
+            sds_section2_list: x.sds_section2_list.map((x) => {
+              return {
+                id: x.id,
+                sds_id: x.sds_id,
+                sds_product_id: x.sds_product_id,
+                item_id: x.item_id,
+                category_id: x.category_id,
+                deleted_at: x.deleted_at,
+                sds_section2_hazard_list: x.sds_section2_hazard_list.map(
+                  (y) => {
+                    return {
+                      id: y.id,
+                      sds_id: y.sds_id,
+                      sds_section2_id: y.sds_section2_id,
+                      hazard_id: y.hazard_id,
+                      deleted_at: y.deleted_at,
+                    };
+                  }
+                ),
+              };
+            }),
             sds_section2_label: {
               id: x.sds_section2_label.id,
               sds_id: x.sds_section2_label.sds_id,
@@ -651,36 +620,6 @@ export default defineComponent({
               signal_words: x.sds_section2_label.signal_words,
               deleted_at: x.sds_section2_label.deleted_at,
             },
-            sds_section2_ghs_reproductive_toxicities:
-              x.sds_section2_ghs_reproductive_toxicities.map((r) => {
-                return {
-                  id: r.id,
-                  sds_id: r.sds_id,
-                  sds_product_id: r.sds_product_id,
-                  text: r.text,
-                  deleted_at: r.deleted_at,
-                };
-              }),
-            sds_section2_ghs_toxicity_single_exposures:
-              x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
-                return {
-                  id: r.id,
-                  sds_id: r.sds_id,
-                  sds_product_id: r.sds_product_id,
-                  text: r.text,
-                  deleted_at: r.deleted_at,
-                };
-              }),
-            sds_section2_ghs_toxicity_repeated_exposures:
-              x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
-                return {
-                  id: r.id,
-                  sds_id: r.sds_id,
-                  sds_product_id: r.sds_product_id,
-                  text: r.text,
-                  deleted_at: r.deleted_at,
-                };
-              }),
             sds_section3: {
               id: x.sds_section3.id,
               sds_id: x.sds_section3.sds_id,
