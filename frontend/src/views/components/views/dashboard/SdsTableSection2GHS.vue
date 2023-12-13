@@ -1,1332 +1,196 @@
 <template>
-  <v-form
-    class="sds-table-section2"
-    v-model="isValid"
-    @input="updateIsValid"
-    ref="form"
-  >
-    <v-simple-table class="pa-5">
-      <tbody>
-        <tr>
-          <td class="content-item-title col-4">爆発物</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsBombList"
-              :value="explosivesValue"
-              @change="updateExplosives"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="explosives"
-              label="爆発物(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">可燃性ガス</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsFlammableGasesList"
-              :value="flammableGasesValue"
-              @change="updateFlammableGases"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="flammableGases"
-              label="可燃性ガス(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">エアゾール</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAerosolsList"
-              :value="aerosolsValue"
-              @change="updateAerosols"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="aerosols"
-              label="エアゾール(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">酸化性ガス</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsOxidizingGasesList"
-              :value="oxidizingGasesValue"
-              @change="updateOxidizingGases"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="oxidizingGases"
-              label="酸化性ガス(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">高圧ガス</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsGasesUnderPressureList"
-              :value="gasesUnderPressureValue"
-              @change="updateGasesUnderPressure"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="gasesUnderPressure"
-              label="高圧ガス(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">引火性液体</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsFlammableLiquidsList"
-              :value="flammableLiquidsValue"
-              @change="updateFlammableLiquids"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="flammableLiquids"
-              label="引火性液体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">可燃性固体</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsFlammableSolidsList"
-              :value="flammableSolidsValue"
-              @change="updateFlammableSolids"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="flammableSolids"
-              label="可燃性固体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">自己反応性化学品</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsSelfReactiveList"
-              :value="selfReactiveValue"
-              @change="updateSelfReactive"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="selfReactive"
-              label="自己反応性化学品(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">自然発火性液体</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsPyrophoricLiquidsList"
-              :value="pyrophoricLiquidsValue"
-              @change="updatePyrophoricLiquids"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="pyrophoricLiquids"
-              label="自然発火性液体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">自然発火性固体</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsPyrophoricSolidsList"
-              :value="pyrophoricSolidsValue"
-              @change="updatePyrophoricSolids"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="pyrophoricSolids"
-              label="自然発火性固体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">自己発熱性化学品</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsSelfHeatingList"
-              :value="selfHeatingValue"
-              @change="updateSelfHeating"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="selfHeating"
-              label="自己発熱性化学品(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">水反応可燃性化学品</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsSubstancesAndMixturesList"
-              :value="substancesAndMixturesValue"
-              @change="updateSubstancesAndMixtures"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="substancesAndMixtures"
-              label="水反応可燃性化学品(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">酸化性液体</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsOxidizingLiquidsList"
-              :value="oxidizingLiquidsValue"
-              @change="updateOxidizingLiquids"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="oxidizingLiquids"
-              label="酸化性液体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">酸化性固体</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsOxidizingSolidsList"
-              :value="oxidizingSolidsValue"
-              @change="updateOxidizingSolids"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="oxidizingSolids"
-              label="酸化性固体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">有機過酸化物</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsOrganicPeroxidesList"
-              :value="organicPeroxidesValue"
-              @change="updateOrganicPeroxides"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="organicPeroxides"
-              label="有機過酸化物(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">金属腐食性化学品</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsCorrosiveToMetalsList"
-              :value="corrosiveToMetalsValue"
-              @change="updateCorrosiveToMetals"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="corrosiveToMetals"
-              label="金属腐食性化学品(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">鈍性化爆発物</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsDesensitizedExplosivesList"
-              :value="desensitizedExplosivesValue"
-              @change="updateDesensitizedExplosives"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="desensitizedExplosives"
-              label="鈍性化爆発物(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">急性毒性（経口）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAcuteToxicityOralList"
-              :value="acuteToxicityOralValue"
-              @change="updateAcuteToxicityOral"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="acuteToxicityOral"
-              label="急性毒性（経口）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">急性毒性（経皮）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAcuteToxicityDermalList"
-              :value="acuteToxicityDermalValue"
-              @change="updateAcuteToxicityDermal"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="acuteToxicityDermal"
-              label="急性毒性（経皮）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">急性毒性（吸入：ガス）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAcuteToxicityInhalationGasesList"
-              :value="acuteToxicityInhalationGasesValue"
-              @change="updateAcuteToxicityInhalationGases"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="acuteToxicityInhalationGases"
-              label="急性毒性（吸入：ガス）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">急性毒性（吸入：蒸気）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAcuteToxicityInhalationVapoursList"
-              :value="acuteToxicityInhalationVapoursValue"
-              @change="updateAcuteToxicityInhalationVapours"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="acuteToxicityInhalationVapours"
-              label="急性毒性（吸入：蒸気）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">急性毒性（吸入：粉塵）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAcuteToxicityInhalationDustsList"
-              :value="acuteToxicityInhalationDustsValue"
-              @change="updateAcuteToxicityInhalationDusts"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="acuteToxicityInhalationDusts"
-              label="急性毒性（吸入：粉塵）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">急性毒性（吸入：ミスト）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAcuteToxicityInhalationMistsList"
-              :value="acuteToxicityInhalationMistsValue"
-              @change="updateAcuteToxicityInhalationMists"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="acuteToxicityInhalationMists"
-              label="急性毒性（吸入：ミスト）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">皮膚腐食性／刺激性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsSkinCorrosionIrritationList"
-              :value="skinCorrosionIrritationValue"
-              @change="updateSkinCorrosionIrritation"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="skinCorrosionIrritation"
-              label="皮膚腐食性／刺激性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">
-            眼に対する重篤な損傷性／眼刺激性
-          </td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsSeriousEyeDamageIrritationList"
-              :value="seriousEyeDamageIrritationValue"
-              @change="updateSeriousEyeDamageIrritation"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="seriousEyeDamageIrritation"
-              label="眼に対する重篤な損傷性／眼刺激性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">呼吸器感作性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsRespiratorySensitizationList"
-              :value="respiratorySensitizationValue"
-              @change="updateRespiratorySensitization"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="respiratorySensitization"
-              label="呼吸器感作性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">皮膚感作性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsSkinSensitizationList"
-              :value="skinSensitizationValue"
-              @change="updateSkinSensitization"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="skinSensitization"
-              label="皮膚感作性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">生殖細胞変異原性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsGermCellMutagenicityList"
-              :value="germCellMutagenicityValue"
-              @change="updateGermCellMutagenicity"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="germCellMutagenicity"
-              label="生殖細胞変異原性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">発がん性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsCarcinogenicityList"
-              :value="carcinogenicityValue"
-              @change="updateCarcinogenicity"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="carcinogenicity"
-              label="発がん性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">生殖毒性</td>
-          <td>
-            <v-row
-              v-for="(toxicity, i) in reproductiveToxicities"
-              style="position: relative"
-              v-show="!toxicity.deleted_at"
-            >
-              <v-col
-                cols="1"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
+  <div>
+    <v-data-table
+      :headers="headerSection2"
+      :items="sdsSection2List"
+      :items-per-page="sdsSection2List.length"
+      hide-default-footer
+      no-data-text="データが登録されていません"
+      data-cy="sds_table_section2_admin_section2_data-table"
+      class="primary-bg"
+    >
+      <template v-slot:header.action>
+        <v-menu v-if="isEditing" min-width="400">
+          <template v-slot:activator="menuActivator">
+            <v-tooltip bottom>
+              <template v-slot:activator="tooltipActivator">
                 <v-btn
-                  fab
-                  color="error"
                   x-small
-                  outlined
-                  @click="
-                    openDeleteSection2ReproductiveToxicityModal(),
-                      (selectedReproductiveToxicityIndex = i)
-                  "
-                >
-                  <v-icon> mdi-delete </v-icon>
-                </v-btn>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="section2GhsReproductiveToxicitiesList"
-                  :value="reproductiveToxicitiesValue(toxicity.text)"
-                  @change="
-                    updateReproductiveToxicities(
-                      $event,
-                      reproductiveHazardsValue(toxicity.text),
-                      i
-                    )
-                  "
-                  :rules="[hasNoNullText, required]"
-                  name="reproductiveToxicity"
-                  label="生殖毒性"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :input-value="comboboxActivator.selected"
-                          small
-                          :readonly="!isEditing"
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="section2GhsReproductiveHazardsList"
-                  :value="reproductiveHazardsValue(toxicity.text)"
-                  @change="
-                    updateReproductiveHazards(
-                      $event,
-                      reproductiveToxicitiesValue(toxicity.text),
-                      i
-                    )
-                  "
-                  :rules="[hasNoNullTextArray]"
-                  name="specificTargetOrganToxicityRepeatedExposureHazard"
-                  label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                  multiple
-                  deletable-chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :input-value="comboboxActivator.selected"
-                          small
-                          :close="isEditing"
-                          :readonly="!isEditing"
-                          @click:close="
-                            comboboxActivator.parent.selectItem(
-                              comboboxActivator.item
-                            )
-                          "
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-            </v-row>
-            <v-row class="my-1">
-              <v-col
-                cols="12"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
-                  block
-                  outlined
-                  color="primary"
-                  width="100%"
-                  @click="openAddSection2ReproductiveToxicityModal"
-                >
-                  <v-icon> mdi-plus </v-icon>危険有害性情報を追加
-                </v-btn>
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">
-            特定標的臓器・全身毒性（単回ばく露）
-          </td>
-          <td>
-            <v-row
-              v-for="(
-                exposure, i
-              ) in specificTargetOrganToxicitySingleExposures"
-              style="position: relative"
-              v-show="!exposure.deleted_at"
-            >
-              <v-col
-                cols="1"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
                   fab
-                  color="error"
-                  x-small
                   outlined
-                  @click="
-                    openDeleteSection2SingleExposureModal(),
-                      (selectedSingleExposureIndex = i)
-                  "
-                >
-                  <v-icon> mdi-delete </v-icon>
-                </v-btn>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="
-                    section2GhsSpecificTargetOrganToxicitySingleExposuresList
-                  "
-                  :value="
-                    specificTargetOrganToxicitySingleExposuresValue(
-                      exposure.text
-                    )
-                  "
-                  @change="
-                    updateSpecificTargetOrganToxicitySingleExposures(
-                      $event,
-                      specificTargetOrganToxicitySingleExposuresHazardsValue(
-                        exposure.text
-                      ),
-                      i
-                    )
-                  "
-                  :rules="[hasNoNullText, required]"
-                  name="specificTargetOrganToxicitySingleExposures"
-                  label="特定標的臓器・全身毒性（単回曝露）"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :input-value="comboboxActivator.selected"
-                          small
-                          :readonly="!isEditing"
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="
-                    section2GhsSpecificTargetOrganToxicitySingleHazardsList
-                  "
-                  :value="
-                    specificTargetOrganToxicitySingleExposuresHazardsValue(
-                      exposure.text
-                    )
-                  "
-                  @change="
-                    updateSpecificTargetOrganToxicitySingleExposuresHazards(
-                      $event,
-                      specificTargetOrganToxicitySingleExposuresValue(
-                        exposure.text
-                      ),
-                      i
-                    )
-                  "
-                  :rules="[hasNoNullTextArray]"
-                  name="specificTargetOrganToxicityRepeatedExposureHazard"
-                  label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                  multiple
-                  deletable-chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :input-value="comboboxActivator.selected"
-                          small
-                          :close="isEditing"
-                          :readonly="!isEditing"
-                          @click:close="
-                            comboboxActivator.parent.selectItem(
-                              comboboxActivator.item
-                            )
-                          "
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-            </v-row>
-            <v-row class="my-1">
-              <v-col
-                cols="12"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
-                  block
-                  outlined
+                  depressed
                   color="primary"
-                  width="100%"
-                  @click="openAddSection2SingleExposureModal"
+                  v-bind="{...tooltipActivator.attrs, ...menuActivator.attrs}"
+                  v-on="{...tooltipActivator.on, ...menuActivator.on}"
                 >
-                  <v-icon> mdi-plus </v-icon>危険有害性情報を追加
+                  <v-icon>mdi-menu</v-icon>
                 </v-btn>
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">
-            特定標的臓器・全身毒性（反復ばく露）
-          </td>
-          <td>
-            <v-row
-              v-for="(
-                exposure, i
-              ) in specificTargetOrganToxicityRepeatedExposures"
-              style="position: relative"
-              v-show="!exposure.deleted_at"
-            >
-              <v-col
-                cols="1"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
-                  fab
-                  color="error"
-                  x-small
-                  outlined
-                  @click="
-                    openDeleteSection2RepeatedExposureModal(),
-                      (selectedRepeatedExposureIndex = i)
-                  "
-                >
-                  <v-icon> mdi-delete </v-icon>
-                </v-btn>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="
-                    section2GhsSpecificTargetOrganToxicityRepeatedExposuresList
-                  "
-                  :value="
-                    specificTargetOrganToxicityRepeatedExposuresValue(
-                      exposure.text
-                    )
-                  "
-                  @change="
-                    updateSpecificTargetOrganToxicityRepeatedExposures(
-                      $event,
-                      specificTargetOrganToxicityRepeatedExposuresHazardsValue(
-                        exposure.text
-                      ),
-                      i
-                    )
-                  "
-                  :rules="[hasNoNullText, required]"
-                  name="specificTargetOrganToxicityRepeatedExposures"
-                  label="特定標的臓器・全身毒性（反復曝露）"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :input-value="comboboxActivator.selected"
-                          small
-                          :readonly="!isEditing"
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-              <v-col cols="5">
-                <v-combobox
-                  :readonly="!isEditing"
-                  :items="
-                    section2GhsSpecificTargetOrganToxicityRepeatedHazardsList
-                  "
-                  :value="
-                    specificTargetOrganToxicityRepeatedExposuresHazardsValue(
-                      exposure.text
-                    )
-                  "
-                  @change="
-                    updateSpecificTargetOrganToxicityRepeatedExposuresHazards(
-                      $event,
-                      specificTargetOrganToxicityRepeatedExposuresValue(
-                        exposure.text
-                      ),
-                      i
-                    )
-                  "
-                  :rules="[hasNoNullTextArray]"
-                  name="specificTargetOrganToxicityRepeatedExposureHazard"
-                  label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-                  type="text"
-                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                  chips
-                  multiple
-                  deletable-chips
-                >
-                  <template v-slot:selection="comboboxActivator">
-                    <v-tooltip bottom>
-                      <template v-slot:activator="tooltipActivator">
-                        <v-chip
-                          v-bind="{
-                            ...comboboxActivator.attrs,
-                            ...tooltipActivator.attrs,
-                          }"
-                          v-on="tooltipActivator.on"
-                          :input-value="comboboxActivator.selected"
-                          small
-                          :close="isEditing"
-                          :readonly="!isEditing"
-                          @click:close="
-                            comboboxActivator.parent.selectItem(
-                              comboboxActivator.item
-                            )
-                          "
-                        >
-                          <span>
-                            {{ comboboxActivator.item }}
-                          </span>
-                        </v-chip>
-                      </template>
-                      <span>{{ comboboxActivator.item }}</span>
-                    </v-tooltip>
-                  </template>
-                </v-combobox>
-              </v-col>
-            </v-row>
-            <v-row class="my-1">
-              <v-col
-                cols="12"
-                class="d-flex justify-center align-center"
-                v-if="isEditing"
-              >
-                <v-btn
-                  block
-                  outlined
-                  color="primary"
-                  width="100%"
-                  @click="openAddSection2RepeatedExposureModal"
-                >
-                  <v-icon> mdi-plus </v-icon>危険有害性情報を追加
-                </v-btn>
-              </v-col>
-            </v-row>
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">誤えん有害性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsAspirationHazardList"
-              :value="aspirationHazardValue"
-              @change="updateAspirationHazard"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="aspirationHazard"
-              label="誤えん有害性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">水生環境有害性　短期（急性）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsHazardousToTheAquaticEnvironmentAcuteList"
-              :value="hazardousToTheAquaticEnvironmentAcuteValue"
-              @change="updateHazardousToTheAquaticEnvironmentAcute"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="hazardousToTheAquaticEnvironmentAcute"
-              label="水生環境有害性 短期（急性）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">水生環境有害性　長期（慢性）</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsHazardousToTheAquaticEnvironmentLongTermList"
-              :value="hazardousToTheAquaticEnvironmentLongTermValue"
-              @change="updateHazardousToTheAquaticEnvironmentLongTerm"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="hazardousToTheAquaticEnvironmentLongTerm"
-              label="水生環境有害性 長期（慢性）(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">オゾン層への有害性</td>
-          <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :items="section2GhsHazardousToTheOzoneLayerList"
-              :value="hazardousToTheOzoneLayerValue"
-              @change="updateHazardousToTheOzoneLayer"
-              :rules="[hasNoNullTextArray, requiredSelection]"
-              name="hazardousToTheOzoneLayer"
-              label="オゾン層への有害性(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
-              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-              multiple
-              deletable-chips
-            />
-          </td>
-        </tr>
-      </tbody>
-    </v-simple-table>
-    <v-dialog
-      v-if="isEditing && addSection2ReproductiveToxicityModal"
-      v-model="addSection2ReproductiveToxicityModal"
-      width="800"
-    >
-      <v-card>
-        <v-card-title class="text-h5 lighten-2">
-          生殖毒性を入力してください
-        </v-card-title>
+              </template>
+              <span>一括編集メニュー</span>
+            </v-tooltip>
+          </template>
 
-        <v-divider></v-divider>
-        <v-card-text>
-          <SdsSection2GHSReproductiveToxicityForm
-            :isEditing="isEditing"
-            :isValid.sync="isValidNewReproductiveToxicity"
-            :text.sync="newReproductiveToxicity.text"
-          />
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="closeAddSection2ReproductiveToxicityModal()"
-          >
-            キャンセル
-          </v-btn>
-          <v-spacer></v-spacer>
-
-          <v-btn
-            color="primary"
-            text
-            :disabled="!isValidNewReproductiveToxicity"
-            @click="
-              addReproductiveToxicities();
-              clearNewReproductiveToxicitiesForm();
-              closeAddSection2ReproductiveToxicityModal();
-            "
-          >
-            追加する
-          </v-btn>
-        </v-card-actions>          
-      </v-card>
-    </v-dialog>
-    <v-dialog
-      v-if="isEditing && addSection2SingleExposureModal"
-      v-model="addSection2SingleExposureModal"
-      width="800"
-    >
-      <v-card>
-        <v-card-title class="text-h5 lighten-2">
-          特定標的臓器・全身毒性（単回ばく露）のデータを入力してください
-        </v-card-title>
-
-        <v-divider></v-divider>
-
-        <v-card-text>
-          <SdsSection2GHSSingleExposureForm
-            :isEditing="isEditing"
-            :isValid.sync="isValidNewSingleExposure"
-            :text.sync="newSingleExposure.text"
-          />
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="closeAddSection2SingleExposureModal()"
-            >
-            キャンセル
-          </v-btn>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            text
-            :disabled="!isValidNewSingleExposure"
-            @click="
-              addSpecificTargetOrganToxicitySingleExposures();
-              clearNewSpecificTargetOrganToxicitySingleExposuresForm();
-              closeAddSection2SingleExposureModal();
-            "
-          >
-            追加する
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-    <v-dialog
-      v-if="isEditing && addSection2RepeatedExposureModal"
-      v-model="addSection2RepeatedExposureModal"
-      width="800"
-    >
-      <v-card>
-        <v-card-title class="text-h5 lighten-2">
-          特定標的臓器・全身毒性（反復ばく露）を入力してください
-        </v-card-title>
-
-        <v-divider></v-divider>
-
-        <v-card-text>
-          <SdsSection2GHSRepeatedExposureForm
-            :isEditing="isEditing"
-            :isValid.sync="isValidNewRepeatedExposure"
-            :text.sync="newRepeatedExposure.text"
-          />
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="closeAddSection2RepeatedExposureModal()"
-            >
-            キャンセル
-          </v-btn>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            text
-            :disabled="!isValidNewRepeatedExposure"
-            @click="
-              addSpecificTargetOrganToxicityRepeatedExposure();
-              clearNewSpecificTargetOrganToxicityRepeatedExposureForm();
-              closeAddSection2RepeatedExposureModal();
-            "
-          >
-            追加する
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-    <v-dialog
-      v-if="isEditing && deleteSection2ReproductiveToxicityModal"
-      v-model="deleteSection2ReproductiveToxicityModal"
-      width="500"
-    >
-      <template v-slot:activator="dialogActivator">
-        <v-btn
-          fab
-          color="error"
-          x-small
-          v-on="dialogActivator.on"
-          v-bind="dialogActivator.attr"
-          @click="openDeleteSection2ReproductiveToxicityModal()"
+          <v-list subheader>
+            <v-list-item-group color="primary">
+              <v-subheader class="text-right">物理化学的危険性
+                <v-divider inset />
+              </v-subheader>
+              <v-list-item>
+                <v-list-item-title @click="addGHSPhysicochemicalHazardAsNonClassified">
+                  区分外にする
+                </v-list-item-title>
+              </v-list-item>
+              <v-list-item>
+                <v-list-item-title @click="addGHSPhysicochemicalHazardAsHyphen">
+                  ハイフンに戻す
+                </v-list-item-title>
+              </v-list-item>
+              <v-subheader class="text-right">健康に対する有害性
+                <v-divider inset />
+              </v-subheader>
+              <v-list-item>
+                <v-list-item-title @click="addGHSHealthHazardAsNonClassified">
+                  区分外にする
+                </v-list-item-title>
+              </v-list-item>
+              <v-list-item>
+                <v-list-item-title @click="addGHSHealthHazardAsHyphen">
+                  ハイフンに戻す
+                </v-list-item-title>
+              </v-list-item>
+              <v-subheader class="text-right">環境に対する有害性
+                <v-divider inset />
+              </v-subheader>
+              <v-list-item>
+                <v-list-item-title @click="addGHSEnvironmentalHazardAsNonClassified">
+                  区分外にする
+                </v-list-item-title>
+              </v-list-item>
+              <v-list-item>
+                <v-list-item-title @click="addGHSEnvironmentalHazardAsHyphen">
+                  ハイフンに戻す
+                </v-list-item-title>
+              </v-list-item>
+              <v-subheader class="text-right">全ての項目
+                <v-divider inset />
+              </v-subheader>                            
+              <v-list-item>
+                <v-list-item-title @click="addGHSAsNonClassified">
+                  区分外にする
+                </v-list-item-title>
+              </v-list-item>
+              <v-list-item>
+                <v-list-item-title @click="addGHSAsHyphen">
+                  ハイフンに戻す
+                </v-list-item-title>
+              </v-list-item>
+            </v-list-item-group>
+          </v-list>
+        </v-menu>
+      </template>
+      <template v-slot:item.itemId="{ item }">
+        <div
+          :style="{
+            textDecoration: item.deleted_at ? 'line-through' : 'none',
+          }"
         >
-          <v-icon> mdi-minus </v-icon>
+          {{ parseSection2Item(item) }}
+        </div>
+      </template>
+      <template v-slot:item.categoryId="{ item }">
+        <div
+          :style="{
+            textDecoration: item.deleted_at ? 'line-through' : 'none',
+          }"
+        >
+          {{ parseSection2Category(item) }}
+        </div>
+      </template>
+      <template v-slot:item.hazardId="{ item }">
+        <div
+          :style="{
+            textDecoration: hazard.deleted_at ? 'line-through' : 'none',
+          }"
+          v-for="(hazard, index) in item.sds_section2_hazard_list"
+        >
+          {{ parseSection2Hazard(hazard) }}
+        </div>
+      </template>
+      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+        <v-btn
+          @click="
+            section2Index = index;
+            openEditSection2Modal();
+            bindSection2(index);
+          "
+          :disabled="!isEditing || !!item.deleted_at"
+          x-small
+          fab
+          depressed
+          outlined
+          color="primary"
+          class="mr-2"
+        >
+          <v-icon>mdi-pencil</v-icon>
+        </v-btn>
+        <v-btn
+          v-if="!item.deleted_at"
+          @click="
+            section2Index = index;
+            openDeleteSection2Modal();
+          "
+          :disabled="!isEditing || !!item.deleted_at"
+          x-small
+          fab
+          depressed
+          color="error"
+          outlined
+        >
+          <v-icon>mdi-delete</v-icon>
+        </v-btn>
+        <v-btn
+          v-else
+          :disabled="!isEditing || !item.deleted_at"
+          @click="
+            section2Index = index;
+            openRescueSection2Modal();
+          "
+          x-small
+          fab
+          depressed
+          color="primary"
+        >
+          <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
       </template>
-
-      <v-card>
-        <v-card-title class="text-h5 lighten-2">
-          生殖毒性を削除しますか
-        </v-card-title>
-
-        <v-divider></v-divider>
-
-        <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          データ:
-          {{ reproductiveToxicities[selectedReproductiveToxicityIndex].text
-          }}<br />
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn
-            color="error"
-            text
-            @click="
-              deleteReproductiveToxicities(selectedReproductiveToxicityIndex),
-                closeDeleteSection2ReproductiveToxicityModal()
-            "
-          >
-            削除する
-          </v-btn>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="gray"
-            text
-            @click="closeDeleteSection2ReproductiveToxicityModal()"
-          >
-            キャンセル
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+      <template v-slot:foot v-if="isEditing">
+        <tr>
+          <td colspan="7">
+            <v-btn
+              block
+              outlined
+              color="primary"
+              width="100%"
+              @click="openAddSection2Modal"
+            >
+              <v-icon> mdi-plus </v-icon>成分情報を追加
+            </v-btn>
+          </td>
+        </tr>
+      </template>
+    </v-data-table>
     <v-dialog
-      v-if="isEditing && deleteSection2SingleExposureModal"
-      v-model="deleteSection2SingleExposureModal"
+      v-if="isEditing && deleteSection2Modal"
+      v-model="deleteSection2Modal"
       width="500"
     >
-      <template v-slot:activator="dialogActivator">
-        <v-btn
-          fab
-          color="error"
-          x-small
-          v-on="dialogActivator.on"
-          v-bind="dialogActivator.attr"
-          @click="openDeleteSection2SingleExposureModal()"
-        >
-          <v-icon> mdi-minus </v-icon>
-        </v-btn>
-      </template>
-
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          特定標的臓器・全身毒性（単回ばく露）を削除しますか
-        </v-card-title>
-
-        <v-divider></v-divider>
-
-        <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          データ:
           {{
-            specificTargetOrganToxicitySingleExposures[
-              selectedSingleExposureIndex
-            ].text
-          }}<br />
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn
-            color="error"
-            text
-            @click="
-              deleteSpecificTargetOrganToxicitySingleExposures(
-                selectedSingleExposureIndex
-              ),
-                closeDeleteSection2SingleExposureModal()
-            "
-          >
-            削除する
-          </v-btn>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="gray"
-            text
-            @click="closeDeleteSection2SingleExposureModal()"
-          >
-            キャンセル
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-    <v-dialog
-      v-if="isEditing && deleteSection2RepeatedExposureModal"
-      v-model="deleteSection2RepeatedExposureModal"
-      width="500"
-    >
-      <template v-slot:activator="dialogActivator">
-        <v-btn
-          fab
-          color="error"
-          x-small
-          v-on="dialogActivator.on"
-          v-bind="dialogActivator.attr"
-          @click="openDeleteSection2RepeatedExposureModal()"
-        >
-          <v-icon> mdi-minus </v-icon>
-        </v-btn>
-      </template>
-
-      <v-card>
-        <v-card-title class="text-h5 lighten-2">
-          特定標的臓器・全身毒性（反復ばく露）を削除しますか
+            parseSection2Item(
+              sdsSection2List[section2Index]
+            )
+          }}を削除しますか
         </v-card-title>
 
         <v-divider></v-divider>
@@ -1334,12 +198,12 @@
         <v-card-text>
           「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
           <p>削除するデータ</p>
-          データ:
-          {{
-            specificTargetOrganToxicityRepeatedExposures[
-              selectedRepeatedExposureIndex
-            ].text
-          }}<br />
+          項目:{{
+            parseSection2Item(
+              sdsSection2List[section2Index]
+            )
+          }}
+          <br />
         </v-card-text>
 
         <v-card-actions>
@@ -1347,109 +211,178 @@
             color="error"
             text
             @click="
-              deleteSpecificTargetOrganToxicityRepeatedExposures(
-                selectedRepeatedExposureIndex
-              ),
-                closeDeleteSection2RepeatedExposureModal()
+              deleteSection2();
+              closeDeleteSection2Modal();
             "
           >
             削除する
           </v-btn>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="gray"
-            text
-            @click="closeDeleteSection2RepeatedExposureModal()"
-          >
-            キャンセル
+          <v-spacer />
+          <v-btn color="cancel" text @click="closeDeleteSection2Modal">
+            戻る
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </v-form>
+    <v-dialog
+      v-if="isEditing && rescueSection2Modal"
+      v-model="rescueSection2Modal"
+      width="500"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          {{
+            parseSection2Item(
+              sdsSection2List[section2Index]
+            )
+          }}の削除フラグを取り消しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除フラグを取り消す」をクリックすると、データの削除フラグが取り消されます。<br />
+          <p>削除フラグを取り消しするデータ</p>
+          項目:{{
+            parseSection2Item(
+              sdsSection2List[section2Index]
+            )
+          }}
+          <br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="cancel" text @click="closeRescueSection2Modal">
+            戻る
+          </v-btn>
+          <v-spacer />
+          <v-btn
+            color="primary"
+            text
+            @click="
+              rescueSection2();
+              closeRescueSection2Modal();
+            "
+          >
+            削除フラグを取り消す
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog v-if="isEditing && editSection2Modal" v-model="editSection2Modal" width="800">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          編集を行なってください
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <SdsSection2Form
+          :isEditing="isEditing"
+          :isValid.sync="isValidUpdatedSection2"
+          :categoryId.sync="updatedSection2.category_id"
+          :itemId.sync="updatedSection2.item_id"
+          :sdsSection2HazardList.sync="updatedSection2.sds_section2_hazard_list" 
+        />
+
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="
+              closeEditSection2Modal();
+              clearForm();
+            "
+          >
+            戻る
+          </v-btn>
+          <v-spacer />
+          <v-btn
+            @click="
+              updateSection2();
+              clearForm();
+              closeEditSection2Modal();
+            "
+            color="primary"
+            text
+            :disabled="!isValidUpdatedSection2"
+          >
+            変更する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog v-if="isEditing && addSection2Modal" v-model="addSection2Modal" width="800">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          危険有害性の要約情報の追加
+        </v-card-title>
+
+        <v-divider></v-divider>
+        <SdsSection2Form
+          :isEditing="isEditing"
+          :isValid.sync="isValid"
+          :categoryId.sync="newSection2.category_id"
+          :itemId.sync="newSection2.item_id"
+          :sdsSection2HazardList.sync="newSection2.sds_section2_hazard_list" 
+        />
+        <v-container>
+          <v-row>
+            <v-col aria-controls="2" class="add-button-position">
+              
+            </v-col>
+          </v-row>
+        </v-container>
+        <v-card-actions>
+          <v-btn
+            color="cancel"
+            text
+            @click="
+              closeAddSection2Modal();
+              clearForm();
+            "
+          >
+            戻る
+          </v-btn>
+          <v-spacer />
+          <v-btn
+            @click="
+              addSection2();
+              closeAddSection2Modal();
+              clearForm();
+            "
+            :disabled="!isValid"
+            text
+            color="primary"
+            data-cy="sds-table-section2-ghs__admin__add-button"
+          >
+            追加する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref, reactive, onUpdated } from 'vue';
+import { onMounted, PropType, ref, reactive, onUpdated } from 'vue';
 
-import { FormItem } from '@/interfaces/lib/model';
 import {
-  section2GhsAcuteToxicityDermalList,
-  section2GhsAcuteToxicityInhalationDustsList,
-  section2GhsAcuteToxicityInhalationGasesList,
-  section2GhsAcuteToxicityInhalationMistsList,
-  section2GhsAcuteToxicityInhalationVapoursList,
-  section2GhsAcuteToxicityOralList,
-  section2GhsAerosolsList,
-  section2GhsAspirationHazardList,
-  section2GhsBombList,
-  section2GhsCarcinogenicityList,
-  section2GhsCorrosiveToMetalsList,
-  section2GhsDesensitizedExplosivesList,
-  section2GhsFlammableGasesList,
-  section2GhsFlammableLiquidsList,
-  section2GhsFlammableSolidsList,
-  section2GhsGasesUnderPressureList,
-  section2GhsGermCellMutagenicityList,
-  section2GhsHazardousToTheAquaticEnvironmentAcuteList,
-  section2GhsHazardousToTheAquaticEnvironmentLongTermList,
-  section2GhsHazardousToTheOzoneLayerList,
-  section2GhsOrganicPeroxidesList,
-  section2GhsOxidizingGasesList,
-  section2GhsOxidizingLiquidsList,
-  section2GhsOxidizingSolidsList,
-  section2GhsPyrophoricLiquidsList,
-  section2GhsPyrophoricSolidsList,
-  section2GhsReproductiveHazardsList,
-  section2GhsReproductiveToxicitiesList,
-  section2GhsRespiratorySensitizationList,
-  section2GhsSelfHeatingList,
-  section2GhsSelfReactiveList,
-  section2GhsSeriousEyeDamageIrritationList,
-  section2GhsSkinCorrosionIrritationList,
-  section2GhsSkinSensitizationList,
-  section2GhsSpecificTargetOrganToxicityRepeatedExposuresList,
-  section2GhsSpecificTargetOrganToxicityRepeatedHazardsList,
-  section2GhsSpecificTargetOrganToxicitySingleExposuresList,
-  section2GhsSpecificTargetOrganToxicitySingleHazardsList,
-  section2GhsSubstancesAndMixturesList,
-} from '@/lib/formItem';
-import {
-  SdsSection2Ghs,
-  SdsSection2GhsReproductiveToxicity,
-  SdsSection2GhsToxicitySingleExposure,
-  SdsSection2GhsToxicityRepeatedExposure,
+  SdsSection2,
+  SdsSection2Hazard,
 } from '@/interfaces/model/general/sds';
+import { NewSdsSection2 } from '@/lib/constructor/model/general/sds';
 import {
-  NewSdsSection2GhsReproductiveToxicity,
-  NewSdsSection2GhsToxicityRepeatedExposure,
-  NewSdsSection2GhsToxicitySingleExposure,  
-} from '@/lib/constructor/model/general/sds';
-import { required, requiredSelection, hasNoNullTextArray, hasNoNullText } from '@/lib/rule';
-import SdsSection2GHSRepeatedExposureForm from '@/views/components/views/sds/SdsSection2GHSRepeatedExposureForm.vue';
-import SdsSection2GHSReproductiveToxicityForm from '@/views/components/views/sds/SdsSection2GHSReproductiveToxicityForm.vue';
-import SdsSection2GHSSingleExposureForm from '@/views/components/views/sds/SdsSection2GHSSingleExposureForm.vue';
+  Section2GHSItemId,
+  Section2GHSCategoryId,
+  Section2GHSHazardId,
+} from '@/lib/enum';
+import SdsSection2Form from '@/views/components/views/sds/SdsSection2Form.vue';
 
 const props = defineProps({
-  sdsSection2Ghs: {
-    type: Object as PropType<SdsSection2Ghs>,
+  sdsSection2List: {
+    type: Array as PropType<Array<SdsSection2>>,
     required: true,
-  },
-  reproductiveToxicities: {
-    type: Array as PropType<Array<SdsSection2GhsReproductiveToxicity>>,
-    required: true,
-    default: () => [],
-  },
-  specificTargetOrganToxicitySingleExposures: {
-    type: Array as PropType<Array<SdsSection2GhsToxicitySingleExposure>>,
-    required: true,
-    default: () => [],
-  },
-  specificTargetOrganToxicityRepeatedExposures: {
-    type: Array as PropType<Array<SdsSection2GhsToxicityRepeatedExposure>>,
-    required: true,
-    default: () => [],
   },
   isEditing: {
     type: Boolean,
@@ -1457,793 +390,321 @@ const props = defineProps({
   },
 });
 const isValid = ref<boolean>(false);
-const hint = '|(半角バーティカルバー)区切りでCSV出力時に複数の値を保持できます';
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:sdsSection2Ghs', data: SdsSection2Ghs): void;
-  (e: 'update:reproductiveToxicities', data: Array<SdsSection2GhsReproductiveToxicity>): void;
-  (
-    e: 'update:specificTargetOrganToxicitySingleExposures',
-    data: Array<SdsSection2GhsToxicitySingleExposure>
-  ): void;
-  (
-    e: 'update:specificTargetOrganToxicityRepeatedExposures',
-    data: Array<SdsSection2GhsToxicityRepeatedExposure>
-  ): void;
+  (e: 'update:sdsSection2List', data: Array<SdsSection2>): void;
 }>();
 
 const form = ref<any | null>(null);
-const selectedReproductiveToxicityIndex = ref<number>(0);
-const selectedSingleExposureIndex = ref<number>(0);
-const selectedRepeatedExposureIndex = ref<number>(0);
-const newReproductiveToxicity = reactive<SdsSection2GhsReproductiveToxicity>({...NewSdsSection2GhsReproductiveToxicity});
-const newRepeatedExposure = reactive<SdsSection2GhsToxicityRepeatedExposure>({...NewSdsSection2GhsToxicityRepeatedExposure});
-const newSingleExposure = reactive<SdsSection2GhsToxicitySingleExposure>({...NewSdsSection2GhsToxicitySingleExposure});
 
-const addSection2ReproductiveToxicityModal = ref<boolean>(false);
-const addSection2SingleExposureModal = ref<boolean>(false);
-const addSection2RepeatedExposureModal = ref<boolean>(false);
-const deleteSection2ReproductiveToxicityModal = ref<boolean>(false);
-const deleteSection2SingleExposureModal = ref<boolean>(false);
-const deleteSection2RepeatedExposureModal = ref<boolean>(false);
-const isValidNewRepeatedExposure = ref<boolean>(false);
-const isValidNewReproductiveToxicity = ref<boolean>(false);
-const isValidNewSingleExposure = ref<boolean>(false);
-const openAddSection2ReproductiveToxicityModal = (): void => {
-  addSection2ReproductiveToxicityModal.value = true;
-};
-const openAddSection2SingleExposureModal = (): void => {
-  addSection2SingleExposureModal.value = true;
-};
-const openAddSection2RepeatedExposureModal = (): void => {
-  addSection2RepeatedExposureModal.value = true;
-};
-const closeAddSection2ReproductiveToxicityModal = (): void => {
-  addSection2ReproductiveToxicityModal.value = false;
-};
-const closeAddSection2SingleExposureModal = (): void => {
-  addSection2SingleExposureModal.value = false;
-};
-const closeAddSection2RepeatedExposureModal = (): void => {
-  addSection2RepeatedExposureModal.value = false;
-};
-const openDeleteSection2ReproductiveToxicityModal = (): void => {
-  deleteSection2ReproductiveToxicityModal.value = true;
-};
-const openDeleteSection2SingleExposureModal = (): void => {
-  deleteSection2SingleExposureModal.value = true;
-};
-const openDeleteSection2RepeatedExposureModal = (): void => {
-  deleteSection2RepeatedExposureModal.value = true;
-};
-const closeDeleteSection2ReproductiveToxicityModal = (): void => {
-  deleteSection2ReproductiveToxicityModal.value = false;
-};
-const closeDeleteSection2SingleExposureModal = (): void => {
-  deleteSection2SingleExposureModal.value = false;
-};
-const closeDeleteSection2RepeatedExposureModal = (): void => {
-  deleteSection2RepeatedExposureModal.value = false;
-};
-const updateIsValid = (e: boolean) => {
-  emits('update:isValid', e);
+const headerSection2 = [
+  { text: '項目', value: 'itemId', sortable: false },
+  { text: '区分', value: 'categoryId', sortable: false },
+  { text: '毒性', value: 'hazardId', sortable: false },
+  { text: '', value: 'action', sortable: false },
+];
+
+const addSection2Modal = ref<boolean>(false);
+const editSection2Modal = ref<boolean>(false);
+const rescueSection2Modal = ref<boolean>(false);
+const deleteSection2Modal = ref<boolean>(false);
+const section2Index = ref<number>(0);
+const newSection2 = reactive<SdsSection2>(structuredClone(NewSdsSection2));
+const updatedSection2 = reactive<SdsSection2>(structuredClone(NewSdsSection2));
+const isValidUpdatedSection2 = ref<boolean>(false);
+
+const addSection2 = (): void => {
+  const data = structuredClone(props.sdsSection2List);
+  props.sdsSection2List.some((section2: SdsSection2, index: number) => {
+    if (section2.item_id == newSection2.item_id) {
+      if ([Section2GHSCategoryId.DEFAULT.value, Section2GHSCategoryId.NOT_CATEGORIZABLE.value].includes(section2.category_id)) {
+        data[index].category_id = newSection2.category_id;
+        data[index].sds_section2_hazard_list = newSection2.sds_section2_hazard_list;
+      } else {
+        data.push(structuredClone(newSection2));
+      }
+
+      return true;
+    }
+  });
+
+  data.sort((a, b) => {
+    return a.item_id - b.item_id;
+  });
+
+  emits('update:sdsSection2List', structuredClone(data));
 };
 
-const explosivesValue = computed(() => {
-  let list = props.sdsSection2Ghs.explosives.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateExplosives = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.explosives = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const parseSection2Item = (section2: SdsSection2): string => {
+  return Section2GHSItemId.fromId(section2.item_id).text
 };
 
-const flammableGasesValue = computed(() => {
-  let list = props.sdsSection2Ghs.flammable_gases.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateFlammableGases = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.flammable_gases = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const parseSection2Category = (section2: SdsSection2): string => {
+  return Section2GHSCategoryId.fromId(section2.category_id).text;
 };
 
-const aerosolsValue = computed(() => {
-  let list = props.sdsSection2Ghs.aerosols.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAerosols = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.aerosols = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const parseSection2Hazard = (hazard: SdsSection2Hazard): string => {
+  return Section2GHSHazardId.fromId(hazard.hazard_id).text;
 };
 
-const oxidizingGasesValue = computed(() => {
-  let list = props.sdsSection2Ghs.oxidizing_gases.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateOxidizingGases = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.oxidizing_gases = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const openAddSection2Modal = (): void => {
+  addSection2Modal.value = true;
 };
 
-const gasesUnderPressureValue = computed(() => {
-  let list = props.sdsSection2Ghs.gases_under_pressure.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateGasesUnderPressure = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.gases_under_pressure = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const closeAddSection2Modal = (): void => {
+  addSection2Modal.value = false;
 };
 
-const flammableLiquidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.flammable_liquids.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateFlammableLiquids = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.flammable_liquids = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const openEditSection2Modal = (): void => {
+  editSection2Modal.value = true;
 };
 
-const flammableSolidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.flammable_solids.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateFlammableSolids = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.flammable_solids = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const closeEditSection2Modal = (): void => {
+  editSection2Modal.value = false;
 };
 
-const selfReactiveValue = computed(() => {
-  let list = props.sdsSection2Ghs.self_reactive.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateSelfReactive = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.self_reactive = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const openRescueSection2Modal = (): void => {
+  rescueSection2Modal.value = true;
 };
 
-const pyrophoricLiquidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.pyrophoric_liquids.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updatePyrophoricLiquids = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.pyrophoric_liquids = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const closeRescueSection2Modal = (): void => {
+  rescueSection2Modal.value = false;
 };
 
-const pyrophoricSolidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.pyrophoric_solids.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updatePyrophoricSolids = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.pyrophoric_solids = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const openDeleteSection2Modal = (): void => {
+  deleteSection2Modal.value = true;
 };
 
-const selfHeatingValue = computed(() => {
-  let list = props.sdsSection2Ghs.self_heating.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateSelfHeating = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.self_heating = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+const closeDeleteSection2Modal = (): void => {
+  deleteSection2Modal.value = false;
 };
 
-const substancesAndMixturesValue = computed(() => {
-  let list = props.sdsSection2Ghs.substances_and_mixtures.split('|');
+const bindSection2 = (index: number): void => {
+  section2Index.value = index;
 
-  return list.filter((x) => x !== '');
-});
-
-const updateSubstancesAndMixtures = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.substances_and_mixtures = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
+  updatedSection2.id = props.sdsSection2List[index].id;
+  updatedSection2.sds_id = props.sdsSection2List[index].sds_id;
+  updatedSection2.item_id = props.sdsSection2List[index].item_id;
+  updatedSection2.category_id = props.sdsSection2List[index].category_id;
+  updatedSection2.sds_section2_hazard_list = structuredClone(props.sdsSection2List[index].sds_section2_hazard_list);
+  updatedSection2.created_at = props.sdsSection2List[index].created_at;
+  updatedSection2.updated_at = props.sdsSection2List[index].updated_at;
+  updatedSection2.deleted_at = props.sdsSection2List[index].deleted_at;
 };
 
-const oxidizingLiquidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.oxidizing_liquids.split('|');
+const updateSection2 = (): void => {
+  const data = props.sdsSection2List;
+  data[section2Index.value].item_id = updatedSection2.item_id;
+  data[section2Index.value].category_id = updatedSection2.category_id;
+  data[section2Index.value].sds_section2_hazard_list = updatedSection2.sds_section2_hazard_list;
 
-  return list.filter((x) => x !== '');
-});
+  emits('update:sdsSection2List', structuredClone(data));
+}
 
-const updateOxidizingLiquids = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.oxidizing_liquids = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
+const rescueSection2 = (): void => {
+  const data = props.sdsSection2List;
+  data[section2Index.value].deleted_at = null;
 
-  emits('update:sdsSection2Ghs', updatedData);
+  emits('update:sdsSection2List', structuredClone(data));
+}
+
+const deleteSection2 = (): void => {
+  const data = props.sdsSection2List;
+  data[section2Index.value].deleted_at = DateTime.now().toISO();
+
+  emits('update:sdsSection2List', structuredClone(data));
+}
+
+const clearForm = (): void => {
+  newSection2.item_id = 0;
+  newSection2.category_id = Section2GHSCategoryId.DEFAULT.value;
+  newSection2.sds_section2_hazard_list = [];
 };
 
-const oxidizingSolidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.oxidizing_solids.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateOxidizingSolids = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.oxidizing_solids = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const organicPeroxidesValue = computed(() => {
-  let list = props.sdsSection2Ghs.organic_peroxides.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateOrganicPeroxides = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.organic_peroxides = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const corrosiveToMetalsValue = computed(() => {
-  let list = props.sdsSection2Ghs.corrosive_to_metals.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateCorrosiveToMetals = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.corrosive_to_metals = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const desensitizedExplosivesValue = computed(() => {
-  let list = props.sdsSection2Ghs.desensitized_explosives.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateDesensitizedExplosives = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.desensitized_explosives = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const acuteToxicityOralValue = computed(() => {
-  let list = props.sdsSection2Ghs.acute_toxicity_oral.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAcuteToxicityOral = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acute_toxicity_oral = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const acuteToxicityDermalValue = computed(() => {
-  let list = props.sdsSection2Ghs.acute_toxicity_dermal.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAcuteToxicityDermal = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acute_toxicity_dermal = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const acuteToxicityInhalationGasesValue = computed(() => {
-  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_gases.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAcuteToxicityInhalationGases = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acute_toxicity_inhalation_gases = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const acuteToxicityInhalationVapoursValue = computed(() => {
-  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_vapours.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAcuteToxicityInhalationVapours = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acute_toxicity_inhalation_vapours = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const acuteToxicityInhalationDustsValue = computed(() => {
-  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_dusts.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAcuteToxicityInhalationDusts = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acute_toxicity_inhalation_dusts = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const acuteToxicityInhalationMistsValue = computed(() => {
-  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_mists.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAcuteToxicityInhalationMists = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acute_toxicity_inhalation_mists = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const skinCorrosionIrritationValue = computed(() => {
-  let list = props.sdsSection2Ghs.skin_corrosion_irritation.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateSkinCorrosionIrritation = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.skin_corrosion_irritation = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const seriousEyeDamageIrritationValue = computed(() => {
-  let list = props.sdsSection2Ghs.serious_eye_damage_irritation.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateSeriousEyeDamageIrritation = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.serious_eye_damage_irritation = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const respiratorySensitizationValue = computed(() => {
-  let list = props.sdsSection2Ghs.respiratory_sensitization.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateRespiratorySensitization = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.respiratory_sensitization = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const skinSensitizationValue = computed(() => {
-  let list = props.sdsSection2Ghs.skin_sensitization.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateSkinSensitization = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.skin_sensitization = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const germCellMutagenicityValue = computed(() => {
-  let list = props.sdsSection2Ghs.germ_cell_mutagenicity.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateGermCellMutagenicity = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.germ_cell_mutagenicity = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const carcinogenicityValue = computed(() => {
-  let list = props.sdsSection2Ghs.carcinogenicity.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateCarcinogenicity = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.carcinogenicity = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const aspirationHazardValue = computed(() => {
-  let list = props.sdsSection2Ghs.aspiration_hazard.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateAspirationHazard = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.aspiration_hazard = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const hazardousToTheAquaticEnvironmentAcuteValue = computed(() => {
-  let list =
-    props.sdsSection2Ghs.hazardous_to_the_aquatic_environment_acute.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateHazardousToTheAquaticEnvironmentAcute = (
-  e: Array<string | FormItem>
-) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.hazardous_to_the_aquatic_environment_acute = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const hazardousToTheAquaticEnvironmentLongTermValue = computed(() => {
-  let list =
-    props.sdsSection2Ghs.hazardous_to_the_aquatic_environment_long_term.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateHazardousToTheAquaticEnvironmentLongTerm = (
-  e: Array<string | FormItem>
-) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.hazardous_to_the_aquatic_environment_long_term = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const hazardousToTheOzoneLayerValue = computed(() => {
-  let list = props.sdsSection2Ghs.hazardous_to_the_ozone_layer.split('|');
-
-  return list.filter((x) => x !== '');
-});
-
-const updateHazardousToTheOzoneLayer = (e: Array<string | FormItem>) => {
-  const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.hazardous_to_the_ozone_layer = String(
-    e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
-  );
-
-  emits('update:sdsSection2Ghs', updatedData);
-};
-
-const reproductiveToxicitiesValue = (value: string): string => {
-  return value.split('(')[0];
-};
-
-const reproductiveHazardsValue = (value: string): Array<string> => {
-  const pattern = /\(.*\)/g;
-  const result = value.match(pattern);
-  if (!result) return [];
-
-  // (xxxx|xxxx|xxxx)の最初と最後の()を削除して、|で分割
-  const hazards = result[0].slice(1).slice(0, -1).split('|');
-  if (!hazards.length || hazards[0] == '') return [];
-
-  return hazards;
-};
-
-const updateReproductiveToxicities = (
-  e: string | FormItem,
-  hazardList: Array<string>,
-  i: number
-) => {
-  const data = [...props.reproductiveToxicities];
-  let hazards = hazardList.length ? `(${hazardList.join('|')})` : '';
-
-  if (typeof e === 'string') {
-    data[i].text = `${e}${hazards}`;
-  } else {
-    data[i].text = `${e.value}${hazards}`;
+const addGHSAsHyphen =(): void => {
+  const data = props.sdsSection2List;
+  for (const section2 of data) {
+    section2.category_id = Section2GHSCategoryId.DEFAULT.value;
+    for (const hazard of section2.sds_section2_hazard_list) {
+      hazard.deleted_at = DateTime.now().toISO();
+    }
   }
 
-  emits('update:reproductiveToxicities', data);
+  emits('update:sdsSection2List', structuredClone(data));
 };
 
-const deleteReproductiveToxicities = (i: number) => {
-  let data = [...props.reproductiveToxicities];
-  data[i].deleted_at = DateTime.local().toString();
-
-  emits('update:reproductiveToxicities', data);
-};
-
-const updateReproductiveHazards = (
-  e: Array<string | FormItem>,
-  toxicity: string,
-  i: number
-) => {
-  let data = [...props.reproductiveToxicities];
-  let hazards = '';
-  if (e.length) {
-    hazards = `(${e
-      .map((v) => (typeof v === 'string' ? v : v.value))
-      .join('|')})`;
-  }
-  data[i].text = `${toxicity}${hazards}`;
-
-  emits('update:reproductiveToxicities', data);
-};
-
-const specificTargetOrganToxicitySingleExposuresValue = (
-  value: string
-): string => {
-  return value.split('(')[0];
-};
-
-const specificTargetOrganToxicitySingleExposuresHazardsValue = (
-  value: string
-): Array<string> => {
-  const pattern = /\(.*\)/g;
-  const result = value.match(pattern);
-  if (!result) return [];
-
-  // (xxxx|xxxx|xxxx)の最初と最後の()を削除して、|で分割
-  const hazards = result[0].slice(1).slice(0, -1).split('|');
-  if (!hazards.length || hazards[0] == '') return [];
-
-  return hazards;
-};
-
-const updateSpecificTargetOrganToxicitySingleExposures = (
-  e: string | FormItem,
-  hazardList: Array<string>,
-  i: number
-) => {
-  const data = [...props.specificTargetOrganToxicitySingleExposures];
-  let hazards = hazardList.length ? `(${hazardList.join('|')})` : '';
-
-  if (typeof e === 'string') {
-    data[i].text = `${e}${hazards}`;
-  } else {
-    data[i].text = `${e.value}${hazards}`;
+const addGHSAsNonClassified = (): void => {
+  const data = props.sdsSection2List;
+  for (const section2 of data) {
+    section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
+    for (const hazard of section2.sds_section2_hazard_list) {
+      hazard.deleted_at = DateTime.now().toISO();
+    }
   }
 
-  emits('update:specificTargetOrganToxicitySingleExposures', data);
+  emits('update:sdsSection2List', structuredClone(data));
 };
 
-const deleteSpecificTargetOrganToxicitySingleExposures = (i: number) => {
-  let data = [...props.specificTargetOrganToxicitySingleExposures];
-  data[i].deleted_at = DateTime.local().toString();
+const addGHSPhysicochemicalHazardAsNonClassified = (): void => {
+  const section2List = structuredClone(props.sdsSection2List);
+  section2List.forEach((section2: SdsSection2) => {
+    if (
+      section2.item_id == Section2GHSItemId.EXPLOSIVES.value ||
+      section2.item_id == Section2GHSItemId.FLAMMABLE_GASES.value ||
+      section2.item_id == Section2GHSItemId.AEROSOLS.value ||
+      section2.item_id == Section2GHSItemId.OXIDIZING_GASES.value ||
+      section2.item_id == Section2GHSItemId.GASES_UNDER_PRESSURE.value ||
+      section2.item_id == Section2GHSItemId.FLAMMABLE_LIQUIDS.value ||
+      section2.item_id == Section2GHSItemId.FLAMMABLE_SOLIDS.value ||
+      section2.item_id == Section2GHSItemId.SELF_REACTIVE_SUBSTANCES_AND_MIXTURES.value ||
+      section2.item_id == Section2GHSItemId.PYROPHORIC_LIQUIDS.value ||
+      section2.item_id == Section2GHSItemId.PYROPHORIC_SOLIDS.value ||
+      section2.item_id == Section2GHSItemId.SELF_HEATING_SUBSTANCES_AND_MIXTURES.value ||
+      section2.item_id == Section2GHSItemId.SUBSTANCES_AND_MIXTURES.value ||
+      section2.item_id == Section2GHSItemId.OXIDIZING_LIQUIDS.value ||
+      section2.item_id == Section2GHSItemId.OXIDIZING_SOLIDS.value ||
+      section2.item_id == Section2GHSItemId.ORGANIC_PEROXIDES.value ||
+      section2.item_id == Section2GHSItemId.CORROSIVE_TO_METALS.value ||
+      section2.item_id == Section2GHSItemId.DESENSITIZED_EXPLOSIVES.value
+    ) {
+      section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
+      section2.sds_section2_hazard_list.forEach((hazard: SdsSection2Hazard) => {
+        hazard.hazard_id = Section2GHSHazardId.DEFAULT.value;
+      });
+    }
+  });
 
-  emits('update:specificTargetOrganToxicitySingleExposures', data);
+  emits('update:sdsSection2List', section2List);
 };
 
-const updateSpecificTargetOrganToxicitySingleExposuresHazards = (
-  e: Array<string | FormItem>,
-  toxicity: string,
-  i: number
-) => {
-  let data = [...props.specificTargetOrganToxicitySingleExposures];
-  let hazards = '';
-  if (e.length) {
-    hazards = `(${e
-      .map((v) => (typeof v === 'string' ? v : v.value))
-      .join('|')})`;
-  }
-  data[i].text = `${toxicity}${hazards}`;
+const addGHSHealthHazardAsNonClassified = (): void => {
+  const section2List = structuredClone(props.sdsSection2List);
+  section2List.forEach((section2: SdsSection2) => {
+    if (
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_ORAL.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_DERMAL.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
+      section2.item_id == Section2GHSItemId.SKIN_CORROSION_IRRITATION.value ||
+      section2.item_id == Section2GHSItemId.SERIOUS_EYE_DAMAGE.value ||
+      section2.item_id == Section2GHSItemId.RESPIRATORY_SENSITIZATION.value ||
+      section2.item_id == Section2GHSItemId.SKIN_SENSITIZATION.value ||
+      section2.item_id == Section2GHSItemId.GERM_CELL_MUTAGENICITY.value ||
+      section2.item_id == Section2GHSItemId.CARCINOGENICITY.value ||
+      section2.item_id == Section2GHSItemId.REPRODUCTIVE_TOXICITY.value ||
+      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value ||
+      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value ||
+      section2.item_id == Section2GHSItemId.ASPIRATION_HAZARD.value
+    ) {
+      section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
+      section2.sds_section2_hazard_list.forEach((hazard: SdsSection2Hazard) => {
+        hazard.hazard_id = Section2GHSHazardId.DEFAULT.value;
+      });
+    }
+  });
 
-  emits('update:specificTargetOrganToxicitySingleExposures', data);
+  emits('update:sdsSection2List', section2List);
 };
 
-const specificTargetOrganToxicityRepeatedExposuresValue = (
-  value: string
-): string => {
-  return value.split('(')[0];
+const addGHSEnvironmentalHazardAsNonClassified = (): void => {
+  const section2List = structuredClone(props.sdsSection2List);
+  section2List.forEach((section2: SdsSection2) => {
+    if (
+      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_ACUTE.value ||
+      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_LONG_TERM.value ||
+      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER.value
+    ) {
+      section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
+      section2.sds_section2_hazard_list.forEach((hazard: SdsSection2Hazard) => {
+        hazard.hazard_id = Section2GHSHazardId.DEFAULT.value;
+      });
+    }
+  });
+
+  emits('update:sdsSection2List', section2List);
 };
 
-const specificTargetOrganToxicityRepeatedExposuresHazardsValue = (
-  value: string
-): Array<string> => {
-  const pattern = /\(.*\)/g;
-  const result = value.match(pattern);
-  if (!result) return [];
+const addGHSPhysicochemicalHazardAsHyphen = (): void => {
+  const section2List = structuredClone(props.sdsSection2List);
+  section2List.forEach((section2: SdsSection2) => {
+    if (
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_ORAL.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_DERMAL.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
+      section2.item_id == Section2GHSItemId.SKIN_CORROSION_IRRITATION.value ||
+      section2.item_id == Section2GHSItemId.SERIOUS_EYE_DAMAGE.value ||
+      section2.item_id == Section2GHSItemId.RESPIRATORY_SENSITIZATION.value ||
+      section2.item_id == Section2GHSItemId.SKIN_SENSITIZATION.value ||
+      section2.item_id == Section2GHSItemId.GERM_CELL_MUTAGENICITY.value ||
+      section2.item_id == Section2GHSItemId.CARCINOGENICITY.value ||
+      section2.item_id == Section2GHSItemId.REPRODUCTIVE_TOXICITY.value ||
+      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value ||
+      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value ||
+      section2.item_id == Section2GHSItemId.ASPIRATION_HAZARD.value
+    ) {
+      section2.category_id = Section2GHSCategoryId.DEFAULT.value;
+      section2.sds_section2_hazard_list.forEach((hazard: SdsSection2Hazard) => {
+        hazard.hazard_id = Section2GHSHazardId.DEFAULT.value;
+      });
+    }
+  });
 
-  // (xxxx|xxxx|xxxx)の最初と最後の()を削除して、|で分割
-  const hazards = result[0].slice(1).slice(0, -1).split('|');
-  if (!hazards.length || hazards[0] == '') return [];
-
-  return hazards;
+  emits('update:sdsSection2List', section2List);
 };
 
-const updateSpecificTargetOrganToxicityRepeatedExposures = (
-  e: string | FormItem,
-  hazardList: Array<string>,
-  i: number
-) => {
-  const data = [...props.specificTargetOrganToxicityRepeatedExposures];
-  let hazards = hazardList.length ? `(${hazardList.join('|')})` : '';
+const addGHSHealthHazardAsHyphen = (): void => {
+  const section2List = structuredClone(props.sdsSection2List);
+  section2List.forEach((section2: SdsSection2) => {
+    if (
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_ORAL.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_DERMAL.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
+      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
+      section2.item_id == Section2GHSItemId.SKIN_CORROSION_IRRITATION.value ||
+      section2.item_id == Section2GHSItemId.SERIOUS_EYE_DAMAGE.value ||
+      section2.item_id == Section2GHSItemId.RESPIRATORY_SENSITIZATION.value ||
+      section2.item_id == Section2GHSItemId.SKIN_SENSITIZATION.value ||
+      section2.item_id == Section2GHSItemId.GERM_CELL_MUTAGENICITY.value ||
+      section2.item_id == Section2GHSItemId.CARCINOGENICITY.value ||
+      section2.item_id == Section2GHSItemId.REPRODUCTIVE_TOXICITY.value ||
+      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value ||
+      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value ||
+      section2.item_id == Section2GHSItemId.ASPIRATION_HAZARD.value
+    ) {
+      section2.category_id = Section2GHSCategoryId.DEFAULT.value;
+      section2.sds_section2_hazard_list.forEach((hazard: SdsSection2Hazard) => {
+        hazard.hazard_id = Section2GHSHazardId.DEFAULT.value;
+      });
+    }
+  });
 
-  if (typeof e === 'string') {
-    data[i].text = `${e}${hazards}`;
-  } else {
-    data[i].text = `${e.value}${hazards}`;
-  }
-
-  emits('update:specificTargetOrganToxicityRepeatedExposures', data);
+  emits('update:sdsSection2List', section2List);
 };
 
-const deleteSpecificTargetOrganToxicityRepeatedExposures = (i: number) => {
-  let data = [...props.specificTargetOrganToxicityRepeatedExposures];
-  data[i].deleted_at = DateTime.local().toString();
+const addGHSEnvironmentalHazardAsHyphen = (): void => {
+  const section2List = structuredClone(props.sdsSection2List);
+  section2List.forEach((section2: SdsSection2) => {
+    if (
+      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_ACUTE.value ||
+      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_LONG_TERM.value ||
+      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER.value
+    ) {
+      section2.category_id = Section2GHSCategoryId.DEFAULT.value;
+      section2.sds_section2_hazard_list.forEach((hazard: SdsSection2Hazard) => {
+        hazard.hazard_id = Section2GHSHazardId.DEFAULT.value;
+      });
+    }
+  });
 
-  emits('update:specificTargetOrganToxicityRepeatedExposures', data);
-};
-
-const updateSpecificTargetOrganToxicityRepeatedExposuresHazards = (
-  e: Array<string | FormItem>,
-  toxicity: string,
-  i: number
-) => {
-  let data = [...props.specificTargetOrganToxicityRepeatedExposures];
-  let hazards = '';
-  if (e.length) {
-    hazards = `(${e
-      .map((v) => (typeof v === 'string' ? v : v.value))
-      .join('|')})`;
-  }
-  data[i].text = `${toxicity}${hazards}`;
-
-  emits('update:specificTargetOrganToxicityRepeatedExposures', data);
-};
-
-const clearNewReproductiveToxicitiesForm = (): void => {
-  newReproductiveToxicity.text = '';
-  newReproductiveToxicity.deleted_at = null;
-};
-
-const addReproductiveToxicities = (): void => {
-  let data = [...props.reproductiveToxicities];
-  data.push(structuredClone(newReproductiveToxicity));
-
-  emits('update:reproductiveToxicities', data);
-};
-
-const clearNewSpecificTargetOrganToxicitySingleExposuresForm = (): void => {
-  newSingleExposure.text = '';
-  newSingleExposure.deleted_at = null;
-};
-
-const addSpecificTargetOrganToxicitySingleExposures = (): void => {
-  let data = [...props.specificTargetOrganToxicitySingleExposures];
-  data.push(structuredClone(newSingleExposure));
-
-  emits('update:specificTargetOrganToxicitySingleExposures', data);
-};
-
-const clearNewSpecificTargetOrganToxicityRepeatedExposureForm = (): void => {
-  newRepeatedExposure.text = '';
-  newRepeatedExposure.deleted_at = null;
-};
-
-const addSpecificTargetOrganToxicityRepeatedExposure = (): void => {
-  let data = [...props.specificTargetOrganToxicityRepeatedExposures];
-  data.push(structuredClone(newRepeatedExposure));
-
-  emits('update:specificTargetOrganToxicityRepeatedExposures', data);
+  emits('update:sdsSection2List', section2List);
 };
 
 onMounted((): void => {

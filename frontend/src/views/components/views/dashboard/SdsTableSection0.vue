@@ -230,7 +230,7 @@ import { DateTime } from 'luxon';
 import { cloneDeep } from 'lodash';
 import { computed, onMounted, PropType, ref } from 'vue';
 
-import { StatusId } from '@/lib/enum';
+import { StatusId, Section2GHSItemId } from '@/lib/enum';
 import { hasNoNullTextItem, hasPdfExtension } from '@/lib/rule';
 import { formatToDate } from '@/lib/formatter';
 import store from '@/store';
@@ -400,20 +400,15 @@ const addProduct = (): void => {
       x.sds_product_id = 0;
       x.deleted_at = null;
     }
-    for (const x of copy.sds_section2_ghs_reproductive_toxicities) {
+    for (const x of copy.sds_section2_list) {
       x.id = 0;
       x.sds_product_id = 0;
       x.deleted_at = null;
-    }
-    for (const x of copy.sds_section2_ghs_toxicity_single_exposures) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-    }
-    for (const x of copy.sds_section2_ghs_toxicity_repeated_exposures) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
+      for (const y of x.sds_section2_hazard_list) {
+        y.id = 0;
+        y.sds_section2_id = 0;
+        y.deleted_at = null;
+      }
     }
     for (const x of copy.sds_section3_list) {
       x.id = 0;
@@ -515,50 +510,19 @@ const addProduct = (): void => {
         updated_at: '2022-10-03T06:40:48.580289',
         deleted_at: null,
       },
-      sds_section2_ghs: {
-        id: 0,
-        sds_id: '',
-        sds_product_id: 0,
-        explosives: '-',
-        flammableGases: '-',
-        aerosols: '-',
-        oxidizingGases: '-',
-        gasesUnderPressure: '-',
-        flammableLiquids: '-',
-        flammableSolids: '-',
-        selfReactive: '-',
-        pyrophoricLiquids: '-',
-        pyrophoricSolids: '-',
-        selfHeating: '-',
-        substancesAndMixtures: '-',
-        oxidizingLiquids: '-',
-        oxidizingSolids: '-',
-        organicPeroxides: '-',
-        corrosiveToMetals: '-',
-        desensitizedExplosives: '-',
-        acuteToxicityOral: '-',
-        acuteToxicityDermal: '-',
-        acuteToxicityInhalationGases: '-',
-        acuteToxicityInhalationVapours: '-',
-        acuteToxicityInhalationDusts: '-',
-        acuteToxicityInhalationMists: '-',
-        skinCorrosionIrritation: '-',
-        seriousEyeDamageIrritation: '-',
-        respiratorySensitization: '-',
-        skinSensitization: '-',
-        germCellMutagenicity: '-',
-        carcinogenicity: '-',
-        aspirationHazard: '-',
-        hazardousToTheAquaticEnvironmentAcute: '-',
-        hazardousToTheAquaticEnvironmentLongTerm: '-',
-        hazardousToTheOzoneLayer: '-',
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      },
-      sds_section2_ghs_reproductive_toxicities: [],
-      sds_section2_ghs_toxicity_single_exposures: [],
-      sds_section2_ghs_toxicity_repeated_exposures: [],
+      sds_section2_list: Section2GHSItemId.values().map((x) => {
+        return {
+          id: 0,
+          sds_id: '',
+          sds_product_id: 0,
+          item_id: x.value,
+          category_id: 0,
+          sds_section2_hazard_list: [],
+          created_at: '',
+          updated_at: '',
+          deleted_at: null,
+        };
+      }),
       sds_section3: {
         id: 0,
         sds_id: '',
@@ -600,8 +564,6 @@ const deleteProduct = (): void => {
   const updatedData = [...props.products];
   updatedData[selectedProductIndex.value].deleted_at =
     DateTime.local().toString();
-  updatedData[selectedProductIndex.value].sds_section2_ghs.deleted_at =
-    DateTime.local().toString();
   updatedData[selectedProductIndex.value].sds_section2_label.deleted_at =
     DateTime.local().toString();
   for (const x of updatedData[selectedProductIndex.value]
@@ -613,16 +575,11 @@ const deleteProduct = (): void => {
     x.deleted_at = DateTime.local().toString();
   }
   for (const x of updatedData[selectedProductIndex.value]
-    .sds_section2_ghs_reproductive_toxicities) {
+    .sds_section2_list) {
     x.deleted_at = DateTime.local().toString();
-  }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section2_ghs_toxicity_single_exposures) {
-    x.deleted_at = DateTime.local().toString();
-  }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section2_ghs_toxicity_repeated_exposures) {
-    x.deleted_at = DateTime.local().toString();
+    for (const y of x.sds_section2_hazard_list) {
+      y.deleted_at = DateTime.local().toString();
+    }
   }
   updatedData[selectedProductIndex.value].sds_section3.deleted_at = DateTime.local().toString();
   for (const x of updatedData[selectedProductIndex.value].sds_section3.material_list) {

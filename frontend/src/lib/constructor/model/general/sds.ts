@@ -3,9 +3,7 @@ import {
   SdsSection15,
   SdsSection1Importer,
   SdsSection1Manufacturer,
-  SdsSection2GhsReproductiveToxicity,
-  SdsSection2GhsToxicityRepeatedExposure,
-  SdsSection2GhsToxicitySingleExposure,
+  SdsSection2,
   SdsSection3,
   SdsSection3Material,
   SdsSection8,
@@ -75,38 +73,17 @@ export const NewSdsSection1Importer: SdsSection1Importer = {
   deleted_at: null,
 };
 
-export const NewSdsSection2GhsReproductiveToxicity: SdsSection2GhsReproductiveToxicity =
-  {
-    id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    text: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  };
-
-export const NewSdsSection2GhsToxicitySingleExposure: SdsSection2GhsToxicitySingleExposure =
-  {
-    id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    text: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  };
-
-export const NewSdsSection2GhsToxicityRepeatedExposure: SdsSection2GhsToxicityRepeatedExposure =
-  {
-    id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    text: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  };
+export const NewSdsSection2: SdsSection2 = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  item_id: 0,
+  category_id: 0,
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+  sds_section2_hazard_list: [],
+}
 
 export const NewSdsSection3: SdsSection3 = {
   id: 0,

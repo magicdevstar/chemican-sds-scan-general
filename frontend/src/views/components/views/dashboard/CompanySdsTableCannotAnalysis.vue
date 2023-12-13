@@ -85,50 +85,26 @@ export interface CompanySds {
   deleted_at: string | null;
   updated_at: string;
   check?: boolean;
-  sds_section2_ghs: {
+  sds_section2_list: Array<{
     id: number;
     sds_id: string;
-    explosives: string;
-    flammableGases: string;
-    aerosols: string;
-    oxidizingGases: string;
-    gasesUnderPressure: string;
-    flammableLiquids: string;
-    flammableSolids: string;
-    selfReactive: string;
-    pyrophoricLiquids: string;
-    pyrophoricSolids: string;
-    selfHeating: string;
-    substancesAndMixtures: string;
-    oxidizingLiquids: string;
-    oxidizingSolids: string;
-    organicPeroxides: string;
-    corrosiveToMetals: string;
-    desensitizedExplosives: string;
-    acuteToxicityOral: string;
-    acuteToxicityDermal: string;
-    acuteToxicityInhalationGases: string;
-    acuteToxicityInhalationVapours: string;
-    acuteToxicityInhalationDusts: string;
-    acuteToxicityInhalationMists: string;
-    skinCorrosionIrritation: string;
-    seriousEyeDamageIrritation: string;
-    respiratorySensitization: string;
-    skinSensitization: string;
-    germCellMutagenicity: string;
-    carcinogenicity: string;
-    aspirationHazard: string;
-    hazardousToTheAquaticEnvironmentAcute: string;
-    hazardousToTheAquaticEnvironmentLongTerm: string;
-    hazardousToTheOzoneLayer: string;
+    sds_product_id: number;
+    item_id: number;
+    category_id: number;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
-  };
+    sds_section2_hazard_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section2_id: number;
+      hazard_id: number;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
+  }>;
   sds_section2_label: SdsSection2Label;
-  sds_section2_ghs_reproductive_toxicities: Array<SdsSection2GhsReproductiveToxicity>;
-  sds_section2_ghs_toxicity_single_exposures: Array<SdsSection2GhsToxicitySingleExposure>;
-  sds_section2_ghs_toxicity_repeated_exposures: Array<SdsSection2GhsToxicityRepeatedExposure>;
   sds_section8_list: Array<SdsSection8>;
   sds_section14: {
     id: number;
@@ -168,32 +144,6 @@ export interface SdsSection2Label {
   deleted_at: string | null;
 }
 
-export interface SdsSection2GhsReproductiveToxicity {
-  id: number;
-  sds_id: string;
-  text: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface SdsSection2GhsToxicitySingleExposure {
-  id: number;
-  sds_id: string;
-  text: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface SdsSection2GhsToxicityRepeatedExposure {
-  id: number;
-  sds_id: string;
-  text: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
 export interface SdsSection8 {
   id: number;
   sds_id: string;
