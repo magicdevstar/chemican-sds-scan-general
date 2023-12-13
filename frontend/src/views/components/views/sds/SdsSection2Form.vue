@@ -30,9 +30,6 @@
             label="区分"
             single-line
             outlined
-            chips
-            small-chips
-            deletable-chips
             data-cy="sds-table-section2-ghs__general__classification"
           />
         </v-col>
