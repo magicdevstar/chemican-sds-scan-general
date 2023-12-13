@@ -1423,6 +1423,7 @@ export class Section2GHSHazardId {
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INHALATION = new Section2GHSHazardId(3030099, '吸入 ; Inhalation', '吸入', 'Inhalation', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_WHOLE_BODY_INHALATION = new Section2GHSHazardId(3030100, '全身（吸入） ; Whole body (Inhalation)', '全身（吸入）', 'Whole body (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT_INHALATION = new Section2GHSHazardId(3030101, '呼吸器（吸入） ; Respiratory Tract (Inhalation)', '呼吸器（吸入）', 'Respiratory Tract (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value)
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LUNG_INHALATION = new Section2GHSHazardId(3030102, '肺（吸入） ; Lung (Inhalation)', '肺（吸入）', 'Lung (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT_IRRITATION = new Section2GHSHazardId(3031000, '気道刺激性 ; Respiratory Tract Irritation', '気道刺激性', 'Respiratory Tract Irritation', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_PROPERTIES = new Section2GHSHazardId(3031001, '麻酔性 ; Anesthetic Properties', '麻酔性', 'Anesthetic Properties', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_EFFECTS = new Section2GHSHazardId(3031002, '麻酔作用 ; Anesthetic Effects', '麻酔作用', 'Anesthetic Effects', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
@@ -1525,6 +1526,7 @@ export class Section2GHSHazardId {
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INHALATION = new Section2GHSHazardId(3031099, '吸入 ; Inhalation', '吸入', 'Inhalation', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_WHOLE_BODY_INHALATION = new Section2GHSHazardId(3031100, '全身（吸入） ; Whole body (Inhalation)', '全身（吸入）', 'Whole body (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT_INHALATION = new Section2GHSHazardId(3031101, '呼吸器（吸入） ; Respiratory Tract (Inhalation)', '呼吸器（吸入）', 'Respiratory Tract (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LUNG_INHALATION = new Section2GHSHazardId(3031102, '肺（吸入） ; Lung (Inhalation)', '肺（吸入）', 'Lung (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value)
 
 
   private constructor(
