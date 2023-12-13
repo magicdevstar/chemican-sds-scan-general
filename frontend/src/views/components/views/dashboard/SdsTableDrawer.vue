@@ -640,12 +640,12 @@ const emits = defineEmits<{
   (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
     e: 'editDynamicListResult',
-    sdsId: str,
-    dynamicListId: str,
+    sdsId: string,
+    dynamicListId: string,
     dynamicListResult: SdsDynamicListResult
   ): void;
-  (e: 'addDynamicListResult', sdsId: str, dynamicListId: str): void;
-  (e: 'deleteDynamicListResult', sdsId: str, dynamicListId: str): void;
+  (e: 'addDynamicListResult', sdsId: string, dynamicListId: string): void;
+  (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: string): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -916,18 +916,18 @@ const openReanalysisSdsModal = (sdsId: string) => {
 };
 
 const editDynamicListResult = (
-  sdsId: str,
+  sdsId: string,
   dynamicListId: number,
   dynamicListResult: SdsDynamicListResult
 ) => {
   emits('editDynamicListResult', sdsId, dynamicListId, dynamicListResult);
 };
 
-const addDynamicListResult = (sdsId: str, dynamicListId: number) => {
+const addDynamicListResult = (sdsId: string, dynamicListId: number) => {
   emits('addDynamicListResult', sdsId, dynamicListId);
 };
 
-const deleteDynamicListResult = (sdsId: str, dynamicListId: number) => {
+const deleteDynamicListResult = (sdsId: string, dynamicListId: number) => {
   emits('deleteDynamicListResult', sdsId, dynamicListId);
 };
 
