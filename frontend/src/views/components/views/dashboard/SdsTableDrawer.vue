@@ -32,7 +32,9 @@
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
-      <div v-if="lastCrossCheckEndedAt" class="mr-4">分析完了日時: {{ lastCrossCheckEndedAt }}</div>
+      <div v-if="lastCrossCheckEndedAt" class="mr-4">
+        分析完了日時: {{ lastCrossCheckEndedAt }}
+      </div>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
       <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
         <div v-if="isEditing">
@@ -189,9 +191,7 @@
             </v-card-text>
             <SdsTableSection1Manufacturer
               v-if="products.length"
-              :manufacturers="
-                products[productIndex].sds_section1_manufacturers
-              "
+              :manufacturers="products[productIndex].sds_section1_manufacturers"
               @update:manufacturers="updateSection1Manufacturers"
               :isEditing="isEditing"
             />
@@ -213,20 +213,20 @@
             />
           </v-card>
           <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-              <v-card-text>
-                <div class="content-subtitle">2. 危険有害性の要約</div>
-                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                  >製品を選択すると入力できるようになります</v-chip
-                >
-                <v-divider></v-divider>
-                <SdsTableSection2Ghs
-                  v-if="products.length"
-                  :isEditing="isEditing"
-                  :sdsSection2List="products[productIndex].sds_section2_list"
-                  @update:sdsSection2List="updateSection2"
-                />
-              </v-card-text>
-            </v-card>
+            <v-card-text>
+              <div class="content-subtitle">2. 危険有害性の要約</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                >製品を選択すると入力できるようになります</v-chip
+              >
+              <v-divider></v-divider>
+              <SdsTableSection2Ghs
+                v-if="products.length"
+                :isEditing="isEditing"
+                :sdsSection2List="products[productIndex].sds_section2_list"
+                @update:sdsSection2List="updateSection2"
+              />
+            </v-card-text>
+          </v-card>
           <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
             <v-card-text>
               <div class="content-subtitle">2. GHSラベル</div>
@@ -412,40 +412,41 @@
 import { nonNullable } from '@/utils/nonNullable';
 import { DateTime } from 'luxon';
 import {
-PropType,
-computed,
-onBeforeMount,
-onMounted,
-ref,
-watch,
-watchEffect,
+  PropType,
+  computed,
+  onBeforeMount,
+  onMounted,
+  ref,
+  watch,
+  watchEffect,
 } from 'vue';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import {
-AssistantLogCrossCheck,
-SdsDynamicListResult,
-SdsProduct,
-SdsSection15,
-SdsSection1Importer,
-SdsSection1Manufacturer,
-SdsSection2,
-SdsSection2Label,
-SdsSection3,
-SdsSection8,
-SdsSection8ACGIH,
-SdsSection8DNELDMEL,
-SdsSection8JSOH,
-SdsSection9,
-SdsSection9BoilingPoint,
-SdsSection9FlashPoint
+  AssistantLogCrossCheck,
+  SdsDynamicListResult,
+  SdsProduct,
+  SdsSection15,
+  SdsSection1Importer,
+  SdsSection1Manufacturer,
+  SdsSection2,
+  SdsSection2Label,
+  SdsSection3,
+  SdsSection8,
+  SdsSection8ACGIH,
+  SdsSection8DNELDMEL,
+  SdsSection8JSOH,
+  SdsSection9,
+  SdsSection9BoilingPoint,
+  SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
 
 import { StatusId } from '@/lib/enum';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
+import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
@@ -904,19 +905,24 @@ watchEffect((): void => {
 });
 
 const lastCrossCheckEndedAt = computed(() => {
-  if (!props.assistantLogCrossChecks || props.assistantLogCrossChecks.length === 0) {
+  if (
+    !props.assistantLogCrossChecks ||
+    props.assistantLogCrossChecks.length === 0
+  ) {
     return;
   }
-  const endedAtList =  props.assistantLogCrossChecks
-    .filter(item => !item.deleted_at)
-    .map(item => item.ended_at)
+  const endedAtList = props.assistantLogCrossChecks
+    .filter((item) => !item.deleted_at)
+    .map((item) => item.ended_at)
     .filter(nonNullable);
   const maxEndedAt = DateTime.max(
     ...endedAtList.map((x) => DateTime.fromISO(x))
   );
 
-  return maxEndedAt ? maxEndedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm') : '';
-})
+  return maxEndedAt
+    ? maxEndedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm')
+    : '';
+});
 
 const lastUpdatedAt = computed((): string => {
   const updatedAtList: Array<string> = [];
@@ -930,11 +936,7 @@ const lastUpdatedAt = computed((): string => {
     updatedAtList.push(
       ...product.sds_section1_manufacturers.map((x) => x.updated_at)
     );
-    updatedAtList.push(
-      ...product.sds_section2_list.map(
-        (x) => x.updated_at
-      )
-    );
+    updatedAtList.push(...product.sds_section2_list.map((x) => x.updated_at));
     updatedAtList.push(...product.sds_section9_list.map((x) => x.updated_at));
 
     for (const material of product.sds_section3.material_list) {
@@ -983,7 +985,9 @@ const lastUpdatedAt = computed((): string => {
     ...updatedAtList.map((x) => DateTime.fromISO(x))
   );
 
-  return maxUpdatedAt ? maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm') : '';
+  return maxUpdatedAt
+    ? maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm')
+    : '';
 });
 
 onBeforeMount(() => {
