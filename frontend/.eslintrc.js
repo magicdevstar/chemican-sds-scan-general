@@ -17,7 +17,7 @@ module.exports = {
   plugins: ['vue'],
   rules: {
     semi: ['off', 'always'],
-    quotes: ['off', 'single'],
+    quotes: ['error', 'single'],
     "comma-dangle": ["error", "only-multiline"],
     "@typescript-eslint/ban-ts-ignore": 'off'
   },

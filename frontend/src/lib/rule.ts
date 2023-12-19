@@ -33,10 +33,10 @@ export const fileSize = (file) =>
   'File size should be less than 10 MB!';
 export const isRightLengthPassword = (value: string): boolean | string =>
   !!value.match(patternPassword) ||
-  `8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&'()*+,-./:;<=>?@[\\]^_\`{|}~)をそれぞれ最低1回以上使用してください`;
+  '8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_\`{|}~)をそれぞれ最低1回以上使用してください';
 export const isRightLengthPasswordForLogin = (value: string): boolean | string =>
   !!value.match(patternPasswordForLogin) ||
-  `8文字以上の大小半角英数字記号(!"#$%&'()*+,-./:;<=>?@[\\]^_\`{|}~)で入力してください`;
+  '8文字以上の大小半角英数字記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_\`{|}~)で入力してください';
 export const isComfirmed = (
   input: string,
   inputComfirmation: string,
@@ -53,7 +53,7 @@ export const phoneNumber = (value: string): boolean | string => {
   const phoneNumber = parsePhoneNumberFromString(value, 'JP');
   return (
     (phoneNumber && phoneNumber.isValid()) ||
-    `半角数字（半角ハイフンなし）で入力してください。半角数字＋半角ハイフンへ自動変換されます。`
+    '半角数字（半角ハイフンなし）で入力してください。半角数字＋半角ハイフンへ自動変換されます。'
   );
 };
 
@@ -65,7 +65,7 @@ export const phoneNumberEn = (value: string): boolean | string => {
   const phoneNumber = parsePhoneNumberFromString(value, 'JP');
   return (
     (phoneNumber && phoneNumber.isValid()) ||
-    `Please enter in half-width numbers (without half-width hyphens). It will be automatically converted to half-width numbers + half-width hyphens.`
+    'Please enter in half-width numbers (without half-width hyphens). It will be automatically converted to half-width numbers + half-width hyphens.'
   );
 };
 
