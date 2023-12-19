@@ -120,7 +120,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.signUp(payload);
+      await generalApi.signUp(payload);
       commitAddNotification(context, {
         content:
           '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
@@ -323,7 +323,7 @@ export const actionsMain = {
       const response = (
         await Promise.all([
           generalApi.updateMe(context.state.token, payload),
-          await new Promise((resolve, reject) =>
+          await new Promise((resolve) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
@@ -420,22 +420,22 @@ export const actionsMain = {
       color: 'success',
     });
   },
-  actionRouteLogOut(context: MainContext) {
+  actionRouteLogOut() {
     router.push({ name: 'login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
-    if (payload.response!.status === 401) {
+    if (payload.response?.status === 401) {
       commitAddNotification(context, {
         content: 'トークンの有効期限が切れました再度ログインしてください。',
         color: 'error',
       });
       await dispatchLogOut(context);
-    } else if (payload.response!.status === 403) {
+    } else if (payload.response?.status === 403) {
       commitAddNotification(context, {
-        content: '権限がありません。' + payload.response!.data.detail,
+        content: '権限がありません。' + payload.response?.data.detail,
         color: 'error',
       });
-    } else if (payload.response!.status === 400) {
+    } else if (payload.response?.status === 400) {
       let errorMessage = '';
 
       if (payload.config.method === 'get') {
@@ -445,33 +445,33 @@ export const actionsMain = {
       }
 
       commitAddNotification(context, {
-        content: errorMessage + payload.response!.data.detail,
+        content: errorMessage + payload.response?.data.detail,
         color: 'error',
       });
-    } else if (payload.response!.status === 404) {
+    } else if (payload.response?.status === 404) {
       commitAddNotification(context, {
         content:
-          'リソースが見つかりませんでした。' + payload.response!.data.detail,
+          'リソースが見つかりませんでした。' + payload.response?.data.detail,
         color: 'error',
       });
-    } else if (payload.response!.status === 415) {
+    } else if (payload.response?.status === 415) {
       commitAddNotification(context, {
-        content: 'ファイル形式が不正です。' + payload.response!.data.detail,
+        content: 'ファイル形式が不正です。' + payload.response?.data.detail,
         color: 'error',
       });
-    } else if (payload.response!.status === 500) {
+    } else if (payload.response?.status === 500) {
       commitAddNotification(context, {
-        content: 'サーバーエラーです。' + payload.response!.data.detail,
+        content: 'サーバーエラーです。' + payload.response?.data.detail,
         color: 'error',
       });
     } else {
       commitAddNotification(context, {
-        content: '不明なエラーです。' + payload.response!.data.detail,
+        content: '不明なエラーです。' + payload.response?.data.detail,
         color: 'error',
       });
     }
   },
-  actionRouteLoggedIn(context: MainContext) {
+  actionRouteLoggedIn() {
     if (
       router.currentRoute.path === '/login' ||
       router.currentRoute.path === '/signup'
@@ -488,7 +488,7 @@ export const actionsMain = {
     context: MainContext,
     payload: { notification: AppNotification; timeout: number }
   ) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       setTimeout(() => {
         commitRemoveNotification(context, payload.notification);
         resolve(true);
@@ -531,10 +531,10 @@ export const actionsMain = {
     };
     try {
       commitAddNotification(context, loadingNotification);
-      const response = (
+      (
         await Promise.all([
           generalApi.resetPassword(payload.password, payload.token),
-          await new Promise((resolve, reject) =>
+          await new Promise((resolve) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
@@ -660,14 +660,14 @@ export const actionsMain = {
         showProgress: true,
       };
       commitAddNotification(context, loadingNotification);
-      const response = (
+      (
         await Promise.all([
           generalApi.createSubscriptionSchedule(
             context.state.token,
             payload.payload,
             payload.companyId
           ),
-          await new Promise((resolve, reject) =>
+          await new Promise((resolve) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
@@ -704,14 +704,14 @@ export const actionsMain = {
         showProgress: true,
       };
       commitAddNotification(context, loadingNotification);
-      const response = (
+      (
         await Promise.all([
           generalApi.updateSubscriptionSchedule(
             context.state.token,
             payload.payload,
             payload.companyId
           ),
-          await new Promise((resolve, reject) =>
+          await new Promise((resolve) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
@@ -889,7 +889,7 @@ export const actionsMain = {
     }
   },
 
-  async actionGetClientIp(context: MainContext, payload: {}) {
+  async actionGetClientIp(context: MainContext) {
     try {
       return await generalApi.getClientIp(context.state.token);
     } catch (error) {
@@ -1492,6 +1492,7 @@ export const actionsMain = {
     commitSetUserLocale(context, locale);
   },
 };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
 export const dispatchPostInquiry = dispatch(actionsMain.actionPostInquiry);

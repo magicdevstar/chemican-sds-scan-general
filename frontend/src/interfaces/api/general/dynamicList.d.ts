@@ -1,6 +1,16 @@
 export interface GetDynamicLists {
   total: number;
-  dynamic_lists: Array<DynamicList>;
+  items: Array<DynamicList>;
+}
+
+export interface GetDynamicList {
+  id: number;
+  name: string;
+  description: string;
+  created_by: string;
+  total: number;
+  last_count: number;
+  updated_at: string;
 }
 
 export interface DynamicList {
@@ -9,5 +19,6 @@ export interface DynamicList {
   description: string;
   created_by: string;
   total: number;
+  last_count: number;
   updated_at: string;
 }

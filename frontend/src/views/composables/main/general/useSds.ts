@@ -122,7 +122,7 @@ export const useSdsComposable = (): any => {
           started_at,
           ended_at,
           deleted_at
-        }
+        };
       });
       sds.value.sds_products = res.data.sds.sds_products.map((x) => {
         return {
@@ -451,7 +451,7 @@ export const useSdsComposable = (): any => {
     fileId: string,
     form: UpdateCompanySdsRequestBody
   ): Promise<void> => {
-    const res = await dispatchUpdateCompanySds(store, {
+    await dispatchUpdateCompanySds(store, {
       companyId: companyId,
       fileId: fileId,
       form: form,

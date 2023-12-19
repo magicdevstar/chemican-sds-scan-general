@@ -4,10 +4,10 @@ export interface DynamicListResultRequestBody {
   sds_id: string;
   company_id: string;
   source: number;
-  user_id: string;
-  cause: string;
-  note: string;
+  user_id: string | null;
+  cause: string | null;
+  note: string | null;
   created_at: string;
   updated_at: string;
-  deleted_at: string;
+  deleted_at: string | null;
 }

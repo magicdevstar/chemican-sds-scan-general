@@ -7,7 +7,7 @@
         <div class="d-flex flex-row align-start mb-3">
           <router-link :to="{ name: 'sdsDynamicList' }"
             ><div class="font-bold primary--text">
-              < 一覧に戻る
+              &lt; 一覧に戻る
             </div></router-link
           >
           <v-spacer></v-spacer>
@@ -77,9 +77,7 @@
               :isLoading="isLoadingSdses"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
-              @fetchItems="
-                fetchDynamicListResults(), fetchDynamicListResultsCount()
-              "
+              @fetchItems="fetchDynamicListResults"
             />
           </div>
           <v-card
@@ -186,7 +184,7 @@ import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
-import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
+import { SdsDynamicListResult, Sds } from '@/interfaces/model/general/sds';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
@@ -208,6 +206,8 @@ import {
   useSdsComposable,
   SdsTable,
 } from '@/views/composables/main/general/useSds';
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
+import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -282,15 +282,18 @@ export default defineComponent({
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
-    const dynamicList = ref([]);
+    const dynamicList = ref<DynamicList>({...NewDynamicList});
     const uploadedTotal = ref<number>(0);
     const lastCount = ref<number>(0);
-    const companyFiles = ref<CompanySds[]>([]);
+    const companyFiles = ref<Sds[]>([]);
     const canExportCreateSimpleCount = ref<number>(0);
     const cannotExportCreateSimpleCount = ref<number>(0);
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
-    const reanalysisSdsComment = ref<object>({
+    const reanalysisSdsComment = ref<{
+      comment: string;
+      sds_id: string;
+    }>({
       comment: '',
       sds_id: '',
     });
@@ -659,7 +662,7 @@ export default defineComponent({
                   id: section8.id,
                   sds_id: section8.sds_id,
                   sds_product_id: section8.sds_product_id,
-                  category: section8.category,
+                  category_id: section8.category_id,
                   concentration: section8.concentration,
                   concentration_unit: section8.concentration_unit,
                   concentration_note: section8.concentration_note,
@@ -695,9 +698,9 @@ export default defineComponent({
                 id: section8.id,
                 sds_id: section8.sds_id,
                 sds_product_id: section8.sds_product_id,
-                category_concentration: section8.category_concentration,
-                category_dust: section8.category_dust,
-                category_dust_respirable: section8.category_dust_respirable,
+                category_concentration_id: section8.category_concentration_id,
+                category_dust_id: section8.category_dust_id,
+                category_dust_respirable_id: section8.category_dust_respirable_id,
                 concentration: section8.concentration,
                 concentration_unit: section8.concentration_unit,
                 concentration_note: section8.concentration_note,
@@ -733,10 +736,10 @@ export default defineComponent({
                   id: section8.id,
                   sds_id: section8.sds_id,
                   sds_product_id: section8.sds_product_id,
-                  category_user: section8.category_user,
-                  category_term: section8.category_term,
-                  category_dust_route: section8.category_dust_route,
-                  category_measurement: section8.category_measurement,
+                  category_user_id: section8.category_user_id,
+                  category_term_id: section8.category_term_id,
+                  category_dust_route_id: section8.category_dust_route_id,
+                  category_measurement_id: section8.category_measurement_id,
                   concentration: section8.concentration,
                   concentration_unit: section8.concentration_unit,
                   concentration_note: section8.concentration_note,
@@ -945,7 +948,7 @@ export default defineComponent({
 
     const fetchDynamicList = async () => {
       const res = await dispatchGetDynamicList(store, {
-        dynamicListId: router.currentRoute.params.id,
+        dynamicListId: Number(router.currentRoute.params.id),
       });
       if (res && res.data) {
         dynamicList.value = res.data;
@@ -965,7 +968,7 @@ export default defineComponent({
       companyFiles.value.splice(0);
 
       const res = await dispatchGetDynamicListResults(store, {
-        dynamicListId: router.currentRoute.params.id,
+        dynamicListId: Number(router.currentRoute.params.id),
       });
       if (res) {
         total.value = res.data.total;
@@ -996,7 +999,7 @@ export default defineComponent({
     };
 
     const exportDynamicListResults = async (): Promise<void> => {
-      const dynamicListId = router.currentRoute.params.id;
+      const dynamicListId = Number(router.currentRoute.params.id);
       const res = await dispatchGetExportDynamicListResults(store, {
         dynamicListId: dynamicListId,
       });
@@ -1027,7 +1030,7 @@ export default defineComponent({
       }
     };
 
-    const exportCreateSimple = async (sdsId): Promise<void> => {
+    const exportCreateSimple = async (sdsId: string): Promise<void> => {
       try {
         dialogShow.value = true;
 
@@ -1040,34 +1043,36 @@ export default defineComponent({
           });
 
           const exportSds = companyFiles.value.find((x) => x.uuid === sdsId);
-          const link = document.createElement('a');
-
-          const fileName = removeLastPdfExtension(exportSds.name);
-          const now = new Date();
-
-          // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat('ja-JP', {
-            timeZone: 'Asia/Tokyo',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          }).format(now);
-          // YYYY-MM-DD HH:mm:ss 形式に整形
-          const timestampString = japanTime
-            .replace(/\//g, '-')
-            .replace(/\s/, ' ')
-            .replace(/:/g, '');
-
-          link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
-          document.body.appendChild(link);
-
-          link.click();
-
-          document.body.removeChild(link);
+          if (exportSds) {
+            const link = document.createElement('a');
+  
+            const fileName = removeLastPdfExtension(exportSds.name);
+            const now = new Date();
+  
+            // 日本のタイムゾーンに変換
+            const japanTime = new Intl.DateTimeFormat('ja-JP', {
+              timeZone: 'Asia/Tokyo',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }).format(now);
+            // YYYY-MM-DD HH:mm:ss 形式に整形
+            const timestampString = japanTime
+              .replace(/\//g, '-')
+              .replace(/\s/, ' ')
+              .replace(/:/g, '');
+  
+            link.href = URL.createObjectURL(blob);
+            link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
+            document.body.appendChild(link);
+  
+            link.click();
+  
+            document.body.removeChild(link);
+          }
         }
       } catch (error) {
         console.log(error);
@@ -1134,7 +1139,8 @@ export default defineComponent({
       window.onbeforeunload = confirmSave;
 
       if (router.currentRoute.query.uuid) {
-        keywordList.value.push(router.currentRoute.query.name);
+        const name = router.currentRoute.query.name as string;
+        keywordList.value.push(name);
 
         await fetchDynamicList();
         await fetchDynamicListResults();

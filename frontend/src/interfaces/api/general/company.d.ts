@@ -501,10 +501,12 @@ export interface CompanySdsShowResponse {
     admin_note: string;
     status_id: number;
     timestamp: number;
+    created_by: string;
     updated_by: string;
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
+    created_user: UserResponse;
     dynamic_list_result: Array<{
       id: number;
       name: string;
@@ -512,8 +514,9 @@ export interface CompanySdsShowResponse {
       sds_id: string;
       user_id: string | null;
       dynamic_list_id: number;
-      source: string;
+      source: number;
       cause: string | null;
+      note: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;
@@ -861,8 +864,9 @@ export interface CompanySdsIndexResponse {
       sds_id: string;
       user_id: string | null;
       dynamic_list_id: number;
-      source: string;
+      source: number;
       cause: string | null;
+      note: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;

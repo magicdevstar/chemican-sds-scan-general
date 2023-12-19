@@ -72,7 +72,10 @@ export const statusList: Array<FormItem> = [
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
 ];
 
-export const pdfDisplayOptions: Array<Object> = [
+export const pdfDisplayOptions: Array<{
+  value: string;
+  name: string;
+}> = [
   { value: 'none', name: 'なし' },
   { value: 'default', name: '標準' },
   { value: 'max', name: '拡大' },

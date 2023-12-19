@@ -7,17 +7,28 @@ module.exports = {
     'eslint:recommended',
     'plugin:@typescript-eslint/recommended',
     'plugin:vue/recommended',
-    'plugin:prettier-vue/recommended',
+    'prettier',
   ],
-  overrides: [],
-  parser: 'babel-eslint',
+  parser: 'vue-eslint-parser',
   parserOptions: {
-    ecmaVersion: 2017,
-    sourceType: 'module',
+    parser: '@typescript-eslint/parser',
+    sourceType: 'module'
   },
   plugins: ['vue'],
   rules: {
-    semi: ['error', 'always'],
-    quotes: ['error', 'single'],
+    semi: ['off', 'always'],
+    quotes: ['off', 'single'],
+    "comma-dangle": ["error", "only-multiline"],
+    "@typescript-eslint/ban-ts-ignore": 'off'
   },
+  overrides: [
+    {
+      files: ['*.ts', '*.tsx'],
+      rules: {
+        '@typescript-eslint/ban-ts-comment': 'off',
+        '@typescript-eslint/no-empty-interface': 'off',
+        'no-useless-escape': 'off'
+      },
+    },
+  ],
 };
