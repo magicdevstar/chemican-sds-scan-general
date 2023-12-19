@@ -1,7 +1,7 @@
 import { User } from '@/interfaces/vuex/user';
 import { RoleId } from '@/lib/enum';
 
-export const NewUser = <User>{
+export const NewUser: User = {
   uuid: '',
   first_name: '',
   last_name: '',
@@ -13,4 +13,5 @@ export const NewUser = <User>{
   phone: '',
   department: '',
   position: '',
+  created_at: '',
 };

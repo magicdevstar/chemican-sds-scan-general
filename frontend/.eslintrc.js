@@ -19,7 +19,11 @@ module.exports = {
     semi: ['error', 'always'],
     quotes: ['error', 'single'],
     "comma-dangle": ["error", "only-multiline"],
-    "@typescript-eslint/ban-ts-ignore": 'off'
+    "@typescript-eslint/ban-ts-ignore": 'off',
+    "@typescript-eslint/no-unused-vars": 'error',
+    "@typescript-eslint/ban-types": 'error',
+    "@typescript-eslint/no-non-null-assertion": 'error',
+    "@typescript-eslint/consistent-type-assertions": 'error'
   },
   overrides: [
     {

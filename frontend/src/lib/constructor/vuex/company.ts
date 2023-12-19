@@ -1,7 +1,7 @@
 import { Company } from '@/interfaces/vuex/company';
 import { PlanId } from '@/lib/enum';
 
-export const NewCompany = <Company>{
+export const NewCompany: Company = {
   name: '',
   uuid: '',
   phone: '',
