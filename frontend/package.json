@@ -12,7 +12,8 @@
     "lint": "eslint src",
     "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress",
     "cypress:open": "cypress open --config-file cypress/config/cypress.config.ts",
-    "cypress:run": "cypress run --e2e --config-file cypress/config/cypress.config.ts"
+    "cypress:run": "cypress run --e2e --config-file cypress/config/cypress.config.ts",
+    "prepare": "cd .. && husky install .husky"
   },
   "dependencies": {
     "@babel/plugin-proposal-optional-chaining": "^7.21.0",
