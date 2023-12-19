@@ -256,7 +256,7 @@ export const section2HazardList: Array<{
     value: item.value,
     itemId: item.itemId,
   })),
-]
+];
 
 export const section2GHSCategoryList: Array<{
   value: number;
@@ -268,7 +268,7 @@ export const section2GHSCategoryList: Array<{
     value: item.value,
     itemId: item.itemId,
   })),
-]
+];
 
 export const section2GHSItemList: Array<{
   value: number;
@@ -278,7 +278,7 @@ export const section2GHSItemList: Array<{
     text: item.text,
     value: item.value,
   })),
-]
+];
 
 export const section15List = [
   {
