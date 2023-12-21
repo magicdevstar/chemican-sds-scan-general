@@ -25,7 +25,7 @@ export const ipV6Regex = `
   .replace(/\s*\/\/.*$/gm, '')
   .replace(/\n/g, '')
   .trim();
-
+/* eslint-disable no-control-regex */
 export const nullCharacterRegex = /\x00/g;
 
 export const companyNamePattern = /^[\p{L}\p{N}].*$/u;

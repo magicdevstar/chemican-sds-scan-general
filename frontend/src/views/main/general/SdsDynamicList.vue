@@ -104,18 +104,12 @@
 <script setup lang="ts">
 import {
   computed,
-  defineComponent,
   onMounted,
-  reactive,
   ref,
-  watch,
 } from 'vue';
-import { NavigationGuardNext, Route } from 'vue-router';
 
-import { FormItem } from '@/interfaces/lib/model';
-import { Sds } from '@/interfaces/model/general/sds';
+import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import { StatusId, PlanId } from '@/lib/enum';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchGetDynamicLists,
@@ -124,7 +118,7 @@ import {
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import DynamicListTable from '@/views/components/views/dashboard/DynamicListTable.vue';
-import { required, requiredSelection, sqlSelect } from '@/lib/rule';
+import { required } from '@/lib/rule';
 
 const nextUpdateDate = () => {
   const japanNow = new Date(

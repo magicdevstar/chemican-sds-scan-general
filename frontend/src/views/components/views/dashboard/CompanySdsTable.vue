@@ -196,6 +196,7 @@ const props = defineProps({
         deleted_at: null,
       },
     ],
+    required: true,
   },
   total: {
     type: Number,

@@ -107,6 +107,8 @@ import {
 import SampleAppBar from '@/views/components/views/dashboard/SampleAppBar.vue';
 import StatusBar from '@/views/components/views/dashboard/StatusBar.vue';
 import { formatToDate, omitString } from '@/lib/formatter';
+import { DynamicList } from '@/interfaces/model/general/dynamicList';
+import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 
 defineProps({
   isExporting: {
@@ -265,11 +267,11 @@ const items = ref([
   },
 ]);
 
-const dynamicSdsList = ref([]);
+const dynamicSdsList = ref<DynamicList>({...NewDynamicList});
 
 onMounted(() => {
   const params = new URLSearchParams(location.href.split('?')[1]);
-  const item_id = params.get('item');
+  const item_id = Number(params.get('item')) as number;
   dynamicSdsList.value = items.value.find((item) => item.id == item_id);
 });
 </script>

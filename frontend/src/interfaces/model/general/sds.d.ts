@@ -413,8 +413,9 @@ export interface SdsDynamicListResult {
   sds_id: string;
   user_id: string | null;
   dynamic_list_id: number;
-  source: string;
+  source: number;
   cause: string | null;
+  note: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

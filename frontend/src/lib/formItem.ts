@@ -72,7 +72,10 @@ export const statusList: Array<FormItem> = [
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
 ];
 
-export const pdfDisplayOptions: Array<Object> = [
+export const pdfDisplayOptions: Array<{
+  value: string;
+  name: string;
+}> = [
   { value: 'none', name: 'なし' },
   { value: 'default', name: '標準' },
   { value: 'max', name: '拡大' },
@@ -253,7 +256,7 @@ export const section2HazardList: Array<{
     value: item.value,
     itemId: item.itemId,
   })),
-]
+];
 
 export const section2GHSCategoryList: Array<{
   value: number;
@@ -265,7 +268,7 @@ export const section2GHSCategoryList: Array<{
     value: item.value,
     itemId: item.itemId,
   })),
-]
+];
 
 export const section2GHSItemList: Array<{
   value: number;
@@ -275,7 +278,7 @@ export const section2GHSItemList: Array<{
     text: item.text,
     value: item.value,
   })),
-]
+];
 
 export const section15List = [
   {

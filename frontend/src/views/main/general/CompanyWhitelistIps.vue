@@ -158,7 +158,7 @@ const deleteCompanyWhitelistIp = async (ip_address: string): Promise<void> => {
 
 const getClientIp = async (): Promise<void> => {
 
-  const response = await dispatchGetClientIp(store, {});
+  const response = await dispatchGetClientIp(store);
   if (response) {
     client_ip.value = response.data['ip_address'];
   }

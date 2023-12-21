@@ -83,7 +83,7 @@ export const NewSdsSection2: SdsSection2 = {
   updated_at: '',
   deleted_at: null,
   sds_section2_hazard_list: [],
-}
+};
 
 export const NewSdsSection3: SdsSection3 = {
   id: 0,

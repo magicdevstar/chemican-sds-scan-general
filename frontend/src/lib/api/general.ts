@@ -20,7 +20,10 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
-import { GetDynamicLists } from '@/interfaces/api/general/dynamicList';
+import {
+  GetDynamicLists,
+  GetDynamicList,
+} from '@/interfaces/api/general/dynamicList';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
   InquiryRequestBody,
@@ -360,13 +363,13 @@ export const generalApi = {
     );
   },
   async getDynamicList(token: string, dynamicListId: number) {
-    return axios.get<GetDynamicLists>(
+    return axios.get<GetDynamicList>(
       `${apiUrl}/api/v1/dynamic_lists/${dynamicListId}`,
       authHeaders(token)
     );
   },
   async getDynamicLists(token: string, page: number, limit: number) {
-    const queryParams: any = { page: page, limit: limit };
+    const queryParams: { page: number, limit: number } = { page: page, limit: limit };
 
     const query = qs.stringify(queryParams, { indices: false });
 
@@ -405,7 +408,7 @@ export const generalApi = {
     cancelTokenSource = axios.CancelToken.source();
 
     try {
-      const response = await axios.get<CompanySdsCountResponse>(
+      const response = await axios.get<ArrayBuffer>(
         `${apiUrl}/api/v1/create_simple/${sdsId}`,
         {
           ...authHeaders(token),

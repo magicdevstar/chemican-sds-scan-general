@@ -18,15 +18,15 @@ Vue.config.productionTip = false;
 new Vue({
   router,
   store,
-  render: (h) => h(App),
   vuetify,
   i18n,
   beforeCreate() {
     store.watch(
-      (state) => store.state.main.locale,
+      () => store.state.main.locale,
       (newLocale) => {
         i18n.locale = newLocale;
       }
     );
   },
+  render: (h) => h(App),
 }).$mount('#app');

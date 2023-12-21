@@ -43,7 +43,7 @@ export const mutations = {
     state.locale = payload;
   },
 };
-
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { commit } = getStoreAccessors<MainState | any, State>('');
 
 export const commitSetDashboardMiniDrawer = commit(

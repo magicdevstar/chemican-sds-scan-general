@@ -197,6 +197,8 @@ import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { removeLastPdfExtension } from '@/lib/formatter';
@@ -265,7 +267,10 @@ export default defineComponent({
     const cannotExportCreateSimpleCount = ref<number>(0);
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
-    const reanalysisSdsComment = ref<object>({
+    const reanalysisSdsComment = ref<{
+      comment: string;
+      sds_id: string;
+    }>({
       comment: '',
       sds_id: '',
     });
@@ -981,6 +986,7 @@ export default defineComponent({
           dynamicListId: dynamicListId,
           dynamicListResult: dynamicListResult,
         });
+
         if (res) {
           await doFetchCompanySds(sdsId);
         }
@@ -1047,7 +1053,8 @@ export default defineComponent({
       window.onbeforeunload = confirmSave;
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
-        keywordList.value.push(router.currentRoute.query.name);
+        const name = router.currentRoute.query.name as string;
+        keywordList.value.push(name);
 
         await doFetchCompanySdses();
         await doFetchCompanySdsesCount();

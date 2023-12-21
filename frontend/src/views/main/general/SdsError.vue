@@ -131,6 +131,7 @@
       :statusId.sync="sdsDetailItem.status_id"
       :publishedAt.sync="sdsDetailItem.published_at"
       :revisedAt.sync="sdsDetailItem.revised_at"
+      :createdAt="sdsDetailItem.created_at"
       :updatedAt="sdsDetailItem.updated_at"
       :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
@@ -141,9 +142,10 @@
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
       :productFormItems.sync="productFormItems"
+      :materialFormItems="[]"
+      :casFormItems="[]"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
-      @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
       @deleteCompanySds="deleteSds(sdsDetailItem.uuid)"
       @cancelEdit="fetchCompanySds(sdsDetailItem.uuid)"
     />
@@ -172,6 +174,11 @@ import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableCannotAnalysis.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { NewSds } from '@/lib/constructor/model/general/sds';
+
+interface CompanySds extends Sds {
+  check: boolean;
+}
 
 export default defineComponent({
   components: {
@@ -196,7 +203,7 @@ export default defineComponent({
     const selectedPdfDisplayOption = ref<string>('none');
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
-    const companyFiles = ref<Sds[]>([]);
+    const companyFiles = ref<CompanySds[]>([]);
     const keywordList = ref<Array<string>>([]);
     const total = ref<number>(0);
     const page = ref<number>(1);
@@ -218,35 +225,9 @@ export default defineComponent({
       return selectedSds.value.length;
     });
 
-    const sdsDetailItem = reactive<Sds>({
-      id: 1091,
-      uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-      name: 'document.pdf',
-      status_id: 20000,
-      timestamp: 1671151105,
-      note: '',
-      admin_note: '',
-      company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-      updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
-      published_at: null,
-      revised_at: null,
-      created_at: '2022-10-03T06:40:48.580289',
-      updated_at: '2022-10-03T06:40:48.580289',
-      deleted_at: null,
-      sds_section2_list: [],
-      sds_section8_list: [],
-      sds_products: [],
-      sds_section14: {
-        id: 0,
-        sds_id: '',
-        un_number: '',
-        created_at: '2022-10-03T06:40:48.580289',
-        updated_at: '2022-10-03T06:40:48.580289',
-        deleted_at: null,
-      },
-    });
+    const sdsDetailItem = reactive<CompanySds>({...NewSds, check: false});
 
-    const bindSdsData = (item: any): void => {
+    const bindSdsData = (item: CompanySds): void => {
       sdsDetailItem.check = item.check;
 
       sdsDetailItem.id = item.id;
@@ -261,9 +242,8 @@ export default defineComponent({
       sdsDetailItem.published_at = item.published_at;
       sdsDetailItem.revised_at = item.revised_at;
 
-      sdsDetailItem.sds_section2_list = item.sds_section2_list;
-
       sdsDetailItem.sds_section14 = item.sds_section14;
+      sdsDetailItem.sds_products = item.sds_products;
 
       sdsDetailItem.created_at = item.created_at;
       sdsDetailItem.updated_at = item.updated_at;
@@ -353,7 +333,10 @@ export default defineComponent({
       });
 
       if (res) {
-        bindSdsData(res.data.sds);
+        bindSdsData({
+          check: false,
+          ...res.data.sds,
+        });
       }
     };
 
@@ -402,105 +385,6 @@ export default defineComponent({
           ...readCompany(store),
           uploaded_file_number: res.data.total,
         });
-      }
-    };
-
-    const updateCompanySds = async (fileId: string, data: Sds): Promise<void> => {
-      const res = await dispatchUpdateCompanySds(store, {
-        companyId: store.state.main.company.uuid,
-        fileId: fileId,
-        form: {
-          name: data.name,
-          note: data.note,
-          status_id: data.status_id,
-          published_at: data.published_at,
-          revised_at: data.revised_at,
-          products: data.sds_products.map((x) => {
-            return {
-              name: x.name,
-              sds_section2_list: x.sds_section2_list.map((x) => {
-                return {
-                  id: x.id,
-                  sds_id: x.sds_id,
-                  sds_product_id: x.sds_product_id,
-                  item_id: x.item_id,
-                  category_id: x.category_id,
-                  deleted_at: x.deleted_at,
-                  sds_section2_hazard_list: x.sds_section2_hazard_list.map(
-                    (y) => {
-                      return {
-                        id: y.id,
-                        sds_id: y.sds_id,
-                        sds_section2_id: y.sds_section2_id,
-                        hazard_id: y.hazard_id,
-                        deleted_at: y.deleted_at,
-                      };
-                    }
-                  ),
-                };
-              }),
-              sds_section2_label: {
-                bomb: x.sds_section2_label.bomb,
-                fire: x.sds_section2_label.fire,
-                fire_circle: x.sds_section2_label.fire_circle,
-                gas: x.sds_section2_label.gas,
-                corrosion: x.sds_section2_label.corrosion,
-                toxic: x.sds_section2_label.toxic,
-                exclamation: x.sds_section2_label.exclamation,
-                health: x.sds_section2_label.health,
-                environment: x.sds_section2_label.environment,
-                signal_words: x.sds_section2_label.signal_words,
-              },
-              sds_section3_list: x.sds_section3_list.map((s3) => {
-                return {
-                  material_name: s3.material_name,
-                  concentration: s3.concentration,
-                  concentration_inequality_sign: s3.concentration_inequarity_sign,
-                  concentration_unit: s3.concentration_unit,
-                  concentration_min: s3.concentration_min,
-                  concentration_max: s3.concentration_max,
-                  encs_number: s3.encs_number,
-                  ishl_number: s3.ishl_number,
-                  cas_list: s3.cas_list.map((cas) => {
-                    return {
-                      cas_number: cas.cas_number,
-                    };
-                  }),
-                };
-              }),
-              sds_section9_list: x.sds_section9_list.map((s9) => {
-                return {
-                  condition: s9.condition,
-                  flash_point: s9.flash_point,
-                  physical_condition: s9.physical_condition,
-                  form: s9.form,
-                  measurement_method: s9.measurement_method,
-                };
-              }),
-              importers: x.sds_section1_importers.map((im) => {
-                return {
-                  name: im.name,
-                  phone: im.phone,
-                  address: im.address,
-                  email: im.email,
-                };
-              }),
-              manufacturers: x.sds_section1_manufacturers.map((im) => {
-                return {
-                  name: im.name,
-                  phone: im.phone,
-                  address: im.address,
-                  email: im.email,
-                };
-              }),
-            };
-          }),
-        },
-      });
-      if (res) {
-        await fetchCompanySdses();
-        await fetchCompanySdsesCount();
-        await fetchCompanySdsesCountWithCondition();
       }
     };
 
@@ -570,7 +454,6 @@ export default defineComponent({
       showSdsDetail,
       deleteSelectedSds,
       deleteSds,
-      updateCompanySds,
       resetPagenation,
       resetSearchForm,
       fetchCompanySdses,
