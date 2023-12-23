@@ -24,6 +24,8 @@ from .dynamic_list_result import (DynamicListResultCreate,
                                   DynamicListResultUpdate)
 from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
+from .permission import PermissionBase  # noqa
+from .role import RoleResponse  # noqa
 from .sds import (SdsBase, SdsCreate, SdsFile, SdsReanalysis,  # noqa
                   SdsUpdate, SdsUpdateStatusId)
 from .sds_product import (SdsProductBase, SdsProductCreate,  # noqa

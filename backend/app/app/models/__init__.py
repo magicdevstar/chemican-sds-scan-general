@@ -13,12 +13,14 @@ from .m_composition import MComposition  # noqa
 from .m_language import MLanguage  # noqa
 from .m_law import MLaw  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa
+from .m_permission import MPermission  # noqa
 from .m_plan import MPlan  # noqa
 from .m_regulation import MRegulation  # noqa
 from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
 from .m_sds_section2 import MSdsSection2GHSCategory, MSdsSection2GHSHazard, MSdsSection2GHSItem  # noqa
 from .m_sds_section8_category import MSdsSection8Category  # noqa
+from .role_permmision import RolePermission  # noqa
 from .sds import Sds  # noqa
 from .sds_product import SdsProduct  # noqa
 from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa

@@ -1,9 +1,6 @@
-from datetime import datetime
-
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.functions import current_timestamp
 
 from app.constant.enum import RoleId
 from app.models import Sds
@@ -29,6 +26,7 @@ class User(BaseModel):
     is_active = Column(Boolean(), default=True)
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
+    role = relationship("MRole", back_populates="users", lazy="noload")
     company = relationship("Company", back_populates="users")
     departments = relationship(
         "Department",

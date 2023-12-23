@@ -57,6 +57,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[User]:
         return (
             db.query(User)
+            .options(joinedload(User.role))
             .filter(User.uuid == uuid)
             .filter(User.deleted_at.is_(None))
             .first()
