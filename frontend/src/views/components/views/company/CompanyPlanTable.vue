@@ -21,7 +21,7 @@
         <td>{{ PlanId.fromPlanId(planId).price }}</td>
       </tr>
 
-      <tr v-if="planId >= PlanId.STARTER.value">
+      <tr v-if="planId > PlanId.FREE.value">
         <td><b>契約期間</b></td>
         <td>
           {{ formatToDateTime(subscribedAt) }}　から　{{

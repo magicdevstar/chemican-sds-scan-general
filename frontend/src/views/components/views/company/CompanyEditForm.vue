@@ -29,7 +29,7 @@
     />
 
     <v-text-field
-      v-if="planId >= PlanId.STARTER.value"
+      v-if="planId > PlanId.FREE.value"
       :value="formatSubscribedAt"
       label="契約日"
       prepend-inner-icon="mdi-calendar"
@@ -37,7 +37,7 @@
     />
 
     <v-text-field
-      v-if="planId >= PlanId.STARTER.value"
+      v-if="planId > PlanId.FREE.value"
       :value="formatRenewedAt"
       label="契約更新日"
       prepend-inner-icon="mdi-calendar"
