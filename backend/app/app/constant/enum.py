@@ -1,4 +1,4 @@
-from enum import IntEnum
+from enum import IntEnum, Enum
 from typing import List
 
 from app.core.config import settings
@@ -221,6 +221,27 @@ class RoleId(IntEnum):
     SUPERVISOR = 7000000
     MANAGER = 8000000
     ADMIN = 9000000
+
+
+class Permission(Enum):
+    ALL_PRIVILEGES = "ALL_PRIVILEGES"
+    SDS_UPLOAD = "SDS_UPLOAD"
+    SDS_READ = "SDS_READ"
+    SDS_EDIT = "SDS_EDIT"
+    SDS_DELETE = "SDS_DELETE"
+    SDS_EXPORT = "SDS_EXPORT"
+    CHECK_LIST_READ = "CHECK_LIST_READ"
+    CHECK_LIST_REQUEST = "CHECK_LIST_REQUEST"
+    CHECK_LIST_EXPORT = "CHECK_LIST_EXPORT"
+    TAG_CREATE = "TAG_CREATE"
+    TAG_EDIT = "TAG_EDIT"
+    TAG_DELETE = "TAG_DELETE"
+    DEPARTMENT_CREATE = "DEPARTMENT_CREATE"
+    DEPARTMENT_EDIT = "DEPARTMENT_EDIT"
+    DEPARTMENT_DELETE = "DEPARTMENT_DELETE"
+    USER_CHANGE_ROLE = "USER_CHANGE_ROLE"
+    USER_INVITE = "USER_INVITE"
+    USER_DELETE = "USER_DELETE"
 
 
 class LanguageId(IntEnum):

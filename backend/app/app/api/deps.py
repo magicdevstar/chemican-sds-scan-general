@@ -3,7 +3,7 @@ from typing import Generator, Optional
 
 from app import crud, models, schemas
 from app.constant.constant import LIMITED_LOGIN_WEEKS
-from app.constant.enum import RoleId
+from app.constant.enum import RoleId, Permission
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -60,6 +60,13 @@ def get_current_active_user(
     if not current_user.is_active and (datetime.now() - current_user.created_at > timedelta(weeks=LIMITED_LOGIN_WEEKS)):
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
+
+
+def get_current_user_permissions(
+    current_user: models.User = Depends(get_current_user),
+):
+    permissions = [Permission[p.id] for p in current_user.role.permissions]
+    return permissions
 
 
 def is_assistant_and_more(
