@@ -100,7 +100,7 @@ const planId = ref<number>(PlanId.FREE.value);
 const couponCode = ref<string>('');
 
 const hasSubscription = computed((): boolean => {
-  return readCompany(store)['plan_id'] >= PlanId.STARTER.value;
+  return readCompany(store)['plan_id'] > PlanId.FREE.value;
 });
 
 const createSubscriptionSchedule = async (): Promise<void> => {

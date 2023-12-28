@@ -22,7 +22,7 @@
         <span class="text-h4 text-left font-weight-medium">{{
           PlanId.fromPlanId(planId).price
         }}</span
-        ><span v-if="planId >= PlanId.STARTER.value">/月</span>
+        ><span v-if="planId > PlanId.FREE.value">/月</span>
       </div>
       <br />
       <slot name="button">

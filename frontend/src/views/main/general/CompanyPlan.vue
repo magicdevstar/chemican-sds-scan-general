@@ -4,7 +4,7 @@
       <v-card outlined>
         <v-card-text>
           <CompanyPlanTable
-            :showAutoRenewal="company.plan_id >= PlanId.STARTER.value"
+            :showAutoRenewal="company.plan_id > PlanId.FREE.value"
             :isAutoRenew="isAutoRenew"
             :subscribedAt="company.subscribed_at"
             :renewedAt="company.renewed_at"

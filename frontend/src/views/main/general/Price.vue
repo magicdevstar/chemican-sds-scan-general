@@ -95,11 +95,11 @@ const hasPaymentMethod = computed((): boolean => {
 });
 
 const isPaidPlan = computed((): boolean => {
-  return readCompany(store)['plan_id'] >= PlanId.STARTER.value;
+  return readCompany(store)['plan_id'] > PlanId.FREE.value;
 });
 
 const hasSubscription = computed((): boolean => {
-  return readCompany(store)['plan_id'] >= PlanId.FREE.value;
+  return readCompany(store)['plan_id'] > PlanId.FREE.value;
 });
 
 const nextDatePayment = computed((): string => {
