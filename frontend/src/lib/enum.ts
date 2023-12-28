@@ -45,14 +45,14 @@ export class PlanId {
     '4,000件'
   );
   static readonly GROWTH_5000 = new PlanId(
-    5000,
+    2500,
     'グロースプラン',
     '75,000円',
     5000,
     '5,000件'
   );
   static readonly GROWTH_7500 = new PlanId(
-    7500,
+    2750,
     'グロースプラン',
     '90,000円',
     7500,
