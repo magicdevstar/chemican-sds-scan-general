@@ -161,7 +161,7 @@ export default new Router({
           name: 'sdsUpload',
           component: () =>
             import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/SdsUpload.vue'
+              /* webpackChunkName: "sds-upload" */ './views/main/general/SdsUpload.vue'
             ),
         },
         {
@@ -201,7 +201,7 @@ export default new Router({
           name: 'companyUsers',
           component: () =>
             import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/CompanyUsers.vue'
+              /* webpackChunkName: "company-users" */ './views/main/general/CompanyUsers.vue'
             ),
         },
         {
@@ -209,7 +209,7 @@ export default new Router({
           name: 'companyWhitelistIps',
           component: () =>
             import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/CompanyWhitelistIps.vue'
+              /* webpackChunkName: "company-whitelist-ips" */ './views/main/general/CompanyWhitelistIps.vue'
             ),
         },
         // {
@@ -217,7 +217,7 @@ export default new Router({
         //   name: 'companySubscriptionConfirm',
         //   component: () =>
         //     import(
-        //       /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscriptionConfirm.vue'
+        //       /* webpackChunkName: "company-subscription" */ './views/main/general/CompanySubscriptionConfirm.vue'
         //     ),
         // },
         // {
@@ -225,7 +225,7 @@ export default new Router({
         //   name: 'companySubscription',
         //   component: () =>
         //     import(
-        //       /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscription.vue'
+        //       /* webpackChunkName: "company-subscription" */ './views/main/general/CompanySubscription.vue'
         //     ),
         // },
         // {
@@ -233,7 +233,7 @@ export default new Router({
         //   name: 'companyPlan',
         //   component: () =>
         //     import(
-        //       /* webpackChunkName: "sds-list" */ './views/main/general/CompanyPlan.vue'
+        //       /* webpackChunkName: "company-plan" */ './views/main/general/CompanyPlan.vue'
         //     ),
         // },
         {
@@ -241,7 +241,7 @@ export default new Router({
           name: 'company',
           component: () =>
             import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/Company.vue'
+              /* webpackChunkName: "company" */ './views/main/general/Company.vue'
             ),
         },
         {
