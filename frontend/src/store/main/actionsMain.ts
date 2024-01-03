@@ -1035,10 +1035,16 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (error.response?.status !== 400) {
+        await dispatchCheckApiError(context, error);
+      } else {
+        const { detail, denied_sds_list: deniedSdsList } = error.response.data;
+        commitAddNotification(context, {
+          content: `以下の${detail}\n${deniedSdsList.map(s => s.name).join(', ')}`,
+          color: 'error',
+        });
+      }
+      if (error.response?.status === 403) {
         await dispatchLogOut(context);
       }
       throw error;
@@ -1174,13 +1180,15 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        // @ts-ignore
-        content: error.response.data,
-        color: 'error',
-      });
+      if (error.response?.status !== 400) {
+        await dispatchCheckApiError(context, error);
+      } else {
+        const { detail, denied_sds_list: deniedSdsList } = error.response.data;
+        commitAddNotification(context, {
+          content: `以下の${detail}\n${deniedSdsList.map(s => s.name).join(', ')}`,
+          color: 'error',
+        });
+      }
       // @ts-ignore
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);
