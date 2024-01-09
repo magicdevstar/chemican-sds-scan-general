@@ -1357,8 +1357,7 @@ export class Section2GHSHazardId {
   private static readonly _values: Section2GHSHazardId[] = [];
 
   static readonly DEFAULT = new Section2GHSHazardId(0, '分類できない・該当データなし ; Classification not possible (No data)', '分類できない・該当データなし', 'Classification not possible (No data)', 0);
-  static readonly REPRODUCTIVE_TOXICITY_EFFECTS_ON_OR_THROUGH_LACTATION = new Section2GHSHazardId(3029000, '授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation', '授乳に対するまたは授乳を介した影響', 'Effects on or Through Lactation', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_LACTATION_EFFECTS = new Section2GHSHazardId(3029001, '授乳影響 ; Lactation Effects', '授乳影響', 'Lactation Effects', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
+  static readonly REPRODUCTIVE_TOXICITY_EFFECTS_ON_OR_THROUGH_LACTATION = new Section2GHSHazardId(3029000, '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or Through Lactation', '授乳に対するまたは授乳を介した影響 / 授乳影響', 'Effects on or Through Lactation', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
   static readonly REPRODUCTIVE_TOXICITY_MALFORMATIONS = new Section2GHSHazardId(3029002, '奇形 ; Malformations', '奇形', 'Malformations', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
   static readonly REPRODUCTIVE_TOXICITY_WEIGHT_LOSS = new Section2GHSHazardId(3029003, '体重減少 ; Weight Loss', '体重減少', 'Weight Loss', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
   static readonly REPRODUCTIVE_TOXICITY_HYDROCEPHALUS = new Section2GHSHazardId(3029004, '水頭症 ; Hydrocephalus', '水頭症', 'Hydrocephalus', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
