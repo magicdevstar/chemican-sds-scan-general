@@ -20,7 +20,7 @@ const props = defineProps({
   },
 });
 const pdfview = ref('');
-const instance = ref();
+let instance: WebViewer | null = null;
 const loading = ref(true);
 
 const base64ToBlob = (base64): any => {
@@ -43,24 +43,26 @@ const pdfjsExpressViewerApiKey =
   process.env.VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY;
 
 const initPdfjsExpressInstance = async () => {
-  const inst = await WebViewer(
+  instance = await WebViewer(
     {
       path: './pdfjsexpress',
       licenseKey: pdfjsExpressViewerApiKey,
     },
     pdfview.value
   );
-  instance.value = inst;
 };
 
 const renderPdf = async () => {
+  if (!instance) {
+    throw new Error('instance is not initialized');
+  }
   loading.value = true;
   const doc = base64ToBlob(props.pdf);
   const url = URL.createObjectURL(doc);
-  await instance.value.UI.loadDocument(url, {
+  await instance.UI.loadDocument(url, {
     filename: props.fileName,
   });
-  instance.value.setFitMode(instance.value.FitMode.FitWidth);
+  instance.setFitMode(instance.FitMode.FitWidth);
   loading.value = false;
 };
 
