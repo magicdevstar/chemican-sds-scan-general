@@ -6,7 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
-            :keywordList.sync="keywordList"
+            :keyword.sync="keyword"
             :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
@@ -253,7 +253,7 @@ export default defineComponent({
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
     const pdfName = ref<string>('');
-    const keywordList = ref<Array<string>>([]);
+    const keyword = ref<string>('');
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
     const materialFormItems = ref<Array<FormItem>>([]);
     const casFormItems = ref<Array<FormItem>>([]);
@@ -327,7 +327,7 @@ export default defineComponent({
 
     const selectedSds = computed(() => {
       return sdses.value.filter((row) => row.check === true);
-    })
+    });
 
     const sdsSelectedBottomSheetCheckedSum = computed((): number => {
       return selectedSds.value.length;
@@ -359,7 +359,7 @@ export default defineComponent({
     };
 
     const resetSearchForm = (): void => {
-      keywordList.value.splice(0);
+      keyword.value = '';
     };
 
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
@@ -449,7 +449,7 @@ export default defineComponent({
       const res = await fetchCompanySdses({
         limit: limit.value,
         page: page.value - 1,
-        keywordList: keywordList.value,
+        keywordList: [keyword.value],
         companyId: store.state.main.company.uuid,
         statusIdList: statusIdList.value,
       });
@@ -462,7 +462,7 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
+        keywordList: [keyword.value],
         statusIdList: statusIdList.value,
       });
 
@@ -1037,7 +1037,7 @@ export default defineComponent({
           StatusId.PROCESSED.value,
           StatusId.COMPLETED.value,
         ],
-        sdsUuidList: selectedSds.value.map(sds => sds.uuid),
+        sdsUuidList: selectedSds.value.map((sds) => sds.uuid),
       });
       if (res && res.data) {
         commitAddNotification(store, {
@@ -1054,7 +1054,7 @@ export default defineComponent({
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
         const name = router.currentRoute.query.name as string;
-        keywordList.value.push(name);
+        keyword.value = name;
 
         await doFetchCompanySdses();
         await doFetchCompanySdsesCount();
