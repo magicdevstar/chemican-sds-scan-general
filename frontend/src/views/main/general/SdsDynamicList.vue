@@ -102,11 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  onMounted,
-  ref,
-} from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import { StatusId, PlanId } from '@/lib/enum';
@@ -167,7 +163,7 @@ const hasSubscription = computed((): boolean => {
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: [],
+    keyword: '',
     statusIdList: uploadingToCompletedStatusIdList.value,
   });
   if (res) {

@@ -991,7 +991,7 @@ export const actionsMain = {
       companyId: string;
       page: number;
       limit: number;
-      keywordList: Array<string>;
+      keyword: string;
       statusIdList?: Array<number>;
     }
   ) {
@@ -1001,7 +1001,7 @@ export const actionsMain = {
         payload.companyId,
         payload.page,
         payload.limit,
-        payload.keywordList,
+        payload.keyword,
         payload.statusIdList
       );
 
@@ -1049,14 +1049,14 @@ export const actionsMain = {
     payload: {
       companyId: string;
       statusIdList?: Array<number>;
-      keywordList: Array<string>;
+      keyword: string;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
-        payload.keywordList,
+        payload.keyword,
         payload.statusIdList
       );
 

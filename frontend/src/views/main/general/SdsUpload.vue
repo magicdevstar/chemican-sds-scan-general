@@ -438,7 +438,7 @@ const createFiles = async () => {
 const fetchCompanySdsesCount = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: [],
+    keyword: '',
   });
   if (res) {
     commitSetCompany(store, {

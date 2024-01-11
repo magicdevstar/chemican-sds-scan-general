@@ -213,7 +213,7 @@ export const generalApi = {
     companyId: string,
     page: number,
     limit: number,
-    keywordList: Array<string>,
+    keyword: string,
     statusIdList?: Array<number>
   ) {
     const query = qs.stringify(
@@ -221,7 +221,7 @@ export const generalApi = {
         page: page,
         limit: limit,
         status_id_list: statusIdList,
-        keywordList: keywordList,
+        keyword: keyword,
       },
       { indices: false }
     );
@@ -235,11 +235,11 @@ export const generalApi = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    keywordList: Array<string>,
+    keyword: string,
     statusIdList?: Array<number>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, keywordList: keywordList },
+      { status_id_list: statusIdList, keyword: keyword },
       { indices: false }
     );
 
@@ -369,7 +369,10 @@ export const generalApi = {
     );
   },
   async getDynamicLists(token: string, page: number, limit: number) {
-    const queryParams: { page: number, limit: number } = { page: page, limit: limit };
+    const queryParams: { page: number; limit: number } = {
+      page: page,
+      limit: limit,
+    };
 
     const query = qs.stringify(queryParams, { indices: false });
 

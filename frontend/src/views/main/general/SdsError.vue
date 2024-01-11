@@ -358,7 +358,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         limit: limit.value,
         page: page.value - 1,
-        keywordList: [keyword.value],
+        keyword: keyword.value,
         statusIdList: [StatusId.ERROR.value],
       });
       if (res) {
@@ -376,7 +376,7 @@ export default defineComponent({
 
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: [keyword.value],
+        keyword: keyword.value,
         statusIdList: [StatusId.ERROR.value],
       });
       if (res) {
@@ -389,7 +389,7 @@ export default defineComponent({
     const fetchCompanySdsesCount = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: [],
+        keyword: '',
       });
       if (res) {
         commitSetCompany(store, {

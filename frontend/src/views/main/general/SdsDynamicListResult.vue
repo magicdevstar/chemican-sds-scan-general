@@ -471,7 +471,7 @@ export default defineComponent({
       const res = await fetchCompanySdses({
         limit: limit.value,
         page: page.value - 1,
-        keywordList: [keyword.value],
+        keyword: keyword.value,
         companyId: store.state.main.company.uuid,
         statusIdList: statusIdList.value,
       });
@@ -484,7 +484,7 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
-        keywordList: [keyword.value],
+        keyword: keyword.value,
         statusIdList: statusIdList.value,
       });
 
@@ -496,7 +496,7 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
-        keywordList: [],
+        keyword: '',
       });
 
       isLoadingSdses.value = false;
@@ -938,7 +938,7 @@ export default defineComponent({
     const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: [keyword.value],
+        keyword: keyword.value,
         statusIdList: uploadingToCompletedStatusIdList.value,
       });
       if (res) {
