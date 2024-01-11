@@ -94,7 +94,7 @@ import { store } from '@/store/index';
 const dialog = ref(false);
 const total = ref(0);
 const done = ref(0);
-const keywordList = ref<Array<string>>([]);
+const keyword = ref<string>('');
 const uploadingToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.uploadingToCompletedValues(),
 ]);
@@ -109,7 +109,7 @@ const plan = computed((): PlanId => {
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: keywordList.value,
+    keyword: keyword.value,
     statusIdList: uploadingToCompletedStatusIdList.value,
   });
   if (res) {
@@ -120,7 +120,7 @@ const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
 const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: keywordList.value,
+    keyword: keyword.value,
     statusIdList: secondCheckDoneToCompletedStatusIdList.value,
   });
   if (res) {

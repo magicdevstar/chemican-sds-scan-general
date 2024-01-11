@@ -6,7 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <v-combobox
-            v-model="keywordList"
+            v-model="keyword"
             class="custom-form-item"
             label="ファイル名/製品名/化学物質名/CAS番号/法令名/細則名から検索できます"
             hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます"
@@ -153,7 +153,14 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { Sds } from '@/interfaces/model/general/sds';
@@ -185,11 +192,13 @@ export default defineComponent({
     BottomSheet,
     CompanySdsTable,
     SdsTableDrawer,
-    PdfViewer
+    PdfViewer,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
-      const isAllowed: boolean = window.confirm('編集中の作業は保存されませんが、よろしいですか？');
+      const isAllowed: boolean = window.confirm(
+        '編集中の作業は保存されませんが、よろしいですか？'
+      );
       if (isAllowed) {
         next();
       }
@@ -204,7 +213,7 @@ export default defineComponent({
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const companyFiles = ref<CompanySds[]>([]);
-    const keywordList = ref<Array<string>>([]);
+    const keyword = ref<string>('');
     const total = ref<number>(0);
     const page = ref<number>(1);
     const limit = ref<number>(50);
@@ -220,12 +229,12 @@ export default defineComponent({
 
     const selectedSds = computed(() => {
       return companyFiles.value.filter((row) => row.check === true);
-    })
+    });
     const sdsSelectedBottomSheetCheckedSum = computed((): number => {
       return selectedSds.value.length;
     });
 
-    const sdsDetailItem = reactive<CompanySds>({...NewSds, check: false});
+    const sdsDetailItem = reactive<CompanySds>({ ...NewSds, check: false });
 
     const bindSdsData = (item: CompanySds): void => {
       sdsDetailItem.check = item.check;
@@ -257,7 +266,7 @@ export default defineComponent({
     };
 
     const resetSearchForm = (): void => {
-      keywordList.value.splice(0);
+      keyword.value = '';
     };
 
     const hasPrevSds = computed((): boolean => {
@@ -313,7 +322,9 @@ export default defineComponent({
     };
 
     const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
+      return selectedPdfDisplayOption.value == 'max'
+        ? 'page-width'
+        : 'page-fit';
     });
 
     const fetchPdfData = async (fileUuid: string): Promise<void> => {
@@ -347,7 +358,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         limit: limit.value,
         page: page.value - 1,
-        keywordList: keywordList.value,
+        keyword: keyword.value,
         statusIdList: [StatusId.ERROR.value],
       });
       if (res) {
@@ -365,7 +376,7 @@ export default defineComponent({
 
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
+        keyword: keyword.value,
         statusIdList: [StatusId.ERROR.value],
       });
       if (res) {
@@ -378,7 +389,7 @@ export default defineComponent({
     const fetchCompanySdsesCount = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: [],
+        keyword: '',
       });
       if (res) {
         commitSetCompany(store, {
@@ -403,18 +414,18 @@ export default defineComponent({
     };
 
     const deleteSelectedSds = async (): Promise<void> => {
-      const uuidList = selectedSds.value.map(s => s.uuid);
-      await deleteCompanySds(uuidList)
-    }
+      const uuidList = selectedSds.value.map((s) => s.uuid);
+      await deleteCompanySds(uuidList);
+    };
 
     const deleteSds = async (fileUuid: string): Promise<void> => {
-      await deleteCompanySds([fileUuid])
-    }
+      await deleteCompanySds([fileUuid]);
+    };
 
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = "編集中の作業は保存されませんが、よろしいですか？";
+        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
       }
     };
 
@@ -427,7 +438,7 @@ export default defineComponent({
     });
 
     return {
-      keywordList,
+      keyword,
       pdfBlob,
       pdfName,
       limit,
@@ -462,6 +473,6 @@ export default defineComponent({
       fetchCompanySds,
       fetchPdfData,
     };
-  }
+  },
 });
 </script>
