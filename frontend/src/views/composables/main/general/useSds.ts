@@ -70,7 +70,19 @@ export const useSdsComposable = (): any => {
     limit: number;
     showDeletedSds: boolean;
     keyword: string;
-    statusIdList?: number[];
+    statusIdList: number[];
+    hasProduct: boolean;
+    hasSection1: boolean;
+    hasSection2: boolean;
+    hasSection3: boolean;
+    hasSection8: boolean;
+    hasSection8Acgih: boolean;
+    hasSection8Jsoh: boolean;
+    hasSection8DnelDmel: boolean;
+    hasSection9: boolean;
+    hasSection14: boolean;
+    hasSection15: boolean;
+    hasAssistantLogCannotAnalysis: boolean;
   }): Promise<void> => {
     sdses.value.splice(0);
 
@@ -80,6 +92,18 @@ export const useSdsComposable = (): any => {
       keyword: data.keyword,
       companyId: data.companyId,
       statusIdList: data.statusIdList,
+      hasProduct: data.hasProduct,
+      hasSection1: data.hasSection1,
+      hasSection2: data.hasSection2,
+      hasSection3: data.hasSection3,
+      hasSection8: data.hasSection8,
+      hasSection8Acgih: data.hasSection8Acgih,
+      hasSection8Jsoh: data.hasSection8Jsoh,
+      hasSection8DnelDmel: data.hasSection8DnelDmel,
+      hasSection9: data.hasSection9,
+      hasSection14: data.hasSection14,
+      hasSection15: data.hasSection15,
+      hasAssistantLogCannotAnalysis: data.hasAssistantLogCannotAnalysis,
     });
     if (res) {
       sdses.value.push(

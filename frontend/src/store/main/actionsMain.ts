@@ -992,7 +992,19 @@ export const actionsMain = {
       page: number;
       limit: number;
       keyword: string;
-      statusIdList?: Array<number>;
+      statusIdList: Array<number>;
+      hasProduct: boolean;
+      hasSection1: boolean;
+      hasSection2: boolean;
+      hasSection3: boolean;
+      hasSection8: boolean;
+      hasSection8Acgih: boolean;
+      hasSection8Jsoh: boolean;
+      hasSection8DnelDmel: boolean;
+      hasSection9: boolean;
+      hasSection14: boolean;
+      hasSection15: boolean;
+      hasAssistantLogCannotAnalysis: boolean;
     }
   ) {
     try {
@@ -1002,7 +1014,19 @@ export const actionsMain = {
         payload.page,
         payload.limit,
         payload.keyword,
-        payload.statusIdList
+        payload.statusIdList,
+        payload.hasProduct,
+        payload.hasSection1,
+        payload.hasSection2,
+        payload.hasSection3,
+        payload.hasSection8,
+        payload.hasSection8Acgih,
+        payload.hasSection8Jsoh,
+        payload.hasSection8DnelDmel,
+        payload.hasSection9,
+        payload.hasSection14,
+        payload.hasSection15,
+        payload.hasAssistantLogCannotAnalysis
       );
 
       return response;
@@ -1040,7 +1064,9 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = error.response.data;
         commitAddNotification(context, {
-          content: `以下の${detail}\n${deniedSdsList.map(s => s.name).join(', ')}`,
+          content: `以下の${detail}\n${deniedSdsList
+            .map((s) => s.name)
+            .join(', ')}`,
           color: 'error',
         });
       }
@@ -1185,7 +1211,9 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = error.response.data;
         commitAddNotification(context, {
-          content: `以下の${detail}\n${deniedSdsList.map(s => s.name).join(', ')}`,
+          content: `以下の${detail}\n${deniedSdsList
+            .map((s) => s.name)
+            .join(', ')}`,
           color: 'error',
         });
       }

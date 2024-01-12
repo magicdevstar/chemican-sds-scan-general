@@ -214,7 +214,19 @@ export const generalApi = {
     page: number,
     limit: number,
     keyword: string,
-    statusIdList?: Array<number>
+    statusIdList: Array<number>,
+    hasProduct: boolean,
+    hasSection1: boolean,
+    hasSection2: boolean,
+    hasSection3: boolean,
+    hasSection8: boolean,
+    hasSection8Acgih: boolean,
+    hasSection8Jsoh: boolean,
+    hasSection8DnelDmel: boolean,
+    hasSection9: boolean,
+    hasSection14: boolean,
+    hasSection15: boolean,
+    hasAssistantLogCannotAnalysis: boolean
   ) {
     const query = qs.stringify(
       {
@@ -222,6 +234,18 @@ export const generalApi = {
         limit: limit,
         status_id_list: statusIdList,
         keyword: keyword,
+        has_product: hasProduct,
+        has_section1: hasSection1,
+        has_section2: hasSection2,
+        has_section3: hasSection3,
+        has_section8: hasSection8,
+        has_section8_acgih: hasSection8Acgih,
+        has_section8_jsoh: hasSection8Jsoh,
+        has_section8_dnel_dmel: hasSection8DnelDmel,
+        has_section9: hasSection9,
+        has_section14: hasSection14,
+        has_section15: hasSection15,
+        has_assistant_log_cannot_analysis: hasAssistantLogCannotAnalysis,
       },
       { indices: false }
     );

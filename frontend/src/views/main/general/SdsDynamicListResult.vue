@@ -282,7 +282,7 @@ export default defineComponent({
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
-    const dynamicList = ref<DynamicList>({...NewDynamicList});
+    const dynamicList = ref<DynamicList>({ ...NewDynamicList });
     const uploadedTotal = ref<number>(0);
     const lastCount = ref<number>(0);
     const companyFiles = ref<Sds[]>([]);
@@ -474,6 +474,18 @@ export default defineComponent({
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
         statusIdList: statusIdList.value,
+        hasProduct: true,
+        hasSection1: false,
+        hasSection2: false,
+        hasSection3: true,
+        hasSection8: false,
+        hasSection8Acgih: false,
+        hasSection8Jsoh: false,
+        hasSection8DnelDmel: false,
+        hasSection9: false,
+        hasSection14: false,
+        hasSection15: false,
+        hasAssistantLogCannotAnalysis: false,
       });
 
       isLoadingSdses.value = false;
@@ -700,7 +712,8 @@ export default defineComponent({
                 sds_product_id: section8.sds_product_id,
                 category_concentration_id: section8.category_concentration_id,
                 category_dust_id: section8.category_dust_id,
-                category_dust_respirable_id: section8.category_dust_respirable_id,
+                category_dust_respirable_id:
+                  section8.category_dust_respirable_id,
                 concentration: section8.concentration,
                 concentration_unit: section8.concentration_unit,
                 concentration_note: section8.concentration_note,
@@ -1045,10 +1058,10 @@ export default defineComponent({
           const exportSds = companyFiles.value.find((x) => x.uuid === sdsId);
           if (exportSds) {
             const link = document.createElement('a');
-  
+
             const fileName = removeLastPdfExtension(exportSds.name);
             const now = new Date();
-  
+
             // 日本のタイムゾーンに変換
             const japanTime = new Intl.DateTimeFormat('ja-JP', {
               timeZone: 'Asia/Tokyo',
@@ -1064,13 +1077,13 @@ export default defineComponent({
               .replace(/\//g, '-')
               .replace(/\s/, ' ')
               .replace(/:/g, '');
-  
+
             link.href = URL.createObjectURL(blob);
             link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
             document.body.appendChild(link);
-  
+
             link.click();
-  
+
             document.body.removeChild(link);
           }
         }
