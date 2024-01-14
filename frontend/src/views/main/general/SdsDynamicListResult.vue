@@ -75,6 +75,7 @@
               :total="total"
               :safetyDataSheets.sync="companyFiles"
               :isLoading="isLoadingSdses"
+              :active-sds="activeSds"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
               @fetchItems="fetchDynamicListResults"
@@ -298,6 +299,7 @@ export default defineComponent({
       sds_id: '',
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
+    const activeSds = ref<Sds>()
     const {
       sds,
       sdses,
@@ -351,6 +353,12 @@ export default defineComponent({
       sdses.value.forEach((row) => (row.check = next));
     });
 
+    watch(showSdsDetailView, (next, prev) => {
+      if (next === false) {
+        activeSds.value = undefined;
+      }
+    });
+
     const sdsSelectedBottomSheetCheckedSum = computed((): number => {
       return sdses.value.filter((row) => row.check === true).length;
     });
@@ -391,6 +399,7 @@ export default defineComponent({
       canExportCreateSimpleCount.value = 0;
       cannotExportCreateSimpleCount.value = 0;
 
+      activeSds.value = item;
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
 
@@ -1229,6 +1238,7 @@ export default defineComponent({
       editDynamicListResult,
       addDynamicListResult,
       deleteDynamicListResult,
+      activeSds,
     };
   },
 });

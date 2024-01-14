@@ -88,6 +88,7 @@
               :safetyDataSheets.sync="companyFiles"
               :allSdsCheck.sync="allSdsCheck"
               @showSdsDetail="showSdsDetail"
+              :active-sds="activeSds"
               @showPdf="showPdf"
               @fetchItems="
                 fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
@@ -222,9 +223,16 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
+    const activeSds = ref<Sds>();
 
     watch(allSdsCheck, (next, prev) => {
       companyFiles.value.forEach((row) => (row.check = next));
+    });
+
+    watch(selectedPdfDisplayOption, (next, prev) => {
+      if (next === 'none') {
+        activeSds.value = undefined;
+      }
     });
 
     const selectedSds = computed(() => {
@@ -319,6 +327,7 @@ export default defineComponent({
       selectedPdfDisplayOption.value = 'max';
       showSdsDetailView.value = false;
       pdfName.value = item.name;
+      activeSds.value = item;
     };
 
     const pdpageScalefApp = computed((): string => {
@@ -472,6 +481,7 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       fetchCompanySds,
       fetchPdfData,
+      activeSds,
     };
   },
 });

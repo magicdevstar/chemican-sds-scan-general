@@ -21,10 +21,11 @@
             @click.stop="emits('showSdsDetail', item, index)"
             class="sds-list-pdf-name flex-grow-1"
           >
-            <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
-            <span>
+            <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
+            <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
               {{ omitString(item.name, 30) }}
             </span>
+            <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
           </div>
         </div>
         <v-tooltip top v-else>
@@ -97,6 +98,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { SdsTable } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
 
@@ -172,6 +174,10 @@ const props = defineProps({
   isLoading: {
     type: Boolean,
     default: false,
+  },
+  activeSds: {
+    type: Object as PropType<SdsTable>,
+    default: undefined,
   },
 });
 
@@ -273,6 +279,13 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const isActiveSds = (uuid: String): boolean => {
+  if (!props.activeSds) {
+    return false;
+  }
+  return uuid === props.activeSds.uuid;
+};
 </script>
 <style scoped lang="scss">
 .new-label {

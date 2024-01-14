@@ -77,6 +77,7 @@
               :safetyDataSheets.sync="sdses"
               :allSdsCheck.sync="allSdsCheck"
               :isLoading="isLoadingSdses"
+              :active-sds="activeSds"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
               @fetchItems="
@@ -275,6 +276,7 @@ export default defineComponent({
       sds_id: '',
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
+    const activeSds = ref<SdsTable>();
     const {
       sds,
       sdses,
@@ -325,6 +327,12 @@ export default defineComponent({
       sdses.value.forEach((row) => (row.check = next));
     });
 
+    watch(showSdsDetailView, (next, prev) => {
+      if (next === false) {
+        activeSds.value = undefined;
+      }
+    });
+
     const selectedSds = computed(() => {
       return sdses.value.filter((row) => row.check === true);
     });
@@ -367,6 +375,7 @@ export default defineComponent({
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
+      activeSds.value = item;
       isLoadingSds.value = true;
 
       canExportCreateSimpleCount.value = 0;
@@ -1134,6 +1143,7 @@ export default defineComponent({
       addDynamicListResult,
       deleteDynamicListResult,
       exportSelectedSds,
+      activeSds,
     };
   },
 });
