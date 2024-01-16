@@ -281,10 +281,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
 });
 
 const isActiveSds = (uuid: String): boolean => {
-  if (!props.activeSds) {
-    return false;
-  }
-  return uuid === props.activeSds.uuid;
+  return uuid === props.activeSds?.uuid;
 };
 </script>
 <style scoped lang="scss">

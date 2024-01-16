@@ -426,9 +426,6 @@ const overageWarning = (reviseDate: string | undefined): string => {
 };
 
 const isActiveSds = (uuid: String): boolean => {
-  if (!props.activeSds) {
-    return false;
-  }
-  return uuid === props.activeSds.uuid;
+  return uuid === props.activeSds?.uuid;
 };
 </script>
