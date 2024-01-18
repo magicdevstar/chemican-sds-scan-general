@@ -58,7 +58,7 @@
                   パスワードで保護されたPDFファイルは解析することができません。
                   パスワード保護を解除した上でアップロードしてください。
                 </li>
-                <li>PDFは複数枚まとめて(上限50枚まで)アップロードできます。</li>
+                <li>PDFは複数件まとめて(上限50件まで)アップロードできます。</li>
               </ul>
               <div class="text-h5 text-left my-5">
                 詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a
@@ -75,7 +75,7 @@
           </div>
           <div class="text-body1 text-left my-2" v-if="!files.length">
             <v-icon color="black">mdi-alert</v-icon>
-            PDFは複数枚まとめてアップロードできます。
+            PDFは複数件まとめてアップロードできます。
           </div>
           <v-card
             class="my-4"
@@ -177,7 +177,7 @@
           <v-card-text>
             <p>
               アップロードできるファイル容量は、1ファイルあたり最大10MBです。
-              <br />アップロードできるファイル数の上限は50枚までです。
+              <br />アップロードできるファイル数の上限は50件までです。
             </p>
           </v-card-text>
 
@@ -218,9 +218,9 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
 
 const PdfjsWorker = require('worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js');
 pdfjs.GlobalWorkerOptions.workerPort = new PdfjsWorker();
