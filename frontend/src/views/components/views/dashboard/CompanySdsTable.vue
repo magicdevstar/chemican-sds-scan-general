@@ -27,10 +27,11 @@
       </template>
       <template v-slot:item.name="{ item, index }">
         <div v-if="!item.deleted_at" class="sds-list-pdf-name" @click.stop="emits('showSdsDetail', item, index)">
-          <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
-          <span>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
+          <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
             {{ omitString(item.name, 30) }}
           </span>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
         </div>
         <v-tooltip top v-else>
           <template v-slot:activator="{ on, attrs }">
@@ -143,6 +144,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { SdsTable } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
 
@@ -220,6 +222,10 @@ const props = defineProps({
   isLoading: {
     type: Boolean,
     default: false,
+  },
+  activeSds: {
+    type: Object as PropType<SdsTable>,
+    default: undefined,
   },
 });
 
@@ -347,6 +353,10 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const isActiveSds = (uuid: String): boolean => {
+  return uuid === props.activeSds?.uuid;
+};
 </script>
 <style scoped lang="scss">
 .action-icon {

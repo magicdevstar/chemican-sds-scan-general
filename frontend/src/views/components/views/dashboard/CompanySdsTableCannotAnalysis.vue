@@ -27,10 +27,11 @@
       </template>
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
-          <v-icon class="mr-3">mdi-file-pdf-box</v-icon>
-          <span>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
+          <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
             {{ omitString(item.name, 20) }}
           </span>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
         </div>
       </template>
       <template v-slot:item.status_id="{ item }">
@@ -62,6 +63,8 @@
 </template>
 
 <script setup lang="ts">
+import { Sds } from '@/interfaces/model/general/sds';
+import { SdsTable } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType } from 'vue';
 
@@ -358,6 +361,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  activeSds: {
+    type: Object as PropType<Sds>,
+    default: undefined,
+  },
 });
 
 const emits = defineEmits<{
@@ -416,5 +423,9 @@ const overageWarning = (reviseDate: string | undefined): string => {
   return new Date().getTime() - DateTime.fromISO(reviseDate) > 157680000 * 1000
     ? '5年経過'
     : '';
+};
+
+const isActiveSds = (uuid: String): boolean => {
+  return uuid === props.activeSds?.uuid;
 };
 </script>
