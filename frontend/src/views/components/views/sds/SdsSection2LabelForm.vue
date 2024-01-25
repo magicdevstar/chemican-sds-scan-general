@@ -71,7 +71,7 @@
             :width="width"
             @click="updateToxic(!toxic)"
           />
-          <p class="content-item-title">ドクロ</p>
+          <p class="content-item-title">どくろ</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
