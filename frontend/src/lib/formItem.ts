@@ -1,11 +1,11 @@
 import { FormItem } from '@/interfaces/lib/model';
 import {
+  CompositionId,
   PlanId,
   RoleId,
-  CompositionId,
   Section2GHSCategoryId,
-  Section2GHSItemId,
   Section2GHSHazardId,
+  Section2GHSItemId,
   StatusId,
 } from '@/lib/enum';
 
@@ -2121,9 +2121,9 @@ export const section15List = [
     ],
   },
   {
-    text: '消防法_貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
+    text: '消防法_貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０） ; Article 9-3 Substances requiring notification of storage',
     value:
-      '消防法 ; - ; Fire Service Act ; -_貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
+      '消防法 ; - ; Fire Service Act ; -_貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０） ; Article 9-3 Substances requiring notification of storage',
     lawId: 100040000,
     regulation1Id: 200040008,
     regulation2Id: 0,
@@ -2132,9 +2132,9 @@ export const section15List = [
     regulation5Id: 0,
     children: [
       {
-        text: '貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
+        text: '貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０） ; Article 9-3 Substances requiring notification of storage',
         value:
-          '貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
+          '貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０） ; Article 9-3 Substances requiring notification of storage',
       },
     ],
   },
