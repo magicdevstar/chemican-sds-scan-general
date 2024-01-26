@@ -20,7 +20,6 @@ from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment
-from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
 from app.models.dynamic_list import DynamicList
 from app.models.dynamic_list_result import DynamicListResult
@@ -4676,10 +4675,6 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
-
-    session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
 
@@ -4850,9 +4845,7 @@ def teardown():
     session = SessionLocal()
     session.query(AssistantLogCrossCheckComment).delete()
     session.commit()
-    session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
+
     session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()

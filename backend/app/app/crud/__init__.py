@@ -5,8 +5,7 @@ from .crud_assistant_log_cannot_analysis import \
 from .crud_assistant_log_cross_check import assistant_log_cross_check  # noqa
 from .crud_assistant_log_cross_check_comment import \
     assistant_log_cross_check_comment  # noqa
-from .crud_assistant_log_section8 import assistant_log_section8  # noqa
-from .crud_company import company
+from .crud_company import company  # noqa
 from .crud_dynamic_list import dynamic_list  # noqa
 from .crud_dynamic_list_result import dynamic_list_result  # noqa
 from .crud_sds import sds  # noqa
@@ -14,7 +13,7 @@ from .crud_sds_section_updated_by_ai import sds_section_update_by_ai  # noqa
 from .crud_sds_section import sds_section  # noqa
 from .crud_sds_type import sds_type  # noqa
 from .crud_storage import storage  # noqa
-from .crud_user import user
+from .crud_user import user  # noqa
 from .crud_user_reanalysis_comment import user_reanalysis_comment  # noqa
 from .crud_whitelist_ip import whitelist_ip  # noqa
 
