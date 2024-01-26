@@ -23,12 +23,12 @@ gcloud config set project sds-scan
 echo "backendをビルドしています..."
 cd backend/app
 
-gcloud builds submit --tag gcr.io/sds-scan/${NAME}-sds-ocr
+gcloud builds submit --tag gcr.io/sds-scan/${NAME}-general-sds-ocr
 echo "backendをステージング環境にデプロイしています"
-gcloud run deploy ${NAME}-sds-ocr --image=gcr.io/sds-scan/${NAME}-sds-ocr --region us-central1 --platform managed
+gcloud run deploy ${NAME}-general-sds-ocr --image=gcr.io/sds-scan/${NAME}-general-sds-ocr --region us-central1 --platform managed
 echo "backendがステージング環境にデプロイされました"
-LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=${NAME}-sds-ocr")
-gcloud run services update-traffic ${NAME}-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
+LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=${NAME}-general-sds-ocr")
+gcloud run services update-traffic ${NAME}-general-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
 echo "トラフィックを最新版のrevisionに向けました"
 
 cd ../../

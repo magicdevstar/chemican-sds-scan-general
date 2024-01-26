@@ -16,20 +16,20 @@ echo "backendをビルドしています..."
 cd backend/app
 
 if [ "$1" = "prod" ]; then
-  gcloud builds submit --tag gcr.io/sds-scan/prod-sds-ocr
+  gcloud builds submit --tag gcr.io/sds-scan/prod-general-sds-ocr
   echo "backendを本番環境にデプロイしています"
-  gcloud run deploy prod-sds-ocr --image=gcr.io/sds-scan/prod-sds-ocr --region us-central1 --platform managed
+  gcloud run deploy prod-general-sds-ocr --image=gcr.io/sds-scan/prod-general-sds-ocr --region us-central1 --platform managed
   echo "backendが本番環境にデプロイされました"
-  LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=prod-sds-ocr")
-  gcloud run services update-traffic prod-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
+  LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=prod-general-sds-ocr")
+  gcloud run services update-traffic prod-general-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
   echo "トラフィックを最新版のrevisionに向けました"
 elif [ "$1" = "stg" ]; then
-  gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
+  gcloud builds submit --tag gcr.io/sds-scan/stg-general-sds-ocr
   echo "backendをステージング環境にデプロイしています"
-  gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+  gcloud run deploy stg-general-sds-ocr --image=gcr.io/sds-scan/stg-general-sds-ocr --region us-central1 --platform managed
   echo "backendがステージング環境にデプロイされました"
-  LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=stg-sds-ocr")
-  gcloud run services update-traffic stg-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
+  LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=stg-general-sds-ocr")
+  gcloud run services update-traffic stg-general-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
   echo "トラフィックを最新版のrevisionに向けました"
 else
   echo "第一引数にはprodかstgを指定してください"
