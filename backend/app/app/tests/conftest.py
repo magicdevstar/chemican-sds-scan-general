@@ -4675,10 +4675,6 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
-
-    session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
 
@@ -4849,9 +4845,7 @@ def teardown():
     session = SessionLocal()
     session.query(AssistantLogCrossCheckComment).delete()
     session.commit()
-    session = SessionLocal()
-    session.query(AssistantLogSection8).delete()
-    session.commit()
+
     session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
