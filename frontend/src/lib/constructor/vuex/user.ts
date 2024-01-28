@@ -11,7 +11,6 @@ export const NewUser: User = {
   role_id: RoleId.DEFAULT.value,
   is_active: false,
   phone: '',
-  department: '',
   departments: [],
   position: '',
   created_at: '',

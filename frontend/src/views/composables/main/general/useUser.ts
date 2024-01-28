@@ -116,7 +116,15 @@ export const useUserComposable = () => {
   const updateUser = async (): Promise<void> => {
     isLoading.value = true;
     try {
-      await dispatchUpdateUserProfile(store, user);
+      await dispatchUpdateUserProfile(store, {
+        first_name: user.first_name,
+        last_name: user.last_name,
+        middle_name: user.middle_name,
+        email: user.email,
+        phone: user.phone,
+        position: user.position,
+        departments: user.departments.map((x) => x.uuid),
+      });
       await dispatchGetUserProfile(store);
     } catch (e) {
       console.log(e);

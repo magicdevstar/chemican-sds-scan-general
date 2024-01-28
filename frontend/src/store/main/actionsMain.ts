@@ -17,6 +17,7 @@ import {
 } from '@/interfaces/api/general/info';
 import { DemoRequestBody } from '@/interfaces/api/general/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
+import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
@@ -317,8 +318,6 @@ export const actionsMain = {
           middle_name: response.data.middle_name,
           email: response.data.email,
           phone: response.data.phone,
-          // @deprecated
-          department: response.data.department,
           departments: response.data.departments,
           position: response.data.position,
           company_id: response.data.company_id,
@@ -337,7 +336,7 @@ export const actionsMain = {
       throw error;
     }
   },
-  async actionUpdateUserProfile(context: MainContext, payload) {
+  async actionUpdateUserProfile(context: MainContext, payload: UserUpdateRequestBody) {
     try {
       const loadingNotification = { content: 'saving', showProgress: true };
       commitAddNotification(context, loadingNotification);
@@ -357,8 +356,6 @@ export const actionsMain = {
         middle_name: response.data.middle_name,
         email: response.data.email,
         phone: response.data.phone,
-        // @deprecated
-        department: response.data.department,
         departments: response.data.departments,
         position: response.data.position,
         company_id: response.data.company_id,
@@ -402,8 +399,6 @@ export const actionsMain = {
             middle_name: response.data.middle_name,
             email: response.data.email,
             phone: response.data.phone,
-            // @deprecated
-            department: response.data.department,
             departments: response.data.departments,
             position: response.data.position,
             company_id: response.data.company_id,

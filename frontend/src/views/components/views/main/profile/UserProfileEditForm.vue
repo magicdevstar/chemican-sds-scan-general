@@ -54,16 +54,18 @@
       dense
     />
 
-    <v-text-field
-      :value="department"
-      @input="updateDepartment"
-      :rules="[required, isDepartmentName]"
-      name="department"
-      label="部署名"
-      type="text"
-      outlined
+    <v-select
+      :items="selectableDepartments"
+      :value="departments"
+      @input="updateDepartments"
+      label="部署"
       dense
-    />
+      outlined
+      item-text="name"
+      item-value="uuid"
+      multiple
+      return-object
+    ></v-select>
 
     <v-text-field
       :value="position"
@@ -91,56 +93,25 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-
+import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import {
   required,
   phoneNumber,
   isCompanyName,
-  isDepartmentName,
   isPositionName,
 } from '@/lib/rule';
 
-export interface UserProfileEditFormData {
-  email: string;
+const props = defineProps<{
   firstName: string;
   lastName: string;
   middleName: string;
-  department: string;
-  position: string;
+  email: string;
   phone: string;
-}
-
-defineProps({
-  firstName: {
-    type: String,
-    required: true,
-  },
-  lastName: {
-    type: String,
-    required: true,
-  },
-  middleName: {
-    type: String,
-    required: true,
-  },
-  email: {
-    type: String,
-    required: true,
-  },
-  phone: {
-    type: String,
-    required: true,
-  },
-  department: {
-    type: String,
-    required: true,
-  },
-  position: {
-    type: String,
-    required: true,
-  },
-});
+  departments: Department[];
+  position: string;
+  selectableDepartments: Department[];
+}>();
 
 const isValidForm = ref<boolean>(false);
 
@@ -151,7 +122,7 @@ const emits = defineEmits<{
   (e: 'update:lastName', data: string): void;
   (e: 'update:middleName', data: string): void;
   (e: 'update:phone', data: string): void;
-  (e: 'update:department', data: string): void;
+  (e: 'update:departments', data: Department[]): void;
   (e: 'update:position', data: string): void;
 }>();
 
@@ -179,8 +150,8 @@ const updatePhone = (e: string) => {
   emits('update:phone', e);
 };
 
-const updateDepartment = (e: string) => {
-  emits('update:department', e);
+const updateDepartments = (e: Department[]) => {
+  emits('update:departments', e);
 };
 
 const updatePosition = (e: string) => {
