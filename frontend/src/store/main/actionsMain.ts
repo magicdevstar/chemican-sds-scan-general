@@ -37,6 +37,7 @@ import {
   commitSetToken,
   commitSetUserLocale,
   commitSetUserProfile,
+  commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
 import { SortState } from '@/views/composables/main/general/useSds';
@@ -288,6 +289,23 @@ export const actionsMain = {
       throw error;
     }
   },
+  async actionGetCompanyDepartments(context: MainContext, payload: { companyId: string }) {
+    try {
+      const response = await generalApi.getCompanyDepartments(
+        context.state.token,
+        payload.companyId
+      );
+      if (response.data) {
+        commitSetDepartments(context, [...response.data]);
+      }
+    } catch (error) {
+      await dispatchCheckApiError(context, error);
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
   async actionGetUserProfile(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -299,7 +317,9 @@ export const actionsMain = {
           middle_name: response.data.middle_name,
           email: response.data.email,
           phone: response.data.phone,
+          // @deprecated
           department: response.data.department,
+          departments: response.data.departments,
           position: response.data.position,
           company_id: response.data.company_id,
           is_active: response.data.is_active,
@@ -337,7 +357,9 @@ export const actionsMain = {
         middle_name: response.data.middle_name,
         email: response.data.email,
         phone: response.data.phone,
+        // @deprecated
         department: response.data.department,
+        departments: response.data.departments,
         position: response.data.position,
         company_id: response.data.company_id,
         is_active: response.data.is_active,
@@ -380,7 +402,9 @@ export const actionsMain = {
             middle_name: response.data.middle_name,
             email: response.data.email,
             phone: response.data.phone,
+            // @deprecated
             department: response.data.department,
+            departments: response.data.departments,
             position: response.data.position,
             company_id: response.data.company_id,
             is_active: response.data.is_active,
@@ -408,6 +432,7 @@ export const actionsMain = {
     commitSetLoggedIn(context, false);
     commitSetUserProfile(context, { ...NewUser });
     commitSetCompany(context, { ...NewCompany });
+    commitSetDepartments(context, []);
     commitSetPaymentMethods(context, [...NewPaymentMethod]);
   },
   async actionLogOut(context: MainContext) {
@@ -1567,6 +1592,7 @@ export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
+export const dispatchGetCompanyDepartments = dispatch(actionsMain.actionGetCompanyDepartments);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(

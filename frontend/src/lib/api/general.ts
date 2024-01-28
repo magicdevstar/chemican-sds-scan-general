@@ -20,6 +20,7 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
+import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
   GetDynamicList,
   GetDynamicLists,
@@ -92,6 +93,12 @@ export const generalApi = {
   async deleteCompany(token: string, companyId: string) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
+  },
+  async getCompanyDepartments(token: string, companyId: string) {
+    return axios.get<DepartmentShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments`,
       authHeaders(token)
     );
   },

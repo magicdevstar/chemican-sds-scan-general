@@ -6,6 +6,10 @@ export type UserResponse = {
   email: string;
   phone: string;
   department: string;
+  departments: {
+    uuid: string;
+    name: string;
+  }[];
   position: string;
   company_id: string;
   is_active: boolean;

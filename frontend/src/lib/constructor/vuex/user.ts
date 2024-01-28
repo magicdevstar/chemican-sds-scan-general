@@ -12,6 +12,7 @@ export const NewUser: User = {
   is_active: false,
   phone: '',
   department: '',
+  departments: [],
   position: '',
   created_at: '',
 };
