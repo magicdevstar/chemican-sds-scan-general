@@ -1,5 +1,6 @@
 import { ref, reactive } from 'vue';
 
+import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
 import {
@@ -12,20 +13,6 @@ import {
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
-export interface User {
-  firstName: string;
-  lastName: string;
-  middleName: string;
-  email: string;
-  department: string;
-  position: string;
-  phone: string;
-  createdAt: string;
-  dialog: boolean;
-  activationDialog: boolean;
-  isActive: boolean;
-}
-
 export interface CompanyUserFormData {
   email: string;
   firstName: string;
@@ -37,11 +24,11 @@ export interface CompanyUserFormData {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const useUserComposable = (): any => {
+export const useUserComposable = () => {
   const dialog = ref<boolean>(false);
   const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);
-  const user = { ...readUserProfile(store) };
+  const user: User = { ...readUserProfile(store) };
   const newUserForm = reactive<CompanyUserFormData>({
     firstName: '',
     lastName: '',
@@ -51,7 +38,7 @@ export const useUserComposable = (): any => {
     position: '',
     phone: '',
   });
-  const users = ref<Array<User>>([]);
+  const users = ref<Array<User & { dialog: boolean; activationDialog: boolean }>>([]);
 
   const resetForm = (): void => {
     newUserForm.firstName = '';
@@ -73,13 +60,14 @@ export const useUserComposable = (): any => {
       users.value.push(
         ...response.data.map((x) => {
           return {
+            uuid: x.uuid,
             firstName: x.first_name,
             lastName: x.last_name,
             middleName: x.middle_name,
             email: x.email,
+            phone: x.phone,
             department: x.department,
             position: x.position,
-            phone: x.phone,
             createdAt: x.created_at,
             isActive: x.is_active,
             dialog: false,
