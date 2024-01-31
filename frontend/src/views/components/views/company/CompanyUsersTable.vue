@@ -4,7 +4,7 @@
       <tr>
         <th class="text-left">氏名</th>
         <th class="text-left">Email</th>
-        <th class="text-left">部署名</th>
+        <th class="text-left">部署</th>
         <th class="text-left">役職</th>
         <th class="text-left">電話番号</th>
         <th class="text-left">作成日</th>
@@ -14,7 +14,7 @@
     <tbody>
       <tr v-for="(user, index) in users" :key="user.email">
         <td>
-          <v-tooltip v-if="user.isActive" bottom>
+          <v-tooltip v-if="user.is_active" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-icon color="primary" v-bind="attrs" v-on="on" small>
                 mdi-account-check
@@ -31,16 +31,20 @@
             <span>アカウント登録完了が必要です</span>
           </v-tooltip>
 
-          {{ `${user.lastName}${user.middleName}${user.firstName}` }}
+          {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
         </td>
         <td>{{ user.email }}</td>
-        <td>{{ user.department }}</td>
+        <td>
+          <span v-for="department in user.departments">
+            {{ department.name }}
+          </span>
+        </td>
         <td>{{ user.position }}</td>
         <td>{{ user.phone }}</td>
-        <td>{{ formatDate(user.createdAt) }}</td>
+        <td>{{ formatDate(user.created_at) }}</td>
         <td class="d-flex justify-end">
           <v-dialog
-            v-if="!isMyAccount(user.email) && !user.isActive"
+            v-if="!isMyAccount(user.email) && !user.is_active"
             :value="user.activationDialog"
             width="500"
             :retain-focus="false"
@@ -76,7 +80,7 @@
                 「送信する」をクリックすると、以下のメールアドレスにアカウント登録完了用のメールが送信されます。<br />
                 <br />
                 氏名:
-                {{ `${user.lastName} ${user.middleName} ${user.firstName}`
+                {{ `${user.last_name} ${user.middle_name} ${user.first_name}`
                 }}<br />
                 Email: {{ user.email }}<br />
                 <br />
@@ -171,11 +175,11 @@ import { DateTime } from 'luxon';
 
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
-import { User } from '@/views/composables/main/general/useUser';
+import { User } from '@/interfaces/vuex/user';
 
 const props = defineProps({
   users: {
-    type: Array as PropType<Array<User>>,
+    type: Array as PropType<Array<User & { dialog: boolean; activationDialog: boolean }>>,
     default: () => [],
     required: true,
   },
@@ -184,7 +188,7 @@ const props = defineProps({
 const emits = defineEmits<{
   (e: 'deleteCompanyUser', email: string): void;
   (e: 'regenerateActivationMail', email: string): void;
-  (e: 'update:users', users: Array<User>): void;
+  (e: 'update:users', users: Array<User & { dialog: boolean; activationDialog: boolean }>): void;
 }>();
 
 const formatDate = (dateTime: string): string => {

@@ -33,3 +33,5 @@ export interface UserUpdateRequestBody {
 }
 
 export type UserUpdateResponse = Omit<UserResponse, 'hashed_password'>;
+
+export type CompanyUsersShowResponse = UserShowResponse[];

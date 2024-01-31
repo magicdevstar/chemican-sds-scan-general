@@ -36,6 +36,7 @@ import {
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
+  CompanyUsersShowResponse,
   UserShowResponse,
   UserUpdateRequestBody,
   UserUpdateResponse,
@@ -166,7 +167,7 @@ export const generalApi = {
   },
 
   async getCompanyUser(token: string, companyId: string) {
-    return axios.get(
+    return axios.get<CompanyUsersShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/users`,
       authHeaders(token)
     );

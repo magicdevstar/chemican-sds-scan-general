@@ -61,17 +61,21 @@ export const useUserComposable = () => {
         ...response.data.map((x) => {
           return {
             uuid: x.uuid,
-            firstName: x.first_name,
-            lastName: x.last_name,
-            middleName: x.middle_name,
+            first_name: x.first_name,
+            last_name: x.last_name,
+            middle_name: x.middle_name,
             email: x.email,
             phone: x.phone,
+            // @deprecated
             department: x.department,
+            departments: x.departments,
             position: x.position,
-            createdAt: x.created_at,
-            isActive: x.is_active,
+            company_id: x.company_id,
+            role_id: x.role_id,
+            created_at: x.created_at,
+            is_active: x.is_active,
             dialog: false,
-            activactionDialog: false,
+            activationDialog: false,
           };
         })
       );
