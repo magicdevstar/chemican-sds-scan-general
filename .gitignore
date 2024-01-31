@@ -7,3 +7,5 @@ cookiecutter-config-file.yml
 .firebase
 # Local Netlify folder
 .netlify
+
+.vscode/
