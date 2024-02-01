@@ -6198,7 +6198,7 @@ export class Section2GHSCategoryId {
   static readonly REPRODUCTIVE_TOXICITY_CATEGORY_ADDITIONAL =
     new Section2GHSCategoryId(
       2029020,
-      '追加区分に該当 ; Additional Category',
+      '追加区分 ; Additional Category',
       '追加区分',
       'Additional Category',
       Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
@@ -6206,18 +6206,11 @@ export class Section2GHSCategoryId {
   static readonly REPRODUCTIVE_TOXICITY_NOT_CATEGORY_ADDITIONAL =
     new Section2GHSCategoryId(
       2029021,
-      '追加区分に該当なし ; Not Additional Category',
-      '追加区分に該当なし',
-      'Not Additional Category',
+      '追加区分に該当しない; Not classified as Additional Category',
+      '追加区分に該当しない',
+      'Not classified as Additional Category',
       Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
     );
-  static readonly REPRODUCTIVE_TOXICITY_NO_DATA = new Section2GHSCategoryId(
-    2029022,
-    '追加区分に分類できない・該当データなし ; Additional Category Classification not possible (No data)',
-    '追加区分に分類できない・該当データなし',
-    'Additional Category Classification not possible (No data)',
-    Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
-  );
   static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1 =
     new Section2GHSCategoryId(
       2030000,
