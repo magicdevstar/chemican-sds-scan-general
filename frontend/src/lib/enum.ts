@@ -4,21 +4,21 @@ export class PlanId {
   static readonly FREE = new PlanId(0, 'フリープラン', '無料', 10, '10件');
   static readonly TRIAL_100 = new PlanId(
     100,
-    'トライアルプラン',
+    '特別プラン',
     '15,000円',
     100,
     '100件'
   );
   static readonly TRIAL_300 = new PlanId(
     300,
-    'トライアルプラン',
+    '特別プラン',
     '20,000円',
     300,
     '300件'
   );
   static readonly TRIAL_500 = new PlanId(
     500,
-    'トライアルプラン',
+    '特別プラン',
     '25,000円',
     500,
     '500件'
@@ -32,28 +32,28 @@ export class PlanId {
   );
   static readonly STARTER_2500 = new PlanId(
     1500,
-    'スタータープラン',
+    '特別プラン',
     '60,000円',
     2500,
     '2,500件'
   );
   static readonly GROWTH = new PlanId(
     2000,
-    'グロースプラン',
+    '特別プラン',
     '40,000円',
     4000,
     '4,000件'
   );
   static readonly GROWTH_5000 = new PlanId(
     2500,
-    'グロースプラン',
+    '特別プラン',
     '75,000円',
     5000,
     '5,000件'
   );
   static readonly GROWTH_7500 = new PlanId(
     2750,
-    'グロースプラン',
+    '特別プラン',
     '90,000円',
     7500,
     '7,500件'
