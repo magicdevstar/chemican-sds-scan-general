@@ -40,10 +40,49 @@
           >
             リセット
           </v-btn>
-          <v-btn outlined @click="showFilterPane = true" class="ml-5 custom-form-item">
-            <v-icon left>mdi-filter</v-icon> <!-- or mdi-filter for a filled icon -->
-            Filter</v-btn>
-          <v-btn outlined @click="clearFilters" class="ml-5 custom-form-item">Clear Filter</v-btn>
+
+          <v-btn outlined class="ml-5 custom-form-item" @click="showFilterPane">
+            <v-icon left>mdi-filter</v-icon>
+            Filter
+          </v-btn>
+
+          <template>
+            <div>
+              
+              <!-- Filter Pane Dialog -->
+              <v-dialog v-model="isFilterPanelVisible" persistent max-width="600px">
+                <v-card>
+                  <v-card-title>Filters</v-card-title>
+                  <v-card-text>
+                    <!-- Status Filter -->
+                    <v-select
+                      v-model="filterCriteria.status"
+                      :items="statusList"
+                      item-text="text"
+                      item-value="value"
+                      label="Select Status"
+                    ></v-select>
+
+                    <!-- Upload User Filter -->
+                    <v-select
+                      v-model="filterCriteria.uploadUser"
+                      :items="uploadUsers"
+                      item-text="name"
+                      item-value="id"
+                      label="Select Upload User"
+                    ></v-select>
+                  </v-card-text>
+                  <v-card-actions>
+                    <v-btn text @click="isFilterPanelVisible = false">Cancel</v-btn>
+                    <v-spacer></v-spacer>
+                    <v-btn color="primary" text @click="applyFilters">Apply</v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-dialog>
+            </div>
+          </template>
+
+
           <v-spacer></v-spacer>
           <div
             class="d-flex flex-row align-start text-start pdf-display-selector"
@@ -1073,9 +1112,36 @@ export default defineComponent({
       }
     };
 
+    const filterCriteria = ref({
+      status: '', // Keep the status filter
+      uploadUser: '', // Add a filter for the upload user
+    });
+
+    const isFilterPanelVisible = ref(false);
+
+    const uploadUsers = ref([]);
+
+    const populateUploadUsers = async (): Promise<void> => {
+      //fetch users from the same company with the current user
+    };
+
+    const showFilterPane = (): void => {
+      isFilterPanelVisible.value = !isFilterPanelVisible.value;
+    };
+
+    const applyFilters = async (): Promise<void> => {
+      // Trigger data fetching or filtering logic here
+      console.log('Applying filters with criteria:', filterCriteria.value);
+      isFilterPanelVisible.value = false;
+    };
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
+
+      await populateUploadUsers();
+
+      await populateUploadUsers();
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
         const name = router.currentRoute.query.name as string;
@@ -1160,6 +1226,11 @@ export default defineComponent({
       deleteDynamicListResult,
       exportSelectedSds,
       activeSds,
+      isFilterPanelVisible,
+      filterCriteria,
+      uploadUsers,
+      showFilterPane,
+      applyFilters,
     };
   },
 });
