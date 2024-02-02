@@ -40,6 +40,10 @@
           >
             リセット
           </v-btn>
+          <v-btn outlined @click="showFilterPane = true" class="ml-5 custom-form-item">
+            <v-icon left>mdi-filter</v-icon> <!-- or mdi-filter for a filled icon -->
+            Filter</v-btn>
+          <v-btn outlined @click="clearFilters" class="ml-5 custom-form-item">Clear Filter</v-btn>
           <v-spacer></v-spacer>
           <div
             class="d-flex flex-row align-start text-start pdf-display-selector"
@@ -197,36 +201,36 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
-import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
+import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
-  dispatchGetExportCreateSimple,
-  dispatchCancelCreateSimpleExportRequest,
-  dispatchCreateReanalysisSds,
-  dispatchGetDynamicLists,
-  dispatchPutDynamicListResult,
-  dispatchPostDynamicListResult,
-  dispatchDeleteDynamicListResult,
-  dispatchGetCompanySdsesAsExcel,
+dispatchCancelCreateSimpleExportRequest,
+dispatchCreateReanalysisSds,
+dispatchDeleteDynamicListResult,
+dispatchGetCompanySdsesAsExcel,
+dispatchGetDynamicLists,
+dispatchGetExportCreateSimple,
+dispatchPostDynamicListResult,
+dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
-import {
-  useSdsComposable,
-  SdsTable,
-} from '@/views/composables/main/general/useSds';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
+import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
+import {
+SdsTable,
+useSdsComposable,
+} from '@/views/composables/main/general/useSds';
 
 export default defineComponent({
   components: {
