@@ -57,7 +57,7 @@
                     <!-- Status Filter -->
                     <v-select
                       v-model="filterCriteria.status"
-                      :items="statusList"
+                      :items="selectableStatusList"
                       item-text="text"
                       item-value="value"
                       label="Select Status"
@@ -1112,6 +1112,8 @@ export default defineComponent({
       }
     };
 
+    const selectableStatusList = statusList.map(status => ({...status, disabled: false}));
+
     const filterCriteria = ref({
       status: '', // Keep the status filter
       uploadUser: '', // Add a filter for the upload user
@@ -1226,6 +1228,7 @@ export default defineComponent({
       deleteDynamicListResult,
       exportSelectedSds,
       activeSds,
+      selectableStatusList,
       isFilterPanelVisible,
       filterCriteria,
       uploadUsers,
