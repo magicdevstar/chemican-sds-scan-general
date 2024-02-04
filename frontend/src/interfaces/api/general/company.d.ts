@@ -75,7 +75,7 @@ export interface CompanyUserCreateRequestBody {
   first_name: string;
   last_name: string;
   middle_name: string;
-  department: string;
+  departments: string[];
   position: string;
   phone: string;
   email: string;

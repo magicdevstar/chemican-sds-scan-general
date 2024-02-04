@@ -32,9 +32,10 @@
               :firstName.sync="newUserForm.firstName"
               :lastName.sync="newUserForm.lastName"
               :middleName.sync="newUserForm.middleName"
-              :department.sync="newUserForm.department"
+              :departments.sync="newUserForm.departments"
               :position.sync="newUserForm.position"
               :phone.sync="newUserForm.phone"
+              :selectableDepartments="selectableDepartments"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -65,7 +66,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
+import store from '@/store';
+import { dispatchGetCompanyDepartments } from '@/store/main/actionsMain';
+import { readCompany, readDepartments } from '@/store/main/getters';
 
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
@@ -83,6 +87,8 @@ const {
   deleteCompanyUser,
 } = useUserComposable();
 
+const selectableDepartments = computed(() => readDepartments(store));
+
 const postRegenerateActivationMail = async (email: string): Promise<void> => {
   await regenerateActivationMail({
     email: email
@@ -91,5 +97,8 @@ const postRegenerateActivationMail = async (email: string): Promise<void> => {
 
 onMounted(async () => {
   await getCompanyUser();
+  await dispatchGetCompanyDepartments(store,  {
+    companyId: readCompany(store)['uuid'],
+  });
 });
 </script>

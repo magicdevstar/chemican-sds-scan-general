@@ -1,5 +1,6 @@
 import { ref, reactive } from 'vue';
 
+import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
@@ -19,6 +20,7 @@ export interface CompanyUserFormData {
   lastName: string;
   middleName: string;
   department: string;
+  departments: Department[];
   position: string;
   phone: string;
 }
@@ -35,6 +37,7 @@ export const useUserComposable = () => {
     middleName: '',
     email: '',
     department: '',
+    departments: [],
     position: '',
     phone: '',
   });
@@ -97,7 +100,7 @@ export const useUserComposable = () => {
         last_name: newUserForm.lastName,
         middle_name: newUserForm.middleName,
         email: newUserForm.email,
-        department: newUserForm.department,
+        departments: newUserForm.departments.map(d => d.uuid),
         position: newUserForm.position,
         phone: newUserForm.phone,
       },
