@@ -65,8 +65,8 @@
 
                     <!-- Upload User Filter -->
                     <v-select
-                      v-model="filterCriteria.uploadUser"
-                      :items="uploadUsers"
+                      v-model="filterCriteria.uploadUsers"
+                      :items="companyUploadUsers"
                       item-text="name"
                       item-value="id"
                       label="Select Upload User"
@@ -325,6 +325,8 @@ export default defineComponent({
       sdses,
       total,
       pdfBlob,
+      companyUploadUsers,
+      fetchCompanyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -491,6 +493,14 @@ export default defineComponent({
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
       const res = await fetchCompanySds({
         sdsId: sdsId,
+        companyId: store.state.main.company.uuid,
+      });
+    };
+
+    
+    const doFetchCompanyUploadUsers = async (): Promise<void> => {
+      //fetch users from the same company with the current user
+      const res = await fetchCompanyUploadUsers({
         companyId: store.state.main.company.uuid,
       });
     };
@@ -1116,16 +1126,10 @@ export default defineComponent({
 
     const filterCriteria = ref({
       status: '', // Keep the status filter
-      uploadUser: '', // Add a filter for the upload user
+      uploadUsers: '', // Add a filter for the upload user
     });
 
     const isFilterPanelVisible = ref(false);
-
-    const uploadUsers = ref([]);
-
-    const populateUploadUsers = async (): Promise<void> => {
-      //fetch users from the same company with the current user
-    };
 
     const showFilterPane = (): void => {
       isFilterPanelVisible.value = !isFilterPanelVisible.value;
@@ -1141,9 +1145,7 @@ export default defineComponent({
       downloadExportData();
       window.onbeforeunload = confirmSave;
 
-      await populateUploadUsers();
-
-      await populateUploadUsers();
+      await doFetchCompanyUploadUsers();
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
         const name = router.currentRoute.query.name as string;
@@ -1231,7 +1233,6 @@ export default defineComponent({
       selectableStatusList,
       isFilterPanelVisible,
       filterCriteria,
-      uploadUsers,
       showFilterPane,
       applyFilters,
     };

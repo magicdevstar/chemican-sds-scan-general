@@ -2,6 +2,7 @@ import { store } from '@/store/index';
 import { ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
+import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -13,6 +14,7 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 
@@ -26,6 +28,7 @@ export const useSdsComposable = (): any => {
   const sdses = ref<Array<SdsTable>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
+  const companyUploadUsers = ref<Array<User>>([]);
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
@@ -61,6 +64,21 @@ export const useSdsComposable = (): any => {
     });
     if (res) {
       pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+    }
+  };
+
+  const fetchCompanyUploadUsers = async (data: {
+    companyId: string;
+  }): Promise<void> => {
+    companyUploadUsers.value.splice(0);
+
+    const res = await dispatchGetCompanyUploadUsers(store, data);
+    if (res) {
+      companyUploadUsers.value.push(
+        ...res.data.map((x) => {
+          return { ...x, check: false };
+        })
+      );
     }
   };
 
@@ -497,6 +515,8 @@ export const useSdsComposable = (): any => {
     sdses,
     total,
     pdfBlob,
+    companyUploadUsers,
+    fetchCompanyUploadUsers,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,

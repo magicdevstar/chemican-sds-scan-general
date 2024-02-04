@@ -985,6 +985,29 @@ export const actionsMain = {
     }
   },
 
+  async actionGetCompanyUploadUsers(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyUploadUsers(
+        context.state.token,
+        payload.companyId,
+      );
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
@@ -1587,6 +1610,7 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actionsMain.actionPostDemo);
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
+export const dispatchGetCompanyUploadUsers = dispatch(actionsMain.actionGetCompanyUploadUsers);
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );

@@ -21,8 +21,8 @@ import {
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
 import {
-  GetDynamicLists,
   GetDynamicList,
+  GetDynamicLists,
 } from '@/interfaces/api/general/dynamicList';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -204,6 +204,16 @@ export const generalApi = {
   async getCompanySds(token: string, companyId: string, sdsId: string) {
     return axios.get<CompanySdsShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyUploadUsers(
+    token: string,
+    companyId: string
+    ) {
+    return axios.get<Array<UserShowResponse>>(
+      `${apiUrl}/api/v1/companies/${companyId}/users`,
       authHeaders(token)
     );
   },
