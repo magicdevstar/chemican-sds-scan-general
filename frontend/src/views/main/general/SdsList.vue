@@ -64,11 +64,14 @@
                     <!-- Upload User Filter -->
                     <v-select
                       v-model="filterCriteria.uploadUsers"
-                      :items="uploadUsers"
-                      item-text="name"
+                      :items="companyUploadUsers"
                       item-value="id"
                       label="Select Upload User"
-                    ></v-select>
+                    >
+                      <template v-slot:item="{ item }">
+                        {{ item.first_name }} {{ item.middle_name }} {{ item.last_name }}
+                      </template>
+                  </v-select>
                   </v-card-text>
                   <v-card-actions>
                     <v-btn text @click="isFilterPanelVisible = false">Cancel</v-btn>
@@ -290,7 +293,7 @@ export default defineComponent({
     }
   },
   setup(props) {
-    const uploadUsers = ref<Array<User>>([]);
+    // const uploadUsers = ref<Array<User>>([]);
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -1171,7 +1174,8 @@ export default defineComponent({
     });
 
     return {
-      uploadUsers,
+      // uploadUsers,
+      companyUploadUsers,
       keyword,
       pdfBlob,
       pdfName,
