@@ -45,8 +45,6 @@
             <v-icon left>mdi-filter</v-icon>
             Filter
           </v-btn>
-
-          <template>
             <div>
               
               <!-- Filter Pane Dialog -->
@@ -66,7 +64,7 @@
                     <!-- Upload User Filter -->
                     <v-select
                       v-model="filterCriteria.uploadUsers"
-                      :items="companyUploadUsers"
+                      :items="uploadUsers"
                       item-text="name"
                       item-value="id"
                       label="Select Upload User"
@@ -80,8 +78,6 @@
                 </v-card>
               </v-dialog>
             </div>
-          </template>
-
 
           <v-spacer></v-spacer>
           <div
@@ -243,6 +239,7 @@ import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
+import { User } from '@/interfaces/vuex/user';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
@@ -293,6 +290,7 @@ export default defineComponent({
     }
   },
   setup(props) {
+    const uploadUsers = ref<Array<User>>([]);
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -320,6 +318,7 @@ export default defineComponent({
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<SdsTable>();
+    const selectableStatusList = statusList.map(status => ({...status, disabled: false}));
     const {
       sds,
       sdses,
@@ -1122,8 +1121,6 @@ export default defineComponent({
       }
     };
 
-    const selectableStatusList = statusList.map(status => ({...status, disabled: false}));
-
     const filterCriteria = ref({
       status: '', // Keep the status filter
       uploadUsers: '', // Add a filter for the upload user
@@ -1174,6 +1171,7 @@ export default defineComponent({
     });
 
     return {
+      uploadUsers,
       keyword,
       pdfBlob,
       pdfName,
