@@ -174,6 +174,10 @@ export class StatusId {
       StatusId.COMPLETED.value,
     ];
   }
+
+  static getDropdownOptions(): Array<StatusId> {
+    return StatusId._values.map(status => new StatusId(status.value, status.text, status.adminText));
+  }
 }
 
 export class RoleId {

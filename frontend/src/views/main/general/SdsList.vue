@@ -41,46 +41,51 @@
             リセット
           </v-btn>
 
-          <v-btn outlined class="ml-5 custom-form-item" @click="showFilterPane">
+          <v-btn outlined class="ml-5 custom-form-item" @click="toggleFilterPane">
             <v-icon left>mdi-filter</v-icon>
-            Filter
+            フィルター
           </v-btn>
-            <div>
-              
-              <!-- Filter Pane Dialog -->
-              <v-dialog v-model="isFilterPanelVisible" persistent max-width="600px">
-                <v-card>
-                  <v-card-title>Filters</v-card-title>
-                  <v-card-text>
-                    <!-- Status Filter -->
-                    <v-select
-                      v-model="filterCriteria.status"
-                      :items="selectableStatusList"
-                      item-text="text"
-                      item-value="value"
-                      label="Select Status"
-                    ></v-select>
 
-                    <!-- Upload User Filter -->
-                    <v-select
-                      v-model="filterCriteria.uploadUsers"
-                      :items="companyUploadUsers"
-                      item-value="id"
-                      label="Select Upload User"
-                    >
-                      <template v-slot:item="{ item }">
-                        {{ item.first_name }} {{ item.middle_name }} {{ item.last_name }}
-                      </template>
-                  </v-select>
-                  </v-card-text>
-                  <v-card-actions>
-                    <v-btn text @click="isFilterPanelVisible = false">Cancel</v-btn>
-                    <v-spacer></v-spacer>
-                    <v-btn color="primary" text @click="applyFilters">Apply</v-btn>
-                  </v-card-actions>
-                </v-card>
-              </v-dialog>
+          <v-spacer></v-spacer>
+
+          <!-- Assuming this block is part of a larger layout -->
+          <div class="my-filter-status-bar pt-3">
+            <!-- Filters Status Bar -->
+            <div class="d-flex flex-column align-items-start">
+              <v-chip-group
+                class="ml-5"
+                active-class="primary--text"
+              >
+                <!-- Status Filter Chip -->
+                <v-chip
+                  v-if="filterCriteria.status"
+                  close
+                  @click:close="filterCriteria.status = null"
+                >
+                  Status: {{ filterCriteria.status }}
+                </v-chip>
+                
+                <!-- Upload User Filter Chip -->
+                <v-chip
+                  v-if="filterCriteria.uploadUsers"
+                  close
+                  @click:close="filterCriteria.uploadUsers = null"
+                >
+                  Upload User: {{ filterCriteria.uploadUsers.first_name }}
+                </v-chip>
+              </v-chip-group>
+              
+              <!-- Clear Filters Button -->
+              <v-btn
+                v-if="filterCriteria.status || filterCriteria.uploadUsers"
+                class="ml-5 mt-2"
+                outlined
+                @click="resetFilters()"
+              >
+                Clear Filters
+              </v-btn>
             </div>
+          </div>     
 
           <v-spacer></v-spacer>
           <div
@@ -100,6 +105,48 @@
             </v-select>
           </div>
         </div>
+
+        <div class="wrap-container">
+            <!-- Filter Pane -->
+            <!-- Animated Filter Pane -->
+            <v-expand-transition>
+              <div v-if="isFilterPanelVisible" class="filter-pane">
+                <v-sheet class="pa-5" elevation="2">
+
+                    <v-card-title>フィルター</v-card-title>
+                    <v-card-text>
+                      <!-- Status Filter -->
+                      <v-select
+                        v-model="filterCriteria.status"
+                        :items="selectableStatusList"
+                        item-text="text"
+                        item-value="value"
+                        label="ステータスを選択してください"
+                      ></v-select>
+
+                      <!-- Upload User Filter -->
+                      <v-select
+                        v-model="filterCriteria.uploadUsers"
+                        :items="companyUploadUsers"
+                        item-text="name"
+                        item-value="uuid"
+                        label="ユーザーをアップロードするを選択してください"
+                      ></v-select>
+                    </v-card-text>
+                    <v-card-actions>
+                      <v-btn  outlined class="ml-5 custom-form-item" text @click="isFilterPanelVisible = false">
+                        キャンセル
+                      </v-btn>
+                      <v-spacer></v-spacer>
+                      <v-btn color="primary"  outlined class="ml-5 custom-form-item" text @click="applyFilters">
+                        適用する
+                      </v-btn>
+                    </v-card-actions>
+
+                </v-sheet>
+              </div>
+            </v-expand-transition>
+          </div>
 
         <div class="d-flex flex-row fill-height">
           <div
@@ -236,13 +283,14 @@
 
 <script lang="ts">
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
+import { FilterCriteria } from '@/lib/filterCriteria';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
@@ -293,7 +341,6 @@ export default defineComponent({
     }
   },
   setup(props) {
-    // const uploadUsers = ref<Array<User>>([]);
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -321,7 +368,7 @@ export default defineComponent({
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<SdsTable>();
-    const selectableStatusList = statusList.map(status => ({...status, disabled: false}));
+    const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
     const {
       sds,
       sdses,
@@ -1124,20 +1171,20 @@ export default defineComponent({
       }
     };
 
-    const filterCriteria = ref({
-      status: '', // Keep the status filter
-      uploadUsers: '', // Add a filter for the upload user
+    const filterCriteria: Ref<FilterCriteria> = ref({
+      status: null, // Keep the status filter
+      uploadUsers: null, // Add a filter for the upload user
     });
 
     const isFilterPanelVisible = ref(false);
 
-    const showFilterPane = (): void => {
+    const toggleFilterPane = (): void => {
       isFilterPanelVisible.value = !isFilterPanelVisible.value;
     };
 
     const applyFilters = async (): Promise<void> => {
       // Trigger data fetching or filtering logic here
-      console.log('Applying filters with criteria:', filterCriteria.value);
+      console.log('selected criteria: ', filterCriteria.value);
       isFilterPanelVisible.value = false;
     };
 
@@ -1174,7 +1221,6 @@ export default defineComponent({
     });
 
     return {
-      // uploadUsers,
       companyUploadUsers,
       keyword,
       pdfBlob,
@@ -1235,7 +1281,7 @@ export default defineComponent({
       selectableStatusList,
       isFilterPanelVisible,
       filterCriteria,
-      showFilterPane,
+      toggleFilterPane,
       applyFilters,
     };
   },

@@ -1,5 +1,5 @@
 import { store } from '@/store/index';
-import { ref } from 'vue';
+import { ref, Ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
@@ -28,7 +28,7 @@ export const useSdsComposable = (): any => {
   const sdses = ref<Array<SdsTable>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
-  const companyUploadUsers = ref<Array<User>>([]);
+  const companyUploadUsers: Ref<Array<User>> = ref<Array<User>>([]);
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
