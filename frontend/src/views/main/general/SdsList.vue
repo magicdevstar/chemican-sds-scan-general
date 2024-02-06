@@ -70,10 +70,10 @@
             <span v-if="filterCriteria.status || filterCriteria.uploadUsers" class="mr-2">アクティブフィルター:</span>
 
             <v-chip
-              v-if="filterCriteria.status"
+              v-if="filterCriteria.status != undefined && filterCriteria.status != null"
               close
               class="mr-2"
-              @click:close="filterCriteria.status = null"
+              @click:close="filterCriteria.status = null, applyFilters()"
             >
               状態: {{ selectableStatusList.find(status => status.value === filterCriteria.status)?.text }}
             </v-chip>
@@ -105,7 +105,6 @@
           <v-expand-transition>
             <div v-if="isFilterPanelVisible" class="filter-pane">
               <v-sheet class="pa-5" elevation="2" rounded="lg">
-
                 <v-card-title>フィルター</v-card-title>
                 <v-card-text>
                   <v-select
@@ -114,6 +113,7 @@
                     item-text="text"
                     item-value="value"
                     label="ステータスを選択してください"
+                    @change="applyFilters"
                   ></v-select>
 
                   <v-select
@@ -122,20 +122,9 @@
                     item-text="last_name"
                     item-value="uuid"
                     label="ユーザーをアップロードするを選択してください"
-                  >
-                    
-                  </v-select>
+                    @change="applyFilters"
+                  ></v-select>
                 </v-card-text>
-                <v-card-actions>
-                  <v-btn outlined class="ml-5 custom-form-item" text @click="isFilterPanelVisible = false">
-                    キャンセル
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-btn color="primary" outlined class="ml-5 custom-form-item" text @click="applyFilters" :disabled="isLoadingSdses">
-                    適用する
-                  </v-btn>
-                </v-card-actions>
-
               </v-sheet>
             </div>
           </v-expand-transition>
@@ -556,7 +545,7 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.status ? [filterCriteria.value.status] : allStatusIdList,
+        statusIdList: filterCriteria.value.status != null && filterCriteria.value.status != undefined ? [filterCriteria.value.status] : allStatusIdList,
         userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
         hasProduct: true,
         hasSection1: false,
@@ -581,7 +570,7 @@ export default defineComponent({
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keyword: keyword.value,
-        statusIdList: filterCriteria.value.status ? [filterCriteria.value.status] : allStatusIdList,
+        statusIdList: filterCriteria.value.status != null && filterCriteria.value.status != undefined ? [filterCriteria.value.status] : allStatusIdList,
         userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
       });
 
@@ -1179,16 +1168,15 @@ export default defineComponent({
     };
 
     const applyFilters = async (): Promise<void> => {
-      // Trigger data fetching or filtering logic here
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
-      isFilterPanelVisible.value = false;
     };
 
     const resetFilters = async (): Promise<void> => {
       filterCriteria.value.status = null;
       filterCriteria.value.uploadUsers = null;
+      applyFilters();
       isFilterPanelVisible.value = false;
     }
 
