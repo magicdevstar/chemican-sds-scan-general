@@ -90,7 +90,7 @@
             <v-spacer></v-spacer>
 
             <v-btn
-              v-if="filterCriteria.status || filterCriteria.uploadUsers"
+              v-if="(filterCriteria.status != null && filterCriteria.status != undefined) || filterCriteria.uploadUsers"
               outlined
               class="custom-form-item"
               @click="resetFilters()"
