@@ -10,6 +10,12 @@
             リストチェック完了：{{ lastCount }}件/{{
               uploadedTotal
             }}件、次回更新日時：{{ nextUpdateDate() }}
+            <ul class="checklist-info">
+              <li>
+                登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。
+              </li>
+              <li>チェックは1日1回、深夜に行われます。</li>
+            </ul>
           </div>
           <v-spacer></v-spacer>
           <v-dialog v-model="dialog" width="500" :retain-focus="false">
@@ -105,16 +111,16 @@
 import { computed, onMounted, ref } from 'vue';
 
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
-import { StatusId, PlanId } from '@/lib/enum';
+import { PlanId, StatusId } from '@/lib/enum';
+import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
+  dispatchGetCompanySdsesCount,
   dispatchGetDynamicLists,
   dispatchRequestDynamicList,
-  dispatchGetCompanySdsesCount,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import DynamicListTable from '@/views/components/views/dashboard/DynamicListTable.vue';
-import { required } from '@/lib/rule';
 
 const nextUpdateDate = () => {
   const japanNow = new Date(
@@ -236,5 +242,14 @@ onMounted(async (): Promise<void> => {
 .custom-disabled ::v-deep .v-input__slot {
   opacity: 0.5;
   background-color: #e0e0e0;
+}
+ul.checklist-info {
+  padding: 0;
+  margin-top: 10px;
+  margin-left: 45px;
+}
+.checklist-info li {
+  font-size: 12px;
+  list-style-type: disc;
 }
 </style>

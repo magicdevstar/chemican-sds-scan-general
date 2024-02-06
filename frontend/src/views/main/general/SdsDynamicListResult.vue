@@ -39,6 +39,12 @@
           リストチェック完了：{{ lastCount }}/{{
             uploadedTotal
           }}、次回更新日時：{{ nextUpdateDate() }}
+          <ul class="checklist-info">
+            <li>
+              登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。
+            </li>
+            <li>チェックは1日1回、深夜に行われます。</li>
+          </ul>
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
@@ -184,42 +190,42 @@
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
-import { SdsDynamicListResult, Sds } from '@/interfaces/model/general/sds';
+import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { MAX_LIMIT } from '@/lib/constant';
+import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { formatToDate, removeLastPdfExtension } from '@/lib/formatter';
+import router from '@/router';
 import { store } from '@/store/index';
 import {
+  dispatchCancelCreateSimpleExportRequest,
+  dispatchCreateReanalysisSds,
+  dispatchDeleteDynamicListResult,
   dispatchGetCompanySdsesCount,
   dispatchGetDynamicList,
   dispatchGetDynamicListResults,
-  dispatchGetExportDynamicListResults,
-  dispatchGetExportCreateSimple,
-  dispatchCancelCreateSimpleExportRequest,
-  dispatchCreateReanalysisSds,
   dispatchGetDynamicLists,
-  dispatchPutDynamicListResult,
+  dispatchGetExportCreateSimple,
+  dispatchGetExportDynamicListResults,
   dispatchPostDynamicListResult,
-  dispatchDeleteDynamicListResult,
+  dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
-import {
-  useSdsComposable,
-  SdsTable,
-} from '@/views/composables/main/general/useSds';
-import { DynamicList } from '@/interfaces/api/general/dynamicList';
-import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import DynamicListResultTable from '@/views/components/views/dashboard/DynamicListResultTable.vue';
+import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import router from '@/router';
-import { formatToDate, removeLastPdfExtension } from '@/lib/formatter';
+import {
+  SdsTable,
+  useSdsComposable,
+} from '@/views/composables/main/general/useSds';
 
-import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import { casNumberPattern } from '@/lib/regex';
+import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 
 export default defineComponent({
   components: {
@@ -299,7 +305,7 @@ export default defineComponent({
       sds_id: '',
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
-    const activeSds = ref<Sds>()
+    const activeSds = ref<Sds>();
     const {
       sds,
       sdses,
@@ -1284,5 +1290,15 @@ export default defineComponent({
 }
 .description-text {
   white-space: pre-line;
+}
+
+ul.checklist-info {
+  padding: 0;
+  margin-top: 10px;
+  margin-left: 45px;
+}
+.checklist-info li {
+  font-size: 12px;
+  list-style-type: disc;
 }
 </style>
