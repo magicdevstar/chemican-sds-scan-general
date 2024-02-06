@@ -41,51 +41,10 @@
             リセット
           </v-btn>
 
-          <v-btn outlined class="ml-5 custom-form-item" @click="toggleFilterPane">
+          <v-btn outlined class="ml-5 custom-form-item" @click="toggleFilterPane" :disabled="isLoadingSdses">
             <v-icon left>mdi-filter</v-icon>
             フィルター
-          </v-btn>
-
-          <v-spacer></v-spacer>
-
-          <!-- Assuming this block is part of a larger layout -->
-          <div class="my-filter-status-bar pt-3">
-            <!-- Filters Status Bar -->
-            <div class="d-flex flex-column align-items-start">
-              <v-chip-group
-                class="ml-5"
-                active-class="primary--text"
-              >
-                <!-- Status Filter Chip -->
-                <v-chip
-                  v-if="filterCriteria.status"
-                  close
-                  @click:close="filterCriteria.status = null"
-                >
-                  Status: {{ filterCriteria.status }}
-                </v-chip>
-                
-                <!-- Upload User Filter Chip -->
-                <v-chip
-                  v-if="filterCriteria.uploadUsers"
-                  close
-                  @click:close="filterCriteria.uploadUsers = null"
-                >
-                  Upload User: {{ filterCriteria.uploadUsers.first_name }}
-                </v-chip>
-              </v-chip-group>
-              
-              <!-- Clear Filters Button -->
-              <v-btn
-                v-if="filterCriteria.status || filterCriteria.uploadUsers"
-                class="ml-5 mt-2"
-                outlined
-                @click="resetFilters()"
-              >
-                Clear Filters
-              </v-btn>
-            </div>
-          </div>     
+          </v-btn>     
 
           <v-spacer></v-spacer>
           <div
@@ -106,47 +65,82 @@
           </div>
         </div>
 
-        <div class="wrap-container">
-            <!-- Filter Pane -->
-            <!-- Animated Filter Pane -->
-            <v-expand-transition>
-              <div v-if="isFilterPanelVisible" class="filter-pane">
-                <v-sheet class="pa-5" elevation="2">
+        <div class="my-filter-status-bar pt-3 mb-4">
+          <div class="d-flex align-items-center justify-content-start">
+            <span v-if="filterCriteria.status || filterCriteria.uploadUsers" class="mr-2">アクティブフィルター:</span>
 
-                    <v-card-title>フィルター</v-card-title>
-                    <v-card-text>
-                      <!-- Status Filter -->
-                      <v-select
-                        v-model="filterCriteria.status"
-                        :items="selectableStatusList"
-                        item-text="text"
-                        item-value="value"
-                        label="ステータスを選択してください"
-                      ></v-select>
+            <v-chip
+              v-if="filterCriteria.status"
+              close
+              class="mr-2"
+              @click:close="filterCriteria.status = null"
+            >
+              状態: {{ selectableStatusList.find(status => status.value === filterCriteria.status)?.text }}
+            </v-chip>
+            
+            <v-chip
+              v-if="filterCriteria.uploadUsers"
+              close
+              class="mr-2"
+              @click:close="filterCriteria.uploadUsers = null"
+            >
+              ユーザーをアップロードする: {{ companyUploadUsers.find(user => user.uuid === filterCriteria.uploadUsers)?.last_name || 'Unknown' }}
+            </v-chip>
 
-                      <!-- Upload User Filter -->
-                      <v-select
-                        v-model="filterCriteria.uploadUsers"
-                        :items="companyUploadUsers"
-                        item-text="name"
-                        item-value="uuid"
-                        label="ユーザーをアップロードするを選択してください"
-                      ></v-select>
-                    </v-card-text>
-                    <v-card-actions>
-                      <v-btn  outlined class="ml-5 custom-form-item" text @click="isFilterPanelVisible = false">
-                        キャンセル
-                      </v-btn>
-                      <v-spacer></v-spacer>
-                      <v-btn color="primary"  outlined class="ml-5 custom-form-item" text @click="applyFilters">
-                        適用する
-                      </v-btn>
-                    </v-card-actions>
+            <v-spacer></v-spacer>
 
-                </v-sheet>
-              </div>
-            </v-expand-transition>
+            <v-btn
+              v-if="filterCriteria.status || filterCriteria.uploadUsers"
+              outlined
+              class="custom-form-item"
+              @click="resetFilters()"
+              :disabled="isLoadingSdses"
+            >
+              フィルターをクリアする
+            </v-btn>
           </div>
+        </div>
+
+        <div class="wrap-container">
+          <v-expand-transition>
+            <div v-if="isFilterPanelVisible" class="filter-pane">
+              <v-sheet class="pa-5" elevation="2" rounded="lg">
+
+                <v-card-title>フィルター</v-card-title>
+                <v-card-text>
+                  <v-select
+                    v-model="filterCriteria.status"
+                    :items="selectableStatusList"
+                    item-text="text"
+                    item-value="value"
+                    label="ステータスを選択してください"
+                  ></v-select>
+
+                  <v-select
+                    v-model="filterCriteria.uploadUsers"
+                    :items="companyUploadUsers"
+                    item-text="last_name"
+                    item-value="uuid"
+                    label="ユーザーをアップロードするを選択してください"
+                  >
+                    
+                  </v-select>
+                </v-card-text>
+                <v-card-actions>
+                  <v-btn outlined class="ml-5 custom-form-item" text @click="isFilterPanelVisible = false">
+                    キャンセル
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn color="primary" outlined class="ml-5 custom-form-item" text @click="applyFilters" :disabled="isLoadingSdses">
+                    適用する
+                  </v-btn>
+                </v-card-actions>
+
+              </v-sheet>
+            </div>
+          </v-expand-transition>
+        </div>
+
 
         <div class="d-flex flex-row fill-height">
           <div
@@ -1184,9 +1178,15 @@ export default defineComponent({
 
     const applyFilters = async (): Promise<void> => {
       // Trigger data fetching or filtering logic here
-      console.log('selected criteria: ', filterCriteria.value);
+      
       isFilterPanelVisible.value = false;
     };
+
+    const resetFilters = async (): Promise<void> => {
+      filterCriteria.value.status = null;
+      filterCriteria.value.uploadUsers = null;
+      isFilterPanelVisible.value = false;
+    }
 
     onMounted(async (): Promise<void> => {
       downloadExportData();
@@ -1283,6 +1283,7 @@ export default defineComponent({
       filterCriteria,
       toggleFilterPane,
       applyFilters,
+      resetFilters,
     };
   },
 });
