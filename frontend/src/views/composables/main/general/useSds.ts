@@ -47,6 +47,7 @@ export const useSdsComposable = (): any => {
     companyId: string;
     keyword: string;
     statusIdList?: number[];
+    userIdList?: string[];
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -89,6 +90,7 @@ export const useSdsComposable = (): any => {
     showDeletedSds: boolean;
     keyword: string;
     statusIdList: number[];
+    userIdList: string[];
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -110,6 +112,7 @@ export const useSdsComposable = (): any => {
       keyword: data.keyword,
       companyId: data.companyId,
       statusIdList: data.statusIdList,
+      userIdList: data.userIdList,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,

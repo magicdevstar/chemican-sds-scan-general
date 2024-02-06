@@ -225,6 +225,7 @@ export const generalApi = {
     limit: number,
     keyword: string,
     statusIdList: Array<number>,
+    userIdList: Array<string>,
     hasProduct: boolean,
     hasSection1: boolean,
     hasSection2: boolean,
@@ -243,6 +244,7 @@ export const generalApi = {
         page: page,
         limit: limit,
         status_id_list: statusIdList,
+        user_id_list: userIdList,
         keyword: keyword,
         has_product: hasProduct,
         has_section1: hasSection1,
@@ -270,10 +272,11 @@ export const generalApi = {
     token: string,
     companyId: string,
     keyword: string,
-    statusIdList?: Array<number>
+    statusIdList?: Array<number>,
+    userIdList?: Array<string>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, keyword: keyword },
+      { status_id_list: statusIdList, user_id_list: userIdList, keyword: keyword },
       { indices: false }
     );
 

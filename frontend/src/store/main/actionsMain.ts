@@ -1016,6 +1016,7 @@ export const actionsMain = {
       limit: number;
       keyword: string;
       statusIdList: Array<number>;
+      userIdList: Array<string>;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -1038,6 +1039,7 @@ export const actionsMain = {
         payload.limit,
         payload.keyword,
         payload.statusIdList,
+        payload.userIdList,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -1104,6 +1106,7 @@ export const actionsMain = {
     payload: {
       companyId: string;
       statusIdList?: Array<number>;
+      userIdList?: Array<string>;
       keyword: string;
     }
   ) {
@@ -1112,7 +1115,8 @@ export const actionsMain = {
         context.state.token,
         payload.companyId,
         payload.keyword,
-        payload.statusIdList
+        payload.statusIdList,
+        payload.userIdList
       );
 
       return response;

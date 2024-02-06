@@ -348,7 +348,7 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const statusIdList = ref<Array<number>>([...StatusId.values()]);
+    const allStatusIdList = StatusId.values();
     const canExportCreateSimpleCount = ref<number>(0);
     const cannotExportCreateSimpleCount = ref<number>(0);
     const dialogShow = ref<boolean>(false);
@@ -556,7 +556,8 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: statusIdList.value,
+        statusIdList: filterCriteria.value.status ? [filterCriteria.value.status] : allStatusIdList,
+        userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -580,7 +581,8 @@ export default defineComponent({
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keyword: keyword.value,
-        statusIdList: statusIdList.value,
+        statusIdList: filterCriteria.value.status ? [filterCriteria.value.status] : allStatusIdList,
+        userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
       });
 
       isLoadingSdses.value = false;
@@ -1178,7 +1180,9 @@ export default defineComponent({
 
     const applyFilters = async (): Promise<void> => {
       // Trigger data fetching or filtering logic here
-      
+      resetPagenation();
+      doFetchCompanySdses();
+      doFetchCompanySdsesCountWithCondition();
       isFilterPanelVisible.value = false;
     };
 
