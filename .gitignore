@@ -9,3 +9,5 @@ cookiecutter-config-file.yml
 .netlify
 
 .vscode/
+
+.DS_Store

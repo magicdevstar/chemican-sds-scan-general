@@ -65,7 +65,7 @@
           </div>
         </div>
 
-        <div class="my-filter-status-bar pt-3 mb-4">
+        <div class="wrap-container py-3">
           <div class="d-flex align-items-center justify-content-start">
             <span v-if="filterCriteria.status || filterCriteria.uploadUsers" class="mr-2">アクティブフィルター:</span>
 
@@ -105,26 +105,37 @@
           <v-expand-transition>
             <div v-if="isFilterPanelVisible" class="filter-pane">
               <v-sheet class="pa-5" elevation="2" rounded="lg">
-                <v-card-title>フィルター</v-card-title>
+                <v-card-title class="d-flex justify-center">
+                  <span class="grey lighten-3 py-1 px-3 rounded">フィルター</span>
+                </v-card-title>
                 <v-card-text>
-                  <v-select
-                    v-model="filterCriteria.status"
-                    :items="selectableStatusList"
-                    item-text="text"
-                    item-value="value"
-                    label="ステータスを選択してください"
-                    @change="applyFilters"
-                  ></v-select>
-
-                  <v-select
-                    v-model="filterCriteria.uploadUsers"
-                    :items="companyUploadUsers"
-                    item-text="last_name"
-                    item-value="uuid"
-                    label="ユーザーをアップロードするを選択してください"
-                    @change="applyFilters"
-                  ></v-select>
+                  <v-row>
+                    <v-col cols="6">
+                      <v-select
+                        v-model="filterCriteria.status"
+                        :items="selectableStatusList"
+                        item-text="text"
+                        item-value="value"
+                        label="ステータスを選択してください"
+                        @change="applyFilters"
+                      ></v-select>
+                    </v-col>
+                    <v-col cols="6">
+                      <v-select
+                        v-model="filterCriteria.uploadUsers"
+                        :items="companyUploadUsers"
+                        item-text="last_name"
+                        item-value="uuid"
+                        label="ユーザーをアップロードするを選択してください"
+                        @change="applyFilters"
+                      ></v-select>
+                    </v-col>
+                  </v-row>
                 </v-card-text>
+                <v-card-actions>
+                  <v-btn text @click="cancelFilters" outlined class="custom-form-item">キャンセル</v-btn>
+                  <v-btn color="primary" @click="applyFilters">適用する</v-btn>
+                </v-card-actions>
               </v-sheet>
             </div>
           </v-expand-transition>
@@ -1180,6 +1191,10 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     }
 
+    const cancelFilters = async (): Promise<void> => {
+      isFilterPanelVisible.value = false;
+    }
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
@@ -1276,6 +1291,7 @@ export default defineComponent({
       toggleFilterPane,
       applyFilters,
       resetFilters,
+      cancelFilters,
     };
   },
 });
