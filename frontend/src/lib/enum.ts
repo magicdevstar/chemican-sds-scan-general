@@ -99,6 +99,7 @@ export class PlanId {
 
 export class StatusId {
   private static readonly _values: StatusId[] = [];
+  private static _valuesCopy: StatusId[] | null = null;
 
   static readonly DEFAULT = new StatusId(0, '', '', 'Default');
   static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中', '分析前');
@@ -182,7 +183,10 @@ export class StatusId {
   }
 
   static getDropdownOptions(): Array<StatusId> {
-    return StatusId._values.map(status => new StatusId(status.value, status.text, status.adminText, status.groupId));
+    if(this._valuesCopy === null){
+      this._valuesCopy = StatusId._values.map(status => new StatusId(status.value, status.text, status.adminText, status.groupId));
+    }
+    return this._valuesCopy;
   }
 }
 
