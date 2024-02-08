@@ -114,11 +114,14 @@
                       <v-select
                         v-model="filterCriteria.status"
                         :items="selectableStatusList"
-                        item-text="text"
+                        item-value="value"
                         label="ステータスを選択してください"
                         @change="applyFilters"
                       >
                         <template v-slot:item="data">
+                          {{ data.item.text }} {{ data.item.detail }}
+                        </template>
+                        <template v-slot:selection="data">
                           {{ data.item.text }} {{ data.item.detail }}
                         </template>
                       </v-select>
@@ -127,11 +130,17 @@
                       <v-select
                         v-model="filterCriteria.uploadUsers"
                         :items="companyUploadUsers"
-                        item-text="last_name"
                         item-value="uuid"
                         label="ユーザーをアップロードするを選択してください"
                         @change="applyFilters"
-                      ></v-select>
+                      >
+                        <template v-slot:item="data">
+                          {{ data.item.first_name }} {{ data.item.middle_name }} {{ data.item.last_name }}
+                        </template>
+                        <template v-slot:selection="data">
+                          {{ data.item.first_name }} {{ data.item.middle_name }} {{ data.item.last_name }}
+                        </template>
+                      </v-select>
                     </v-col>
                   </v-row>
                 </v-card-text>
