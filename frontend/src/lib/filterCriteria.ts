@@ -1,4 +1,4 @@
 export interface FilterCriteria {
-  status: number | null;
+  statusGroupId: string | null;
   uploadUsers: string | null;
 }

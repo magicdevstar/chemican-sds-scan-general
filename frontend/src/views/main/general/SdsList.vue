@@ -67,22 +67,22 @@
 
         <div class="wrap-container py-3">
           <div class="d-flex align-items-center justify-content-start">
-            <span v-if="filterCriteria.status || filterCriteria.uploadUsers" class="mr-2">アクティブフィルター:</span>
+            <span v-if="filterCriteria.statusGroupId || filterCriteria.uploadUsers" class="mr-2">アクティブフィルター:</span>
 
             <v-chip
-              v-if="filterCriteria.status != undefined && filterCriteria.status != null"
+              v-if="filterCriteria.statusGroupId != undefined && filterCriteria.statusGroupId != null"
               close
               class="mr-2"
-              @click:close="filterCriteria.status = null, applyFilters()"
+              @click:close="filterCriteria.statusGroupId = null, applyFilters()"
             >
-              状態: {{ selectableStatusList.find(status => status.value === filterCriteria.status)?.text }}
+              状態: {{ filterCriteria.statusGroupId }}
             </v-chip>
             
             <v-chip
               v-if="filterCriteria.uploadUsers"
               close
               class="mr-2"
-              @click:close="filterCriteria.uploadUsers = null"
+              @click:close="filterCriteria.uploadUsers = null, applyFilters()"
             >
               ユーザーをアップロードする: {{ companyUploadUsers.find(user => user.uuid === filterCriteria.uploadUsers)?.last_name || 'Unknown' }}
             </v-chip>
@@ -90,7 +90,7 @@
             <v-spacer></v-spacer>
 
             <v-btn
-              v-if="(filterCriteria.status != null && filterCriteria.status != undefined) || filterCriteria.uploadUsers"
+              v-if="(filterCriteria.statusGroupId != null && filterCriteria.statusGroupId != undefined) || filterCriteria.uploadUsers"
               outlined
               class="custom-form-item"
               @click="resetFilters()"
@@ -112,18 +112,11 @@
                   <v-row>
                     <v-col cols="6">
                       <v-select
-                        v-model="filterCriteria.status"
-                        :items="selectableStatusList"
-                        item-value="value"
+                        v-model="filterCriteria.statusGroupId"
+                        :items="statusTextList"
                         label="ステータスを選択してください"
                         @change="applyFilters"
                       >
-                        <template v-slot:item="data">
-                          {{ data.item.text }} {{ data.item.detail }}
-                        </template>
-                        <template v-slot:selection="data">
-                          {{ data.item.text }} {{ data.item.detail }}
-                        </template>
                       </v-select>
                     </v-col>
                     <v-col cols="6">
@@ -375,6 +368,7 @@ export default defineComponent({
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<SdsTable>();
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
+    const statusTextList: Array<string> = Array.from(new Set(selectableStatusList.map(status => status.groupId)));
     const {
       sds,
       sdses,
@@ -568,7 +562,7 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.status != null && filterCriteria.value.status != undefined ? [filterCriteria.value.status] : allStatusIdList,
+        statusIdList: filterCriteria.value.statusGroupId ? selectableStatusList.filter(statusId => statusId.groupId === filterCriteria.value.statusGroupId).map(statusId => statusId.value) : allStatusIdList,
         userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
         hasProduct: true,
         hasSection1: false,
@@ -593,7 +587,7 @@ export default defineComponent({
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keyword: keyword.value,
-        statusIdList: filterCriteria.value.status != null && filterCriteria.value.status != undefined ? [filterCriteria.value.status] : allStatusIdList,
+        statusIdList: filterCriteria.value.statusGroupId ? selectableStatusList.filter(statusId => statusId.groupId === filterCriteria.value.statusGroupId).map(statusId => statusId.value) : allStatusIdList,
         userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
       });
 
@@ -1180,7 +1174,7 @@ export default defineComponent({
     };
 
     const filterCriteria: Ref<FilterCriteria> = ref({
-      status: null, // Keep the status filter
+      statusGroupId: null, // Keep the status filter
       uploadUsers: null, // Add a filter for the upload user
     });
 
@@ -1197,7 +1191,7 @@ export default defineComponent({
     };
 
     const resetFilters = async (): Promise<void> => {
-      filterCriteria.value.status = null;
+      filterCriteria.value.statusGroupId = null;
       filterCriteria.value.uploadUsers = null;
       applyFilters();
       isFilterPanelVisible.value = false;
@@ -1298,6 +1292,7 @@ export default defineComponent({
       exportSelectedSds,
       activeSds,
       selectableStatusList,
+      statusTextList,
       isFilterPanelVisible,
       filterCriteria,
       toggleFilterPane,
