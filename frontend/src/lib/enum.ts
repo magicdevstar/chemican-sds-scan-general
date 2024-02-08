@@ -100,42 +100,48 @@ export class PlanId {
 export class StatusId {
   private static readonly _values: StatusId[] = [];
 
-  static readonly DEFAULT = new StatusId(0, '', '');
-  static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中');
-  static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中');
+  static readonly DEFAULT = new StatusId(0, '', '', 'Default');
+  static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中', '1');
+  static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中', '2');
   static readonly ASSORT_DONE = new StatusId(
     20000,
     '分析前',
-    '仕分け完了・1次入力前'
+    '仕分け完了・1次入力前',
+    '3'
   );
   static readonly FIRST_CHECK_PROCESSING = new StatusId(
     30000,
     '分析中(削除不可)',
-    '1次入力中'
+    '1次入力中',
+    ''
   );
   static readonly FIRST_CHECK_DONE = new StatusId(
     40000,
     '分析中(削除不可)',
-    '1次入力完了・2次入力前'
+    '1次入力完了・2次入力前',
+    ''
   );
   static readonly SECOND_CHECK_PROCESSING = new StatusId(
     50000,
     '分析中(削除不可)',
-    '2次入力中'
+    '2次入力中',
+    ''
   );
   static readonly SECOND_CHECK_DONE = new StatusId(
     60000,
     '分析完了',
-    '2次入力完了'
+    '2次入力完了',
+    ''
   );
-  static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中');
-  static readonly COMPLETED = new StatusId(80000, '完了', '完了');
-  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可');
+  static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中', '');
+  static readonly COMPLETED = new StatusId(80000, '完了', '完了', '');
+  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可', '');
 
   private constructor(
     readonly value: number,
     readonly text: string,
-    readonly adminText: string
+    readonly adminText: string,
+    readonly detail: string,
   ) {
     StatusId._values.push(this);
   }
@@ -176,7 +182,7 @@ export class StatusId {
   }
 
   static getDropdownOptions(): Array<StatusId> {
-    return StatusId._values.map(status => new StatusId(status.value, status.text, status.adminText));
+    return StatusId._values.map(status => new StatusId(status.value, status.text, status.adminText, status.detail));
   }
 }
 

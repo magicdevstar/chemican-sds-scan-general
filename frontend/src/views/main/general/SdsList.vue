@@ -115,10 +115,13 @@
                         v-model="filterCriteria.status"
                         :items="selectableStatusList"
                         item-text="text"
-                        item-value="value"
                         label="ステータスを選択してください"
                         @change="applyFilters"
-                      ></v-select>
+                      >
+                        <template v-slot:item="data">
+                          {{ data.item.text }} {{ data.item.detail }}
+                        </template>
+                      </v-select>
                     </v-col>
                     <v-col cols="6">
                       <v-select
