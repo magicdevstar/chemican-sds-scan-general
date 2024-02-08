@@ -135,7 +135,7 @@
                     </v-col>
                   </v-row>
                 </v-card-text>
-                <v-card-actions>
+                <v-card-actions class="justify-end">
                   <v-btn text @click="cancelFilters" outlined class="custom-form-item">キャンセル</v-btn>
                   <v-btn color="primary" @click="applyFilters">適用する</v-btn>
                 </v-card-actions>
