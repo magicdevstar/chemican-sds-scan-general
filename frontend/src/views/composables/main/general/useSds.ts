@@ -18,6 +18,10 @@ import {
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 
+export interface SortState {
+  [key: string]: 'asc' | 'desc' | 'none';
+}
+
 export interface SdsTable extends Sds {
   check: boolean;
 }

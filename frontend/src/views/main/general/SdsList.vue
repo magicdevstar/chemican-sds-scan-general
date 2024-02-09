@@ -159,6 +159,8 @@
           >
             <CompanySdsTable
               class="mt-2"
+              :sortState="sortState"
+              :toggleSort="toggleSort"
               :itemsPerPage.sync="limit"
               :page.sync="page"
               :total="total"
@@ -316,6 +318,7 @@ import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vu
 import {
 SdsTable,
 useSdsComposable,
+SortState
 } from '@/views/composables/main/general/useSds';
 
 export default defineComponent({
@@ -384,6 +387,22 @@ export default defineComponent({
       updateCompanySds,
       deleteCompanySdses,
     } = useSdsComposable();
+
+     const sortState = ref<SortState>({
+      revised_at: 'none',
+      created_at: 'none',
+    });
+
+    const toggleSort = (column: string): void => {
+      
+      if(sortState.value[column] === 'none') {
+        sortState.value[column] = 'asc'
+      } else if (sortState.value[column] === 'asc') {
+        sortState.value[column] = 'desc'
+      } else {
+        sortState.value[column] = 'none'
+      }
+    };
 
     const cancelExportCreateSimple = (): void => {
       dispatchCancelCreateSimpleExportRequest(store);
@@ -1234,6 +1253,8 @@ export default defineComponent({
     });
 
     return {
+      sortState,
+      toggleSort,
       companyUploadUsers,
       keyword,
       pdfBlob,

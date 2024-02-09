@@ -192,15 +192,6 @@ export interface SelectSdsItem {
   value: boolean;
 }
 
-interface SortState {
-  [key: string]: 'asc' | 'desc' | 'none';
-}
-
-const sortState = reactive<SortState>({
-  revised_at: 'none',
-  created_at: 'none',
-});
-
 const props = defineProps({
   safetyDataSheets: {
     type: Array as PropType<Array<CompanySds>>,
@@ -252,6 +243,17 @@ const props = defineProps({
     type: Object as PropType<SdsTable>,
     default: undefined,
   },
+  sortState: {
+    type: Object as PropType<SortState>,
+    default: {
+      revised_at: 'none',
+      created_at: 'none',
+    }
+  },
+  toggleSort: {
+    type: Function as PropType<((column: string) => void)>,
+    required: true
+  },
 });
 
 const emits = defineEmits<{
@@ -291,18 +293,6 @@ const fetchItems = () => {
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
 };
-
-const toggleSort = (column: string) : void => {
-
-  if (sortState[column] === 'none') {
-    sortState[column] = 'asc';
-  } else if (sortState[column] === 'asc') {
-    sortState[column] = 'desc';
-  } else {
-    sortState[column] = 'none';
-  }
-
-}
 
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
