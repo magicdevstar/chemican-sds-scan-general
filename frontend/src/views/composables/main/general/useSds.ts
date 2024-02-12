@@ -94,6 +94,7 @@ export const useSdsComposable = (): any => {
     showDeletedSds: boolean;
     keyword: string;
     statusIdList: number[];
+    sortState: SortState;
     userIdList: string[];
     hasProduct: boolean;
     hasSection1: boolean;
@@ -116,6 +117,7 @@ export const useSdsComposable = (): any => {
       keyword: data.keyword,
       companyId: data.companyId,
       statusIdList: data.statusIdList,
+      sortState: data.sortState,
       userIdList: data.userIdList,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,

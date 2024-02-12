@@ -40,6 +40,7 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
+import { SortState } from '@/views/composables/main/general/useSds';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -225,6 +226,7 @@ export const generalApi = {
     limit: number,
     keyword: string,
     statusIdList: Array<number>,
+    sortState: SortState | null,
     userIdList: Array<string>,
     hasProduct: boolean,
     hasSection1: boolean,
@@ -245,6 +247,8 @@ export const generalApi = {
         limit: limit,
         status_id_list: statusIdList,
         user_id_list: userIdList,
+        created_at: sortState?.created_at,
+        revised_at: sortState?.revised_at,
         keyword: keyword,
         has_product: hasProduct,
         has_section1: hasSection1,

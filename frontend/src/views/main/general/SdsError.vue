@@ -369,6 +369,7 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         statusIdList: [StatusId.ERROR.value],
+        sortState: null,
         userIdList: [],
         hasProduct: true,
         hasSection1: false,

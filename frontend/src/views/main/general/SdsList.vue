@@ -402,6 +402,8 @@ export default defineComponent({
       } else {
         sortState.value[column] = 'none'
       }
+
+      applyFilters();
     };
 
     const cancelExportCreateSimple = (): void => {
@@ -581,7 +583,10 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.statusGroupId ? selectableStatusList.filter(statusId => statusId.groupId === filterCriteria.value.statusGroupId).map(statusId => statusId.value) : allStatusIdList,
+        statusIdList: filterCriteria.value.statusGroupId ? selectableStatusList.filter(
+          statusId => statusId.groupId === filterCriteria.value.statusGroupId).map(statusId => statusId.value
+          ) : allStatusIdList,
+        sortState: sortState.value,
         userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
         hasProduct: true,
         hasSection1: false,

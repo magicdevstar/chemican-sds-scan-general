@@ -39,6 +39,7 @@ import {
   commitSetUserProfile,
 } from './mutations';
 import { AppNotification, MainState } from './state';
+import { SortState } from '@/views/composables/main/general/useSds';
 
 type MainContext = ActionContext<MainState, State>;
 
@@ -1016,6 +1017,7 @@ export const actionsMain = {
       limit: number;
       keyword: string;
       statusIdList: Array<number>;
+      sortState: SortState | null;
       userIdList: Array<string>;
       hasProduct: boolean;
       hasSection1: boolean;
@@ -1039,6 +1041,7 @@ export const actionsMain = {
         payload.limit,
         payload.keyword,
         payload.statusIdList,
+        payload.sortState,
         payload.userIdList,
         payload.hasProduct,
         payload.hasSection1,
