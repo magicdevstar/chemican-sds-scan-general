@@ -18,6 +18,8 @@ jobs:
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check
         run: |
+          # GITHUB_REFからタグ名を抽出
+          TAG_NAME=${GITHUB_REF#refs/tags/}
           release_info=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
                       "https://api.github.com/repos/${{ github.repository }}/releases/tags/${TAG_NAME}")
           release_name=$(echo "$release_info" | jq -r '.name')
