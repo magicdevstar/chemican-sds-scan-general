@@ -14,18 +14,27 @@
     >
       <template v-slot:item.name="{ item, index }">
         <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
-          <div :class="newLabel(item.updated_at) ? 'new-label' : 'fake-label'">
+          <div :class="newLabel(item.created_at) ? 'new-label' : 'fake-label'">
             NEW
           </div>
           <div
             @click.stop="emits('showSdsDetail', item, index)"
             class="sds-list-pdf-name flex-grow-1"
           >
-            <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
-            <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
+            <v-icon
+              :class="{ 'primary--text': isActiveSds(item.uuid) }"
+              class="mr-1"
+              >mdi-file-pdf-box</v-icon
+            >
+            <span
+              :class="{ 'primary--text': isActiveSds(item.uuid) }"
+              class="mr-1"
+            >
               {{ omitString(item.name, 30) }}
             </span>
-            <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
+            <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }"
+              >mdi-open-in-new</v-icon
+            >
           </div>
         </div>
         <v-tooltip top v-else>
@@ -73,9 +82,9 @@
           </v-chip>
         </div>
       </template>
-      <template v-slot:item.updated_at="{ item }">
+      <template v-slot:item.created_at="{ item }">
         <div>
-          {{ formatToDate(item.updated_at) }}
+          {{ formatToDate(item.created_at) }}
         </div>
       </template>
       <template v-slot:item.created_user="{ item }">
@@ -103,7 +112,6 @@ import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
-import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 
 export interface CompanySds extends Sds {
@@ -224,7 +232,7 @@ const headers = [
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
   {
     text: 'データ更新日',
-    value: 'updated_at',
+    value: 'created_at',
     sortable: false,
     width: '140px',
   },
@@ -257,12 +265,12 @@ const overageWarning = (reviseDate: string | undefined): string => {
     : '';
 };
 
-const newLabel = (updatedAt: string | undefined): boolean => {
-  if (!updatedAt) {
+const newLabel = (createdAt: string | undefined): boolean => {
+  if (!createdAt) {
     return false;
   }
 
-  return new Date().getTime() - DateTime.fromISO(updatedAt) <= 1209600000
+  return new Date().getTime() - DateTime.fromISO(createdAt) <= 1209600000
     ? true
     : false;
 };
