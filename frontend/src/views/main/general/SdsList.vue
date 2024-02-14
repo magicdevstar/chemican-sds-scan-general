@@ -65,48 +65,49 @@
           </div>
         </div>
 
-        <div class="wrap-container py-3">
-          <div class="d-flex align-items-center justify-content-start">
-            <span v-if="filterCriteria.statusGroupId || filterCriteria.uploadUsers" class="mr-2">アクティブフィルター:</span>
+        <div class="py-3">
+          <div class="d-flex flex-column align-items-center justify-content-start">
+            <span v-if="filterCriteria.statusGroupId || filterCriteria.uploadUsers" class="mr-2" style="font-size: 14px;">現在の検索条件 :</span>
+            <div class="d-flex align-items-center justify-content-start">
+              <v-chip
+                v-if="filterCriteria.statusGroupId != undefined && filterCriteria.statusGroupId != null"
+                close
+                class="mr-2"
+                @click:close="filterCriteria.statusGroupId = null, applyFilters()"
+              >
+                ステータス : {{ filterCriteria.statusGroupId }}
+              </v-chip>
+              
+              <v-chip
+                v-if="filterCriteria.uploadUsers"
+                close
+                class="mr-2"
+                @click:close="filterCriteria.uploadUsers = null, applyFilters()"
+              >
+                アップロードユーザー : {{ companyUploadUsers.find(user => user.uuid === filterCriteria.uploadUsers)?.last_name || 'Unknown' }}
+              </v-chip>
 
-            <v-chip
-              v-if="filterCriteria.statusGroupId != undefined && filterCriteria.statusGroupId != null"
-              close
-              class="mr-2"
-              @click:close="filterCriteria.statusGroupId = null, applyFilters()"
-            >
-              状態: {{ filterCriteria.statusGroupId }}
-            </v-chip>
-            
-            <v-chip
-              v-if="filterCriteria.uploadUsers"
-              close
-              class="mr-2"
-              @click:close="filterCriteria.uploadUsers = null, applyFilters()"
-            >
-              ユーザーをアップロードする: {{ companyUploadUsers.find(user => user.uuid === filterCriteria.uploadUsers)?.last_name || 'Unknown' }}
-            </v-chip>
+              <v-spacer></v-spacer>
 
-            <v-spacer></v-spacer>
-
-            <v-btn
-              v-if="(filterCriteria.statusGroupId != null && filterCriteria.statusGroupId != undefined) || filterCriteria.uploadUsers"
-              outlined
-              class="custom-form-item"
-              @click="resetFilters()"
-              :disabled="isLoadingSdses"
-            >
-              フィルターをクリアする
-            </v-btn>
+              <v-btn
+                v-if="(filterCriteria.statusGroupId != null && filterCriteria.statusGroupId != undefined) || filterCriteria.uploadUsers"
+                text
+                @click="resetFilters()"
+                :disabled="isLoadingSdses"
+                style="text-decoration: underline;"
+              >
+                フィルターをクリアする
+              </v-btn>
+            </div>
           </div>
         </div>
 
-        <div class="wrap-container">
+        <div>
           <v-expand-transition>
             <div v-if="isFilterPanelVisible" class="filter-pane">
-              <v-sheet class="pa-5" elevation="2" rounded="lg">
-                <v-card-title class="d-flex justify-center">
-                  <span class="grey lighten-3 py-1 px-3 rounded">フィルター</span>
+              <v-sheet class="pa-5" rounded="lg">
+                <v-card-title class="d-flex justify-start">
+                  <span class="py-1 rounded accent-font"><v-icon>mdi-filter</v-icon> フィルター</span>
                 </v-card-title>
                 <v-card-text>
                   <v-row>
@@ -124,7 +125,7 @@
                         v-model="filterCriteria.uploadUsers"
                         :items="companyUploadUsers"
                         item-value="uuid"
-                        label="ユーザーをアップロードするを選択してください"
+                        label="アップロードユーザーを選択してください"
                         @change="applyFilters"
                       >
                         <template v-slot:item="data">
@@ -138,8 +139,8 @@
                   </v-row>
                 </v-card-text>
                 <v-card-actions class="justify-end">
-                  <v-btn text @click="cancelFilters" outlined class="custom-form-item">キャンセル</v-btn>
-                  <v-btn color="primary" @click="applyFilters">適用する</v-btn>
+                  <v-btn color="cancel" text @click="cancelFilters">キャンセル</v-btn>
+                  <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
                 </v-card-actions>
               </v-sheet>
             </div>
