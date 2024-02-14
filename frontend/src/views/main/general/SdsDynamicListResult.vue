@@ -1017,7 +1017,7 @@ export default defineComponent({
               created_department: x.sds.created_department,
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
-              updated_at: x.updated_at,
+              created_at: x.created_at,
             };
           })
         );
