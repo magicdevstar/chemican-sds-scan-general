@@ -25,6 +25,7 @@
           {{ header.text }}
           <v-icon small v-if="sortState.revised_at === 'asc'">mdi-arrow-up</v-icon>
           <v-icon small v-if="sortState.revised_at === 'desc'">mdi-arrow-down</v-icon>
+          <v-icon small v-if="sortState.revised_at === 'none'">mdi-arrow-up-down</v-icon>
         </span>
       </template>
 
@@ -33,6 +34,7 @@
           {{ header.text }}
           <v-icon small v-if="sortState.created_at === 'asc'">mdi-arrow-up</v-icon>
           <v-icon small v-if="sortState.created_at === 'desc'">mdi-arrow-down</v-icon>
+          <v-icon small v-if="sortState.created_at === 'none'">mdi-arrow-up-down</v-icon>
         </span>
       </template>
       <template v-slot:item.check="{ item, index }">
