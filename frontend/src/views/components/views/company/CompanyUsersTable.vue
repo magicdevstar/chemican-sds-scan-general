@@ -42,7 +42,7 @@
         <td>{{ user.position }}</td>
         <td>{{ user.phone }}</td>
         <td>{{ formatDate(user.created_at) }}</td>
-        <td class="d-flex justify-end">
+        <td class="d-flex align-center justify-end">
           <v-dialog
             v-if="!isMyAccount(user.email) && !user.is_active"
             :value="user.activationDialog"
