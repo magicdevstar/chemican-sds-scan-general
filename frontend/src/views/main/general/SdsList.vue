@@ -1244,7 +1244,6 @@ export default defineComponent({
     };
 
     const applyFilters = async (): Promise<void> => {
-      console.log("filterCriteria.statusGroupId: ", filterCriteria.value.statusGroupId)
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
