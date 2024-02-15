@@ -23,6 +23,11 @@ import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
+import {
+  actionCreateCompanyDepartment,
+  actionDeleteCompanyDepartment,
+  actionGetCompanyDepartments
+} from '@/store/main/actions/actionDepartment';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -43,7 +48,7 @@ import {
 import { AppNotification, MainState } from './state';
 import { SortState } from '@/views/composables/main/general/useSds';
 
-type MainContext = ActionContext<MainState, State>;
+export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
   async actionPostInquiry(
@@ -290,23 +295,10 @@ export const actionsMain = {
       throw error;
     }
   },
-  async actionGetCompanyDepartments(context: MainContext, payload: { companyId: string }) {
-    try {
-      const response = await generalApi.getCompanyDepartments(
-        context.state.token,
-        payload.companyId
-      );
-      if (response.data) {
-        commitSetDepartments(context, [...response.data]);
-      }
-    } catch (error) {
-      await dispatchCheckApiError(context, error);
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  },
+  actionGetCompanyDepartments,
+  actionCreateCompanyDepartment,
+  actionDeleteCompanyDepartment,
+
   async actionGetUserProfile(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -1588,6 +1580,8 @@ export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
 export const dispatchGetCompanyDepartments = dispatch(actionsMain.actionGetCompanyDepartments);
+export const dispatchCreateCompanyDepartment = dispatch(actionsMain.actionCreateCompanyDepartment);
+export const dispatchDeleteCompanyDepartment = dispatch(actionsMain.actionDeleteCompanyDepartment);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(

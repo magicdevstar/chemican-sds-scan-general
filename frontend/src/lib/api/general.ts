@@ -2,6 +2,8 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
+  CompanyDepartmentCreateRequestBody,
+  CompanyDepartmentCreateResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
   CompanySdsIndexResponse,
@@ -103,6 +105,28 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async createCompanyDepartment(
+    token: string,
+    companyId: string,
+    data: CompanyDepartmentCreateRequestBody
+  ) {
+    return axios.post<CompanyDepartmentCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async deleteCompanyDepartment(
+    token: string,
+    companyId: string,
+    departmentId: string,
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
+      authHeaders(token)
+    );
+  },
+
   async getMe(token: string) {
     return axios.get<UserShowResponse>(
       `${apiUrl}/api/v1/users/me`,

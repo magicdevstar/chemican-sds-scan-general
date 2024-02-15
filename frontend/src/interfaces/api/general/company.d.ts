@@ -95,6 +95,14 @@ export interface CompanyUserCreateResponse {
   deleted_at: Date | null;
 }
 
+export interface CompanyDepartmentCreateRequestBody {
+  name: string;
+}
+export interface CompanyDepartmentCreateResponse {
+  uuid: string;
+  name: string;
+}
+
 export interface CompanyWhitelistIpCreateRequestBody {
   ip_address: string;
   name: string;
