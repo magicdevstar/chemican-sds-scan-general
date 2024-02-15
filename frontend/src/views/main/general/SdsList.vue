@@ -66,30 +66,37 @@
         </div>
 
         <div class="py-3">
-          <div class="d-flex flex-column align-items-center justify-content-start">
-            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers" class="mr-2" style="font-size: 14px;">現在の検索条件 :</span>
-            <div class="d-flex align-items-center justify-content-start">
-              <v-chip
-                v-for="(statusId, index) in filterCriteria.statusGroupId"
-                :key="`status-${index}`"
-                v-if="statusId !== undefined && statusId !== null"
-                close
-                class="mr-2"
-                @click:close="removeStatusGroupId(statusId)"
-              >
-                ステータス : {{ statusId }}
-              </v-chip>
-              
-              <v-chip
-                v-for="(userId, index) in filterCriteria.uploadUsers"
-                v-if="userId !== undefined && userId !== null"
-                :key="`user-${index}`"
-                close
-                class="mr-2"
-                @click:close="removeUploadUserId(userId)"
-              >
-                アップロードユーザー : {{ companyUploadUsers.find(user => user.uuid === userId)?.last_name || 'Unknown' }}
-              </v-chip>
+          <div class="d-flex flex-column justify-content-start">
+            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length" class="mr-2" style="font-size: 14px;">現在の検索条件 :</span>
+            <div class="d-flex align-center justify-content-start">
+              <div class="d-flex flex-column justify-content-start">
+                <div class="d-flex align-center justify-content-start">
+                  <span v-if="filterCriteria.statusGroupId.length" style="font-size: 14px;">ステータス : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(statusId, index) in filterCriteria.statusGroupId"
+                    :key="`status-${index}`"
+                    v-if="statusId !== undefined && statusId !== null"
+                    close
+                    class="mr-2"
+                    @click:close="removeStatusGroupId(statusId)"
+                  >
+                    {{ statusId }}
+                  </v-chip>
+                </div>
+                <div class="d-flex align-center justify-content-start">
+                  <span v-if="filterCriteria.uploadUsers.length" style="font-size: 14px;">アップロードユーザー : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(userId, index) in filterCriteria.uploadUsers"
+                    v-if="userId !== undefined && userId !== null"
+                    :key="`user-${index}`"
+                    close
+                    class="mr-2"
+                    @click:close="removeUploadUserId(userId)"
+                  >
+                    {{ companyUploadUsers.find(user => user.uuid === userId)?.last_name || 'Unknown' }}
+                  </v-chip>
+                </div>
+              </div>
 
               <v-spacer></v-spacer>
 
