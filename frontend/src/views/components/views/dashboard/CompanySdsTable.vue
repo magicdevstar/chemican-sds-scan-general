@@ -162,7 +162,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
-import { SdsTable } from '@/views/composables/main/general/useSds';
+import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, reactive } from 'vue';
 

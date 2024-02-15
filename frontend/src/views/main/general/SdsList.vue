@@ -67,30 +67,34 @@
 
         <div class="py-3">
           <div class="d-flex flex-column align-items-center justify-content-start">
-            <span v-if="filterCriteria.statusGroupId || filterCriteria.uploadUsers" class="mr-2" style="font-size: 14px;">現在の検索条件 :</span>
+            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers" class="mr-2" style="font-size: 14px;">現在の検索条件 :</span>
             <div class="d-flex align-items-center justify-content-start">
               <v-chip
-                v-if="filterCriteria.statusGroupId != undefined && filterCriteria.statusGroupId != null"
+                v-for="(statusId, index) in filterCriteria.statusGroupId"
+                :key="`status-${index}`"
+                v-if="statusId !== undefined && statusId !== null"
                 close
                 class="mr-2"
-                @click:close="filterCriteria.statusGroupId = null, applyFilters()"
+                @click:close="removeStatusGroupId(statusId)"
               >
-                ステータス : {{ filterCriteria.statusGroupId }}
+                ステータス : {{ statusId }}
               </v-chip>
               
               <v-chip
-                v-if="filterCriteria.uploadUsers"
+                v-for="(userId, index) in filterCriteria.uploadUsers"
+                v-if="userId !== undefined && userId !== null"
+                :key="`user-${index}`"
                 close
                 class="mr-2"
-                @click:close="filterCriteria.uploadUsers = null, applyFilters()"
+                @click:close="removeUploadUserId(userId)"
               >
-                アップロードユーザー : {{ companyUploadUsers.find(user => user.uuid === filterCriteria.uploadUsers)?.last_name || 'Unknown' }}
+                アップロードユーザー : {{ companyUploadUsers.find(user => user.uuid === userId)?.last_name || 'Unknown' }}
               </v-chip>
 
               <v-spacer></v-spacer>
 
               <v-btn
-                v-if="(filterCriteria.statusGroupId != null && filterCriteria.statusGroupId != undefined) || filterCriteria.uploadUsers"
+                v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length"
                 text
                 @click="resetFilters()"
                 :disabled="isLoadingSdses"
@@ -117,6 +121,7 @@
                         :items="statusTextList"
                         label="ステータスを選択してください"
                         @change="applyFilters"
+                        multiple
                       >
                       </v-select>
                     </v-col>
@@ -127,9 +132,19 @@
                         item-value="uuid"
                         label="アップロードユーザーを選択してください"
                         @change="applyFilters"
+                        multiple
+                        hide-details
                       >
-                        <template v-slot:item="data">
-                          {{ data.item.last_name }} {{ data.item.middle_name }} {{ data.item.first_name }}
+                        <template v-slot:item="{item, on}">
+                          <v-list-item-action>
+                            <v-checkbox
+                              :value="filterCriteria.uploadUsers.includes(item.uuid)"
+                              @input="on.input"
+                            ></v-checkbox>
+                          </v-list-item-action>
+                          <v-list-item-content>
+                            {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
+                          </v-list-item-content>
                         </template>
                         <template v-slot:selection="data">
                           {{ data.item.last_name }} {{ data.item.middle_name }} {{ data.item.first_name }}
@@ -584,11 +599,11 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.statusGroupId ? selectableStatusList.filter(
-          statusId => statusId.groupId === filterCriteria.value.statusGroupId).map(statusId => statusId.value
+        statusIdList: filterCriteria.value.statusGroupId.length ? selectableStatusList.filter(
+          statusId => filterCriteria.value.statusGroupId.includes(statusId.groupId)).map(statusId => statusId.value
           ) : allStatusIdList,
         sortState: sortState.value,
-        userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
+        userIdList: filterCriteria.value.uploadUsers.length ? filterCriteria.value.uploadUsers : [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -612,8 +627,10 @@ export default defineComponent({
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keyword: keyword.value,
-        statusIdList: filterCriteria.value.statusGroupId ? selectableStatusList.filter(statusId => statusId.groupId === filterCriteria.value.statusGroupId).map(statusId => statusId.value) : allStatusIdList,
-        userIdList: filterCriteria.value.uploadUsers ? [filterCriteria.value.uploadUsers] : [],
+        statusIdList: filterCriteria.value.statusGroupId.length ? selectableStatusList.filter(
+          statusId => filterCriteria.value.statusGroupId.includes(statusId.groupId)).map(statusId => statusId.value
+          ) : allStatusIdList,
+        userIdList: filterCriteria.value.uploadUsers.length ? filterCriteria.value.uploadUsers : [],
       });
 
       isLoadingSdses.value = false;
@@ -1199,8 +1216,8 @@ export default defineComponent({
     };
 
     const filterCriteria: Ref<FilterCriteria> = ref({
-      statusGroupId: null, // Keep the status filter
-      uploadUsers: null, // Add a filter for the upload user
+      statusGroupId: [], // Keep the status filter
+      uploadUsers: [], // Add a filter for the upload user
     });
 
     const isFilterPanelVisible = ref(false);
@@ -1209,15 +1226,26 @@ export default defineComponent({
       isFilterPanelVisible.value = !isFilterPanelVisible.value;
     };
 
+    const removeStatusGroupId = async (index: string): Promise<void> => {
+      filterCriteria.value.statusGroupId = filterCriteria.value.statusGroupId.filter(value => value !== index)
+      applyFilters();
+    };
+
+    const removeUploadUserId = async (index: string): Promise<void> => {
+      filterCriteria.value.uploadUsers = filterCriteria.value.uploadUsers.filter(value => value !== index)
+      applyFilters();
+    };
+
     const applyFilters = async (): Promise<void> => {
+      console.log("filterCriteria.statusGroupId: ", filterCriteria.value.statusGroupId)
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
     };
 
     const resetFilters = async (): Promise<void> => {
-      filterCriteria.value.statusGroupId = null;
-      filterCriteria.value.uploadUsers = null;
+      filterCriteria.value.statusGroupId = [];
+      filterCriteria.value.uploadUsers = [];
       applyFilters();
       isFilterPanelVisible.value = false;
     }
@@ -1323,6 +1351,8 @@ export default defineComponent({
       isFilterPanelVisible,
       filterCriteria,
       toggleFilterPane,
+      removeStatusGroupId,
+      removeUploadUserId,
       applyFilters,
       resetFilters,
       cancelFilters,
