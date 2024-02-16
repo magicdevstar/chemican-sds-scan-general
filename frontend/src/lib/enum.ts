@@ -183,8 +183,10 @@ export class StatusId {
   }
 
   static getDropdownOptions(): Array<StatusId> {
-    if(this._valuesCopy === null){
-      this._valuesCopy = StatusId._values.map(status => new StatusId(status.value, status.text, status.adminText, status.groupId));
+    if (this._valuesCopy === null) {
+      this._valuesCopy = StatusId._values
+        .filter(status => status.value !== StatusId.DEFAULT.value) // DEFAULT を除外
+        .map(status => new StatusId(status.value, status.text, status.adminText, status.groupId));
     }
     return this._valuesCopy;
   }
