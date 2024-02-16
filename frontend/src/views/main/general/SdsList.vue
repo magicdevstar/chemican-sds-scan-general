@@ -65,31 +65,31 @@
           </div>
         </div>
 
-        <div class="py-3">
+        <div class="py-2">
           <div class="d-flex flex-column justify-content-start">
-            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length" class="mr-2" style="font-size: 14px;">現在の検索条件 :</span>
+            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length" class="mr-2 mb-1 body-2">現在の検索条件 :</span>
             <div class="d-flex align-center justify-content-start">
-              <div class="d-flex flex-column justify-content-start">
-                <div class="d-flex align-center justify-content-start">
-                  <span v-if="filterCriteria.statusGroupId.length" style="font-size: 14px;">ステータス : </span>&nbsp;&nbsp;
+              <div>
+                <div v-if="filterCriteria.statusGroupId.length" class="d-flex align-center justify-content-start mb-1">
+                  <span class="body-2">ステータス : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="(statusId, index) in filterCriteria.statusGroupId"
                     :key="`status-${index}`"
-                    v-if="statusId !== undefined && statusId !== null"
                     close
+                    small
                     class="mr-2"
                     @click:close="removeStatusGroupId(statusId)"
                   >
                     {{ statusId }}
                   </v-chip>
                 </div>
-                <div class="d-flex align-center justify-content-start">
-                  <span v-if="filterCriteria.uploadUsers.length" style="font-size: 14px;">アップロードユーザー : </span>&nbsp;&nbsp;
+                <div v-if="filterCriteria.uploadUsers.length" class="d-flex align-center justify-content-start mb-1">
+                  <span class="body-2">アップロードユーザー : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="(userId, index) in filterCriteria.uploadUsers"
-                    v-if="userId !== undefined && userId !== null"
                     :key="`user-${index}`"
                     close
+                    small
                     class="mr-2"
                     @click:close="removeUploadUserId(userId)"
                   >
@@ -105,7 +105,7 @@
                 text
                 @click="resetFilters()"
                 :disabled="isLoadingSdses"
-                style="text-decoration: underline;"
+                class="text-decoration-underline"
               >
                 フィルターをクリアする
               </v-btn>
