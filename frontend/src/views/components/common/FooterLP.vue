@@ -92,11 +92,12 @@ export default {
   },
   watch: {
     '$route.path': function (newPath) {
-      this.isNotTop = newPath !== '/';
+      this.isNotTop = newPath !== '/' && newPath !== '/corporate';
     },
   },
   created() {
-    this.isNotTop = this.$route.path !== '/';
+    this.isNotTop =
+      this.$route.path !== '/' && this.$route.path !== '/corporate';
   },
 };
 </script>
