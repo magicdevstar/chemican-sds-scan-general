@@ -1,3 +1,4 @@
+import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/model/general/user';
 
 export interface Sds {
@@ -9,6 +10,7 @@ export interface Sds {
   admin_note: string;
   status_id: number;
   timestamp: number;
+  departments: Department[];
   created_by: string;
   created_user: User | null;
   updated_by: string;

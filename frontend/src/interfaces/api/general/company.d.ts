@@ -1,4 +1,5 @@
 import { UserResponse } from '@/interfaces/api/general/user';
+import { Department } from '@/interfaces/model/general/department';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -520,6 +521,7 @@ export interface CompanySdsShowResponse {
     admin_note: string;
     status_id: number;
     timestamp: number;
+    departments: Department[];
     created_by: string;
     updated_by: string;
     company_id: string;
@@ -871,6 +873,7 @@ export interface CompanySdsIndexResponse {
     admin_note: string;
     status_id: number;
     timestamp: number;
+    departments: Department[];
     created_by: string;
     created_user: UserResponse | null;
     updated_by: string;
