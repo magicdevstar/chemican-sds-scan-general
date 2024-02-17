@@ -141,250 +141,256 @@
             'col-12': selectedPdfDisplayDetailViewOption === 'none',
           }"
         >
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">0. 基礎情報</div>
-            </v-card-text>
-            <SdsTableSection0
-              :uuid="uuid"
-              :name="name"
-              :createdAt="createdAt"
-              :publishedAt="publishedAt"
-              :revisedAt="revisedAt"
-              :statusId="statusId"
-              :note="note"
-              :adminNote="adminNote"
-              :isEditing="isEditing"
-              :productFormItems="productFormItems"
-              :statusList="statusList"
-              :productIndex.sync="productIndex"
-              :products="products"
-              @update:name="updateName"
-              @update:publishedAt="updatePublishedAt"
-              @update:revisedAt="updateRevisedAt"
-              @update:statusId="updateStatusId"
-              @update:note="updateNote"
-              @update:products="updateProducts"
-              @update:productFormItems="updateProductFormItems"
-            />
-          </v-card>
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">0. チェックリスト</div>
-            </v-card-text>
-            <SdsTableSection0DynamicList
-              :dynamicLists="dynamicLists"
-              :dynamicListResult="dynamicListResult"
-              :isEditing="isEditing"
-              :sdsId="uuid"
-              @editDynamicListResult="editDynamicListResult"
-              @addDynamicListResult="addDynamicListResult"
-              @deleteDynamicListResult="deleteDynamicListResult"
-            />
-          </v-card>
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">1. 化学品及び会社情報(製造者)</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-            </v-card-text>
-            <SdsTableSection1Manufacturer
-              v-if="products.length"
-              :manufacturers="products[productIndex].sds_section1_manufacturers"
-              @update:manufacturers="updateSection1Manufacturers"
-              :isEditing="isEditing"
-            />
-          </v-card>
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">
-                1. 化学品及び会社情報(輸入者・販売者)
-              </div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-            </v-card-text>
-            <SdsTableSection1Importer
-              v-if="products.length"
-              :importers="products[productIndex].sds_section1_importers ?? []"
-              @update:importers="updateSection1Importers"
-              :isEditing="isEditing"
-            />
-          </v-card>
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">2. 危険有害性の要約</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-              <v-divider></v-divider>
+          <SdsTableSectionAccordion>
+            <template v-slot:title> 0. 基礎情報 </template>
+            <template v-slot:content>
+              <SdsTableSection0
+                :uuid="uuid"
+                :name="name"
+                :createdAt="createdAt"
+                :publishedAt="publishedAt"
+                :revisedAt="revisedAt"
+                :statusId="statusId"
+                :note="note"
+                :adminNote="adminNote"
+                :isEditing="isEditing"
+                :productFormItems="productFormItems"
+                :statusList="statusList"
+                :productIndex.sync="productIndex"
+                :products="products"
+                @update:name="updateName"
+                @update:publishedAt="updatePublishedAt"
+                @update:revisedAt="updateRevisedAt"
+                @update:statusId="updateStatusId"
+                @update:note="updateNote"
+                @update:products="updateProducts"
+                @update:productFormItems="updateProductFormItems"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>0. チェックリスト</template>
+            <template v-slot:content>
+              <SdsTableSection0DynamicList
+                :dynamicLists="dynamicLists"
+                :dynamicListResult="dynamicListResult"
+                :isEditing="isEditing"
+                :sdsId="uuid"
+                @editDynamicListResult="editDynamicListResult"
+                @addDynamicListResult="addDynamicListResult"
+                @deleteDynamicListResult="deleteDynamicListResult"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>
+              <div>1. 化学品及び会社情報(製造者)</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+                製品を選択すると入力できるようになります
+              </v-chip>
+            </template>
+            <template v-slot:content>
+              <SdsTableSection1Manufacturer
+                v-if="products.length"
+                :manufacturers="
+                  products[productIndex].sds_section1_manufacturers
+                "
+                @update:manufacturers="updateSection1Manufacturers"
+                :isEditing="isEditing"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>
+              <div>1. 化学品及び会社情報(輸入者・販売者)</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+                製品を選択すると入力できるようになります
+              </v-chip>
+            </template>
+            <template v-slot:content>
+              <SdsTableSection1Importer
+                v-if="products.length"
+                :importers="products[productIndex].sds_section1_importers ?? []"
+                @update:importers="updateSection1Importers"
+                :isEditing="isEditing"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>
+              <div>2. 危険有害性の要約</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+                製品を選択すると入力できるようになります
+              </v-chip>
+            </template>
+            <template v-slot:content>
               <SdsTableSection2Ghs
                 v-if="products.length"
                 :isEditing="isEditing"
                 :sdsSection2List="products[productIndex].sds_section2_list"
                 @update:sdsSection2List="updateSection2"
               />
-            </v-card-text>
-          </v-card>
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">2. GHSラベル</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-            </v-card-text>
-            <SdsTableSection2Label
-              v-if="products.length"
-              :isValid.sync="isValidSection2Label[productIndex]"
-              :sdsSection2Label="products[productIndex].sds_section2_label"
-              @update:sdsSection2Label="updateSection2Label"
-              :isEditing="isEditing"
-            />
-          </v-card>
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">3. 組成及び成分情報</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-            </v-card-text>
-
-            <SdsTableSection3
-              v-if="products.length"
-              :productIndex.sync="productIndex"
-              :products="products"
-              :section3="products[productIndex].sds_section3"
-              :isEditing="isEditing"
-              @update:section3="updateSection3"
-            />
-
-            <SdsTableSection3Material
-              v-if="products.length"
-              :productIndex.sync="productIndex"
-              :products="products"
-              :section3="products[productIndex].sds_section3"
-              :isEditing="isEditing"
-              @update:section3="updateSection3"
-            />
-          </v-card>
-
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">8. 曝露限界値</div>
-            </v-card-text>
-            <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
-            <SdsTableSection8
-              :isValid.sync="isValidSection8[index]"
-              v-for="(section8, index) in sdsSection8List"
-              :section8="section8"
-              :isEditing="isEditing"
-              @update:section8="updateSection8($event, index)"
-              class="mx-5 mb-2"
-            />
-            <!-- section8 exposure -->
-            <div class="text-subtitle-1 ml-5">ACGIH・ACGIH OEL</div>
-            <SdsTableSection8ACGIH
-              v-if="products.length"
-              :acgihs="currentAcgihs"
-              :products="products"
-              :productIndex.sync="productIndex"
-              :isEditing="isEditing"
-              @update:acgih="updateSection8ACGIH"
-              class="mx-5 mb-5"
-            />
-
-            <div class="text-subtitle-1 ml-5">
-              日本産業衛生学会（産衛学会） ; Japanese Society of Occupational
-              Health（JSOH）、OEL
-            </div>
-            <SdsTableSection8JSOH
-              v-if="products.length"
-              :jsohs="currentJsohs"
-              :products="products"
-              :isEditing="isEditing"
-              @update:jsoh="updateSection8JSOH"
-              class="mx-5 mb-5"
-            />
-
-            <div class="text-subtitle-1 ml-5">DNEL・DMEL</div>
-            <SdsTableSection8DNELDMEL
-              v-if="products.length"
-              :dnelDmels="currentDnelDmels"
-              :products="products"
-              :isEditing="isEditing"
-              @update:dnelDmel="updateSection8DNELDMEL"
-              class="mx-5 mb-5"
-            />
-          </v-card>
-
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">9. 物理的及び化学的性質</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                >製品を選択すると入力できるようになります</v-chip
-              >
-            </v-card-text>
-
-            <SdsTableSection9
-              v-if="products.length"
-              :isEditing="isEditing"
-              :productIndex.sync="productIndex"
-              :products="products"
-              :section9="products[productIndex].sds_section9_list"
-              @update:section9="updateSection9"
-            />
-            <SdsTableSection9BoilingPoint
-              v-if="products.length"
-              :boilingPointList="
-                products[productIndex].sds_section9_boiling_point_list
-              "
-              :isEditing="isEditing"
-              :isValid.sync="isValidSection9NewBoilingPoint"
-              @update:boilingPointList="updateSection9BoilingPoint"
-            />
-
-            <SdsTableSection9FlashPoint
-              v-if="products.length"
-              :flashPointList="
-                products[productIndex].sds_section9_flash_point_list
-              "
-              :isEditing="isEditing"
-              :isValid.sync="isValidSection9NewFlashPoint"
-              @update:flashPointList="updateSection9FlashPoint"
-            />
-          </v-card>
-
-          <!-- Section14 -->
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">14. 輸送上の注意</div>
-            </v-card-text>
-            <SdsTableSection14
-              :isValid.sync="isValidSection14"
-              :isEditing="isEditing"
-              :unNumber="unNumber"
-              @update:unNumber="updateUnNumber"
-            />
-          </v-card>
-
-          <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-            <v-card-text>
-              <div class="content-subtitle">15. 適用法令</div>
-            </v-card-text>
-
-            <!-- Section15 -->
-            <div elevation="0" class="mx-auto mb-5 ml-5">
-              <SdsTableSection15
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>
+              <div>2. GHSラベル</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+                製品を選択すると入力できるようになります
+              </v-chip>
+            </template>
+            <template v-slot:content>
+              <SdsTableSection2Label
+                v-if="products.length"
+                :isValid.sync="isValidSection2Label[productIndex]"
+                :sdsSection2Label="products[productIndex].sds_section2_label"
+                @update:sdsSection2Label="updateSection2Label"
+                :isEditing="isEditing"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>
+              <div>3. 組成及び成分情報</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+                製品を選択すると入力できるようになります
+              </v-chip>
+            </template>
+            <template v-slot:content>
+              <SdsTableSection3
                 v-if="products.length"
                 :productIndex.sync="productIndex"
                 :products="products"
-                :section15="currentSection15"
+                :section3="products[productIndex].sds_section3"
                 :isEditing="isEditing"
-                @update:section15="updateSection15"
+                @update:section3="updateSection3"
               />
-            </div>
-          </v-card>
+
+              <SdsTableSection3Material
+                v-if="products.length"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :section3="products[productIndex].sds_section3"
+                :isEditing="isEditing"
+                @update:section3="updateSection3"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title> 8. 曝露限界値 </template>
+            <template v-slot:content>
+              <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
+              <SdsTableSection8
+                :isValid.sync="isValidSection8[index]"
+                v-for="(section8, index) in sdsSection8List"
+                :section8="section8"
+                :isEditing="isEditing"
+                @update:section8="updateSection8($event, index)"
+                class="mx-5 mb-2"
+              />
+              <!-- section8 exposure -->
+              <div class="text-subtitle-1 ml-5">ACGIH・ACGIH OEL</div>
+              <SdsTableSection8ACGIH
+                v-if="products.length"
+                :acgihs="currentAcgihs"
+                :products="products"
+                :productIndex.sync="productIndex"
+                :isEditing="isEditing"
+                @update:acgih="updateSection8ACGIH"
+                class="mx-5 mb-5"
+              />
+
+              <div class="text-subtitle-1 ml-5">
+                日本産業衛生学会（産衛学会） ; Japanese Society of Occupational
+                Health（JSOH）、OEL
+              </div>
+              <SdsTableSection8JSOH
+                v-if="products.length"
+                :jsohs="currentJsohs"
+                :products="products"
+                :isEditing="isEditing"
+                @update:jsoh="updateSection8JSOH"
+                class="mx-5 mb-5"
+              />
+
+              <div class="text-subtitle-1 ml-5">DNEL・DMEL</div>
+              <SdsTableSection8DNELDMEL
+                v-if="products.length"
+                :dnelDmels="currentDnelDmels"
+                :products="products"
+                :isEditing="isEditing"
+                @update:dnelDmel="updateSection8DNELDMEL"
+                class="mx-5 mb-5"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+          <SdsTableSectionAccordion>
+            <template v-slot:title>
+              <div>9. 物理的及び化学的性質</div>
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+                製品を選択すると入力できるようになります
+              </v-chip>
+            </template>
+            <template v-slot:content>
+              <SdsTableSection9
+                v-if="products.length"
+                :isEditing="isEditing"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :section9="products[productIndex].sds_section9_list"
+                @update:section9="updateSection9"
+              />
+              <SdsTableSection9BoilingPoint
+                v-if="products.length"
+                :boilingPointList="
+                  products[productIndex].sds_section9_boiling_point_list
+                "
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewBoilingPoint"
+                @update:boilingPointList="updateSection9BoilingPoint"
+              />
+
+              <SdsTableSection9FlashPoint
+                v-if="products.length"
+                :flashPointList="
+                  products[productIndex].sds_section9_flash_point_list
+                "
+                :isEditing="isEditing"
+                :isValid.sync="isValidSection9NewFlashPoint"
+                @update:flashPointList="updateSection9FlashPoint"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+
+          <SdsTableSectionAccordion>
+            <template v-slot:title> 14. 輸送上の注意 </template>
+            <template v-slot:content>
+              <!-- Section14 -->
+              <SdsTableSection14
+                :isValid.sync="isValidSection14"
+                :isEditing="isEditing"
+                :unNumber="unNumber"
+                @update:unNumber="updateUnNumber"
+              />
+            </template>
+          </SdsTableSectionAccordion>
+
+          <SdsTableSectionAccordion>
+            <template v-slot:title> 15. 適用法令 </template>
+            <template v-slot:content>
+              <!-- Section15 -->
+              <div elevation="0" class="mx-auto mb-5 ml-5">
+                <SdsTableSection15
+                  v-if="products.length"
+                  :productIndex.sync="productIndex"
+                  :products="products"
+                  :section15="currentSection15"
+                  :isEditing="isEditing"
+                  @update:section15="updateSection15"
+                />
+              </div>
+            </template>
+          </SdsTableSectionAccordion>
         </div>
         <div
           class="pdf-sticky"
@@ -462,6 +468,7 @@ import SdsTableSection8JSOH from '@/views/components/views/dashboard/SdsTableSec
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
 import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
+import SdsTableSectionAccordion from '@/views/components/views/dashboard/SdsTableSectionAccordion.vue';
 
 const props = defineProps({
   productFormItems: {
@@ -666,6 +673,17 @@ const copyText = async () => {
   } catch (err) {
     tooltipMessage.value = 'コピーに失敗しました。';
   }
+};
+
+const openCloseDict = ref<{ [key: string]: boolean }>({
+  SdsTableSection0: false,
+});
+
+const toggleDetailSection = () => {
+  console.log('hogehoge');
+  openCloseDict.value = {
+    SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
+  };
 };
 
 const startEdit = () => {
@@ -1113,5 +1131,9 @@ onMounted(() => {
   top: 0;
   position: sticky;
   align-self: flex-start;
+}
+
+.section-closed {
+  display: none;
 }
 </style>
