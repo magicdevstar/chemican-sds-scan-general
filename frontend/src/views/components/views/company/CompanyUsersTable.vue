@@ -35,9 +35,7 @@
         </td>
         <td>{{ user.email }}</td>
         <td>
-          <span v-for="department in user.departments">
-            {{ department.name }}
-          </span>
+          <span :class="{'with-comma': index < user.departments.length - 1 }" v-for="(department, index) in user.departments">{{ department.name }}</span>
         </td>
         <td>{{ user.position }}</td>
         <td>{{ user.phone }}</td>

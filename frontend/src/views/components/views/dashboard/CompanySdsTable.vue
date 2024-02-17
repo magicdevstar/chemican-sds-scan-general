@@ -109,11 +109,26 @@
       <template v-slot:item.created_user="{ item }">
         <div v-if="item.created_user">
           <div>{{ item.created_user.last_name }} {{ item.created_user.middle_name }} {{ item.created_user.first_name }}</div>
-          <div>部署: {{ item.created_user.department }}</div>
+          <div>
+            <span>部署:</span>
+            <span
+              :class="{'with-comma': index < item.created_user.departments.length - 1 }"
+              v-for="(department, index) in item.created_user.departments"
+            >
+              {{ department.name }}
+            </span>
+          </div>
         </div>
       </template>
-      <template v-slot:item.created_department="{ item }">
-        <div>{{ item.created_department }}</div>
+      <template v-slot:item.departments="{ item }">
+        <div>
+          <span
+            :class="{'with-comma': index < item.departments.length - 1 }"
+            v-for="(department, index) in item.departments"
+          >
+            {{ department.name }}
+          </span>
+        </div>
       </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
@@ -309,7 +324,7 @@ const headers = [
     width: '160px',
   },
   { text: 'アップロードユーザー', value: 'created_user', sortable: false, width: '155px' },
-  { text: '担当部署', value: 'created_department', sortable: false, width: '120px' },
+  { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
   {
     text: '',
     value: 'actions',

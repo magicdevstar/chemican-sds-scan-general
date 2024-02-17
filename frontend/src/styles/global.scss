@@ -309,12 +309,15 @@
 .v-snack__content {
   white-space: pre-line;
 }
+.with-comma::after {
+  content: ', ';
+}
 
 .filter-pane {
   .accent-font {
     color: $color-primary;
     font-weight: bold;
-    
+
     .v-icon {
       color: $color-primary;
     }
