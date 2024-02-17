@@ -1,16 +1,21 @@
 import { ref } from 'vue';
-import { CompanyDepartmentCreateRequestBody } from '@/interfaces/api/general/company';
+import {
+  CompanyDepartmentCreateRequestBody,
+  CompanyDepartmentUpdateRequestBody
+} from '@/interfaces/api/general/company';
 import store from '@/store';
 import {
   dispatchCreateCompanyDepartment,
   dispatchDeleteCompanyDepartment,
-  dispatchGetCompanyDepartments
+  dispatchGetCompanyDepartments,
+  dispatchUpdateCompanyDepartment
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 
 export const useDepartmentComposable = () => {
   const isFetching = ref(false);
   const isCreating = ref(false);
+  const isUpdating = ref(false);
   const isDeleting = ref(false);
 
   const getCompanyDepartments = async (): Promise<void> => {
@@ -40,6 +45,21 @@ export const useDepartmentComposable = () => {
     }
   };
 
+  const updateCompanyDepartment = async (departmentId: string, data: CompanyDepartmentUpdateRequestBody): Promise<void> => {
+    isUpdating.value = true;
+    try {
+      await dispatchUpdateCompanyDepartment(store, {
+        companyId: readCompany(store)['uuid'],
+        departmentId: departmentId,
+        data,
+      });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      isUpdating.value = false;
+    }
+  };
+
   const deleteCompanyDepartment = async (departmentId: string): Promise<void> => {
     isDeleting.value = true;
     try {
@@ -57,9 +77,11 @@ export const useDepartmentComposable = () => {
   return {
     isFetching,
     isCreating,
+    isUpdating,
     isDeleting,
     getCompanyDepartments,
     createCompanyDepartment,
+    updateCompanyDepartment,
     deleteCompanyDepartment,
   };
 };

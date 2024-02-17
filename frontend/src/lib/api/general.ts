@@ -4,6 +4,8 @@ import { apiUrl } from '@/env';
 import {
   CompanyDepartmentCreateRequestBody,
   CompanyDepartmentCreateResponse,
+  CompanyDepartmentUpdateRequestBody,
+  CompanyDepartmentUpdateResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
   CompanySdsIndexResponse,
@@ -112,6 +114,18 @@ export const generalApi = {
   ) {
     return axios.post<CompanyDepartmentCreateResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/departments`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async updateCompanyDepartment(
+    token: string,
+    companyId: string,
+    departmentId: string,
+    data: CompanyDepartmentUpdateRequestBody
+  ) {
+    return axios.put<CompanyDepartmentUpdateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
       data,
       authHeaders(token)
     );

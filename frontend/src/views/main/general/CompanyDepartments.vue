@@ -28,7 +28,6 @@
           </v-card-title>
           <v-card-text>
             <v-form ref="form" v-model="isValidForm" @input="isValidForm = $event">
-              <p class="mb-0">部署名</p>
               <v-text-field
                 :value="newDepartmentForm.name"
                 @input="newDepartmentForm.name = $event"

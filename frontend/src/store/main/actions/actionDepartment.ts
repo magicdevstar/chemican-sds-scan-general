@@ -1,4 +1,7 @@
-import { CompanyDepartmentCreateRequestBody } from '@/interfaces/api/general/company';
+import {
+  CompanyDepartmentCreateRequestBody,
+  CompanyDepartmentUpdateRequestBody
+} from '@/interfaces/api/general/company';
 import { generalApi } from '@/lib/api/general';
 import { dispatchCheckApiError, dispatchLogOut, MainContext } from '@/store/main/actionsMain';
 import { commitAddNotification, commitSetDepartments } from '@/store/main/mutations';
@@ -37,6 +40,36 @@ export const actionCreateCompanyDepartment = async (
     if (response) {
       commitAddNotification(context, {
         content: '部署を作成しました',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    await dispatchCheckApiError(context, error);
+    if (error?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw error;
+  }
+};
+
+export const actionUpdateCompanyDepartment = async (
+  context: MainContext,
+  payload: {
+    companyId: string;
+    departmentId: string;
+    data: CompanyDepartmentUpdateRequestBody;
+  }
+) => {
+  try {
+    const response = await generalApi.updateCompanyDepartment(
+      context.state.token,
+      payload.companyId,
+      payload.departmentId,
+      payload.data
+    );
+    if (response) {
+      commitAddNotification(context, {
+        content: '部署を更新しました',
         color: 'success',
       });
     }

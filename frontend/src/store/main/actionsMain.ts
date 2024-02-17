@@ -26,7 +26,8 @@ import router from '@/router';
 import {
   actionCreateCompanyDepartment,
   actionDeleteCompanyDepartment,
-  actionGetCompanyDepartments
+  actionGetCompanyDepartments,
+  actionUpdateCompanyDepartment
 } from '@/store/main/actions/actionDepartment';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
@@ -297,6 +298,7 @@ export const actionsMain = {
   },
   actionGetCompanyDepartments,
   actionCreateCompanyDepartment,
+  actionUpdateCompanyDepartment,
   actionDeleteCompanyDepartment,
 
   async actionGetUserProfile(context: MainContext) {
@@ -1581,6 +1583,7 @@ export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
 export const dispatchGetCompanyDepartments = dispatch(actionsMain.actionGetCompanyDepartments);
 export const dispatchCreateCompanyDepartment = dispatch(actionsMain.actionCreateCompanyDepartment);
+export const dispatchUpdateCompanyDepartment = dispatch(actionsMain.actionUpdateCompanyDepartment);
 export const dispatchDeleteCompanyDepartment = dispatch(actionsMain.actionDeleteCompanyDepartment);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);

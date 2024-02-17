@@ -98,7 +98,16 @@ export interface CompanyUserCreateResponse {
 export interface CompanyDepartmentCreateRequestBody {
   name: string;
 }
+export interface CompanyDepartmentUpdateRequestBody {
+  name: string;
+}
+
 export interface CompanyDepartmentCreateResponse {
+  uuid: string;
+  name: string;
+}
+
+export interface CompanyDepartmentUpdateResponse {
   uuid: string;
   name: string;
 }
