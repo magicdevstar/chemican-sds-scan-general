@@ -20,6 +20,7 @@ import {
   CompanyWhitelistIpCreateRequestBody,
   CompanyWhitelistIpCreateResponse,
   CreateBillingPortalSessionRequestBody,
+  CreateCompanySdsRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
@@ -375,11 +376,11 @@ export const generalApi = {
   async createSdses(
     token: string,
     companyId: string,
-    sdsList: Array<CreateCompanySdsRequestUnit>
+    data: CreateCompanySdsRequestBody
   ) {
     return axios.post(
       `${apiUrl}/api/v1/companies/${companyId}/sdses`,
-      sdsList,
+      data,
       authHeaders(token)
     );
   },

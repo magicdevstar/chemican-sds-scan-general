@@ -128,22 +128,43 @@
           />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
-            <BaseButtonOutlined
-              style="width: 150px"
-              class="mr-2 mb-2"
-              text="キャンセル"
-              @click="reset"
-              :isLoading="isUploading"
-              dataCy="upload-button-cancel"
-            />
-            <BaseButtonSubmit
-              style="width: 150px"
-              class="mb-2"
-              text="登録"
-              @click="createFiles"
-              :isLoading="isUploading"
-              dataCy="upload-button"
-            />
+            <v-form ref="form" v-model="isValidForm">
+              <v-select
+                style="width: 308px"
+                :rules="[requiredSelection]"
+                :items="userDepartments"
+                :value="selectedDepartments"
+                @input="selectedDepartments = $event"
+                label="担当部署"
+                dense
+                outlined
+                item-text="name"
+                item-value="uuid"
+                multiple
+                return-object
+                clearable
+              ></v-select>
+            </v-form>
+            <div class="d-flex flex-row mb-2">
+              <BaseButtonOutlined
+                style="width: 150px"
+                class="mr-2"
+                text="キャンセル"
+                @click="reset"
+                :isLoading="isUploading"
+                dataCy="upload-button-cancel"
+              />
+
+              <BaseButtonSubmit
+                style="width: 150px"
+                class=""
+                text="登録"
+                @click="createFiles"
+                :isLoading="isUploading"
+                dataCy="upload-button"
+                :disabled="!isValidForm"
+              />
+            </div>
           </div>
           <div v-if="isUploading" class="text-body1 text-left my-2">
             {{ uploaded }} / {{ files.length }}件のファイルアップロード中
@@ -197,9 +218,11 @@
 
 <script setup lang="ts">
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
+import { Department } from '@/interfaces/model/general/department';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { SYMBOL_REGEX, patternExtractFileExtension } from '@/lib/regex';
+import { requiredSelection } from '@/lib/rule';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
@@ -207,7 +230,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
+import { readCompany, readUserProfile } from '@/store/main/getters';
 import {
   commitAddNotification,
   commitSetCompany,
@@ -244,6 +267,11 @@ const pdfFile = reactive<UploadFile>({
 const uploadDialog = ref<boolean>(false);
 const alertMessages = ref<Array<string>>([]);
 const alertVisible = ref<boolean>(false);
+const isValidForm = ref<boolean>(false);
+const userDepartments = computed(() => {
+  return readUserProfile(store).departments;
+});
+const selectedDepartments = ref<Department[]>([...userDepartments.value]);
 
 const showPdf = async (file): Promise<void> => {
   pdfFile.name = file.name;
@@ -388,6 +416,7 @@ const reset = (): void => {
   files.value.splice(0);
   pdfBlob.value = '';
   selectedPdfDisplayOption.value = 'none';
+  selectedDepartments.value = [...userDepartments.value];
 };
 
 const createFiles = async () => {
@@ -420,6 +449,7 @@ const createFiles = async () => {
     await Promise.all(gcsPromises);
     await dispatchCreateCompanySdses(store, {
       companyId: store.state.main.company.uuid,
+      departmentIdList: selectedDepartments.value.map((d) => d.uuid),
       sdsList: fileMetas.value,
     });
     commitAddNotification(store, {

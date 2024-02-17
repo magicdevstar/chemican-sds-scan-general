@@ -1202,14 +1202,19 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      departmentIdList: string[];
       sdsList: Array<CreateCompanySdsRequestUnit>;
     }
   ) {
     try {
+      const { companyId, departmentIdList, sdsList } = payload;
       const response = await generalApi.createSdses(
         context.state.token,
-        payload.companyId,
-        payload.sdsList
+        companyId,
+        {
+          department_id_list: departmentIdList,
+          sds_list: sdsList
+        }
       );
 
       return response;

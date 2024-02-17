@@ -221,7 +221,8 @@ export interface CreateCompanySdsRequestUnit {
 }
 
 export interface CreateCompanySdsRequestBody {
-  sdses: Array<CreateCompanySdsRequestUnit>;
+  sds_list: CreateCompanySdsRequestUnit[];
+  department_id_list: string[];
 }
 
 export interface CompanySdsCountResponse {
