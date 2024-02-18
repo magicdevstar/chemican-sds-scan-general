@@ -131,7 +131,7 @@
             <v-form ref="form" v-model="isValidForm">
               <v-select
                 style="width: 308px"
-                :rules="[requiredSelection]"
+                :rules="[]"
                 :items="userDepartments"
                 :value="selectedDepartments"
                 @input="selectedDepartments = $event"
