@@ -57,9 +57,9 @@
           </ul>
           <ul>
             <li>
-              <a href="https://goodmoneyger.com/" target="_blank">{{
+              <router-link :to="{ name: 'corporate' }">{{
                 $t('footer.company')
-              }}</a>
+              }}</router-link>
             </li>
             <li v-if="$i18n.locale === 'ja'">
               <a
@@ -68,11 +68,11 @@
                 >{{ $t('footer.contact') }}</a
               >
             </li>
-            <li else>
+            <!-- <li else>
               <router-link to="/en/contact">{{
                 $t('footer.contact')
               }}</router-link>
-            </li>
+            </li> -->
           </ul>
         </div>
       </div>
@@ -92,11 +92,12 @@ export default {
   },
   watch: {
     '$route.path': function (newPath) {
-      this.isNotTop = newPath !== '/';
+      this.isNotTop = newPath !== '/' && newPath !== '/corporate';
     },
   },
   created() {
-    this.isNotTop = this.$route.path !== '/';
+    this.isNotTop =
+      this.$route.path !== '/' && this.$route.path !== '/corporate';
   },
 };
 </script>

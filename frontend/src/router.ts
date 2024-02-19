@@ -50,6 +50,14 @@ export default new Router({
             ),
         },
         {
+          path: 'corporate',
+          name: 'corporate',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/main/general/Corporate.vue'
+            ),
+        },
+        {
           path: 'privacypolicy',
           name: 'privacypolicy',
           component: () =>

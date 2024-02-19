@@ -64,6 +64,11 @@
             <img src="/img/top/tok_logo.png" />
             <img src="/img/top/emtr_logo.png" />
           </div>
+          <div class="testimonial-wrapper">
+            <img src="/img/top/suwa_logo.png" />
+            <img src="/img/top/shinagawa_logo.png" />
+            <img src="/img/top/kishu_logo.png" />
+          </div>
         </p>
       </div>
       <div class="bg-circle beginning--bg1"></div>
