@@ -1,5 +1,5 @@
 export VUE_APP_ENV=production
-export VUE_APP_DOMAIN=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_PROD")
+export VUE_APP_DOMAIN=$(gcloud secrets versions access latest --secret="PROD_ADMIN_BACKEND_API_DOMAIN")
 
 export VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL=$(gcloud secrets versions access latest --secret="VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL")
 export VUE_APP_STRIPE_API_PUBLIC_KEY=$(gcloud secrets versions access latest --secret="VUE_APP_STRIPE_API_PUBLIC_KEY")
