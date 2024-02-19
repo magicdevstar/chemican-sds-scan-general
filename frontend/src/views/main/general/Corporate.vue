@@ -268,7 +268,7 @@
                 </tr>
                 <tr>
                   <td class="font-weight-bold">代表者</td>
-                  <td>代表取締役 清水 康博</td>
+                  <td>代表取締役 清水 俊博</td>
                 </tr>
                 <tr>
                   <td class="font-weight-bold">事業内容</td>
