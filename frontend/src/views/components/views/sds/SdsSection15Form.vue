@@ -17,27 +17,82 @@
 						class="sds-input"
 						data-cy="sds__section15--new-applicable"
 					/>
+					
 					<v-autocomplete
-						:items="section15List"
-						:value="parseSection15(
-							lawId,
-							regulation1Id,
-							regulation2Id,
-							regulation3Id,
-							regulation4Id,
-							regulation5Id,
-						)"
-						@input="updateLawAndRegulation"
+						:items="lawList"
+						:value="lawId"
+						@input="updateLawId"
 						:rules=[required]
-						return-object
-						item-value="value"
-						item-text="text"
 						name="law"
 						label="法令"
 						hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
 						outlined
-						:search-input.sync="newSearchValue"
-						@change="newSearchValue = ''"
+						:search-input.sync="searchLawValue"
+						@change="searchLawValue = ''"
+						class="sds-input"
+						data-cy="sds__section15--new-law"
+					/>
+
+					<v-autocomplete
+						:items="selectedLawRegulation1List"
+						:value="regulation1Id"
+						@input="updateRegulation1Id"
+						@click:clear="updateRegulation1Id(RegulationId.DEFAULT.value)"
+						name="regulation1"
+						label="規則1"
+						hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+						outlined
+						clearable
+						:search-input.sync="searchRegulation1Value"
+						@change="searchRegulation1Value = ''"
+						class="sds-input"
+						data-cy="sds__section15--new-law"
+					/>
+
+					<v-autocomplete
+						:items="selectedLawRegulation2List"
+						:value="regulation2Id"
+						@input="updateRegulation2Id"
+						@click:clear="updateRegulation2Id(RegulationId.DEFAULT.value)"
+						name="regulation2"
+						label="規則2"
+						hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+						outlined
+						clearable
+						:search-input.sync="searchRegulation2Value"
+						@change="searchRegulation2Value = ''"
+						class="sds-input"
+						data-cy="sds__section15--new-law"
+					/>
+
+					<v-autocomplete
+						:items="selectedLawRegulation3List"
+						:value="regulation3Id"
+						@input="updateRegulation3Id"
+						@click:clear="updateRegulation3Id(RegulationId.DEFAULT.value)"
+						name="regulation3"
+						label="規則3"
+						hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+						outlined
+						clearable
+						:search-input.sync="searchRegulation3Value"
+						@change="searchRegulation3Value = ''"
+						class="sds-input"
+						data-cy="sds__section15--new-law"
+					/>
+
+					<v-autocomplete
+						:items="selectedLawRegulation4List"
+						:value="regulation4Id"
+						@input="updateRegulation4Id"
+						@click:clear="updateRegulation4Id(RegulationId.DEFAULT.value)"
+						name="regulation4"
+						label="規則4"
+						hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+						outlined
+						clearable
+						:search-input.sync="searchRegulation4Value"
+						@change="searchRegulation4Value = ''"
 						class="sds-input"
 						data-cy="sds__section15--new-law"
 					/>
@@ -49,17 +104,23 @@
 
 <script setup lang="ts">
 import {
+	computed,
 	onMounted,
 	ref,
 } from 'vue';
 
 import {
 	section15TypeList,
-	section15List,
+	lawList,
+	regulation1List,
+	regulation2List,
+	regulation3List,
+	regulation4List,
 } from '@/lib/formItem';
 import {
 	required,
 } from '@/lib/rule';
+import { RegulationId } from '@/lib/enum';
 
 const props = defineProps({
 	isValid: {
@@ -101,7 +162,11 @@ const props = defineProps({
 });
 
 const form = ref<any | null>(null);
-const newSearchValue = ref<string>('');
+const searchLawValue = ref<string>('');
+const searchRegulation1Value = ref<string>('');
+const searchRegulation2Value = ref<string>('');
+const searchRegulation3Value = ref<string>('');
+const searchRegulation4Value = ref<string>('');
 
 const emits = defineEmits<{
 	(e: 'update:isValid', data: boolean): void;
@@ -114,43 +179,61 @@ const emits = defineEmits<{
 	(e: 'update:regulation5Id', data: number): void;
 }>();
 
-const updateLawAndRegulation = (e: {
-	value: string,
-	text: string,
-	lawId: number,
-	regulation1Id: number,
-	regulation2Id: number,
-	regulation3Id: number,
-	regulation4Id: number,
-	regulation5Id: number,
-}): void => {
-	console.log(e);
-	emits('update:lawId', e.lawId)
-	emits('update:regulation1Id', e.regulation1Id)
-	emits('update:regulation2Id', e.regulation2Id)
-	emits('update:regulation3Id', e.regulation3Id)
-	emits('update:regulation4Id', e.regulation4Id)
-	emits('update:regulation5Id', e.regulation5Id)
-};
+const selectedLawRegulation1List = computed(() => {
+	const list = [
+		{
+			value: RegulationId.DEFAULT.value,
+			text: '',
+		},
+		...regulation1List.filter((item) => {
+			return item.lawId === props.lawId;
+		}),
+	];
 
-const parseSection15 = (
-	lawId: number,
-	regulation1Id: number,
-	regulation2Id: number,
-	regulation3Id: number,
-	regulation4Id: number,
-	regulation5Id: number,
-): string => {
-	const result = section15List.find((e) => {
-		return e.lawId == lawId
-			&& e.regulation1Id == regulation1Id
-			&& e.regulation2Id == regulation2Id
-			&& e.regulation3Id == regulation3Id
-			&& e.regulation4Id == regulation4Id
-			&& e.regulation5Id == regulation5Id
-	});
-	return result?.value ?? '';
-};
+	return list;
+});
+
+const selectedLawRegulation2List = computed(() => {
+	const list = [
+		{
+			value: RegulationId.DEFAULT.value,
+			text: '',
+		},
+		...regulation2List.filter((item) => {
+			return item.lawId === props.lawId;
+		}),
+	];
+
+	return list;
+});
+
+const selectedLawRegulation3List = computed(() => {
+	const list = [
+		{
+			value: RegulationId.DEFAULT.value,
+			text: '',
+		},
+		...regulation3List.filter((item) => {
+			return item.lawId === props.lawId;
+		}),
+	];
+
+	return list;
+});
+
+const selectedLawRegulation4List = computed(() => {
+	const list = [
+		{
+			value: RegulationId.DEFAULT.value,
+			text: '',
+		},
+		...regulation4List.filter((item) => {
+			return item.lawId === props.lawId;
+		}),
+	];
+
+	return list;
+});
 
 const updateIsValid = (e: boolean): void => {
 	emits('update:isValid', e);
@@ -158,6 +241,26 @@ const updateIsValid = (e: boolean): void => {
 
 const updateApplicable = (e: boolean): void => {
 	emits('update:applicable', e);
+};
+
+const updateLawId = (e: number): void => {
+	emits('update:lawId', e);
+};
+
+const updateRegulation1Id = (e: number | null): void => {
+	emits('update:regulation1Id', e ?? RegulationId.DEFAULT.value);
+};
+
+const updateRegulation2Id = (e: number | null): void => {
+	emits('update:regulation2Id', e ?? RegulationId.DEFAULT.value);
+};
+
+const updateRegulation3Id = (e: number | null): void => {
+	emits('update:regulation3Id', e ?? RegulationId.DEFAULT.value);
+};
+
+const updateRegulation4Id = (e: number | null): void => {
+	emits('update:regulation4Id', e ?? RegulationId.DEFAULT.value);
 };
 
 onMounted((): void => {
