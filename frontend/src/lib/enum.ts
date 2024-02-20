@@ -185,7 +185,8 @@ export class StatusId {
   static getDropdownOptions(): Array<StatusId> {
     if (this._valuesCopy === null) {
       this._valuesCopy = StatusId._values
-        .filter(status => status.value !== StatusId.DEFAULT.value) // DEFAULT を除外
+      .filter(
+        (status) => status.value !== StatusId.DEFAULT.value && status.value !== StatusId.PROCESSED.value && status.value !== StatusId.COMPLETED.value) // DEFAULT / PROCESSED / COMPLETED を除外
         .map(status => new StatusId(status.value, status.text, status.adminText, status.groupId));
     }
     return this._valuesCopy;
