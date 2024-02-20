@@ -93,7 +93,9 @@
                     class="mr-2"
                     @click:close="removeUploadUserId(userId)"
                   >
-                    {{ companyUploadUsers.find(user => user.uuid === userId)?.last_name || 'Unknown' }}
+                  {{ 
+                    getFullName(userId)
+                  }}
                   </v-chip>
                 </div>
               </div>
@@ -419,6 +421,11 @@ export default defineComponent({
       revised_at: 'none',
       created_at: 'none',
     });
+
+    const getFullName = (userId: string): string => {
+      const user = companyUploadUsers.value.find(user => user.uuid === userId);
+      return user ? `${user.last_name || 'Unknown'} ${user.first_name || ''}` : '';
+    }
 
     const toggleSort = (column: string): void => {
       
@@ -1366,6 +1373,7 @@ export default defineComponent({
       applyFilters,
       resetFilters,
       cancelFilters,
+      getFullName,
     };
   },
 });
