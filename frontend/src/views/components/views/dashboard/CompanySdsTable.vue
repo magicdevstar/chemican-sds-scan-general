@@ -19,6 +19,24 @@
           @input="updateAllSdsCheck"
         />
       </template>
+
+      <template v-slot:[`header.revised_at`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.revised_at === 'asc'">mdi-arrow-up</v-icon>
+          <v-icon small v-if="sortState.revised_at === 'desc'">mdi-arrow-down</v-icon>
+          <v-icon small v-if="sortState.revised_at === 'none'">mdi-arrow-up-down</v-icon>
+        </span>
+      </template>
+
+      <template v-slot:[`header.created_at`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.created_at === 'asc'">mdi-arrow-up</v-icon>
+          <v-icon small v-if="sortState.created_at === 'desc'">mdi-arrow-down</v-icon>
+          <v-icon small v-if="sortState.created_at === 'none'">mdi-arrow-up-down</v-icon>
+        </span>
+      </template>
       <template v-slot:item.check="{ item, index }">
         <v-simple-checkbox
           :value="item.check"
@@ -144,9 +162,9 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
-import { SdsTable } from '@/views/composables/main/general/useSds';
+import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed } from 'vue';
+import { PropType, computed, reactive } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
@@ -227,6 +245,17 @@ const props = defineProps({
     type: Object as PropType<SdsTable>,
     default: undefined,
   },
+  sortState: {
+    type: Object as PropType<SortState>,
+    default: {
+      revised_at: 'none',
+      created_at: 'none',
+    }
+  },
+  toggleSort: {
+    type: Function as PropType<((column: string) => void)>,
+    required: true
+  },
 });
 
 const emits = defineEmits<{
@@ -277,7 +306,7 @@ const headers = [
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
-    width: '140px',
+    width: '160px',
   },
   { text: 'アップロードユーザー', value: 'created_user', sortable: false, width: '155px' },
   { text: '担当部署', value: 'created_department', sortable: false, width: '120px' },

@@ -39,6 +39,7 @@ import {
   commitSetUserProfile,
 } from './mutations';
 import { AppNotification, MainState } from './state';
+import { SortState } from '@/views/composables/main/general/useSds';
 
 type MainContext = ActionContext<MainState, State>;
 
@@ -985,6 +986,29 @@ export const actionsMain = {
     }
   },
 
+  async actionGetCompanyUploadUsers(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyUploadUsers(
+        context.state.token,
+        payload.companyId,
+      );
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
@@ -993,6 +1017,8 @@ export const actionsMain = {
       limit: number;
       keyword: string;
       statusIdList: Array<number>;
+      sortState: SortState | null;
+      userIdList: Array<string>;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -1015,6 +1041,8 @@ export const actionsMain = {
         payload.limit,
         payload.keyword,
         payload.statusIdList,
+        payload.sortState,
+        payload.userIdList,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -1081,6 +1109,7 @@ export const actionsMain = {
     payload: {
       companyId: string;
       statusIdList?: Array<number>;
+      userIdList?: Array<string>;
       keyword: string;
     }
   ) {
@@ -1089,7 +1118,8 @@ export const actionsMain = {
         context.state.token,
         payload.companyId,
         payload.keyword,
-        payload.statusIdList
+        payload.statusIdList,
+        payload.userIdList
       );
 
       return response;
@@ -1587,6 +1617,7 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actionsMain.actionPostDemo);
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
+export const dispatchGetCompanyUploadUsers = dispatch(actionsMain.actionGetCompanyUploadUsers);
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );

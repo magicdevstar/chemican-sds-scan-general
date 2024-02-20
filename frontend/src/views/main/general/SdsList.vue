@@ -40,6 +40,12 @@
           >
             リセット
           </v-btn>
+
+          <v-btn outlined class="ml-5 custom-form-item" @click="toggleFilterPane" :disabled="isLoadingSdses">
+            <v-icon left>mdi-filter</v-icon>
+            フィルター
+          </v-btn>     
+
           <v-spacer></v-spacer>
           <div
             class="d-flex flex-row align-start text-start pdf-display-selector"
@@ -59,6 +65,115 @@
           </div>
         </div>
 
+        <div class="py-2">
+          <div class="d-flex flex-column justify-content-start">
+            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length" class="mr-2 mb-1 body-2">現在の検索条件 :</span>
+            <div class="d-flex align-center justify-content-start">
+              <div>
+                <div v-if="filterCriteria.statusGroupId.length" class="d-flex align-center justify-content-start mb-1">
+                  <span class="body-2">ステータス : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(statusId, index) in filterCriteria.statusGroupId"
+                    :key="`status-${index}`"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeStatusGroupId(statusId)"
+                  >
+                    {{ statusId }}
+                  </v-chip>
+                </div>
+                <div v-if="filterCriteria.uploadUsers.length" class="d-flex align-center justify-content-start mb-1">
+                  <span class="body-2">アップロードユーザー : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(userId, index) in filterCriteria.uploadUsers"
+                    :key="`user-${index}`"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeUploadUserId(userId)"
+                  >
+                    {{ companyUploadUsers.find(user => user.uuid === userId)?.last_name || 'Unknown' }}
+                  </v-chip>
+                </div>
+              </div>
+
+              <v-spacer></v-spacer>
+
+              <v-btn
+                v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length"
+                text
+                @click="resetFilters()"
+                :disabled="isLoadingSdses"
+                class="text-decoration-underline"
+              >
+                フィルターをクリアする
+              </v-btn>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <v-expand-transition>
+            <div v-if="isFilterPanelVisible" class="filter-pane">
+              <v-sheet class="pa-5" rounded="lg">
+                <v-card-title class="d-flex justify-start">
+                  <span class="py-1 rounded accent-font"><v-icon>mdi-filter</v-icon> フィルター</span>
+                </v-card-title>
+                <v-card-text>
+                  <v-row>
+                    <v-col cols="6">
+                      <v-select
+                        v-model="filterCriteria.statusGroupId"
+                        :items="statusTextList"
+                        label="ステータスを選択してください"
+                        @change="applyFilters"
+                        multiple
+                      >
+                      </v-select>
+                    </v-col>
+                    <v-col cols="6">
+                      <v-select
+                        v-model="filterCriteria.uploadUsers"
+                        :items="companyUploadUsers"
+                        item-value="uuid"
+                        label="アップロードユーザーを選択してください"
+                        @change="applyFilters"
+                        multiple
+                        hide-details
+                      >
+                        <template v-slot:item="{item, on}">
+                          <v-list-item-action>
+                            <v-checkbox
+                              :value="filterCriteria.uploadUsers.includes(item.uuid)"
+                              @input="on.input"
+                            ></v-checkbox>
+                          </v-list-item-action>
+                          <v-list-item-content>
+                            {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
+                          </v-list-item-content>
+                        </template>
+                        <template v-slot:selection="{ item, index }">
+                          <span>
+                            {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
+                            <!-- Add a comma after the item if it is not the last selected item -->
+                            <span v-if="index < filterCriteria.uploadUsers.length - 1">,&nbsp;</span>
+                          </span>
+                        </template>
+                      </v-select>
+                    </v-col>
+                  </v-row>
+                </v-card-text>
+                <v-card-actions class="justify-end">
+                  <v-btn color="cancel" text @click="cancelFilters">キャンセル</v-btn>
+                  <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
+                </v-card-actions>
+              </v-sheet>
+            </div>
+          </v-expand-transition>
+        </div>
+
+
         <div class="d-flex flex-row fill-height">
           <div
             class="sds-list-table mr-2"
@@ -71,6 +186,8 @@
           >
             <CompanySdsTable
               class="mt-2"
+              :sortState="sortState"
+              :toggleSort="toggleSort"
               :itemsPerPage.sync="limit"
               :page.sync="page"
               :total="total"
@@ -194,39 +311,42 @@
 
 <script lang="ts">
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
-import { DynamicList } from '@/interfaces/api/general/dynamicList';
+import { User } from '@/interfaces/vuex/user';
+import { FilterCriteria } from '@/lib/filterCriteria';
 import { MAX_LIMIT } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
+import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
-  dispatchGetExportCreateSimple,
-  dispatchCancelCreateSimpleExportRequest,
-  dispatchCreateReanalysisSds,
-  dispatchGetDynamicLists,
-  dispatchPutDynamicListResult,
-  dispatchPostDynamicListResult,
-  dispatchDeleteDynamicListResult,
-  dispatchGetCompanySdsesAsExcel,
+dispatchCancelCreateSimpleExportRequest,
+dispatchCreateReanalysisSds,
+dispatchDeleteDynamicListResult,
+dispatchGetCompanySdsesAsExcel,
+dispatchGetDynamicLists,
+dispatchGetExportCreateSimple,
+dispatchPostDynamicListResult,
+dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
-import {
-  useSdsComposable,
-  SdsTable,
-} from '@/views/composables/main/general/useSds';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
+import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
+import {
+SdsTable,
+useSdsComposable,
+SortState
+} from '@/views/composables/main/general/useSds';
 
 export default defineComponent({
   components: {
@@ -263,7 +383,7 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const statusIdList = ref<Array<number>>([...StatusId.values()]);
+    const allStatusIdList = StatusId.values();
     const canExportCreateSimpleCount = ref<number>(0);
     const cannotExportCreateSimpleCount = ref<number>(0);
     const dialogShow = ref<boolean>(false);
@@ -277,11 +397,15 @@ export default defineComponent({
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<SdsTable>();
+    const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
+    const statusTextList: Array<string> = Array.from(new Set(selectableStatusList.map(status => status.groupId)));
     const {
       sds,
       sdses,
       total,
       pdfBlob,
+      companyUploadUsers,
+      fetchCompanyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -290,6 +414,24 @@ export default defineComponent({
       updateCompanySds,
       deleteCompanySdses,
     } = useSdsComposable();
+
+     const sortState = ref<SortState>({
+      revised_at: 'none',
+      created_at: 'none',
+    });
+
+    const toggleSort = (column: string): void => {
+      
+      if(sortState.value[column] === 'none') {
+        sortState.value[column] = 'asc'
+      } else if (sortState.value[column] === 'asc') {
+        sortState.value[column] = 'desc'
+      } else {
+        sortState.value[column] = 'none'
+      }
+
+      applyFilters();
+    };
 
     const cancelExportCreateSimple = (): void => {
       dispatchCancelCreateSimpleExportRequest(store);
@@ -452,6 +594,14 @@ export default defineComponent({
       });
     };
 
+    
+    const doFetchCompanyUploadUsers = async (): Promise<void> => {
+      //fetch users from the same company with the current user
+      const res = await fetchCompanyUploadUsers({
+        companyId: store.state.main.company.uuid,
+      });
+    };
+
     const doFetchCompanySdses = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
@@ -460,7 +610,11 @@ export default defineComponent({
         page: page.value - 1,
         keyword: keyword.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: statusIdList.value,
+        statusIdList: filterCriteria.value.statusGroupId.length ? selectableStatusList.filter(
+          statusId => filterCriteria.value.statusGroupId.includes(statusId.groupId)).map(statusId => statusId.value
+          ) : allStatusIdList,
+        sortState: sortState.value,
+        userIdList: filterCriteria.value.uploadUsers.length ? filterCriteria.value.uploadUsers : [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -484,7 +638,10 @@ export default defineComponent({
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keyword: keyword.value,
-        statusIdList: statusIdList.value,
+        statusIdList: filterCriteria.value.statusGroupId.length ? selectableStatusList.filter(
+          statusId => filterCriteria.value.statusGroupId.includes(statusId.groupId)).map(statusId => statusId.value
+          ) : allStatusIdList,
+        userIdList: filterCriteria.value.uploadUsers.length ? filterCriteria.value.uploadUsers : [],
       });
 
       isLoadingSdses.value = false;
@@ -1069,9 +1226,49 @@ export default defineComponent({
       }
     };
 
+    const filterCriteria: Ref<FilterCriteria> = ref({
+      statusGroupId: [], // Keep the status filter
+      uploadUsers: [], // Add a filter for the upload user
+    });
+
+    const isFilterPanelVisible = ref(false);
+
+    const toggleFilterPane = (): void => {
+      isFilterPanelVisible.value = !isFilterPanelVisible.value;
+    };
+
+    const removeStatusGroupId = async (index: string): Promise<void> => {
+      filterCriteria.value.statusGroupId = filterCriteria.value.statusGroupId.filter(value => value !== index)
+      applyFilters();
+    };
+
+    const removeUploadUserId = async (index: string): Promise<void> => {
+      filterCriteria.value.uploadUsers = filterCriteria.value.uploadUsers.filter(value => value !== index)
+      applyFilters();
+    };
+
+    const applyFilters = async (): Promise<void> => {
+      resetPagenation();
+      doFetchCompanySdses();
+      doFetchCompanySdsesCountWithCondition();
+    };
+
+    const resetFilters = async (): Promise<void> => {
+      filterCriteria.value.statusGroupId = [];
+      filterCriteria.value.uploadUsers = [];
+      applyFilters();
+      isFilterPanelVisible.value = false;
+    }
+
+    const cancelFilters = async (): Promise<void> => {
+      isFilterPanelVisible.value = false;
+    }
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
+
+      await doFetchCompanyUploadUsers();
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
         const name = router.currentRoute.query.name as string;
@@ -1100,6 +1297,9 @@ export default defineComponent({
     });
 
     return {
+      sortState,
+      toggleSort,
+      companyUploadUsers,
       keyword,
       pdfBlob,
       pdfName,
@@ -1156,6 +1356,16 @@ export default defineComponent({
       deleteDynamicListResult,
       exportSelectedSds,
       activeSds,
+      selectableStatusList,
+      statusTextList,
+      isFilterPanelVisible,
+      filterCriteria,
+      toggleFilterPane,
+      removeStatusGroupId,
+      removeUploadUserId,
+      applyFilters,
+      resetFilters,
+      cancelFilters,
     };
   },
 });

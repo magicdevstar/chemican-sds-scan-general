@@ -21,8 +21,8 @@ import {
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
 import {
-  GetDynamicLists,
   GetDynamicList,
+  GetDynamicLists,
 } from '@/interfaces/api/general/dynamicList';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -40,6 +40,7 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
+import { SortState } from '@/views/composables/main/general/useSds';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -208,6 +209,16 @@ export const generalApi = {
     );
   },
 
+  async getCompanyUploadUsers(
+    token: string,
+    companyId: string
+    ) {
+    return axios.get<Array<UserShowResponse>>(
+      `${apiUrl}/api/v1/companies/${companyId}/users`,
+      authHeaders(token)
+    );
+  },
+
   async getCompanySdses(
     token: string,
     companyId: string,
@@ -215,6 +226,8 @@ export const generalApi = {
     limit: number,
     keyword: string,
     statusIdList: Array<number>,
+    sortState: SortState | null,
+    userIdList: Array<string>,
     hasProduct: boolean,
     hasSection1: boolean,
     hasSection2: boolean,
@@ -233,6 +246,9 @@ export const generalApi = {
         page: page,
         limit: limit,
         status_id_list: statusIdList,
+        user_id_list: userIdList,
+        created_at: sortState?.created_at,
+        revised_at: sortState?.revised_at,
         keyword: keyword,
         has_product: hasProduct,
         has_section1: hasSection1,
@@ -260,10 +276,11 @@ export const generalApi = {
     token: string,
     companyId: string,
     keyword: string,
-    statusIdList?: Array<number>
+    statusIdList?: Array<number>,
+    userIdList?: Array<string>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, keyword: keyword },
+      { status_id_list: statusIdList, user_id_list: userIdList, keyword: keyword },
       { indices: false }
     );
 

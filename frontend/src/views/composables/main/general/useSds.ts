@@ -1,7 +1,8 @@
 import { store } from '@/store/index';
-import { ref } from 'vue';
+import { ref, Ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
+import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -13,8 +14,13 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
+
+export interface SortState {
+  [key: string]: 'asc' | 'desc' | 'none';
+}
 
 export interface SdsTable extends Sds {
   check: boolean;
@@ -26,6 +32,7 @@ export const useSdsComposable = (): any => {
   const sdses = ref<Array<SdsTable>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
+  const companyUploadUsers: Ref<Array<User>> = ref<Array<User>>([]);
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
@@ -44,6 +51,7 @@ export const useSdsComposable = (): any => {
     companyId: string;
     keyword: string;
     statusIdList?: number[];
+    userIdList?: string[];
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -64,6 +72,21 @@ export const useSdsComposable = (): any => {
     }
   };
 
+  const fetchCompanyUploadUsers = async (data: {
+    companyId: string;
+  }): Promise<void> => {
+    companyUploadUsers.value.splice(0);
+
+    const res = await dispatchGetCompanyUploadUsers(store, data);
+    if (res) {
+      companyUploadUsers.value.push(
+        ...res.data.map((x) => {
+          return { ...x, check: false };
+        })
+      );
+    }
+  };
+
   const fetchCompanySdses = async (data: {
     companyId: string;
     page: number;
@@ -71,6 +94,8 @@ export const useSdsComposable = (): any => {
     showDeletedSds: boolean;
     keyword: string;
     statusIdList: number[];
+    sortState: SortState;
+    userIdList: string[];
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -92,6 +117,8 @@ export const useSdsComposable = (): any => {
       keyword: data.keyword,
       companyId: data.companyId,
       statusIdList: data.statusIdList,
+      sortState: data.sortState,
+      userIdList: data.userIdList,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,
@@ -497,6 +524,8 @@ export const useSdsComposable = (): any => {
     sdses,
     total,
     pdfBlob,
+    companyUploadUsers,
+    fetchCompanyUploadUsers,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
