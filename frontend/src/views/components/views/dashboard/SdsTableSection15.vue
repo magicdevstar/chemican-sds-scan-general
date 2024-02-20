@@ -526,6 +526,9 @@ const emits = defineEmits<{
 }>();
 
 const parseSection15 = (section15: SdsSection15): void => {
+  updatedSection15.id = section15.id;
+  updatedSection15.sds_id = section15.sds_id;
+  updatedSection15.sds_product_id = section15.sds_product_id;
   updatedSection15.applicable = section15.applicable;
   updatedSection15.material_list = structuredClone(section15.material_list);
   updatedSection15.law_id = section15.law_id;
