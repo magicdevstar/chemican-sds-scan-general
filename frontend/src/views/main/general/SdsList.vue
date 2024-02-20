@@ -153,8 +153,12 @@
                             {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
                           </v-list-item-content>
                         </template>
-                        <template v-slot:selection="data">
-                          {{ data.item.last_name }} {{ data.item.middle_name }} {{ data.item.first_name }}
+                        <template v-slot:selection="{ item, index }">
+                          <span>
+                            {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
+                            <!-- Add a comma after the item if it is not the last selected item -->
+                            <span v-if="index < filterCriteria.uploadUsers.length - 1">,&nbsp;</span>
+                          </span>
                         </template>
                       </v-select>
                     </v-col>
