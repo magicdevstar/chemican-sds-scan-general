@@ -1,7 +1,9 @@
 import { FormItem } from '@/interfaces/lib/model';
 import {
   CompositionId,
+  LawId,
   PlanId,
+  RegulationId,
   RoleId,
   Section2GHSCategoryId,
   Section2GHSHazardId,
@@ -2727,3 +2729,42 @@ export const section15List = [
     regulation5Id: 0,
   },
 ];
+
+export const lawList = LawId.values().map((x: LawId) => {
+  return {
+    value: x.value,
+    text: x.text,
+  };
+});
+
+export const regulation1List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 2).map((x: RegulationId) => {
+  return {
+    value: x.value,
+    text: x.text,
+    lawId: x.lawId,
+  };
+});
+
+export const regulation2List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 3).map((x: RegulationId) => {
+  return {
+    value: x.value,
+    text: x.text,
+    lawId: x.lawId,
+  };
+});
+
+export const regulation3List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 4).map((x: RegulationId) => {
+  return {
+    value: x.value,
+    text: x.text,
+    lawId: x.lawId,
+  };
+});
+
+export const regulation4List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 5).map((x: RegulationId) => {
+  return {
+    value: x.value,
+    text: x.text,
+    lawId: x.lawId,
+  };
+});
