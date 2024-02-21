@@ -179,6 +179,24 @@
                 <v-card>
                   <v-card-text>
                     <div class="mb-3">
+                      <span class="mb-3 custom-chip-black">コーポレート</span
+                      ><span class="ml-3">2023-02-21</span>
+                    </div>
+                    <span
+                      ><a
+                        href="https://industry-co-creation.com/news/98839"
+                        target="_blank"
+                        class="black--text"
+                        >「ケミカン」がICC FUKUOKA 2024のスタートアップ・カタパルトで優勝しました</a
+                      ></span
+                    >
+                  </v-card-text>
+                </v-card>
+              </v-col>
+              <v-col cols="12">
+                <v-card>
+                  <v-card-text>
+                    <div class="mb-3">
                       <span class="mb-3 custom-chip-black">セミナー情報</span
                       ><span class="ml-3">2023-02-06</span>
                     </div>
@@ -213,7 +231,7 @@
                   </v-card-text>
                 </v-card>
               </v-col>
-              <v-col cols="12">
+              <!-- <v-col cols="12">
                 <v-card>
                   <v-card-text>
                     <div class="mb-3">
@@ -231,7 +249,7 @@
                     >
                   </v-card-text>
                 </v-card>
-              </v-col>
+              </v-col> -->
             </v-row>
           </div>
         </v-col>
