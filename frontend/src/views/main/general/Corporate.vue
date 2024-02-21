@@ -184,10 +184,11 @@
                     </div>
                     <span
                       ><a
-                        href="https://industry-co-creation.com/news/98839"
+                        href="https://prtimes.jp/main/html/rd/p/000000037.000024863.html"
                         target="_blank"
                         class="black--text"
-                        >「ケミカン」がICC FUKUOKA 2024のスタートアップ・カタパルトで優勝しました</a
+                        >「ケミカン」がICC FUKUOKA
+                        2024のスタートアップ・カタパルトで優勝しました</a
                       ></span
                     >
                   </v-card-text>
@@ -302,13 +303,18 @@
               <img
                 src="/img/logo.min.svg"
                 alt="ケミカン - SDSを正確にデータ化"
-                width="140"
+                width="45%"
               />
               <br />
               <img
                 src="/img/corporate/desktop_image.png"
                 alt="ケミカン - イメージ画像"
-                width="80%"
+                width="70%"
+              />
+              <img
+                src="/img/corporate/F24_STARTPCATAPULT_GOLD.png"
+                alt="ケミカン - STARTPCATAPULT GOLD"
+                width="45%"
               />
             </div>
           </v-col>
@@ -321,29 +327,29 @@
 <script setup lang="ts">
 const teamMembers = [
   {
-    name: '清水 俊博',
-    role: '代表取締役 CEO',
-    photo: '/img/corporate/shimizu.png',
+    name: "清水 俊博",
+    role: "代表取締役 CEO",
+    photo: "/img/corporate/shimizu.png",
   },
   {
-    name: '松本 一紀',
-    role: 'CTO',
-    photo: '/img/corporate/matsumoto.png',
+    name: "松本 一紀",
+    role: "CTO",
+    photo: "/img/corporate/matsumoto.png",
   },
   {
-    name: '小田 史彦',
-    role: 'リードエンジニア',
-    photo: '/img/corporate/oda.png',
+    name: "小田 史彦",
+    role: "リードエンジニア",
+    photo: "/img/corporate/oda.png",
   },
   {
-    name: '松崎 洋介',
-    role: 'エンジニア',
-    photo: '/img/corporate/matsuzaki.png',
+    name: "松崎 洋介",
+    role: "エンジニア",
+    photo: "/img/corporate/matsuzaki.png",
   },
   {
-    name: '栗栖 徳夫',
-    role: 'エグゼクティブスペシャリスト',
-    photo: '/img/corporate/kurisu.png',
+    name: "栗栖 徳夫",
+    role: "エグゼクティブスペシャリスト",
+    photo: "/img/corporate/kurisu.png",
   },
 ];
 </script>
@@ -372,7 +378,7 @@ const teamMembers = [
 
 @media only screen and (min-width: 700px) {
   .custom-background {
-    background-image: url('/img/corporate/hero-bg.png');
+    background-image: url("/img/corporate/hero-bg.png");
   }
 }
 @media only screen and (min-width: 700px) {
@@ -383,7 +389,7 @@ const teamMembers = [
 
 @media only screen and (min-width: 700px) {
   .break-on-lg::before {
-    content: '\A';
+    content: "\A";
     white-space: pre;
   }
 }

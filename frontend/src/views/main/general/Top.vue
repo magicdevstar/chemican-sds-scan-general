@@ -248,13 +248,13 @@
             <hr />
 
             <h4>{{$t('top.numberOfUpload')}}</h4>
-            <p class="price--cose--detail">{{$t('top.trialNumberOfUpload')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.trialNumberOfUpload')}}</p>
 
             <h4>{{$t('top.numberOfUsers')}}</h4>
-            <p class="price--cose--detail">{{$t('top.trialNumberOfUsers')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.trialNumberOfUsers')}}</p>
 
             <h4>{{$t('top.sdsStoragePeriod')}}</h4>
-            <p class="price--cose--detail">{{$t('top.trialSdsStoragePeriod')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.trialSdsStoragePeriod')}}</p>
 
             <p class="price--cose--button">
               <!-- 日本語の時だけ表示 -->
@@ -269,27 +269,24 @@
           </div>
 
           <div class="price--cose--section price--cose--section_2">
-            <h3>{{$t('top.starterPlan')}}</h3>
+            <h3>{{$t('top.standardPlan')}}</h3>
             <p class="price--cose--read">
-              {{$t('top.starterDescription1')}}<br />{{$t('top.starterDescription2')}}
+              {{$t('top.standardDescription1')}}<br />{{$t('top.standardDescription2')}}
             </p>
-            <p class="price--cose--month">{{$t('top.starterPrice')}}</p>
+            <p class="price--cose--month">{{$t('top.standardPrice')}}</p>
 
             <hr />
 
             <h4>{{$t('top.numberOfUpload')}}</h4>
-            <p class="price--cose--detail">{{$t('top.starterNumberOfUpload')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.standardNumberOfUpload')}}</p>
 
             <h4>{{$t('top.numberOfUsers')}}</h4>
-            <p class="price--cose--detail">{{$t('top.starterNumberOfUsers')}}</p>
-
-            <h4>{{$t('top.sdsStoragePeriod')}}</h4>
-            <p class="price--cose--detail">{{$t('top.starterSdsStoragePeriod')}}</p>
-
+            <p class="price--cose--detail mt-1">{{$t('top.standardNumberOfUsers')}}</p>
+            <br><br><br>
             <p class="price--cose--button">
               <!-- 日本語の時だけ表示 -->
               <template v-if="$i18n.locale === 'ja'">
-                <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
+                <li><a target="_blank" href="https://goodmoneyger.zendesk.com/hc/ja/requests/new" class="button button_line">{{ $t('top.contactUs') }}</a></li>
               </template>
               <!-- その他の言語で表示 -->
               <template v-else>
@@ -299,27 +296,26 @@
           </div>
 
           <div class="price--cose--section price--cose--section_3">
-            <h3>{{$t('top.businessPlan')}}</h3>
+            <h3>{{$t('top.customizePlan')}}</h3>
             <p class="price--cose--read">
-              {{$t('top.businessDescription1')}}<br />{{$t('top.businessDescription2')}}
+              {{$t('top.customizeDescription1')}}<br />{{$t('top.customizeDescription2')}}
             </p>
-            <p class="price--cose--month">{{$t('top.businessPrice')}}</p>
+            <p class="price--cose--month">{{$t('top.customizePrice')}}</p>
 
             <hr />
 
-            <h4>{{$t('top.numberOfUpload')}}</h4>
-            <p class="price--cose--detail">{{$t('top.businessNumberOfUpload')}}</p>
-
-            <h4>{{$t('top.numberOfUsers')}}</h4>
-            <p class="price--cose--detail">{{$t('top.businessNumberOfUsers')}}</p>
-
-            <h4>{{$t('top.sdsStoragePeriod')}}</h4>
-            <p class="price--cose--detail">{{$t('top.businessSdsStoragePeriod')}}</p>
+            <h4>{{$t('top.customizeSample')}}</h4>
+            <p class="price--cose--detail mt-1">{{$t('top.customizeText1')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.customizeText2')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.customizeText3')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.customizeText4')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.customizeText5')}}</p>
+            <p class="price--cose--detail mt-1">{{$t('top.customizeText6')}}</p>
 
             <p class="price--cose--button">
               <!-- 日本語の時だけ表示 -->
               <template v-if="$i18n.locale === 'ja'">
-                <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
+                <li><a target="_blank" href="https://goodmoneyger.zendesk.com/hc/ja/requests/new" class="button button_line">{{ $t('top.contactUs') }}</a></li>
               </template>
               <!-- その他の言語で表示 -->
               <template v-else>
