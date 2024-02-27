@@ -279,7 +279,7 @@ export default defineComponent({
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
     const pdfName = ref<string>('');
-    const keyword = ref<string>('');
+    const keywordList = ref<Array<string>>([]);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
     const materialFormItems = ref<Array<FormItem>>([]);
     const casFormItems = ref<Array<FormItem>>([]);
@@ -395,7 +395,7 @@ export default defineComponent({
     };
 
     const resetSearchForm = (): void => {
-      keyword.value = '';
+      keywordList.value = [];
     };
 
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
@@ -486,7 +486,7 @@ export default defineComponent({
       const res = await fetchCompanySdses({
         limit: limit.value,
         page: page.value - 1,
-        keyword: keyword.value,
+        keywordList: keywordList.value,
         companyId: store.state.main.company.uuid,
         statusIdList: statusIdList.value,
         hasProduct: true,
@@ -511,7 +511,7 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
-        keyword: keyword.value,
+        keywordList: keywordList.value,
         statusIdList: statusIdList.value,
       });
 
@@ -523,7 +523,7 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
-        keyword: '',
+        keywordList: keywordList.value,
       });
 
       isLoadingSdses.value = false;
@@ -966,7 +966,7 @@ export default defineComponent({
     const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keyword: keyword.value,
+        keywordList: keywordList.value,
         statusIdList: uploadingToCompletedStatusIdList.value,
       });
       if (res) {
@@ -1168,7 +1168,7 @@ export default defineComponent({
 
       if (router.currentRoute.query.uuid) {
         const name = router.currentRoute.query.name as string;
-        keyword.value = name;
+        keywordList.value.push(name);
 
         await fetchDynamicList();
         await fetchDynamicListResults();
@@ -1193,7 +1193,7 @@ export default defineComponent({
     });
 
     return {
-      keyword,
+      keywordList,
       pdfBlob,
       pdfName,
       limit,

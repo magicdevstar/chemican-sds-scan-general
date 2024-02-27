@@ -36,7 +36,7 @@ export const useSdsComposable = (): any => {
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
-    keyword: string;
+    keywordList: string[];
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -49,7 +49,7 @@ export const useSdsComposable = (): any => {
 
   const fetchCompanySdsesCountWithCondition = async (data: {
     companyId: string;
-    keyword: string;
+    keywordList: string[];
     statusIdList?: number[];
     userIdList?: string[];
   }): Promise<void> => {
@@ -92,7 +92,7 @@ export const useSdsComposable = (): any => {
     page: number;
     limit: number;
     showDeletedSds: boolean;
-    keyword: string;
+    keywordList: string[];
     statusIdList: number[];
     sortState: SortState;
     userIdList: string[];
@@ -114,7 +114,7 @@ export const useSdsComposable = (): any => {
     const res = await dispatchGetCompanySdses(store, {
       limit: data.limit,
       page: data.page,
-      keyword: data.keyword,
+      keywordList: data.keywordList,
       companyId: data.companyId,
       statusIdList: data.statusIdList,
       sortState: data.sortState,
