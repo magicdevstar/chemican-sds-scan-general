@@ -1,8 +1,8 @@
 export VUE_APP_NAME="ケミカン"
  
 # ここから下はそのうち消す
-export VUE_APP_DOMAIN_PROD=$(gcloud secrets versions access latest --secret="PROD_ADMIN_BACKEND_API_DOMAIN")
-export VUE_APP_DOMAIN_STAG=$(gcloud secrets versions access latest --secret="STG_ADMIN_BACKEND_API_DOMAIN")
+export VUE_APP_DOMAIN_PROD=$(gcloud secrets versions access latest --secret="PROD_BACKEND_API_DOMAIN")
+export VUE_APP_DOMAIN_STAG=$(gcloud secrets versions access latest --secret="STG_BACKEND_API_DOMAIN")
 export VUE_APP_DOMAIN_DEV=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_DEV")
 export VUE_APP_DOMAIN_TEST=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_TEST")
  
