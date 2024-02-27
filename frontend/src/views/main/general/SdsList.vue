@@ -6,7 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
-            :keyword.sync="keyword"
+            :keywordList.sync="keywordList"
             :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
@@ -41,10 +41,15 @@
             リセット
           </v-btn>
 
-          <v-btn outlined class="ml-5 custom-form-item" @click="toggleFilterPane" :disabled="isLoadingSdses">
+          <v-btn
+            outlined
+            class="ml-5 custom-form-item"
+            @click="toggleFilterPane"
+            :disabled="isLoadingSdses"
+          >
             <v-icon left>mdi-filter</v-icon>
             フィルター
-          </v-btn>     
+          </v-btn>
 
           <v-spacer></v-spacer>
           <div
@@ -67,10 +72,20 @@
 
         <div class="py-2">
           <div class="d-flex flex-column justify-content-start">
-            <span v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length" class="mr-2 mb-1 body-2">現在の検索条件 :</span>
+            <span
+              v-if="
+                filterCriteria.statusGroupId.length ||
+                filterCriteria.uploadUsers.length
+              "
+              class="mr-2 mb-1 body-2"
+              >現在の検索条件 :</span
+            >
             <div class="d-flex align-center justify-content-start">
               <div>
-                <div v-if="filterCriteria.statusGroupId.length" class="d-flex align-center justify-content-start mb-1">
+                <div
+                  v-if="filterCriteria.statusGroupId.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
                   <span class="body-2">ステータス : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="(statusId, index) in filterCriteria.statusGroupId"
@@ -83,8 +98,12 @@
                     {{ statusId }}
                   </v-chip>
                 </div>
-                <div v-if="filterCriteria.uploadUsers.length" class="d-flex align-center justify-content-start mb-1">
-                  <span class="body-2">アップロードユーザー : </span>&nbsp;&nbsp;
+                <div
+                  v-if="filterCriteria.uploadUsers.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">アップロードユーザー : </span
+                  >&nbsp;&nbsp;
                   <v-chip
                     v-for="(userId, index) in filterCriteria.uploadUsers"
                     :key="`user-${index}`"
@@ -93,9 +112,7 @@
                     class="mr-2"
                     @click:close="removeUploadUserId(userId)"
                   >
-                  {{ 
-                    getFullName(userId)
-                  }}
+                    {{ getFullName(userId) }}
                   </v-chip>
                 </div>
               </div>
@@ -103,7 +120,10 @@
               <v-spacer></v-spacer>
 
               <v-btn
-                v-if="filterCriteria.statusGroupId.length || filterCriteria.uploadUsers.length"
+                v-if="
+                  filterCriteria.statusGroupId.length ||
+                  filterCriteria.uploadUsers.length
+                "
                 text
                 @click="resetFilters()"
                 :disabled="isLoadingSdses"
@@ -120,7 +140,9 @@
             <div v-if="isFilterPanelVisible" class="filter-pane">
               <v-sheet class="pa-5" rounded="lg">
                 <v-card-title class="d-flex justify-start">
-                  <span class="py-1 rounded accent-font"><v-icon>mdi-filter</v-icon> フィルター</span>
+                  <span class="py-1 rounded accent-font"
+                    ><v-icon>mdi-filter</v-icon> フィルター</span
+                  >
                 </v-card-title>
                 <v-card-text>
                   <v-row>
@@ -144,22 +166,31 @@
                         multiple
                         hide-details
                       >
-                        <template v-slot:item="{item, on}">
+                        <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="filterCriteria.uploadUsers.includes(item.uuid)"
+                              :value="
+                                filterCriteria.uploadUsers.includes(item.uuid)
+                              "
                               @input="on.input"
                             ></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
-                            {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
+                            {{ item.last_name }} {{ item.middle_name }}
+                            {{ item.first_name }}
                           </v-list-item-content>
                         </template>
                         <template v-slot:selection="{ item, index }">
                           <span>
-                            {{ item.last_name }} {{ item.middle_name }} {{ item.first_name }}
+                            {{ item.last_name }} {{ item.middle_name }}
+                            {{ item.first_name }}
                             <!-- Add a comma after the item if it is not the last selected item -->
-                            <span v-if="index < filterCriteria.uploadUsers.length - 1">,&nbsp;</span>
+                            <span
+                              v-if="
+                                index < filterCriteria.uploadUsers.length - 1
+                              "
+                              >,&nbsp;</span
+                            >
                           </span>
                         </template>
                       </v-select>
@@ -167,14 +198,17 @@
                   </v-row>
                 </v-card-text>
                 <v-card-actions class="justify-end">
-                  <v-btn color="cancel" text @click="cancelFilters">キャンセル</v-btn>
-                  <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
+                  <v-btn color="cancel" text @click="cancelFilters"
+                    >キャンセル</v-btn
+                  >
+                  <v-btn color="primary" text @click="applyFilters"
+                    >適用する</v-btn
+                  >
                 </v-card-actions>
               </v-sheet>
             </div>
           </v-expand-transition>
         </div>
-
 
         <div class="d-flex flex-row fill-height">
           <div
@@ -329,14 +363,14 @@ import { casNumberPattern } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
-dispatchCancelCreateSimpleExportRequest,
-dispatchCreateReanalysisSds,
-dispatchDeleteDynamicListResult,
-dispatchGetCompanySdsesAsExcel,
-dispatchGetDynamicLists,
-dispatchGetExportCreateSimple,
-dispatchPostDynamicListResult,
-dispatchPutDynamicListResult,
+  dispatchCancelCreateSimpleExportRequest,
+  dispatchCreateReanalysisSds,
+  dispatchDeleteDynamicListResult,
+  dispatchGetCompanySdsesAsExcel,
+  dispatchGetDynamicLists,
+  dispatchGetExportCreateSimple,
+  dispatchPostDynamicListResult,
+  dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
@@ -345,9 +379,9 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
-SdsTable,
-useSdsComposable,
-SortState
+  SdsTable,
+  useSdsComposable,
+  SortState,
 } from '@/views/composables/main/general/useSds';
 
 export default defineComponent({
@@ -376,7 +410,7 @@ export default defineComponent({
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
     const pdfName = ref<string>('');
-    const keyword = ref<string>('');
+    const keywordList = ref<Array<string>>([]);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
     const materialFormItems = ref<Array<FormItem>>([]);
     const casFormItems = ref<Array<FormItem>>([]);
@@ -400,7 +434,9 @@ export default defineComponent({
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<SdsTable>();
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
-    const statusTextList: Array<string> = Array.from(new Set(selectableStatusList.map(status => status.groupId)));
+    const statusTextList: Array<string> = Array.from(
+      new Set(selectableStatusList.map((status) => status.groupId))
+    );
     const {
       sds,
       sdses,
@@ -417,24 +453,27 @@ export default defineComponent({
       deleteCompanySdses,
     } = useSdsComposable();
 
-     const sortState = ref<SortState>({
+    const sortState = ref<SortState>({
       revised_at: 'none',
       created_at: 'none',
     });
 
     const getFullName = (userId: string): string => {
-      const user = companyUploadUsers.value.find(user => user.uuid === userId);
-      return user ? `${user.last_name || 'Unknown'} ${user.first_name || ''}` : '';
-    }
+      const user = companyUploadUsers.value.find(
+        (user) => user.uuid === userId
+      );
+      return user
+        ? `${user.last_name || 'Unknown'} ${user.first_name || ''}`
+        : '';
+    };
 
     const toggleSort = (column: string): void => {
-      
-      if(sortState.value[column] === 'none') {
-        sortState.value[column] = 'asc'
+      if (sortState.value[column] === 'none') {
+        sortState.value[column] = 'asc';
       } else if (sortState.value[column] === 'asc') {
-        sortState.value[column] = 'desc'
+        sortState.value[column] = 'desc';
       } else {
-        sortState.value[column] = 'none'
+        sortState.value[column] = 'none';
       }
 
       applyFilters();
@@ -516,7 +555,7 @@ export default defineComponent({
     };
 
     const resetSearchForm = (): void => {
-      keyword.value = '';
+      keywordList.value = [];
     };
 
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
@@ -601,7 +640,6 @@ export default defineComponent({
       });
     };
 
-    
     const doFetchCompanyUploadUsers = async (): Promise<void> => {
       //fetch users from the same company with the current user
       const res = await fetchCompanyUploadUsers({
@@ -615,13 +653,19 @@ export default defineComponent({
       const res = await fetchCompanySdses({
         limit: limit.value,
         page: page.value - 1,
-        keyword: keyword.value,
+        keywordList: keywordList.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.statusGroupId.length ? selectableStatusList.filter(
-          statusId => filterCriteria.value.statusGroupId.includes(statusId.groupId)).map(statusId => statusId.value
-          ) : allStatusIdList,
+        statusIdList: filterCriteria.value.statusGroupId.length
+          ? selectableStatusList
+              .filter((statusId) =>
+                filterCriteria.value.statusGroupId.includes(statusId.groupId)
+              )
+              .map((statusId) => statusId.value)
+          : allStatusIdList,
         sortState: sortState.value,
-        userIdList: filterCriteria.value.uploadUsers.length ? filterCriteria.value.uploadUsers : [],
+        userIdList: filterCriteria.value.uploadUsers.length
+          ? filterCriteria.value.uploadUsers
+          : [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -644,11 +688,17 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
-        keyword: keyword.value,
-        statusIdList: filterCriteria.value.statusGroupId.length ? selectableStatusList.filter(
-          statusId => filterCriteria.value.statusGroupId.includes(statusId.groupId)).map(statusId => statusId.value
-          ) : allStatusIdList,
-        userIdList: filterCriteria.value.uploadUsers.length ? filterCriteria.value.uploadUsers : [],
+        keywordList: keywordList.value,
+        statusIdList: filterCriteria.value.statusGroupId.length
+          ? selectableStatusList
+              .filter((statusId) =>
+                filterCriteria.value.statusGroupId.includes(statusId.groupId)
+              )
+              .map((statusId) => statusId.value)
+          : allStatusIdList,
+        userIdList: filterCriteria.value.uploadUsers.length
+          ? filterCriteria.value.uploadUsers
+          : [],
       });
 
       isLoadingSdses.value = false;
@@ -659,7 +709,7 @@ export default defineComponent({
 
       const res = await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
-        keyword: '',
+        keywordList: keywordList.value,
       });
 
       isLoadingSdses.value = false;
@@ -1245,12 +1295,14 @@ export default defineComponent({
     };
 
     const removeStatusGroupId = async (index: string): Promise<void> => {
-      filterCriteria.value.statusGroupId = filterCriteria.value.statusGroupId.filter(value => value !== index)
+      filterCriteria.value.statusGroupId =
+        filterCriteria.value.statusGroupId.filter((value) => value !== index);
       applyFilters();
     };
 
     const removeUploadUserId = async (index: string): Promise<void> => {
-      filterCriteria.value.uploadUsers = filterCriteria.value.uploadUsers.filter(value => value !== index)
+      filterCriteria.value.uploadUsers =
+        filterCriteria.value.uploadUsers.filter((value) => value !== index);
       applyFilters();
     };
 
@@ -1265,11 +1317,11 @@ export default defineComponent({
       filterCriteria.value.uploadUsers = [];
       applyFilters();
       isFilterPanelVisible.value = false;
-    }
+    };
 
     const cancelFilters = async (): Promise<void> => {
       isFilterPanelVisible.value = false;
-    }
+    };
 
     onMounted(async (): Promise<void> => {
       downloadExportData();
@@ -1279,7 +1331,7 @@ export default defineComponent({
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
         const name = router.currentRoute.query.name as string;
-        keyword.value = name;
+        keywordList.value.push(name);
 
         await doFetchCompanySdses();
         await doFetchCompanySdsesCount();
@@ -1307,7 +1359,7 @@ export default defineComponent({
       sortState,
       toggleSort,
       companyUploadUsers,
-      keyword,
+      keywordList,
       pdfBlob,
       pdfName,
       limit,

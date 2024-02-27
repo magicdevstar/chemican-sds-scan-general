@@ -6,10 +6,10 @@
       >
         <div class="d-flex flex-row align-start">
           <v-combobox
-            v-model="keyword"
+            v-model="keywordList"
             class="custom-form-item"
             label="ファイル名/製品名/化学物質名/CAS番号/法令名/細則名から検索できます"
-            hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます"
+            hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます。"
             prepend-inner-icon="mdi-magnify"
             single-line
             outlined
@@ -214,7 +214,7 @@ export default defineComponent({
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const companyFiles = ref<CompanySds[]>([]);
-    const keyword = ref<string>('');
+    const keywordList = ref<string[]>([]);
     const total = ref<number>(0);
     const page = ref<number>(1);
     const limit = ref<number>(50);
@@ -274,7 +274,7 @@ export default defineComponent({
     };
 
     const resetSearchForm = (): void => {
-      keyword.value = '';
+      keywordList.value = [];
     };
 
     const hasPrevSds = computed((): boolean => {
@@ -367,7 +367,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         limit: limit.value,
         page: page.value - 1,
-        keyword: keyword.value,
+        keywordList: keywordList.value,
         statusIdList: [StatusId.ERROR.value],
         sortState: null,
         userIdList: [],
@@ -399,7 +399,7 @@ export default defineComponent({
 
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keyword: keyword.value,
+        keywordList: keywordList.value,
         statusIdList: [StatusId.ERROR.value],
       });
       if (res) {
@@ -412,7 +412,7 @@ export default defineComponent({
     const fetchCompanySdsesCount = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keyword: '',
+        keywordList: keywordList.value,
       });
       if (res) {
         commitSetCompany(store, {
@@ -461,7 +461,7 @@ export default defineComponent({
     });
 
     return {
-      keyword,
+      keywordList,
       pdfBlob,
       pdfName,
       limit,

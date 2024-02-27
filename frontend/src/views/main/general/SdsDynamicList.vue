@@ -169,7 +169,7 @@ const hasSubscription = computed((): boolean => {
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keyword: '',
+    keywordList: [],
     statusIdList: uploadingToCompletedStatusIdList.value,
   });
   if (res) {

@@ -995,7 +995,7 @@ export const actionsMain = {
     try {
       const response = await generalApi.getCompanyUploadUsers(
         context.state.token,
-        payload.companyId,
+        payload.companyId
       );
       return response;
     } catch (error) {
@@ -1015,7 +1015,7 @@ export const actionsMain = {
       companyId: string;
       page: number;
       limit: number;
-      keyword: string;
+      keywordList: Array<string>;
       statusIdList: Array<number>;
       sortState: SortState | null;
       userIdList: Array<string>;
@@ -1039,7 +1039,7 @@ export const actionsMain = {
         payload.companyId,
         payload.page,
         payload.limit,
-        payload.keyword,
+        payload.keywordList,
         payload.statusIdList,
         payload.sortState,
         payload.userIdList,
@@ -1110,14 +1110,14 @@ export const actionsMain = {
       companyId: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
-      keyword: string;
+      keywordList?: Array<string>;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
-        payload.keyword,
+        payload.keywordList,
         payload.statusIdList,
         payload.userIdList
       );
@@ -1617,7 +1617,9 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actionsMain.actionPostDemo);
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
-export const dispatchGetCompanyUploadUsers = dispatch(actionsMain.actionGetCompanyUploadUsers);
+export const dispatchGetCompanyUploadUsers = dispatch(
+  actionsMain.actionGetCompanyUploadUsers
+);
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );

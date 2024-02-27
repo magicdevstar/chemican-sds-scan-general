@@ -4,8 +4,9 @@
       ><v-alert
         dense
         type="error"
-        v-if="!store.state.main.userProfile.is_active && timeRemaining !== null"
-      >
+        v-if="
+          !store.state.main.userProfile.is_active && timeRemaining !== null
+        ">
         <div>
           ご本人様確認メールに記載のURLをクリックして、本人確認手続きを完了させてください。<span
             v-if="timeRemaining.unit === 'hours'"
@@ -66,8 +67,7 @@
               <v-btn
                 color="primary"
                 class="ml-3"
-                @click="regenerateActivationMail"
-              >
+                @click="regenerateActivationMail">
                 再送信
               </v-btn>
             </v-card-actions>
@@ -94,7 +94,7 @@ import { store } from '@/store/index';
 const dialog = ref(false);
 const total = ref(0);
 const done = ref(0);
-const keyword = ref<string>('');
+const keywordList = ref<Array<string>>([]);
 const uploadingToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.uploadingToCompletedValues(),
 ]);
@@ -109,7 +109,7 @@ const plan = computed((): PlanId => {
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keyword: keyword.value,
+    keywordList: keywordList.value,
     statusIdList: uploadingToCompletedStatusIdList.value,
   });
   if (res) {
@@ -120,7 +120,7 @@ const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
 const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keyword: keyword.value,
+    keywordList: keywordList.value,
     statusIdList: secondCheckDoneToCompletedStatusIdList.value,
   });
   if (res) {

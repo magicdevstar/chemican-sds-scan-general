@@ -209,10 +209,7 @@ export const generalApi = {
     );
   },
 
-  async getCompanyUploadUsers(
-    token: string,
-    companyId: string
-    ) {
+  async getCompanyUploadUsers(token: string, companyId: string) {
     return axios.get<Array<UserShowResponse>>(
       `${apiUrl}/api/v1/companies/${companyId}/users`,
       authHeaders(token)
@@ -224,7 +221,7 @@ export const generalApi = {
     companyId: string,
     page: number,
     limit: number,
-    keyword: string,
+    keywordList: Array<string>,
     statusIdList: Array<number>,
     sortState: SortState | null,
     userIdList: Array<string>,
@@ -249,7 +246,7 @@ export const generalApi = {
         user_id_list: userIdList,
         created_at: sortState?.created_at,
         revised_at: sortState?.revised_at,
-        keyword: keyword,
+        keyword_list: keywordList,
         has_product: hasProduct,
         has_section1: hasSection1,
         has_section2: hasSection2,
@@ -275,12 +272,16 @@ export const generalApi = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    keyword: string,
+    keywordList?: Array<string>,
     statusIdList?: Array<number>,
     userIdList?: Array<string>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, user_id_list: userIdList, keyword: keyword },
+      {
+        status_id_list: statusIdList,
+        user_id_list: userIdList,
+        keyword_list: keywordList,
+      },
       { indices: false }
     );
 
