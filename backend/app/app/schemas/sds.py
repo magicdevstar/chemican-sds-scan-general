@@ -35,7 +35,6 @@ class SdsResponse(SdsBase):
     company_id: str
     timestamp: int
     created_by: Optional[str]
-    created_department: Optional[str]
     replaced_name: str
     sds_products: List[SdsProductResponse]
     sds_section8_list: List[SdsSection8Response]
@@ -57,7 +56,6 @@ class SdsCreateFromAI(BaseSchema):
 class SdsCreate(SdsBase):
     uuid: str
     created_by: str
-    created_department: str
     replaced_name: str
     company_id: str
     timestamp: int
@@ -142,8 +140,6 @@ class SdsForUser(BaseSchema):
     replaced_name: str
     timestamp: int
     company_id: str
-    # TODO: 正規化後に削除
-    created_department: Optional[str] = None
     departments: List[DepartmentResponse]
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None

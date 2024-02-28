@@ -1160,7 +1160,6 @@ async def post_sdses(
                 replaced_name=sds.replaced_name,
                 timestamp=timestamp,
                 created_by=current_user.uuid,
-                created_department=current_user.department,
                 updated_by=current_user.uuid,
                 published_at=None,
                 revised_at=None,
