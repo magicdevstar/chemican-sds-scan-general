@@ -241,12 +241,15 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
+import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 const PdfjsWorker = require('worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js');
 pdfjs.GlobalWorkerOptions.workerPort = new PdfjsWorker();
+
+const { getCompanyDepartments } = useDepartmentComposable();
 
 const helpPageUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const selectedPdfDisplayOption = ref<string>('none');
@@ -479,7 +482,7 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
 };
 
 onMounted((): void => {
-  input.value;
+  getCompanyDepartments();
   fetchCompanySdsesCount();
 });
 </script>
