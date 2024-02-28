@@ -16,6 +16,7 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
+from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from fastapi import APIRouter, Body, Depends
@@ -79,10 +80,26 @@ def create_company_with_user(
             password=password,
             is_active=False,
             role_id=RoleId.DEFAULT,
-            department=department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=position,
             phone=phone,
         )
+
+        if department:
+            department_id = str(uuid.uuid4())
+            obj_in_department = DepartmentCreate(
+                uuid=department_id,
+                name=department,
+                company_id=company_id,
+            )
+            obj_in_department_user = DepartmentUserCreate(
+                department_id=department_id,
+                user_id=user_id,
+            )
+            crud.department.create(db, obj_in=obj_in_department)
+            crud.department_user.create(db, obj_in=obj_in_department_user)
+
         company = crud.company.create_with_user(
             db,
             obj_in_company=obj_in_company,
