@@ -468,12 +468,18 @@ def create_company_user(
 
         company_departments = crud.department.get_all_by_company_id(db, company_id=company_id)
         company_department_id_set = {d.uuid for d in company_departments}
+        # 企業に紐づく部署が存在しない場合はエラー
         for d_in in departments:
             if d_in not in company_department_id_set:
                 return JSONResponse(
                     status_code=400,
                     content="Bad Request",
                 )
+        # Slack 通知用に所属する部署名を保持
+        join_department_names = []
+        for d in company_departments:
+            if d.uuid in departments:
+                join_department_names.append(d.name)
 
         department_user_in_list = [DepartmentUser(
             uuid=str(uuid.uuid4()),
@@ -584,7 +590,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
         db.commit()
