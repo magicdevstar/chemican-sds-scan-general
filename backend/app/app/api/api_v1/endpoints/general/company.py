@@ -1142,6 +1142,9 @@ async def post_sdses(
         Cloud Storageに読み取るSDSをアップロードする
     """
     try:
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
+        if company is None:
+            return JSONResponse(status_code=400, content="Bad Request", )
         # ファイルの数をカウントする
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
@@ -1192,28 +1195,26 @@ async def post_sdses(
             obj_in_list.append(sds)
         sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
-        company = crud.company.get_by_uuid(db=db, uuid=company_id)
-        if company is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
-
-        company_departments = crud.department.get_all_by_company_id(db, company_id=company_id)
-        company_department_id_set = {d.uuid for d in company_departments}
-        if not department_id_list:
-            return JSONResponse(status_code=400, content="Bad Request",)
-
-        for d_in in department_id_list:
-            if d_in not in company_department_id_set:
+        if department_id_list:
+            # 部署に紐づける
+            company_departments = crud.department.get_all_by_company_id(db, company_id=company_id)
+            company_department_id_set = {d.uuid for d in company_departments}
+            if not department_id_list:
                 return JSONResponse(status_code=400, content="Bad Request",)
 
-        for sds in sdses:
-            list_obj_in = [
-                SdsDepartmentCreate(
-                    department_id=department_id,
-                    sds_id=sds.uuid,
-                )
-                for department_id in department_id_list
-            ]
-            crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
+            for d_in in department_id_list:
+                if d_in not in company_department_id_set:
+                    return JSONResponse(status_code=400, content="Bad Request",)
+
+            for sds in sdses:
+                list_obj_in = [
+                    SdsDepartmentCreate(
+                        department_id=department_id,
+                        sds_id=sds.uuid,
+                    )
+                    for department_id in department_id_list
+                ]
+                crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
         contact = api_search_contact_by_email(current_user.email)
         contact_exists = contact.total > 0
