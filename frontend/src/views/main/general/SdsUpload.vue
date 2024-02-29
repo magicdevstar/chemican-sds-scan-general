@@ -222,7 +222,6 @@ import { Department } from '@/interfaces/model/general/department';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { SYMBOL_REGEX, patternExtractFileExtension } from '@/lib/regex';
-import { requiredSelection } from '@/lib/rule';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
