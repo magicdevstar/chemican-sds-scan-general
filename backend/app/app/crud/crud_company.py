@@ -103,9 +103,6 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
         db_obj_company.users = [db_obj_user]
         db.add(db_obj_company)
-
-        # なぜかエンティティを指定しないと、データが消失するので、usersを追加
-        db_obj_company.users
         db.flush()
 
         return db_obj_company

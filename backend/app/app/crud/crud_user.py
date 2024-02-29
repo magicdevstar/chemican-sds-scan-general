@@ -72,7 +72,8 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             company_id=obj_in.company_id,
             deleted_at=obj_in.deleted_at,
             role_id=obj_in.role_id,
-            department=obj_in.department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=obj_in.position,
             phone=obj_in.phone,
             is_active=obj_in.is_active,

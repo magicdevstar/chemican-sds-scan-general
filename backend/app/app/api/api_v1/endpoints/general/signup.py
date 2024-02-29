@@ -86,6 +86,12 @@ def create_company_with_user(
             phone=phone,
         )
 
+        company = crud.company.create_with_user(
+            db,
+            obj_in_company=obj_in_company,
+            obj_in_user=obj_in_user,
+        )
+
         if department:
             department_id = str(uuid.uuid4())
             obj_in_department = DepartmentCreate(
@@ -99,12 +105,6 @@ def create_company_with_user(
             )
             crud.department.create(db, obj_in=obj_in_department)
             crud.department_user.create(db, obj_in=obj_in_department_user)
-
-        company = crud.company.create_with_user(
-            db,
-            obj_in_company=obj_in_company,
-            obj_in_user=obj_in_user,
-        )
 
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
@@ -179,13 +179,12 @@ URLの有効期限は24時間です。<br>
         )
 
         db.commit()
-        obj_in_company.users = [obj_in_user]
 
         # 動的リストをバックグラウンドタスク登録する
         task_add_dynamic_list(company_id=company_id)
 
-        res = jsonable_encoder(obj_in_company)
-        return JSONResponse(content=res)
+        res = crud.company.get_by_uuid(db, uuid=company_id)
+        return res
 
     except Exception as e:
         db.rollback()

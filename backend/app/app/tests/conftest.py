@@ -1001,12 +1001,20 @@ def create_user():
         role_id=RoleId.DEFAULT,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    res = copy.deepcopy(user)
+    user = crud.user.create(session, obj_in=user_in)
+    department = crud.department.create(session, obj_in=schemas.DepartmentCreate(
+        name=customer_company_user_department,
+        company_id=customer_company_uuid,
+    ))
+    crud.department_user.create(session, obj_in=schemas.DepartmentUserCreate(
+        department_id=department.uuid,
+        user_id=user.uuid
+    ))
     session.commit()
+    res = crud.user.get(session, customer_company_user_uuid)
+
     return res
 
 
@@ -1072,7 +1080,6 @@ def create_deleted_user():
         role_id=RoleId.DEFAULT,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
