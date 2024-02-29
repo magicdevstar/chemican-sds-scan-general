@@ -227,7 +227,8 @@ def activate_user(
             company_id=user.company_id,
             is_active=True,
             role_id=user.role_id,
-            department=user.department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=user.position,
             phone=user.phone,
         )

@@ -420,7 +420,6 @@ def create_company_user(
     last_name: str = Body(""),
     middle_name: str = Body(""),
     email: EmailStr = Body(None),
-    department: str = Body(""),
     departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
@@ -435,7 +434,7 @@ def create_company_user(
         last_name(str): 招待したユーザーの名
         middle_name(str): 招待したユーザーのミドルネーム
         email(str): 招待したユーザーのemail
-        department(str): 招待したユーザーのdepartment
+        departments(List[str]): 招待したユーザーのdepartment uuid list
         position(str): 招待したユーザーのposition
         phone(str): 招待したユーザーのphone
         password(str): 招待したユーザーのpassword
@@ -458,7 +457,6 @@ def create_company_user(
             last_name=last_name,
             middle_name=middle_name,
             email=email,
-            department=department,
             position=position,
             phone=phone,
             company_id=company_id,
