@@ -20,35 +20,35 @@
             <router-link
               class="link"
               :to="{ name: 'top', hash: '#s03' }"
-              @click.native="scrollToSection('#s03')"
-              ><v-list-item-title class="font-weight-bold">{{
-                $t('header.features')
-              }}</v-list-item-title>
+              @click.native="scrollToSection('#s03')">
+              <v-list-item-title class="font-weight-bold">
+                {{$t('header.features')}}
+              </v-list-item-title>
             </router-link>
           </v-list-item>
           <v-list-item>
             <router-link
               class="link"
               :to="{ name: 'top', hash: '#s05' }"
-              @click.native="scrollToSection('#s05')"
-              ><v-list-item-title class="font-weight-bold">{{
-                $t('header.pricing')
-              }}</v-list-item-title></router-link
-            >
+              @click.native="scrollToSection('#s05')">
+              <v-list-item-title class="font-weight-bold">
+                {{$t('header.pricing')}}
+              </v-list-item-title>
+            </router-link>
           </v-list-item>
           <v-list-item>
-            <router-link class="link" :to="{ name: 'corporate' }"
-              ><v-list-item-title class="font-weight-bold">{{
-                $t('header.company')
-              }}</v-list-item-title></router-link
-            >
+            <router-link class="link" :to="{ name: 'corporate' }">
+              <v-list-item-title class="font-weight-bold">
+                {{$t('header.company')}}
+              </v-list-item-title>
+            </router-link>
           </v-list-item>
           <v-list-item v-if="$i18n.locale === 'ja'">
-            <router-link class="link" to="/login"
-              ><v-list-item-title class="font-weight-bold">{{
-                $t('header.login')
-              }}</v-list-item-title></router-link
-            >
+            <router-link class="link" to="/login">
+              <v-list-item-title class="font-weight-bold">
+                {{$t('header.login')}}
+              </v-list-item-title>
+            </router-link>
           </v-list-item>
           <!-- 2024/02/17コメントアウト ICCのため -->
           <!-- <li>
@@ -75,9 +75,9 @@
           </li> -->
           <v-list-item>
             <template>
-              <router-link to="signup" class="button">{{
-                $t('header.register')
-              }}</router-link>
+              <router-link to="signup" class="button">
+                {{$t('header.register')}}
+              </router-link>
             </template>
           </v-list-item>
         </v-list-item-group>

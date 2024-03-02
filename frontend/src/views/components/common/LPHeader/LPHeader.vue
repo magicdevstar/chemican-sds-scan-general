@@ -29,36 +29,14 @@ import { dispatchSetUserLocale } from '@/store/main/actionsMain';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 const isScrolled = ref(false);
-const drawer = ref(false);
 
 const changeLocale = (locale: string) => {
   dispatchSetUserLocale(store, locale);
 };
 
-const throttle = (func, limit) => {
-  let lastFunc;
-  let lastRan;
-  return function () {
-    const context = this;
-    const args = arguments;
-    if (!lastRan) {
-      func.apply(context, args);
-      lastRan = Date.now();
-    } else {
-      clearTimeout(lastFunc);
-      lastFunc = setTimeout(function () {
-        if (Date.now() - lastRan >= limit) {
-          func.apply(context, args);
-          lastRan = Date.now();
-        }
-      }, limit - (Date.now() - lastRan));
-    }
-  };
-};
-
-const handleScroll = throttle(() => {
+const handleScroll = () => {
   isScrolled.value = window.scrollY > 80;
-}, 300);
+};
 
 
 onMounted(async () => {
@@ -93,19 +71,18 @@ onUnmounted(() => {
   display: grid;
   grid-auto-flow: column;
   grid-template-columns: 190px 1fr;
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   z-index: 1000;
-  transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: padding 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
 }
 
 .header.is-scrolled {
   margin-top: 0px;
   padding: 10px 30px;
   background-color: #ffffff;
-  position: sticky;
-  top: 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
