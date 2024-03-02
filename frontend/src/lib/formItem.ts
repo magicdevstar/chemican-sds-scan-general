@@ -1172,7 +1172,7 @@ export const section15List = [
     ],
   },
   {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+    text: '労働安全衛生法 ; 安衛法 | 労安法_がん原性物質（作業記録等の30年保存対象物質）_安衛則第577条の2第3項 ; Carcinogenicity',
     value:
       '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL_がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
     lawId: 100020000,
@@ -1183,8 +1183,8 @@ export const section15List = [
     regulation5Id: 0,
     children: [
       {
-        text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
-        value: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+        text: 'がん原性物質（作業記録等の30年保存対象物質）_安衛則第577条の2第3項 ; Carcinogenicity ; Carcinogenicity',
+        value: 'がん原性物質（作業記録等の30年保存対象物質）_安衛則第577条の2第3項 ; Carcinogenicity ; Carcinogenicity',
       },
     ],
   },
