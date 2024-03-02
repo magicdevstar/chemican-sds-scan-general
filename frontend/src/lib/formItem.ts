@@ -1183,8 +1183,8 @@ export const section15List = [
     regulation5Id: 0,
     children: [
       {
-        text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
-        value: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+        text: 'がん原性物質（作業記録等の30年保存対象物質）_安衛則第577条の2第3項 ; Carcinogenicity ; Carcinogenicity',
+        value: 'がん原性物質（作業記録等の30年保存対象物質）_安衛則第577条の2第3項 ; Carcinogenicity ; Carcinogenicity',
       },
     ],
   },
