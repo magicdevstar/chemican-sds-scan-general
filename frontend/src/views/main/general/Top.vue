@@ -1,33 +1,7 @@
 <template>
   <main class="top">
     <Section01 />
-    <section class="beginning" id="s02">
-      <div class="beginning--wrap">
-        <h2>{{ $t('top.chemicalManagement') }}</h2>
-        <p>{{ $t('top.sdsManagement1') }}<br>{{ $t('top.sdsManagement2') }}<br>{{ $t('top.sdsManagement3') }}<br>{{ $t('top.sdsManagement4') }}</p>
-        <div class="beginning--image"><img src="/img/top/beginning_01.min.png" alt="" width="513" height="513" /></div>
-        <h2>{{ $t('top.accurateDataization') }}</h2>
-        <p>{{ $t('top.dataizationDescription1') }}<br>{{ $t('top.dataizationDescription2') }}<br>{{ $t('top.dataizationDescription3') }}</p>
-        <br />
-        <p><span class="font-weight-bold">{{ $t('top.companyTestimonials') }}</span>
-          <div class="testimonial-wrapper">
-            <img src="/img/top/kao_logo.png" />
-            <img src="/img/top/tok_logo.png" />
-            <img src="/img/top/emtr_logo.png" />
-          </div>
-          <div class="testimonial-wrapper">
-            <img src="/img/top/suwa_logo.png" />
-            <img src="/img/top/shinagawa_logo.png" />
-            <img src="/img/top/kishu_logo.png" />
-          </div>
-        </p>
-      </div>
-      <div class="bg-circle beginning--bg1"></div>
-      <div class="bg-circle beginning--bg2"></div>
-      <div class="bg-circle beginning--bg3"></div>
-      <div class="bg-circle beginning--bg4"></div>
-    </section>
-
+    <Section02 />
     <section class="digitization" id="s03">
       <div class="digitization--wrap">
         <h2>{{ $t('top.sdsDataization') }}</h2>
@@ -289,15 +263,5 @@
 
 <script setup lang="ts">
 import Section01 from '@/views/components/views/top/Section01.vue'
+import Section02 from '@/views/components/views/top/Section02.vue'
 </script>
-
-<style>
-.testimonial-wrapper {
-  margin-top: 10px;
-}
-.testimonial-wrapper img {
-  height: 25px;
-  margin-right: 20px;
-  margin-bottom: 10px;
-}
-</style>
