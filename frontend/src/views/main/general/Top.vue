@@ -1,55 +1,6 @@
 <template>
   <main class="top">
-    <section class="first-visual" id="s01">
-      <div class="first-visual--wrap">
-        <div class="first-visual--main">
-          <h1>{{ $t('top.sdsInformation1') }}<br>{{ $t('top.sdsInformation2') }} </h1>
-          <p class="read">{{ $t('top.supportDescription1') }}<br>{{ $t('top.supportDescription2') }}<br>{{ $t('top.supportDescription3') }}</p>
-          <ul class="first-visual--button">
-            <!-- 日本語の時だけ表示 -->
-            <template v-if="$i18n.locale === 'ja'">
-              <li><router-link to="/signup" class="button">{{ $t('top.tryForFree') }}</router-link></li>
-              <li><router-link to="/inquiry" class="button button_line">{{ $t('top.downloadMaterials') }}</router-link></li>
-            </template>
-            <!-- その他の言語で表示 -->
-            <template v-else>
-              <li><router-link to="/en/contact" class="button">{{ $t('top.contactUs') }}</router-link></li>
-            </template>
-          </ul>
-        </div>
-        <div class="first-visual--picture">
-          <div :class="$i18n.locale === 'ja' ? 'first-visual--picture--wrap' : 'first-visual--picture--wrap-en'">
-            <!-- 日本語の時だけ表示 -->
-            <template v-if="$i18n.locale === 'ja'">
-              <a href="/files/sample.xlsx" target="_blank" class="first-visual--picture--pop first-visual--picture--pop_1">
-                <img src="/img/top/icon_download.min.png" alt="" width="57" height="57" />
-                <div>
-                  <h2>{{ $t('top.downloadExcel') }}</h2>
-                  <p>{{ $t('top.viewSample') }}</p>
-                </div>
-              </a>
-            </template>
-            <router-link :to="{ name: 'top', hash: '#s03' }" class="first-visual--picture--pop first-visual--picture--pop_2">
-              <img src="/img/top/icon_data.min.png" alt="" width="57" height="57" />
-              <div>
-                <h2>{{ $t('top.dataizeSevenChapters') }}</h2>
-                <p>{{ $t('top.itemList') }}</p>
-              </div>
-            </router-link>
-          </div>
-        </div>
-      </div>
-      <div class="bg-circle first-visual--bg1"></div>
-      <div class="bg-circle first-visual--bg2"></div>
-      <div class="bg-circle first-visual--bg3"></div>
-      <div class="bg-circle first-visual--bg4"></div>
-      <div class="bg-circle first-visual--bg5"></div>
-      <div class="bg-circle first-visual--bg6"></div>
-      <div class="bg-circle first-visual--bg7"></div>
-      <div class="bg-circle first-visual--bg8"></div>
-      <div class="bg-circle first-visual--bg9"></div>
-    </section>
-
+    <Section01 />
     <section class="beginning" id="s02">
       <div class="beginning--wrap">
         <h2>{{ $t('top.chemicalManagement') }}</h2>
@@ -336,7 +287,9 @@
   </main>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import Section01 from '@/views/components/views/top/Section01.vue'
+</script>
 
 <style>
 .testimonial-wrapper {
