@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import FooterLP from '@/views/components/common/FooterLP.vue';
-import HeaderLP from '@/views/components/common/HeaderLP.vue';
+import HeaderLP from '@/views/components/common/LPHeader/LPHeader.vue'
 </script>
 
 <style lang="scss" scoped></style>
