@@ -3,37 +3,8 @@
     <Section01 />
     <Section02 />
     <Section03 />
-    <section class="choose" id="s04">
-      <div class="choose--wrap">
-        <h2>{{ $t('top.reasonsToChoose') }}</h2>
-        <p class="choose--read">
-          {{ $t('top.dataAccuracy') }}
-        </p>
+    <Section04 />
 
-        <div class="choose--point">
-          <div class="choose--point--section choose--point--section_1">
-            <h3>{{ $t('top.sdsUpload') }}</h3>
-            <p>
-              {{ $t('top.sdsUploadDescription1') }}<br />{{ $t('top.sdsUploadDescription2') }}
-            </p>
-          </div>
-          <div class="choose--point--section choose--point--section_2">
-            <h3>{{ $t('top.aiOcr') }}</h3>
-            <p>
-              {{ $t('top.aiOcrDescription1') }}<br />{{ $t('top.aiOcrDescription2') }}
-            </p>
-          </div>
-          <div class="choose--point--section choose--point--section_3">
-            <h3>{{ $t('top.manualCheck') }}</h3>
-            <p>
-              {{ $t('top.manualCheckDescription1') }}
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="bg-circle choose--bg1"></div>
-      <div class="bg-circle choose--bg2"></div>
-    </section>
 
     <section class="price" id="s05">
       <div class="price--wrap">
@@ -152,4 +123,5 @@
 import Section01 from '@/views/components/views/top/Section01.vue';
 import Section02 from '@/views/components/views/top/Section02.vue';
 import Section03 from '@/views/components/views/top/Section03.vue';
+import Section04 from '@/views/components/views/top/Section04.vue';
 </script>
