@@ -62,7 +62,6 @@ def update_user_me(
         # 所属部署の delete-insert
         crud.department_user.delete_all_by_user_id(db, user_id=current_user.uuid)
         department_user_in_list = [models.DepartmentUser(
-            uuid=str(uuid.uuid4()),
             department_id=d,
             user_id=current_user.uuid
         ) for d in departments]
