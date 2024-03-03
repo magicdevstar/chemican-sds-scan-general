@@ -481,13 +481,12 @@ def create_company_user(
             if d.uuid in departments:
                 join_department_names.append(d.name)
 
-        department_user_in_list = [DepartmentUser(
-            uuid=str(uuid.uuid4()),
+        department_user_in_list = [schemas.department_user.DepartmentUserCreate(
             department_id=d,
             user_id=user_id
         ) for d in departments]
         if department_user_in_list:
-            db.add_all(department_user_in_list)
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         activation_token = generate_jwt_token(
             uuid=user_id, delta=datetime.timedelta(hours=24))
