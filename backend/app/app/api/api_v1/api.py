@@ -2,7 +2,7 @@ from app.api.api_v1.endpoints.general import (company, create_simple,
                                               dynamic_list,
                                               dynamic_list_result, info, login,
                                               sds, signup, stripe, users,
-                                              utils)
+                                              utils, tags)
 from app.core.config import settings
 from fastapi import APIRouter
 
@@ -20,6 +20,7 @@ api_router.include_router(company.router, prefix="/companies", tags=["companies"
 api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
 api_router.include_router(dynamic_list.router, prefix="/dynamic_lists", tags=["dynamic_lists"])
 api_router.include_router(dynamic_list_result.router, prefix="/dynamic_list_results", tags=["dynamic_list_results"])
+api_router.include_router(tags.router, prefix="/tags", tags=["tags"])
 
 if settings.ENV == "development" or settings.ENV == "test" or settings.ENV == "stg":
     api_router.include_router(stripe.router, prefix="/stripe", tags=["stripe"])
