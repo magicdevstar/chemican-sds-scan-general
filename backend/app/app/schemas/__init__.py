@@ -93,3 +93,4 @@ from .user_reanalysis_comment import UserReanalysisCommentCreate  # noqa
 from .user_reanalysis_comment import UserReanalysisCommentInDB
 from .whitelist_ip import (WhitelistIp, WhitelistIpCreate,  # noqa
                            WhitelistIpInDB)
+from .tag import Tag, TagCreate, TagUpdate
