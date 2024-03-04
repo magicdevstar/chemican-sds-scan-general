@@ -5,6 +5,8 @@ from sqlalchemy import (Column, Date, DateTime, ForeignKey, Integer, Sequence,
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 
+from .tag_sds_association import tag_sds_association
+
 
 class Sds(BaseModel):
     @declared_attr
@@ -110,3 +112,4 @@ class Sds(BaseModel):
     dynamic_list_result = relationship(
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
+    tags = relationship("Tag", secondary=tag_sds_association, back_populates="sdss")
