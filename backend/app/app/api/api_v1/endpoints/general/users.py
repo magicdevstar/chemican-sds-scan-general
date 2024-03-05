@@ -50,7 +50,7 @@ def update_user_me(
         if phone is not None:
             user_in.phone = phone
 
-        company_departments = crud.department.get_all_by_company_id(db, company_id=current_user.company_id)
+        company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         for d_in in departments:
             if d_in not in company_department_id_set:

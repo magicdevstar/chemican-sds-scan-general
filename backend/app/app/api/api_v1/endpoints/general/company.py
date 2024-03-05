@@ -181,7 +181,7 @@ def get_company_departments(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        return crud.department.get_all_by_company_id(db=db, company_id=company_id)
+        return crud.department.get_by_company_id(db=db, company_id=company_id)
 
     except Exception as e:
         db.rollback()
@@ -467,7 +467,7 @@ def create_company_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        company_departments = crud.department.get_all_by_company_id(db, company_id=company_id)
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         # 企業に紐づく部署が存在しない場合はエラー
         for d_in in departments:
@@ -1197,7 +1197,7 @@ async def post_sdses(
 
         if department_id_list:
             # 部署に紐づける
-            company_departments = crud.department.get_all_by_company_id(db, company_id=company_id)
+            company_departments = crud.department.get_by_company_id(db, company_id=company_id)
             company_department_id_set = {d.uuid for d in company_departments}
             if not department_id_list:
                 return JSONResponse(status_code=400, content="Bad Request",)
