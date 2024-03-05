@@ -246,6 +246,7 @@ export interface SdsProduct {
     regulation4_id: number;
     regulation5_id: number;
     applicable: boolean;
+    text: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
