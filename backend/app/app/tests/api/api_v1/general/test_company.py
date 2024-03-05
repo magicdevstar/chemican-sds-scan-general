@@ -3300,6 +3300,7 @@ def test_update_company_sds_success(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -3555,6 +3556,7 @@ def test_update_company_sds_success(
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
             assert section15.applicable == True
+            assert section15.text == ""
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
                 for l, cas in enumerate(material.cas_list):
@@ -3868,6 +3870,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "regulation5_id": 200000000,
                         "deleted_at": None,
                         "applicable": True,
+                        "text": "",
                         "material_list": [
                             {
                                 "id": material.id,
@@ -4213,6 +4216,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "regulation5_id": 200000000,
                         "deleted_at": None,
                         "applicable": True,
+                        "text": "",
                         "material_list": [
                             {
                                 "id": material.id,
@@ -4356,6 +4360,7 @@ def test_get_company_sds_success(
             assert section15["regulation4_id"] == 200000000
             assert section15["regulation5_id"] == 200000000
             assert section15["applicable"] is True
+            assert section15["text"] == "AI入力"
 
     assert response["sds"]["sds_section14"]["un_number"] == "1294"
 
