@@ -1097,8 +1097,11 @@ def delete_company(
             deleted_at=datetime.datetime.now(),
         )
 
-        # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
+        # DBのアップデート: 企業に属するuser,departmentにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
         crud.user.delete_company_users(
+            db, company_id=prev_company.uuid,
+        )
+        crud.department.delete_company_departments(
             db, company_id=prev_company.uuid,
         )
         # comanyに登録されたホワイトリストIPアドレスを削除する

@@ -87,5 +87,18 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
 
         return dept
 
+    def delete_company_departments(self, db: Session, *, company_id: str) -> list:
+        departments = (
+            db.query(Department)
+            .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
+            .all()
+        )
+        for dept in departments:
+            dept.deleted_at = datetime.now()
+        db.flush()
+
+        return departments
+
 
 department = CRUDDepartment(Department)
