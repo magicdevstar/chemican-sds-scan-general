@@ -274,9 +274,10 @@ def delete_company_department(
         if department is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        has_user = crud.department_user.count_by_department_id(db=db, department_id=department_id) > 0
-        has_sds = crud.sds_department.count_by_department_id(db=db, department_id=department_id) > 0
-        if has_user or has_sds:
+        belong_users = crud.user.get_active_user_by_department_id(db=db, company_id=company_id, department_id=department_id)
+        belong_sdses = crud.sds.get_active_sdses_by_department_id(db=db, company_id=company_id, department_id=department_id)
+
+        if belong_users or belong_sdses:
             return JSONResponse(status_code=400, content={"detail": "部署に紐づくユーザーまたはSDSがあるため削除できません"},)
 
         department = crud.department.delete(db=db, department_id=department_id, company_id=company_id)

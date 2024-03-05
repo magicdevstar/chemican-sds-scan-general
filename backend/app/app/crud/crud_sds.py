@@ -5,8 +5,8 @@ from typing import List, Optional
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
-from app.models import (AssistantLog, AssistantLogCrossCheck, Company, MLaw,
-                        MRegulation, Sds, SdsProduct, SdsSection1Importer,
+from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Department, MLaw,
+                        MRegulation, Sds, SdsDepartment, SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
                         SdsSection3Cas, SdsSection3Material, SdsSection8,
@@ -22,7 +22,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, MLaw,
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import case
+from sqlalchemy.sql.expression import and_, case
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -1507,6 +1507,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ).all()
 
         return query
+
+    def get_active_sdses_by_department_id(self, db: Session, company_id: str, department_id: str) -> List[Sds]:
+        return (
+            db.query(Sds)
+            .join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id == department_id))
+            .join(Department, Department.uuid == SdsDepartment.department_id)
+            .filter(Sds.company_id == company_id)
+            .filter(Sds.deleted_at.is_(None))
+            .all()
+        )
 
 
 sds = CRUDSds(Sds)
