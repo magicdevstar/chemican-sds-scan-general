@@ -32,21 +32,21 @@
                     }"
                   >
                     <v-icon left>mdi-plus</v-icon>
-                    リスト作成を依頼する
+                    チェックリストのルール作成依頼をする
                   </v-btn>
                 </template>
-                <span>リスト作成を依頼します</span>
+                <span>チェックリストのルール作成依頼をする</span>
               </v-tooltip>
             </template>
 
             <v-card>
               <v-card-title class="text-h5 lighten-2">
-                リスト作成依頼をする
+                チェックリストのルール作成依頼をする
               </v-card-title>
               <v-card-text>
                 <p class="mb-0">企業名： {{ company.name }}</p>
                 <p class="mb-0">
-                  説明（作成したいリストの詳細を記載してください）
+                  説明（作成したいチェックリストのルール詳細を記載してください）
                 </p>
                 <v-textarea
                   v-model="description"
@@ -60,7 +60,8 @@
                 />
                 <p v-if="!hasSubscription" class="my-0 text-caption">
                   <span class="red--text"
-                    >※ 有料プランでは、リスト作成依頼をすることができます。<br />
+                    >※
+                    有料プランでは、チェックリストのルール作成依頼をすることができます。<br />
                     ※ 有料プランへのアップグレードは<a
                       href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
                       target="_blank"
@@ -108,30 +109,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from "vue";
 
-import { DynamicList } from '@/interfaces/model/general/dynamicList';
-import { PlanId, StatusId } from '@/lib/enum';
-import { required } from '@/lib/rule';
-import { store } from '@/store/index';
+import { DynamicList } from "@/interfaces/model/general/dynamicList";
+import { PlanId, StatusId } from "@/lib/enum";
+import { required } from "@/lib/rule";
+import { store } from "@/store/index";
 import {
   dispatchGetCompanySdsesCount,
   dispatchGetDynamicLists,
   dispatchRequestDynamicList,
-} from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
-import DynamicListTable from '@/views/components/views/dashboard/DynamicListTable.vue';
+} from "@/store/main/actionsMain";
+import { readCompany } from "@/store/main/getters";
+import DynamicListTable from "@/views/components/views/dashboard/DynamicListTable.vue";
 
 const nextUpdateDate = () => {
   const japanNow = new Date(
-    new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' })
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
   );
 
   japanNow.setDate(japanNow.getDate() + 1);
   japanNow.setHours(0, 30, 0, 0);
 
   const nextUpdateTime = new Date(
-    japanNow.toLocaleString('en-US', {
+    japanNow.toLocaleString("en-US", {
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     })
   );
@@ -156,14 +157,14 @@ const isEditing = ref<boolean>(false);
 
 const dynamicLists = ref<Array<DynamicList>>([]);
 const dialog = ref(false);
-const description = ref('');
+const description = ref("");
 const company = ref({ ...readCompany(store) });
 const uploadingToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.uploadingToCompletedValues(),
 ]);
 
 const hasSubscription = computed((): boolean => {
-  return readCompany(store)['plan_id'] > PlanId.FREE.value;
+  return readCompany(store)["plan_id"] > PlanId.FREE.value;
 });
 
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
