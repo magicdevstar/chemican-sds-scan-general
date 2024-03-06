@@ -51,7 +51,7 @@
     </v-row>
 
     <p class="mb-0">部署</p>
-    <v-select
+    <v-autocomplete
       :items="selectableDepartments"
       :value="departments"
       @input="updateDepartments"
@@ -62,7 +62,7 @@
       item-value="uuid"
       multiple
       return-object
-    ></v-select>
+    ></v-autocomplete>
 
     <p class="mb-0">役職</p>
     <v-text-field

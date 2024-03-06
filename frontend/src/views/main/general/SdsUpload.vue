@@ -129,7 +129,7 @@
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
             <v-form ref="form" v-model="isValidForm">
-              <v-select
+              <v-autocomplete
                 style="width: 308px"
                 :rules="[]"
                 :items="userDepartments"
@@ -143,7 +143,7 @@
                 multiple
                 return-object
                 clearable
-              ></v-select>
+              ></v-autocomplete>
             </v-form>
             <div class="d-flex flex-row mb-2">
               <BaseButtonOutlined

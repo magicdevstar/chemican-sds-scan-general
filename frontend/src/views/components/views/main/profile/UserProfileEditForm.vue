@@ -54,7 +54,7 @@
       dense
     />
 
-    <v-select
+    <v-autocomplete
       :items="selectableDepartments"
       :value="departments"
       @input="updateDepartments"
@@ -65,7 +65,7 @@
       item-value="uuid"
       multiple
       return-object
-    ></v-select>
+    ></v-autocomplete>
 
     <v-text-field
       :value="position"
