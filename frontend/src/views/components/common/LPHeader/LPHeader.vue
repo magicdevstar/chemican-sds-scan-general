@@ -1,5 +1,5 @@
 <template>
-  <header :class="['header', { 'is-scrolled': isScrolled }]">
+  <header :class="['header', { 'is-scrolled': isScrolled, 'drawer-opened': drawerOpened }]">
     <router-link to="/">
       <template v-if="$i18n.locale === 'ja'">
         <img src="/img/logo.min.svg" alt="ケミカン - SDSを正確にデータ化" class="logo" />
@@ -9,7 +9,7 @@
         <img src="/img/logo.en.png" alt="Chemical - Accurate SDS Data" class="logo" />
       </template>
     </router-link>
-    <LPHeaderMenuSp />
+    <LPHeaderMenuSp :drawerOpened="drawerOpened" @toggleDrawer="handleToggleDrawer" />
     <LPHeaderMenuPc />
   </header>
 </template>
@@ -24,6 +24,7 @@ import { dispatchSetUserLocale } from '@/store/main/actionsMain';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 const isScrolled = ref(false);
+const drawerOpened = ref(false);
 
 const changeLocale = (locale: string) => {
   dispatchSetUserLocale(store, locale);
@@ -33,6 +34,9 @@ const handleScroll = () => {
   isScrolled.value = window.scrollY > 80;
 };
 
+const handleToggleDrawer = (opened: boolean) => {
+  drawerOpened.value = opened;
+}
 
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
@@ -81,6 +85,10 @@ onUnmounted(() => {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+.header.drawer-opened {
+  background-color: #ffffff;
+}
+
 .logo {
   width: 190px;
   height: 56px;
@@ -97,13 +105,13 @@ onUnmounted(() => {
 //for sp
 @media only screen and (max-width: 699px) {
   .header {
-    padding: 50px 30px;
-    grid-template-columns: 151px 1fr;
+    padding: 25px 32px;
+    grid-template-columns: 133px 1fr;
   }
 
   .logo {
-    width: 151px;
-    height: 44px;
+    width: 133px;
+    height: 40px;
   }
 }
 </style>

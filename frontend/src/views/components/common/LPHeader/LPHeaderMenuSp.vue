@@ -1,52 +1,34 @@
 <template>
   <div class="navigation">
-    <v-navigation-drawer
-      v-model="drawer"
-      fixed
-      temporary
-      right
-      hide-overlay
-      width="200"
-      height="100vh"
-      class="drawer-style"
-    >
-      <v-icon class="close-icon" @click="drawer = false" color="primary">
-        mdi-close
-      </v-icon>
-
-      <v-list nav>
-        <v-list-item-group active-class="primary--text font-weight-bold">
-          <v-list-item>
-            <router-link
-              class="link"
-              :to="{ name: 'top', hash: '#s03' }"
-              @click.native="scrollToSection('#s03')">
+    <v-navigation-drawer :style="{ 'top': '90px' }" overlay-opacity="0.5" v-model="drawer" fixed temporary right
+      hide-overlay width="100%" height="auto" class="drawer-style">
+      <v-list nav class="list">
+        <v-list-item-group active-class="list-group primary--text font-weight-bold">
+          <v-list-item class="list-item">
+            <router-link class="link" :to="{ name: 'top', hash: '#s03' }" @click.native="scrollToSection('#s03')">
               <v-list-item-title class="font-weight-bold">
-                {{$t('header.features')}}
+                {{ $t('header.features') }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
-          <v-list-item>
-            <router-link
-              class="link"
-              :to="{ name: 'top', hash: '#s05' }"
-              @click.native="scrollToSection('#s05')">
+          <v-list-item class="list-item">
+            <router-link class="link" :to="{ name: 'top', hash: '#s05' }" @click.native="scrollToSection('#s05')">
               <v-list-item-title class="font-weight-bold">
-                {{$t('header.pricing')}}
+                {{ $t('header.pricing') }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
-          <v-list-item>
+          <v-list-item class="list-item">
             <router-link class="link" :to="{ name: 'corporate' }">
               <v-list-item-title class="font-weight-bold">
-                {{$t('header.company')}}
+                {{ $t('header.company') }}
               </v-list-item-title>
             </router-link>
-          </v-list-item>
-          <v-list-item v-if="$i18n.locale === 'ja'">
-            <router-link class="link" to="/login">
+          </v-list-item class="list-item">
+          <v-list-item class="list-item" v-if="$i18n.locale === 'ja'">
+            <router-link class="button button_line" to="/login">
               <v-list-item-title class="font-weight-bold">
-                {{$t('header.login')}}
+                {{ $t('header.login') }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
@@ -59,24 +41,25 @@
                   <v-icon right>mdi-chevron-down</v-icon>
                 </div>
               </template>
-              <v-list style="cursor: pointer">
-                <v-list-item>
-                  <v-list-item-title @click="changeLocale('ja')">{{
-                    $t('header.japanese')
-                  }}</v-list-item-title>
-                </v-list-item>
-                <v-list-item>
-                  <v-list-item-title @click="changeLocale('en')">{{
-                    $t('header.english')
-                  }}</v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-menu>
-          </li> -->
-          <v-list-item>
+<v-list style="cursor: pointer">
+  <v-list-item>
+    <v-list-item-title @click="changeLocale('ja')">{{
+      $t('header.japanese')
+      }}</v-list-item-title>
+  </v-list-item>
+  <v-list-item>
+    <v-list-item-title @click="changeLocale('en')">{{
+      $t('header.english')
+      }}</v-list-item-title>
+  </v-list-item>
+</v-list>
+</v-menu>
+</li> -->
+          <v-list-item class="list-item">
+
             <template>
               <router-link to="signup" class="button">
-                {{$t('header.register')}}
+                {{ $t('header.register') }}
               </router-link>
             </template>
           </v-list-item>
@@ -84,17 +67,35 @@
       </v-list>
     </v-navigation-drawer>
 
-    <v-app-bar-nav-icon
-        @click="drawer = true"
-        class="navigation-icon"
-        color="primary"
-      ></v-app-bar-nav-icon>
-    </div>    
+    <v-icon v-if="!drawer" size="26" @click="drawer = true" color="primary">
+      mdi-menu
+    </v-icon>
+    <v-icon v-if="drawer" size="26" @click="drawer = false" color="primary">
+      mdi-close
+    </v-icon>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-const drawer = ref(false);
+import { computed } from 'vue';
+
+
+const props = defineProps({
+  drawerOpened: Boolean,
+});
+
+const emit = defineEmits<{
+  (e: 'toggleDrawer', opened: boolean): void
+}>();
+
+const drawer = computed({
+  get: () => {
+    return props.drawerOpened
+  },
+  set: (opened: boolean) => {
+    emit('toggleDrawer', opened)
+  }
+})
 
 const scrollToSection = (sectionId) => {
   const section = document.querySelector(sectionId);
@@ -103,7 +104,7 @@ const scrollToSection = (sectionId) => {
     section.scrollIntoView({ behavior: 'smooth' });
   }
 
-  drawer.value = false; // ドロワーを閉じる
+  emit('toggleDrawer', false);
 };
 </script>
 
@@ -113,7 +114,30 @@ const scrollToSection = (sectionId) => {
   align-self: center;
 }
 
+.list {
+  padding: 0 32px;
+}
+
+.list-item {
+  min-height: 21px;
+
+  &:not(:last-child):not(:only-child) {
+    margin-bottom: 32px;
+  }
+}
+
+.drawer-style {
+  box-shadow: none;
+  -webkit-box-shadhow: none;
+  padding-bottom: 32px;
+}
+
+.button_line {
+  background-color: #fff;
+}
+
 .close-icon {
+  height: 30px;
   position: absolute;
   top: 18px;
   right: 18px;
