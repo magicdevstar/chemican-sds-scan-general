@@ -1,17 +1,12 @@
 <template>
-  <header :class="['header', {'is-scrolled': isScrolled}]">
+  <header :class="['header', { 'is-scrolled': isScrolled }]">
     <router-link to="/">
       <template v-if="$i18n.locale === 'ja'">
-        <img
-          src="/img/logo.min.svg"
-          alt="ケミカン - SDSを正確にデータ化"
-          class="logo"/>
+        <img src="/img/logo.min.svg" alt="ケミカン - SDSを正確にデータ化" class="logo" />
       </template>
+
       <template v-else>
-        <img
-          src="/img/logo.en.png"
-          alt="Chemical - Accurate SDS Data"
-          class="logo"/>
+        <img src="/img/logo.en.png" alt="Chemical - Accurate SDS Data" class="logo" />
       </template>
     </router-link>
     <LPHeaderMenuSp />
@@ -64,10 +59,10 @@ onUnmounted(() => {
 });
 </script>
 
-<style lang="scss" scoped >
+<style lang="scss" scoped>
 .header {
   width: 100%;
-  padding: 35px 47px;
+  padding: 32px 56px;
   display: grid;
   grid-auto-flow: column;
   grid-template-columns: 190px 1fr;
@@ -81,7 +76,7 @@ onUnmounted(() => {
 
 .header.is-scrolled {
   margin-top: 0px;
-  padding: 10px 30px;
+  // padding: 10px 30px;
   background-color: #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }

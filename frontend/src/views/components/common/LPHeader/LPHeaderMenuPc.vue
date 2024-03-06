@@ -1,23 +1,29 @@
 <template>
   <nav class="navigation">
     <ul class="link-list">
-        <li class="link">
-          <router-link :to="{ name: 'top', hash: '#s03' }">{{
-            $t('header.features')
-          }}</router-link>
-        </li>
-        <li class="link">
-          <router-link :to="{ name: 'top', hash: '#s05' }">{{
-            $t('header.pricing')
-          }}</router-link>
-        </li>
-        <li class="link">
-          <router-link :to="{ name: 'corporate' }">{{
-            $t('header.company')
-          }}</router-link>
-        </li>
+      <li class="link">
+        <router-link :to="{ name: 'top', hash: '' }">
+          トップ
+        </router-link>
+      </li>
+      <li class="link">
+        <router-link :to="{ name: 'top', hash: '#s03' }">{{
+          $t('header.features')
+        }}</router-link>
+      </li>
+      <li class="link">
+        <router-link :to="{ name: 'top', hash: '#s05' }">{{
+          $t('header.pricing')
+        }}</router-link>
+      </li>
+      <li class="link">
+        <router-link :to="{ name: 'corporate' }">{{
+          $t('header.company')
+        }}</router-link>
+      </li>
+      <ul class="button-wrapper">
         <li class="link" v-if="$i18n.locale === 'ja'">
-          <router-link to="/login">{{ $t('header.login') }}</router-link>
+          <router-link to="/login" class="button button_line">{{ $t('header.login') }}</router-link>
         </li>
         <!-- 2024/02/17コメントアウト ICCのため -->
         <!-- <li>
@@ -28,41 +34,43 @@
                 <v-icon right>mdi-chevron-down</v-icon>
               </div>
             </template>
-            <v-list style="cursor: pointer">
-              <v-list-item>
-                <v-list-item-title @click="changeLocale('ja')">{{
-                  $t('header.japanese')
-                }}</v-list-item-title>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title @click="changeLocale('en')">{{
-                  $t('header.english')
-                }}</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
-        </li> -->
+<v-list style="cursor: pointer">
+  <v-list-item>
+    <v-list-item-title @click="changeLocale('ja')">{{
+      $t('header.japanese')
+      }}</v-list-item-title>
+  </v-list-item>
+  <v-list-item>
+    <v-list-item-title @click="changeLocale('en')">{{
+      $t('header.english')
+      }}</v-list-item-title>
+  </v-list-item>
+</v-list>
+</v-menu>
+</li> -->
         <li class="link">
           <!-- 日本語の時だけ表示 -->
+
           <template v-if="$i18n.locale === 'ja'">
             <router-link to="signup" class="button">{{
-              $t('header.register')
-            }}</router-link>
+          $t('header.register')
+        }}</router-link>
           </template>
           <!-- その他の言語で表示 -->
+
           <template v-else>
             <router-link to="/en/contact" class="button">{{
-                $t('header.contact')
+            $t('header.contact')
               }}</router-link>
           </template>
         </li>
       </ul>
+    </ul>
   </nav>
 </template>
 
 <style lang="scss" scoped>
-
-.navigation { 
+.navigation {
   justify-self: right;
   align-self: center;
 }
@@ -70,7 +78,7 @@
 .link-list {
   display: grid;
   grid-auto-flow: column;
-  gap: 0 45px;
+  gap: 0 48px;
 }
 
 .link {
@@ -84,16 +92,29 @@
   text-decoration: none;
 }
 
+.button-wrapper {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 0 24px;
+  padding: 0;
+}
+
 .button {
-  padding: 7px 20px 8px;
-  height: 35px;
+  padding: 12px 20px;
+  height: 44px;
   font-size: 14px;
   line-height: 20px;
+  column-gap: 24px;
+}
+
+.button_line {
+  background-color: #fff;
 }
 
 .change-locale-wrap {
   cursor: pointer;
 }
+
 .change-locale-btn {
   color: #057857;
   cursor: pointer;
