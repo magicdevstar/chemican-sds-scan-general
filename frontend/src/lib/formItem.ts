@@ -1189,6 +1189,22 @@ export const section15List = [
     ],
   },
   {
+    text: '労働安全衛生法 ; 安衛法 | 労安法_名称公表化学物質 ; Existing Chemical Substances',
+    value: '労働安全衛生法 ; 安衛法 | 労安法_名称公表化学物質 ; Existing Chemical Substances',
+    lawId: 100020000,
+    regulation1Id: 200020026,
+    regulation2Id: 0,
+    regulation3Id: 0,
+    regulation4Id: 0,
+    regulation5Id: 0,
+    children: [
+      {
+        text: '名称公表化学物質 ; Existing Chemical Substances',
+        value: '名称公表化学物質 ; Existing Chemical Substances',
+      },
+    ],
+  },
+  {
     text: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
     value:
       '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
