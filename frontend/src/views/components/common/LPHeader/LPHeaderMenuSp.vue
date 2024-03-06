@@ -67,7 +67,7 @@
       </v-list>
     </v-navigation-drawer>
 
-    <v-icon v-if="!drawer" size="26" @click="drawer = true" color="primary">
+    <v-icon class="navigation-icon" v-if="!drawer" size="26" @click="drawer = true" color="primary">
       mdi-menu
     </v-icon>
     <v-icon v-if="drawer" size="26" @click="drawer = false" color="primary">
@@ -150,7 +150,9 @@ const scrollToSection = (sectionId) => {
 }
 
 @media only screen and (min-width: 700px) {
-  .navigation-icon {
+
+  .navigation-icon,
+  .close-icon {
     display: none;
   }
 }

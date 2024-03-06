@@ -124,6 +124,10 @@
   .link-list {
     gap: 0 15px;
   }
+
+  .button-wrapper {
+    gap: 0 12px;
+  }
 }
 
 @media only screen and (max-width: 699px) {
