@@ -34,9 +34,7 @@
           {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
         </td>
         <td>{{ user.email }}</td>
-        <td>
-          <span :class="{'with-comma': index < user.departments.length - 1 }" v-for="(department, index) in user.departments">{{ department.name }}</span>
-        </td>
+        <td>{{ getJoinedDepartmentName(user.departments) }}</td>
         <td>{{ user.position }}</td>
         <td>{{ user.phone }}</td>
         <td>{{ formatDate(user.created_at) }}</td>
@@ -174,6 +172,7 @@ import { DateTime } from 'luxon';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
+import { getJoinedDepartmentName } from '@/utils/string';
 
 const props = defineProps({
   users: {

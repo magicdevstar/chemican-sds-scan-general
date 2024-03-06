@@ -110,24 +110,13 @@
         <div v-if="item.created_user">
           <div>{{ item.created_user.last_name }} {{ item.created_user.middle_name }} {{ item.created_user.first_name }}</div>
           <div>
-            <span>部署:</span>
-            <span
-              :class="{'with-comma': index < item.created_user.departments.length - 1 }"
-              v-for="(department, index) in item.created_user.departments"
-            >
-              {{ department.name }}
-            </span>
+            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) }}</span>
           </div>
         </div>
       </template>
       <template v-slot:item.departments="{ item }">
         <div>
-          <span
-            :class="{'with-comma': index < item.departments.length - 1 }"
-            v-for="(department, index) in item.departments"
-          >
-            {{ department.name }}
-          </span>
+          {{ getJoinedDepartmentName(item.departments) }}
         </div>
       </template>
       <template v-slot:item.actions="{ item }">
@@ -177,6 +166,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, reactive } from 'vue';
