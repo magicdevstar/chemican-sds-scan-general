@@ -39,5 +39,5 @@ def test_get_users_normal_user_me(
     current_user = r.json()
     assert current_user
     assert current_user["is_active"] is True
-    assert current_user["role_id"] == RoleId.DEFAULT
+    assert current_user["role_id"] == RoleId.USER_VIEWER
     assert current_user["email"] == customer_company_user_email

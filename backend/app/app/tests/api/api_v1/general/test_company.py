@@ -291,7 +291,7 @@ def test_get_company_user_success(
         assert user["middle_name"] == create_user.middle_name
         assert user["deleted_at"] is None
         assert user["is_active"] is True
-        assert user["role_id"] == RoleId.DEFAULT
+        assert user["role_id"] == RoleId.USER_VIEWER
         assert user["phone"] == create_user.phone
         assert user["position"] == create_user.position
         assert user["department"] == create_user.department

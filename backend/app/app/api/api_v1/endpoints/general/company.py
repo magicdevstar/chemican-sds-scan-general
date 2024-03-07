@@ -463,7 +463,7 @@ def create_company_user(
             company_id=company_id,
             password=password,
             is_active=False,
-            role_id=RoleId.DEFAULT,
+            role_id=RoleId.USER_VIEWER,
         )
         user = crud.user.create(db, obj_in=user_in)
 

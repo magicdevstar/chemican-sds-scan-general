@@ -79,7 +79,7 @@ def create_company_with_user(
             company_id=company_id,
             password=password,
             is_active=False,
-            role_id=RoleId.DEFAULT,
+            role_id=RoleId.USER_VIEWER,
             # TODO: 正規化完了後に削除
             department="",
             position=position,
