@@ -133,7 +133,7 @@
       :materialFormItems.sync="materialFormItems"
       :casFormItems.sync="casFormItems"
       :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
-      :cannotExportCreateSimpleCount.sync="cannotExportCreateSimpleCount"
+      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3"
       :dynamicLists="dynamicLists"
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
@@ -143,6 +143,7 @@
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
+      @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
       @editDynamicListResult="editDynamicListResult"
       @addDynamicListResult="addDynamicListResult"
@@ -209,6 +210,7 @@ import {
   dispatchGetDynamicListResults,
   dispatchGetDynamicLists,
   dispatchGetExportCreateSimple,
+  dispatchGetExportCreateSimpleV3,
   dispatchGetExportDynamicListResults,
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
@@ -294,7 +296,7 @@ export default defineComponent({
     const lastCount = ref<number>(0);
     const companyFiles = ref<Sds[]>([]);
     const canExportCreateSimpleCount = ref<number>(0);
-    const cannotExportCreateSimpleCount = ref<number>(0);
+    const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const reanalysisSdsComment = ref<{
@@ -403,7 +405,7 @@ export default defineComponent({
       showSdsDetailView.value = true;
       isLoadingSds.value = true;
       canExportCreateSimpleCount.value = 0;
-      cannotExportCreateSimpleCount.value = 0;
+      canExportCreateSimpleCountV3.value = 0;
 
       activeSds.value = item;
       await doFetchCompanySds(item.uuid);
@@ -424,6 +426,15 @@ export default defineComponent({
       materialFormItems.value.splice(0);
       casFormItems.value.splice(0);
       for (const product of sds.value.sds_products) {
+        // material_list内のcas_listをcasNumberPatternでマッチングし、1つ以上マッチしたらcanExportCreateSimpleCountV3をインクリメント
+        const casList = product.sds_section3.material_list
+          .map((x) => x.cas_list)
+          .flat()
+          .filter((x) => x.cas_number.match(casNumberPattern));
+        if (casList.length > 0) {
+          canExportCreateSimpleCountV3.value++;
+        }
+
         for (const material of product.sds_section3.material_list) {
           materialFormItems.value.push({
             text: material.material_name,
@@ -437,14 +448,6 @@ export default defineComponent({
             if (cas.cas_number.match(casNumberPattern)) {
               canExportCreateSimpleCount.value++;
             }
-          }
-          // materialの中にcasNumberPatternにマッチするものが一つもない場合は、cannotExportCreateSimpleCountをインクリメントする
-          if (
-            material.cas_list.filter((cas) =>
-              cas.cas_number.match(casNumberPattern)
-            ).length === 0
-          ) {
-            cannotExportCreateSimpleCount.value++;
           }
         }
       }
@@ -1095,7 +1098,58 @@ export default defineComponent({
               .replace(/:/g, '');
 
             link.href = URL.createObjectURL(blob);
-            link.download = `${fileName}_${timestampString}_CREATE SIMPLE.zip`;
+            link.download = `${fileName}_${timestampString}_CREATE SIMPLE v2.5.1.zip`;
+            document.body.appendChild(link);
+
+            link.click();
+
+            document.body.removeChild(link);
+          }
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        dialogShow.value = false;
+      }
+    };
+
+    const exportCreateSimpleV3 = async (sdsId: string): Promise<void> => {
+      try {
+        dialogShow.value = true;
+
+        const res = await dispatchGetExportCreateSimpleV3(store, {
+          sdsId: sdsId,
+        });
+        if (res) {
+          const blob = new Blob([res.data], {
+            type: 'application/zip',
+          });
+
+          const exportSds = companyFiles.value.find((x) => x.uuid === sdsId);
+          if (exportSds) {
+            const link = document.createElement('a');
+
+            const fileName = removeLastPdfExtension(exportSds.name);
+            const now = new Date();
+
+            // 日本のタイムゾーンに変換
+            const japanTime = new Intl.DateTimeFormat('ja-JP', {
+              timeZone: 'Asia/Tokyo',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }).format(now);
+            // YYYY-MM-DD HH:mm:ss 形式に整形
+            const timestampString = japanTime
+              .replace(/\//g, '-')
+              .replace(/\s/, ' ')
+              .replace(/:/g, '');
+
+            link.href = URL.createObjectURL(blob);
+            link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.zip`;
             document.body.appendChild(link);
 
             link.click();
@@ -1244,10 +1298,11 @@ export default defineComponent({
       companyFiles,
       nextUpdateDate,
       exportCreateSimple,
+      exportCreateSimpleV3,
       dialogShow,
       cancelExportCreateSimple,
       canExportCreateSimpleCount,
-      cannotExportCreateSimpleCount,
+      canExportCreateSimpleCountV3,
       reanalysisSdsModalShow,
       openReanalysisSdsModal,
       closeReanalysisSdsModal,
