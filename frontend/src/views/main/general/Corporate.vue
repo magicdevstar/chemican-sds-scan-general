@@ -18,6 +18,20 @@ import Section05 from '@/views/components/views/corporate/Section05.vue'
 
 <style lang="scss" scoped>
 .main {
+  // header size
+  padding-top: 120px;
   overflow-x: hidden;
+  background-repeat: no-repeat;
+  background-position: top -77px right -20px;
+  background-image: url("/img/corporate/hero-bg.png");
+}
+
+@media only screen and (max-width: 699px) {
+  .main {
+    // header size
+    padding-top: 96px;
+    background-size: 633px 586px;
+    background-position: top 67px left 0px;
+  }
 }
 </style>
