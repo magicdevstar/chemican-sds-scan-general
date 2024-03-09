@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="fill-height custom-background" style="height: 760px;">
+  <v-container fluid class="fill-height custom-background">
     <v-row justify="center" align="center">
       <v-col cols="12" md="8" lg="10" class="text-container">
         <h2 class="display-2 font-weight-bold mb-3">
@@ -19,9 +19,10 @@
   </v-container>
 </template>
 
-<style>
+<style lang="scss" scoped>
 .custom-background {
   max-width: 100%;
+  height: 760px;
   background-size: auto 100% !important;
   /* 高さを100%に設定し、幅は自動調整 */
   background-color: #fdfdfd;
@@ -37,6 +38,14 @@
 @media only screen and (min-width: 700px) {
   .custom-background {
     background-image: url("/img/corporate/hero-bg.png");
+  }
+}
+
+
+@media only screen and (min-width: 700px) {
+  .break-on-lg::before {
+    content: "\A";
+    white-space: pre;
   }
 }
 </style>

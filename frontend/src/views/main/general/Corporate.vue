@@ -1,5 +1,5 @@
 <template>
-  <main style="overflow-x: hidden">
+  <main class="main">
     <Section01 />
     <Section02 />
     <Section03 />
@@ -16,28 +16,8 @@ import Section04 from '@/views/components/views/corporate/Section04.vue'
 import Section05 from '@/views/components/views/corporate/Section05.vue'
 </script>
 
-<style>
-.testimonial-wrapper {
-  margin-top: 10px;
-}
-
-.testimonial-wrapper img {
-  height: 25px;
-  margin-right: 20px;
-  margin-bottom: 10px;
-}
-
-@media only screen and (min-width: 700px) {
-  .text-container {
-    padding-left: 70px;
-  }
-}
-
-@media only screen and (min-width: 700px) {
-  .break-on-lg::before {
-    content: "\A";
-    white-space: pre;
-  }
-}
+<style lang="scss" scoped>
+.main {
+  overflow-x: hidden;
 }
 </style>
