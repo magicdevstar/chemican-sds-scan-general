@@ -1,36 +1,25 @@
 <template>
-  <v-container>
-    <v-row>
-      <v-col cols="12">
-        <div color="teal lighten-5" class="pa-5">
-          <h3 class="text-h6 mb-5 text-center font-weight-bold red--text">
-            News
-          </h3>
-          <v-row class="my-5" justify="center">
-            <v-col cols="12" v-for="news in newsList" :key="news.title">
-              <v-card>
-                <v-card-text>
-                  <div class="mb-3">
-                    <span class="mb-3 custom-chip custom-black">
-                      {{ news.category }}
-                    </span>
-                    <span class="ml-3">
-                      {{ news.date }}
-                    </span>
-                  </div>
-                  <span>
-                    <a :href="news.url" target="_blank" class="black--text">
-                      {{ news.title }}
-                    </a>
-                  </span>
-                </v-card-text>
-              </v-card>
-            </v-col>
-          </v-row>
-        </div>
-      </v-col>
-    </v-row>
-  </v-container>
+  <section class="section-04">
+    <h3 class="section-title">
+      News
+    </h3>
+    <div class="news-wrapper">
+      <div class="news" v-for="news in newsList" :key="news.title">
+        <span class="tag tag-black">
+          {{ news.category }}
+        </span>
+        <span class="news-date">
+          {{ news.date }}
+        </span>
+        <a class="news-link" :href="news.url" target="_blank">
+          {{ news.title }}
+        </a>
+      </div>
+      <a class="button button_line news-button" href="" target="_blank">
+        お知らせ一覧はこちら
+      </a>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -63,7 +52,62 @@ const newsList: { title: string, url: string, category: 'セミナー情報' | '
 </script>
 
 <style lang="scss" scoped>
-.custom-chip {
+.section-04 {
+  padding: 80px 32px;
+}
+
+.section-title {
+  padding-bottom: 32px;
+  text-align: center;
+  color: var(--red, #EF4444);
+  font-family: "Noto Sans JP";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 140%;
+  /* 22.4px */
+}
+
+.news-wrapper {
+  max-width: 1024px;
+  margin: auto;
+}
+
+.news {
+  padding: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--400-green, #C1D3D2);
+  background: var(--general-white, #FFF);
+
+  &+.news {
+    margin-top: 8px;
+  }
+}
+
+.news-date {
+  padding-left: 20px;
+  color: var(--600-chemikan-green---text, #1A3C40);
+  font-family: "Noto Sans JP";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.news-link {
+  display: block;
+  margin-top: 20px;
+  color: var(--600-chemikan-green---text, #1A3C40);
+  font-family: "Noto Sans JP";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 160%;
+  /* 25.6px */
+  text-decoration-line: underline;
+}
+
+.tag {
   padding: 5px 10px;
   margin-bottom: 10px;
   font-size: 12px;
@@ -71,9 +115,24 @@ const newsList: { title: string, url: string, category: 'セミナー情報' | '
   text-align: left;
   border-radius: 5px;
 
-  &.custom-black {
-    color: #ffffff;
-    background-color: #000000;
+  &.tag-black {
+    color: #fff;
+    background: var(--600-chemikan-green---text, #1A3C40);
+  }
+}
+
+.news-button {
+  margin-top: 8px;
+  display: inline-block;
+}
+
+@media only screen and (max-width: 699px) {
+  .section-04 {
+    padding: 49px 32px;
+  }
+
+  .section-title {
+    padding-top: 24px;
   }
 }
 </style>
