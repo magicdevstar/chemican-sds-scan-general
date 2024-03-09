@@ -7,67 +7,60 @@
             News
           </h3>
           <v-row class="my-5" justify="center">
-            <v-col cols="12">
+            <v-col cols="12" v-for="news in newsList" :key="news.title">
               <v-card>
                 <v-card-text>
                   <div class="mb-3">
-                    <span class="mb-3 custom-chip-black">コーポレート</span><span class="ml-3">2023-02-21</span>
+                    <span class="mb-3 custom-chip custom-black">
+                      {{ news.category }}
+                    </span>
+                    <span class="ml-3">
+                      {{ news.date }}
+                    </span>
                   </div>
-                  <span><a href="https://prtimes.jp/main/html/rd/p/000000037.000024863.html" target="_blank"
-                      class="black--text">「ケミカン」がICC FUKUOKA
-                      2024のスタートアップ・カタパルトで優勝しました</a></span>
+                  <span>
+                    <a :href="news.url" target="_blank" class="black--text">
+                      {{ news.title }}
+                    </a>
+                  </span>
                 </v-card-text>
               </v-card>
             </v-col>
-            <v-col cols="12">
-              <v-card>
-                <v-card-text>
-                  <div class="mb-3">
-                    <span class="mb-3 custom-chip custom-black">セミナー情報</span><span class="ml-3">2023-02-06</span>
-                  </div>
-                  <span><a href="https://lp.chemican.net/0227seminar-imported-chemicals1" target="_blank"
-                      class="black--text">事例に学ぶ、輸入化学品の管理〜ENEOSマテリアルトレーディング事例紹介〜＜2月27日（火）13:00-14:00
-                      オンライン開催予定＞</a></span>
-                </v-card-text>
-              </v-card>
-            </v-col>
-            <v-col cols="12">
-              <v-card>
-                <v-card-text>
-                  <div class="mb-3">
-                    <span class="mb-3 custom-chip custom-black">コーポレート</span><span class="ml-3">2023-02-05</span>
-                  </div>
-                  <span><a href="https://industry-co-creation.com/news/98564" target="_blank"
-                      class="black--text">日本最大級のビジネス・カンファレンスICC FUKUOKA
-                      2024へ弊社代表清水が登壇予定</a></span>
-                </v-card-text>
-              </v-card>
-            </v-col>
-            <!-- <v-col cols="12">
-                <v-card>
-                  <v-card-text>
-                    <div class="mb-3">
-                      <span class="mb-3 custom-chip-black">セミナー情報</span
-                      ><span class="ml-3">2023-12-12</span>
-                    </div>
-                    <span
-                      ><a
-                        href="https://lp.chemican.net/1212seminar-import0"
-                        target="_blank"
-                        class="black--text"
-                        >安衛法改正でどうなる輸入実務＜12月12日（火）13:00-14:00
-                        オンライン開催＞</a
-                      ></span
-                    >
-                  </v-card-text>
-                </v-card>
-              </v-col> -->
           </v-row>
         </div>
       </v-col>
     </v-row>
   </v-container>
 </template>
+
+<script setup lang="ts">
+const newsList: { title: string, url: string, category: 'セミナー情報' | 'コーポレート', date: string }[] = [
+  {
+    title: '「ケミカン」がICC FUKUOKA 2024のスタートアップ・カタパルトで優勝しました',
+    url: 'https://prtimes.jp/main/html/rd/p/000000037.000024863.html',
+    category: 'コーポレート',
+    date: '2023-02-21'
+  },
+  {
+    title: '事例に学ぶ、輸入化学品の管理〜ENEOSマテリアルトレーディング事例紹介〜＜2月27日（火）13:00-14:00 オンライン開催予定＞',
+    url: 'https://lp.chemican.net/0227seminar-imported-chemicals1',
+    category: 'セミナー情報',
+    date: '2023-02-06'
+  },
+  {
+    title: '日本最大級のビジネス・カンファレンスICC FUKUOKA 2024へ弊社代表清水が登壇予定',
+    url: 'https://industry-co-creation.com/news/98564',
+    category: 'コーポレート',
+    date: '2023-02-05'
+  },
+  // {
+  //   title: '安衛法改正でどうなる輸入実務＜12月12日（火）13:00-14:00 オンライン開催＞',
+  //   url: 'https://lp.chemican.net/1212seminar-import0',
+  //   category: 'セミナー情報',
+  //   date: '2023-12-12'
+  // }
+]
+</script>
 
 <style lang="scss" scoped>
 .custom-chip {
