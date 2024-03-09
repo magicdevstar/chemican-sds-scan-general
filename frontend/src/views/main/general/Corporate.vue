@@ -1,37 +1,6 @@
 <template>
   <main style="overflow-x: hidden">
-    <v-container
-      class="fill-height custom-background"
-      style="height: 760px;
-      fluid
-    }"
-    >
-      <v-row justify="center" align="center">
-        <v-col cols="12" md="8" lg="10" class="text-container">
-          <h2 class="display-2 font-weight-bold mb-3">
-            <span class="text-decoration-none">デジタル化で</span>
-            <span class="red--text">品質保証に変革</span>を
-          </h2>
-          <p class="text-h6">
-            社内業務フローの見直しからITソフトウェアの実装まで、
-            <span class="break-on-lg"
-              >クライアントに最適な方法でDXを推進します。</span
-            >
-          </p>
-          <v-btn
-            href="https://sdsocr.com/#/"
-            target="_blank"
-            class="mt-5"
-            large
-            outlined
-            color="primary"
-          >
-            ケミカンについて詳しく知る
-          </v-btn>
-        </v-col>
-        <v-col cols="12" md="4" lg="2"> </v-col>
-      </v-row>
-    </v-container>
+    <Section01 />
     <v-container>
       <v-row>
         <v-col cols="12">
@@ -51,15 +20,7 @@
             </v-row>
             <br />
             <v-row class="my-5" justify="center">
-              <v-col
-                cols="5"
-                sm="4"
-                md="2"
-                lg="2"
-                v-for="member in teamMembers"
-                :key="member.name"
-                class="mx-md-3"
-              >
+              <v-col cols="5" sm="4" md="2" lg="2" v-for="member in teamMembers" :key="member.name" class="mx-md-3">
                 <div class="text-center">
                   <v-avatar size="120px" class="mb-3 avatar-border">
                     <img :src="member.photo" :alt="member.name" />
@@ -113,13 +74,9 @@
                   <v-card height="120">
                     <v-card-text>
                       <div class="mb-3">
-                        <span class="mb-3 custom-chip-red"
-                          >Digitize all data</span
-                        >
+                        <span class="mb-3 custom-chip-red">Digitize all data</span>
                       </div>
-                      <span class="font-weight-bold"
-                        >品質、安全性、スペック等の全情報を デジタル化する</span
-                      >
+                      <span class="font-weight-bold">品質、安全性、スペック等の全情報を デジタル化する</span>
                     </v-card-text>
                   </v-card>
                 </v-col>
@@ -127,14 +84,10 @@
                   <v-card height="120">
                     <v-card-text>
                       <div class="mb-3">
-                        <span class="mb-3 custom-chip-primary"
-                          >Manage and distribute wisely</span
-                        >
+                        <span class="mb-3 custom-chip-primary">Manage and distribute wisely</span>
                       </div>
 
-                      <span class="font-weight-bold"
-                        >全情報を、サプライチェーン全体で適切に管理、共有する</span
-                      >
+                      <span class="font-weight-bold">全情報を、サプライチェーン全体で適切に管理、共有する</span>
                     </v-card-text>
                   </v-card>
                 </v-col>
@@ -142,14 +95,10 @@
                   <v-card height="120">
                     <v-card-text>
                       <div class="mb-3">
-                        <span class="mb-3 custom-chip-success"
-                          >Comply wisely</span
-                        >
+                        <span class="mb-3 custom-chip-success">Comply wisely</span>
                       </div>
 
-                      <span class="font-weight-bold"
-                        >多様化、複雑化する法令や規格を適切に順守する</span
-                      >
+                      <span class="font-weight-bold">多様化、複雑化する法令や規格を適切に順守する</span>
                     </v-card-text>
                   </v-card>
                 </v-col>
@@ -179,18 +128,11 @@
                 <v-card>
                   <v-card-text>
                     <div class="mb-3">
-                      <span class="mb-3 custom-chip-black">コーポレート</span
-                      ><span class="ml-3">2023-02-21</span>
+                      <span class="mb-3 custom-chip-black">コーポレート</span><span class="ml-3">2023-02-21</span>
                     </div>
-                    <span
-                      ><a
-                        href="https://prtimes.jp/main/html/rd/p/000000037.000024863.html"
-                        target="_blank"
-                        class="black--text"
-                        >「ケミカン」がICC FUKUOKA
-                        2024のスタートアップ・カタパルトで優勝しました</a
-                      ></span
-                    >
+                    <span><a href="https://prtimes.jp/main/html/rd/p/000000037.000024863.html" target="_blank"
+                        class="black--text">「ケミカン」がICC FUKUOKA
+                        2024のスタートアップ・カタパルトで優勝しました</a></span>
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -198,18 +140,11 @@
                 <v-card>
                   <v-card-text>
                     <div class="mb-3">
-                      <span class="mb-3 custom-chip-black">セミナー情報</span
-                      ><span class="ml-3">2023-02-06</span>
+                      <span class="mb-3 custom-chip-black">セミナー情報</span><span class="ml-3">2023-02-06</span>
                     </div>
-                    <span
-                      ><a
-                        href="https://lp.chemican.net/0227seminar-imported-chemicals1"
-                        target="_blank"
-                        class="black--text"
-                        >事例に学ぶ、輸入化学品の管理〜ENEOSマテリアルトレーディング事例紹介〜＜2月27日（火）13:00-14:00
-                        オンライン開催予定＞</a
-                      ></span
-                    >
+                    <span><a href="https://lp.chemican.net/0227seminar-imported-chemicals1" target="_blank"
+                        class="black--text">事例に学ぶ、輸入化学品の管理〜ENEOSマテリアルトレーディング事例紹介〜＜2月27日（火）13:00-14:00
+                        オンライン開催予定＞</a></span>
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -217,18 +152,11 @@
                 <v-card>
                   <v-card-text>
                     <div class="mb-3">
-                      <span class="mb-3 custom-chip-black">コーポレート</span
-                      ><span class="ml-3">2023-02-05</span>
+                      <span class="mb-3 custom-chip-black">コーポレート</span><span class="ml-3">2023-02-05</span>
                     </div>
-                    <span
-                      ><a
-                        href="https://industry-co-creation.com/news/98564"
-                        target="_blank"
-                        class="black--text"
-                        >日本最大級のビジネス・カンファレンスICC FUKUOKA
-                        2024へ弊社代表清水が登壇予定</a
-                      ></span
-                    >
+                    <span><a href="https://industry-co-creation.com/news/98564" target="_blank"
+                        class="black--text">日本最大級のビジネス・カンファレンスICC FUKUOKA
+                        2024へ弊社代表清水が登壇予定</a></span>
                   </v-card-text>
                 </v-card>
               </v-col>
@@ -300,22 +228,10 @@
           </v-col>
           <v-col sm="5" class="hidden-sm-and-down">
             <div class="text-center">
-              <img
-                src="/img/logo.min.svg"
-                alt="ケミカン - SDSを正確にデータ化"
-                width="45%"
-              />
+              <img src="/img/logo.min.svg" alt="ケミカン - SDSを正確にデータ化" width="45%" />
               <br />
-              <img
-                src="/img/corporate/desktop_image.png"
-                alt="ケミカン - イメージ画像"
-                width="70%"
-              />
-              <img
-                src="/img/corporate/F24_STARTPCATAPULT_GOLD.png"
-                alt="ケミカン - STARTPCATAPULT GOLD"
-                width="45%"
-              />
+              <img src="/img/corporate/desktop_image.png" alt="ケミカン - イメージ画像" width="70%" />
+              <img src="/img/corporate/F24_STARTPCATAPULT_GOLD.png" alt="ケミカン - STARTPCATAPULT GOLD" width="45%" />
             </div>
           </v-col>
         </v-row>
@@ -325,6 +241,7 @@
 </template>
 
 <script setup lang="ts">
+import Section01 from '@/views/components/views/corporate/Section01.vue'
 const teamMembers = [
   {
     name: "清水 俊博",
@@ -358,6 +275,7 @@ const teamMembers = [
 .testimonial-wrapper {
   margin-top: 10px;
 }
+
 .testimonial-wrapper img {
   height: 25px;
   margin-right: 20px;
@@ -365,22 +283,18 @@ const teamMembers = [
 }
 
 .custom-background {
-  background-size: auto 100% !important; /* 高さを100%に設定し、幅は自動調整 */
-  background-color: #fdfdfd; /* 背景色 */
-  background-position: right bottom; /* 画像を右下に配置 */
-  background-repeat: no-repeat; /* 画像を繰り返さない */
-  background-size: cover; /* 画像をカバーするように調整 */
-}
-.custom-background {
-  /* width: 100vw; */
-  max-width: 100%;
+  background-size: auto 100% !important;
+  /* 高さを100%に設定し、幅は自動調整 */
+  background-color: #fdfdfd;
+  /* 背景色 */
+  background-position: right bottom;
+  /* 画像を右下に配置 */
+  background-repeat: no-repeat;
+  /* 画像を繰り返さない */
+  background-size: cover;
+  /* 画像をカバーするように調整 */
 }
 
-@media only screen and (min-width: 700px) {
-  .custom-background {
-    background-image: url("/img/corporate/hero-bg.png");
-  }
-}
 @media only screen and (min-width: 700px) {
   .text-container {
     padding-left: 70px;
@@ -399,6 +313,7 @@ const teamMembers = [
   border-color: #0f8277;
   border-radius: 50%;
 }
+
 .custom-chip-red {
   padding: 5px 10px;
   margin-bottom: 10px;
@@ -409,6 +324,7 @@ const teamMembers = [
   color: red;
   border-radius: 5px;
 }
+
 .custom-chip-primary {
   padding: 5px 10px;
   margin-bottom: 10px;
@@ -419,6 +335,7 @@ const teamMembers = [
   color: #0f8277;
   border-radius: 5px;
 }
+
 .custom-chip-success {
   padding: 5px 10px;
   margin-bottom: 10px;
@@ -455,6 +372,7 @@ const teamMembers = [
   padding: 10px 10px;
   height: 70px;
 }
+
 .company-table td {
   min-width: 100px;
   padding-left: 30px;
@@ -468,6 +386,7 @@ const teamMembers = [
 .avatar-border img {
   width: 120px;
   height: 120px;
-  object-fit: cover; /* 画像の比率を保ちつつ、指定された領域に収めます */
+  object-fit: cover;
+  /* 画像の比率を保ちつつ、指定された領域に収めます */
 }
 </style>
