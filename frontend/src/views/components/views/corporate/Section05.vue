@@ -1,82 +1,153 @@
 <template>
-  <div class="custom-primary-background">
-    <v-container>
-      <v-row>
-        <v-col cols="12">
-          <div color="teal lighten-5" class="pa-5">
-            <h3 class="text-h6 mb-5 text-center font-weight-bold red--text">
-              Company
-            </h3>
-          </div>
-        </v-col>
-        <v-col cols="12" sm="7">
-          <table class="company-table">
-            <tbody>
-              <tr>
-                <td class="font-weight-bold">会社名</td>
-                <td>株式会社ケミカン (旧 株式会社Good Moneyger)</td>
-              </tr>
-              <tr>
-                <td class="font-weight-bold">所在地</td>
-                <td>〒104-0045 東京都中央区築地3-7-1 TSUKIJI GRANDE 2F</td>
-              </tr>
-              <tr>
-                <td class="font-weight-bold">設立</td>
-                <td>2015年4月</td>
-              </tr>
-              <tr>
-                <td class="font-weight-bold">資本金</td>
-                <td>6,067万円</td>
-              </tr>
-              <tr>
-                <td class="font-weight-bold">代表者</td>
-                <td>代表取締役 清水 俊博</td>
-              </tr>
-              <tr>
-                <td class="font-weight-bold">事業内容</td>
-                <td>
-                  製品品質情報管理の課題解決・管理業務向けSaaS「ケミカン」の開発・提供
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </v-col>
-        <v-col sm="5" class="hidden-sm-and-down">
-          <div class="text-center">
-            <img src="/img/logo.min.svg" alt="ケミカン - SDSを正確にデータ化" width="45%" />
-            <br />
-            <img src="/img/corporate/desktop_image.png" alt="ケミカン - イメージ画像" width="70%" />
-            <img src="/img/corporate/F24_STARTPCATAPULT_GOLD.png" alt="ケミカン - STARTPCATAPULT GOLD" width="45%" />
-          </div>
-        </v-col>
-      </v-row>
-    </v-container>
+  <div class="section-05">
+    <h3 class="section-title">
+      Company
+    </h3>
+    <div class="content-wrapper">
+      <ul class="company-overview">
+        <li class="company-item">
+          <span class="item-title">会社名</span>
+          <span class="item-description">株式会社ケミカン (旧 株式会社Good Moneyger)</span>
+        </li>
+        <li class="company-item">
+          <span class="item-title">所在地</span>
+          <span class="item-description">〒104-0045 東京都中央区築地3-7-1 TSUKIJI GRANDE 2F</span>
+        </li>
+        <li class="company-item">
+          <span class="item-title">設立</span>
+          <span class="item-description">2015年4月</span>
+        </li>
+        <li class="company-item">
+          <span class="item-title">資本金</span>
+          <span class="item-description">6,067万円</span>
+        </li>
+        <li class="company-item">
+          <span class="item-title">代表者</span>
+          <span class="item-description">代表取締役 清水 俊博</span>
+        </li>
+        <li class="company-item">
+          <span class="item-title">事業内容</span>
+          <span class="item-description">製品含有化学物質の調査・管理業務向けSaaS「ケミカン」の開発・提供</span>
+        </li>
+      </ul>
+      <div class="image-wrapper">
+        <img class="logo" src="/img/logo.min.svg" alt="ケミカン - SDSを正確にデータ化" />
+        <img class="desktop" src="/img/corporate/desktop_image.png" alt="ケミカン - イメージ画像" />
+        <img class="start-catapult" src="/img/corporate/F24_STARTPCATAPULT_GOLD.png" alt="ケミカン - STARTPCATAPULT GOLD" />
+      </div>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-.custom-primary-background {
-  /* width: 100vw; */
-  max-width: 100%;
+.section-05 {
+  padding: 80px 0;
   background-color: #eef8f6;
 }
 
-.company-table {
-  margin-bottom: 100px;
+.section-title {
+  padding-bottom: 32px;
+  text-align: center;
+  color: var(--red, #EF4444);
+  font-family: "Noto Sans JP";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 140%;
+}
 
-  tr {
-    padding: 10px 10px;
-    height: 70px;
-  }
+.content-wrapper {
+  max-width: 1024px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+}
 
-  td {
-    min-width: 100px;
-    padding-left: 30px;
-    border-top: 1px solid #e0e0e0;
-  }
+.company-overview {
+  width: 594px;
+  flex-shrink: 0;
+}
 
-  tr:last-child td {
+.company-item {
+  display: flex;
+  padding: 24px 0;
+  border-top: 1px solid #e0e0e0;
+
+  &:last-child {
     border-bottom: 1px solid #e0e0e0;
+  }
+}
+
+.item-title {
+  flex-basis: 68px;
+  flex-shrink: 0;
+  color: var(--600-chemikan-green---text, #1A3C40);
+  font-family: "Noto Sans JP";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.item-description {
+  padding-left: 40px;
+}
+
+.image-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  width: 186px;
+}
+
+.desktop {
+  width: 331px;
+}
+
+.start-catapult {
+  width: 261px;
+}
+
+@media only screen and (max-width: 930px) {
+  .section-05 {
+    padding: 48px 0;
+  }
+
+  .content-wrapper {
+    flex-direction: column;
+  }
+
+  .company-overview {
+    width: auto;
+    margin: 0 32px;
+  }
+
+  .company-item {
+    padding: 24px 40px;
+    align-items: center;
+  }
+
+  .item-description {
+    padding-left: 32px;
+    word-break: break-all;
+  }
+
+  .logo {
+    padding-top: 24px;
+  }
+
+  .start-catapult {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 699px) {
+  .company-overview {
+    width: 100%;
+    margin: 0;
   }
 }
 </style>
