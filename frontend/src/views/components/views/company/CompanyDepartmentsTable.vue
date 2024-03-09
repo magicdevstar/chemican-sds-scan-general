@@ -36,12 +36,12 @@
                       <v-icon>mdi-pencil</v-icon>
                     </v-btn>
                   </template>
-                  <span>部署名を変更します</span>
+                  <span>部署名を編集します</span>
                 </v-tooltip>
               </template>
               <v-card>
                 <v-card-title class="text-h5 lighten-2">
-                  部署を作成
+                  部署名を編集
                 </v-card-title>
                 <v-card-text>
                   <v-form ref="form" v-model="isValidForm" @input="isValidForm = $event">
