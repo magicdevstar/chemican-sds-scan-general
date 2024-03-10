@@ -22,7 +22,7 @@
       <div class="point-wrapper">
         <div class="point">
           <img class="point-image" src="/img/top/icon_search.min.png" alt="" width="57" height="57" />
-          <div>
+          <div class="point-content">
             <h3 class="point-title">{{ $t('top.convenientSearch') }}</h3>
             <p class="point-description">
               {{ $t('top.searchDescription1') }}
@@ -33,7 +33,7 @@
 
         <div class="point">
           <img class="point-image" src="/img/top/icon_download.min.png" alt="" width="57" height="57" />
-          <div>
+          <div class="point-content">
             <h3 class="point-title">{{ $t('top.batchDownload') }}</h3>
             <p class="point-description">
               {{ $t('top.batchDownloadDescription1') }}
@@ -44,10 +44,11 @@
             </p>
           </div>
         </div>
-
+      </div>
+      <div class="point-wrapper">
         <div class="point">
           <img class="point-image" src="/img/top/icon_write.min.png" alt="" width="57" height="57" />
-          <div>
+          <div class="point-content">
             <h3 class="point-title">{{ $t('top.manualEditing') }}</h3>
             <p class="point-description">
               {{ $t('top.manualEditingDescription1') }}
@@ -59,7 +60,7 @@
 
         <div class="point">
           <img class="point-image" src="/img/top/icon_lock.min.png" alt="" width="57" height="57" />
-          <div>
+          <div class="point-content">
             <h3 class="point-title">{{ $t('top.securityMeasures') }}</h3>
             <p class="point-description">
               {{ $t('top.securityMeasuresDescription1') }}
@@ -68,10 +69,11 @@
             </p>
           </div>
         </div>
-
+      </div>
+      <div class="point-wrapper">
         <div class="point">
           <img class="point-image" src="/img/top/icon_attention.min.png" alt="" width="57" height="57" />
-          <div>
+          <div class="point-content">
             <h3 class="point-title">{{ $t('top.legalCheck') }}</h3>
             <p class="point-description">
               {{ $t('top.legalCheckDescription1') }}
@@ -81,7 +83,7 @@
 
         <div class="point">
           <img class="point-image" src="/img/top/icon_clock.min.png" alt="" width="57" height="57" />
-          <div>
+          <div class="point-content">
             <h3 class="point-title">{{ $t('top.sdsUpdateAlert') }}</h3>
             <p class="point-description">
               {{ $t('top.sdsUpdateAlertDescription1') }}
@@ -113,7 +115,7 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
 <style lang="scss" scoped>
 .section-03 {
   background-color: #eef8f6;
-  padding: 72px 108px 60px;
+  padding: 72px 0 60px;
   width: 100%;
   position: relative;
   overflow: visible;
@@ -121,7 +123,6 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
 
 .content-wrapper {
   margin: 0 auto;
-  max-width: 1440px;
   position: relative;
   overflow: visible;
   z-index: 1;
@@ -160,6 +161,10 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
   text-align: left;
   display: flex;
   align-items: center;
+
+  &:nth-child(odd) {
+    background-color: #FFF;
+  }
 }
 
 .chapter-title-wrapper {
@@ -216,22 +221,36 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
 
 .point-wrapper {
   margin: 60px auto 0;
-  max-width: 1114px;
   width: 100%;
-  display: -webkit-box;
-  display: -ms-flexbox;
   display: flex;
-  -ms-flex-wrap: wrap;
-  flex-wrap: wrap;
-  gap: 34px 34px;
+  flex-direction: row;
+  gap: 0 37px;
 }
 
 .point {
-  background-color: #fff !important;
-  width: calc(50% - 17px);
-  padding: 30px 30px 39px;
   text-align: left;
+  background-color: #fff !important;
+  height: 161px;
+  padding: 43px 0 39px;
   display: flex;
+  flex: 1 0 0;
+
+  &:nth-child(odd) {
+    justify-content: right;
+    padding-right: 60px;
+    border-top-right-radius: 80px;
+    border-bottom-right-radius: 80px;
+
+    .point-content {
+      width: 400px;
+    }
+  }
+
+  &:nth-child(even) {
+    padding-left: 123px;
+    border-top-left-radius: 80px;
+    border-bottom-left-radius: 80px;
+  }
 }
 
 .point-image {
@@ -350,10 +369,37 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
   }
 }
 
-@media only screen and (min-width: 700px) and (max-width: 960px) {
+@media only screen and (max-width: 960px) {
   .section-03 {
     padding-left: 30px;
     padding-right: 30px;
+  }
+
+  .point-wrapper {
+    margin-top: 39px;
+    flex-direction: column;
+    gap: 30px 0;
+  }
+
+  .point {
+    width: 100%;
+    height: auto;
+
+    &:nth-child(odd) {
+      padding: 30px 20px 34px;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+
+      .point-content {
+        width: auto;
+      }
+    }
+
+    &:nth-child(even) {
+      padding: 30px 20px 34px;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
   }
 }
 
@@ -383,22 +429,15 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
   .chapter {
     padding: 20px 0;
     flex-wrap: wrap;
+
+    &:nth-child(odd) {
+      background-color: transparent;
+    }
   }
 
   .chapter-description {
     margin-top: 3px;
     padding-left: 129px;
-    width: 100%;
-  }
-
-  .point-wrapper {
-    margin-top: 39px;
-    flex-direction: row;
-    gap: 30px 0;
-  }
-
-  .point {
-    padding: 30px 20px 34px;
     width: 100%;
   }
 
