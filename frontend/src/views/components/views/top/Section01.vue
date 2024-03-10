@@ -40,34 +40,16 @@
         </ul>
       </div>
       <div class="picture-content">
-        <div :class="['back-image', $i18n.locale === 'ja' ? 'ja-image' : 'en-image']">
-          <!-- 日本語の時だけ表示 -->
-
-          <template v-if="$i18n.locale === 'ja'">
-            <a href="/files/sample.xlsx" target="_blank" class="popup-image popup-1">
-              <img src="/img/top/icon_download.min.png" alt="" />
-              <div>
-                <h2 class="popup-title">{{ $t('top.downloadExcel') }}</h2>
-                <p class="popup-description">{{ $t('top.viewSample') }}</p>
-              </div>
-            </a>
-          </template>
-          <router-link :to="{ name: 'top', hash: '#s03' }" class="popup-image popup-2">
-            <img src="/img/top/icon_data.min.png" alt="" />
-            <div>
-              <h2 class="popup-title">{{ $t('top.dataizeSevenChapters') }}</h2>
-              <p class="popup-description">{{ $t('top.itemList') }}</p>
-            </div>
-          </router-link>
-        </div>
+        <img class="pc-image" src="/img/top/first-visual-pc.min.png" />
+        <img class="sp-image" src="/img/top/first-visual-sp.min.png" />
       </div>
     </div>
     <div class="bg-circle circle-1"></div>
+    <div class="bg-circle-line circle-line-1"></div>
     <div class="bg-circle circle-2"></div>
     <div class="bg-circle circle-3"></div>
     <div class="bg-circle circle-4"></div>
     <div class="bg-circle circle-5"></div>
-    <div class="bg-circle circle-6"></div>
     <div class="bg-circle circle-7"></div>
     <div class="bg-circle circle-8"></div>
     <div class="bg-circle circle-9"></div>
@@ -92,30 +74,29 @@
 }
 
 .main-content {
-  min-width: 595px;
-  width: 595px;
+  min-width: 434px;
   text-align: left;
   position: relative;
-  padding: 60px 20px 60px 108px;
+  margin: 60px 0 60px 108px;
   justify-self: right;
 
   .content-title {
     font-weight: 700;
-    font-size: 46px;
-    line-height: 145.652173913%;
+    font-size: 48px;
+    line-height: 140%;
   }
 
   .description {
-    margin-top: 29px;
+    margin-top: 16px;
     font-weight: 400;
     font-size: 16px;
     line-height: 143.75%;
   }
 
   .button-wrapper {
-    margin-top: 28px;
+    margin-top: 40px;
     display: flex;
-    gap: 0 18px;
+    gap: 0 16px;
     padding-left: 0px !important;
   }
 }
@@ -125,77 +106,14 @@
   position: relative;
   overflow: visible;
 
-  .back-image {
-    background-size: 814px auto;
-    background-repeat: no-repeat;
-    max-width: 814px;
-    width: 100%;
-    height: 540px;
-    text-align: left;
-    position: relative;
-    overflow: visible;
+  .pc-image {
+    width: 920px;
+    margin-left: -19px;
+    margin-top: -120px;
   }
 
-  .ja-image {
-    background-image: url(/img/top/first-visual.min.png);
-
-  }
-
-  .en-image {
-    background-image: url(/img/top/first-visual.en.png);
-  }
-
-  .popup-image {
-    background: #fff;
-    -webkit-box-shadow: 0px 4px 40px rgba(26, 60, 64, 0.12);
-    box-shadow: 0px 4px 40px rgba(26, 60, 64, 0.12);
-    border-radius: 12px;
-    padding: 20px;
-    width: 360px;
-    text-align: left;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 0 15px;
-    position: absolute;
-    z-index: 1;
-
-    .popup-title {
-      font-weight: 700;
-      font-size: 14px;
-      line-height: 23px;
-      text-decoration: none;
-      color: #5d6f68;
-    }
-
-    .popup-description {
-      margin-top: 5px;
-      font-weight: 400;
-      font-size: 14px;
-      line-height: 17px;
-      text-decoration-line: underline;
-      color: #0f8277;
-    }
-  }
-
-  .popup-1 {
-    bottom: -27px;
-    left: 85px;
-
-    img {
-      width: 57px;
-      height: 57px;
-    }
-  }
-
-  .popup-2 {
-    top: 256px;
-    right: -69px;
-
-    img {
-      width: 57px;
-      height: 57px;
-    }
+  .sp-image {
+    display: none;
   }
 }
 
@@ -204,6 +122,13 @@
   height: 60px;
   top: 121px;
   left: calc(50% - 742px);
+}
+
+.circle-line-1 {
+  width: 29px;
+  height: 29px;
+  top: 183px;
+  left: calc(50% - 693px);
 }
 
 .circle-2 {
@@ -232,6 +157,7 @@
   height: 30px;
   top: 33px;
   left: calc(50% - 18px);
+  display: none;
 }
 
 .circle-6 {
@@ -306,9 +232,31 @@
 }
 
 @media only screen and (max-width: 960px) {
+  .section-01 {
+    padding: 145px 36px 37px;
+  }
+
+  .content-wrapper {
+    display: block;
+  }
+
+  .main-content {
+    padding: 0;
+    width: 100%;
+  }
+
+  .content-title {
+    font-size: 30px;
+    line-height: normal;
+  }
+
   .picture-content {
-    .popup-image {
+    .pc-image {
       display: none;
+    }
+
+    .sp-image {
+      display: inline;
     }
   }
 }
@@ -320,18 +268,9 @@
 }
 
 @media only screen and (max-width: 699px) {
-  .section-01 {
-    padding: 145px 0 37px;
-  }
-
-  .content-wrapper {
-    padding-left: 30px;
-    padding-right: 30px;
-    display: block;
-  }
 
   .main-content {
-    padding: 0;
+    margin: 0;
     min-width: 10px;
     width: 100%;
 
@@ -347,7 +286,13 @@
     }
 
     .button-wrapper {
+      justify-content: center;
       margin-top: 35px;
+
+      .button {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
     }
   }
 
@@ -386,10 +331,7 @@
   .circle-5 {
     top: 23px;
     left: calc(50% - 3px);
-  }
-
-  .circle-6 {
-    display: none;
+    display: block;
   }
 
   .circle-7 {

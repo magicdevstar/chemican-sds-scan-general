@@ -375,7 +375,7 @@ a.button {
 }
 .button_line,
 a.button_line {
-  background: rgba(255, 255, 255, 0);
+  background-color: white;
   color: #0f8277 !important;
 }
 
@@ -386,6 +386,16 @@ a.button_line {
   height: 64px;
   display: block;
   position: absolute;
+}
+
+.bg-circle-line {
+  border: #ddebea 3px solid;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
 }
 
 .general-header {
