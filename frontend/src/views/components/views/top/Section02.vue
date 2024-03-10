@@ -26,16 +26,20 @@
         <br />
         {{ $t('top.dataizationDescription3') }}
       </p>
-      <br />
-      <p class="testimonial-title">
-        {{ $t('top.companyTestimonials') }}
-      </p>
-      <div class="testimonial-wrapper">
+    </div>
+    <div class="testimonial-wrapper">
+      <div class="testimonial-scroller">
         <img src="/img/top/kao_logo.png" />
         <img src="/img/top/tok_logo.png" />
         <img src="/img/top/emtr_logo.png" />
+        <img src="/img/top/suwa_logo.png" />
+        <img src="/img/top/shinagawa_logo.png" />
+        <img src="/img/top/kishu_logo.png" />
       </div>
-      <div class="testimonial-wrapper">
+      <div class="testimonial-scroller">
+        <img src="/img/top/kao_logo.png" />
+        <img src="/img/top/tok_logo.png" />
+        <img src="/img/top/emtr_logo.png" />
         <img src="/img/top/suwa_logo.png" />
         <img src="/img/top/shinagawa_logo.png" />
         <img src="/img/top/kishu_logo.png" />
@@ -96,18 +100,34 @@
   }
 }
 
-.testimonial-title {
-  font-weight: 700;
-  line-height: 143.3333333333%;
+@keyframes infinity-scroll-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 .testimonial-wrapper {
-  margin-top: 10px;
+  width: 100%;
+  padding: 48px;
+  gap: 0 40px;
+  display: flex;
+  overflow: hidden;
+}
+
+.testimonial-scroller {
+  display: flex;
+  gap: 0 40px;
+  list-style: none;
+  padding: 0;
+  animation: infinity-scroll-left 32s infinite linear 0.5s both;
+  flex: 1 0 auto;
 
   img {
-    height: 25px;
-    margin-right: 20px;
-    margin-bottom: 10px;
+    height: 44px;
   }
 }
 
