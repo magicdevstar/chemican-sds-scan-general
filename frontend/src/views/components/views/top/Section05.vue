@@ -147,13 +147,13 @@
         </div>
       </div>
     </div>
-    <div class="bg-circle price--bg1"></div>
-    <div class="bg-circle price--bg2"></div>
-    <div class="bg-circle price--bg3"></div>
-    <div class="bg-circle price--bg4"></div>
-    <div class="bg-circle price--bg5"></div>
-    <div class="bg-circle price--bg6"></div>
-    <div class="bg-circle price--bg7"></div>
+    <div class="bg-circle circle-1"></div>
+    <div class="bg-circle circle-2"></div>
+    <div class="bg-circle circle-3"></div>
+    <div class="bg-circle circle-4"></div>
+    <div class="bg-circle circle-5"></div>
+    <div class="bg-circle circle-6"></div>
+    <div class="bg-circle circle-7"></div>
   </section>
 </template>
 
