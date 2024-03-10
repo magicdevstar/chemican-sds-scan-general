@@ -85,11 +85,11 @@ const teamMembers = [
 }
 
 .background-wrapper {
-  width: 2680px;
+  width: 150vw;
   position: absolute;
   height: 711px;
   overflow: hidden;
-  left: calc(50% - 1340px);
+  left: calc(50% - 75vw);
 
   .background-circle {
     height: 1422px;
