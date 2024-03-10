@@ -161,21 +161,28 @@
   display: none;
 }
 
-@media only screen and (min-width: 700px) and (max-width: 960px) {
+@media only screen and (max-width: 960px) {
+
   .content-wrapper {
-    padding-left: 30px;
-    padding-right: 30px;
+    padding: 51px 30px 60px;
+    background: linear-gradient(148deg, #FFF 37.54%, #EEF8F6 84.95%);
   }
 
   .image-wrapper {
-    left: 626px;
+    margin-top: 40px;
+    position: relative;
+    top: auto;
+    left: auto;
+
+    img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+    }
   }
 }
 
 @media only screen and (max-width: 699px) {
-  .content-wrapper {
-    padding: 51px 30px 60px;
-  }
 
   .content-title {
     font-size: 20px;
@@ -190,19 +197,6 @@
     margin-top: 23px;
     font-size: 16px;
     line-height: 162.5%;
-  }
-
-  .image-wrapper {
-    margin-top: 40px;
-    position: relative;
-    top: auto;
-    left: auto;
-
-    img {
-      width: auto;
-      height: auto;
-      max-width: 100%;
-    }
   }
 
   .circle-1 {
