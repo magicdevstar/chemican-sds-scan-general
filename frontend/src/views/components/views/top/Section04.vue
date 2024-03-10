@@ -1,13 +1,12 @@
 <template>
   <section class="section-04" id="s04">
+    <h2 class="content-title">
+      {{ $t('top.reasonsToChoose') }}
+    </h2>
+    <p class="content-description">
+      {{ $t('top.dataAccuracy') }}
+    </p>
     <div class="content-wrapper">
-      <h2 class="content-title">
-        {{ $t('top.reasonsToChoose') }}
-      </h2>
-      <p class="content-description">
-        {{ $t('top.dataAccuracy') }}
-      </p>
-
       <div class="point-wrapper">
         <div class="point point-1">
           <h3 class="point-title">
@@ -37,31 +36,23 @@
             {{ $t('top.manualCheckDescription1') }}
           </p>
         </div>
+
       </div>
+      <img src="/img/top/wave.svg" class="background-wave" />
     </div>
-    <div class="bg-circle choose--bg1"></div>
-    <div class="bg-circle choose--bg2"></div>
+
+    <div class="bg-circle circle-1"></div>
+    <div class="bg-circle circle-2"></div>
   </section>
 </template>
 
 <style lang="scss" scoped>
 .section-04 {
-  background: url(/img/top/choose_wave.min.png) no-repeat center 100%;
-  background-size: contain;
-  padding: 0;
+  background: linear-gradient(180deg, #FFF -8.35%, #EEF8F6 50.88%, #FFF 117.26%);
+  padding: 85px 0 94px;
   width: 100%;
   position: relative;
   overflow: visible;
-}
-
-.content-wrapper {
-  margin: 0 auto;
-  padding: 85px 30px 98px;
-  max-width: 1440px;
-  text-align: center;
-  position: relative;
-  overflow: visible;
-  z-index: 1;
 }
 
 .content-title {
@@ -77,16 +68,27 @@
   line-height: 143.75%;
 }
 
+.content-wrapper {
+  position: relative;
+}
+
+.background-wave {
+  width: 100%;
+  position: absolute;
+  top: 62px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
 .point-wrapper {
   margin: 62px auto 0;
   max-width: 1138px;
   width: 100%;
-  display: -webkit-box;
-  display: -ms-flexbox;
+  position: relative;
   display: flex;
-  -webkit-box-pack: justify;
-  -ms-flex-pack: justify;
   justify-content: space-between;
+  z-index: 1;
 }
 
 .point {
@@ -147,9 +149,6 @@
 }
 
 @media only screen and (min-width: 700px) and (max-width: 960px) {
-  .section-04 {
-    background-position: center 80%;
-  }
 
   .content-wrapper {
     padding-left: 30px;
@@ -164,6 +163,15 @@
 }
 
 @media only screen and (max-width: 890px) {
+  .section-04 {
+    padding: 52px 37px 39px;
+    background: none;
+  }
+
+  .background-wave {
+    display: none;
+  }
+
   .point-wrapper {
     margin-top: 36px;
     flex-direction: column;
@@ -180,13 +188,6 @@
 }
 
 @media only screen and (max-width: 699px) {
-  .section-04 {
-    background-image: none;
-  }
-
-  .content-wrapper {
-    padding: 51px 30px 60px;
-  }
 
   .content-title {
     text-align: left;
