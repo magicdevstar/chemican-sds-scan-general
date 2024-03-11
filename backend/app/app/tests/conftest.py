@@ -2330,6 +2330,7 @@ def create_sds_assort() -> Sds:
                         regulation4_id=200000000,
                         regulation5_id=200000000,
                         applicable=True,
+                        text="AI入力",
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
                                 sds_id=customer_company_sds_uuid,
@@ -3548,6 +3549,7 @@ def create_sds_second_check_done() -> Sds:
                         regulation4_id=200000000,
                         regulation5_id=200000000,
                         applicable=True,
+                        text="AI入力",
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
                                 sds_id=customer_company_sds_uuid,
@@ -3852,6 +3854,7 @@ def create_sds_second_check_done2() -> Sds:
                         regulation4_id=200000000,
                         regulation5_id=200000000,
                         applicable=True,
+                        text="AI入力",
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
                                 sds_id=customer_company_sds_uuid,
