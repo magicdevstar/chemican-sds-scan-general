@@ -19,6 +19,9 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
+  CompanyTagCreateRequestBody,
+  CompanyTagCreateResponse,
+  CompanyTagUpdateRequestBody
 } from '@/interfaces/api/general/company';
 import {
   GetDynamicList,
@@ -525,4 +528,40 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+
+  async createCompanyTag(
+    token: string,
+    companyId: string,
+    data: CompanyTagCreateRequestBody
+  ) {
+    console.log(data);
+    return axios.post<CompanyTagCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/tags`,
+      data,
+      authHeaders(token)
+    );
+    console.log(data, token, companyId);
+  },
+
+  async getCompanyTag(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/tags`,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyTag(token: string, id: number) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/tags/${id}`,
+      authHeaders(token)
+    );
+  },
+
+  async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
+    return axios.put<CompanyTagUpdateRequestBody>(
+      `${apiUrl}/api/v1/companies/tags/${data.id}`,
+      {name: data.name},
+      authHeaders(token)
+    );
+  }
 };

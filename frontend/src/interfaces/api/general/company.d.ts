@@ -1190,3 +1190,19 @@ export interface CompanySdsIndexResponse {
     assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
   }>;
 }
+
+export interface CompanyTagCreateRequestBody {
+  name: string;
+}
+
+export interface CompanyTagUpdateRequestBody {
+  id: number;
+  name: string;
+}
+
+export interface CompanyTagCreateResponse {
+  name: string;
+  company_id: string;
+  created_at: Date | null;
+  updated_at: Date | null;
+}

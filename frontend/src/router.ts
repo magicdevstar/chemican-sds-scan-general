@@ -213,6 +213,14 @@ export default new Router({
             ),
         },
         {
+          path: 'company/tags',
+          name: 'companyTags',
+          component: () =>
+            import(
+              /* webpackChunkName: "company-tags" */ './views/main/general/CompanyTags.vue'
+            ),
+        },
+        {
           path: 'company/whitelist_ips',
           name: 'companyWhitelistIps',
           component: () =>
