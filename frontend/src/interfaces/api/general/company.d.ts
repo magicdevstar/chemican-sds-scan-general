@@ -472,6 +472,7 @@ export interface UpdateCompanySdsRequestBody {
       regulation4_id: number;
       regulation5_id: number;
       applicable: boolean;
+      text: string;
       deleted_at: string | null;      
       material_list: Array<{
         id: number;
@@ -798,6 +799,7 @@ export interface CompanySdsShowResponse {
         regulation4_id: number;
         regulation5_id: number;        
         applicable: boolean;
+        text: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -1147,6 +1149,7 @@ export interface CompanySdsIndexResponse {
         regulation4_id: number;
         regulation5_id: number;
         applicable: boolean;
+        text: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

@@ -233,6 +233,7 @@ export const NewSdsSection15: SdsSection15 = {
   sds_id: '',
   sds_product_id: 0,
   applicable: false,
+  text: '',
   law_id: 0,
   regulation1_id: 0,
   regulation2_id: 0,

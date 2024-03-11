@@ -1048,6 +1048,7 @@ export default defineComponent({
                 regulation4_id: section15.regulation4_id,
                 regulation5_id: section15.regulation5_id,
                 applicable: section15.applicable,
+                text: section15.text,
                 deleted_at: section15.deleted_at,
                 material_list: section15.material_list.map((material) => {
                   return {

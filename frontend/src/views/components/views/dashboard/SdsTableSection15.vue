@@ -532,6 +532,7 @@ const parseSection15 = (section15: SdsSection15): void => {
   updatedSection15.applicable = section15.applicable;
   updatedSection15.material_list = structuredClone(section15.material_list);
   updatedSection15.law_id = section15.law_id;
+  updatedSection15.text = section15.text;
   updatedSection15.regulation1_id = section15.regulation1_id;
   updatedSection15.regulation2_id = section15.regulation2_id;
   updatedSection15.regulation3_id = section15.regulation3_id;
@@ -558,6 +559,7 @@ const addSection15 = (): void => {
     regulation3_id: newSection15.regulation3_id,
     regulation4_id: newSection15.regulation4_id,
     regulation5_id: newSection15.regulation5_id,
+    text: newSection15.text,
     applicable: newSection15.applicable,
     created_at: DateTime.utc().toString(),
     updated_at: DateTime.utc().toString(),
@@ -576,6 +578,7 @@ const clearNewSection15Form = () => {
   newSection15.regulation3_id = 0;
   newSection15.regulation4_id = 0;
   newSection15.regulation5_id = 0;
+  newSection15.text = '';
   newSection15.material_list.splice(0);
   newSection15.deleted_at = null;
 };

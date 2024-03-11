@@ -466,6 +466,7 @@ export const useSdsComposable = (): any => {
               regulation4_id: section15.regulation4_id,
               regulation5_id: section15.regulation5_id,
               applicable: section15.applicable,
+              text: section15.text,
               created_at: section15.created_at,
               updated_at: section15.updated_at,
               deleted_at: section15.deleted_at,
