@@ -4,7 +4,6 @@ import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
 import {
   dispatchUpdateCompanyTag,
-  dispatchUpdateUserProfile,
   dispatchCreateCompanyTag,
   dispatchDeleteCompanyTag,
   dispatchGetCompanyTag,
@@ -27,7 +26,7 @@ export const useTagComposable = (): any => {
   const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);
   const newTagForm = reactive<CompanyTagFormData>({
-    name: "",
+    name: '',
   });
   const tags = ref<Array<Tag>>([]);
 
