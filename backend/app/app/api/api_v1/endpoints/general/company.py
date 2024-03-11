@@ -35,9 +35,10 @@ from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
+from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
-                     HTTPException, Path, Query)
+                     HTTPException, Path, Query, Request)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -2007,6 +2008,107 @@ def get_company_sds(
 
         res = jsonable_encoder({"sds": sds, })
         return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.post("/{company_id}/tags", response_model=schemas.tag.TagResponse)
+def creat_company_tag(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    name: str = Body(""),
+    extra: str = Body(""),
+) -> Any:
+    try:
+        tag = crud.tag.get_by_name(db, name=name)
+        if tag:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "The tag with this tagname already exists in the system."}
+            )
+        
+        tag_in = TagCreate(
+            company_id=company_id,
+            name=name
+        )
+        tag = crud.tag.create(db, obj_in=tag_in)
+
+        db.commit()
+
+        tag_response = schemas.tag.TagResponse(
+            company_id=tag.company_id,
+            name=tag.name,
+            id=tag.id,
+            created_at=tag.created_at,
+            updated_at=tag.updated_at,
+        )
+
+        return tag_response
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.get("/{company_id}/tags", response_model=List[schemas.tag.TagResponse],)
+def get_company_tags(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+) -> Any:
+    try:
+        tags = crud.tag.get_company_tags(db = db, company_id=company_id)
+        res = jsonable_encoder(tags)
+        return JSONResponse(content = res)
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.delete("/tags/{id}", response_model=schemas.tag.TagResponse)
+def delete_tag(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int = Path(...),
+) -> Any:
+    try:
+        tag = crud.tag.get_by_id(db, id=id)
+        if tag is None:
+            return JSONResponse(status_code=400, content="This tag doesn't exist in the database.",)
+
+        tag = crud.tag.delete(db, id=id)
+        db.commit()
+
+        return JSONResponse(status_code=200, content="succesful")
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.put("/tags/{id}", response_model=schemas.tag.TagResponse)
+def update_tag(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int = Path(...),
+    update_data: schemas.tag.TagUpdateRequest = Body(...),
+) -> Any:
+    try:
+        name = update_data.name
+        tag = crud.tag.get_by_id(db, id=id)
+        if tag is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        tag = crud.tag.update(db, id=id, name=name)
+
+        db.commit()
+        
+        return JSONResponse(status_code=200, content="succesful")
 
     except Exception as e:
         db.rollback()
