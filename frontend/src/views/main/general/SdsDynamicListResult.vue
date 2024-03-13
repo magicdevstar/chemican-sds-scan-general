@@ -1015,7 +1015,7 @@ export default defineComponent({
               ),
               cause: x.cause,
               created_user: x.sds.created_user,
-              created_department: x.sds.created_department,
+              departments: x.sds.departments,
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
               created_at: x.created_at,

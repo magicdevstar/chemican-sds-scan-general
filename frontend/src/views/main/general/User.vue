@@ -8,8 +8,9 @@
         :lastName.sync="user.last_name"
         :middleName.sync="user.middle_name"
         :phone.sync="user.phone"
-        :department.sync="user.department"
+        :departments.sync="user.departments"
         :position.sync="user.position"
+        :selectableDepartments="selectableDepartments"
         @update:isValidForm="isValidForm = $event"
       />
     </div>
@@ -29,16 +30,21 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { store } from '@/store/index';
-
-import { dispatchGetUserProfile } from '@/store/main/actionsMain';
+import { readCompany, readDepartments } from '@/store/main/getters';
+import { dispatchGetCompanyDepartments, dispatchGetUserProfile } from '@/store/main/actionsMain';
 import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 
+const selectableDepartments = computed(() => readDepartments(store));
+
 const { isValidForm, isLoading, user, updateUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
   await dispatchGetUserProfile(store);
+  await dispatchGetCompanyDepartments(store,  {
+    companyId: readCompany(store)['uuid'],
+  });
 });
 </script>

@@ -2,6 +2,10 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
+  CompanyDepartmentCreateRequestBody,
+  CompanyDepartmentCreateResponse,
+  CompanyDepartmentUpdateRequestBody,
+  CompanyDepartmentUpdateResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
   CompanySdsIndexResponse,
@@ -16,10 +20,12 @@ import {
   CompanyWhitelistIpCreateRequestBody,
   CompanyWhitelistIpCreateResponse,
   CreateBillingPortalSessionRequestBody,
+  CreateCompanySdsRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
+import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
   GetDynamicList,
   GetDynamicLists,
@@ -35,6 +41,7 @@ import {
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
+  CompanyUsersShowResponse,
   UserShowResponse,
   UserUpdateRequestBody,
   UserUpdateResponse,
@@ -95,6 +102,46 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async getCompanyDepartments(token: string, companyId: string) {
+    return axios.get<DepartmentShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments`,
+      authHeaders(token)
+    );
+  },
+  async createCompanyDepartment(
+    token: string,
+    companyId: string,
+    data: CompanyDepartmentCreateRequestBody
+  ) {
+    return axios.post<CompanyDepartmentCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async updateCompanyDepartment(
+    token: string,
+    companyId: string,
+    departmentId: string,
+    data: CompanyDepartmentUpdateRequestBody
+  ) {
+    return axios.put<CompanyDepartmentUpdateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async deleteCompanyDepartment(
+    token: string,
+    companyId: string,
+    departmentId: string,
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
+      authHeaders(token)
+    );
+  },
+
   async getMe(token: string) {
     return axios.get<UserShowResponse>(
       `${apiUrl}/api/v1/users/me`,
@@ -159,7 +206,7 @@ export const generalApi = {
   },
 
   async getCompanyUser(token: string, companyId: string) {
-    return axios.get(
+    return axios.get<CompanyUsersShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/users`,
       authHeaders(token)
     );
@@ -329,11 +376,11 @@ export const generalApi = {
   async createSdses(
     token: string,
     companyId: string,
-    sdsList: Array<CreateCompanySdsRequestUnit>
+    data: CreateCompanySdsRequestBody
   ) {
     return axios.post(
       `${apiUrl}/api/v1/companies/${companyId}/sdses`,
-      sdsList,
+      data,
       authHeaders(token)
     );
   },

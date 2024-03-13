@@ -205,6 +205,14 @@ export default new Router({
             ),
         },
         {
+          path: 'company/departments',
+          name: 'companyDepartments',
+          component: () =>
+            import(
+              /* webpackChunkName: "company-departments" */ './views/main/general/CompanyDepartments.vue'
+              ),
+        },
+        {
           path: 'company/users',
           name: 'companyUsers',
           component: () =>

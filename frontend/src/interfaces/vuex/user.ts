@@ -1,3 +1,5 @@
+import { Department } from '@/interfaces/model/general/department';
+
 export interface User {
   uuid: string;
   first_name: string;
@@ -5,7 +7,7 @@ export interface User {
   middle_name: string;
   email: string;
   phone: string;
-  department: string;
+  departments: Department[];
   position: string;
   company_id: string;
   is_active: boolean;

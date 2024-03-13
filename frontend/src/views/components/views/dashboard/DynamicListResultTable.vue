@@ -94,11 +94,15 @@
             {{ item.created_user.middle_name }}
             {{ item.created_user.first_name }}
           </div>
-          <div>部署: {{ item.created_user.department }}</div>
+          <div>
+            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) }}</span>
+          </div>
         </div>
       </template>
-      <template v-slot:item.created_department="{ item }">
-        <div>{{ item.created_department }}</div>
+      <template v-slot:item.departments="{ item }">
+        <div>
+          {{ getJoinedDepartmentName(item.departments) }}
+        </div>
       </template>
       <template v-slot:footer.page-text> </template>
     </v-data-table>
@@ -107,6 +111,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
@@ -244,7 +249,7 @@ const headers = [
   },
   {
     text: '担当部署',
-    value: 'created_department',
+    value: 'departments',
     sortable: false,
     width: '120px',
   },
