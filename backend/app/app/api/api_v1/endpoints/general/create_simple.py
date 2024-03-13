@@ -196,7 +196,7 @@ def get_create_simple_files_v3(
         cannot_create_count = 0
         CAS_REGEX = r"^\d{1,7}-\d{2}-\d$"
 
-        for product in sds.sds_products:
+        for idx, product in enumerate(sds.sds_products):
             material_list = product.sds_section3.material_list
             # 正規表現でCAS番号をチェック
             cas_list = [{
@@ -216,7 +216,7 @@ def get_create_simple_files_v3(
             # concentrationを降順にソートし、10個で切り取る（CREATE-SIMPLE v3.0の上限）
             cas_list = sorted(cas_list, key=lambda x: x["concentration"], reverse=True)[:10]
 
-            output_file_name = f"{product.name}.xlsm"
+            output_file_name = f"CREATE-SIMPLE_v3.0_{idx + 1}.xlsx"
             output_file_path = os.path.join(temp_dir, output_file_name)
 
             shutil.copy(f"app/files/CREATE-SIMPLE_v3.0_{len(cas_list)}.xlsm", output_file_path)
