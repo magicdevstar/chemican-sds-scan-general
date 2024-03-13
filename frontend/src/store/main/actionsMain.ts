@@ -1430,9 +1430,42 @@ export const actionsMain = {
     }
   },
 
+  async actionGetExportCreateSimpleV3(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getExportCreateSimpleV3(
+        context.state.token,
+        payload.sdsId
+      );
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
   async actionCancelExportCreateSimple(context: MainContext) {
     try {
       const response = await generalApi.cancelCreateSimpleExportRequest();
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionCancelExportCreateSimpleV3(context: MainContext) {
+    try {
+      const response = await generalApi.cancelCreateSimpleV3ExportRequest();
       return response;
     } catch (error) {
       // @ts-ignore
@@ -1695,8 +1728,14 @@ export const dispatchRequestDynamicList = dispatch(
 export const dispatchGetExportCreateSimple = dispatch(
   actionsMain.actionGetExportCreateSimple
 );
+export const dispatchGetExportCreateSimpleV3 = dispatch(
+  actionsMain.actionGetExportCreateSimpleV3
+);
 export const dispatchCancelCreateSimpleExportRequest = dispatch(
   actionsMain.actionCancelExportCreateSimple
+);
+export const dispatchCancelCreateSimpleV3ExportRequest = dispatch(
+  actionsMain.actionCancelExportCreateSimpleV3
 );
 export const dispatchCreateReanalysisSds = dispatch(
   actionsMain.actionCreateReanalysisSds

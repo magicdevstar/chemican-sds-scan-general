@@ -114,20 +114,21 @@
                 </template>
               </v-tooltip>
             </div>
-            <div v-if="canExportCreateSimpleCount > 0">
-              CREATE SIMPLE：<a @click.stop="exportCreateSimple(uuid)"
-                >{{
-                  canExportCreateSimpleCount
-                }}件ファイルを生成できます（非公開成分が{{
-                  cannotExportCreateSimpleCount
-                }}件）</a
+            <div v-if="canExportCreateSimpleCountV3 > 0">
+              CREATE SIMPLE v3.0：<a @click.stop="exportCreateSimpleV3(uuid)"
+                >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
               >
             </div>
             <div v-else>
-              CREATE
-              SIMPLE：ファイルを生成できる対象成分がありません（非公開成分が{{
-                cannotExportCreateSimpleCount
-              }}件）
+              CREATE SIMPLE v3.0：ファイルを生成できる対象がありません
+            </div>
+            <div v-if="canExportCreateSimpleCount > 0">
+              CREATE SIMPLE v2.5.1：<a @click.stop="exportCreateSimple(uuid)"
+                >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
+              >
+            </div>
+            <div v-else>
+              CREATE SIMPLE v2.5.1：ファイルを生成できる対象がありません
             </div>
           </div>
         </div>
@@ -579,7 +580,7 @@ const props = defineProps({
     default: 0,
     required: false,
   },
-  cannotExportCreateSimpleCount: {
+  canExportCreateSimpleCountV3: {
     type: Number,
     default: 0,
     required: false,
@@ -877,6 +878,10 @@ const updatePdf = (e: Object) => {
 
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
+};
+
+const exportCreateSimpleV3 = (sdsId: string) => {
+  emits('exportCreateSimpleV3', sdsId);
 };
 
 const openReanalysisSdsModal = (sdsId: string) => {

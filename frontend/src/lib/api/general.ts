@@ -518,7 +518,35 @@ export const generalApi = {
     }
   },
 
+  async getExportCreateSimpleV3(token: string, sdsId: string) {
+    cancelTokenSource = axios.CancelToken.source();
+
+    try {
+      const response = await axios.get<ArrayBuffer>(
+        `${apiUrl}/api/v1/create_simple/v3/${sdsId}`,
+        {
+          ...authHeaders(token),
+          responseType: 'arraybuffer',
+          cancelToken: cancelTokenSource.token,
+        }
+      );
+
+      return response;
+    } catch (error) {
+      if (axios.isCancel(error)) {
+        console.log('Request was cancelled');
+      }
+      throw error;
+    }
+  },
+
   cancelCreateSimpleExportRequest() {
+    if (cancelTokenSource) {
+      cancelTokenSource.cancel('User cancelled the request');
+    }
+  },
+
+  cancelCreateSimpleV3ExportRequest() {
     if (cancelTokenSource) {
       cancelTokenSource.cancel('User cancelled the request');
     }
