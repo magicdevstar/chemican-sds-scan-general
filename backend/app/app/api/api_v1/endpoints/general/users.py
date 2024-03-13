@@ -1,4 +1,5 @@
-from typing import Any
+import uuid
+from typing import Any, List
 
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
@@ -23,7 +24,7 @@ def update_user_me(
     last_name: str = Body(None),
     middle_name: str = Body(None),
     email: EmailStr = Body(None),
-    department: str = Body(""),
+    departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
     current_user: models.User = Depends(deps.get_current_active_user),
@@ -44,12 +45,29 @@ def update_user_me(
             user_in.middle_name = middle_name
         if email is not None:
             user_in.email = email
-        if department is not None:
-            user_in.department = department
         if position is not None:
             user_in.position = position
         if phone is not None:
             user_in.phone = phone
+
+        company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
+        company_department_id_set = {d.uuid for d in company_departments}
+        for d_in in departments:
+            if d_in not in company_department_id_set:
+                return JSONResponse(
+                    status_code=400,
+                    content="Bad Request",
+                )
+
+        # 所属部署の delete-insert
+        crud.department_user.delete_all_by_user_id(db, user_id=current_user.uuid)
+        department_user_in_list = [schemas.department_user.DepartmentUserCreate(
+            department_id=d,
+            user_id=current_user.uuid
+        ) for d in departments]
+        if department_user_in_list:
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
+
         user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
 
         db.commit()

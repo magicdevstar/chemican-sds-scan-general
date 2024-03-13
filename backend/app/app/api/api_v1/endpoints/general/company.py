@@ -23,14 +23,17 @@ from app.crud.crud_stripe import (stripe_billing_portal_session_create,
                                   stripe_subscription_schedule_show,
                                   stripe_subscription_schedule_update,
                                   stripe_subscription_show)
+from app.models.department_user import DepartmentUser
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
+from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate
+from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
@@ -169,6 +172,125 @@ def get_company(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+@router.get("/{company_id}/departments", response_model=List[schemas.DepartmentResponse])
+def get_company_departments(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        return crud.department.get_by_company_id(db=db, company_id=company_id)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.post("/{company_id}/departments", response_model=schemas.DepartmentResponse)
+def create_company_department(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    name: str = Body("", embed=True),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        if name == "":
+            return JSONResponse(status_code=400, content="Bad Request",)
+        same_department = crud.department.get_by_name(db=db, name=name, company_id=company_id)
+        if same_department:
+            return JSONResponse(status_code=400, content={"detail": "同名の部署がすでに存在します"},)
+
+        dept = DepartmentCreate(
+            name=name,
+            company_id=company_id,
+        )
+
+        department = crud.department.create(db=db, obj_in=dept)
+        db.commit()
+
+        return department
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{company_id}/departments/{department_id}", response_model=schemas.DepartmentResponse)
+def update_company_department(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    department_id: str = "",
+    name: str = Body("", embed=True),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        if name == "":
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        dept = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
+        if dept is None:
+            return JSONResponse(status_code=400, content="Bad Request", )
+
+        same_department = crud.department.get_by_name(db=db, name=name, company_id=company_id)
+        if same_department:
+            return JSONResponse(status_code=400, content={"detail": "同名の部署がすでに存在します"}, )
+
+        obj_in = schemas.DepartmentUpdate(
+            uuid=department_id,
+            name=name,
+            company_id=company_id,
+        )
+
+        department = crud.department.update(db=db, db_obj=dept, obj_in=obj_in)
+        db.commit()
+
+        return department
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.delete("/{company_id}/departments/{department_id}", response_model=schemas.DepartmentResponse)
+def delete_company_department(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    department_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        department = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
+        if department is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        belong_users = crud.user.get_active_user_by_department_id(db=db, company_id=company_id, department_id=department_id)
+        belong_sdses = crud.sds.get_active_sdses_by_department_id(db=db, company_id=company_id, department_id=department_id)
+
+        if belong_users or belong_sdses:
+            return JSONResponse(status_code=400, content={"detail": "部署に紐づくユーザーまたはSDSがあるため削除できません"},)
+
+        department = crud.department.delete(db=db, department_id=department_id, company_id=company_id)
+        db.commit()
+
+        return department
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
 @router.get(
     "/{company_id}/payment/methods", response_model=GetPaymentMethods,
 )
@@ -233,10 +355,7 @@ def get_company_users(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        users = crud.company.get_company_users(db=db, company_id=company_id)
-
-        res = jsonable_encoder(users)
-        return JSONResponse(content=res)
+        return crud.company.get_company_users(db=db, company_id=company_id)
 
     except Exception as e:
         db.rollback()
@@ -302,7 +421,7 @@ def create_company_user(
     last_name: str = Body(""),
     middle_name: str = Body(""),
     email: EmailStr = Body(None),
-    department: str = Body(""),
+    departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
     company=Depends(deps.is_company_user),
@@ -316,7 +435,7 @@ def create_company_user(
         last_name(str): 招待したユーザーの名
         middle_name(str): 招待したユーザーのミドルネーム
         email(str): 招待したユーザーのemail
-        department(str): 招待したユーザーのdepartment
+        departments(List[str]): 招待したユーザーのdepartment uuid list
         position(str): 招待したユーザーのposition
         phone(str): 招待したユーザーのphone
         password(str): 招待したユーザーのpassword
@@ -339,7 +458,6 @@ def create_company_user(
             last_name=last_name,
             middle_name=middle_name,
             email=email,
-            department=department,
             position=position,
             phone=phone,
             company_id=company_id,
@@ -348,6 +466,28 @@ def create_company_user(
             role_id=RoleId.DEFAULT,
         )
         user = crud.user.create(db, obj_in=user_in)
+
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_department_id_set = {d.uuid for d in company_departments}
+        # 企業に紐づく部署が存在しない場合はエラー
+        for d_in in departments:
+            if d_in not in company_department_id_set:
+                return JSONResponse(
+                    status_code=400,
+                    content="Bad Request",
+                )
+        # Slack 通知用に所属する部署名を保持
+        join_department_names = []
+        for d in company_departments:
+            if d.uuid in departments:
+                join_department_names.append(d.name)
+
+        department_user_in_list = [schemas.department_user.DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in departments]
+        if department_user_in_list:
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         activation_token = generate_jwt_token(
             uuid=user_id, delta=datetime.timedelta(hours=24))
@@ -450,7 +590,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
         db.commit()
@@ -957,8 +1097,11 @@ def delete_company(
             deleted_at=datetime.datetime.now(),
         )
 
-        # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
+        # DBのアップデート: 企業に属するuser,departmentにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
         crud.user.delete_company_users(
+            db, company_id=prev_company.uuid,
+        )
+        crud.department.delete_company_departments(
             db, company_id=prev_company.uuid,
         )
         # comanyに登録されたホワイトリストIPアドレスを削除する
@@ -987,7 +1130,8 @@ async def post_sdses(
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    sds_list: list[schemas.SdsFile],
+    department_id_list: list[str] = Body([]),
+    sds_list: list[schemas.SdsFile] = Body([]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -1001,6 +1145,9 @@ async def post_sdses(
         Cloud Storageに読み取るSDSをアップロードする
     """
     try:
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
+        if company is None:
+            return JSONResponse(status_code=400, content="Bad Request", )
         # ファイルの数をカウントする
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
@@ -1023,7 +1170,6 @@ async def post_sdses(
                 replaced_name=sds.replaced_name,
                 timestamp=timestamp,
                 created_by=current_user.uuid,
-                created_department=current_user.department,
                 updated_by=current_user.uuid,
                 published_at=None,
                 revised_at=None,
@@ -1052,9 +1198,26 @@ async def post_sdses(
             obj_in_list.append(sds)
         sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
-        company = crud.company.get_by_uuid(db=db, uuid=company_id)
-        if company is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+        if department_id_list:
+            # 部署に紐づける
+            company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+            company_department_id_set = {d.uuid for d in company_departments}
+            if not department_id_list:
+                return JSONResponse(status_code=400, content="Bad Request",)
+
+            for d_in in department_id_list:
+                if d_in not in company_department_id_set:
+                    return JSONResponse(status_code=400, content="Bad Request",)
+
+            for sds in sdses:
+                list_obj_in = [
+                    SdsDepartmentCreate(
+                        department_id=department_id,
+                        sds_id=sds.uuid,
+                    )
+                    for department_id in department_id_list
+                ]
+                crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
         contact = api_search_contact_by_email(current_user.email)
         contact_exists = contact.total > 0

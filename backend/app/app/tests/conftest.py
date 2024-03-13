@@ -21,9 +21,12 @@ from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment
 from app.models.company import Company
+from app.models.department import Department
+from app.models.department_user import DepartmentUser
 from app.models.dynamic_list import DynamicList
 from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
+from app.models.sds_department import SdsDepartment
 from app.models.sds_product import SdsProduct
 from app.models.sds_section1 import (SdsSection1Importer,
                                      SdsSection1Manufacturer)
@@ -998,12 +1001,20 @@ def create_user():
         role_id=RoleId.DEFAULT,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
         is_active=True,
     )
-    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    res = copy.deepcopy(user)
+    user = crud.user.create(session, obj_in=user_in)
+    department = crud.department.create(session, obj_in=schemas.DepartmentCreate(
+        name=customer_company_user_department,
+        company_id=customer_company_uuid,
+    ))
+    crud.department_user.create(session, obj_in=schemas.DepartmentUserCreate(
+        department_id=department.uuid,
+        user_id=user.uuid
+    ))
     session.commit()
+    res = crud.user.get(session, customer_company_user_uuid)
+
     return res
 
 
@@ -1069,7 +1080,6 @@ def create_deleted_user():
         role_id=RoleId.DEFAULT,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
@@ -4810,7 +4820,19 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsDepartment).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(Sds).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(DepartmentUser).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Department).delete()
     session.commit()
 
     session = SessionLocal()
@@ -4978,7 +5000,19 @@ def teardown():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsDepartment).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(Sds).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(DepartmentUser).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Department).delete()
     session.commit()
 
     session = SessionLocal()
@@ -6996,3 +7030,25 @@ def create_dynamic_list_results():
     res2 = copy.deepcopy(dynamic_list_result)
     session.commit()
     return res2
+
+
+@pytest.fixture(scope="function")
+def create_departments():
+    session = SessionLocal()
+    res = []
+    department1_in = schemas.DepartmentCreate(
+        name="第一テスト部",
+        company_id=customer_company_uuid,
+    )
+    department1 = crud.department.create(session, obj_in=department1_in)
+    department2_in = schemas.DepartmentCreate(
+        name="第二テスト部",
+        company_id=customer_company_uuid,
+    )
+    department2 = crud.department.create(session, obj_in=department2_in)
+
+    res.append(copy.deepcopy(department1))
+    res.append(copy.deepcopy(department2))
+
+    session.commit()
+    return res

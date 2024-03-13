@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from typing import List, Optional
 
+from app.schemas import DepartmentResponse
 from app.schemas.sds_product import (SdsProductBase, SdsProductCreate,
                                      SdsProductResponse, SdsProductUpdate)
 from app.schemas.sds_section8 import (SdsSection8Base, SdsSection8Create,
@@ -34,7 +35,6 @@ class SdsResponse(SdsBase):
     company_id: str
     timestamp: int
     created_by: Optional[str]
-    created_department: Optional[str]
     replaced_name: str
     sds_products: List[SdsProductResponse]
     sds_section8_list: List[SdsSection8Response]
@@ -56,7 +56,6 @@ class SdsCreateFromAI(BaseSchema):
 class SdsCreate(SdsBase):
     uuid: str
     created_by: str
-    created_department: str
     replaced_name: str
     company_id: str
     timestamp: int
@@ -113,7 +112,9 @@ class CreatedUser(BaseSchema):
     first_name: str
     middle_name: str
     last_name: str
+    # TODO: 正規化後に削除
     department: str
+    departments: List[DepartmentResponse]
 
     class Config:
         orm_mode = True
@@ -139,7 +140,7 @@ class SdsForUser(BaseSchema):
     replaced_name: str
     timestamp: int
     company_id: str
-    created_department: Optional[str] = None
+    departments: List[DepartmentResponse]
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
     updated_by: str
