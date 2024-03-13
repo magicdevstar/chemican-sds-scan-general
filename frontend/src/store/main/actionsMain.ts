@@ -1589,7 +1589,10 @@ export const actionsMain = {
       }
     } catch (error) {
       // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: 'タグは既に存在します。',
+        color: 'error',
+      });
       // @ts-ignore
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);

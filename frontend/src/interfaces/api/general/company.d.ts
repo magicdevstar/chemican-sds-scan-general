@@ -193,6 +193,11 @@ export interface CompanySdsDataResponse {
   data: string;
 }
 
+export interface TagBody {
+  id: number,
+  name: string,
+}
+
 export interface CreateCompanySdsRequestUnit {
   sds_uuid: string;
   filename: string;
@@ -201,6 +206,7 @@ export interface CreateCompanySdsRequestUnit {
   timestamp: number;
   gcs_signed_url: string | null;
   note: string | null;
+  tags: TagBody[];
 }
 
 export interface CreateCompanySdsRequestBody {

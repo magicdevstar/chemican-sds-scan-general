@@ -6,6 +6,7 @@
           <th class="text-left"></th>
           <th class="text-left">ファイル名</th>
           <th class="text-left">サイズ</th>
+          <th class="text-left">タグ</th>
         </tr>
       </thead>
       <tbody>
@@ -18,6 +19,11 @@
           <td>{{ file.name }}</td>
           <td @click="$emit('showPdf', file)">
             {{ formatByteToMB(file.size) }} MB
+          </td>
+          <td>
+            <v-icon @click.stop="$emit('addTag', file)"
+              >mdi-server-plus</v-icon
+            >
           </td>
         </tr>
       </tbody>

@@ -3,6 +3,7 @@
     <thead>
       <tr>
         <th class="text-left">タグ名</th>
+        <th class="text-right">SDS数</th>
         <th class="text-left"></th>
       </tr>
     </thead>
@@ -15,6 +16,9 @@
               </v-icon>
             </template>
           {{ `${tag.name}` }}
+        </td>
+        <td class="text-right">
+          0
         </td>
         <td class="d-flex justify-end">
 

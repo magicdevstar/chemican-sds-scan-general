@@ -125,6 +125,7 @@
             v-if="files.length"
             :files="files"
             @showPdf="showPdf"
+            @addTag="addTag"
           />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
@@ -165,6 +166,19 @@
             :pdpageScalefApp="pdpageScalefApp"
           >
           </PdfViewer>
+        </div>
+
+        <div
+          v-bind:class="{
+            'd-none': !openTagEditDialog,
+            'col-4': openTagEditDialog
+          }"
+        >
+          <TagOption
+            v-if="openTagEditDialog"
+            @submitTag="submitTag"
+            :file.sync ="fileMetas[idSelect]"
+          />
         </div>
       </div>
 
@@ -215,24 +229,34 @@ import {
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import TagOption from '@/views/components/views/dashboard/TagOption.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
+import { Tag, useTagComposable } from '@/views/composables/main/general/useTag';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
 
+const { getCompanyTag } = useTagComposable()
 const PdfjsWorker = require('worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js');
 pdfjs.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
+interface FileWithTag extends File {
+  tags: Tag[];
+}
+
 const helpPageUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const selectedPdfDisplayOption = ref<string>('none');
+const openTagEditDialog = ref<boolean>(false);
 const pdfBlob = ref<string>('');
-const files = ref<Array<File>>([]);
+const files = ref<Array<FileWithTag>>([]);
 const fileMetas = ref<Array<CreateCompanySdsRequestUnit>>([]);
 const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
 const uploaded = ref<number>(0);
+const idSelect = ref<number>(0);
+
 const pdfFile = reactive<UploadFile>({
   lastModified: 0,
   lastModifiedDate: {},
@@ -241,6 +265,7 @@ const pdfFile = reactive<UploadFile>({
   type: '',
   webkitRelativePath: '',
 });
+
 const uploadDialog = ref<boolean>(false);
 const alertMessages = ref<Array<string>>([]);
 const alertVisible = ref<boolean>(false);
@@ -256,6 +281,18 @@ const showPdf = async (file): Promise<void> => {
 
   selectedPdfDisplayOption.value = 'max';
 };
+
+const addTag = async (file): Promise<void> => {
+  const index = fileMetas.value.findIndex(meta => meta.filename === file.name);
+  if (index !== -1) {
+    idSelect.value = index;
+  }
+  openTagEditDialog.value = true;
+};
+
+const submitTag = async (): Promise<void> => {
+  openTagEditDialog.value = false;
+}
 
 const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
@@ -323,7 +360,7 @@ const selectFile = async (e): Promise<void> => {
     targetFiles = [...e?.target?.files] as Array<any>;
   }
 
-  let res = targetFiles.filter((file: File) => {
+  let res = targetFiles.filter((file: FileWithTag) => {
     // アップロードバイト上限
     if (file.size > MAX_FILE_SIZE) return showUploadDialog();
     return file.size <= MAX_FILE_SIZE;
@@ -331,7 +368,7 @@ const selectFile = async (e): Promise<void> => {
 
   //  アップロード数上限
   if (res.length > 50) return showUploadDialog();
-  res = res.filter((file: File) => {
+  res = res.filter((file: FileWithTag) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
 
@@ -356,7 +393,7 @@ const selectFile = async (e): Promise<void> => {
     return;
   }
 
-  const metas: Array<CreateCompanySdsRequestUnit> = res.map((file: File) => {
+  const metas: Array<CreateCompanySdsRequestUnit> = res.map((file: FileWithTag) => {
     const timestamp = Math.floor(Date.now() / 1000);
 
     const obj: CreateCompanySdsRequestUnit = {
@@ -367,6 +404,7 @@ const selectFile = async (e): Promise<void> => {
       upload_filename: `${timestamp}.${file.name}`,
       gcs_signed_url: '',
       note: '',
+      tags: [],
     };
     return obj;
   });
