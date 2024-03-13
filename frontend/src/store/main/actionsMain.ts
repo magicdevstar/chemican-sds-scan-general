@@ -17,11 +17,18 @@ import {
 } from '@/interfaces/api/general/info';
 import { DemoRequestBody } from '@/interfaces/api/general/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
+import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
+import {
+  actionCreateCompanyDepartment,
+  actionDeleteCompanyDepartment,
+  actionGetCompanyDepartments,
+  actionUpdateCompanyDepartment
+} from '@/store/main/actions/actionDepartment';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -37,11 +44,12 @@ import {
   commitSetToken,
   commitSetUserLocale,
   commitSetUserProfile,
+  commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
 import { SortState } from '@/views/composables/main/general/useSds';
 
-type MainContext = ActionContext<MainState, State>;
+export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
   async actionPostInquiry(
@@ -288,6 +296,11 @@ export const actionsMain = {
       throw error;
     }
   },
+  actionGetCompanyDepartments,
+  actionCreateCompanyDepartment,
+  actionUpdateCompanyDepartment,
+  actionDeleteCompanyDepartment,
+
   async actionGetUserProfile(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -299,7 +312,7 @@ export const actionsMain = {
           middle_name: response.data.middle_name,
           email: response.data.email,
           phone: response.data.phone,
-          department: response.data.department,
+          departments: response.data.departments,
           position: response.data.position,
           company_id: response.data.company_id,
           is_active: response.data.is_active,
@@ -317,7 +330,7 @@ export const actionsMain = {
       throw error;
     }
   },
-  async actionUpdateUserProfile(context: MainContext, payload) {
+  async actionUpdateUserProfile(context: MainContext, payload: UserUpdateRequestBody) {
     try {
       const loadingNotification = { content: 'saving', showProgress: true };
       commitAddNotification(context, loadingNotification);
@@ -337,7 +350,7 @@ export const actionsMain = {
         middle_name: response.data.middle_name,
         email: response.data.email,
         phone: response.data.phone,
-        department: response.data.department,
+        departments: response.data.departments,
         position: response.data.position,
         company_id: response.data.company_id,
         is_active: response.data.is_active,
@@ -380,7 +393,7 @@ export const actionsMain = {
             middle_name: response.data.middle_name,
             email: response.data.email,
             phone: response.data.phone,
-            department: response.data.department,
+            departments: response.data.departments,
             position: response.data.position,
             company_id: response.data.company_id,
             is_active: response.data.is_active,
@@ -408,6 +421,7 @@ export const actionsMain = {
     commitSetLoggedIn(context, false);
     commitSetUserProfile(context, { ...NewUser });
     commitSetCompany(context, { ...NewCompany });
+    commitSetDepartments(context, []);
     commitSetPaymentMethods(context, [...NewPaymentMethod]);
   },
   async actionLogOut(context: MainContext) {
@@ -1188,14 +1202,19 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      departmentIdList: string[];
       sdsList: Array<CreateCompanySdsRequestUnit>;
     }
   ) {
     try {
+      const { companyId, departmentIdList, sdsList } = payload;
       const response = await generalApi.createSdses(
         context.state.token,
-        payload.companyId,
-        payload.sdsList
+        companyId,
+        {
+          department_id_list: departmentIdList,
+          sds_list: sdsList
+        }
       );
 
       return response;
@@ -1600,6 +1619,10 @@ export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
+export const dispatchGetCompanyDepartments = dispatch(actionsMain.actionGetCompanyDepartments);
+export const dispatchCreateCompanyDepartment = dispatch(actionsMain.actionCreateCompanyDepartment);
+export const dispatchUpdateCompanyDepartment = dispatch(actionsMain.actionUpdateCompanyDepartment);
+export const dispatchDeleteCompanyDepartment = dispatch(actionsMain.actionDeleteCompanyDepartment);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(

@@ -133,16 +133,16 @@
       </template>
       <template v-slot:item.created_user="{ item }">
         <div v-if="item.created_user">
+          <div>{{ item.created_user.last_name }} {{ item.created_user.middle_name }} {{ item.created_user.first_name }}</div>
           <div>
-            {{ item.created_user.last_name }}
-            {{ item.created_user.middle_name }}
-            {{ item.created_user.first_name }}
+            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) }}</span>
           </div>
-          <div>部署: {{ item.created_user.department }}</div>
         </div>
       </template>
-      <template v-slot:item.created_department="{ item }">
-        <div>{{ item.created_department }}</div>
+      <template v-slot:item.departments="{ item }">
+        <div>
+          {{ getJoinedDepartmentName(item.departments) }}
+        </div>
       </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
@@ -216,6 +216,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, reactive } from 'vue';
@@ -366,18 +367,8 @@ const headers = [
     sortable: false,
     width: '160px',
   },
-  {
-    text: 'アップロードユーザー',
-    value: 'created_user',
-    sortable: false,
-    width: '155px',
-  },
-  {
-    text: '担当部署',
-    value: 'created_department',
-    sortable: false,
-    width: '120px',
-  },
+  { text: 'アップロードユーザー', value: 'created_user', sortable: false, width: '155px' },
+  { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
   {
     text: '',
     value: 'actions',

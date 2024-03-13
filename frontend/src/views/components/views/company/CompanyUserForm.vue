@@ -50,17 +50,19 @@
       </v-col>
     </v-row>
 
-    <p class="mb-0">部署名</p>
-    <v-text-field
-      :value="department"
-      @input="updateDepartment"
-      :rules="[required, isDepartmentName]"
-      name="department"
-      label="部署名"
-      type="text"
-      outlined
+    <p class="mb-0">部署</p>
+    <v-autocomplete
+      :items="selectableDepartments"
+      :value="departments"
+      @input="updateDepartments"
+      label="部署"
       dense
-    />
+      outlined
+      item-text="name"
+      item-value="uuid"
+      multiple
+      return-object
+    ></v-autocomplete>
 
     <p class="mb-0">役職</p>
     <v-text-field
@@ -90,45 +92,25 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import {
   required,
   phoneNumber,
   isCompanyName,
-  isDepartmentName,
   isPositionName,
 } from '@/lib/rule';
 
-defineProps({
-  firstName: {
-    type: String,
-    required: true,
-  },
-  lastName: {
-    type: String,
-    required: true,
-  },
-  middleName: {
-    type: String,
-    required: true,
-  },
-  email: {
-    type: String,
-    required: true,
-  },
-  phone: {
-    type: String,
-    required: true,
-  },
-  department: {
-    type: String,
-    required: true,
-  },
-  position: {
-    type: String,
-    required: true,
-  },
-});
+defineProps<{
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  email: string;
+  phone: string;
+  departments: Department[];
+  position: string;
+  selectableDepartments: Department[];
+}>();
 
 const isValidForm = ref<boolean>(false);
 const form = ref<any | null>(null);
@@ -141,6 +123,7 @@ const emits = defineEmits<{
   (e: 'update:middleName', data: string): void;
   (e: 'update:phone', data: string): void;
   (e: 'update:department', data: string): void;
+  (e: 'update:departments', data: string): void;
   (e: 'update:position', data: string): void;
 }>();
 
@@ -162,8 +145,8 @@ const updateMiddleName = (e: string) => {
 const updatePhone = (e: string) => {
   emits('update:phone', e);
 };
-const updateDepartment = (e: string) => {
-  emits('update:department', e);
+const updateDepartments = (e: string) => {
+  emits('update:departments', e);
 };
 const updatePosition = (e: string) => {
   emits('update:position', e);

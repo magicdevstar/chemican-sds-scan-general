@@ -11,6 +11,7 @@ const defaultState: MainState = {
   token: '',
   logInError: false,
   company: { ...NewCompany },
+  departments: [],
   paymentMethods: [...NewPaymentMethod],
   userProfile: { ...NewUser },
   dashboardMiniDrawer: false,

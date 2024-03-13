@@ -1,4 +1,5 @@
 import { Company } from '@/interfaces/vuex/company';
+import { DepartmentsState } from '@/interfaces/vuex/department';
 import { PaymentMethod } from '@/interfaces/vuex/paymentMethod';
 import { User } from '@/interfaces/vuex/user';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -17,6 +18,9 @@ export const mutations = {
   },
   setCompany(state: MainState, payload: Company) {
     state.company = payload;
+  },
+  setDepartments(state: MainState, payload: DepartmentsState) {
+    state.departments = payload;
   },
   setPaymentMethods(state: MainState, payload: Array<PaymentMethod>) {
     state.paymentMethods = payload;
@@ -56,6 +60,7 @@ export const commitSetLoggedIn = commit(mutations.setLoggedIn);
 export const commitSetLogInError = commit(mutations.setLogInError);
 export const commitSetToken = commit(mutations.setToken);
 export const commitSetCompany = commit(mutations.setCompany);
+export const commitSetDepartments = commit(mutations.setDepartments);
 export const commitSetPaymentMethods = commit(mutations.setPaymentMethods);
 export const commitSetUserProfile = commit(mutations.setUserProfile);
 export const commitAddNotification = commit(mutations.addNotification);
