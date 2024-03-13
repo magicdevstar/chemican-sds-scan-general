@@ -10,7 +10,7 @@ from app.schemas.sds_section14 import (SdsSection14Base, SdsSection14Create,
                                        SdsSection14Response, SdsSection14Update)
 from app.schemas.sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeResponse, SdsTypeUpdate
 from app.schemas.base import BaseSchema
-from .tag import TagBase
+from .tag import TagBase, TagWithSds
 
 
 # Shared properties
@@ -108,6 +108,8 @@ class SdsFile(BaseSchema):
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
 
+class SdsFileWithTag(SdsFile):
+    tags: Optional[List[TagWithSds]]
 
 class SdsReanalysis(BaseSchema):
     comment: str

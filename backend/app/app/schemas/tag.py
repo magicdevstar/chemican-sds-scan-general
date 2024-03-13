@@ -7,6 +7,10 @@ class TagBase(BaseModel):
     name: str
     id: int
 
+class TagWithSds(BaseModel):
+    id: int
+    name: str
+
 # Properties to receive on Tag creation
 class TagCreate(BaseModel):
     company_id: str

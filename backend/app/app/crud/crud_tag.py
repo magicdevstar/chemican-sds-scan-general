@@ -5,11 +5,13 @@ from sqlalchemy.orm import Session
 from app.crud.base import CRUDBase
 from app.models.tag import Tag
 from app.schemas.tag import TagCreate, TagUpdate
-from sqlalchemy import  and_
 
 class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
-    def get_by_name(self, db: Session, *, name: str) -> Optional[Tag]:
-        return db.query(Tag).filter(Tag.name == name).first()
+    def get_by_name_company_id_not_delete(self, db: Session, *, name: str, company_id: str) -> Optional[Tag]:
+        return db.query(Tag).filter(Tag.name == name).filter(Tag.company_id == company_id).filter(Tag.deleted_at.is_(None)).first()
+
+    def get_by_name(self, db: Session, *, name: str, company_id: str) -> Optional[Tag]:
+        return db.query(Tag).filter(Tag.name == name).filter(Tag.company_id == company_id).first()
 
     def get_multi(self, db: Session, *, skip: int = 0, limit: int = 100) -> List[Tag]:
         return db.query(Tag).offset(skip).limit(limit).all()

@@ -23,7 +23,7 @@ from .dynamic_list_result import (DynamicListResultCreate,
 from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
 from .sds import (SdsBase, SdsCreate, SdsFile, SdsReanalysis,  # noqa
-                  SdsUpdate, SdsUpdateStatusId)
+                  SdsUpdate, SdsUpdateStatusId, SdsFileWithTag)
 from .sds_product import (SdsProductBase, SdsProductCreate,  # noqa
                           SdsProductResponse, SdsProductUpdate)
 from .sds_section1 import SdsSection1ImporterBase  # noqa
@@ -94,3 +94,4 @@ from .user_reanalysis_comment import UserReanalysisCommentInDB
 from .whitelist_ip import (WhitelistIp, WhitelistIpCreate,  # noqa
                            WhitelistIpInDB)
 from .tag import Tag, TagCreate, TagUpdate
+from .assistant_sds_tag import SdsTagBase

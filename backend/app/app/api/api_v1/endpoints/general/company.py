@@ -35,7 +35,8 @@ from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
-from app.schemas.tag import TagCreate
+from app.schemas.tag import TagCreate, TagWithSds
+from app.schemas.assistant_sds_tag import SdsTagBase
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, Request)
@@ -988,7 +989,7 @@ async def post_sdses(
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    sds_list: list[schemas.SdsFile],
+    sds_list: list[schemas.SdsFileWithTag],
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -1007,12 +1008,14 @@ async def post_sdses(
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             return JSONResponse(status_code=400, content="Bad Request",)
+
         obj_in_list: list[SdsCreate] = []
-        for sds in sds_list:
+        obj_in_tagList: list[SdsTagBase] = []
+        for sdsItem in sds_list:
             # アップロードするデータを初期化
-            sds_uuid: str = sds.sds_uuid
-            timestamp: int = sds.timestamp
-            note: str = sds.note
+            sds_uuid: str = sdsItem.sds_uuid
+            timestamp: int = sdsItem.timestamp
+            note: str = sdsItem.note
 
             # DBに保存
             sds = SdsCreate(
@@ -1020,8 +1023,8 @@ async def post_sdses(
                 uuid=sds_uuid,
                 company_id=company_id,
                 deleted_at=None,
-                name=sds.filename,
-                replaced_name=sds.replaced_name,
+                name=sdsItem.filename,
+                replaced_name=sdsItem.replaced_name,
                 timestamp=timestamp,
                 created_by=current_user.uuid,
                 created_department=current_user.department,
@@ -1051,8 +1054,21 @@ async def post_sdses(
                 ),
             )
             obj_in_list.append(sds)
-        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
+            for item in sdsItem.tags:
+                sdsTag = SdsTagBase(
+                    id=0,
+                    company_id=company_id,
+                    sds_id=sds_uuid,
+                    tag_id=item.id,
+                    active=True,
+                )
+                obj_in_tagList.append(sdsTag)
+
+        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+        print("+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
+        print(obj_in_tagList)
+        print("+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -2024,13 +2040,27 @@ def creat_company_tag(
     extra: str = Body(""),
 ) -> Any:
     try:
-        tag = crud.tag.get_by_name(db, name=name)
+        tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
         if tag:
             return JSONResponse(
                 status_code=400,
                 content={"detail": "The tag with this tagname already exists in the system."}
             )
         
+        tag = crud.tag.get_by_name(db, name=name, company_id=company_id)
+        if tag:
+            tag.deleted_at = None
+            db.commit()
+            tag_response = schemas.tag.TagResponse(
+                company_id=tag.company_id,
+                name=tag.name,
+                id=tag.id,
+                created_at=tag.created_at,
+                updated_at=tag.updated_at,
+            )
+            return tag_response
+
+
         tag_in = TagCreate(
             company_id=company_id,
             name=name
@@ -2062,6 +2092,7 @@ def get_company_tags(
 ) -> Any:
     try:
         tags = crud.tag.get_company_tags(db = db, company_id=company_id)
+        tags.sort(key=lambda tag: tag.id)
         res = jsonable_encoder(tags)
         return JSONResponse(content = res)
     
