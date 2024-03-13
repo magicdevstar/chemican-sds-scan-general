@@ -821,7 +821,6 @@ export class RegulationId {
   static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0010 = new RegulationId(200040010, '危険等級 I ; Hazard Class 1', '危険等級 I', 'Hazard Class 1', 100040000);
   static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0011 = new RegulationId(200040011, '危険等級 II ; Hazard Class 2', '危険等級 II', 'Hazard Class 2', 100040000);
   static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0012 = new RegulationId(200040012, '危険等級 III ; Hazard Class 3', '危険等級 III', 'Hazard Class 3', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0013 = new RegulationId(200040013, '危険等級 - 非該当 ; Non Hazard Class', '危険等級 - 非該当', 'Non Hazard Class', 100040000);
   static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0014 = new RegulationId(200040014, '非危険物 ; Non-Hazardous Material', '非危険物', 'Non-Hazardous Material', 100040000);
   static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0000 = new RegulationId(200050000, '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)', '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制', 'Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)', 100050000);
   static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0001 = new RegulationId(200050001, '輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)', '輸出貿易管理令別表第二 輸出の承認', 'Export Trade Control Appended Table 2 (Export Approval)', 100050000);
