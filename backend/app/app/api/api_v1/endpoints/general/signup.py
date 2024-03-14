@@ -16,6 +16,7 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
+from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from fastapi import APIRouter, Body, Depends
@@ -79,15 +80,31 @@ def create_company_with_user(
             password=password,
             is_active=False,
             role_id=RoleId.DEFAULT,
-            department=department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=position,
             phone=phone,
         )
+
         company = crud.company.create_with_user(
             db,
             obj_in_company=obj_in_company,
             obj_in_user=obj_in_user,
         )
+
+        if department:
+            department_id = str(uuid.uuid4())
+            obj_in_department = DepartmentCreate(
+                uuid=department_id,
+                name=department,
+                company_id=company_id,
+            )
+            obj_in_department_user = DepartmentUserCreate(
+                department_id=department_id,
+                user_id=user_id,
+            )
+            crud.department.create(db, obj_in=obj_in_department)
+            crud.department_user.create(db, obj_in=obj_in_department_user)
 
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
@@ -162,13 +179,12 @@ URLの有効期限は24時間です。<br>
         )
 
         db.commit()
-        obj_in_company.users = [obj_in_user]
 
         # 動的リストをバックグラウンドタスク登録する
         task_add_dynamic_list(company_id=company_id)
 
-        res = jsonable_encoder(obj_in_company)
-        return JSONResponse(content=res)
+        res = crud.company.get_by_uuid(db, uuid=company_id)
+        return res
 
     except Exception as e:
         db.rollback()
@@ -211,7 +227,8 @@ def activate_user(
             company_id=user.company_id,
             is_active=True,
             role_id=user.role_id,
-            department=user.department,
+            # TODO: 正規化完了後に削除
+            department="",
             position=user.position,
             phone=user.phone,
         )

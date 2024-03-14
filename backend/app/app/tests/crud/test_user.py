@@ -7,7 +7,6 @@ from app.core.security import verify_password
 from app.schemas.user import UserCreate, UserUpdatePassword
 from app.tests.constant.seed import (
     customer_company_second_user_uuid,
-    customer_company_user_department,
     customer_company_user_first_name,
     customer_company_user_last_name,
     customer_company_user_middle_name,
@@ -34,7 +33,6 @@ def test_create_user(
         is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
     db.commit()
@@ -43,7 +41,8 @@ def test_create_user(
     assert user.first_name == customer_company_user_first_name
     assert user.last_name == customer_company_user_last_name
     assert user.middle_name == customer_company_user_middle_name
-    assert user.department == customer_company_user_department
+    # TODO: 正規化完了後に削除
+    assert user.department == ""
     assert user.position == customer_company_user_position
     assert user.phone == customer_company_user_phone
 
@@ -65,7 +64,6 @@ def test_authenticate_user(
         is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
     db.commit()
@@ -77,7 +75,8 @@ def test_authenticate_user(
     assert user.first_name == authenticated_user.first_name
     assert user.last_name == authenticated_user.last_name
     assert user.middle_name == authenticated_user.middle_name
-    assert user.department == authenticated_user.department
+    # TODO: 正規化完了後に削除
+    assert user.department == ""
     assert user.position == authenticated_user.position
     assert user.phone == authenticated_user.phone
 
@@ -153,7 +152,10 @@ def test_get_by_email_success(
     assert user.first_name == create_user.first_name
     assert user.last_name == create_user.last_name
     assert user.middle_name == create_user.middle_name
-    assert user.department == create_user.department
+    # TODO: 正規化完了後に削除
+    assert user.department == ""
+    assert user.departments[0].uuid == create_user.departments[0].uuid
+    assert user.departments[0].name == create_user.departments[0].name
     assert user.position == create_user.position
     assert user.phone == create_user.phone
     assert user.company_id == create_user.company_id

@@ -14,6 +14,8 @@ from .assistant_log_cross_check_comment import (  # noqa; noqa
 from .base import BaseSchema  # noqa
 from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
                       CompanyUpdate)
+from .department import (DepartmentCreate, DepartmentUpdate, DepartmentResponse)  # noqa
+from .department_user import (DepartmentUserCreate)  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list import (DynamicListCreate, DynamicListInDBBase,
                            DynamicListsWithTotal, DynamicListUpdate)

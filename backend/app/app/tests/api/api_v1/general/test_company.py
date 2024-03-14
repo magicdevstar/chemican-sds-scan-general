@@ -544,6 +544,7 @@ def test_create_company_user_success(
     teardown_before_test,
     create_company,
     create_user,
+    create_departments,
     normal_user_token_headers,
     mock_slack_notification,
     mock_send_email,
@@ -558,7 +559,7 @@ def test_create_company_user_success(
         "password": "password",
         "phone": customer_company_other_user_phone,
         "position": customer_company_other_user_position,
-        "department": customer_company_other_user_department,
+        "departments": [create_departments[0].uuid],
     }
 
     r = client.post(
@@ -579,7 +580,10 @@ def test_create_company_user_success(
     assert user["is_active"] is False
     assert user["phone"] == customer_company_other_user_phone
     assert user["position"] == customer_company_other_user_position
-    assert user["department"] == customer_company_other_user_department
+    assert user["department"] == ""
+    for department in user["departments"]:
+        assert department["uuid"] == create_departments[0].uuid
+        assert department["name"] == create_departments[0].name
 
 
 def test_create_company_user_fail_when_other_company_user_try(
@@ -1912,7 +1916,7 @@ def test_post_sdses_success(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
         headers=normal_user_token_headers,
-        json=[sds],
+        json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
     )
 
     assert r.status_code == 200
@@ -1995,7 +1999,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     sdses = crud.sds.get_sdses(
@@ -2051,7 +2055,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 200
@@ -2086,7 +2090,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 400
@@ -2121,7 +2125,7 @@ def test_analyze_sds_success_with_growth_and_pass_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 200
@@ -2156,7 +2160,7 @@ def test_analyze_sds_fail_with_growth_and_over_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 400
@@ -2191,7 +2195,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 200
@@ -2226,7 +2230,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 400
@@ -2260,7 +2264,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
         headers=normal_user_token_headers,
-        json=[sds],
+        json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
     )
 
     assert r.status_code == 200
@@ -2295,7 +2299,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 400
@@ -2330,7 +2334,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
-            json=[sds],
+            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
         )
 
     assert r.status_code == 200
