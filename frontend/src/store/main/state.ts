@@ -1,4 +1,5 @@
 import { Company } from '@/interfaces/vuex/company';
+import { DepartmentsState } from '@/interfaces/vuex/department';
 import { PaymentMethod } from '@/interfaces/vuex/paymentMethod';
 import { User } from '@/interfaces/vuex/user';
 
@@ -14,6 +15,7 @@ export interface MainState {
   logInError: boolean;
   userProfile: User;
   company: Company;
+  departments: DepartmentsState;
   paymentMethods: Array<PaymentMethod>;
   dashboardMiniDrawer: boolean;
   dashboardShowDrawer: boolean;

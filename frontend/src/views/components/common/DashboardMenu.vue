@@ -55,6 +55,12 @@ const pages = [
     disabled: false,
   },
   {
+    title: '部署一覧',
+    to: { name: 'companyDepartments' },
+    exact: true,
+    disabled: false,
+  },
+  {
     title: 'ユーザー一覧',
     to: { name: 'companyUsers' },
     exact: true,

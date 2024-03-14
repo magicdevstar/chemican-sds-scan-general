@@ -23,18 +23,30 @@
       <template v-slot:[`header.revised_at`]="{ header }">
         <span @click="toggleSort(header.value)" class="action-icon">
           {{ header.text }}
-          <v-icon small v-if="sortState.revised_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.revised_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.revised_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon small v-if="sortState.revised_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.revised_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.revised_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
 
       <template v-slot:[`header.created_at`]="{ header }">
         <span @click="toggleSort(header.value)" class="action-icon">
           {{ header.text }}
-          <v-icon small v-if="sortState.created_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.created_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.created_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon small v-if="sortState.created_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.created_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.created_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
       <template v-slot:item.check="{ item, index }">
@@ -44,12 +56,25 @@
         />
       </template>
       <template v-slot:item.name="{ item, index }">
-        <div v-if="!item.deleted_at" class="sds-list-pdf-name" @click.stop="emits('showSdsDetail', item, index)">
-          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
-          <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
+        <div
+          v-if="!item.deleted_at"
+          class="sds-list-pdf-name"
+          @click.stop="emits('showSdsDetail', item, index)"
+        >
+          <v-icon
+            :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            class="mr-1"
+            >mdi-file-pdf-box</v-icon
+          >
+          <span
+            :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            class="mr-1"
+          >
             {{ omitString(item.name, 30) }}
           </span>
-          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            >mdi-open-in-new</v-icon
+          >
         </div>
         <v-tooltip top v-else>
           <template v-slot:activator="{ on, attrs }">
@@ -108,15 +133,55 @@
       </template>
       <template v-slot:item.created_user="{ item }">
         <div v-if="item.created_user">
-          <div>{{ item.created_user.last_name }} {{ item.created_user.middle_name }} {{ item.created_user.first_name }}</div>
-          <div>部署: {{ item.created_user.department }}</div>
+          <div>
+            {{ item.created_user.last_name }}
+            {{ item.created_user.middle_name }}
+            {{ item.created_user.first_name }}
+          </div>
+          <div>
+            <span
+              >部署:
+              {{
+                getJoinedDepartmentName(item.created_user?.departments)
+              }}</span
+            >
+          </div>
         </div>
       </template>
-      <template v-slot:item.created_department="{ item }">
-        <div>{{ item.created_department }}</div>
+      <template v-slot:item.departments="{ item }">
+        <div>
+          {{ getJoinedDepartmentName(item.departments) }}
+        </div>
       </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
+          <!--<div v-if="disabledExportCreateSimple(item)">
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-icon
+                  class="mr-3 action-icon"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click.stop="emits('exportCreateSimpleV3', item.uuid)"
+                  >mdi-file-document-check-outline</v-icon
+                >
+              </template>
+              <span>CREATE SIMPLE v3.0を出力</span>
+            </v-tooltip>
+          </div>
+          <div v-else>
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
+                  >mdi-file-document-minus-outline</v-icon
+                >
+              </template>
+              <span
+                >CREATE SIMPLE
+                v3.0：ファイルを生成できる対象成分がありません</span
+              >
+            </v-tooltip>
+          </div>-->
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -128,7 +193,7 @@
                   >mdi-file-document-check-outline</v-icon
                 >
               </template>
-              <span>CREATE SIMPLEを出力</span>
+              <span>CREATE SIMPLE v2.5.1を出力</span>
             </v-tooltip>
           </div>
           <div v-else>
@@ -139,10 +204,8 @@
                 >
               </template>
               <span
-                >CREATE
-                SIMPLE：ファイルを生成できる対象成分がありません（非公開成分が{{
-                  privateMaterialCount(item)
-                }}件）</span
+                >CREATE SIMPLE
+                v2.5.1：ファイルを生成できる対象成分がありません</span
               >
             </v-tooltip>
           </div>
@@ -162,6 +225,7 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, reactive } from 'vue';
@@ -250,11 +314,11 @@ const props = defineProps({
     default: {
       revised_at: 'none',
       created_at: 'none',
-    }
+    },
   },
   toggleSort: {
-    type: Function as PropType<((column: string) => void)>,
-    required: true
+    type: Function as PropType<(column: string) => void>,
+    required: true,
   },
 });
 
@@ -296,6 +360,10 @@ const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
 };
 
+const exportCreateSimpleV3 = (sdsId: string) => {
+  emits('exportCreateSimpleV3', sdsId);
+};
+
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   { text: 'SDS名', value: 'name', sortable: false, width: '200px' },
@@ -308,8 +376,13 @@ const headers = [
     sortable: false,
     width: '160px',
   },
-  { text: 'アップロードユーザー', value: 'created_user', sortable: false, width: '155px' },
-  { text: '担当部署', value: 'created_department', sortable: false, width: '120px' },
+  {
+    text: 'アップロードユーザー',
+    value: 'created_user',
+    sortable: false,
+    width: '155px',
+  },
+  { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
   {
     text: '',
     value: 'actions',

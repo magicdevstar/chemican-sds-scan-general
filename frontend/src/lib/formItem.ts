@@ -2239,23 +2239,6 @@ export const section15List = [
     ],
   },
   {
-    text: '消防法_危険等級 - 非該当 ; Non Hazard Class',
-    value:
-      '消防法 ; - ; Fire Service Act ; -_危険等級 - 非該当 ; Non Hazard Class',
-    lawId: 100040000,
-    regulation1Id: 200040013,
-    regulation2Id: 0,
-    regulation3Id: 0,
-    regulation4Id: 0,
-    regulation5Id: 0,
-    children: [
-      {
-        text: '危険等級 - 非該当 ; Non Hazard Class',
-        value: '危険等級 - 非該当 ; Non Hazard Class',
-      },
-    ],
-  },
-  {
     text: '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',
     value:
       '外国為替及び外国貿易法 ; 外為法 ; Foreign Exchange and Foreign Trade Act ; -',

@@ -78,10 +78,12 @@ export const isCompanyNameEn = (value: string): boolean | string =>
   'Company name is invalid. Please use alphabet number. for company name (special characters, etc. cannot be used at the beginning of the sentence).';
 
 export const isDepartmentName = (value: string): boolean | string =>
+  value === '' ||
   !!value.match(departmentNamePattern) ||
   '部署名が無効です。部署名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
 
 export const isDepartmentNameEn = (value: string): boolean | string =>
+  value === '' ||
   !!value.match(departmentNamePattern) ||
   'Department name is invalid. Please use alphabet number. for department name (special characters, etc. cannot be used at the beginning of the sentence).';
 

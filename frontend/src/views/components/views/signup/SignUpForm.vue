@@ -66,11 +66,11 @@
       data-cy="company-name-input"
     />
 
-    <p class="mb-0">部署名（部署がない場合は「なし」と記載ください）</p>
+    <p class="mb-0">部署名</p>
     <v-text-field
       :value="department"
       @input="updateDepartment"
-      :rules="[required, isDepartmentName]"
+      :rules="[isDepartmentName]"
       name="department"
       type="text"
       outlined

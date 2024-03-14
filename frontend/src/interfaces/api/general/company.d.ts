@@ -1,4 +1,5 @@
 import { UserResponse } from '@/interfaces/api/general/user';
+import { Department } from '@/interfaces/model/general/department';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -75,7 +76,7 @@ export interface CompanyUserCreateRequestBody {
   first_name: string;
   last_name: string;
   middle_name: string;
-  department: string;
+  departments: string[];
   position: string;
   phone: string;
   email: string;
@@ -93,6 +94,23 @@ export interface CompanyUserCreateResponse {
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
+}
+
+export interface CompanyDepartmentCreateRequestBody {
+  name: string;
+}
+export interface CompanyDepartmentUpdateRequestBody {
+  name: string;
+}
+
+export interface CompanyDepartmentCreateResponse {
+  uuid: string;
+  name: string;
+}
+
+export interface CompanyDepartmentUpdateResponse {
+  uuid: string;
+  name: string;
 }
 
 export interface CompanyWhitelistIpCreateRequestBody {
@@ -210,7 +228,8 @@ export interface CreateCompanySdsRequestUnit {
 }
 
 export interface CreateCompanySdsRequestBody {
-  sdses: Array<CreateCompanySdsRequestUnit>;
+  sds_list: CreateCompanySdsRequestUnit[];
+  department_id_list: string[];
 }
 
 export interface CompanySdsCountResponse {
@@ -508,6 +527,7 @@ export interface CompanySdsShowResponse {
     admin_note: string;
     status_id: number;
     timestamp: number;
+    departments: Department[];
     created_by: string;
     updated_by: string;
     company_id: string;
@@ -859,6 +879,7 @@ export interface CompanySdsIndexResponse {
     admin_note: string;
     status_id: number;
     timestamp: number;
+    departments: Department[];
     created_by: string;
     created_user: UserResponse | null;
     updated_by: string;
