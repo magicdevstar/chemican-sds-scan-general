@@ -1,5 +1,9 @@
 <template>
   <section class="section-02" id="s02">
+    <!-- <div class="background-wrapper">
+      <div class="image"></div>
+    </div> -->
+    <div class="background-image"></div>
     <div class="content-wrapper">
       <h2 class="content-title">
         {{ $t('top.chemicalManagement') }}
@@ -55,16 +59,41 @@ const testimonialList = [
 
 <style lang="scss" scoped>
 .section-02 {
+  background-color: #eef8f6;
   padding: 0;
   width: 100%;
   position: relative;
   overflow: visible;
 }
 
+.background-wrapper {
+  width: 2581px;
+  height: 759px;
+  position: absolute;
+  top: -100px;
+  right: -164px;
+  overflow: hidden;
+
+  .image {
+    height: 1519px;
+    background-color: #fff;
+    border-radius: 90%
+  }
+}
+
+.background-image {
+  width: 100%;
+  position: absolute;
+  top: -100px;
+  bottom: 0;
+  border-top-right-radius: 80%;
+  background: radial-gradient(at 22% 28%, #FFF 50%, #EEF8F6);
+}
+
 .content-wrapper {
+  max-width: 1440px;
   margin: 0 auto;
   padding: 103px 108px 150px;
-  max-width: 1440px;
   text-align: left;
   position: relative;
   overflow: visible;
@@ -92,7 +121,7 @@ const testimonialList = [
   position: absolute;
   top: 67px;
   left: 826px;
-  z-index: 1;
+  z-index: 2;
 
   img {
     max-width: none;
@@ -113,10 +142,12 @@ const testimonialList = [
 
 .testimonial-wrapper {
   width: 100%;
-  padding: 48px;
+  padding: 32px 0;
   gap: 0 40px;
   display: flex;
   overflow: hidden;
+  position: relative;
+  background-color: #fff;
 }
 
 .testimonial-scroller {
@@ -128,7 +159,7 @@ const testimonialList = [
   flex: 1 0 auto;
 
   img {
-    height: 44px;
+    height: 36px;
   }
 }
 
@@ -163,6 +194,10 @@ const testimonialList = [
 }
 
 @media only screen and (max-width: 960px) {
+
+  .background-image {
+    display: none;
+  }
 
   .content-wrapper {
     padding: 51px 30px 60px;

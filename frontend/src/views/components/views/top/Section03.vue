@@ -386,6 +386,7 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
     height: auto;
 
     &:nth-child(odd) {
+      justify-content: left;
       padding: 30px 20px 34px;
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
@@ -396,6 +397,7 @@ const chapters = ref(i18n.t('top.chapters') as unknown as { id: string, number: 
     }
 
     &:nth-child(even) {
+      justify-content: left;
       padding: 30px 20px 34px;
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;

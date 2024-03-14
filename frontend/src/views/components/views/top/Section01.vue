@@ -108,7 +108,7 @@
 
   .pc-image {
     width: 920px;
-    margin-left: -19px;
+    margin-left: -130px;
     margin-top: -120px;
   }
 

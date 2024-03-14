@@ -173,7 +173,7 @@
   text-align: center;
   position: relative;
   overflow: visible;
-  z-index: 1;
+  z-index: 2;
 }
 
 .content-title {
