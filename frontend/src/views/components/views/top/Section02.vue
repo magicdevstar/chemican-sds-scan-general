@@ -29,20 +29,10 @@
     </div>
     <div class="testimonial-wrapper">
       <div class="testimonial-scroller">
-        <img src="/img/top/kao_logo.png" />
-        <img src="/img/top/tok_logo.png" />
-        <img src="/img/top/emtr_logo.png" />
-        <img src="/img/top/suwa_logo.png" />
-        <img src="/img/top/shinagawa_logo.png" />
-        <img src="/img/top/kishu_logo.png" />
+        <img v-for="testimonialImage in testimonialList" :src="testimonialImage" />
       </div>
       <div class="testimonial-scroller">
-        <img src="/img/top/kao_logo.png" />
-        <img src="/img/top/tok_logo.png" />
-        <img src="/img/top/emtr_logo.png" />
-        <img src="/img/top/suwa_logo.png" />
-        <img src="/img/top/shinagawa_logo.png" />
-        <img src="/img/top/kishu_logo.png" />
+        <img v-for="testimonialImage in testimonialList" :src="testimonialImage" />
       </div>
     </div>
     <div class="bg-circle circle-1"></div>
@@ -51,6 +41,17 @@
     <div class="bg-circle circle-4"></div>
   </section>
 </template>
+
+<script lang="ts" setup>
+const testimonialList = [
+  '/img/top/kao_logo.png',
+  '/img/top/tok_logo.png',
+  '/img/top/emtr_logo.png',
+  '/img/top/suwa_logo.png',
+  '/img/top/shinagawa_logo.png',
+  '/img/top/kishu_logo.png'
+]
+</script>
 
 <style lang="scss" scoped>
 .section-02 {
