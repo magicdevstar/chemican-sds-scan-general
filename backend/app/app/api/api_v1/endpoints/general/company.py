@@ -36,7 +36,7 @@ from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.assistant_sds_tag import SdsTagBase
+from app.schemas.assistant_sds_tag import SdsTagBase, SdsTagCreate, SdsTagUpdate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, Request)
@@ -1010,7 +1010,7 @@ async def post_sdses(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         obj_in_list: list[SdsCreate] = []
-        obj_in_tagList: list[SdsTagBase] = []
+        obj_in_tagList: list[SdsTagCreate] = []
         for sdsItem in sds_list:
             # アップロードするデータを初期化
             sds_uuid: str = sdsItem.sds_uuid
@@ -1056,7 +1056,7 @@ async def post_sdses(
             obj_in_list.append(sds)
 
             for item in sdsItem.tags:
-                sdsTag = SdsTagBase(
+                sdsTag = SdsTagCreate(
                     id=0,
                     company_id=company_id,
                     sds_id=sds_uuid,
@@ -1066,9 +1066,7 @@ async def post_sdses(
                 obj_in_tagList.append(sdsTag)
 
         sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
-        print("+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-        print(obj_in_tagList)
-        print("+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
+        sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tagList)
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)

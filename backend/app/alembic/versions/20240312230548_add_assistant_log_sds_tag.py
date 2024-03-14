@@ -24,6 +24,7 @@ def upgrade():
         sa.Column("sds_id", sa.String(45), nullable=False, default=""),
         sa.Column("tag_id", sa.Integer(), nullable=False, default=0),
         sa.Column("active", sa.Boolean(), nullable=False, default=False),
+        sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(op.f("idx_assistant_sds_tag_sds_id"), "assistant_sds_tag", ["sds_id"], unique=False)
     op.create_index(op.f("idx_assistant_sds_tag_tag_id"), "assistant_sds_tag", ["tag_id"], unique=False)
