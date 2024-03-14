@@ -13,7 +13,9 @@
             </template>
           </router-link>
           <p class="description">
-            {{ $t('footer.aboutChemican') }}
+            {{ $t('footer.aboutChemican1') }}
+            <br />
+            {{ $t('footer.aboutChemican2') }}
           </p>
         </div>
         <div class="link-list">
@@ -239,6 +241,7 @@ export default {
 
   .link-wrapper {
     width: 100%;
+    padding-left: 0;
   }
 
   .link {

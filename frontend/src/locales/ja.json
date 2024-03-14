@@ -145,7 +145,8 @@
     "contactUs": "お問い合わせ"
   },
   "footer": {
-    "aboutChemican": "化学物質管理の第一歩はSDS管理から、ケミカンならSDSを正確にデータ化できます",
+    "aboutChemican1": "化学物質管理の第一歩はSDS管理から、",
+    "aboutChemican2": "ケミカンならSDSを正確にデータ化できます",
     "about": "ケミカンとは",
     "features": "機能",
     "pricing": "料金",
