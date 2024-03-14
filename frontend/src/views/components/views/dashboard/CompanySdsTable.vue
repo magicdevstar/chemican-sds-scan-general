@@ -133,9 +133,18 @@
       </template>
       <template v-slot:item.created_user="{ item }">
         <div v-if="item.created_user">
-          <div>{{ item.created_user.last_name }} {{ item.created_user.middle_name }} {{ item.created_user.first_name }}</div>
           <div>
-            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) }}</span>
+            {{ item.created_user.last_name }}
+            {{ item.created_user.middle_name }}
+            {{ item.created_user.first_name }}
+          </div>
+          <div>
+            <span
+              >部署:
+              {{
+                getJoinedDepartmentName(item.created_user?.departments)
+              }}</span
+            >
           </div>
         </div>
       </template>
@@ -146,7 +155,7 @@
       </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
-          <div v-if="disabledExportCreateSimple(item)">
+          <!--<div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
@@ -172,7 +181,7 @@
                 v3.0：ファイルを生成できる対象成分がありません</span
               >
             </v-tooltip>
-          </div>
+          </div>-->
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -367,7 +376,12 @@ const headers = [
     sortable: false,
     width: '160px',
   },
-  { text: 'アップロードユーザー', value: 'created_user', sortable: false, width: '155px' },
+  {
+    text: 'アップロードユーザー',
+    value: 'created_user',
+    sortable: false,
+    width: '155px',
+  },
   { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
   {
     text: '',
