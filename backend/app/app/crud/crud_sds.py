@@ -838,7 +838,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection9FlashPoint(
                             sds_id=obj_in.uuid,
                             flash_point=flash_point.flash_point,  # noqa E501
-                            flash_point_unit=flash_point.flash_point_unit,  # noqa E501
+                            unit_id=flash_point.unit_id,  # noqa E501
                             flash_point_min=flash_point.flash_point_min,  # noqa E501
                             flash_point_max=flash_point.flash_point_max,  # noqa E501
                             flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
@@ -851,7 +851,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection9BoilingPoint(
                             sds_id=obj_in.uuid,
                             boiling_point=boiling_point.boiling_point,  # noqa E501
-                            boiling_point_unit=boiling_point.boiling_point_unit,  # noqa E501
+                            unit_id=boiling_point.unit_id,  # noqa E501
                             boiling_point_min=boiling_point.boiling_point_min,  # noqa E501
                             boiling_point_max=boiling_point.boiling_point_max,  # noqa E501
                             boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
@@ -1174,7 +1174,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection9FlashPoint(
                                 sds_id=obj_in.uuid,
                                 flash_point=flash_point.flash_point,
-                                flash_point_unit=flash_point.flash_point_unit,
+                                unit_id=flash_point.unit_id,
                                 flash_point_min=flash_point.flash_point_min,
                                 flash_point_max=flash_point.flash_point_max,
                                 flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
@@ -1186,7 +1186,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection9BoilingPoint(
                                 sds_id=obj_in.uuid,
                                 boiling_point=boiling_point.boiling_point,
-                                boiling_point_unit=boiling_point.boiling_point_unit,  # noqa E501
+                                unit_id=boiling_point.unit_id,  # noqa E501
                                 boiling_point_min=boiling_point.boiling_point_min,  # noqa E501
                                 boiling_point_max=boiling_point.boiling_point_max,  # noqa E501
                                 boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
