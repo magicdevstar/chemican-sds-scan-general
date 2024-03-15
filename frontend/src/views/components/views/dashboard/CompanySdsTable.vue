@@ -155,7 +155,7 @@
       </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
-          <!--<div v-if="disabledExportCreateSimple(item)">
+          <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
@@ -181,7 +181,7 @@
                 v3.0：ファイルを生成できる対象成分がありません</span
               >
             </v-tooltip>
-          </div>-->
+          </div>
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
