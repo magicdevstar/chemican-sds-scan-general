@@ -865,7 +865,7 @@ export default defineComponent({
                   flash_point_min: f.flash_point_min,
                   flash_point_max: f.flash_point_max,
                   flash_point_inequality_sign: f.flash_point_inequality_sign,
-                  flash_point_unit: f.flash_point_unit,
+                  unit_id: f.unit_id,
                   flash_point: f.flash_point,
                   measurement_method: f.measurement_method,
                   note: f.note,
@@ -885,7 +885,7 @@ export default defineComponent({
                   boiling_point_max: f.boiling_point_max,
                   boiling_point_inequality_sign:
                     f.boiling_point_inequality_sign,
-                  boiling_point_unit: f.boiling_point_unit,
+                  unit_id: f.unit_id,
                   boiling_point: f.boiling_point,
                   measurement_method: f.measurement_method,
                   note: f.note,

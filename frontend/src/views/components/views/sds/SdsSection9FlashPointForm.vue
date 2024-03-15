@@ -9,11 +9,11 @@
       <v-row>
         <v-col>
           <v-select
-            :rules="[requiredSelection]"
+            :rules="[required]"
             :readonly="!isEditing"
-            :items="section9FlashPointList"
-            :value="flashPointUnit"
-            @input="updateFlashPointUnit"
+            :items="temparatureUnitList"
+            :value="unitId"
+            @input="updateUnitId"
             outlined
             label="単位"
           >
@@ -54,7 +54,7 @@
             outlined
             type="text"
             width="100px"
-            :suffix="flashPointUnit + inequalityMin(flashPointInequalitySign)"
+            :suffix="TemparatureUnitId.fromId(unitId).text + inequalityMin(flashPointInequalitySign)"
           ></v-text-field>
         </v-col>
         <v-col
@@ -70,7 +70,7 @@
             outlined
             type="text"
             width="100px"
-            :suffix="flashPointUnit + inequalityMax(flashPointInequalitySign)"
+            :suffix="TemparatureUnitId.fromId(unitId).text + inequalityMax(flashPointInequalitySign)"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -84,16 +84,16 @@ onMounted,
 ref,
 } from 'vue';
 
-import { TEMPERATURE_MAXIMUM, TEMPERATURE_MINIMUM } from '@/lib/constant';
 import {
-	section9FlashPointList,
+	temparatureUnitList,
 	section9InequalityList,
 } from '@/lib/formItem';
 import {
 	isFloat,
 	required,
-	requiredSelection,
 } from '@/lib/rule';
+import { TemparatureUnitId } from '@/lib/enum';
+
 
 const props = defineProps({
   isEditing: {
@@ -104,8 +104,8 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  flashPointUnit: {
-    type: String,
+  unitId: {
+    type: Number,
     required: true,
   },
   flashPointMin: {
@@ -130,7 +130,7 @@ const form = ref<string>('');
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:flashPointUnit', data: string):void;
+  (e: 'update:unitId', data: number):void;
   (e: 'update:flashPointMin', data: number):void;
   (e: 'update:flashPointMax', data: number):void;
   (e: 'update:measurementMethod', data: string):void;
@@ -141,9 +141,10 @@ const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
 };
 
-const updateFlashPointUnit = (e: string): void => {
-	emits('update:flashPointUnit', e.value ?? e);
+const updateUnitId = (e: number): void => {
+	emits('update:unitId', e);
 }
+
 const updateFlashPointMin = (e: string): void => {
   if (isNaN(Number(e))) {
     return;

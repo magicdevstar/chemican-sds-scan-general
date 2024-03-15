@@ -8,11 +8,11 @@
 			<v-row>
 				<v-col>
 					<v-select
-						:rules="[requiredSelection]"
+						:rules="[required]"
 						:readonly="!isEditing"
-						:items="section9BoilingPointList"
-						:value="boilingPointUnit"
-						@input="updateBoilingPointUnit"
+						:items="temparatureUnitList"
+						:value="unitId"
+						@input="updateUnitId"
 						outlined
 						label="単位"
 					>
@@ -53,7 +53,7 @@
 						outlined
 						type="text"
 						width="100px"
-						:suffix="boilingPointUnit + inequalityMin(boilingPointInequalitySign)"
+						:suffix="TemparatureUnitId.fromId(unitId).text + inequalityMin(boilingPointInequalitySign)"
 					></v-text-field>
 				</v-col>
 				<v-col
@@ -69,7 +69,7 @@
 						outlined
 						type="text"
 						width="100px"
-						:suffix="boilingPointUnit + inequalityMax(boilingPointInequalitySign)"
+						:suffix="TemparatureUnitId.fromId(unitId).text + inequalityMax(boilingPointInequalitySign)"
 					></v-text-field>
 				</v-col>
 			</v-row>
@@ -83,16 +83,15 @@ onMounted,
 ref,
 } from 'vue';
 
-import { TEMPERATURE_MAXIMUM, TEMPERATURE_MINIMUM } from '@/lib/constant';
 import {
-	section9BoilingPointList,
+	temparatureUnitList,
 	section9InequalityList,
 } from '@/lib/formItem';
 import {
 isFloat,
 required,
-requiredSelection,
 } from '@/lib/rule'
+import { TemparatureUnitId } from '@/lib/enum';
 
 
 const props = defineProps({
@@ -104,8 +103,8 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  boilingPointUnit: {
-    type: String,
+  unitId: {
+    type: Number,
     required: true,
   },
   boilingPointMin: {
@@ -130,7 +129,7 @@ const form = ref<string>('');
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:boilingPointUnit', data: string):void;
+  (e: 'update:unitId', data: number):void;
   (e: 'update:boilingPointMin', data: number):void;
   (e: 'update:boilingPointMax', data: number):void;
   (e: 'update:measurementMethod', data: string):void;
@@ -141,8 +140,8 @@ const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
 };
 
-const updateBoilingPointUnit = (e: string): void => {
-	emits('update:boilingPointUnit', e);
+const updateUnitId = (e: number): void => {
+	emits('update:unitId', e);
 }
 
 const updateBoilingPointMin = (e: string): void => {

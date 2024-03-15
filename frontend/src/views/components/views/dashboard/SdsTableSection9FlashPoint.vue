@@ -172,7 +172,7 @@
 					<SdsSection9FlashPointForm
 						:isEditing="isEditing"
 						:isValid.sync="isValidUpdatedFlashPoint"
-						:flashPointUnit.sync="updatedFlashPoint.flash_point_unit"
+						:unitId.sync="updatedFlashPoint.unit_id"
 						:flashPointMin.sync="updatedFlashPoint.flash_point_min"
 						:flashPointMax.sync="updatedFlashPoint.flash_point_max"
 						:flashPointInequalitySign.sync="updatedFlashPoint.flash_point_inequality_sign"
@@ -214,7 +214,7 @@
 								<SdsSection9FlashPointForm
 									:isEditing="isEditing"
 									:isValid.sync="isValidNewFlashPoint"
-									:flashPointUnit.sync="newFlashPoint.flash_point_unit"
+									:unitId.sync="newFlashPoint.unit_id"
 									:flashPointMin.sync="newFlashPoint.flash_point_min"
 									:flashPointMax.sync="newFlashPoint.flash_point_max"
 									:flashPointInequalitySign.sync="newFlashPoint.flash_point_inequality_sign"
@@ -263,6 +263,7 @@ import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9FlashPointForm from '@/views/components/views/sds/SdsSection9FlashPointForm.vue';
+import { TemparatureUnitId } from '@/lib/enum';
 
 const props = defineProps({
   isEditing: {
@@ -340,7 +341,7 @@ const bindFlashPoint = () => {
 	updatedFlashPoint.flash_point_min = props.flashPointList[flashPointIndex.value].flash_point_min;
 	updatedFlashPoint.flash_point_max = props.flashPointList[flashPointIndex.value].flash_point_max;
 	updatedFlashPoint.flash_point_inequality_sign = props.flashPointList[flashPointIndex.value].flash_point_inequality_sign;
-	updatedFlashPoint.flash_point_unit = props.flashPointList[flashPointIndex.value].flash_point_unit;
+	updatedFlashPoint.unit_id = props.flashPointList[flashPointIndex.value].unit_id;
 	updatedFlashPoint.measurement_method = props.flashPointList[flashPointIndex.value].measurement_method;
 };
 
@@ -349,7 +350,7 @@ const clearNewForm = () => {
   newFlashPoint.flash_point_inequality_sign = 1;
   newFlashPoint.flash_point_min = 0;
   newFlashPoint.flash_point_max = 0;
-  newFlashPoint.flash_point_unit = '℃';
+  newFlashPoint.unit_id = TemparatureUnitId.CELSIUS.value;
   newFlashPoint.measurement_method = '';
 };
 
@@ -445,34 +446,35 @@ const rescueFlashPoint = (): void => {
 
 const parseFlashPoint = (fp: SdsSection9FlashPoint):string => {
   let parsedFlashPoint = '';
+  const unit = TemparatureUnitId.fromId(fp.unit_id).text;
 
   switch(fp.flash_point_inequality_sign) {
     case 1:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}と等しい(=)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}と等しい(=)`;
       break
     case 2:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}以上(≧)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧)`;
       break
     case 3:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}より大きい(>)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>)`;
       break
     case 4:
-			parsedFlashPoint = `${fp.flash_point_max}${fp.flash_point_unit}以下(≦)`;
+			parsedFlashPoint = `${fp.flash_point_max}${unit}以下(≦)`;
       break
     case 5:
-			parsedFlashPoint = `${fp.flash_point_max}${fp.flash_point_unit}未満(<)`;
+			parsedFlashPoint = `${fp.flash_point_max}${unit}未満(<)`;
       break
     case 6:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}以上(≧), ${fp.flash_point_max}${fp.flash_point_unit}以下(≦)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧), ${fp.flash_point_max}${unit}以下(≦)`;
       break
     case 7:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}以上(≧), ${fp.flash_point_max}${fp.flash_point_unit}未満(<)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧), ${fp.flash_point_max}${unit}未満(<)`;
       break
     case 8:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}より大きい(>), ${fp.flash_point_max}${fp.flash_point_unit}以下(≦)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>), ${fp.flash_point_max}${unit}以下(≦)`;
       break
     case 9:
-			parsedFlashPoint = `${fp.flash_point_min}${fp.flash_point_unit}より大きい(>), ${fp.flash_point_max}${fp.flash_point_unit}未満(<)`;
+			parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>), ${fp.flash_point_max}${unit}未満(<)`;
       break
     default:
       break
