@@ -229,7 +229,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import { readCompany, readUserProfile } from '@/store/main/getters';
+import { readCompany, readDepartments, readUserProfile } from '@/store/main/getters';
 import {
   commitAddNotification,
   commitSetCompany,
@@ -271,7 +271,9 @@ const alertMessages = ref<Array<string>>([]);
 const alertVisible = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
 const userDepartments = computed(() => {
-  return readUserProfile(store).departments;
+  const userDepartmentUuidList = readUserProfile(store).departments.map(d => d.uuid);
+  const companyDepartments = readDepartments(store);
+  return companyDepartments.filter(d => userDepartmentUuidList.includes(d.uuid))
 });
 const selectedDepartments = ref<Department[]>([...userDepartments.value]);
 
