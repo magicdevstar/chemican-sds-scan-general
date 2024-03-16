@@ -317,6 +317,7 @@ export const actionsMain = {
           company_id: response.data.company_id,
           is_active: response.data.is_active,
           role_id: response.data.role_id,
+          role: response.data.role,
           created_at: response.data.created_at,
         });
       }
@@ -355,6 +356,7 @@ export const actionsMain = {
         company_id: response.data.company_id,
         is_active: response.data.is_active,
         role_id: response.data.role_id,
+        role: response.data.role,
         created_at: response.data.created_at,
       });
       commitRemoveNotification(context, loadingNotification);
@@ -398,6 +400,7 @@ export const actionsMain = {
             company_id: response.data.company_id,
             is_active: response.data.is_active,
             role_id: response.data.role_id,
+            role: response.data.role,
             created_at: response.data.created_at,
           });
           await dispatchGetCompany(context, {

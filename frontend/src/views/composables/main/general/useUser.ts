@@ -75,6 +75,7 @@ export const useUserComposable = () => {
             position: x.position,
             company_id: x.company_id,
             role_id: x.role_id,
+            role: x.role,
             created_at: x.created_at,
             is_active: x.is_active,
             dialog: false,

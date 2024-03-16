@@ -1,4 +1,5 @@
 import { Department } from '@/interfaces/model/general/department';
+import { Permission } from '@/views/composables/main/general/usePermission';
 
 export interface User {
   uuid: string;
@@ -12,5 +13,12 @@ export interface User {
   company_id: string;
   is_active: boolean;
   role_id: number;
+  role: {
+    name: string;
+    permissions: {
+      id: Permission;
+      name: string;
+    }[];
+  };
   created_at: string | null;
 }

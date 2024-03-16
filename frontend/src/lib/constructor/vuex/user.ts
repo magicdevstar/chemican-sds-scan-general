@@ -9,6 +9,10 @@ export const NewUser: User = {
   email: '',
   company_id: '',
   role_id: RoleId.DEFAULT.value,
+  role: {
+    name: '',
+    permissions: [],
+  },
   is_active: false,
   phone: '',
   departments: [],
