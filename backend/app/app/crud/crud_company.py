@@ -40,7 +40,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_company_users(self, db: Session, *, company_id: str) -> List[User]:
         return (
             db.query(User)
-            .options(joinedload(User.role))
+            .options(joinedload(User.role).joinedload("permissions"))
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
             .all()

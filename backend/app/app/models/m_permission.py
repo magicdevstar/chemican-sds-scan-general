@@ -12,5 +12,5 @@ class MPermission(BaseModel):
 
     id = Column(String, primary_key=True, index=True, unique=True)
     name = Column(String, server_default="", nullable=False, comment="権限名")
-    roles = relationship("MRole", secondary="role_permission", back_populates="permissions")
+    roles = relationship("MRole", secondary="role_permission", back_populates="permissions", lazy="noload")
 
