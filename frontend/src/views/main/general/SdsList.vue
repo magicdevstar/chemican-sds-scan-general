@@ -297,6 +297,7 @@
       :dynamicLists="dynamicLists"
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
+      :fileTags="sds.tags"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"

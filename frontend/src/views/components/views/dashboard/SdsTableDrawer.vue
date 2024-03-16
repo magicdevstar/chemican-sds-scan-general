@@ -130,6 +130,43 @@
             <div v-else>
               CREATE SIMPLE v2.5.1：ファイルを生成できる対象がありません
             </div>
+            <div class="d-flex flex-row mb-6 bg-surface-variant" >
+              <v-chip
+                v-for="(tag, index) in fileTags"
+                :key="index"
+                color="primary"
+                text-color="white"
+                small
+                compact
+                class="ma-2 pa-2"
+                @click="removeSelection(index)"
+              >
+                {{tag.name}}
+              </v-chip>
+              <v-menu transition="slide-x-transition">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                    elevation="7"
+                    small
+                    class="ma-2 pa-2"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    タグを追加する
+                  </v-btn>
+                </template>
+                <v-list>
+                  <template v-for="item in tags">
+                    <v-list-item v-if="!fileTags.some(tag => tag.id === item.id)" :key="item.id" @click="addSelection(item)">
+                      <v-list-item-avatar>
+                        <v-icon color="primary">mdi-tag</v-icon>
+                      </v-list-item-avatar>
+                      <v-list-item-title>{{ item.name }}</v-list-item-title>
+                    </v-list-item>
+                  </template>
+              </v-list>
+              </v-menu>
+            </div>
           </div>
         </div>
       </div>
@@ -470,6 +507,8 @@ import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection
 import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
 import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/components/views/dashboard/SdsTableSectionAccordion.vue';
+import { Tag, TagResponse } from '@/interfaces/model/general/tag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
 
 const props = defineProps({
   productFormItems: {
@@ -600,6 +639,10 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  fileTags: {
+    type: Array as PropType<Array<TagResponse>>,
+    required: true,
+  }
 });
 
 const emits = defineEmits<{
@@ -686,6 +729,19 @@ const toggleDetailSection = () => {
     SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
   };
 };
+
+
+const removeSelection = (index: number) => {
+  props.fileTags.splice(index, 1)
+}
+
+const addSelection = (item: TagResponse) => {
+  if (!props.fileTags.some(tag => tag.id === item.id)) {
+    props.fileTags.push({id: item.id, name: item.name})
+  }
+}
+
+
 
 const startEdit = () => {
   updateIsEditing(true);
@@ -1121,7 +1177,10 @@ watch(
   }
 );
 
-onMounted(() => {
+const { tags, getCompanyTag } = useTagComposable();
+
+onMounted(async() => {
+  await getCompanyTag();
   const url = generateUrl();
   textToCopy.value = url;
   window.scrollTo(0, 0);

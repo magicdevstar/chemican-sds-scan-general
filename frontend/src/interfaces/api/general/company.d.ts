@@ -1,5 +1,6 @@
 import { UserResponse } from '@/interfaces/api/general/user';
 import { Department } from '@/interfaces/model/general/department';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -866,6 +867,7 @@ export interface CompanySdsShowResponse {
       updated_at: string;
       deleted_at: string | null;
     };
+    tags: Array<TagResponse>;
   };
 }
 
@@ -1217,7 +1219,8 @@ export interface CompanySdsIndexResponse {
       updated_at: string;
       deleted_at: string | null;
     };
-    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>; 
+    tags: Array<TagResponse>
   }>;
 }
 

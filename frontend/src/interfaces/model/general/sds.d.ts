@@ -1,5 +1,6 @@
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/model/general/user';
+import { TagResponse } from './tag';
 
 export interface Sds {
   id: number;
@@ -32,6 +33,7 @@ export interface Sds {
   };
   sds_products: Array<SdsProduct>;
   assistant_log_cross_checks: Array<AssistantLogCrossCheck>;
+  tags: Array<TagResponse>;
 }
 
 export interface SdsProduct {

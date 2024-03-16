@@ -8,13 +8,9 @@ import {
   dispatchDeleteCompanyTag,
   dispatchGetCompanyTag,
 } from '@/store/main/actionsMain';
+import { Tag } from '@/interfaces/model/general/tag';
 
-export interface Tag {
-  editorDialog: boolean;
-  deleteDialog: boolean;
-  name: string;
-  id: number;
-}
+
 
 export interface CompanyTagFormData {
   name: string

@@ -42,8 +42,9 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, PropType } from 'vue';
-import { Tag, useTagComposable } from '@/views/composables/main/general/useTag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
+import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   file: {

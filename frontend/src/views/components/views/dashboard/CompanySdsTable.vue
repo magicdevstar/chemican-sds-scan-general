@@ -153,6 +153,21 @@
           {{ getJoinedDepartmentName(item.departments) }}
         </div>
       </template>
+      <template v-slot:item.tags="{ item }">
+        <div>
+          <v-chip
+            v-for="(tag, index) in item.tags"
+            :key="index"
+            density="compact"
+            size="x-small"
+            small
+            color="primary"
+            text-color="white"
+          >
+            {{tag.name}}
+          </v-chip>
+        </div>
+      </template>
       <template v-slot:item.actions="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
           <!--<div v-if="disabledExportCreateSimple(item)">
@@ -228,12 +243,13 @@ import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, reactive } from 'vue';
+import { PropType, computed, } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
+
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -383,6 +399,7 @@ const headers = [
     width: '155px',
   },
   { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
+  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
   {
     text: '',
     value: 'actions',
@@ -468,4 +485,5 @@ const isActiveSds = (uuid: String): boolean => {
   opacity: 0.5;
   cursor: default;
 }
+
 </style>

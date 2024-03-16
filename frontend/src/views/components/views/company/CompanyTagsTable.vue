@@ -136,7 +136,7 @@
 import { PropType, ref } from 'vue';
 import { required } from '@/lib/rule';
 
-import { Tag } from '@/views/composables/main/general/useTag';
+import { Tag } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   tags: {

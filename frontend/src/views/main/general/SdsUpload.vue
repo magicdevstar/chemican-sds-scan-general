@@ -256,7 +256,8 @@ import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
-import { Tag, useTagComposable } from '@/views/composables/main/general/useTag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { Tag } from "@/interfaces/model/general/tag"
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';

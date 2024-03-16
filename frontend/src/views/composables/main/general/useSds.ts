@@ -147,6 +147,7 @@ export const useSdsComposable = (): any => {
       companyId: store.state.main.company.uuid,
     });
     if (res) {
+      sds.value.tags = res.data.sds.tags;
       sds.value.id = res.data.sds.id;
       sds.value.uuid = res.data.sds.uuid;
       sds.value.name = res.data.sds.name;
