@@ -1203,10 +1203,10 @@ async def post_sdses(
 
             for item in sdsItem.tags:
                 sdsTag = SdsTagCreate(
-                    id=0,
                     company_id=company_id,
                     sds_id=sds_uuid,
                     tag_id=item.id,
+                    tag_name=item.name,
                     active=True,
                 )
                 obj_in_tagList.append(sdsTag)
@@ -1216,7 +1216,6 @@ async def post_sdses(
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
         if department_id_list:
             # 部署に紐づける
@@ -2007,7 +2006,6 @@ def get_company_sdses(
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
-
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
@@ -2041,8 +2039,11 @@ def get_company_sdses(
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
 
-        res = jsonable_encoder({"sdses": sdses, })
+            sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
+            tags_data = [{"id": tag.tag_id, "name": tag.tag_name} for tag in sds_tags]
+            sds.tags = tags_data
 
+        res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -2181,13 +2182,16 @@ def get_company_sds(
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
             return JSONResponse(status_code=400, content="Bad Request",)
-
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
         if sds.created_user:
             sds.created_user.hashed_password = ""
 
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
+        
+        sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
+        tags_data = [{"id": tag.tag_id, "name": tag.tag_name} for tag in sds_tags]
+        sds.tags = tags_data
 
         res = jsonable_encoder({"sds": sds, })
         return JSONResponse(content=res)

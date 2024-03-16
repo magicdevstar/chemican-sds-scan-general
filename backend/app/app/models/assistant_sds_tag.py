@@ -10,7 +10,8 @@ class SdsTag(BaseModel):
         return "assistant_sds_tag"
 
     id = Column(Integer, primary_key=True, index=True)
-    company_id = Column(String, ForeignKey("company.uuid"))
-    sds_id=Column(String, ForeignKey("sds.uuid"))
-    tag_id=Column(String, ForeignKey("tag.id"))
+    company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
+    sds_id=Column(String, ForeignKey("sds.uuid"), nullable=False)
+    tag_id=Column(Integer, ForeignKey("tag.id"), nullable=False)
+    tag_name=Column(String, ForeignKey("tag.name"), nullable=False)
     active=Column(Boolean, default=False)

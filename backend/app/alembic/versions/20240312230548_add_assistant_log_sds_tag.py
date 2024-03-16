@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '346125948789'
-down_revision = '33777e22c30a'
+down_revision = '4326b883bc712'
 branch_labels = None
 depends_on = None
 
@@ -23,6 +23,7 @@ def upgrade():
         sa.Column("company_id", sa.String(45), nullable=False, default=""),
         sa.Column("sds_id", sa.String(45), nullable=False, default=""),
         sa.Column("tag_id", sa.Integer(), nullable=False, default=0),
+        sa.Column("tag_name", sa.String(45), nullable=False, default=""),
         sa.Column("active", sa.Boolean(), nullable=False, default=False),
         sa.PrimaryKeyConstraint("id"),
     )

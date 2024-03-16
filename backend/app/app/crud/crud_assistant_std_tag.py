@@ -1,4 +1,5 @@
 import datetime
+from sqlalchemy import and_
 from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 from app.crud.base import CRUDBase
@@ -13,6 +14,7 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
             company_id=obj_in.company_id,
             sds_id=obj_in.sds_id,
             tag_id=obj_in.tag_id,
+            tag_name=obj_in.tag_name,
             active=obj_in.active,
           )
           for obj_in in list_obj_in
@@ -22,5 +24,15 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
         db.flush()
 
         return list_obj_in
+    
+    def get_tags(self, db: Session, *, company_id: str, sds_id: str) -> list[SdsTag]:  # Proper indentation
+        return db.query(SdsTag).filter(
+          and_(
+            SdsTag.company_id == company_id,
+            SdsTag.sds_id == sds_id,
+            SdsTag.active == True 
+          )
+        ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id, SdsTag.tag_name, SdsTag.active).all()
+
 
 sdsTag = CRUDAssistantSdsTag(SdsTag)

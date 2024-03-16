@@ -10,7 +10,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '9d649d6d9022'
-down_revision = '4326b883bc71'
+down_revision = '346125948789'
 branch_labels = None
 depends_on = None
 

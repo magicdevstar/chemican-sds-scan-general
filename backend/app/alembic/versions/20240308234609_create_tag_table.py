@@ -11,8 +11,8 @@ from datetime import datetime
 
 
 # revision identifiers, used by Alembic.
-revision = '33777e22c30a'
-down_revision = 'eaaf44403fc5'
+revision = '4326b883bc712'
+down_revision = '4326b883bc71'
 branch_labels = None
 depends_on = None
 
