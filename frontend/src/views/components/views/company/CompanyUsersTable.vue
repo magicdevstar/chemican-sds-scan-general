@@ -7,6 +7,7 @@
         <th class="text-left">部署</th>
         <th class="text-left">役職</th>
         <th class="text-left">電話番号</th>
+        <th class="text-left">権限</th>
         <th class="text-left">作成日</th>
         <th class="text-left"></th>
       </tr>
@@ -37,6 +38,7 @@
         <td>{{ getJoinedDepartmentName(user.departments) }}</td>
         <td>{{ user.position }}</td>
         <td>{{ user.phone }}</td>
+        <td>{{ user.role.name }}</td>
         <td>{{ formatDate(user.created_at) }}</td>
         <td class="d-flex align-center justify-end">
           <v-dialog
