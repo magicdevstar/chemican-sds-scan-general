@@ -20,6 +20,7 @@
                       class="ml-3"
                       v-bind="attrs"
                       v-on="on"
+                      :disabled="!hasPermission(P.SDS_DELETE)"
                     >
                       削除
                     </v-btn>
@@ -56,6 +57,7 @@
                       class="ml-3"
                       v-bind="attrs"
                       v-on="on"
+                      :disabled="!hasPermission(P.SDS_DELETE)"
                     >
                       エクスポート
                     </v-btn>
@@ -115,6 +117,7 @@ import { ref } from 'vue';
 
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 defineProps({
   selectedSds: {
@@ -138,6 +141,8 @@ const emits = defineEmits<{
   (e: 'delete'): void;
   (e: 'export'): void;
 }>();
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const download = (): void => {
   emits('download');

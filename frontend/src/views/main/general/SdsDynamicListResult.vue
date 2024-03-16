@@ -56,6 +56,7 @@
           <v-spacer></v-spacer>
           <div class="d-flex flex-row align-end fill-height">
             <v-btn
+              :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
               @click="exportDynamicListResults"
               class="ml-5 custom-form-item"
               outlined
@@ -192,6 +193,7 @@ import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { MAX_LIMIT } from '@/lib/constant';
@@ -255,6 +257,8 @@ export default defineComponent({
     }
   },
   setup(props) {
+    const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
     const nextUpdateDate = () => {
       const japanNow = new Date(
         new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' })
@@ -1314,6 +1318,8 @@ export default defineComponent({
       addDynamicListResult,
       deleteDynamicListResult,
       activeSds,
+      hasPermission,
+      P,
     };
   },
 });
