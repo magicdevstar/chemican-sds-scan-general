@@ -130,6 +130,14 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         return user
 
+    def update_role(self, db: Session, *, db_obj: User, role_id: int) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.role_id = role_id
+        db.flush()
+
+        return user
+
     def delete(self, db: Session, *, email: str) -> User:
         user = (
             db.query(User)

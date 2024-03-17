@@ -603,6 +603,36 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+@router.put("/{company_id}/users/{user_id}/role", response_model=schemas.user.UserResponse)
+def update_company_user_role(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    user_id: str = "",
+    role_id: int = Body(default=RoleId.USER_VIEWER, embed=True),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        # general からは admin の権限には変更できないようにする
+        role = RoleId(role_id)
+        if role not in [RoleId.USER_VIEWER, RoleId.USER_EDITOR, RoleId.USER_ADMIN]:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        user = crud.user.update_role(db, db_obj=user, role_id=role_id)
+        db.commit()
+        return user
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
 @router.put(
     "/{company_id}", response_model=schemas.company.CompanyResponse,
 )
