@@ -75,6 +75,9 @@ def upgrade():
     op.execute(f"UPDATE m_role SET name = '[Admin] 仕分者' WHERE id = {admin_user_manager_id};")
     op.execute(f"UPDATE m_role SET name = '[Admin] アルバイト' WHERE id = {admin_user_assistant_id};")
 
+    # 権限がなくなってしまうため登録済みユーザーのデフォルトを管理者に変更
+    op.execute(f'UPDATE "user" SET role_id = {general_user_admin_id} WHERE role_id = {general_user_viewer_id};')
+
     op.create_table(
         'role_permission',
 
@@ -131,13 +134,10 @@ def upgrade():
     op.execute(f"INSERT INTO role_permission (role_id, permission_id) VALUES ({general_user_viewer_id}, 'SDS_READ');")
     op.execute(f"INSERT INTO role_permission (role_id, permission_id) VALUES ({general_user_viewer_id}, 'CHECK_LIST_READ');")
 
-    # 管理画面ユーザー 管理者に全ての権限を付与
+    # 管理画面ユーザーには全ての権限を付与
     op.execute(f"INSERT INTO role_permission (role_id, permission_id) VALUES ({admin_user_admin_id}, 'ALL_PRIVILEGES');")
-    # 管理画面ユーザー 仕分け者に全ての権限を付与
     op.execute(f"INSERT INTO role_permission (role_id, permission_id) VALUES ({admin_user_manager_id}, 'ALL_PRIVILEGES');")
-    # 管理画面ユーザー 監督者に全ての権限を付与
     op.execute(f"INSERT INTO role_permission (role_id, permission_id) VALUES ({admin_user_supervisor_id}, 'ALL_PRIVILEGES');")
-    # 管理画面ユーザー アルバイトに全ての権限を付与
     op.execute(f"INSERT INTO role_permission (role_id, permission_id) VALUES ({admin_user_assistant_id}, 'ALL_PRIVILEGES');")
     pass
 
@@ -145,6 +145,8 @@ def upgrade():
 def downgrade():
     op.drop_index(op.f('ix_role_permission_id'), table_name='role_permission')
     op.drop_table('role_permission')
+
+    op.execute(f'UPDATE "user" SET role_id = {general_user_viewer_id} WHERE role_id = {general_user_admin_id};')
 
     op.execute(f"UPDATE m_role SET name = 'アルバイト' WHERE id = {admin_user_assistant_id};")
     op.execute(f"UPDATE m_role SET name = '仕分者' WHERE id = {admin_user_manager_id};")
