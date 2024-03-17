@@ -196,7 +196,11 @@ export class StatusId {
 export class RoleId {
   private static readonly _values: RoleId[] = [];
 
-  static readonly DEFAULT = new RoleId(0, 'ユーザー');
+  static readonly USER_VIEWER = new RoleId(0, '閲覧者');
+  static readonly USER_EDITOR = new RoleId(90, '編集者');
+  static readonly USER_ADMIN = new RoleId(100, '管理者');
+
+  // Admin
   static readonly ASSISTANT = new RoleId(6000000, 'アルバイト');
   static readonly SUPERVISOR = new RoleId(7000000, '監督者');
   static readonly MANAGER = new RoleId(8000000, '仕分者');
@@ -211,7 +215,7 @@ export class RoleId {
     if (res) {
       return res;
     } else {
-      return RoleId.DEFAULT;
+      return RoleId.USER_VIEWER;
     }
   }
 
