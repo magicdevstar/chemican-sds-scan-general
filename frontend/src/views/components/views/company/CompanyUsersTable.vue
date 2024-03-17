@@ -14,7 +14,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(user, index) in users" :key="user.email" class="table-row" @click.stop="openRoleDialog(user)">
+        <tr v-for="(user, index) in users" :key="user.email" :class="{'table-row': hasPermission(P.USER_CHANGE_ROLE)}" @click.stop="openRoleDialog(user)">
           <td>
             <v-tooltip v-if="user.is_active" bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -52,6 +52,7 @@
                 <v-tooltip bottom>
                   <template v-slot:activator="tooltipActivator">
                     <v-btn
+                      :disabled="!hasPermission(P.USER_INVITE)"
                       class="ma-2"
                       icon
                       x-small
@@ -120,6 +121,7 @@
                 <v-tooltip bottom>
                   <template v-slot:activator="tooltipActivator">
                     <v-btn
+                      :disabled="!hasPermission(P.USER_DELETE)"
                       class="ma-2"
                       icon
                       x-small
@@ -240,6 +242,7 @@ import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import CompanyUserRoleForm from '@/views/components/views/company/CompanyUserRoleForm.vue';
 import { RoleId } from '@/lib/enum';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 const ROLE_PERMISSIONS = {
   [RoleId.USER_VIEWER.value]: [
@@ -309,6 +312,8 @@ const showRoleDialog = ref(false);
 const isRoleFormValid = ref(false);
 const targetUser = ref<User>();
 
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
 const formatDate = (dateTime: string): string => {
   return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
 };
@@ -360,6 +365,9 @@ const closeActivationDialog = (index: number): void => {
 };
 
 const openRoleDialog = (user: User) => {
+  if (!hasPermission(P.USER_CHANGE_ROLE)) {
+    return;
+  }
   showRoleDialog.value = true;
   targetUser.value = { ...user };
 }

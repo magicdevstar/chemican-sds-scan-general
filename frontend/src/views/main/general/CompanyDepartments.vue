@@ -6,6 +6,7 @@
           <v-tooltip bottom>
             <template v-slot:activator="tooltipActivator">
               <v-btn
+                :disabled="!hasPermission(P.DEPARTMENT_CREATE)"
                 class="ml-5 custom-form-item"
                 outlined
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
@@ -67,10 +68,12 @@
 import { isDepartmentName, required } from '@/lib/rule';
 import CompanyDepartmentsTable from '@/views/components/views/company/CompanyDepartmentsTable.vue';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { computed, onMounted, reactive, ref } from 'vue';
 import store from '@/store';
 import { readDepartments } from '@/store/main/getters';
 
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const { isCreating, getCompanyDepartments, createCompanyDepartment } = useDepartmentComposable();
 const newDepartmentForm = reactive({
   name: '',
