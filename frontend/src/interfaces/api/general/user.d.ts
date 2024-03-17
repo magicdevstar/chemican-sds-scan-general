@@ -1,5 +1,14 @@
 import { Permission } from '@/views/composables/main/general/usePermission';
 
+export type Role = {
+  id: string;
+  name: string;
+  permissions: {
+    id: Permission;
+    name: string;
+  }[];
+};
+
 export type UserResponse = {
   uuid: string;
   first_name: string;
@@ -16,14 +25,7 @@ export type UserResponse = {
   company_id: string;
   is_active: boolean;
   role_id: number;
-  role: {
-    id: string;
-    name: string;
-    permissions: {
-      id: Permission;
-      name: string;
-    }[];
-  };
+  role: Role;
   created_at: string | null;
   updated_at: string | null;
   deleted_at: string | null;

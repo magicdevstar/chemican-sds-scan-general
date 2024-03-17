@@ -10,6 +10,7 @@
         :phone.sync="user.phone"
         :departments.sync="user.departments"
         :position.sync="user.position"
+        :role="user.role"
         :selectableDepartments="selectableDepartments"
         @update:isValidForm="isValidForm = $event"
       />

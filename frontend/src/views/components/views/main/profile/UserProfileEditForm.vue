@@ -88,12 +88,17 @@
       outlined
       dense
     />
+    <div class="mb-4">
+      <div>権限</div>
+      <span>{{ role.name }}</span>
+    </div>
   </v-form>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
+import { Role } from '@/interfaces/api/general/user';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import {
   required,
@@ -110,6 +115,7 @@ const props = defineProps<{
   phone: string;
   departments: Department[];
   position: string;
+  role: Role;
   selectableDepartments: Department[];
 }>();
 
