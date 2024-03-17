@@ -155,6 +155,9 @@ export const useUserComposable = () => {
     } finally {
       isLoading.value = false;
     }
+    if (userId === readUserProfile(store).uuid) {
+      await dispatchGetUserProfile(store);
+    }
     await getCompanyUser();
   };
 

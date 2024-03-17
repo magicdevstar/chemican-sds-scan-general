@@ -1,3 +1,4 @@
+import { computed } from 'vue';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -25,18 +26,20 @@ const PERMISSIONS = {
 export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
 
 export const usePermissionComposable = () => {
-  const userPermissions = readUserProfile(store).role.permissions.map(p => p.id);
+  const userPermissions = computed(() => {
+    return readUserProfile(store).role.permissions.map(p => p.id);
+  });
 
   const hasPermission = (required: Permission | Permission[]) => {
-    if (userPermissions.includes(PERMISSIONS.ALL_PRIVILEGES)) {
+    if (userPermissions.value.includes(PERMISSIONS.ALL_PRIVILEGES)) {
       return true;
     }
 
     // 配列で渡された場合はすべての権限を持っているかをチェック
     if (Array.isArray(required)) {
-      return required.every((p) => userPermissions.includes(p));
+      return required.every((p) => userPermissions.value.includes(p));
     }
-    return userPermissions.includes(required);
+    return userPermissions.value.includes(required);
   };
 
   return {
