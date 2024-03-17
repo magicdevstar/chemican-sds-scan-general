@@ -57,6 +57,7 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         @deleteCompanyUser="deleteCompanyUser"
+        @updateUserRole="updateUserRole"
         @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
         :isLoading="isLoading"
@@ -85,6 +86,7 @@ const {
   getCompanyUser,
   createCompanyUser,
   deleteCompanyUser,
+  updateUserRole,
 } = useUserComposable();
 
 const selectableDepartments = computed(() => readDepartments(store));

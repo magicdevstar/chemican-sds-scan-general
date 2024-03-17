@@ -220,7 +220,7 @@
           <v-btn
             color="primary"
             text
-            @click=""
+            @click="updateCompanyUserRole(targetUser.uuid, targetUser.role_id)"
           >
             更新する
           </v-btn>
@@ -300,6 +300,7 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'deleteCompanyUser', email: string): void;
+  (e: 'updateUserRole', userId: string, roleId: number): void;
   (e: 'regenerateActivationMail', email: string): void;
   (e: 'update:users', users: Array<User & { dialog: boolean; activationDialog: boolean }>): void;
 }>();
@@ -319,6 +320,11 @@ const isMyAccount = (email: string): boolean => {
 
 const deleteCompanyUser = (email: string): void => {
   emits('deleteCompanyUser', email);
+};
+
+const updateCompanyUserRole = (userId: string, roleId: number): void => {
+  emits('updateUserRole', userId, roleId);
+  closeRoleDialog();
 };
 
 const regenerateActivationMail = (email: string): void => {

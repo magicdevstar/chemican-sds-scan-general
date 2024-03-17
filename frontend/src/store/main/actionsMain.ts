@@ -374,6 +374,28 @@ export const actionsMain = {
       throw error;
     }
   },
+  async actionUpdateUserRole( context: MainContext, payload: { companyId: string; userId: string; roleId: number }) {
+    try {
+      const response = await generalApi.updateCompanyUserRole(
+        context.state.token,
+        payload.companyId,
+        payload.userId,
+        payload.roleId
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          content: 'ユーザー権限を更新しました。',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      await dispatchCheckApiError(context, error);
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
   async actionCheckLoggedIn(context: MainContext) {
     if (!context.state.isLoggedIn) {
       let token = context.state.token;
@@ -1647,6 +1669,7 @@ export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateUserProfile = dispatch(
   actionsMain.actionUpdateUserProfile
 );
+export const dispatchUpdateUserRole = dispatch(actionsMain.actionUpdateUserRole);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
 );

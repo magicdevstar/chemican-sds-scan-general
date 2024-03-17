@@ -11,6 +11,7 @@ import {
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
   dispatchRegenerateActivationMail,
+  dispatchUpdateUserRole,
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -141,6 +142,22 @@ export const useUserComposable = () => {
     }
   };
 
+  const updateUserRole = async (userId: string, roleId: number): Promise<void> => {
+    isLoading.value = true;
+    try {
+      await dispatchUpdateUserRole(store, {
+        companyId: readCompany(store)['uuid'],
+        userId,
+        roleId,
+      });
+    } catch (e) {
+      console.log(e);
+    } finally {
+      isLoading.value = false;
+    }
+    await getCompanyUser();
+  };
+
   return {
     dialog,
     isValidForm,
@@ -154,5 +171,6 @@ export const useUserComposable = () => {
     createCompanyUser,
     updateUser,
     deleteCompanyUser,
+    updateUserRole,
   };
 };
