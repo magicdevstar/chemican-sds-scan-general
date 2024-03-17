@@ -14,6 +14,7 @@ export interface User {
   is_active: boolean;
   role_id: number;
   role: {
+    id: string;
     name: string;
     permissions: {
       id: Permission;
