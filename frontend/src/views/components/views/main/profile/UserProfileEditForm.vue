@@ -88,10 +88,17 @@
       outlined
       dense
     />
-    <div class="mb-4">
-      <div>権限</div>
-      <span>{{ role.name }}</span>
-    </div>
+
+    <v-text-field
+      :value="role.name"
+      name="role"
+      label="権限"
+      type="text"
+      outlined
+      dense
+      disabled
+      readonly
+    />
   </v-form>
 </template>
 
