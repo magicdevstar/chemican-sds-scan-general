@@ -1,6 +1,7 @@
 import datetime
 from sqlalchemy import and_
 from typing import Any, Dict, List, Optional
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from app.crud.base import CRUDBase
 from app.models.assistant_sds_tag import SdsTag
@@ -33,6 +34,15 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
             SdsTag.active == True 
           )
         ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id, SdsTag.tag_name, SdsTag.active).all()
+
+    def update_tags(self, db: Session, *, company_id: str, sds_id: str, obj_in: List[SdsTag]) -> list[SdsTag]:
+      if len(obj_in) == 0:
+          return []
+      
+      db.query(SdsTag).filter(SdsTag.company_id == company_id, SdsTag.sds_id == sds_id).delete()
+
+      db.flush()
+      return self.create_bulk(db=db, list_obj_in=obj_in)
 
 
 sdsTag = CRUDAssistantSdsTag(SdsTag)

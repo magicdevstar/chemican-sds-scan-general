@@ -39,7 +39,7 @@ from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.assistant_sds_tag import SdsTagBase, SdsTagCreate, SdsTagUpdate
+from app.schemas.assistant_sds_tag import SdsTagBase, SdsTagCreate, SdsTagUpdate, SdsTagRequest
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, Request)
@@ -1916,6 +1916,19 @@ async def update_sds(
             ],
         )
 
+        # crud.sdsTag.update_tags(
+        #     db=db,
+        #     sds_id=sds_id,
+        #     obj_in = [
+        #         schemas.SdsTagRequest(
+        #             sds_id=sds_id,
+        #             tag_id=tag.id,
+        #             company_id=company_id
+        #         )
+        #         for tag in tags
+        #     ]
+        # )
+
         db.commit()
 
         sds = crud.sds.get_sds(
@@ -2316,3 +2329,31 @@ def update_tag(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.put("/tags/{company_id}/tags/{sds_id}", response_model=schemas.assistant_sds_tag.SdsTagRequest)
+async def update_sdstag(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    tags: List[schemas.assistant_sds_tag.SdsTagRequest] = Body(default=[]),
+) -> Any:
+    obj_in = [
+        schemas.assistant_sds_tag.SdsTagBase(
+            company_id=company_id,
+            sds_id=sds_id,
+            tag_id=tag.id,
+            tag_name=tag.name,
+            active=True,
+        )
+        for tag in tags
+    ]
+    try:
+        tags = crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=obj_in)
+        
+        db.commit()
+        return JSONResponse(status_code=200, content="successful")
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request")

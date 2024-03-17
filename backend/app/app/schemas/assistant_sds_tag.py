@@ -14,3 +14,7 @@ class SdsTagCreate(SdsTagBase):
 class SdsTagUpdate(BaseModel):
   active: bool
   pass
+
+class SdsTagRequest(BaseModel):
+  name: str
+  id: int
