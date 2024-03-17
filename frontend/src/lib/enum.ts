@@ -196,17 +196,17 @@ export class StatusId {
 export class RoleId {
   private static readonly _values: RoleId[] = [];
 
-  static readonly USER_VIEWER = new RoleId(0, '閲覧者');
-  static readonly USER_EDITOR = new RoleId(90, '編集者');
-  static readonly USER_ADMIN = new RoleId(100, '管理者');
+  static readonly USER_VIEWER = new RoleId(0, '閲覧者', false);
+  static readonly USER_EDITOR = new RoleId(90, '編集者', false);
+  static readonly USER_ADMIN = new RoleId(100, '管理者', false);
 
   // Admin
-  static readonly ASSISTANT = new RoleId(6000000, 'アルバイト');
-  static readonly SUPERVISOR = new RoleId(7000000, '監督者');
-  static readonly MANAGER = new RoleId(8000000, '仕分者');
-  static readonly ADMIN = new RoleId(9000000, '管理者');
+  static readonly ASSISTANT = new RoleId(6000000, 'アルバイト', true);
+  static readonly SUPERVISOR = new RoleId(7000000, '監督者', true);
+  static readonly MANAGER = new RoleId(8000000, '仕分者', true);
+  static readonly ADMIN = new RoleId(9000000, '管理者', true);
 
-  private constructor(readonly value: number, readonly text: string) {
+  private constructor(readonly value: number, readonly text: string, readonly isAdmin: boolean = false) {
     RoleId._values.push(this);
   }
 
