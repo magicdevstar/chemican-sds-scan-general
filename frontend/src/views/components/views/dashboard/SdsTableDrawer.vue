@@ -36,7 +36,8 @@
         分析完了日時: {{ lastCrossCheckEndedAt }}
       </div>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
-      <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+      <!-- <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value"> -->
+      <template>
         <div v-if="isEditing">
           <v-btn
             elevation="0"
@@ -143,7 +144,7 @@
               >
                 {{tag.name}}
               </v-chip>
-              <v-menu transition="slide-x-transition">
+              <v-menu v-if="isEditing" transition="slide-x-transition">
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
                     elevation="7"
@@ -156,16 +157,23 @@
                   </v-btn>
                 </template>
                 <v-list>
-                  <template v-for="item in tags">
-                    <v-list-item v-if="!fileTags.some(tag => tag.id === item.id)" :key="item.id" @click="addSelection(item)">
-                      <v-list-item-avatar>
-                        <v-icon color="primary">mdi-tag</v-icon>
-                      </v-list-item-avatar>
-                      <v-list-item-title>{{ item.name }}</v-list-item-title>
-                    </v-list-item>
-                  </template>
-              </v-list>
+                  <v-list-item v-for="(item, index) in tags" :key="item.id" v-if="!fileTags.some(tag => tag.id === item.id)" @click="addSelection(item)">
+                    <v-list-item-avatar>
+                      <v-icon color="primary">mdi-tag</v-icon>
+                    </v-list-item-avatar>
+                    <v-list-item-title>{{ item.name }}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
               </v-menu>
+              <v-btn
+                v-if="isEditing"
+                elevation="7"
+                small
+                class="ma-2 pa-2"
+                @click="updateCompanyTag(uuid, fileTags)"
+              >
+                保存
+              </v-btn>
             </div>
           </div>
         </div>
@@ -320,7 +328,7 @@
               <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
               <SdsTableSection8
                 :isValid.sync="isValidSection8[index]"
-                v-for="(section8, index) in sdsSection8List"
+                v-for="(section8, index) in sdsSection8List" :key="index"
                 :section8="section8"
                 :isEditing="isEditing"
                 @update:section8="updateSection8($event, index)"
@@ -642,6 +650,7 @@ const props = defineProps({
   fileTags: {
     type: Array as PropType<Array<TagResponse>>,
     required: true,
+    default: () => [],
   }
 });
 
@@ -667,6 +676,7 @@ const emits = defineEmits<{
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
+  (e: 'updateCompanyTag', sdsId: string, d: Array<TagResponse>): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
     e: 'editDynamicListResult',
@@ -732,6 +742,7 @@ const toggleDetailSection = () => {
 
 
 const removeSelection = (index: number) => {
+  if (props.isEditing === false) return;
   props.fileTags.splice(index, 1)
 }
 
@@ -951,6 +962,14 @@ const editDynamicListResult = (
 ) => {
   emits('editDynamicListResult', sdsId, dynamicListId, dynamicListResult);
 };
+
+const updateCompanyTag = (
+  sdsId: string,
+  d: Array<TagResponse>,
+) => {
+  emits('updateCompanyTag', sdsId, d);
+};
+
 
 const addDynamicListResult = (sdsId: string, dynamicListId: number) => {
   emits('addDynamicListResult', sdsId, dynamicListId);

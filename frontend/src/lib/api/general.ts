@@ -41,6 +41,7 @@ import {
 import {
   DemoRequestBody,
   DemoResponseBody,
+  SdsTagUpdateBody,
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
@@ -638,5 +639,14 @@ export const generalApi = {
       {name: data.name},
       authHeaders(token)
     );
-  }
+  },
+
+  async updateSdsTag(token: string, companyId: string, sdsId: string, tags: SdsTagUpdateBody) {
+
+    return axios.put<SdsTagUpdateBody>(
+      `${apiUrl}/api/v1/companies/tags/${companyId}/tags/${sdsId}`,
+      tags,
+      authHeaders(token)
+    );
+  },
 };

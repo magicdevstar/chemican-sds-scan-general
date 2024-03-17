@@ -1,3 +1,5 @@
+import { TagResponse } from '@/interfaces/model/general/tag';
+
 export interface DemoRequestBody {
   file: File;
 }
@@ -12,4 +14,14 @@ export interface DemoResponseBodyUnit {
   label?: string;
   text?: string;
   section?: number;
+}
+
+export interface SdsTagUpdateBody {
+  tags: Array<TagResponse>
+}
+
+export interface SdsTagUpdateRequest {
+  companyId: string;
+  sdsId: string;
+  tags: Array<TagResponse>;
 }

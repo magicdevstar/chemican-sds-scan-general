@@ -256,6 +256,7 @@ export interface UpdateCompanySdsRequestBody {
   published_at: string | null;
   revised_at: string | null;
   updated_by: string;
+  tags: Array<TagResponse>;
   deleted_at: string | null;
   sds_section8_list: Array<{
     id: number;

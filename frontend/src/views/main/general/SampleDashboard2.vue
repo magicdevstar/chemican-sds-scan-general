@@ -80,7 +80,8 @@
                       label
                       class="date-orber-chip mx-1"
                       x-small
-                      v-for="pn in item.product_names"
+                      v-for="(pn, index) in item.product_names"
+                      :key="index"
                     >
                       {{ omitString(pn, 10) }}
                     </v-chip>

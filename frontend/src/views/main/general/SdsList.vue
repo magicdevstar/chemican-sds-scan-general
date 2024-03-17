@@ -300,6 +300,7 @@
       :fileTags="sds.tags"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
+      @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)"
       @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
@@ -387,6 +388,7 @@ import {
   useSdsComposable,
   SortState,
 } from '@/views/composables/main/general/useSds';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 export default defineComponent({
   components: {
@@ -454,6 +456,7 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
+      updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
 
@@ -745,6 +748,16 @@ export default defineComponent({
       await doFetchCompanySdsesCount();
       await doFetchCompanySdsesCountWithCondition();
     };
+
+    const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Promise<void> => {
+      console.log("sdsId=>", sdsId);
+      console.log("data=>", data);
+      await updateCompanyTag({
+        companyId: store.state.main.company.uuid,
+        sdsId: sdsId,
+        tags: data,
+      })
+    }
 
     const doUpdateCompanySds = async (
       sdsId: string,
@@ -1443,6 +1456,7 @@ export default defineComponent({
       showSdsDetail,
       doDeleteCompanySds,
       doDeleteCompanySdses,
+      doUpdateCompanyTag,
       doUpdateCompanySds,
       cancelEdit,
       resetPagenation,
