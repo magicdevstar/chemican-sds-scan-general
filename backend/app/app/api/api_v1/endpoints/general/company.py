@@ -1998,6 +1998,7 @@ def get_company_sdses(
     created_at: str = Query(default=''),
     revised_at: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[str] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     has_product: bool = Query(default=False),
@@ -2051,10 +2052,17 @@ def get_company_sdses(
 
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
+            
+            if tag_id_list:
+                sds_tags = crud.sdsTag.get_tags_id(db=db, company_id=company_id, sds_id=sds.uuid, tag_id = tag_id_list)
+            else:
+                sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
 
-            sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
             tags_data = [{"id": tag.tag_id, "name": tag.tag_name} for tag in sds_tags]
             sds.tags = tags_data
+
+        if tag_id_list:
+            sdses = [sds for sds in sdses if len(sds.tags) != 0]
 
         res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
@@ -2073,6 +2081,7 @@ def get_company_sdses_count(
     keyword_list: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
@@ -2350,7 +2359,7 @@ async def update_sdstag(
     ]
     try:
         tags = crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=obj_in)
-        
+
         db.commit()
         return JSONResponse(status_code=200, content="successful")
     except Exception as e:
