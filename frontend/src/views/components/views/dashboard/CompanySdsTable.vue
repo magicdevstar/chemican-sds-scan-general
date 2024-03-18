@@ -165,7 +165,7 @@
             color="primary"
             text-color="white"
           >
-            {{tag.name}}
+            {{getJoinedTagName(tag.id)}}
           </v-chip>
         </div>
       </template>
@@ -250,6 +250,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
+import { Tag } from '@/interfaces/model/general/tag';
 
 
 export interface CompanySds extends Sds {
@@ -337,6 +338,11 @@ const props = defineProps({
     type: Function as PropType<(column: string) => void>,
     required: true,
   },
+  
+  tags: {
+    type: Array as PropType<Array<Tag>>,
+    required: true
+  }
 });
 
 const emits = defineEmits<{
@@ -379,6 +385,11 @@ const exportCreateSimple = (sdsId: string) => {
 
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
+};
+
+const getJoinedTagName = (index: number) => {
+  const tag = props.tags.find((tag) => tag.id === index);
+  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
 };
 
 const headers = [

@@ -142,7 +142,7 @@
                 class="ma-2 pa-2"
                 @click="removeSelection(index)"
               >
-                {{tag.name}}
+                {{getJoinedTagName(tag.id)}}
               </v-chip>
               <v-menu v-if="isEditing" transition="slide-x-transition">
                 <template v-slot:activator="{ on, attrs }">
@@ -651,6 +651,10 @@ const props = defineProps({
     type: Array as PropType<Array<TagResponse>>,
     required: true,
     default: () => [],
+  },
+  tags: {
+    type: Array as PropType<Array<Tag>>,
+    required: true
   }
 });
 
@@ -715,6 +719,11 @@ const generateUrl = (): string => {
   const host = window.location.host;
   const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}&name=${props.name}`;
   return url;
+};
+
+const getJoinedTagName = (index: number) => {
+  const tag = props.tags.find((tag) => tag.id === index);
+  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
 };
 
 const copyText = async () => {

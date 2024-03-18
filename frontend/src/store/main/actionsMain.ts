@@ -1036,6 +1036,7 @@ export const actionsMain = {
       statusIdList: Array<number>;
       sortState: SortState | null;
       userIdList: Array<string>;
+      tagIdList: Array<number>;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -1060,6 +1061,7 @@ export const actionsMain = {
         payload.statusIdList,
         payload.sortState,
         payload.userIdList,
+        payload.tagIdList,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -1131,6 +1133,7 @@ export const actionsMain = {
       companyId: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
+      tagIdList?: Array<number>;
       keywordList?: Array<string>;
     }
   ) {
@@ -1140,7 +1143,8 @@ export const actionsMain = {
         payload.companyId,
         payload.keywordList,
         payload.statusIdList,
-        payload.userIdList
+        payload.userIdList,
+        payload.tagIdList,
       );
 
       return response;

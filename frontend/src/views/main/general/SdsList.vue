@@ -75,7 +75,8 @@
             <span
               v-if="
                 filterCriteria.statusGroupId.length ||
-                filterCriteria.uploadUsers.length
+                filterCriteria.uploadUsers.length ||
+                filterCriteria.tags.length
               "
               class="mr-2 mb-1 body-2"
               >現在の検索条件 :</span
@@ -115,6 +116,23 @@
                     {{ getFullName(userId) }}
                   </v-chip>
                 </div>
+                <div
+                  v-if="filterCriteria.tags.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">アップロードユーザー : </span
+                  >&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(tag, index) in filterCriteria.tags"
+                    :key="index"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeTagsId(tag.id)"
+                  >
+                    {{ tag.name }}
+                  </v-chip>
+                </div>
               </div>
 
               <v-spacer></v-spacer>
@@ -122,7 +140,8 @@
               <v-btn
                 v-if="
                   filterCriteria.statusGroupId.length ||
-                  filterCriteria.uploadUsers.length
+                  filterCriteria.uploadUsers.length ||
+                  filterCriteria.tags.length
                 "
                 text
                 @click="resetFilters()"
@@ -146,7 +165,7 @@
                 </v-card-title>
                 <v-card-text>
                   <v-row>
-                    <v-col cols="6">
+                    <v-col cols="4">
                       <v-select
                         v-model="filterCriteria.statusGroupId"
                         :items="statusTextList"
@@ -156,7 +175,7 @@
                       >
                       </v-select>
                     </v-col>
-                    <v-col cols="6">
+                    <v-col cols="4">
                       <v-select
                         v-model="filterCriteria.uploadUsers"
                         :items="companyUploadUsers"
@@ -188,6 +207,42 @@
                             <span
                               v-if="
                                 index < filterCriteria.uploadUsers.length - 1
+                              "
+                              >,&nbsp;</span
+                            >
+                          </span>
+                        </template>
+                      </v-select>
+                    </v-col>
+                    <v-col cols="4">
+                      <v-select
+                        v-model="filterCriteria.tags"
+                        :items="tags"
+                        label="タグを選択してください"
+                        @change="applyFilters"
+                        multiple
+                        hide-details
+                      >
+                        <template v-slot:item="{ item, on }">
+                          <v-list-item-action>
+                            <v-checkbox
+                              :value="
+                                filterCriteria.tags.includes(item)
+                              "
+                              @input="on.input"
+                            ></v-checkbox>
+                          </v-list-item-action>
+                          <v-list-item-content>
+                            {{ item.name }}
+                          </v-list-item-content>
+                        </template>
+                        <template v-slot:selection="{ item, index }">
+                          <span>
+                            {{ item.name }}
+                            <!-- Add a comma after the item if it is not the last selected item -->
+                            <span
+                              v-if="
+                                index < filterCriteria.tags.length - 1
                               "
                               >,&nbsp;</span
                             >
@@ -228,6 +283,7 @@
               :page.sync="page"
               :total="total"
               :safetyDataSheets.sync="sdses"
+              :tags="tags"
               :allSdsCheck.sync="allSdsCheck"
               :isLoading="isLoadingSdses"
               :active-sds="activeSds"
@@ -298,6 +354,7 @@
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
       :fileTags="sds.tags"
+      :tags="tags"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)"
@@ -389,6 +446,7 @@ import {
   SortState,
 } from '@/views/composables/main/general/useSds';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
 
 export default defineComponent({
   components: {
@@ -459,6 +517,11 @@ export default defineComponent({
       updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
+
+    const {
+      tags,
+      getCompanyTag,
+    } = useTagComposable();
 
     const sortState = ref<SortState>({
       revised_at: 'none',
@@ -674,6 +737,9 @@ export default defineComponent({
         userIdList: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
+        tagIdList: filterCriteria.value.tags.length
+        ? filterCriteria.value.tags.map((tag) => tag.id)
+        : [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -750,8 +816,6 @@ export default defineComponent({
     };
 
     const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Promise<void> => {
-      console.log("sdsId=>", sdsId);
-      console.log("data=>", data);
       await updateCompanyTag({
         companyId: store.state.main.company.uuid,
         sdsId: sdsId,
@@ -1354,6 +1418,7 @@ export default defineComponent({
     const filterCriteria: Ref<FilterCriteria> = ref({
       statusGroupId: [], // Keep the status filter
       uploadUsers: [], // Add a filter for the upload user
+      tags: [], //Add a filter for the tags
     });
 
     const isFilterPanelVisible = ref(false);
@@ -1374,6 +1439,12 @@ export default defineComponent({
       applyFilters();
     };
 
+    const removeTagsId = async (index: number): Promise<void> => {
+      filterCriteria.value.tags =
+        filterCriteria.value.tags.filter((value) => value.id !== index);
+      applyFilters();
+    }
+
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       doFetchCompanySdses();
@@ -1383,6 +1454,7 @@ export default defineComponent({
     const resetFilters = async (): Promise<void> => {
       filterCriteria.value.statusGroupId = [];
       filterCriteria.value.uploadUsers = [];
+      filterCriteria.value.tags = [];
       applyFilters();
       isFilterPanelVisible.value = false;
     };
@@ -1394,7 +1466,7 @@ export default defineComponent({
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
-
+      await getCompanyTag();
       await doFetchCompanyUploadUsers();
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
@@ -1492,10 +1564,12 @@ export default defineComponent({
       toggleFilterPane,
       removeStatusGroupId,
       removeUploadUserId,
+      removeTagsId,
       applyFilters,
       resetFilters,
       cancelFilters,
       getFullName,
+      tags,
     };
   },
 });
