@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mx-auto" max-width="500">
+  <v-card class="mx-auto" max-width="500" :loading="isTagLoading">
     <v-toolbar flat color="transparent">
       <v-icon>mdi-note</v-icon>
       <v-toolbar-title>{{ file.filename }}</v-toolbar-title>
@@ -50,9 +50,10 @@ const props = defineProps({
   file: {
     type: Object as PropType<CreateCompanySdsRequestUnit>,
     required: true,
-  },
+  }
 });
 
+const isTagLoading = ref<boolean>(false);
 const { tags, getCompanyTag } = useTagComposable();
 
 const removeSelection = (index: number) => {
@@ -66,6 +67,8 @@ const addSelection = (item: Tag) => {
 }
 
 onMounted(async () => {
+  isTagLoading.value=true
   await getCompanyTag();
+  isTagLoading.value=false
 })
 </script>

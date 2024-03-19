@@ -122,8 +122,14 @@
             下記ファイルをアップロードしてよろしいですか？
           </div>
           <UploadFileTable
-            v-if="files.length"
-            :files="files"
+            v-if="files.length && !isAddTags"
+            :files.sync="files"
+            @showPdf="showPdf"
+            @addTag="addTag"
+          />
+          <UploadFileTableWithTags
+            v-if="files.length && isAddTags == true"
+            :files.sync="files"
             @showPdf="showPdf"
             @addTag="addTag"
           />
@@ -255,9 +261,10 @@ import TagOption from '@/views/components/views/dashboard/TagOption.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
+import UploadFileTableWithTags from '@/views/components/views/dashboard/UploadFileTableWithTags.vue';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
-import { Tag } from "@/interfaces/model/general/tag"
+import { TagResponse } from "@/interfaces/model/general/tag"
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -269,7 +276,7 @@ pdfjs.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 const { getCompanyDepartments } = useDepartmentComposable();
 
 interface FileWithTag extends File {
-  tags: Tag[];
+  tags: TagResponse[];
 }
 
 const helpPageUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
@@ -282,6 +289,7 @@ const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
 const uploaded = ref<number>(0);
 const idSelect = ref<number>(0);
+const isAddTags = ref<boolean>(false);
 
 const pdfFile = reactive<UploadFile>({
   lastModified: 0,
@@ -323,6 +331,20 @@ const addTag = async (file): Promise<void> => {
 
 const submitTag = async (): Promise<void> => {
   openTagEditDialog.value = false;
+  isAddTags.value = false;
+  fileMetas.value.forEach((fileMeta) => {
+    if (fileMeta.tags.length > 0) {
+      const index = files.value.findIndex(file => file.name === fileMeta.filename);
+      if (index !== -1) {
+        fileMeta.tags.forEach(tag => {
+          if (!files.value[index].tags.includes(tag)) {
+            files.value[index].tags.push(tag);
+          }
+        });
+      }
+      isAddTags.value = true;
+    }
+  });
 }
 
 const pdpageScalefApp = computed((): string => {

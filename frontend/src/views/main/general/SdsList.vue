@@ -239,7 +239,6 @@
                         <template v-slot:selection="{ item, index }">
                           <span>
                             {{ item.name }}
-                            <!-- Add a comma after the item if it is not the last selected item -->
                             <span
                               v-if="
                                 index < filterCriteria.tags.length - 1
