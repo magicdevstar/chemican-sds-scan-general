@@ -1200,16 +1200,16 @@ async def post_sdses(
                 ),
             )
             obj_in_list.append(sds)
-
-            for item in sdsItem.tags:
-                sdsTag = SdsTagCreate(
-                    company_id=company_id,
-                    sds_id=sds_uuid,
-                    tag_id=item.id,
-                    tag_name=item.name,
-                    active=True,
-                )
-                obj_in_tagList.append(sdsTag)
+            if sdsItem.tags is not None:
+                for item in sdsItem.tags:
+                    sdsTag = SdsTagCreate(
+                        company_id=company_id,
+                        sds_id=sds_uuid,
+                        tag_id=item.id,
+                        tag_name=item.name,
+                        active=True,
+                    )
+                    obj_in_tagList.append(sdsTag)
 
         sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
         sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tagList)
