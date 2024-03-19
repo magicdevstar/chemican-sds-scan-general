@@ -90,7 +90,7 @@
     />
 
     <v-text-field
-      :value="role.name"
+      :value="RoleId.fromRoleId(role.id).text"
       name="role"
       label="権限"
       type="text"
@@ -106,6 +106,7 @@
 import { ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { Role } from '@/interfaces/api/general/user';
+import { RoleId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import {
   required,

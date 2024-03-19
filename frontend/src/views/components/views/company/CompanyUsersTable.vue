@@ -39,7 +39,7 @@
           <td>{{ getJoinedDepartmentName(user.departments) }}</td>
           <td>{{ user.position }}</td>
           <td>{{ user.phone }}</td>
-          <td>{{ user.role.name }}</td>
+          <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
           <td>{{ formatDate(user.created_at) }}</td>
           <td class="d-flex align-center justify-end">
             <v-dialog

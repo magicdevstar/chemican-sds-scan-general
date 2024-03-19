@@ -6,7 +6,7 @@
     <div class="role-select">
       <v-select
         v-model="user.role_id"
-        :items="roles"
+        :items="roleList"
         :rules="[required]"
         name="roleId"
         label="権限"
@@ -18,9 +18,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { User } from '@/interfaces/vuex/user';
-import { RoleId } from '@/lib/enum';
+import { roleList } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 
 defineProps<{
@@ -33,15 +33,6 @@ const emits = defineEmits<{
 
 const isValidForm = ref<boolean>(false);
 const form = ref<any | null>(null);
-
-const roles = computed(() => {
-  return RoleId.values().filter(role => !role.isAdmin).map(role => {
-    return {
-      text: role.text,
-      value: role.value,
-    };
-  });
-});
 
 const updateIsValidForm = (e: boolean) => {
   emits('update:isValidForm', e);

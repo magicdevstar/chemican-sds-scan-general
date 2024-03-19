@@ -1,7 +1,7 @@
 import { Permission } from '@/views/composables/main/general/usePermission';
 
 export type Role = {
-  id: string;
+  id: number;
   name: string;
   permissions: {
     id: Permission;
