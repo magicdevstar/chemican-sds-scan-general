@@ -42,7 +42,7 @@ class UserResponse(UserBase):
     company_id: str
     departments: List[DepartmentResponse]
     role_id: int
-    role: RoleResponse
+    role: Optional[RoleResponse] = None
     is_active: bool
     created_at: datetime
     updated_at: datetime
