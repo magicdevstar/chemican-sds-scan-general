@@ -114,14 +114,14 @@
                 </template>
               </v-tooltip>
             </div>
-            <!-- <div v-if="canExportCreateSimpleCountV3 > 0">
+            <div v-if="canExportCreateSimpleCountV3 > 0">
               CREATE SIMPLE v3.0：<a @click.stop="exportCreateSimpleV3(uuid)"
                 >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
               >
             </div>
             <div v-else>
               CREATE SIMPLE v3.0：ファイルを生成できる対象がありません
-            </div> -->
+            </div>
             <div v-if="canExportCreateSimpleCount > 0">
               CREATE SIMPLE v2.5.1：<a @click.stop="exportCreateSimple(uuid)"
                 >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
