@@ -1,11 +1,16 @@
 import os
+import random
 import re
 import shutil
 import tempfile
+import time
+import uuid
 import zipfile
 from typing import Any
 
+import msal
 import openpyxl
+import requests
 from app import crud
 from app.api import deps
 from app.core.config import settings
@@ -17,6 +22,102 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+MICROSOFT_CLIENT_ID=os.getenv('MICROSOFT_CLIENT_ID')
+MICROSOFT_AUTHORITY=os.getenv('MICROSOFT_AUTHORITY')
+MICROSOFT_CLIENT_CREDENTIAL=os.getenv('MICROSOFT_CLIENT_CREDENTIAL')
+MICROSOFT_SITE_ID=os.getenv('MICROSOFT_SITE_ID')
+MICROSOFT_DRIVE_ID=os.getenv('MICROSOFT_DRIVE_ID')
+MICROSOFT_PARENT_ID=os.getenv('MICROSOFT_PARENT_ID')
+
+
+
+microsoft_app = msal.ConfidentialClientApplication(
+    MICROSOFT_CLIENT_ID,
+    authority=MICROSOFT_AUTHORITY,
+    client_credential=MICROSOFT_CLIENT_CREDENTIAL
+)
+
+
+def get_access_token() -> dict:
+    scopes = ["https://graph.microsoft.com/.default"]
+    result = microsoft_app.acquire_token_silent(scopes, account=None)
+
+    if not result:
+        result = microsoft_app.acquire_token_for_client(scopes=scopes)
+
+    return result
+
+def put_file_to_graph_api(endpoint: str, file_path: str) -> None:
+    access_token = get_access_token()
+
+    if "access_token" in access_token:
+        with open(file_path, 'rb') as f:
+            graph_data = requests.put(
+                endpoint,
+                headers={'Authorization': 'Bearer ' + access_token['access_token']},
+                data=f).json()
+        return graph_data
+    else:
+        print(access_token.get("error"))
+        print(access_token.get("error_description"))
+        print(access_token.get("correlation_id"))
+        raise Exception("===Failed to call MS Graph API. See stderr for details.===")
+
+
+def upload_file_to_folder(site_id: str, parent_id: str, file_path: str, file_name: str) -> None:
+    endpoint = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/items/{parent_id}:/{file_name}:/content"
+
+    result = put_file_to_graph_api(endpoint, file_path)
+    return result
+
+
+def update_excel_cell(drive_id: str, item_id: str, worksheet: str, cell_row: int, cell_column: str, value: str) -> None:
+    access_token = get_access_token()
+
+    # access_token変数を文字列型のトークンに変更
+    access_token_str = access_token.get("access_token", "")
+
+    headers = {
+        'Authorization': 'Bearer ' + access_token_str,
+        'Content-Type': 'application/json'
+    }
+
+    # Microsoft Graph APIのエンドポイントを修正します
+    endpoint = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/items/{item_id}/workbook/worksheets('{worksheet}')/range(address='{cell_column}{cell_row}')"
+
+    # リクエストボディを修正します
+    data = {
+        "values": [[value]]
+    }
+
+    # PATCHリクエストの送信
+    response = requests.patch(endpoint, headers=headers, json=data)
+
+    if response.status_code == 200:
+        print(f"{cell_column + str(cell_row)}セルが正常に更新されました。")
+    else:
+        print("セルの更新に失敗しました。", response.json())
+
+
+def download_file(drive_id: str, item_id: str, download_path: str) -> None:
+    access_token = get_access_token().get("access_token", "")
+    endpoint = f"https://graph.microsoft.com/v1.0/drives/{drive_id}/items/{item_id}/content"
+
+    headers = {
+        'Authorization': f'Bearer {access_token}',
+    }
+
+    # ファイルのダウンロード
+    response = requests.get(endpoint, headers=headers, stream=True)
+
+    if response.status_code == 200:
+        with open(download_path, 'wb') as file:
+            for chunk in response.iter_content(chunk_size=128):
+                file.write(chunk)
+        print(f"ファイルがダウンロードされ、{download_path}に保存されました。")
+    else:
+        print("ファイルのダウンロードに失敗しました。", response.json())
 
 
 def zip_files(directory, zip_filename):
@@ -219,22 +320,28 @@ def get_create_simple_files_v3(
             output_file_name = f"CREATE-SIMPLE_v3.0_{idx + 1}.xlsm"
             output_file_path = os.path.join(temp_dir, output_file_name)
 
-            shutil.copy(f"app/files/CREATE-SIMPLE_v3.0_{len(cas_list)}.xlsm", output_file_path)
+            file_path = f"app/files/CREATE-SIMPLE_v3.0_{len(cas_list)}.xlsm"
+            file_name = f"{uuid.uuid4().hex}.xlsm"
+            result = upload_file_to_folder(MICROSOFT_SITE_ID, MICROSOFT_PARENT_ID, file_path, file_name)
 
-            workbook = openpyxl.load_workbook(output_file_path, keep_vba=True)
-            sheet = workbook["リスクアセスメントシート"]
-            sheet["D14"] = product.name
-            sheet["D15"] = product.name
+            workbook = "リスクアセスメントシート"
+            update_excel_cell(drive_id=MICROSOFT_DRIVE_ID, item_id=result["id"], worksheet=workbook, cell_row=14, cell_column="D", value=product.name)
+            time.sleep(1)
+            update_excel_cell(drive_id=MICROSOFT_DRIVE_ID, item_id=result["id"], worksheet=workbook, cell_row=15, cell_column="D", value=product.name)
+            time.sleep(1)
 
             cas_start_row = 25
             for i, cas in enumerate(cas_list):
-                sheet[f"C{cas_start_row + i * 6}"] = cas["cas_number"]
+                update_excel_cell(drive_id=MICROSOFT_DRIVE_ID, item_id=result["id"], worksheet=workbook, cell_row=cas_start_row + i * 6, cell_column="C", value=cas["cas_number"])
+                time.sleep(1)
                 #concentration_text = f"{cas['concentration_min'] if show_inequality_min(cas['concentration_inequality_sign']) else ''}{inequality_min(cas['concentration_inequality_sign'])}{cas['concentration_max'] if show_inequality_max(cas['concentration_inequality_sign']) else ''}{inequality_max(cas['concentration_inequality_sign'])}"
                 concentration = cas['concentration']
                 if concentration != 0:
-                    sheet[f"J{cas_start_row + i * 6}"] = concentration
+                    update_excel_cell(drive_id=MICROSOFT_DRIVE_ID, item_id=result["id"], worksheet=workbook, cell_row=cas_start_row + i * 6, cell_column="J", value=concentration)
+                    time.sleep(1)
 
-            workbook.save(output_file_path)
+            time.sleep(1)
+            download_file(MICROSOFT_DRIVE_ID, result["id"], output_file_path)
 
         create_work_step_txt_v3(temp_dir, sds, can_create_count)
 
