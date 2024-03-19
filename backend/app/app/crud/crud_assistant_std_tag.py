@@ -54,5 +54,9 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
       db.flush()
       return self.create_bulk(db=db, list_obj_in=obj_in)
 
+    def delete_tags_id(self, db: Session, *, tag_id: int):
+        db.query(SdsTag).filter(SdsTag.tag_id == tag_id).delete()
+        db.commit()
+
 
 sdsTag = CRUDAssistantSdsTag(SdsTag)

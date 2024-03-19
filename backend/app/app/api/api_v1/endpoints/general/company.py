@@ -2306,6 +2306,7 @@ def delete_tag(
             return JSONResponse(status_code=400, content="This tag doesn't exist in the database.",)
 
         tag = crud.tag.delete(db, id=id)
+        crud.sdsTag.delete_tags_id(db, tag_id=id)
         db.commit()
 
         return JSONResponse(status_code=200, content="succesful")
