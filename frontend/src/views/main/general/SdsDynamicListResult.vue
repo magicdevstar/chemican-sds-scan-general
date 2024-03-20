@@ -56,7 +56,7 @@
           <v-spacer></v-spacer>
           <div class="d-flex flex-row align-end fill-height">
             <v-btn
-              :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
+              :disabled="!hasPermission(P.CHECK_LIST_EXPORT)"
               @click="exportDynamicListResults"
               class="ml-5 custom-form-item"
               outlined
