@@ -424,6 +424,7 @@ def create_company_user(
     departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
+    role_id: int = Body(default=RoleId.USER_VIEWER),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -438,6 +439,7 @@ def create_company_user(
         departments(List[str]): 招待したユーザーのdepartment uuid list
         position(str): 招待したユーザーのposition
         phone(str): 招待したユーザーのphone
+        role_id(int): 招待したユーザーのrole_id
         password(str): 招待したユーザーのpassword
     Returns:
         None
@@ -463,7 +465,7 @@ def create_company_user(
             company_id=company_id,
             password=password,
             is_active=False,
-            role_id=RoleId.USER_VIEWER,
+            role_id=role_id,
         )
         user = crud.user.create(db, obj_in=user_in)
 
