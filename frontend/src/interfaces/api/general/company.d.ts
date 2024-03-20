@@ -225,7 +225,7 @@ export interface CreateCompanySdsRequestUnit {
   timestamp: number;
   gcs_signed_url: string | null;
   note: string | null;
-  tags: TagBody[];
+  tags: TagResponse[];
 }
 
 export interface CreateCompanySdsRequestBody {

@@ -4,7 +4,7 @@
       <v-icon>mdi-note</v-icon>
       <v-toolbar-title>{{ file.filename }}</v-toolbar-title>
       <v-spacer></v-spacer>
-      
+
     </v-toolbar>
 
     <v-container class="py-0">
@@ -21,6 +21,12 @@
     <V-divider></V-divider>
 
     <v-list>
+      <v-card class="mt-1" color="secondary" outlined width="100%" v-if="isTagsLength">
+        <div class="text-h7 text-left my-5 mx-3">
+          登録されているタグがありません。<br />
+          タグの登録は、<a :href="tagListUrl" target="_blank">タグー覧</a>&nbsp;&nbsp;から行うことができます。
+        </div>
+      </v-card>
       <template v-for="item in tags">
         <v-list-item v-if="!file.tags.some(tag => tag.id === item.id)" :key="item.id" @click="addSelection(item)">
           <v-list-item-avatar>
@@ -35,7 +41,8 @@
 
     <v-card-actions>
       <v-spacer></v-spacer>
-      <v-btn color="purple" text @click.stop="$emit('submitTag', 'submit')">提出する</v-btn>
+      <v-btn color="close" @click.stop="$emit('closebutton')" text>キャンセル</v-btn>
+      <v-btn color="purple" text @click.stop="$emit('submitTag', 'submit')">タグを付ける</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -54,7 +61,12 @@ const props = defineProps({
 });
 
 const isTagLoading = ref<boolean>(false);
+const isTagsLength = ref<boolean>(false)
 const { tags, getCompanyTag } = useTagComposable();
+const currentUrl = window.location.href;
+const baseUrl = currentUrl.split('#')[0];
+const newPath = "#/dashboard/company/tags";
+const tagListUrl = `${baseUrl}${newPath}`;
 
 const removeSelection = (index: number) => {
   props.file.tags.splice(index, 1)
@@ -62,13 +74,14 @@ const removeSelection = (index: number) => {
 
 const addSelection = (item: Tag) => {
   if (!props.file.tags.some(tag => tag.id === item.id)) {
-    props.file.tags.push({id: item.id, name: item.name})
+    props.file.tags.push({ id: item.id, name: item.name })
   }
 }
 
 onMounted(async () => {
-  isTagLoading.value=true
+  isTagLoading.value = true
   await getCompanyTag();
-  isTagLoading.value=false
+  isTagLoading.value = false
+  isTagsLength.value = !tags.value.length
 })
 </script>
