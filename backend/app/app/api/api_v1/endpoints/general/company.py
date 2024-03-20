@@ -592,7 +592,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\n権限: {RoleId(role_id).to_name()}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
         db.commit()

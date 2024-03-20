@@ -222,6 +222,23 @@ class RoleId(IntEnum):
     MANAGER = 8000000
     ADMIN = 9000000
 
+    def to_name(self) -> str:
+        if self is self.USER_VIEWER:
+            return "閲覧者"
+        if self is self.USER_EDITOR:
+            return "編集者"
+        if self is self.USER_ADMIN:
+            return "管理者"
+        if self is self.ASSISTANT:
+            return "[Admin]アルバイト"
+        if self is self.SUPERVISOR:
+            return "[Admin]監督者"
+        if self is self.MANAGER:
+            return "[Admin]仕分者"
+        if self is self.ADMIN:
+            return "[Admin]管理者"
+        return ""
+
 
 class Permission(Enum):
     ALL_PRIVILEGES = "ALL_PRIVILEGES"
