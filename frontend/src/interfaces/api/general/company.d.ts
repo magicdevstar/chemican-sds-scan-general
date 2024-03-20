@@ -80,6 +80,7 @@ export interface CompanyUserCreateRequestBody {
   position: string;
   phone: string;
   email: string;
+  role_id: number;
 }
 
 export interface CompanyUserCreateResponse {

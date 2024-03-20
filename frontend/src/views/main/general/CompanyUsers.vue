@@ -36,6 +36,7 @@
               :departments.sync="newUserForm.departments"
               :position.sync="newUserForm.position"
               :phone.sync="newUserForm.phone"
+              :roleId.sync="newUserForm.roleId"
               :selectableDepartments="selectableDepartments"
               @update:isValidForm="isValidForm = $event"
             />

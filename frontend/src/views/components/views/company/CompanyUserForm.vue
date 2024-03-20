@@ -87,6 +87,19 @@
       outlined
       dense
     />
+
+    <div class="role-select">
+      <v-select
+        v-model="roleId"
+        @input="updateRoleId"
+        :items="roleList"
+        :rules="[required]"
+        name="roleId"
+        label="権限"
+        outlined
+        dense
+      />
+    </div>
   </v-form>
 </template>
 
@@ -94,6 +107,7 @@
 import { ref, onMounted } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
+import { roleList } from '@/lib/formItem';
 import {
   required,
   phoneNumber,
@@ -109,6 +123,7 @@ defineProps<{
   phone: string;
   departments: Department[];
   position: string;
+  roleId: number;
   selectableDepartments: Department[];
 }>();
 
@@ -125,6 +140,7 @@ const emits = defineEmits<{
   (e: 'update:department', data: string): void;
   (e: 'update:departments', data: string): void;
   (e: 'update:position', data: string): void;
+  (e: 'update:roleId', data: number): void;
 }>();
 
 const updateIsValidForm = (e: boolean) => {
@@ -150,6 +166,9 @@ const updateDepartments = (e: string) => {
 };
 const updatePosition = (e: string) => {
   emits('update:position', e);
+};
+const updateRoleId = (e: number) => {
+  emits('update:roleId', e);
 };
 
 onMounted((): void => {

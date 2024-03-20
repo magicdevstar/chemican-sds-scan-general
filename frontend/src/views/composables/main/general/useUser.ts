@@ -3,6 +3,7 @@ import { ref, reactive } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
+import { RoleId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
 import {
   dispatchGetUserProfile,
@@ -24,6 +25,7 @@ export interface CompanyUserFormData {
   departments: Department[];
   position: string;
   phone: string;
+  roleId: number;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,6 +43,7 @@ export const useUserComposable = () => {
     departments: [],
     position: '',
     phone: '',
+    roleId: RoleId.USER_VIEWER.value
   });
   const users = ref<Array<User & { dialog: boolean; activationDialog: boolean }>>([]);
 
@@ -52,6 +55,7 @@ export const useUserComposable = () => {
     newUserForm.department = '';
     newUserForm.position = '';
     newUserForm.phone = '';
+    newUserForm.roleId = RoleId.USER_VIEWER.value;
   };
 
   const getCompanyUser = async (): Promise<void> => {
@@ -105,6 +109,7 @@ export const useUserComposable = () => {
         departments: newUserForm.departments.map(d => d.uuid),
         position: newUserForm.position,
         phone: newUserForm.phone,
+        role_id: newUserForm.roleId,
       },
       companyId: readCompany(store)['uuid'],
     });
