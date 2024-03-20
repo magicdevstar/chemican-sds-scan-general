@@ -10,7 +10,7 @@ export const NewUser: User = {
   company_id: '',
   role_id: RoleId.USER_VIEWER.value,
   role: {
-    id: '',
+    id: RoleId.USER_VIEWER.value,
     name: '',
     permissions: [],
   },
