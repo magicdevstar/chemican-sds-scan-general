@@ -128,23 +128,29 @@
           />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
-            <v-form ref="form" v-model="isValidForm">
-              <v-autocomplete
-                style="width: 308px"
-                :rules="[]"
-                :items="userDepartments"
-                :value="selectedDepartments"
-                @input="selectedDepartments = $event"
-                label="担当部署"
-                dense
-                outlined
-                item-text="name"
-                item-value="uuid"
-                multiple
-                return-object
-                clearable
-              ></v-autocomplete>
-            </v-form>
+            <div class="form my-4">
+              <v-form ref="form" v-model="isValidForm">
+                <v-autocomplete
+                  style="width: 308px"
+                  :rules="[]"
+                  :items="userDepartments"
+                  :value="selectedDepartments"
+                  @input="selectedDepartments = $event"
+                  label="担当部署"
+                  dense
+                  outlined
+                  item-text="name"
+                  item-value="uuid"
+                  multiple
+                  return-object
+                  clearable
+                ></v-autocomplete>
+              </v-form>
+              <div class="caution">
+                <p>SDSに登録できるのは、自分が所属している部署のみです。</p>
+                <p>登録したい部署が選択できない場合は、ユーザーページから、自分が所属している部署を追加してください。</p>
+              </div>
+            </div>
             <div class="d-flex flex-row mb-2">
               <BaseButtonOutlined
                 style="width: 150px"
@@ -229,7 +235,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import { readCompany, readUserProfile } from '@/store/main/getters';
+import { readCompany, readDepartments, readUserProfile } from '@/store/main/getters';
 import {
   commitAddNotification,
   commitSetCompany,
@@ -271,7 +277,9 @@ const alertMessages = ref<Array<string>>([]);
 const alertVisible = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
 const userDepartments = computed(() => {
-  return readUserProfile(store).departments;
+  const userDepartmentUuidList = readUserProfile(store).departments.map(d => d.uuid);
+  const companyDepartments = readDepartments(store);
+  return companyDepartments.filter(d => userDepartmentUuidList.includes(d.uuid))
 });
 const selectedDepartments = ref<Department[]>([...userDepartments.value]);
 
@@ -485,3 +493,17 @@ onMounted((): void => {
   fetchCompanySdsesCount();
 });
 </script>
+<style scoped lang="scss">
+.form {
+  display: flex;
+  flex-wrap: wrap;
+}
+.caution {
+  margin-left: 16px;
+  font-size: 12px;
+  p {
+    margin-bottom: 0;
+  }
+}
+</style>
+```
