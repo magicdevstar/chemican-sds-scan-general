@@ -16,9 +16,11 @@ from .crud_sds_section_updated_by_ai import sds_section_update_by_ai  # noqa
 from .crud_sds_section import sds_section  # noqa
 from .crud_sds_type import sds_type  # noqa
 from .crud_storage import storage  # noqa
+from .crud_tag import tag  #noqa
 from .crud_user import user  # noqa
 from .crud_user_reanalysis_comment import user_reanalysis_comment  # noqa
 from .crud_whitelist_ip import whitelist_ip  # noqa
+from .crud_assistant_std_tag import sdsTag #noqa
 
 # For a new basic set of CRUD operations you could just do
 

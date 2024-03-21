@@ -18,7 +18,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Departmen
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsType,
-                        User)
+                        User, SdsTag)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload

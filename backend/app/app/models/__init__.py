@@ -45,3 +45,4 @@ from .sds_type import SdsType  # noqa
 from .user import User  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa
+from .assistant_sds_tag import SdsTag #noqa
