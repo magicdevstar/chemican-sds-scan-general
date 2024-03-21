@@ -1,18 +1,18 @@
 """create tag table
 
-Revision ID: 33777e22c30a
-Revises: aa7c3b427892
-Create Date: 2024-03-08 23:46:09.575224
+Revision ID: 82777e22c30a
+Revises: b55048c008da
+Create Date: 2024-03-21 23:46:09.575224
 
 """
-from alembic import op
-import sqlalchemy as sa
 from datetime import datetime
 
+import sqlalchemy as sa
+from alembic import op
 
 # revision identifiers, used by Alembic.
-revision = '4326b883bc712'
-down_revision = '4326b883bc71'
+revision = '82777e22c30a'
+down_revision = 'b55048c008da'
 branch_labels = None
 depends_on = None
 
@@ -46,13 +46,7 @@ def upgrade():
     )
     op.create_index(op.f("idx_tag_name"), "tag", ["name"], unique=True)
     op.create_index(op.f("idx_tag_company_id"), "tag", ["company_id"], unique=False)
-    
-    pass
 
 
 def downgrade():
-    op.drop_index(op.f("idx_tag_company_id"), table_name="tag")
-    op.drop_index(op.f("idx_tag_name"), table_name="tag")
     op.drop_table("tag")
-
-    pass
