@@ -317,6 +317,7 @@ export const actionsMain = {
           company_id: response.data.company_id,
           is_active: response.data.is_active,
           role_id: response.data.role_id,
+          role: response.data.role,
           created_at: response.data.created_at,
         });
       }
@@ -355,6 +356,7 @@ export const actionsMain = {
         company_id: response.data.company_id,
         is_active: response.data.is_active,
         role_id: response.data.role_id,
+        role: response.data.role,
         created_at: response.data.created_at,
       });
       commitRemoveNotification(context, loadingNotification);
@@ -366,6 +368,28 @@ export const actionsMain = {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
       // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+  async actionUpdateUserRole( context: MainContext, payload: { companyId: string; userId: string; roleId: number }) {
+    try {
+      const response = await generalApi.updateCompanyUserRole(
+        context.state.token,
+        payload.companyId,
+        payload.userId,
+        payload.roleId
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          content: 'ユーザー権限を更新しました。',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      await dispatchCheckApiError(context, error);
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);
       }
@@ -398,6 +422,7 @@ export const actionsMain = {
             company_id: response.data.company_id,
             is_active: response.data.is_active,
             role_id: response.data.role_id,
+            role: response.data.role,
             created_at: response.data.created_at,
           });
           await dispatchGetCompany(context, {
@@ -1644,6 +1669,7 @@ export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateUserProfile = dispatch(
   actionsMain.actionUpdateUserProfile
 );
+export const dispatchUpdateUserRole = dispatch(actionsMain.actionUpdateUserRole);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
 );

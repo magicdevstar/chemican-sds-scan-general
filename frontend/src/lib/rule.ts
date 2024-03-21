@@ -18,10 +18,12 @@ import {
 } from '@/lib/regex';
 
 export const required = (value: string | number | boolean | undefined): boolean | string => {
-  return !!value || '必須';
+  const v = typeof value === 'number' ? value.toString(10) : value;
+  return !!v || '必須';
 };
 export const requiredEn = (value: string | number | boolean | undefined): boolean | string => {
-  return !!value || 'Required';
+  const v = typeof value === 'number' ? value.toString(10) : value;
+  return !!v || 'Required';
 };
 export const requiredSelection = (value: Array<string | number | boolean | undefined>): boolean | string =>
   value.length > 0 || '必須';

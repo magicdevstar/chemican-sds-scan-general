@@ -78,11 +78,9 @@ export const pdfDisplayOptions: Array<{
 ];
 
 export const roleList: Array<FormItem> = [
-  { value: RoleId.DEFAULT.value, text: RoleId.DEFAULT.text },
-  { value: RoleId.ASSISTANT.value, text: RoleId.ASSISTANT.text },
-  { value: RoleId.SUPERVISOR.value, text: RoleId.SUPERVISOR.text },
-  { value: RoleId.MANAGER.value, text: RoleId.MANAGER.text },
-  { value: RoleId.ADMIN.value, text: RoleId.ADMIN.text },
+  { value: RoleId.USER_VIEWER.value, text: RoleId.USER_VIEWER.text },
+  { value: RoleId.USER_EDITOR.value, text: RoleId.USER_EDITOR.text },
+  { value: RoleId.USER_ADMIN.value, text: RoleId.USER_ADMIN.text },
 ];
 
 export const signalWordsList: Array<FormItem> = [

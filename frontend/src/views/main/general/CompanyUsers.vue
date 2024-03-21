@@ -6,6 +6,7 @@
           <v-tooltip bottom>
             <template v-slot:activator="tooltipActivator">
               <v-btn
+                :disabled="!hasPermission(P.USER_INVITE)"
                 class="ml-5 custom-form-item"
                 outlined
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
@@ -35,6 +36,7 @@
               :departments.sync="newUserForm.departments"
               :position.sync="newUserForm.position"
               :phone.sync="newUserForm.phone"
+              :roleId.sync="newUserForm.roleId"
               :selectableDepartments="selectableDepartments"
               @update:isValidForm="isValidForm = $event"
             />
@@ -57,6 +59,7 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         @deleteCompanyUser="deleteCompanyUser"
+        @updateUserRole="updateUserRole"
         @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
         :isLoading="isLoading"
@@ -73,6 +76,7 @@ import { readCompany, readDepartments } from '@/store/main/getters';
 
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 
 const {
@@ -85,7 +89,9 @@ const {
   getCompanyUser,
   createCompanyUser,
   deleteCompanyUser,
+  updateUserRole,
 } = useUserComposable();
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const selectableDepartments = computed(() => readDepartments(store));
 

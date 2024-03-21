@@ -25,10 +25,10 @@
       </v-alert></template
     >
     <div class="status-bar wrap-container d-flex align-center">
-      <v-chip label class="status"
-        ><span class="accent-font">{{ plan.text }}</span
-        >を利用中</v-chip
-      >
+      <v-chip label class="status">
+        <div v-if="plan === PlanId.FREE"><span class="accent-font">{{ plan.text }}</span>を利用中</div>
+        <div v-else><span class="accent-font">{{ role }}</span>権限で利用中</div>
+      </v-chip>
       <v-spacer></v-spacer>
       <v-chip label class="status">
         登録SDS件数
@@ -88,8 +88,9 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchRegenerateActivationMail,
 } from '@/store/main/actionsMain';
-import { PlanId, StatusId } from '@/lib/enum';
+import { PlanId, RoleId, StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
+import { readUserProfile } from '@/store/main/getters';
 
 const dialog = ref(false);
 const total = ref(0);
@@ -102,6 +103,7 @@ const secondCheckDoneToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.secondCheckDoneToCompletedValues(),
 ]);
 
+const role = computed(() => RoleId.fromRoleId(readUserProfile(store).role.id).text);
 const plan = computed((): PlanId => {
   return PlanId.fromPlanId(store.state.main.company.plan_id);
 });

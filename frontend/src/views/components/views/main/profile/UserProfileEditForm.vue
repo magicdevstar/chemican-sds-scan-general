@@ -88,12 +88,25 @@
       outlined
       dense
     />
+
+    <v-text-field
+      :value="RoleId.fromRoleId(role.id).text"
+      name="role"
+      label="権限"
+      type="text"
+      outlined
+      dense
+      disabled
+      readonly
+    />
   </v-form>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
+import { Role } from '@/interfaces/api/general/user';
+import { RoleId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import {
   required,
@@ -110,6 +123,7 @@ const props = defineProps<{
   phone: string;
   departments: Department[];
   position: string;
+  role: Role;
   selectableDepartments: Department[];
 }>();
 

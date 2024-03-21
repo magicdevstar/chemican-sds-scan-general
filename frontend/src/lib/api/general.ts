@@ -142,6 +142,14 @@ export const generalApi = {
     );
   },
 
+  async updateCompanyUserRole(token: string, companyId: string, userId: string, roleId: number) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/role`,
+      { role_id: roleId },
+      authHeaders(token)
+    );
+  },
+
   async getMe(token: string) {
     return axios.get<UserShowResponse>(
       `${apiUrl}/api/v1/users/me`,

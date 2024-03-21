@@ -67,7 +67,7 @@
           >
             再データ化依頼
           </v-btn>
-          <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit">
+          <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit" :disabled="!hasPermission(P.SDS_EDIT)">
             編集
           </v-btn>
         </div>
@@ -417,6 +417,7 @@
 
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { DateTime } from 'luxon';
 import {
   PropType,
@@ -634,6 +635,8 @@ const emits = defineEmits<{
   (e: 'addDynamicListResult', sdsId: string, dynamicListId: string): void;
   (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: string): void;
 }>();
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const dialog = ref<boolean>(false);
 const expanded = ref<Array<number>>([0]);

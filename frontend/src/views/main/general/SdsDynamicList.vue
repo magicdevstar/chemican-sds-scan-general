@@ -23,6 +23,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="tooltipActivator">
                   <v-btn
+                    :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
                     class="ml-5 custom-form-item"
                     outlined
                     v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
@@ -109,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { computed, onMounted, ref } from "vue";
 
 import { DynamicList } from "@/interfaces/model/general/dynamicList";
@@ -122,6 +124,8 @@ import {
 } from "@/store/main/actionsMain";
 import { readCompany } from "@/store/main/getters";
 import DynamicListTable from "@/views/components/views/dashboard/DynamicListTable.vue";
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const nextUpdateDate = () => {
   const japanNow = new Date(
