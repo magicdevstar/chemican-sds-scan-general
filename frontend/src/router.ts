@@ -40,7 +40,7 @@ export default new Router({
     },
     {
       path: '/',
-      component: () => import('./views/components/common/LP.vue'),
+      component: () => import('./views/layouts/LPLayout.vue'),
       children: [
         {
           path: '',
@@ -155,7 +155,7 @@ export default new Router({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('./views/main/general/Dashboard.vue'),
+      component: () => import('./views/layouts/DashboardLayout.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         if (isLoggedIn) {
