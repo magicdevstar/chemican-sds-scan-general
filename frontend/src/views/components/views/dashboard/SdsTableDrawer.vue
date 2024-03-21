@@ -36,7 +36,8 @@
         分析完了日時: {{ lastCrossCheckEndedAt }}
       </div>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
-      <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+      <!-- <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value"> -->
+      <template>
         <div v-if="isEditing">
           <v-btn
             elevation="0"
@@ -129,6 +130,50 @@
             </div>
             <div v-else>
               CREATE SIMPLE v2.5.1：ファイルを生成できる対象がありません
+            </div>
+            <div class="d-flex flex-row mb-6 bg-surface-variant" >
+              <v-chip
+                v-for="(tag, index) in fileTags"
+                :key="index"
+                color="primary"
+                text-color="white"
+                small
+                compact
+                class="ma-2 pa-2"
+                @click="removeSelection(index)"
+              >
+                {{getJoinedTagName(tag.id)}}
+              </v-chip>
+              <v-menu v-if="isEditing" transition="slide-x-transition">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                    elevation="7"
+                    small
+                    class="ma-2 pa-2"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    タグを追加する
+                  </v-btn>
+                </template>
+                <v-list>
+                  <v-list-item v-for="(item, index) in tags" :key="item.id" v-if="!fileTags.some(tag => tag.id === item.id)" @click="addSelection(item)">
+                    <v-list-item-avatar>
+                      <v-icon color="primary">mdi-tag</v-icon>
+                    </v-list-item-avatar>
+                    <v-list-item-title>{{ item.name }}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+              <v-btn
+                v-if="isEditing"
+                elevation="7"
+                small
+                class="ma-2 pa-2"
+                @click="updateCompanyTag(uuid, fileTags)"
+              >
+                保存
+              </v-btn>
             </div>
           </div>
         </div>
@@ -283,7 +328,7 @@
               <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
               <SdsTableSection8
                 :isValid.sync="isValidSection8[index]"
-                v-for="(section8, index) in sdsSection8List"
+                v-for="(section8, index) in sdsSection8List" :key="index"
                 :section8="section8"
                 :isEditing="isEditing"
                 @update:section8="updateSection8($event, index)"
@@ -471,6 +516,8 @@ import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection
 import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
 import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/components/views/dashboard/SdsTableSectionAccordion.vue';
+import { Tag, TagResponse } from '@/interfaces/model/general/tag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
 
 const props = defineProps({
   productFormItems: {
@@ -601,6 +648,15 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  fileTags: {
+    type: Array as PropType<Array<TagResponse>>,
+    required: true,
+    default: () => [],
+  },
+  tags: {
+    type: Array as PropType<Array<Tag>>,
+    required: true
+  }
 });
 
 const emits = defineEmits<{
@@ -625,6 +681,7 @@ const emits = defineEmits<{
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
+  (e: 'updateCompanyTag', sdsId: string, d: Array<TagResponse>): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
     e: 'editDynamicListResult',
@@ -667,6 +724,11 @@ const generateUrl = (): string => {
   return url;
 };
 
+const getJoinedTagName = (index: number) => {
+  const tag = props.tags.find((tag) => tag.id === index);
+  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
+};
+
 const copyText = async () => {
   try {
     await navigator.clipboard.writeText(textToCopy.value);
@@ -689,6 +751,20 @@ const toggleDetailSection = () => {
     SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
   };
 };
+
+
+const removeSelection = (index: number) => {
+  if (props.isEditing === false) return;
+  props.fileTags.splice(index, 1)
+}
+
+const addSelection = (item: TagResponse) => {
+  if (!props.fileTags.some(tag => tag.id === item.id)) {
+    props.fileTags.push({id: item.id, name: item.name})
+  }
+}
+
+
 
 const startEdit = () => {
   updateIsEditing(true);
@@ -898,6 +974,14 @@ const editDynamicListResult = (
 ) => {
   emits('editDynamicListResult', sdsId, dynamicListId, dynamicListResult);
 };
+
+const updateCompanyTag = (
+  sdsId: string,
+  d: Array<TagResponse>,
+) => {
+  emits('updateCompanyTag', sdsId, d);
+};
+
 
 const addDynamicListResult = (sdsId: string, dynamicListId: number) => {
   emits('addDynamicListResult', sdsId, dynamicListId);
@@ -1124,7 +1208,10 @@ watch(
   }
 );
 
-onMounted(() => {
+const { tags, getCompanyTag } = useTagComposable();
+
+onMounted(async() => {
+  await getCompanyTag();
   const url = generateUrl();
   textToCopy.value = url;
   window.scrollTo(0, 0);

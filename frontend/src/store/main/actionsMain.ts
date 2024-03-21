@@ -9,13 +9,15 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
+  CompanyTagCreateRequestBody,
+  CompanyTagUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
-import { DemoRequestBody } from '@/interfaces/api/general/sds';
+import { DemoRequestBody, SdsTagUpdateBody } from '@/interfaces/api/general/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
@@ -195,6 +197,7 @@ export const actionsMain = {
       }
     } catch (err) {
       commitAddNotification(context, {
+        // @ts-ignore
         content: err?.response?.data?.detail,
         color: 'error',
       });
@@ -1058,6 +1061,7 @@ export const actionsMain = {
       statusIdList: Array<number>;
       sortState: SortState | null;
       userIdList: Array<string>;
+      tagIdList: Array<number>;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -1082,6 +1086,7 @@ export const actionsMain = {
         payload.statusIdList,
         payload.sortState,
         payload.userIdList,
+        payload.tagIdList,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -1126,9 +1131,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
+      // @ts-ignore
       if (error.response?.status !== 400) {
+        // @ts-ignore
         await dispatchCheckApiError(context, error);
       } else {
+        // @ts-ignore
         const { detail, denied_sds_list: deniedSdsList } = error.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
@@ -1137,6 +1145,7 @@ export const actionsMain = {
           color: 'error',
         });
       }
+      // @ts-ignore
       if (error.response?.status === 403) {
         await dispatchLogOut(context);
       }
@@ -1149,6 +1158,7 @@ export const actionsMain = {
       companyId: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
+      tagIdList?: Array<number>;
       keywordList?: Array<string>;
     }
   ) {
@@ -1158,7 +1168,8 @@ export const actionsMain = {
         payload.companyId,
         payload.keywordList,
         payload.statusIdList,
-        payload.userIdList
+        payload.userIdList,
+        payload.tagIdList,
       );
 
       return response;
@@ -1280,9 +1291,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
+      // @ts-ignore
       if (error.response?.status !== 400) {
+        // @ts-ignore
         await dispatchCheckApiError(context, error);
       } else {
+        // @ts-ignore
         const { detail, denied_sds_list: deniedSdsList } = error.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
@@ -1634,6 +1648,152 @@ export const actionsMain = {
     console.log(locale);
     commitSetUserLocale(context, locale);
   },
+
+  async actionCreateCompanyTag(
+    context: MainContext,
+    payload: {
+      payload: CompanyTagCreateRequestBody;
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.createCompanyTag(
+        context.state.token,
+        payload.companyId,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'タグが追加されました。',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      commitAddNotification(context, {
+        content: 'タグは既に存在します。',
+        color: 'error',
+      });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+  async actionGetGompanyTag(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      return await generalApi.getCompanyTag(
+        context.state.token,
+        payload.companyId,
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+  async actionDeleteCompanyTag(
+    context: MainContext,
+    payload: {
+      id: number
+    }
+  ) {
+    try {
+      const response = await generalApi.deleteCompanyTag(
+        context.state.token,
+        payload.id,
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'タグが削除されました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+
+  async actionUpdateCompanyTag(
+    context: MainContext,
+    payload: {
+      payload: CompanyTagUpdateRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateCompanyTag(
+        context.state.token,
+        payload.payload,
+
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: '更新に成功',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+  async actionupdateCompanySdsTag(
+    context: MainContext,
+    payload: {
+      companyId: string,
+      sdsId: string,
+      tags: SdsTagUpdateBody,
+    }
+  ) {
+    try {
+      const response = await generalApi.updateSdsTag(
+        context.state.token,
+        payload.companyId,
+        payload.sdsId,
+        payload.tags,
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: '更新に成功',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  }
+
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1720,6 +1880,11 @@ export const dispatchCreateCompanySdses = dispatch(
 export const dispatchDeleteCompanySdses = dispatch(
   actionsMain.actionDeleteCompanySdses
 );
+
+export const dispatchUpdateCompanySdsTag = dispatch(
+  actionsMain.actionupdateCompanySdsTag
+);
+
 export const dispatchUpdateCompanySds = dispatch(
   actionsMain.actionUpdateCompanySds
 );
@@ -1776,3 +1941,11 @@ export const dispatchDeleteDynamicListResult = dispatch(
   actionsMain.actionDeleteDynamicListResult
 );
 export const dispatchSetUserLocale = dispatch(actionsMain.actionSetUserLocale);
+
+export const dispatchCreateCompanyTag = dispatch(actionsMain.actionCreateCompanyTag);
+
+export const dispatchGetCompanyTag = dispatch(actionsMain.actionGetGompanyTag);
+
+export const dispatchDeleteCompanyTag = dispatch(actionsMain.actionDeleteCompanyTag);
+
+export const dispatchUpdateCompanyTag = dispatch(actionsMain.actionUpdateCompanyTag);

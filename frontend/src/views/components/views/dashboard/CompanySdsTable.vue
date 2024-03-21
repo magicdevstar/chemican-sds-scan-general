@@ -96,7 +96,8 @@
           label
           class="date-orber-chip mx-1"
           x-small
-          v-for="product in item.sds_products.slice(0, 3)"
+          v-for="(product, index) in item.sds_products.slice(0, 3)"
+          :key="index"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -151,6 +152,21 @@
       <template v-slot:item.departments="{ item }">
         <div>
           {{ getJoinedDepartmentName(item.departments) }}
+        </div>
+      </template>
+      <template v-slot:item.tags="{ item }">
+        <div>
+          <v-chip
+            v-for="(tag, index) in item.tags"
+            :key="index"
+            density="compact"
+            size="x-small"
+            small
+            color="primary"
+            text-color="white"
+          >
+            {{getJoinedTagName(tag.id)}}
+          </v-chip>
         </div>
       </template>
       <template v-slot:item.actions="{ item }">
@@ -228,12 +244,14 @@ import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, reactive } from 'vue';
+import { PropType, computed, } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
+import { Tag } from '@/interfaces/model/general/tag';
+
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -320,6 +338,11 @@ const props = defineProps({
     type: Function as PropType<(column: string) => void>,
     required: true,
   },
+  
+  tags: {
+    type: Array as PropType<Array<Tag>>,
+    required: true
+  }
 });
 
 const emits = defineEmits<{
@@ -364,6 +387,11 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
+const getJoinedTagName = (index: number) => {
+  const tag = props.tags.find((tag) => tag.id === index);
+  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
+};
+
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   { text: 'SDS名', value: 'name', sortable: false, width: '200px' },
@@ -383,6 +411,7 @@ const headers = [
     width: '155px',
   },
   { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
+  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
   {
     text: '',
     value: 'actions',
@@ -468,4 +497,5 @@ const isActiveSds = (uuid: String): boolean => {
   opacity: 0.5;
   cursor: default;
 }
+
 </style>

@@ -24,6 +24,9 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
+  CompanyTagCreateRequestBody,
+  CompanyTagCreateResponse,
+  CompanyTagUpdateRequestBody
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -38,6 +41,7 @@ import {
 import {
   DemoRequestBody,
   DemoResponseBody,
+  SdsTagUpdateBody,
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
@@ -280,6 +284,7 @@ export const generalApi = {
     statusIdList: Array<number>,
     sortState: SortState | null,
     userIdList: Array<string>,
+    tagIdList: Array<number>,
     hasProduct: boolean,
     hasSection1: boolean,
     hasSection2: boolean,
@@ -299,6 +304,7 @@ export const generalApi = {
         limit: limit,
         status_id_list: statusIdList,
         user_id_list: userIdList,
+        tag_id_list: tagIdList,
         created_at: sortState?.created_at,
         revised_at: sortState?.revised_at,
         keyword_list: keywordList,
@@ -329,12 +335,14 @@ export const generalApi = {
     companyId: string,
     keywordList?: Array<string>,
     statusIdList?: Array<number>,
-    userIdList?: Array<string>
+    userIdList?: Array<string>,
+    tagIdList?: Array<number>,
   ) {
     const query = qs.stringify(
       {
         status_id_list: statusIdList,
         user_id_list: userIdList,
+        tag_id_list: tagIdList,
         keyword_list: keywordList,
       },
       { indices: false }
@@ -605,6 +613,51 @@ export const generalApi = {
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      authHeaders(token)
+    );
+  },
+
+  async createCompanyTag(
+    token: string,
+    companyId: string,
+    data: CompanyTagCreateRequestBody
+  ) {
+    console.log(data);
+    return axios.post<CompanyTagCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/tags`,
+      data,
+      authHeaders(token)
+    );
+    console.log(data, token, companyId);
+  },
+
+  async getCompanyTag(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/tags`,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyTag(token: string, id: number) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/tags/${id}`,
+      authHeaders(token)
+    );
+  },
+
+  async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
+    return axios.put<CompanyTagUpdateRequestBody>(
+      `${apiUrl}/api/v1/companies/tags/${data.id}`,
+      {name: data.name},
+      authHeaders(token)
+    );
+  },
+
+  async updateSdsTag(token: string, companyId: string, sdsId: string, tags: SdsTagUpdateBody) {
+
+    return axios.put<SdsTagUpdateBody>(
+      `${apiUrl}/api/v1/companies/tags/${companyId}/tags/${sdsId}`,
+      tags,
       authHeaders(token)
     );
   },

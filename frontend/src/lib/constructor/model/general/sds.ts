@@ -46,6 +46,7 @@ export const NewSds: Sds = {
     deleted_at: null,
   },
   assistant_log_cross_checks: [],
+  tags: [],
 };
 
 export const NewSdsSection1Manufacturer: SdsSection1Manufacturer = {

@@ -371,6 +371,7 @@ export default defineComponent({
         statusIdList: [StatusId.ERROR.value],
         sortState: null,
         userIdList: [],
+        tagIdList: [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
