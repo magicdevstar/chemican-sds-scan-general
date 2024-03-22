@@ -1,46 +1,22 @@
 <template>
   <v-main class="d-flex flex-row fill-height">
-    <v-alert
-      v-for="message in alertMessages"
-      :key="message"
-      type="error"
-      dismissible
-      data-cy="sds-upload-alert"
-    >
+    <v-alert v-for="message in alertMessages" :key="message" type="error" dismissible data-cy="sds-upload-alert">
       {{ message }}
     </v-alert>
-    <div
-      class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
-    >
+    <div class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container">
       <div class="d-flex flex-row align-center" v-if="pdfBlob">
         <v-spacer></v-spacer>
-        <div
-          class="d-flex flex-row align-center text-center pdf-display-selector"
-        >
+        <div class="d-flex flex-row align-center text-center pdf-display-selector">
           <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-          <v-select
-            class="custom-form-item overflow-visible"
-            :items="pdfDisplayOptions"
-            item-text="name"
-            item-value="value"
-            v-model="selectedPdfDisplayOption"
-            hide-details
-            dense
-            outlined
-          >
+          <v-select class="custom-form-item overflow-visible" :items="pdfDisplayOptions" item-text="name"
+            item-value="value" v-model="selectedPdfDisplayOption" hide-details dense outlined>
           </v-select>
         </div>
       </div>
 
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <v-card
-            class="mt-2"
-            color="secondary"
-            outlined
-            width="100%"
-            v-if="!files.length"
-          >
+          <v-card class="mt-2" color="secondary" outlined width="100%" v-if="!files.length">
             <v-card-text>
               <div class="text-body1 text-left my-2">
                 <v-icon large color="black">mdi-information</v-icon>
@@ -61,41 +37,22 @@
                 <li>PDFは複数件まとめて(上限50件まで)アップロードできます。</li>
               </ul>
               <div class="text-h5 text-left my-5">
-                詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a
-                >をご確認ください。
+                詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a>をご確認ください。
               </div>
             </v-card-text>
           </v-card>
 
-          <div
-            class="text-body1 text-left font-weight-bold mt-4"
-            v-if="!files.length"
-          >
+          <div class="text-body1 text-left font-weight-bold mt-4" v-if="!files.length">
             PDFをアップロード
           </div>
           <div class="text-body1 text-left my-2" v-if="!files.length">
             <v-icon color="black">mdi-alert</v-icon>
             PDFは複数件まとめてアップロードできます。
           </div>
-          <v-card
-            class="my-4"
-            outlined
-            width="100%"
-            style="border: dashed #057857; cursor: pointer"
-            @dragover.prevent
-            @drop.prevent="selectFile"
-            @click.stop="clickForm"
-            v-if="!files.length"
-          >
-            <input
-              ref="input"
-              type="file"
-              style="display: none"
-              multiple
-              accept="application/pdf"
-              @change="selectFile"
-              data-cy="file-input"
-            />
+          <v-card class="my-4" outlined width="100%" style="border: dashed #057857; cursor: pointer" @dragover.prevent
+            @drop.prevent="selectFile" @click.stop="clickForm" v-if="!files.length">
+            <input ref="input" type="file" style="display: none" multiple accept="application/pdf" @change="selectFile"
+              data-cy="file-input" />
             <v-card-text>
               <div class="text-body1 text-center my-2">
                 <v-icon large color="primary">mdi-file-document-outline</v-icon>
@@ -105,49 +62,26 @@
               <div class="text-body1 text-center my-2">または</div>
 
               <div class="text-body1 text-center my-2">
-                <v-icon large color="primary"
-                  >mdi-arrow-up-circle-outline</v-icon
-                >
+                <v-icon large color="primary">mdi-arrow-up-circle-outline</v-icon>
                 ファイルを選択してアップロード
               </div>
             </v-card-text>
           </v-card>
-          <div
-            class="text-body1 text-left font-weight-bold mt-4"
-            v-if="files.length"
-          >
+          <div class="text-body1 text-left font-weight-bold mt-4" v-if="files.length">
             登録するSDS
           </div>
           <div class="text-body1 text-left my-2" v-if="files.length">
             下記ファイルをアップロードしてよろしいですか？
           </div>
-          <UploadFileTable
-            v-if="files.length"
-            :files="files"
-            :isChange="isChange"
-            @update:files="(val) => (files = val)"
-            @showPdf="showPdf"
-            @addTag="addTag"
-          />
+          <UploadFileTable v-if="files.length" :files="files" :isChange="isChange"
+            @update:files="(val) => (files = val)" @showPdf="showPdf" @addTag="addTag" />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
             <div class="form my-4">
               <v-form ref="form" v-model="isValidForm">
-                <v-autocomplete
-                  style="width: 308px"
-                  :rules="[]"
-                  :items="userDepartments"
-                  :value="selectedDepartments"
-                  @input="selectedDepartments = $event"
-                  label="担当部署"
-                  dense
-                  outlined
-                  item-text="name"
-                  item-value="uuid"
-                  multiple
-                  return-object
-                  clearable
-                ></v-autocomplete>
+                <v-autocomplete style="width: 308px" :rules="[]" :items="userDepartments" :value="selectedDepartments"
+                  @input="selectedDepartments = $event" label="担当部署" dense outlined item-text="name" item-value="uuid"
+                  multiple return-object clearable></v-autocomplete>
               </v-form>
               <div class="caution">
                 <p>SDSに登録できるのは、自分が所属している部署のみです。</p>
@@ -157,24 +91,11 @@
               </div>
             </div>
             <div class="d-flex flex-row mb-2">
-              <BaseButtonOutlined
-                style="width: 150px"
-                class="mr-2"
-                text="キャンセル"
-                @click="reset"
-                :isLoading="isUploading"
-                dataCy="upload-button-cancel"
-              />
+              <BaseButtonOutlined style="width: 150px" class="mr-2" text="キャンセル" @click="reset" :isLoading="isUploading"
+                dataCy="upload-button-cancel" />
 
-              <BaseButtonSubmit
-                style="width: 150px"
-                class=""
-                text="登録"
-                @click="createFiles"
-                :isLoading="isUploading"
-                dataCy="upload-button"
-                :disabled="!isValidForm"
-              />
+              <BaseButtonSubmit style="width: 150px" class="" text="登録" @click="createFiles" :isLoading="isUploading"
+                dataCy="upload-button" :disabled="!isValidForm" />
             </div>
           </div>
           <div v-if="isUploading" class="text-body1 text-left my-2">
@@ -182,35 +103,20 @@
           </div>
         </div>
 
-        <div
-          v-bind:class="{
-            'd-none': selectedPdfDisplayOption === 'none',
-            'col-6': selectedPdfDisplayOption === 'default',
-            'col-4': selectedPdfDisplayOption === 'min',
-            'col-8': selectedPdfDisplayOption === 'max',
-          }"
-        >
-          <PdfViewer
-            v-if="selectedPdfDisplayOption != 'none'"
-            :pdf="pdfBlob"
-            :fileName="pdfFile.name"
-            :pdpageScalefApp="pdpageScalefApp"
-          >
+        <div v-bind:class="{
+      'd-none': selectedPdfDisplayOption === 'none',
+      'col-6': selectedPdfDisplayOption === 'default',
+      'col-4': selectedPdfDisplayOption === 'min',
+      'col-8': selectedPdfDisplayOption === 'max',
+    }">
+          <PdfViewer v-if="selectedPdfDisplayOption != 'none'" :pdf="pdfBlob" :fileName="pdfFile.name"
+            :pdpageScalefApp="pdpageScalefApp">
           </PdfViewer>
         </div>
 
-        <div
-          v-bind:class="{
-            'd-none': !openTagEditDialog,
-            'col-4': openTagEditDialog,
-          }"
-        >
-          <TagOption
-            v-if="openTagEditDialog"
-            @closebutton="closeTagEdit"
-            @submitTag="submitTag"
-            :file.sync="fileMetas[idSelect]"
-          />
+        <div v-bind:class="{ 'd-none': !openTagEditDialog, 'col-4': openTagEditDialog && files.length, }">
+          <TagOption v-if="openTagEditDialog && files.length" @closebutton="closeTagEdit" @submitTag="submitTag"
+            :file="fileMetas[idSelect]" />
         </div>
       </div>
 
@@ -293,6 +199,7 @@ const openTagEditDialog = ref<boolean>(false);
 const pdfBlob = ref<string>('');
 const files = ref<Array<FileWithTag>>([]);
 const fileMetas = ref<Array<CreateCompanySdsRequestUnit>>([]);
+let prevTagTemp: Array<TagResponse> = [];
 const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
 const uploaded = ref<number>(0);
@@ -340,13 +247,21 @@ const addTag = async (file): Promise<void> => {
     (meta) => meta.filename === file.name
   );
   if (index !== -1) {
+    prevTagTemp.splice(0);
     idSelect.value = index;
+    fileMetas.value[index].tags.map((tag) => {
+      prevTagTemp.push(tag);
+    })
   }
   openTagEditDialog.value = true;
 };
 
 const closeTagEdit = async (): Promise<void> => {
   openTagEditDialog.value = false;
+  fileMetas.value[idSelect.value].tags.splice(0)
+  prevTagTemp.map((tag) => {
+    fileMetas.value[idSelect.value].tags.push(tag)
+  })
 };
 
 const submitTag = async (): Promise<void> => {
@@ -581,9 +496,11 @@ onMounted((): void => {
   display: flex;
   flex-wrap: wrap;
 }
+
 .caution {
   margin-left: 16px;
   font-size: 12px;
+
   p {
     margin-bottom: 0;
   }

@@ -1,135 +1,70 @@
 <template>
   <div>
     <v-main class="d-flex flex-row fill-height pt-0">
-      <div
-        class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
-      >
+      <div class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container">
         <div class="d-flex flex-row align-start">
-          <SdsSearchForm
-            :keywordList.sync="keywordList"
-            :disabled="isLoadingSdses"
-            @change="
-              resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
-            "
-          />
+          <SdsSearchForm :keywordList.sync="keywordList" :disabled="isLoadingSdses" @change="
+            resetPagenation(),
+            doFetchCompanySdses(),
+            doFetchCompanySdsesCountWithCondition()
+            " />
 
-          <v-btn
-            class="ml-5 custom-form-item"
-            outlined
-            :disabled="isLoadingSdses"
-            @click="
-              resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
-            "
-          >
+          <v-btn class="ml-5 custom-form-item" outlined :disabled="isLoadingSdses" @click="
+            resetPagenation(),
+            doFetchCompanySdses(),
+            doFetchCompanySdsesCountWithCondition()
+            ">
             検索する
           </v-btn>
-          <v-btn
-            class="ml-5 custom-form-item"
-            outlined
-            :disabled="isLoadingSdses"
-            @click="
-              resetSearchForm(),
-                resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
-            "
-          >
+          <v-btn class="ml-5 custom-form-item" outlined :disabled="isLoadingSdses" @click="
+            resetSearchForm(),
+            resetPagenation(),
+            doFetchCompanySdses(),
+            doFetchCompanySdsesCountWithCondition()
+            ">
             リセット
           </v-btn>
 
-          <v-btn
-            outlined
-            class="ml-5 custom-form-item"
-            @click="toggleFilterPane"
-            :disabled="isLoadingSdses"
-          >
+          <v-btn outlined class="ml-5 custom-form-item" @click="toggleFilterPane" :disabled="isLoadingSdses">
             <v-icon left>mdi-filter</v-icon>
             フィルター
           </v-btn>
 
           <v-spacer></v-spacer>
-          <div
-            class="d-flex flex-row align-start text-start pdf-display-selector"
-          >
+          <div class="d-flex flex-row align-start text-start pdf-display-selector">
             <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-            <v-select
-              class="custom-form-item overflow-visible"
-              :items="pdfDisplayOptions"
-              item-text="name"
-              item-value="value"
-              v-model="selectedPdfDisplayOption"
-              hide-details
-              dense
-              outlined
-            >
+            <v-select class="custom-form-item overflow-visible" :items="pdfDisplayOptions" item-text="name"
+              item-value="value" v-model="selectedPdfDisplayOption" hide-details dense outlined>
             </v-select>
           </div>
         </div>
 
         <div class="py-2">
           <div class="d-flex flex-column justify-content-start">
-            <span
-              v-if="
-                filterCriteria.statusGroupId.length ||
-                filterCriteria.uploadUsers.length ||
-                filterCriteria.tags.length
-              "
-              class="mr-2 mb-1 body-2"
-              >現在の検索条件 :</span
-            >
+            <span v-if="filterCriteria.statusGroupId.length ||
+            filterCriteria.uploadUsers.length ||
+            filterCriteria.tags.length
+            " class="mr-2 mb-1 body-2">現在の検索条件 :</span>
             <div class="d-flex align-center justify-content-start">
               <div>
-                <div
-                  v-if="filterCriteria.statusGroupId.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
+                <div v-if="filterCriteria.statusGroupId.length" class="d-flex align-center justify-content-start mb-1">
                   <span class="body-2">ステータス : </span>&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(statusId, index) in filterCriteria.statusGroupId"
-                    :key="`status-${index}`"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeStatusGroupId(statusId)"
-                  >
+                  <v-chip v-for="(statusId, index) in filterCriteria.statusGroupId" :key="`status-${index}`" close small
+                    class="mr-2" @click:close="removeStatusGroupId(statusId)">
                     {{ statusId }}
                   </v-chip>
                 </div>
-                <div
-                  v-if="filterCriteria.uploadUsers.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">アップロードユーザー : </span
-                  >&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(userId, index) in filterCriteria.uploadUsers"
-                    :key="`user-${index}`"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeUploadUserId(userId)"
-                  >
+                <div v-if="filterCriteria.uploadUsers.length" class="d-flex align-center justify-content-start mb-1">
+                  <span class="body-2">アップロードユーザー : </span>&nbsp;&nbsp;
+                  <v-chip v-for="(userId, index) in filterCriteria.uploadUsers" :key="`user-${index}`" close small
+                    class="mr-2" @click:close="removeUploadUserId(userId)">
                     {{ getFullName(userId) }}
                   </v-chip>
                 </div>
-                <div
-                  v-if="filterCriteria.tags.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">アップロードユーザー : </span
-                  >&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(tag, index) in filterCriteria.tags"
-                    :key="index"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeTagsId(tag.id)"
-                  >
+                <div v-if="filterCriteria.tags.length" class="d-flex align-center justify-content-start mb-1">
+                  <span class="body-2">タグ : </span>&nbsp;&nbsp;
+                  <v-chip v-for="(tag, index) in filterCriteria.tags" :key="index" close small class="mr-2"
+                    @click:close="removeTagsId(tag.id)">
                     {{ tag.name }}
                   </v-chip>
                 </div>
@@ -137,17 +72,10 @@
 
               <v-spacer></v-spacer>
 
-              <v-btn
-                v-if="
-                  filterCriteria.statusGroupId.length ||
-                  filterCriteria.uploadUsers.length ||
-                  filterCriteria.tags.length
-                "
-                text
-                @click="resetFilters()"
-                :disabled="isLoadingSdses"
-                class="text-decoration-underline"
-              >
+              <v-btn v-if="filterCriteria.statusGroupId.length ||
+            filterCriteria.uploadUsers.length ||
+            filterCriteria.tags.length
+            " text @click="resetFilters()" :disabled="isLoadingSdses" class="text-decoration-underline">
                 フィルターをクリアする
               </v-btn>
             </div>
@@ -159,40 +87,22 @@
             <div v-if="isFilterPanelVisible" class="filter-pane">
               <v-sheet class="pa-5" rounded="lg">
                 <v-card-title class="d-flex justify-start">
-                  <span class="py-1 rounded accent-font"
-                    ><v-icon>mdi-filter</v-icon> フィルター</span
-                  >
+                  <span class="py-1 rounded accent-font"><v-icon>mdi-filter</v-icon> フィルター</span>
                 </v-card-title>
                 <v-card-text>
                   <v-row>
                     <v-col cols="4">
-                      <v-select
-                        v-model="filterCriteria.statusGroupId"
-                        :items="statusTextList"
-                        label="ステータスを選択してください"
-                        @change="applyFilters"
-                        multiple
-                      >
+                      <v-select v-model="filterCriteria.statusGroupId" :items="statusTextList" label="ステータスを選択してください"
+                        @change="applyFilters" multiple>
                       </v-select>
                     </v-col>
                     <v-col cols="4">
-                      <v-select
-                        v-model="filterCriteria.uploadUsers"
-                        :items="companyUploadUsers"
-                        item-value="uuid"
-                        label="アップロードユーザーを選択してください"
-                        @change="applyFilters"
-                        multiple
-                        hide-details
-                      >
+                      <v-select v-model="filterCriteria.uploadUsers" :items="companyUploadUsers" item-value="uuid"
+                        label="アップロードユーザーを選択してください" @change="applyFilters" multiple hide-details>
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
-                            <v-checkbox
-                              :value="
-                                filterCriteria.uploadUsers.includes(item.uuid)
-                              "
-                              @input="on.input"
-                            ></v-checkbox>
+                            <v-checkbox :value="filterCriteria.uploadUsers.includes(item.uuid)"
+                              @input="on.input"></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
                             {{ item.last_name }} {{ item.middle_name }}
@@ -204,33 +114,18 @@
                             {{ item.last_name }} {{ item.middle_name }}
                             {{ item.first_name }}
                             <!-- Add a comma after the item if it is not the last selected item -->
-                            <span
-                              v-if="
-                                index < filterCriteria.uploadUsers.length - 1
-                              "
-                              >,&nbsp;</span
-                            >
+                            <span v-if="index < filterCriteria.uploadUsers.length - 1">,&nbsp;</span>
                           </span>
                         </template>
                       </v-select>
                     </v-col>
                     <v-col cols="4">
-                      <v-select
-                        v-model="filterCriteria.tags"
-                        :items="tags"
-                        label="タグを選択してください"
-                        @change="applyFilters"
-                        multiple
-                        hide-details
-                      >
+                      <v-select v-model="filterCriteria.tags" :items="tags" label="タグを選択してください" @change="applyFilters"
+                        multiple hide-details>
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
-                            <v-checkbox
-                              :value="
-                                filterCriteria.tags.includes(item)
-                              "
-                              @input="on.input"
-                            ></v-checkbox>
+                            <v-checkbox :value="filterCriteria.tags.includes(item)
+            " @input="on.input"></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
                             {{ item.name }}
@@ -239,12 +134,8 @@
                         <template v-slot:selection="{ item, index }">
                           <span>
                             {{ item.name }}
-                            <span
-                              v-if="
-                                index < filterCriteria.tags.length - 1
-                              "
-                              >,&nbsp;</span
-                            >
+                            <span v-if="index < filterCriteria.tags.length - 1
+            ">,&nbsp;</span>
                           </span>
                         </template>
                       </v-select>
@@ -252,12 +143,8 @@
                   </v-row>
                 </v-card-text>
                 <v-card-actions class="justify-end">
-                  <v-btn color="cancel" text @click="cancelFilters"
-                    >キャンセル</v-btn
-                  >
-                  <v-btn color="primary" text @click="applyFilters"
-                    >適用する</v-btn
-                  >
+                  <v-btn color="cancel" text @click="cancelFilters">キャンセル</v-btn>
+                  <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
                 </v-card-actions>
               </v-sheet>
             </div>
@@ -265,112 +152,52 @@
         </div>
 
         <div class="d-flex flex-row fill-height">
-          <div
-            class="sds-list-table mr-2"
-            v-bind:class="{
-              'col-12': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-8': selectedPdfDisplayOption === 'min',
-              'col-5': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <CompanySdsTable
-              class="mt-2"
-              :sortState="sortState"
-              :toggleSort="toggleSort"
-              :itemsPerPage.sync="limit"
-              :page.sync="page"
-              :total="total"
-              :safetyDataSheets.sync="sdses"
-              :tags="tags"
-              :allSdsCheck.sync="allSdsCheck"
-              :isLoading="isLoadingSdses"
-              :active-sds="activeSds"
-              @showSdsDetail="showSdsDetail"
-              @showPdf="showPdf"
-              @fetchItems="
-                doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
-              "
-              @exportCreateSimple="exportCreateSimple"
-              @exportCreateSimpleV3="exportCreateSimpleV3"
-            />
+          <div class="sds-list-table mr-2" v-bind:class="{
+            'col-12': selectedPdfDisplayOption === 'none',
+            'col-6': selectedPdfDisplayOption === 'default',
+            'col-8': selectedPdfDisplayOption === 'min',
+            'col-5': selectedPdfDisplayOption === 'max',
+          }">
+            <CompanySdsTable class="mt-2" :sortState="sortState" :toggleSort="toggleSort" :itemsPerPage.sync="limit"
+              :page.sync="page" :total="total" :safetyDataSheets.sync="sdses" :tags="tags"
+              :allSdsCheck.sync="allSdsCheck" :isLoading="isLoadingSdses" :active-sds="activeSds"
+              @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="
+            doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
+            " @exportCreateSimple="exportCreateSimple" @exportCreateSimpleV3="exportCreateSimpleV3" />
           </div>
-          <v-card
-            class="mt-4 ml-2"
-            v-bind:class="{
-              'd-none': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-4': selectedPdfDisplayOption === 'min',
-              'col-7': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <PdfViewer
-              class="sds-pdf-container"
-              v-if="selectedPdfDisplayOption != 'none'"
-              :pdf="pdfBlob"
-              :fileName="pdfName"
-              :pdpageScalefApp="pdpageScalefApp"
-            />
+          <v-card class="mt-4 ml-2" v-bind:class="{
+            'd-none': selectedPdfDisplayOption === 'none',
+            'col-6': selectedPdfDisplayOption === 'default',
+            'col-4': selectedPdfDisplayOption === 'min',
+            'col-7': selectedPdfDisplayOption === 'max',
+          }">
+            <PdfViewer class="sds-pdf-container" v-if="selectedPdfDisplayOption != 'none'" :pdf="pdfBlob"
+              :fileName="pdfName" :pdpageScalefApp="pdpageScalefApp" />
           </v-card>
         </div>
       </div>
 
-      <BottomSheet
-        :isExportable="true"
-        :selectedSds="sdsSelectedBottomSheetCheckedSum"
-        @delete="doDeleteCompanySdses"
-        @export="exportSelectedSds"
-      />
+      <BottomSheet :isExportable="true" :selectedSds="sdsSelectedBottomSheetCheckedSum" @delete="doDeleteCompanySdses"
+        @export="exportSelectedSds" />
     </v-main>
-    <SdsTableDrawer
-      v-if="showSdsDetailView"
-      :isEditing.sync="isEditing"
-      :isLoadingSds="isLoadingSds"
-      :statusList="statusList"
-      :showSdsDetailView.sync="showSdsDetailView"
-      :pdf="pdfBlob"
-      :uuid="sds.uuid"
-      :statusId.sync="sds.status_id"
-      :publishedAt.sync="sds.published_at"
-      :revisedAt.sync="sds.revised_at"
-      :createdAt="sds.created_at"
-      :updatedAt="sds.updated_at"
-      :name.sync="sds.name"
-      :check="sds.check"
-      :products.sync="sds.sds_products"
-      :note.sync="sds.note"
-      :adminNote="sds.admin_note"
-      :sdsSection8List.sync="sds.sds_section8_list"
-      :unNumber.sync="sds.sds_section14.un_number"
-      :hasPrevSds="hasPrevSds"
-      :hasNextSds="hasNextSds"
-      :productFormItems.sync="productFormItems"
-      :materialFormItems.sync="materialFormItems"
-      :casFormItems.sync="casFormItems"
+    <SdsTableDrawer v-if="showSdsDetailView" :isEditing.sync="isEditing" :isLoadingSds="isLoadingSds"
+      :statusList="statusList" :showSdsDetailView.sync="showSdsDetailView" :pdf="pdfBlob" :uuid="sds.uuid"
+      :statusId.sync="sds.status_id" :publishedAt.sync="sds.published_at" :revisedAt.sync="sds.revised_at"
+      :createdAt="sds.created_at" :updatedAt="sds.updated_at" :name.sync="sds.name" :check="sds.check"
+      :products.sync="sds.sds_products" :note.sync="sds.note" :adminNote="sds.admin_note"
+      :sdsSection8List.sync="sds.sds_section8_list" :unNumber.sync="sds.sds_section14.un_number"
+      :hasPrevSds="hasPrevSds" :hasNextSds="hasNextSds" :productFormItems.sync="productFormItems"
+      :materialFormItems.sync="materialFormItems" :casFormItems.sync="casFormItems"
       :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
-      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3"
-      :dynamicLists="dynamicLists"
-      :dynamicListResult="sds.dynamic_list_result"
-      :assistantLogCrossChecks="sds.assistant_log_cross_checks"
-      :fileTags="sds.tags"
-      :tags="tags"
-      @showPrevSds="showPrevSds"
-      @showNextSds="showNextSds"
-      @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)"
-      @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
-      @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
-      @cancelEdit="cancelEdit(sds.uuid)"
-      @exportCreateSimple="exportCreateSimple(sds.uuid)"
-      @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
-      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
-      @editDynamicListResult="editDynamicListResult"
-      @addDynamicListResult="addDynamicListResult"
-      @deleteDynamicListResult="deleteDynamicListResult"
-    />
-    <DownloadProgress
-      :dialogShow="dialogShow"
-      @cancelExportCreateSimple="cancelExportCreateSimple"
-    />
+      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3" :dynamicLists="dynamicLists"
+      :dynamicListResult="sds.dynamic_list_result" :assistantLogCrossChecks="sds.assistant_log_cross_checks"
+      :fileTags="sds.tags" :tags="tags" @showPrevSds="showPrevSds" @showNextSds="showNextSds"
+      @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)" @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
+      @deleteCompanySds="doDeleteCompanySds(sds.uuid)" @cancelEdit="cancelEdit(sds.uuid)"
+      @exportCreateSimple="exportCreateSimple(sds.uuid)" @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)" @editDynamicListResult="editDynamicListResult"
+      @addDynamicListResult="addDynamicListResult" @deleteDynamicListResult="deleteDynamicListResult" />
+    <DownloadProgress :dialogShow="dialogShow" @cancelExportCreateSimple="cancelExportCreateSimple" />
     <v-dialog v-model="reanalysisSdsModalShow" width="500">
       <v-card>
         <v-card-title>
@@ -379,24 +206,14 @@
         <v-card-text>
           <p class="mb-3">問題のあった項目、不足点を記入してください</p>
 
-          <v-textarea
-            v-model="reanalysisSdsComment.comment"
-            outlined
-            name="input"
-            hide-details="auto"
-          ></v-textarea>
+          <v-textarea v-model="reanalysisSdsComment.comment" outlined name="input" hide-details="auto"></v-textarea>
         </v-card-text>
         <v-card-actions>
           <v-btn color="gray" text @click="closeReanalysisSdsModal">
             キャンセル
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn
-            :disabled="reanalysisSdsComment.comment === ''"
-            color="primary"
-            text
-            @click="reanalysisSds()"
-          >
+          <v-btn :disabled="reanalysisSdsComment.comment === ''" color="primary" text @click="reanalysisSds()">
             再データ化依頼
           </v-btn>
         </v-card-actions>
@@ -727,18 +544,18 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         statusIdList: filterCriteria.value.statusGroupId.length
           ? selectableStatusList
-              .filter((statusId) =>
-                filterCriteria.value.statusGroupId.includes(statusId.groupId)
-              )
-              .map((statusId) => statusId.value)
+            .filter((statusId) =>
+              filterCriteria.value.statusGroupId.includes(statusId.groupId)
+            )
+            .map((statusId) => statusId.value)
           : allStatusIdList,
         sortState: sortState.value,
         userIdList: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
         tagIdList: filterCriteria.value.tags.length
-        ? filterCriteria.value.tags.map((tag) => tag.id)
-        : [],
+          ? filterCriteria.value.tags.map((tag) => tag.id)
+          : [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -764,13 +581,16 @@ export default defineComponent({
         keywordList: keywordList.value,
         statusIdList: filterCriteria.value.statusGroupId.length
           ? selectableStatusList
-              .filter((statusId) =>
-                filterCriteria.value.statusGroupId.includes(statusId.groupId)
-              )
-              .map((statusId) => statusId.value)
+            .filter((statusId) =>
+              filterCriteria.value.statusGroupId.includes(statusId.groupId)
+            )
+            .map((statusId) => statusId.value)
           : allStatusIdList,
         userIdList: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
+          : [],
+        tagIdList: filterCriteria.value.tags.length
+          ? filterCriteria.value.tags.map((tag) => tag.id)
           : [],
       });
 

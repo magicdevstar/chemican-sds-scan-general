@@ -14,7 +14,8 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(user, index) in users" :key="user.email" :class="{'table-row': hasPermission(P.USER_CHANGE_ROLE)}" @click.stop="openRoleDialog(user)">
+        <tr v-for="(user, index) in users" :key="user.email" :class="{ 'table-row': hasPermission(P.USER_CHANGE_ROLE) }"
+          @click.stop="openRoleDialog(user)">
           <td>
             <v-tooltip v-if="user.is_active" bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -42,28 +43,17 @@
           <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
           <td>{{ formatDate(user.created_at) }}</td>
           <td class="d-flex align-center justify-end">
-            <v-dialog
-              v-if="!isMyAccount(user.email) && !user.is_active"
-              :value="user.activationDialog"
-              width="500"
-              :retain-focus="false"
-            >
+            <v-dialog v-if="!isMyAccount(user.email) && !user.is_active" :value="user.activationDialog" width="500"
+              :retain-focus="false">
               <template v-slot:activator="dialogActivator">
                 <v-tooltip bottom>
                   <template v-slot:activator="tooltipActivator">
-                    <v-btn
-                      :disabled="!hasPermission(P.USER_INVITE)"
-                      class="ma-2"
-                      icon
-                      x-small
-                      color="primary"
-                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
-                      @click="openActivationDialog(index)"
+                    <v-btn :disabled="!hasPermission(P.USER_INVITE)" class="ma-2" icon x-small color="primary"
+                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }" @click="openActivationDialog(index)"
                       v-bind="{
-                        ...tooltipActivator.attrs,
-                        ...dialogActivator.attrs,
-                      }"
-                    >
+          ...tooltipActivator.attrs,
+          ...dialogActivator.attrs,
+        }">
                       <v-icon>mdi-account-sync</v-icon>
                     </v-btn>
                   </template>
@@ -91,48 +81,27 @@
 
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <v-btn
-                    color="cancel"
-                    text
-                    @click="closeActivationDialog(index)"
-                  >
+                  <v-btn color="cancel" text @click="closeActivationDialog(index)">
                     キャンセル
                   </v-btn>
-                  <v-btn
-                    color="primary"
-                    text
-                    @click="
-                      regenerateActivationMail(user.email),
-                        closeActivationDialog(index)
-                    "
-                  >
+                  <v-btn color="primary" text @click="
+          regenerateActivationMail(user.email),
+          closeActivationDialog(index)
+          ">
                     送信する
                   </v-btn>
                 </v-card-actions>
               </v-card>
             </v-dialog>
-            <v-dialog
-              v-if="!isMyAccount(user.email)"
-              :value="user.dialog"
-              width="500"
-              :retain-focus="false"
-            >
+            <v-dialog v-if="!isMyAccount(user.email)" :value="user.dialog" width="500" :retain-focus="false">
               <template v-slot:activator="dialogActivator">
                 <v-tooltip bottom>
                   <template v-slot:activator="tooltipActivator">
-                    <v-btn
-                      :disabled="!hasPermission(P.USER_DELETE)"
-                      class="ma-2"
-                      icon
-                      x-small
-                      color="error"
-                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
-                      @click="openDialog(index)"
-                      v-bind="{
-                        ...tooltipActivator.attrs,
-                        ...dialogActivator.attrs,
-                      }"
-                    >
+                    <v-btn :disabled="!hasPermission(P.USER_DELETE)" class="ma-2" icon x-small color="error"
+                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }" @click="openDialog(index)" v-bind="{
+          ...tooltipActivator.attrs,
+          ...dialogActivator.attrs,
+        }">
                       <v-icon>mdi-delete</v-icon>
                     </v-btn>
                   </template>
@@ -150,11 +119,7 @@
                 <v-divider></v-divider>
 
                 <v-card-actions>
-                  <v-btn
-                    color="error"
-                    text
-                    @click="deleteCompanyUser(user.email)"
-                  >
+                  <v-btn color="error" text @click="deleteCompanyUser(user.email)">
                     削除する
                   </v-btn>
                   <v-spacer></v-spacer>
@@ -168,19 +133,22 @@
         </tr>
       </tbody>
     </v-simple-table>
-    <v-dialog v-if="targetUser" v-model="showRoleDialog" width="800" :retain-focus="false" @click:outside="closeRoleDialog">
+    <v-dialog v-if="targetUser" v-model="showRoleDialog" width="800" :retain-focus="false"
+      @click:outside="closeRoleDialog">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           ユーザー権限を変更
         </v-card-title>
         <v-card-text>
-          <CompanyUserRoleForm :user="targetUser" :isValidForm="isRoleFormValid" @update:isValidForm="isRoleFormValid = $event"/>
+          <CompanyUserRoleForm :user="targetUser" :isValidForm="isRoleFormValid"
+            @update:isValidForm="isRoleFormValid = $event" />
           <div class="permission-detail">
             <v-list-item>
               <v-list-item-content>
                 <v-list-item-title>{{ RoleId.USER_VIEWER.text }}</v-list-item-title>
                 <v-list-item-subtitle>
-                  <div class="permission" v-for="permission in ROLE_PERMISSIONS[RoleId.USER_VIEWER.value]">
+                  <div class="permission" v-for="(permission, index) in ROLE_PERMISSIONS[RoleId.USER_VIEWER.value]"
+                    :key="index">
                     <div class="feature">{{ permission.feature }}</div>
                     <div class="action">{{ permission.actions.join(', ') }}</div>
                   </div>
@@ -191,7 +159,8 @@
               <v-list-item-content>
                 <v-list-item-title>{{ RoleId.USER_EDITOR.text }}</v-list-item-title>
                 <v-list-item-subtitle>
-                  <div class="permission" v-for="permission in ROLE_PERMISSIONS[RoleId.USER_EDITOR.value]">
+                  <div class="permission" v-for="(permission, index) in ROLE_PERMISSIONS[RoleId.USER_EDITOR.value]"
+                    :key="index">
                     <div class="feature">{{ permission.feature }}</div>
                     <div class="action">{{ permission.actions.join(', ') }}</div>
                   </div>
@@ -202,7 +171,8 @@
               <v-list-item-content>
                 <v-list-item-title>{{ RoleId.USER_ADMIN.text }}</v-list-item-title>
                 <v-list-item-subtitle>
-                  <div class="permission" v-for="permission in ROLE_PERMISSIONS[RoleId.USER_ADMIN.value]">
+                  <div class="permission" v-for="(permission, index) in ROLE_PERMISSIONS[RoleId.USER_ADMIN.value]"
+                    :key="index">
                     <div class="feature">{{ permission.feature }}</div>
                     <div class="action">{{ permission.actions.join(', ') }}</div>
                   </div>
@@ -219,11 +189,7 @@
           <v-btn color="cancel" text @click="closeRoleDialog">
             キャンセル
           </v-btn>
-          <v-btn
-            color="primary"
-            text
-            @click="updateCompanyUserRole(targetUser.uuid, targetUser.role_id)"
-          >
+          <v-btn color="primary" text @click="updateCompanyUserRole(targetUser.uuid, targetUser.role_id)">
             更新する
           </v-btn>
         </v-card-actions>
@@ -247,8 +213,8 @@ import { usePermissionComposable } from '@/views/composables/main/general/usePer
 const ROLE_PERMISSIONS = {
   [RoleId.USER_VIEWER.value]: [
     {
-    feature: 'SDS',
-    actions: ['閲覧']
+      feature: 'SDS',
+      actions: ['閲覧']
     },
     {
       feature: 'チェックリスト',
@@ -382,10 +348,11 @@ const closeRoleDialog = () => {
 .table-row {
   cursor: pointer;
 }
+
 .permission-detail {
-  display: flex;
-  align-items: start;
+  display: flex-start;
 }
+
 .permission {
   margin-left: 8px;
   margin-bottom: 4px;
