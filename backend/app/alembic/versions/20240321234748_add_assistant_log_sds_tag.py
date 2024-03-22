@@ -1,4 +1,4 @@
-"""add_assistant_log_sds_tag
+"""add_log_sds_tag
 
 Revision ID: 386125948789
 Revises: 82777e22c30a
@@ -17,18 +17,16 @@ depends_on = None
 
 def upgrade():
     op.create_table(
-        "assistant_sds_tag",
+        "sds_tag",
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column("company_id", sa.String(45), nullable=False, default=""),
         sa.Column("sds_id", sa.String(45), nullable=False, default=""),
         sa.Column("tag_id", sa.Integer(), nullable=False, default=0),
-        sa.Column("tag_name", sa.String(45), nullable=False, default=""),
-        sa.Column("active", sa.Boolean(), nullable=False, default=False),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index(op.f("idx_assistant_sds_tag_sds_id"), "assistant_sds_tag", ["sds_id"], unique=False)
-    op.create_index(op.f("idx_assistant_sds_tag_tag_id"), "assistant_sds_tag", ["tag_id"], unique=False)
+    op.create_index(op.f("idx_sds_tag_sds_id"), "sds_tag", ["sds_id"], unique=False)
+    op.create_index(op.f("idx_sds_tag_tag_id"), "sds_tag", ["tag_id"], unique=False)
 
 
 def downgrade():
-    op.drop_table("assistant_sds_tag")
+    op.drop_table("sds_tag")

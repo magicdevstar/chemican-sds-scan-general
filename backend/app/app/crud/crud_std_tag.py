@@ -4,8 +4,8 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from app.crud.base import CRUDBase
-from app.models.assistant_sds_tag import SdsTag
-from app.schemas.assistant_sds_tag import SdsTagCreate, SdsTagUpdate
+from app.models.sds_tag import SdsTag
+from app.schemas.sds_tag import SdsTagCreate, SdsTagUpdate
 
 class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
 
@@ -15,8 +15,6 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
             company_id=obj_in.company_id,
             sds_id=obj_in.sds_id,
             tag_id=obj_in.tag_id,
-            tag_name=obj_in.tag_name,
-            active=obj_in.active,
           )
           for obj_in in list_obj_in
         ]
@@ -30,10 +28,9 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
         return db.query(SdsTag).filter(
           and_(
             SdsTag.company_id == company_id,
-            SdsTag.sds_id == sds_id,
-            SdsTag.active == True 
+            SdsTag.sds_id == sds_id
           )
-        ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id, SdsTag.tag_name, SdsTag.active).all()
+        ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id).all()
 
     def get_tags_id(self, db:Session, *, company_id: str, sds_id: str, tag_id: list[int]) -> list[SdsTag]:
         return db.query(SdsTag).filter(
@@ -41,9 +38,8 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
             SdsTag.company_id == company_id,
             SdsTag.sds_id == sds_id,
             SdsTag.tag_id.in_(tag_id),
-            SdsTag.active == True 
           )
-        ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id, SdsTag.tag_name, SdsTag.active).all()
+        ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id).all()
 
     def update_tags(self, db: Session, *, company_id: str, sds_id: str, obj_in: List[SdsTag]) -> list[SdsTag]:
       if len(obj_in) == 0:

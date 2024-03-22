@@ -1,4 +1,5 @@
 import datetime
+from sqlalchemy import and_
 from fastapi import HTTPException
 from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
@@ -23,6 +24,15 @@ class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
             .filter(Tag.deleted_at.is_(None))
             .all()
         )
+
+    def is_company_tag(self, db: Session, *, tag_id: int, company_id: str) -> bool:
+        return db.query(Tag).filter(
+            and_(
+                Tag.id == tag_id,
+                Tag.company_id == company_id,
+                Tag.deleted_at.is_(None)
+            )
+        ).first() is not None
 
     def get_by_id(self, db: Session, *, id: int) -> Optional[Tag]:
         return db.query(Tag).filter(Tag.id == id).filter(Tag.deleted_at.is_(None)).first()

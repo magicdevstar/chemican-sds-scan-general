@@ -39,7 +39,7 @@ from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.assistant_sds_tag import SdsTagBase, SdsTagCreate, SdsTagUpdate, SdsTagRequest
+from app.schemas.sds_tag import SdsTagBase, SdsTagCreate, SdsTagUpdate, SdsTagRequest
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, Request)
@@ -1189,7 +1189,7 @@ async def post_sdses(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         obj_in_list: list[SdsCreate] = []
-        obj_in_tagList: list[SdsTagCreate] = []
+        obj_in_tag_list: list[SdsTagCreate] = []
         for sdsItem in sds_list:
             # アップロードするデータを初期化
             sds_uuid: str = sdsItem.sds_uuid
@@ -1234,17 +1234,16 @@ async def post_sdses(
             obj_in_list.append(sds)
             if sdsItem.tags is not None:
                 for item in sdsItem.tags:
-                    sdsTag = SdsTagCreate(
-                        company_id=company_id,
-                        sds_id=sds_uuid,
-                        tag_id=item.id,
-                        tag_name=item.name,
-                        active=True,
-                    )
-                    obj_in_tagList.append(sdsTag)
+                    if crud.tag.is_company_tag(db=db, tag_id=item.id, company_id=company_id):
+                        sdsTag = SdsTagCreate(
+                            company_id=company_id,
+                            sds_id=sds_uuid,
+                            tag_id=item.id
+                        )
+                        obj_in_tag_list.append(sdsTag)
 
         sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
-        sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tagList)
+        sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tag_list)
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -1948,19 +1947,6 @@ async def update_sds(
             ],
         )
 
-        # crud.sdsTag.update_tags(
-        #     db=db,
-        #     sds_id=sds_id,
-        #     obj_in = [
-        #         schemas.SdsTagRequest(
-        #             sds_id=sds_id,
-        #             tag_id=tag.id,
-        #             company_id=company_id
-        #         )
-        #         for tag in tags
-        #     ]
-        # )
-
         db.commit()
 
         sds = crud.sds.get_sds(
@@ -2090,7 +2076,7 @@ def get_company_sdses(
             else:
                 sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
 
-            tags_data = [{"id": tag.tag_id, "name": tag.tag_name} for tag in sds_tags]
+            tags_data = [{"id": tag.tag_id} for tag in sds_tags]
             sds.tags = tags_data
 
         if tag_id_list:
@@ -2123,7 +2109,7 @@ def get_company_sdses_count(
 
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
-        count = crud.sds.count_sdses(
+        sdses = crud.sds.all_sdses_condition(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
@@ -2131,7 +2117,19 @@ def get_company_sdses_count(
             keyword_list=keyword_list,
         )
 
-        res = jsonable_encoder({"total": count, })
+        for sds in sdses:
+            if tag_id_list:
+                sds_tags = crud.sdsTag.get_tags_id(db=db, company_id=company_id, sds_id=sds.uuid, tag_id = tag_id_list)
+            else:
+                sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
+        
+            tags_data = [{"id": tag.tag_id} for tag in sds_tags]
+            sds.tags = tags_data
+
+        if tag_id_list:
+            sdses = [sds for sds in sdses if len(sds.tags) != 0]
+
+        res = jsonable_encoder({"total": len(sdses) })
 
         return JSONResponse(content=res)
 
@@ -2244,7 +2242,7 @@ def get_company_sds(
             sds.updated_user.hashed_password = ""
         
         sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
-        tags_data = [{"id": tag.tag_id, "name": tag.tag_name} for tag in sds_tags]
+        tags_data = [{"id": tag.tag_id} for tag in sds_tags]
         sds.tags = tags_data
 
         res = jsonable_encoder({"sds": sds, })
@@ -2372,16 +2370,16 @@ def update_tag(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
-@router.put("/tags/{company_id}/tags/{sds_id}", response_model=schemas.assistant_sds_tag.SdsTagRequest)
+@router.put("/tags/{company_id}/tags/{sds_id}", response_model=schemas.sds_tag.SdsTagRequest)
 async def update_sdstag(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_id: str = "",
-    tags: List[schemas.assistant_sds_tag.SdsTagRequest] = Body(default=[]),
+    tags: List[schemas.sds_tag.SdsTagRequest] = Body(default=[]),
 ) -> Any:
     obj_in = [
-        schemas.assistant_sds_tag.SdsTagBase(
+        schemas.sds_tag.SdsTagBase(
             company_id=company_id,
             sds_id=sds_id,
             tag_id=tag.id,

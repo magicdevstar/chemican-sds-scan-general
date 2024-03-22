@@ -620,6 +620,47 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         return subquery.group_by(Sds).count()
+    
+    def all_sdses_condition(
+        self,
+        db: Session,
+        *,
+        status_id_list: list[int] = StatusId.to_list(),
+        user_id_list: list[str] = [],
+        company_id: str = "",
+        keyword_list: List[str] = [],
+        show_deleted_sds: bool = False,
+    ) -> List[Sds]:
+        # 検索条件に合致するSDSのUUIDを取得する
+        common_uuid_list = set()
+        if keyword_list:
+            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+
+        query = (
+            db.query(Sds)
+            .options(noload(Sds.assistant_log_cross_checks))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .filter(Sds.status_id.in_(status_id_list))
+        )
+
+        if user_id_list:
+            query = query.filter(Sds.created_by.in_(user_id_list))
+
+        if keyword_list:
+            query = query.filter(Sds.uuid.in_(common_uuid_list))
+
+        if company_id:
+            query = query.filter(Sds.company_id == company_id)
+
+        if not show_deleted_sds:
+            query = query.filter(Sds.deleted_at.is_(None))
+
+        # Finalize the query with .all() after applying all filters
+        sdses = query.all()
+        return sdses
 
     def create(self, db: Session, *, obj_in: SdsCreate) -> Sds:
         db_obj = Sds(
