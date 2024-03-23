@@ -60,6 +60,7 @@
         </div>
         <div v-else>
           <v-btn
+            :disabled="!hasPermission(P.SDS_REQUEST)"
             elevation="0"
             color="primary"
             class="ml-3"
