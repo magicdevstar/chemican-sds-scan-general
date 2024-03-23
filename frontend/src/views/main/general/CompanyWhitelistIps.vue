@@ -6,6 +6,7 @@
           <v-tooltip bottom>
             <template v-slot:activator="tooltipActivator">
               <v-btn
+                :disabled="!hasPermission(P.ALLOWED_IP_ADDRESS_CREATE)"
                 class="ml-5 custom-form-item"
                 outlined
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
@@ -98,7 +99,9 @@ import CompanyWhitelistIpForm from '@/views/components/views/company/CompanyWhit
 import CompanyWhitelistIpsTable, {
 WhitelistIp,
 } from '@/views/components/views/company/CompanyWhitelistIpsTable.vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const dialog = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
 const ip_address = ref<string>('');
