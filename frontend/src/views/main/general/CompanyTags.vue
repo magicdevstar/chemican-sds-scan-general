@@ -80,7 +80,6 @@ const {
 } = useTagComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-
 onMounted(async () => {
   await getCompanyTag();
 });

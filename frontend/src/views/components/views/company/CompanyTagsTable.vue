@@ -139,7 +139,6 @@ import { Tag } from '@/interfaces/model/general/tag';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-
 const props = defineProps({
   tags: {
     type: Array as PropType<Array<Tag>>,
