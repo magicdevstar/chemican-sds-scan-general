@@ -1,6 +1,7 @@
 <template>
   <v-form :value="isValidForm" @input="updateIsValidForm" ref="form">
     <v-text-field
+      :disabled="disabled"
       :value="name"
       @input="updateName"
       :rules="[required]"
@@ -11,6 +12,7 @@
     />
 
     <v-text-field
+      :disabled="disabled"
       :value="parsePhone(phone, 'JP')"
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       prepend-icon="call"
@@ -18,14 +20,6 @@
       label="連絡先"
       type="text"
       :rules="[phoneNumber]"
-    />
-
-    <v-select
-      :items="prices"
-      :value="planId"
-      @input="updatePlanId"
-      label="契約中のプラン(プラン管理ページから変更してください)"
-      :disabled="disabled"
     />
 
     <v-text-field
@@ -52,7 +46,6 @@ import { computed } from 'vue';
 
 import { PlanId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import { prices } from '@/lib/formItem';
 import { phoneNumber, required } from '@/lib/rule';
 
 export interface UserProfileEditFormData {
@@ -99,7 +92,6 @@ const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:phone', data: string): void;
-  (e: 'update:planId', data: number): void;
 }>();
 
 const formatRenewedAt = computed((): string => {
@@ -120,10 +112,6 @@ const updateName = (e: string) => {
 
 const updatePhone = (e: string) => {
   emits('update:phone', e);
-};
-
-const updatePlanId = (e: number) => {
-  emits('update:planId', e);
 };
 </script>
 
