@@ -83,6 +83,7 @@ from app.tests.constant.seed import (assistant_user2_department,
                                      customer_company_subscription_id,
                                      customer_company_subscription_schedule_id,
                                      customer_company_user_department,
+                                     customer_company_user_department_uuid,
                                      customer_company_user_email,
                                      customer_company_user_phone,
                                      customer_company_user_position,
@@ -1005,6 +1006,7 @@ def create_user():
     )
     user = crud.user.create(session, obj_in=user_in)
     department = crud.department.create(session, obj_in=schemas.DepartmentCreate(
+        uuid=customer_company_user_department_uuid,
         name=customer_company_user_department,
         company_id=customer_company_uuid,
     ))
@@ -2422,6 +2424,10 @@ def create_sds_assort() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    crud.sds_department.create(session, obj_in=schemas.sds_department.SdsDepartmentCreate(
+        sds_id=customer_company_sds_uuid,
+        department_id=customer_company_user_department_uuid,
+    ))
     session.commit()
     sds = crud.sds.get_sds(
         session,

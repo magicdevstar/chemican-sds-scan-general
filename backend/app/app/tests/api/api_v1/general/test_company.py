@@ -183,6 +183,34 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
         assert len(sds["sds_products"]) == 1
 
 
+def test_get_company_sdses_with_department_filtering(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_assort,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?department_id_list={create_sds_assort.departments[0].uuid}&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+    assert response["sdses"][0]["uuid"] == create_sds_assort.uuid
+
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?department_id_list=abcdefgh-abcd-abcd-abcd-abcdefghijkl&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 0
+
+
 def test_get_company_sdses_fail_with_keyword(
     client: TestClient,
     teardown_before_test,
