@@ -55,6 +55,7 @@ export const useSdsComposable = (): any => {
     statusIdList?: number[];
     userIdList?: string[];
     tagIdList?: number[];
+    departmentIdList?: string[];
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -100,6 +101,7 @@ export const useSdsComposable = (): any => {
     sortState: SortState;
     userIdList: string[];
     tagIdList: number[];
+    departmentIdList: string[];
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -124,6 +126,7 @@ export const useSdsComposable = (): any => {
       sortState: data.sortState,
       userIdList: data.userIdList,
       tagIdList: data.tagIdList,
+      departmentIdList: data.departmentIdList,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,

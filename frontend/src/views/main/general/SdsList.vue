@@ -73,11 +73,7 @@
         <div class="py-2">
           <div class="d-flex flex-column justify-content-start">
             <span
-              v-if="
-                filterCriteria.statusGroupId.length ||
-                filterCriteria.uploadUsers.length ||
-                filterCriteria.tags.length
-              "
+              v-if="hasFilterCriteria"
               class="mr-2 mb-1 body-2"
               >現在の検索条件 :</span
             >
@@ -133,16 +129,29 @@
                     {{ tag.name }}
                   </v-chip>
                 </div>
+                <div
+                  v-if="filterCriteria.departments.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">部署 : </span
+                  >&nbsp;&nbsp;
+                  <v-chip
+                    v-for="department in filterCriteria.departments"
+                    :key="department.uuid"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeDepartmentId(department.uuid)"
+                  >
+                    {{ department.name }}
+                  </v-chip>
+                </div>
               </div>
 
               <v-spacer></v-spacer>
 
               <v-btn
-                v-if="
-                  filterCriteria.statusGroupId.length ||
-                  filterCriteria.uploadUsers.length ||
-                  filterCriteria.tags.length
-                "
+                v-if="hasFilterCriteria"
                 text
                 @click="resetFilters()"
                 :disabled="isLoadingSdses"
@@ -247,6 +256,21 @@
                             >
                           </span>
                         </template>
+                      </v-select>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="4">
+                      <v-select
+                        v-model="filterCriteria.departments"
+                        :items="departments"
+                        item-value="uuid"
+                        item-text="name"
+                        label="部署を選択してください"
+                        @change="applyFilters"
+                        multiple
+                        return-object
+                      >
                       </v-select>
                     </v-col>
                   </v-row>
@@ -422,6 +446,7 @@ import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
+import { readDepartments } from '@/store/main/getters';
 import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
@@ -446,6 +471,7 @@ import {
 } from '@/views/composables/main/general/useSds';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 
 export default defineComponent({
   components: {
@@ -500,6 +526,7 @@ export default defineComponent({
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
     );
+    const departments = computed(() => readDepartments(store));
     const {
       sds,
       sdses,
@@ -516,6 +543,7 @@ export default defineComponent({
       updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
+    const { getCompanyDepartments } = useDepartmentComposable();
 
     const {
       tags,
@@ -739,6 +767,7 @@ export default defineComponent({
         tagIdList: filterCriteria.value.tags.length
         ? filterCriteria.value.tags.map((tag) => tag.id)
         : [],
+        departmentIdList: filterCriteria.value.departments.map(d => d.uuid),
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -772,6 +801,7 @@ export default defineComponent({
         userIdList: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
+        departmentIdList: filterCriteria.value.departments.map(d => d.uuid),
       });
 
       isLoadingSdses.value = false;
@@ -1418,7 +1448,14 @@ export default defineComponent({
       statusGroupId: [], // Keep the status filter
       uploadUsers: [], // Add a filter for the upload user
       tags: [], //Add a filter for the tags
+      departments: [], // Add a filter for the department
     });
+    const hasFilterCriteria = computed(() => {
+      return filterCriteria.value.statusGroupId.length ||
+        filterCriteria.value.uploadUsers.length ||
+        filterCriteria.value.tags.length ||
+        filterCriteria.value.departments.length
+    })
 
     const isFilterPanelVisible = ref(false);
 
@@ -1444,6 +1481,12 @@ export default defineComponent({
       applyFilters();
     }
 
+    const removeDepartmentId = async (uuid: string): Promise<void> => {
+      filterCriteria.value.departments =
+        filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
+      applyFilters();
+    };
+
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       doFetchCompanySdses();
@@ -1454,6 +1497,7 @@ export default defineComponent({
       filterCriteria.value.statusGroupId = [];
       filterCriteria.value.uploadUsers = [];
       filterCriteria.value.tags = [];
+      filterCriteria.value.departments = [];
       applyFilters();
       isFilterPanelVisible.value = false;
     };
@@ -1467,6 +1511,7 @@ export default defineComponent({
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
       await doFetchCompanyUploadUsers();
+      await getCompanyDepartments();
 
       if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
         const name = router.currentRoute.query.name as string;
@@ -1569,6 +1614,9 @@ export default defineComponent({
       cancelFilters,
       getFullName,
       tags,
+      departments,
+      removeDepartmentId,
+      hasFilterCriteria,
     };
   },
 });

@@ -372,6 +372,7 @@ export default defineComponent({
         sortState: null,
         userIdList: [],
         tagIdList: [],
+        departmentIdList: [],
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
