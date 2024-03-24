@@ -50,6 +50,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         is_order_by_desc: bool = False,
     ) -> Optional[Sds]:
         query = (db.query(Sds)
+                 .options(joinedload(Sds.departments))
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
