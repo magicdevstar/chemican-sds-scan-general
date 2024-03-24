@@ -11,7 +11,6 @@
             label="ファイル名/製品名/化学物質名/CAS番号/法令名/細則名から検索できます"
             hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます。"
             prepend-inner-icon="mdi-magnify"
-            single-line
             outlined
             multiple
             dense
