@@ -148,6 +148,7 @@ const testimonialList = [
   overflow: hidden;
   position: relative;
   background-color: #fff;
+  z-index: 1;
 }
 
 .testimonial-scroller {
