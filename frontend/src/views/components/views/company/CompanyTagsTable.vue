@@ -16,7 +16,7 @@
             </template>
           {{ `${tag.name}` }}
         </td>
-        <td class="d-flex justify-end">
+        <td class="d-flex align-center justify-end">
 
           <v-dialog
             :value="tag.editorDialog"
@@ -27,6 +27,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="tooltipEditor">
                   <v-btn
+                    :disabled="!hasPermission(P.TAG_EDIT)"
                     class="ma-2"
                     icon
                     x-small
@@ -84,6 +85,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="tooltipActivator">
                   <v-btn
+                    :disabled="!hasPermission(P.TAG_DELETE)"
                     class="ma-2"
                     icon
                     x-small
@@ -132,7 +134,10 @@
 import { PropType, ref } from 'vue';
 import { required } from '@/lib/rule';
 
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const props = defineProps({
   tags: {

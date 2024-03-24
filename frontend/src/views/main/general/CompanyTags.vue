@@ -6,6 +6,7 @@
           <v-tooltip bottom>
             <template v-slot:activator="tooltipActivator">
               <v-btn
+                :disabled="!hasPermission(P.TAG_CREATE)"
                 class="ml-5 custom-form-item"
                 outlined
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
@@ -63,6 +64,7 @@ import { onMounted } from 'vue';
 
 import CompanyTagForm from '@/views/components/views/company/CompanyTagForm.vue';
 import CompanyTagsTable from '@/views/components/views/company/CompanyTagsTable.vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 
 const {
@@ -76,6 +78,7 @@ const {
   createCompanyTag,
   updateCompanyTag,
 } = useTagComposable();
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 onMounted(async () => {
   await getCompanyTag();
