@@ -15,9 +15,6 @@
           {{ news.title }}
         </a>
       </div>
-      <a class="button button_line news-button" href="" target="_blank">
-        お知らせ一覧はこちら
-      </a>
     </div>
   </section>
 </template>
@@ -119,11 +116,6 @@ const newsList: { title: string, url: string, category: 'セミナー情報' | '
     color: #fff;
     background: var(--600-chemikan-green---text, #1A3C40);
   }
-}
-
-.news-button {
-  margin-top: 8px;
-  display: inline-block;
 }
 
 @media only screen and (max-width: 699px) {
