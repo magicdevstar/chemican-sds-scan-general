@@ -2383,8 +2383,6 @@ async def update_sdstag(
             company_id=company_id,
             sds_id=sds_id,
             tag_id=tag.id,
-            tag_name=tag.name,
-            active=True,
         )
         for tag in tags
     ]
