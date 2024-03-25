@@ -119,7 +119,6 @@
             :file="fileMetas[idSelect]" />
         </div>
       </div>
-
       <v-dialog :value="uploadDialog" width="550">
         <v-card>
           <v-card-title class="text-h5 lighten-2">

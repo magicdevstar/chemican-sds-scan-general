@@ -124,8 +124,7 @@
                         multiple hide-details>
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
-                            <v-checkbox :value="filterCriteria.tags.includes(item)
-            " @input="on.input"></v-checkbox>
+                            <v-checkbox :value="filterCriteria.tags.includes(item)" @input="on.input"></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
                             {{ item.name }}
@@ -134,8 +133,7 @@
                         <template v-slot:selection="{ item, index }">
                           <span>
                             {{ item.name }}
-                            <span v-if="index < filterCriteria.tags.length - 1
-            ">,&nbsp;</span>
+                            <span v-if="index < filterCriteria.tags.length - 1">,&nbsp;</span>
                           </span>
                         </template>
                       </v-select>
@@ -161,9 +159,7 @@
             <CompanySdsTable class="mt-2" :sortState="sortState" :toggleSort="toggleSort" :itemsPerPage.sync="limit"
               :page.sync="page" :total="total" :safetyDataSheets.sync="sdses" :tags="tags"
               :allSdsCheck.sync="allSdsCheck" :isLoading="isLoadingSdses" :active-sds="activeSds"
-              @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="
-            doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
-            " @exportCreateSimple="exportCreateSimple" @exportCreateSimpleV3="exportCreateSimpleV3" />
+              @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()" @exportCreateSimple="exportCreateSimple" @exportCreateSimpleV3="exportCreateSimpleV3" />
           </div>
           <v-card class="mt-4 ml-2" v-bind:class="{
             'd-none': selectedPdfDisplayOption === 'none',
@@ -635,6 +631,7 @@ export default defineComponent({
     };
 
     const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Promise<void> => {
+      console.log("sdsId --->", sdsId, "\ndata --->", data)
       await updateCompanyTag({
         companyId: store.state.main.company.uuid,
         sdsId: sdsId,

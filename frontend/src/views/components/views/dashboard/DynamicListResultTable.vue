@@ -57,7 +57,8 @@
           label
           class="date-orber-chip mx-1"
           x-small
-          v-for="product in item.sds_products.slice(0, 3)"
+          v-for="(product, index) in item.sds_products.slice(0, 3)"
+          :key="index"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>

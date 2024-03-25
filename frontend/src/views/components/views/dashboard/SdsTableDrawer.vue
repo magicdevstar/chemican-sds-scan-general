@@ -53,7 +53,7 @@
             color="primary"
             class="ml-3"
             @click="
-              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
+              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit(), updateCompanyTag(uuid, fileTags)
             "
             >保存</v-btn
           >
@@ -115,66 +115,6 @@
                 </template>
               </v-tooltip>
             </div>
-            <div v-if="canExportCreateSimpleCountV3 > 0">
-              CREATE SIMPLE v3.0：<a @click.stop="exportCreateSimpleV3(uuid)"
-                >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
-              >
-            </div>
-            <div v-else>
-              CREATE SIMPLE v3.0：ファイルを生成できる対象がありません
-            </div>
-            <div v-if="canExportCreateSimpleCount > 0">
-              CREATE SIMPLE v2.5.1：<a @click.stop="exportCreateSimple(uuid)"
-                >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
-              >
-            </div>
-            <div v-else>
-              CREATE SIMPLE v2.5.1：ファイルを生成できる対象がありません
-            </div>
-            <div class="d-flex flex-row mb-6 bg-surface-variant" >
-              <v-chip
-                v-for="(tag, index) in fileTags"
-                :key="index"
-                color="primary"
-                text-color="white"
-                small
-                compact
-                class="ma-2 pa-2"
-                @click="removeSelection(index)"
-              >
-                {{getJoinedTagName(tag.id)}}
-              </v-chip>
-              <v-menu v-if="isEditing" transition="slide-x-transition">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                    elevation="7"
-                    small
-                    class="ma-2 pa-2"
-                    v-bind="attrs"
-                    v-on="on"
-                  >
-                    タグを追加する
-                  </v-btn>
-                </template>
-                <v-list>
-                  <v-list-item v-for="(item, index) in tags" :key="item.id" v-if="!fileTags.some(tag => tag.id === item.id)" @click="addSelection(item)">
-                    <v-list-item-avatar>
-                      <v-icon color="primary">mdi-tag</v-icon>
-                    </v-list-item-avatar>
-                    <v-list-item-title>{{ item.name }}</v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-              <v-btn
-                v-if="isEditing"
-                elevation="7"
-                small
-                class="ma-2 pa-2"
-                @click="updateCompanyTag(uuid, fileTags)"
-              >
-                保存
-              </v-btn>
-            </div>
           </div>
         </div>
       </div>
@@ -187,6 +127,29 @@
             'col-12': selectedPdfDisplayDetailViewOption === 'none',
           }"
         >
+          <SdsTableSectionAccordionDefault>
+            <template v-slot:content>
+              <SdsTableSectionDefault
+                :uuid="uuid"
+                :name="name"
+                :createdAt="createdAt"
+                :statusId="statusId"
+                :note="note"
+                :adminNote="adminNote"
+                :isEditing="isEditing"
+                :productFormItems="productFormItems"
+                :statusList="statusList"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :fileTags.sync="fileTags"
+                :tags="tags"
+                @canExportCreateSimpleCount = "canExportCreateSimpleCount"
+                @canExportCreateSimpleCountV3 = "canExportCreateSimpleCountV3"
+                @update:note="updateNote"
+                @update:productFormItems="updateProductFormItems"
+              />
+            </template>
+          </SdsTableSectionAccordionDefault>
           <SdsTableSectionAccordion>
             <template v-slot:title> 0. 基礎情報 </template>
             <template v-slot:content>
@@ -498,6 +461,8 @@ import { pdfDisplayOptions } from '@/lib/formItem';
 
 import { StatusId } from '@/lib/enum';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import SdsTableSectionDefault from '@/views/components/views/dashboard/SdsTableSectionDefault.vue'
+import SdsTableSectionAccordionDefault from '@/views/components/views/dashboard/SdsTableSectionAccordionDefault.vue'
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
@@ -724,10 +689,6 @@ const generateUrl = (): string => {
   return url;
 };
 
-const getJoinedTagName = (index: number) => {
-  const tag = props.tags.find((tag) => tag.id === index);
-  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
-};
 
 const copyText = async () => {
   try {
@@ -751,20 +712,6 @@ const toggleDetailSection = () => {
     SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
   };
 };
-
-
-const removeSelection = (index: number) => {
-  if (props.isEditing === false) return;
-  props.fileTags.splice(index, 1)
-}
-
-const addSelection = (item: TagResponse) => {
-  if (!props.fileTags.some(tag => tag.id === item.id)) {
-    props.fileTags.push({id: item.id, name: item.name})
-  }
-}
-
-
 
 const startEdit = () => {
   updateIsEditing(true);
@@ -1208,7 +1155,7 @@ watch(
   }
 );
 
-const { tags, getCompanyTag } = useTagComposable();
+const { getCompanyTag } = useTagComposable();
 
 onMounted(async() => {
   await getCompanyTag();
