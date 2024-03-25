@@ -157,7 +157,7 @@
             'col-5': selectedPdfDisplayOption === 'max',
           }">
             <CompanySdsTable class="mt-2" :sortState="sortState" :toggleSort="toggleSort" :itemsPerPage.sync="limit"
-              :page.sync="page" :total="total" :safetyDataSheets.sync="sdses" :tags="tags"
+              :page.sync="page" :total="total" :safetyDataSheets.sync="sdses" :tags="tags" :isChange="isChange"
               :allSdsCheck.sync="allSdsCheck" :isLoading="isLoadingSdses" :active-sds="activeSds"
               @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()" @exportCreateSimple="exportCreateSimple" @exportCreateSimpleV3="exportCreateSimpleV3" />
           </div>
@@ -300,6 +300,8 @@ export default defineComponent({
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
+    const isChange = ref<number>(0);
+
     const reanalysisSdsComment = ref<{
       comment: string;
       sds_id: string;
@@ -1021,7 +1023,7 @@ export default defineComponent({
 
     const cancelEdit = async (sdsId: string): Promise<void> => {
       isLoadingSds.value = true;
-
+      isChange.value ++;
       await doFetchCompanySds(sdsId);
 
       productFormItems.value.splice(0);
@@ -1049,7 +1051,7 @@ export default defineComponent({
           }
         }
       }
-
+      isChange.value ++;
       isLoadingSds.value = false;
     };
 
@@ -1386,6 +1388,7 @@ export default defineComponent({
       cancelFilters,
       getFullName,
       tags,
+      isChange
     };
   },
 });

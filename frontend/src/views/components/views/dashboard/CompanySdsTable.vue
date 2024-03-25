@@ -94,6 +94,7 @@
       </template>
       <template v-slot:item.tags="{ item }">
         <div>
+          <span style="display: none;">{{ isChange }}</span>
           <v-chip class="my-1 mx-1" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small"
             small color="primary" text-color="white">
             {{ getJoinedTagName(tag.id) }}
@@ -152,7 +153,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, } from 'vue';
+import { PropType, computed, ref, watch, } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
@@ -250,6 +251,10 @@ const props = defineProps({
   tags: {
     type: Array as PropType<Array<Tag>>,
     required: true
+  },
+  isChange: {
+    type: Number,
+    default: 0,
   }
 });
 
@@ -396,6 +401,13 @@ const pageSelectItems = computed((): Array<FormItem> => {
 const isActiveSds = (uuid: String): boolean => {
   return uuid === props.activeSds?.uuid;
 };
+
+const isChange = ref(0)
+
+watch(() => props.isChange, (value) => {
+  isChange.value = value;
+}, { flush: 'sync' });
+
 </script>
 <style scoped lang="scss">
 .action-icon {

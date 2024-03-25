@@ -53,7 +53,7 @@
             color="primary"
             class="ml-3"
             @click="
-              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit(), updateCompanyTag(uuid, fileTags)
+              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
             "
             >保存</v-btn
           >

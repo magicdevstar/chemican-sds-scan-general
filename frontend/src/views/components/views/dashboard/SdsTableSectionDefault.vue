@@ -196,7 +196,7 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref } from 'vue';
+import { computed, onMounted, PropType, ref, watch } from 'vue';
 import { readDepartments, readUserProfile } from '@/store/main/getters';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId, Section2GHSItemId } from '@/lib/enum';
@@ -208,6 +208,7 @@ import { readHasAdminAccess } from '@/store/main/getters';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
+import { useSdsComposable } from '@/views/composables/main/general/useSds';
 
 const props = defineProps({
   productFormItems: {
@@ -285,12 +286,7 @@ const props = defineProps({
 });
 
 const selectedProductIndex = ref<number>(0);
-const selectedItem = computed((): FormItem => {
-  if (props.productFormItems.length == 0) {
-    return { text: '', value: 0 };
-  }
-  return props.productFormItems[props.productIndex];
-});
+
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
@@ -323,7 +319,7 @@ const updateNote = (e: string) => {
   emits('update:note', e);
 };
 
-
+const { updateCompanyTag } = useSdsComposable();
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
   updatedData[selectedProductIndex.value].deleted_at =
@@ -429,7 +425,7 @@ const removeDepartmentId = (uuid: string) => {
 const removeTagId = (id: number) => {
   const index = selectedTags.value.findIndex((tag) => tag.id === id);
   if (index > -1) selectedTags.value.splice(index, 1);
-  console.log(selectedTags, props.fileTags)
+  doUpdateCompanyTag(props.uuid, selectedTags.value)
 }
 
 const userDepartments = computed(() => {
@@ -461,9 +457,20 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
+const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Promise<void> => {
+  await updateCompanyTag({
+    companyId: store.state.main.company.uuid,
+    sdsId: sdsId,
+    tags: data,
+  })
+}
+
 const selectedDepartments = ref<Department[]>([...userDepartments.value]);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 
+watch(selectedTags, (newValue) => {
+  doUpdateCompanyTag(props.uuid, selectedTags.value)
+})
 
 onMounted(async () => {
   if (form.value) {
