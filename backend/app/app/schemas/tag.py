@@ -5,7 +5,6 @@ from datetime import datetime
 class TagBase(BaseModel):
     company_id: str
     name: str
-    id: int
 
 class TagWithSds(BaseModel):
     id: int
@@ -19,15 +18,17 @@ class TagCreate(BaseModel):
 
 # Properties to receive on Tag update
 class TagUpdate(TagBase):
+    id: int
     pass
 
-class TagNameUpdate(BaseModel):
+class TagNameUpdate(TagBase):
     name: str
 
 # Properties shared by models stored in DB
 class TagInDBBase(TagBase):
+    created_at: datetime
+    updated_at: datetime
     id: int
-
     class Config:
         orm_mode = True
 

@@ -2016,7 +2016,7 @@ def get_company_sdses(
     created_at: str = Query(default=''),
     revised_at: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
-    tag_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     has_product: bool = Query(default=False),
@@ -2099,7 +2099,7 @@ def get_company_sdses_count(
     keyword_list: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
-    tag_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
