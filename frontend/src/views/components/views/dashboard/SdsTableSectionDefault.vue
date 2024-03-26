@@ -278,6 +278,10 @@ const props = defineProps({
     type: Array as PropType<Array<Tag>>,
     required: true
   },
+  departments: {
+    type: Array as PropType<Array<Department>>,
+    required: true,
+  },
   canExportCreateSimpleCountV3: {
     type: Number,
     default: 0,
@@ -473,7 +477,7 @@ const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Prom
   })
 }
 
-const selectedDepartments = ref<Department[]>([...userDepartments.value]);
+const selectedDepartments = ref<Department[]>([...props.departments]);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 
 watch(selectedTags, (newValue) => {

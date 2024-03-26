@@ -143,6 +143,7 @@
                 :products="products"
                 :fileTags.sync="fileTags"
                 :tags="tags"
+                :departments="departments"
                 @canExportCreateSimpleCount = "canExportCreateSimpleCount"
                 @canExportCreateSimpleCountV3 = "canExportCreateSimpleCountV3"
                 @update:note="updateNote"
@@ -439,6 +440,7 @@ import {
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
+import { Department } from '@/interfaces/model/general/department';
 import {
   AssistantLogCrossCheck,
   SdsDynamicListResult,
@@ -621,7 +623,11 @@ const props = defineProps({
   tags: {
     type: Array as PropType<Array<Tag>>,
     required: true
-  }
+  },
+  departments: {
+    type: Array as PropType<Array<Department>>,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{

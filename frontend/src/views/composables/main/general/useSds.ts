@@ -163,6 +163,7 @@ export const useSdsComposable = (): any => {
       sds.value.note = res.data.sds.note;
       sds.value.admin_note = res.data.sds.admin_note;
       sds.value.company_id = res.data.sds.company_id;
+      sds.value.departments = res.data.sds.departments;
       sds.value.status_id = res.data.sds.status_id;
       sds.value.updated_by = res.data.sds.updated_by;
       sds.value.timestamp = res.data.sds.timestamp;
