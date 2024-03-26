@@ -12,6 +12,7 @@
           <td class="content-item-title col-4">担当部署</td>
           <td>
             <div class="mt-3 mb-3">
+              
               <v-card>
                 <v-container>
                   <v-row>
@@ -32,7 +33,7 @@
                         label="担当部署"
                         multiple
                         placeholder="担当部署を追加"
-                        prepend-inner-icon="mdi-briefcase-outline"
+                        prepend-inner-icon="mdi-account-multiple-outline"
                         return-object clearable
                       />
                     </v-col>
@@ -79,7 +80,7 @@
                         label="タグ"
                         multiple
                         placeholder="タグを編集する"
-                        prepend-inner-icon="mdi-tag"
+                        prepend-inner-icon="mdi-tag-outline"
                         return-object clearable
                       />
                     </v-col>
@@ -156,11 +157,14 @@
         <tr>
           <td class="content-item-title col-4">ステータス</td>
           <td v-if="!isEditing">
-            <div>{{ StatusId.fromStatusId(statusId).text }}</div>
+            <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">{{ StatusId.fromStatusId(statusId).text }}</div>
+            <div v-else style="color: red;">{{ StatusId.fromStatusId(statusId).text }}(分析完了まで以下の情報は編集できません)</div>
           </td>
           <td v-else>
-            <v-select :value="statusId" @input="updateStatusId" :items="statusList" label="ステータス"
-              :disabled="!readHasAdminAccess(store)" />
+            <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+              <v-select :value="statusId" @input="updateStatusId" :items="statusList" label="ステータス" :disabled="!readHasAdminAccess(store)" />
+            </div>
+            <div v-else style="color: red;">{{ StatusId.fromStatusId(statusId).text }}(分析完了まで以下の情報は編集できません)</div>
           </td>
         </tr>
       </tbody>
@@ -480,3 +484,7 @@ onMounted(async () => {
   await getCompanyTag()
 });
 </script>
+
+<style>
+.my-overlay { width: 100%; height: 100%; }
+</style>
