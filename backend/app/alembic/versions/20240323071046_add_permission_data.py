@@ -1,17 +1,16 @@
 """add permission data
 
 Revision ID: 886e1dd45f3b
-Revises: 655349ced8b1
+Revises: 386125948789
 Create Date: 2024-03-23 07:10:46.773165
 
 """
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '886e1dd45f3b'
-down_revision = '655349ced8b1'
+down_revision = '386125948789'
 branch_labels = None
 depends_on = None
 
