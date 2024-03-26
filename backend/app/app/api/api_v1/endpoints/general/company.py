@@ -2103,6 +2103,7 @@ def get_company_sdses_count(
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
@@ -2118,6 +2119,7 @@ def get_company_sdses_count(
             status_id_list=status_id_list,
             user_id_list=user_id_list,
             keyword_list=keyword_list,
+            department_id_list=department_id_list,
         )
 
         for sds in sdses:

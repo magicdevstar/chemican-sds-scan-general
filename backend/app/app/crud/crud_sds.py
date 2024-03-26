@@ -634,6 +634,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         user_id_list: list[str] = [],
         company_id: str = "",
         keyword_list: List[str] = [],
+        department_id_list: list[str] = [],
         show_deleted_sds: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
@@ -656,6 +657,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if keyword_list:
             query = query.filter(Sds.uuid.in_(common_uuid_list))
+
+        if department_id_list:
+            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
         if company_id:
             query = query.filter(Sds.company_id == company_id)
