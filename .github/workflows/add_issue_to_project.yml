@@ -1,4 +1,4 @@
-name: Add Issue to Chemican Japan Product Project
+name: Automatically Add Issues to Chemican Japan Product Project Icebox Column
 
 on:
   issues:
@@ -8,10 +8,23 @@ jobs:
   add-to-project:
     runs-on: ubuntu-latest
     steps:
-    - name: Add to Project Icebox
-      uses: konradpabjan/move-labeled-or-milestoned-issue@v2.0
-      with:
-        action-token: '${{ secrets.GITHUB_TOKEN }}'
-        project-url: 'https://github.com/orgs/GoodMoneyger/projects/11'
-        column-name: 'Icebox'
-        label-name: 'enhancement'
+      - name: Add Issue to Project Column
+        uses: actions/github-script@v5
+        with:
+          script: |
+            const projectId = '11';
+            const columnId = '5dbf2e9b';
+            const issueNumber = context.issue.number;
+            const githubToken = process.env.GITHUB_TOKEN;
+
+            // GitHub APIを使用してIssueをプロジェクトのカラムに追加
+            await github.rest.projects.createCard({
+              column_id: columnId,
+              content_id: issueNumber,
+              content_type: 'Issue',
+              mediaType: {
+                previews: ['inertia']
+              }
+            });
+          env:
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
