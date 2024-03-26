@@ -495,60 +495,60 @@ def create_company_user(
         send_email(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
-            mime_type="html",
+            mime_type="plain",
             content=f"""
-{last_name}様<br>
-<br>
-お世話になります。ケミカンです。<br>
-ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。<br>
-<br>
-以下のURLをクリックして、登録の完了をお願いいたします。<br>
-<br>
-{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
-初期パスワード: {password}<br>
-<br>
-URLの有効期限は24時間です。<br>
-<br>
-ぜひご利用くださいませ。<br>
-<br>
-<br>
-<br>
-<br>
-<br>
------<br>
-SDSのデータ化は簡単２ステップです。<br>
-1. {settings.ORIGIN_URL}/#/login にログイン<br>
-2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
-<br>
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-（30min）<br>
-https://timerex.net/s/n-mogi.r9i_465f/17d58d5a<br>
-（60min）<br>
-https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.net/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
-===================================<br>
+{last_name}様
+
+お世話になります。ケミカンです。
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+
+以下のURLをクリックして、登録の完了をお願いいたします。
+
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
+初期パスワード: {password}
+
+URLの有効期限は24時間です。
+
+ぜひご利用くださいませ。
+
+
+
+
+
+-----
+SDSのデータ化は簡単２ステップです。
+1. {settings.ORIGIN_URL}/#/login にログイン
+2. データ化したいSDSをアップロード（無料プランは上限10件）
+
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
+
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+（30min）
+https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
+（60min）
+https://timerex.net/s/n-mogi.r9i_465f/21a5a557
+
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
+
+===================================
+株式会社ケミカン
+〒104-0045
+東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://chemican.net/
+ケミカンウェブサイト： https://sdsocr.com/
+お問い合わせ： n-mogi.r9i@chemican.net
+===================================
             """,
         )
 
@@ -590,7 +590,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが追加されました企業名: {company.name}氏名: {last_name + middle_name + first_name}Email: {email}部署名: {','.join(join_department_names)}役職: {position}電話番号: {phone}Hubspot URL: {hubspot_url}",  # noqa
         )
 
         db.commit()
@@ -742,7 +742,7 @@ def delete_company_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"ユーザーが削除されました\n企業名: {company.name}\n氏名: {user.last_name + user.middle_name + user.first_name}\nEmail: {user.email}",  # noqa
+            text=f"ユーザーが削除されました企業名: {company.name}氏名: {user.last_name + user.middle_name + user.first_name}Email: {user.email}",  # noqa
         )
 
         db.commit()
@@ -887,7 +887,7 @@ def create_company_subscription_schedule(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_PLAN,
-            text=f"契約プランが変更されました\n企業名: {next_company.name}\n元契約プラン: {PlanId(prev_plan_id).to_string()}\n新契約プラン: {PlanId(next_company.plan_id).to_string()}\n契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}\n更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}\nStripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
+            text=f"契約プランが変更されました企業名: {next_company.name}元契約プラン: {PlanId(prev_plan_id).to_string()}新契約プラン: {PlanId(next_company.plan_id).to_string()}契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}Stripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
         )
 
         db.commit()
@@ -996,7 +996,7 @@ def update_company_subscription_schedule(
 
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_PLAN,
-                text=f"契約プランが変更されました\n企業名: {next_company.name}\n元契約プラン: {PlanId(prev_plan_id).to_string()}\n新契約プラン: {PlanId(next_company.plan_id).to_string()}\n契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}\n更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}\nStripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
+                text=f"契約プランが変更されました企業名: {next_company.name}元契約プラン: {PlanId(prev_plan_id).to_string()}新契約プラン: {PlanId(next_company.plan_id).to_string()}契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}Stripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
             )
         else:
             # ダウングレード
@@ -1028,7 +1028,7 @@ def update_company_subscription_schedule(
 
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_PLAN,
-                text=f"契約プランが変更されました(ダウングレード)\n企業名: {next_company.name}\n元契約プラン: {PlanId(prev_plan_id).to_string()}\n新契約プラン: {PlanId(next_company.plan_id).to_string()}\n契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}\n更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}\nStripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
+                text=f"契約プランが変更されました(ダウングレード)企業名: {next_company.name}元契約プラン: {PlanId(prev_plan_id).to_string()}新契約プラン: {PlanId(next_company.plan_id).to_string()}契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}Stripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
             )
 
         db.commit()
@@ -1252,13 +1252,13 @@ async def post_sdses(
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
 
-        text = f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
+        text = f"SDSがアップロードされました企業名: {company.name}契約プラン: {PlanId(company.plan_id).to_string()}アップロードした件数: {len(sds_list)}件氏名: {current_user.last_name + current_user.first_name}Hubspot URL: {hubspot_url}"  # noqa
 
         # 無料プランの場合はアップロードされたSDSを通知する
         if company.plan_id == PlanId.FREE:
-            text += "\nアップロードされたSDS:\n"
+            text += "アップロードされたSDS:"
             for sds in sdses:
-                text += f"  - {sds.name}\n"
+                text += f"  - {sds.name}"
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_SDS,
