@@ -385,7 +385,6 @@ a.button_line {
   height: 64px;
   display: block;
   position: absolute;
-  z-index: 1;
 }
 
 .bg-circle-line {
@@ -396,7 +395,6 @@ a.button_line {
   display: block;
   position: absolute;
   box-sizing: border-box;
-  z-index: 1;
 }
 
 @media only screen and (max-width: 960px) {
