@@ -36,7 +36,6 @@
         分析完了日時: {{ lastCrossCheckEndedAt }}
       </div>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
-      <!-- <template v-if="statusId >= StatusId.SECOND_CHECK_DONE.value"> -->
       <template>
         <div v-if="isEditing">
           <v-btn
@@ -53,7 +52,7 @@
             color="primary"
             class="ml-3"
             @click="
-              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
+              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit(), updateCompanyTag(uuid, fileTags)
             "
             >保存</v-btn
           >

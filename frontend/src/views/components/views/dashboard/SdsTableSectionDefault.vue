@@ -12,7 +12,6 @@
           <td class="content-item-title col-4">担当部署</td>
           <td>
             <div class="mt-3 mb-3">
-              
               <v-card>
                 <v-container>
                   <v-row>
@@ -429,7 +428,10 @@ const removeDepartmentId = (uuid: string) => {
 const removeTagId = (id: number) => {
   const index = selectedTags.value.findIndex((tag) => tag.id === id);
   if (index > -1) selectedTags.value.splice(index, 1);
-  doUpdateCompanyTag(props.uuid, selectedTags.value)
+  props.fileTags.splice(0);
+  selectedTags.value.map((tag) => {
+    props.fileTags.push({id: tag.id, name: tag.name})
+  })
 }
 
 const userDepartments = computed(() => {
@@ -473,7 +475,10 @@ const selectedDepartments = ref<Department[]>([...userDepartments.value]);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 
 watch(selectedTags, (newValue) => {
-  doUpdateCompanyTag(props.uuid, selectedTags.value)
+  props.fileTags.splice(0);
+  selectedTags.value.map((tag) => {
+    props.fileTags.push({id: tag.id, name: tag.name})
+  })
 })
 
 onMounted(async () => {
@@ -484,7 +489,3 @@ onMounted(async () => {
   await getCompanyTag()
 });
 </script>
-
-<style>
-.my-overlay { width: 100%; height: 100%; }
-</style>
