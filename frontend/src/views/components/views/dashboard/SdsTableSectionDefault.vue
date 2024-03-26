@@ -15,8 +15,9 @@
               <v-card>
                 <v-container>
                   <v-row>
-                    <v-alert v-if="selectedDepartments.length === 0 && !isEditing" width="100%" height="100%" style="margin-bottom: 0px !important;">部門はありません。</v-alert>
-                    <v-col v-if="isEditing" style="padding-bottom: 0px !important;" cols="12">
+                    <v-alert v-if="selectedDepartments.length === 0 && !isEditing" width="100%" height="100%" style="margin-bottom: 0px !important;">部署はありません。</v-alert>
+                    {{ /* TODO: 部署の編集機能のサーバー実装が完了したら v-if="isEditing" にする */ }}
+                    <v-col v-if="false" style="padding-bottom: 0px !important;" cols="12">
                       <v-autocomplete
                         :rules="[]"
                         :items="userDepartments"
@@ -37,6 +38,7 @@
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important;" cols="12">
+                      {{ /* TODO: 部署の編集機能のサーバー実装が完了したら :close="isEditing" にする */ }}
                       <v-chip
                         v-if="selectedDepartments.length"
                         v-for="department in selectedDepartments"
@@ -44,7 +46,7 @@
                         class="ma-1"
                         small
                         label
-                        :close="isEditing"
+                        :close="false"
                         @click:close="removeDepartmentId(department.uuid)">
                         {{ department.name }}
                       </v-chip>
