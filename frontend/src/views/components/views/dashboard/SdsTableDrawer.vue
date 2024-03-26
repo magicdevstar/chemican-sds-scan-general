@@ -177,7 +177,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>0. チェックリスト</template>
             <template v-slot:content>
               <SdsTableSection0DynamicList
@@ -191,7 +191,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>1. 化学品及び会社情報(製造者)</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
@@ -209,7 +209,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>1. 化学品及び会社情報(輸入者・販売者)</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
@@ -225,7 +225,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>2. 危険有害性の要約</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
@@ -241,7 +241,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>2. GHSラベル</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
@@ -258,7 +258,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>3. 組成及び成分情報</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
@@ -285,7 +285,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 8. 曝露限界値 </template>
             <template v-slot:content>
               <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
@@ -333,7 +333,7 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>9. 物理的及び化学的性質</div>
               <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
@@ -371,7 +371,7 @@
             </template>
           </SdsTableSectionAccordion>
 
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 14. 輸送上の注意 </template>
             <template v-slot:content>
               <!-- Section14 -->
@@ -384,7 +384,7 @@
             </template>
           </SdsTableSectionAccordion>
 
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 15. 適用法令 </template>
             <template v-slot:content>
               <!-- Section15 -->
