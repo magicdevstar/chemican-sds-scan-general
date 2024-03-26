@@ -42,9 +42,6 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
         ).with_entities(SdsTag.id, SdsTag.company_id, SdsTag.sds_id, SdsTag.tag_id).all()
 
     def update_tags(self, db: Session, *, company_id: str, sds_id: str, obj_in: List[SdsTag]) -> list[SdsTag]:
-      if len(obj_in) == 0:
-          return []
-      
       db.query(SdsTag).filter(SdsTag.company_id == company_id, SdsTag.sds_id == sds_id).delete()
 
       db.flush()

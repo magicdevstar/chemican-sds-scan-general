@@ -1478,7 +1478,13 @@ async def update_sds(
             has_assistant_log_cannot_analysis=False,
             has_sds_type=False,
         )
-
+        
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if (prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING):
+            crud.sds_section.update_note(db = db, sds_id=sds_id, note=note)
+            return JSONResponse(status_code=200, content="successful",)
+        
         crud.sds_section.update_section0(
             db=db,
             sds_id=sds_id,
@@ -2381,6 +2387,7 @@ async def update_sdstag(
         for tag in tags
     ]
     try:
+        print(obj_in)
         tags = crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=obj_in)
 
         db.commit()
