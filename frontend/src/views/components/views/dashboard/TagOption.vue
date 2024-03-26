@@ -1,16 +1,15 @@
 <template>
   <v-card class="mx-auto" max-width="500" :loading="isTagLoading">
-    <v-toolbar flat color="transparent">
+    <v-toolbar flat color="transparent" class="my-5 mx-1">
       <v-icon>mdi-note</v-icon>
-      <v-toolbar-title>{{ file.filename }}</v-toolbar-title>
+      <v-toolbar-title>{{ props.file.filename }}</v-toolbar-title>
       <v-spacer></v-spacer>
-
     </v-toolbar>
 
     <v-container class="py-0">
-      <v-row class="align-center">
-        <v-col v-for="(tag, i) in file.tags" :key="tag.id" class="shrink">
-          <v-chip @click="removeSelection(i)">
+      <v-row>
+        <v-col v-for="(tag, i) in selecteTag" :key="tag.id" class="shrink">
+          <v-chip class="my-2" close @click:close="removeSelection(i)">
             <v-icon color="primary" left>mdi-tag</v-icon>
             {{ tag.name }}
           </v-chip>
@@ -18,7 +17,7 @@
       </v-row>
     </v-container>
 
-    <V-divider></V-divider>
+    <V-divider v-if="selecteTag.length !== tags.length"></V-divider>
 
     <v-list>
       <v-card class="mt-1" color="secondary" outlined width="100%" v-if="isTagsLength">
@@ -28,7 +27,7 @@
         </div>
       </v-card>
       <template v-for="item in tags">
-        <v-list-item v-if="!file.tags.some(tag => tag.id === item.id)" :key="item.id" @click="addSelection(item)">
+        <v-list-item v-if="!selecteTag.some(tag => tag.id === item.id)" :key="item.id" @click="addSelection(item)">
           <v-list-item-avatar>
             <v-icon color="primary">mdi-tag</v-icon>
           </v-list-item-avatar>
@@ -42,7 +41,7 @@
     <v-card-actions>
       <v-spacer></v-spacer>
       <v-btn color="close" @click.stop="$emit('closebutton')" text>キャンセル</v-btn>
-      <v-btn color="purple" text @click.stop="$emit('submitTag', 'submit')">タグを付ける</v-btn>
+      <v-btn color="purple" text @click.stop="$emit('submitTag'), submit">タグを付ける</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -68,14 +67,20 @@ const baseUrl = currentUrl.split('#')[0];
 const newPath = "#/dashboard/company/tags";
 const tagListUrl = `${baseUrl}${newPath}`;
 
+const selecteTag: Array<TagResponse> = props.file.tags;
+
 const removeSelection = (index: number) => {
-  props.file.tags.splice(index, 1)
+  selecteTag.splice(index, 1)
 }
 
 const addSelection = (item: Tag) => {
-  if (!props.file.tags.some(tag => tag.id === item.id)) {
-    props.file.tags.push({ id: item.id, name: item.name })
+  if (!selecteTag.some(tag => tag.id === item.id)) {
+    selecteTag.push({ id: item.id, name: item.name })
   }
+}
+
+const submit = () => {
+  props.file.tags = selecteTag
 }
 
 onMounted(async () => {

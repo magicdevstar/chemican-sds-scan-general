@@ -72,9 +72,7 @@
 
         <div class="py-2">
           <div class="d-flex flex-column justify-content-start">
-            <span
-              v-if="hasFilterCriteria"
-              class="mr-2 mb-1 body-2"
+            <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
               >現在の検索条件 :</span
             >
             <div class="d-flex align-center justify-content-start">
@@ -116,8 +114,7 @@
                   v-if="filterCriteria.tags.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2">アップロードユーザー : </span
-                  >&nbsp;&nbsp;
+                  <span class="body-2">タグ : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="(tag, index) in filterCriteria.tags"
                     :key="index"
@@ -133,8 +130,7 @@
                   v-if="filterCriteria.departments.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2">部署 : </span
-                  >&nbsp;&nbsp;
+                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="department in filterCriteria.departments"
                     :key="department.uuid"
@@ -235,9 +231,7 @@
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="
-                                filterCriteria.tags.includes(item)
-                              "
+                              :value="filterCriteria.tags.includes(item)"
                               @input="on.input"
                             ></v-checkbox>
                           </v-list-item-action>
@@ -248,10 +242,7 @@
                         <template v-slot:selection="{ item, index }">
                           <span>
                             {{ item.name }}
-                            <span
-                              v-if="
-                                index < filterCriteria.tags.length - 1
-                              "
+                            <span v-if="index < filterCriteria.tags.length - 1"
                               >,&nbsp;</span
                             >
                           </span>
@@ -307,6 +298,7 @@
               :total="total"
               :safetyDataSheets.sync="sdses"
               :tags="tags"
+              :isChange="isChange"
               :allSdsCheck.sync="allSdsCheck"
               :isLoading="isLoadingSdses"
               :active-sds="activeSds"
@@ -513,6 +505,8 @@ export default defineComponent({
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
+    const isChange = ref<number>(0);
+
     const reanalysisSdsComment = ref<{
       comment: string;
       sds_id: string;
@@ -545,10 +539,7 @@ export default defineComponent({
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
 
-    const {
-      tags,
-      getCompanyTag,
-    } = useTagComposable();
+    const { tags, getCompanyTag } = useTagComposable();
 
     const sortState = ref<SortState>({
       revised_at: 'none',
@@ -765,9 +756,9 @@ export default defineComponent({
           ? filterCriteria.value.uploadUsers
           : [],
         tagIdList: filterCriteria.value.tags.length
-        ? filterCriteria.value.tags.map((tag) => tag.id)
-        : [],
-        departmentIdList: filterCriteria.value.departments.map(d => d.uuid),
+          ? filterCriteria.value.tags.map((tag) => tag.id)
+          : [],
+        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -801,7 +792,10 @@ export default defineComponent({
         userIdList: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
-        departmentIdList: filterCriteria.value.departments.map(d => d.uuid),
+        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
+        tagIdList: filterCriteria.value.tags.length
+          ? filterCriteria.value.tags.map((tag) => tag.id)
+          : [],
       });
 
       isLoadingSdses.value = false;
@@ -844,13 +838,17 @@ export default defineComponent({
       await doFetchCompanySdsesCountWithCondition();
     };
 
-    const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Promise<void> => {
+    const doUpdateCompanyTag = async (
+      sdsId: string,
+      data: Array<TagResponse>
+    ): Promise<void> => {
+      console.log('sdsId --->', sdsId, '\ndata --->', data);
       await updateCompanyTag({
         companyId: store.state.main.company.uuid,
         sdsId: sdsId,
         tags: data,
-      })
-    }
+      });
+    };
 
     const doUpdateCompanySds = async (
       sdsId: string,
@@ -1234,7 +1232,7 @@ export default defineComponent({
 
     const cancelEdit = async (sdsId: string): Promise<void> => {
       isLoadingSds.value = true;
-
+      isChange.value++;
       await doFetchCompanySds(sdsId);
 
       productFormItems.value.splice(0);
@@ -1262,7 +1260,7 @@ export default defineComponent({
           }
         }
       }
-
+      isChange.value++;
       isLoadingSds.value = false;
     };
 
@@ -1451,11 +1449,13 @@ export default defineComponent({
       departments: [], // Add a filter for the department
     });
     const hasFilterCriteria = computed(() => {
-      return filterCriteria.value.statusGroupId.length ||
+      return (
+        filterCriteria.value.statusGroupId.length ||
         filterCriteria.value.uploadUsers.length ||
         filterCriteria.value.tags.length ||
         filterCriteria.value.departments.length
-    })
+      );
+    });
 
     const isFilterPanelVisible = ref(false);
 
@@ -1476,10 +1476,11 @@ export default defineComponent({
     };
 
     const removeTagsId = async (index: number): Promise<void> => {
-      filterCriteria.value.tags =
-        filterCriteria.value.tags.filter((value) => value.id !== index);
+      filterCriteria.value.tags = filterCriteria.value.tags.filter(
+        (value) => value.id !== index
+      );
       applyFilters();
-    }
+    };
 
     const removeDepartmentId = async (uuid: string): Promise<void> => {
       filterCriteria.value.departments =

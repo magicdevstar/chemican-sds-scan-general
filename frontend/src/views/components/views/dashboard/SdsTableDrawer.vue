@@ -116,66 +116,6 @@
                 </template>
               </v-tooltip>
             </div>
-            <div v-if="canExportCreateSimpleCountV3 > 0">
-              CREATE SIMPLE v3.0：<a @click.stop="exportCreateSimpleV3(uuid)"
-                >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
-              >
-            </div>
-            <div v-else>
-              CREATE SIMPLE v3.0：ファイルを生成できる対象がありません
-            </div>
-            <div v-if="canExportCreateSimpleCount > 0">
-              CREATE SIMPLE v2.5.1：<a @click.stop="exportCreateSimple(uuid)"
-                >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
-              >
-            </div>
-            <div v-else>
-              CREATE SIMPLE v2.5.1：ファイルを生成できる対象がありません
-            </div>
-            <div class="d-flex flex-row mb-6 bg-surface-variant" >
-              <v-chip
-                v-for="(tag, index) in fileTags"
-                :key="index"
-                color="primary"
-                text-color="white"
-                small
-                compact
-                class="ma-2 pa-2"
-                @click="removeSelection(index)"
-              >
-                {{getJoinedTagName(tag.id)}}
-              </v-chip>
-              <v-menu v-if="isEditing" transition="slide-x-transition">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                    elevation="7"
-                    small
-                    class="ma-2 pa-2"
-                    v-bind="attrs"
-                    v-on="on"
-                  >
-                    タグを追加する
-                  </v-btn>
-                </template>
-                <v-list>
-                  <v-list-item v-for="(item, index) in tags" :key="item.id" v-if="!fileTags.some(tag => tag.id === item.id)" @click="addSelection(item)">
-                    <v-list-item-avatar>
-                      <v-icon color="primary">mdi-tag</v-icon>
-                    </v-list-item-avatar>
-                    <v-list-item-title>{{ item.name }}</v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-              <v-btn
-                v-if="isEditing"
-                elevation="7"
-                small
-                class="ma-2 pa-2"
-                @click="updateCompanyTag(uuid, fileTags)"
-              >
-                保存
-              </v-btn>
-            </div>
           </div>
         </div>
       </div>
@@ -188,7 +128,30 @@
             'col-12': selectedPdfDisplayDetailViewOption === 'none',
           }"
         >
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordionDefault>
+            <template v-slot:content>
+              <SdsTableSectionDefault
+                :uuid="uuid"
+                :name="name"
+                :createdAt="createdAt"
+                :statusId="statusId"
+                :note="note"
+                :adminNote="adminNote"
+                :isEditing="isEditing"
+                :productFormItems="productFormItems"
+                :statusList="statusList"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :fileTags.sync="fileTags"
+                :tags="tags"
+                @canExportCreateSimpleCount = "canExportCreateSimpleCount"
+                @canExportCreateSimpleCountV3 = "canExportCreateSimpleCountV3"
+                @update:note="updateNote"
+                @update:productFormItems="updateProductFormItems"
+              />
+            </template>
+          </SdsTableSectionAccordionDefault>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 0. 基礎情報 </template>
             <template v-slot:content>
               <SdsTableSection0
@@ -200,7 +163,7 @@
                 :statusId="statusId"
                 :note="note"
                 :adminNote="adminNote"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 :productFormItems="productFormItems"
                 :statusList="statusList"
                 :productIndex.sync="productIndex"
@@ -215,13 +178,13 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>0. チェックリスト</template>
             <template v-slot:content>
               <SdsTableSection0DynamicList
                 :dynamicLists="dynamicLists"
                 :dynamicListResult="dynamicListResult"
-                :isEditing="isEditing"
+                :isEditing="isEditing  && isCustomerEdit"
                 :sdsId="uuid"
                 @editDynamicListResult="editDynamicListResult"
                 @addDynamicListResult="addDynamicListResult"
@@ -229,10 +192,10 @@
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>1. 化学品及び会社情報(製造者)</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -243,14 +206,14 @@
                   products[productIndex].sds_section1_manufacturers
                 "
                 @update:manufacturers="updateSection1Manufacturers"
-                :isEditing="isEditing"
+                :isEditing="isEditing  && isCustomerEdit"
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>1. 化学品及び会社情報(輸入者・販売者)</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -259,30 +222,30 @@
                 v-if="products.length"
                 :importers="products[productIndex].sds_section1_importers ?? []"
                 @update:importers="updateSection1Importers"
-                :isEditing="isEditing"
+                :isEditing="isEditing  && isCustomerEdit"
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>2. 危険有害性の要約</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
             <template v-slot:content>
               <SdsTableSection2Ghs
                 v-if="products.length"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 :sdsSection2List="products[productIndex].sds_section2_list"
                 @update:sdsSection2List="updateSection2"
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>2. GHSラベル</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -292,14 +255,14 @@
                 :isValid.sync="isValidSection2Label[productIndex]"
                 :sdsSection2Label="products[productIndex].sds_section2_label"
                 @update:sdsSection2Label="updateSection2Label"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>3. 組成及び成分情報</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -309,7 +272,7 @@
                 :productIndex.sync="productIndex"
                 :products="products"
                 :section3="products[productIndex].sds_section3"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 @update:section3="updateSection3"
               />
 
@@ -318,12 +281,12 @@
                 :productIndex.sync="productIndex"
                 :products="products"
                 :section3="products[productIndex].sds_section3"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 @update:section3="updateSection3"
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 8. 曝露限界値 </template>
             <template v-slot:content>
               <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
@@ -331,7 +294,7 @@
                 :isValid.sync="isValidSection8[index]"
                 v-for="(section8, index) in sdsSection8List" :key="index"
                 :section8="section8"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 @update:section8="updateSection8($event, index)"
                 class="mx-5 mb-2"
               />
@@ -342,7 +305,7 @@
                 :acgihs="currentAcgihs"
                 :products="products"
                 :productIndex.sync="productIndex"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 @update:acgih="updateSection8ACGIH"
                 class="mx-5 mb-5"
               />
@@ -355,7 +318,7 @@
                 v-if="products.length"
                 :jsohs="currentJsohs"
                 :products="products"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 @update:jsoh="updateSection8JSOH"
                 class="mx-5 mb-5"
               />
@@ -365,23 +328,23 @@
                 v-if="products.length"
                 :dnelDmels="currentDnelDmels"
                 :products="products"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 @update:dnelDmel="updateSection8DNELDMEL"
                 class="mx-5 mb-5"
               />
             </template>
           </SdsTableSectionAccordion>
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>9. 物理的及び化学的性質</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing">
+              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
             <template v-slot:content>
               <SdsTableSection9
                 v-if="products.length"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 :productIndex.sync="productIndex"
                 :products="products"
                 :section9="products[productIndex].sds_section9_list"
@@ -392,7 +355,7 @@
                 :boilingPointList="
                   products[productIndex].sds_section9_boiling_point_list
                 "
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 :isValid.sync="isValidSection9NewBoilingPoint"
                 @update:boilingPointList="updateSection9BoilingPoint"
               />
@@ -402,27 +365,27 @@
                 :flashPointList="
                   products[productIndex].sds_section9_flash_point_list
                 "
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 :isValid.sync="isValidSection9NewFlashPoint"
                 @update:flashPointList="updateSection9FlashPoint"
               />
             </template>
           </SdsTableSectionAccordion>
 
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 14. 輸送上の注意 </template>
             <template v-slot:content>
               <!-- Section14 -->
               <SdsTableSection14
                 :isValid.sync="isValidSection14"
-                :isEditing="isEditing"
+                :isEditing="isEditing && isCustomerEdit"
                 :unNumber="unNumber"
                 @update:unNumber="updateUnNumber"
               />
             </template>
           </SdsTableSectionAccordion>
 
-          <SdsTableSectionAccordion>
+          <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title> 15. 適用法令 </template>
             <template v-slot:content>
               <!-- Section15 -->
@@ -432,7 +395,7 @@
                   :productIndex.sync="productIndex"
                   :products="products"
                   :section15="currentSection15"
-                  :isEditing="isEditing"
+                  :isEditing="isEditing && isCustomerEdit"
                   @update:section15="updateSection15"
                 />
               </div>
@@ -499,6 +462,8 @@ import { pdfDisplayOptions } from '@/lib/formItem';
 
 import { StatusId } from '@/lib/enum';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import SdsTableSectionDefault from '@/views/components/views/dashboard/SdsTableSectionDefault.vue'
+import SdsTableSectionAccordionDefault from '@/views/components/views/dashboard/SdsTableSectionAccordionDefault.vue'
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
@@ -697,6 +662,7 @@ const emits = defineEmits<{
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const dialog = ref<boolean>(false);
+const isCustomerEdit = ref<boolean>(props.statusId >= StatusId.SECOND_CHECK_DONE.value)
 const expanded = ref<Array<number>>([0]);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
@@ -725,10 +691,6 @@ const generateUrl = (): string => {
   return url;
 };
 
-const getJoinedTagName = (index: number) => {
-  const tag = props.tags.find((tag) => tag.id === index);
-  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
-};
 
 const copyText = async () => {
   try {
@@ -752,20 +714,6 @@ const toggleDetailSection = () => {
     SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
   };
 };
-
-
-const removeSelection = (index: number) => {
-  if (props.isEditing === false) return;
-  props.fileTags.splice(index, 1)
-}
-
-const addSelection = (item: TagResponse) => {
-  if (!props.fileTags.some(tag => tag.id === item.id)) {
-    props.fileTags.push({id: item.id, name: item.name})
-  }
-}
-
-
 
 const startEdit = () => {
   updateIsEditing(true);
@@ -1209,7 +1157,7 @@ watch(
   }
 );
 
-const { tags, getCompanyTag } = useTagComposable();
+const { getCompanyTag } = useTagComposable();
 
 onMounted(async() => {
   await getCompanyTag();

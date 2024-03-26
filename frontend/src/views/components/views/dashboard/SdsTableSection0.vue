@@ -107,30 +107,6 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">ステータス</td>
-          <td v-if="!isEditing">
-            <div>{{ StatusId.fromStatusId(statusId).text }}</div>
-          </td>
-          <td v-else>
-            <v-select
-              :value="statusId"
-              @input="updateStatusId"
-              :items="statusList"
-              label="ステータス"
-              :disabled="!readHasAdminAccess(store)"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">備考欄</td>
-          <td v-if="!isEditing">
-            <div>{{ note }}</div>
-          </td>
-          <td v-else>
-            <v-textarea :value="note" @input="updateNote" label="備考欄" />
-          </td>
-        </tr>
-        <tr>
           <td class="content-item-title col-4">ケミカンからのコメント</td>
           <td>
             <div>{{ adminNote }}</div>
@@ -148,41 +124,6 @@
               label="製品名の変更(製品名を入力してください)"
               :rules="[hasNoNullTextItem]"
             >
-              <!-- <template v-slot:item="vSelectActivator">
-                <v-list-item
-                  v-on="vSelectActivator.on"
-                  v-bind="vSelectActivator.attrs"
-                  #default="{ active }"
-                  :disabled="vSelectActivator.item.disabled"
-                >
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      <v-row no-gutters align="center">
-                        <span>{{ vSelectActivator.item.text }}</span>
-                        <v-spacer></v-spacer>
-                        <v-tooltip top v-if="isEditing">
-                          <template v-slot:activator="tooltipActivator">
-                            <v-icon
-                              @click.stop.prevent="
-                                openDeleteProductModal(),
-                                  (selectedProductIndex =
-                                    vSelectActivator.item.value)
-                              "
-                              v-on="tooltipActivator.on"
-                              v-bind="tooltipActivator.attrs"
-                              color="red"
-                              style="cursor: pointer"
-                            >
-                              mdi-close-circle-outline
-                            </v-icon>
-                          </template>
-                          <span>この製品を削除します</span>
-                        </v-tooltip>
-                      </v-row>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-              </template> -->
             </v-combobox>
           </td>
         </tr>
