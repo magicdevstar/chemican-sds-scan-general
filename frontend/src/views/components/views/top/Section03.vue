@@ -37,10 +37,6 @@
             <h3 class="point-title">{{ $t('top.batchDownload') }}</h3>
             <p class="point-description">
               {{ $t('top.batchDownloadDescription1') }}
-              <br />
-              <a href="/files/sample.xlsx" target="_blank">
-                {{ $t('top.batchDownloadDescription2') }}
-              </a>
             </p>
           </div>
         </div>
