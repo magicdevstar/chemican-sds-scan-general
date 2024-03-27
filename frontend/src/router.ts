@@ -4,6 +4,7 @@ import Router, { Route } from 'vue-router';
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import { readIsLoggedIn } from '@/store/main/getters';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 Vue.use(Router);
 
@@ -39,7 +40,7 @@ export default new Router({
     },
     {
       path: '/',
-      component: () => import('./views/components/common/LP.vue'),
+      component: () => import('./views/layouts/LPLayout.vue'),
       children: [
         {
           path: '',
@@ -154,7 +155,7 @@ export default new Router({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('./views/main/general/Dashboard.vue'),
+      component: () => import('./views/layouts/DashboardLayout.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         if (isLoggedIn) {
@@ -171,6 +172,14 @@ export default new Router({
             import(
               /* webpackChunkName: "sds-upload" */ './views/main/general/SdsUpload.vue'
             ),
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const { hasPermission, PERMISSIONS: { SDS_UPLOAD} } = usePermissionComposable();
+            if (!hasPermission(SDS_UPLOAD)) {
+              return next({ name: 'sdsList' });
+            } else {
+              return next();
+            }
+          }
         },
         {
           path: 'sds/index',
@@ -186,7 +195,15 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicList.vue'
-            ),
+              ),
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const { hasPermission, PERMISSIONS: { CHECK_LIST_READ} } = usePermissionComposable();
+            if (!hasPermission(CHECK_LIST_READ)) {
+              return next({ name: 'sdsList' });
+            } else {
+              return next();
+            }
+          }
         },
         {
           path: 'dynamic/list/:id',
@@ -195,6 +212,14 @@ export default new Router({
             import(
               /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicListResult.vue'
             ),
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const { hasPermission, PERMISSIONS: { CHECK_LIST_READ} } = usePermissionComposable();
+            if (!hasPermission(CHECK_LIST_READ)) {
+              return next({ name: 'sdsList' });
+            } else {
+              return next();
+            }
+          }
         },
         {
           path: 'sds/index/error',
@@ -218,6 +243,14 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "company-users" */ './views/main/general/CompanyUsers.vue'
+            ),
+        },
+        {
+          path: 'company/tags',
+          name: 'companyTags',
+          component: () =>
+            import(
+              /* webpackChunkName: "company-tags" */ './views/main/general/CompanyTags.vue'
             ),
         },
         {

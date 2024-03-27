@@ -16,7 +16,9 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
+  dispatchUpdateCompanySdsTag,
 } from '@/store/main/actionsMain';
+import { SdsTagUpdateRequest } from '@/interfaces/api/general/sds';
 
 export interface SortState {
   [key: string]: 'asc' | 'desc' | 'none';
@@ -33,7 +35,7 @@ export const useSdsComposable = (): any => {
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const companyUploadUsers: Ref<Array<User>> = ref<Array<User>>([]);
-
+  
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
     keywordList: string[];
@@ -52,6 +54,8 @@ export const useSdsComposable = (): any => {
     keywordList: string[];
     statusIdList?: number[];
     userIdList?: string[];
+    tagIdList?: number[];
+    departmentIdList?: string[];
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -96,6 +100,8 @@ export const useSdsComposable = (): any => {
     statusIdList: number[];
     sortState: SortState;
     userIdList: string[];
+    tagIdList: number[];
+    departmentIdList: string[];
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -119,6 +125,8 @@ export const useSdsComposable = (): any => {
       statusIdList: data.statusIdList,
       sortState: data.sortState,
       userIdList: data.userIdList,
+      tagIdList: data.tagIdList,
+      departmentIdList: data.departmentIdList,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,
@@ -147,6 +155,7 @@ export const useSdsComposable = (): any => {
       companyId: store.state.main.company.uuid,
     });
     if (res) {
+      sds.value.tags = res.data.sds.tags;
       sds.value.id = res.data.sds.id;
       sds.value.uuid = res.data.sds.uuid;
       sds.value.name = res.data.sds.name;
@@ -154,6 +163,7 @@ export const useSdsComposable = (): any => {
       sds.value.note = res.data.sds.note;
       sds.value.admin_note = res.data.sds.admin_note;
       sds.value.company_id = res.data.sds.company_id;
+      sds.value.departments = res.data.sds.departments;
       sds.value.status_id = res.data.sds.status_id;
       sds.value.updated_by = res.data.sds.updated_by;
       sds.value.timestamp = res.data.sds.timestamp;
@@ -520,6 +530,23 @@ export const useSdsComposable = (): any => {
     await dispatchDeleteCompanySdses(store, data);
   };
 
+  const updateCompanyTag = async (
+    data: SdsTagUpdateRequest
+  ): Promise<void> => {
+    try {
+      await dispatchUpdateCompanySdsTag(store, {
+          companyId: data.companyId,
+          sdsId: data.sdsId,
+          // @ts-ignore
+          tags: data.tags,
+      });
+    } catch (e) {
+      console.log(e);
+    } finally {
+      await fetchCompanySds({sdsId: data.sdsId});
+    };
+  };
+
   return {
     sds,
     sdses,
@@ -533,6 +560,7 @@ export const useSdsComposable = (): any => {
     fetchCompanySdsesCount,
     fetchCompanySdsesCountWithCondition,
     updateCompanySds,
+    updateCompanyTag,
     deleteCompanySdses,
   };
 };

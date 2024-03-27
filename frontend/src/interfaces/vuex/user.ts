@@ -1,4 +1,5 @@
 import { Department } from '@/interfaces/model/general/department';
+import { Role } from '@/interfaces/api/general/user';
 
 export interface User {
   uuid: string;
@@ -12,5 +13,6 @@ export interface User {
   company_id: string;
   is_active: boolean;
   role_id: number;
+  role: Role;
   created_at: string | null;
 }

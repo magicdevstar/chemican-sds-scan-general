@@ -23,6 +23,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="tooltipActivator">
                   <v-btn
+                    :disabled="!hasPermission(P.ALLOWED_IP_ADDRESS_DELETE)"
                     class="ma-2"
                     icon
                     x-small
@@ -73,6 +74,7 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 
 export interface WhitelistIp {
@@ -88,6 +90,9 @@ defineProps({
     required: true,
   },
 });
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
 
 const emits = defineEmits<{
   (e: 'deleteCompanyWhitelistIp', ip_address: string): void;

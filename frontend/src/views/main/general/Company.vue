@@ -2,6 +2,7 @@
   <div class="d-flex flex-column pt-5 col-12">
     <div class="d-flex flex-column">
       <CompanyEditForm
+        :disabled="!hasPermission(P.COMPANY_EDIT)"
         :name.sync="company.name"
         :phone.sync="company.phone"
         :planId="company.plan_id"
@@ -17,7 +18,7 @@
           <BaseButtonSubmit
             text="更新する"
             @click="updateCompany"
-            :disabled="!isValidForm"
+            :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
           />
         </v-row>
       </v-col>
@@ -36,6 +37,9 @@ import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
 import CompanyEditForm from '@/views/components/views/company/CompanyEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const isValidForm = ref<boolean>(false);
 const company = reactive({ ...readCompany(store) });

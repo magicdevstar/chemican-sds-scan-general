@@ -22,6 +22,7 @@
                 <v-tooltip bottom>
                   <template v-slot:activator="tooltipActivator">
                     <v-btn
+                      :disabled="!hasPermission(P.DEPARTMENT_EDIT)"
                       class="ma-2"
                       icon
                       x-small
@@ -83,6 +84,7 @@
                 <v-tooltip bottom>
                   <template v-slot:activator="tooltipActivator">
                     <v-btn
+                      :disabled="!hasPermission(P.DEPARTMENT_DELETE)"
                       class="ma-2"
                       icon
                       x-small
@@ -133,8 +135,10 @@
 import { reactive, ref } from 'vue';
 import { isDepartmentName, required } from '@/lib/rule';
 import { Department } from '@/interfaces/model/general/department';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const {  isUpdating, isDeleting, getCompanyDepartments, updateCompanyDepartment, deleteCompanyDepartment } = useDepartmentComposable();
 
 defineProps<{

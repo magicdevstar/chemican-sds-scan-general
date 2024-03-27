@@ -4,6 +4,7 @@
       <v-row
         v-for="(material, index) in materialList"
         v-if="!material.deleted_at"
+        :key="index"
       >
         <v-col>
           <v-combobox

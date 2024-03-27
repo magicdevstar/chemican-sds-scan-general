@@ -8,7 +8,7 @@
             <v-col cols="10" md="5">
               <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
               <div class="text-body-1 text-center">
-                フリープランでは、SDSスキャン機能を10件までお試しいただけます
+                SDSスキャン機能を10件までお試しいただけます
               </div>
             </v-col>
             <v-col cols="10" md="5">

@@ -129,7 +129,8 @@
     "contactUs": "Contact Sales"
   },
   "footer": {
-    "aboutChemican": "For autonomous risk mitigation concerning chemical substances, precise SDS data management is the pivotal initial step.",
+    "aboutChemican1": "For autonomous risk mitigation concerning chemical substances,",
+    "aboutChemican2": "precise SDS data management is the pivotal initial step.",
     "about": "What is Chemican",
     "features": "Features",
     "pricing": "Pricing",

@@ -1,5 +1,6 @@
 import { UserResponse } from '@/interfaces/api/general/user';
 import { Department } from '@/interfaces/model/general/department';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -80,6 +81,7 @@ export interface CompanyUserCreateRequestBody {
   position: string;
   phone: string;
   email: string;
+  role_id: number;
 }
 
 export interface CompanyUserCreateResponse {
@@ -211,6 +213,11 @@ export interface CompanySdsDataResponse {
   data: string;
 }
 
+export interface TagBody {
+  id: number,
+  name: string,
+}
+
 export interface CreateCompanySdsRequestUnit {
   sds_uuid: string;
   filename: string;
@@ -219,6 +226,7 @@ export interface CreateCompanySdsRequestUnit {
   timestamp: number;
   gcs_signed_url: string | null;
   note: string | null;
+  tags: TagResponse[];
 }
 
 export interface CreateCompanySdsRequestBody {
@@ -249,6 +257,7 @@ export interface UpdateCompanySdsRequestBody {
   published_at: string | null;
   revised_at: string | null;
   updated_by: string;
+  tags: Array<TagResponse>;
   deleted_at: string | null;
   sds_section8_list: Array<{
     id: number;
@@ -860,6 +869,7 @@ export interface CompanySdsShowResponse {
       updated_at: string;
       deleted_at: string | null;
     };
+    tags: Array<TagResponse>;
   };
 }
 
@@ -1211,6 +1221,23 @@ export interface CompanySdsIndexResponse {
       updated_at: string;
       deleted_at: string | null;
     };
-    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>; 
+    tags: Array<TagResponse>
   }>;
+}
+
+export interface CompanyTagCreateRequestBody {
+  name: string;
+}
+
+export interface CompanyTagUpdateRequestBody {
+  id: number;
+  name: string;
+}
+
+export interface CompanyTagCreateResponse {
+  name: string;
+  company_id: string;
+  created_at: Date | null;
+  updated_at: Date | null;
 }

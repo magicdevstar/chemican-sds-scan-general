@@ -3,6 +3,7 @@
     <v-container class="px-5 mt-5">
       <v-row
         v-for="(material, index) in materialList"
+        :key="index"
         v-if="!material.deleted_at"
       >
         <v-col>

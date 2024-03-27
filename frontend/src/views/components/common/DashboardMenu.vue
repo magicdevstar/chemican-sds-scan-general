@@ -72,6 +72,12 @@ const pages = [
     exact: true,
     disabled: false,
   },
+  {
+    title: 'タグ一覧',
+    to: { name: 'companyTags' },
+    exact: true,
+    disabled: false,
+  },
 ];
 </script>
 
