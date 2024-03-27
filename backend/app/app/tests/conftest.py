@@ -7,7 +7,9 @@ import boto3
 import pytest
 import requests
 from app import crud, schemas
-from app.constant.constant import LIMITED_LOGIN_WEEKS
+from app.constant.constant import (
+    LIMITED_LOGIN_WEEKS,
+)
 from app.constant.enum import (LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
