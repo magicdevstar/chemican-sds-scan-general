@@ -5,7 +5,6 @@ from sqlalchemy import (Column, Date, DateTime, ForeignKey, Integer, Sequence,
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 
-
 class Sds(BaseModel):
     @declared_attr
     def __tablename__(cls):

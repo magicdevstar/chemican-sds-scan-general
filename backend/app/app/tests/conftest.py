@@ -83,6 +83,7 @@ from app.tests.constant.seed import (assistant_user2_department,
                                      customer_company_subscription_id,
                                      customer_company_subscription_schedule_id,
                                      customer_company_user_department,
+                                     customer_company_user_department_uuid,
                                      customer_company_user_email,
                                      customer_company_user_phone,
                                      customer_company_user_position,
@@ -975,7 +976,7 @@ def create_deactivate_user():
         password="password",
         email=customer_company_user_email,
         company_id=customer_company_uuid,
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
         department=customer_company_user_department,
@@ -998,13 +999,14 @@ def create_user():
         password="password",
         email=customer_company_user_email,
         company_id=customer_company_uuid,
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
         is_active=True,
     )
     user = crud.user.create(session, obj_in=user_in)
     department = crud.department.create(session, obj_in=schemas.DepartmentCreate(
+        uuid=customer_company_user_department_uuid,
         name=customer_company_user_department,
         company_id=customer_company_uuid,
     ))
@@ -1030,7 +1032,7 @@ def create_company_other_user():
         email=customer_company_other_user_email,
         company_id=customer_company_uuid,
         is_active=True,
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         phone=customer_company_other_user_phone,
         position=customer_company_other_user_position,
         department=customer_company_other_user_department,
@@ -1053,7 +1055,7 @@ def create_other_company_user():
         email=other_customer_company_user_email,
         company_id=other_customer_company_uuid,
         is_active=True,
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         phone=other_customer_company_user_phone,
         position=other_customer_company_user_position,
         department=other_customer_company_user_department,
@@ -1077,7 +1079,7 @@ def create_deleted_user():
         company_id=customer_company_uuid,
         is_active=True,
         deleted_at=datetime.datetime.fromtimestamp(0),
-        role_id=RoleId.DEFAULT,
+        role_id=RoleId.USER_VIEWER,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
     )
@@ -2422,6 +2424,10 @@ def create_sds_assort() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    crud.sds_department.create(session, obj_in=schemas.sds_department.SdsDepartmentCreate(
+        sds_id=customer_company_sds_uuid,
+        department_id=customer_company_user_department_uuid,
+    ))
     session.commit()
     sds = crud.sds.get_sds(
         session,

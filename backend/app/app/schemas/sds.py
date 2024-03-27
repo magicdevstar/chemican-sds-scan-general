@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from typing import List, Optional
+from pydantic import Field
 
 from app.schemas import DepartmentResponse
 from app.schemas.sds_product import (SdsProductBase, SdsProductCreate,
@@ -10,6 +11,7 @@ from app.schemas.sds_section14 import (SdsSection14Base, SdsSection14Create,
                                        SdsSection14Response, SdsSection14Update)
 from app.schemas.sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeResponse, SdsTypeUpdate
 from app.schemas.base import BaseSchema
+from .tag import TagBase, TagWithSds
 
 
 # Shared properties
@@ -26,6 +28,8 @@ class SdsBase(BaseSchema):
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
+    tag_ids: Optional[List[int]] = Field(default=[], description="List of tag IDs associated with the SDS")
+
 
 
 # Shared properties
@@ -43,6 +47,10 @@ class SdsResponse(SdsBase):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
+    tags: List[TagBase] = Field(default=[], description="Tags associated with the SDS")
+
+    class Config:
+        orm_mode = True
 
 
 # Properties to receive via API on creation
@@ -99,6 +107,8 @@ class SdsFile(BaseSchema):
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
 
+class SdsFileWithTag(SdsFile):
+    tags: Optional[List[TagWithSds]]
 
 class SdsReanalysis(BaseSchema):
     comment: str

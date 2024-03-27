@@ -36,11 +36,14 @@ from app.schemas.sds import SdsCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
+from app.schemas.sds_tag import (SdsTagBase, SdsTagCreate, SdsTagRequest,
+                                 SdsTagUpdate)
 from app.schemas.sds_type import SdsTypeCreate
+from app.schemas.tag import TagCreate, TagWithSds
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
-                     HTTPException, Path, Query)
+                     HTTPException, Path, Query, Request)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -424,6 +427,7 @@ def create_company_user(
     departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
+    role_id: int = Body(default=RoleId.USER_VIEWER),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -438,6 +442,7 @@ def create_company_user(
         departments(List[str]): 招待したユーザーのdepartment uuid list
         position(str): 招待したユーザーのposition
         phone(str): 招待したユーザーのphone
+        role_id(int): 招待したユーザーのrole_id
         password(str): 招待したユーザーのpassword
     Returns:
         None
@@ -463,7 +468,7 @@ def create_company_user(
             company_id=company_id,
             password=password,
             is_active=False,
-            role_id=RoleId.DEFAULT,
+            role_id=role_id,
         )
         user = crud.user.create(db, obj_in=user_in)
 
@@ -590,11 +595,41 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました企業名: {company.name}氏名: {last_name + middle_name + first_name}Email: {email}部署名: {','.join(join_department_names)}役職: {position}電話番号: {phone}Hubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\n権限: {RoleId(role_id).to_name()}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
         db.commit()
 
+        return user
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{company_id}/users/{user_id}/role", response_model=schemas.user.UserResponse)
+def update_company_user_role(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    user_id: str = "",
+    role_id: int = Body(default=RoleId.USER_VIEWER, embed=True),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        # general からは admin の権限には変更できないようにする
+        role = RoleId(role_id)
+        if role not in [RoleId.USER_VIEWER, RoleId.USER_EDITOR, RoleId.USER_ADMIN]:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        user = crud.user.update_role(db, db_obj=user, role_id=role_id)
+        db.commit()
         return user
 
     except Exception as e:
@@ -1131,7 +1166,7 @@ async def post_sdses(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     department_id_list: list[str] = Body([]),
-    sds_list: list[schemas.SdsFile] = Body([]),
+    sds_list: list[schemas.SdsFileWithTag] = Body([]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -1153,12 +1188,14 @@ async def post_sdses(
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             return JSONResponse(status_code=400, content="Bad Request",)
+
         obj_in_list: list[SdsCreate] = []
-        for sds in sds_list:
+        obj_in_tag_list: list[SdsTagCreate] = []
+        for sdsItem in sds_list:
             # アップロードするデータを初期化
-            sds_uuid: str = sds.sds_uuid
-            timestamp: int = sds.timestamp
-            note: str = sds.note
+            sds_uuid: str = sdsItem.sds_uuid
+            timestamp: int = sdsItem.timestamp
+            note: str = sdsItem.note
 
             # DBに保存
             sds = SdsCreate(
@@ -1166,8 +1203,8 @@ async def post_sdses(
                 uuid=sds_uuid,
                 company_id=company_id,
                 deleted_at=None,
-                name=sds.filename,
-                replaced_name=sds.replaced_name,
+                name=sdsItem.filename,
+                replaced_name=sdsItem.replaced_name,
                 timestamp=timestamp,
                 created_by=current_user.uuid,
                 updated_by=current_user.uuid,
@@ -1196,7 +1233,21 @@ async def post_sdses(
                 ),
             )
             obj_in_list.append(sds)
+            if sdsItem.tags is not None:
+                for item in sdsItem.tags:
+                    if crud.tag.is_company_tag(db=db, tag_id=item.id, company_id=company_id):
+                        sdsTag = SdsTagCreate(
+                            company_id=company_id,
+                            sds_id=sds_uuid,
+                            tag_id=item.id
+                        )
+                        obj_in_tag_list.append(sdsTag)
+
         sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+        sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tag_list)
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
+        if company is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         if department_id_list:
             # 部署に紐づける
@@ -1428,13 +1479,13 @@ async def update_sds(
             has_assistant_log_cannot_analysis=False,
             has_sds_type=False,
         )
+        
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING:
-            return JSONResponse(status_code=400, content="Bad Request",)
-        if status_id <= StatusId.SECOND_CHECK_PROCESSING:
-            return JSONResponse(status_code=400, content="Bad Request",)
-
+        if (prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING):
+            crud.sds_section.update_note(db = db, sds_id=sds_id, note=note)
+            return JSONResponse(status_code=200, content="successful",)
+        
         crud.sds_section.update_section0(
             db=db,
             sds_id=sds_id,
@@ -1966,6 +2017,8 @@ def get_company_sdses(
     created_at: str = Query(default=''),
     revised_at: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     has_product: bool = Query(default=False),
@@ -1987,12 +2040,12 @@ def get_company_sdses(
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
-
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
             user_id_list=user_id_list,
+            department_id_list=department_id_list,
             created_at=created_at,
             revised_at=revised_at,
             limit=limit,
@@ -2020,9 +2073,19 @@ def get_company_sdses(
 
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
+            
+            if tag_id_list:
+                sds_tags = crud.sdsTag.get_tags_id(db=db, company_id=company_id, sds_id=sds.uuid, tag_id = tag_id_list)
+            else:
+                sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
 
-        res = jsonable_encoder({"sdses": sdses, })
+            tags_data = [{"id": tag.tag_id} for tag in sds_tags]
+            sds.tags = tags_data
 
+        if tag_id_list:
+            sdses = [sds for sds in sdses if len(sds.tags) != 0]
+
+        res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -2039,6 +2102,8 @@ def get_company_sdses_count(
     keyword_list: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
@@ -2048,15 +2113,28 @@ def get_company_sdses_count(
 
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
-        count = crud.sds.count_sdses(
+        sdses = crud.sds.all_sdses_condition(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
             user_id_list=user_id_list,
             keyword_list=keyword_list,
+            department_id_list=department_id_list,
         )
 
-        res = jsonable_encoder({"total": count, })
+        for sds in sdses:
+            if tag_id_list:
+                sds_tags = crud.sdsTag.get_tags_id(db=db, company_id=company_id, sds_id=sds.uuid, tag_id = tag_id_list)
+            else:
+                sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
+        
+            tags_data = [{"id": tag.tag_id} for tag in sds_tags]
+            sds.tags = tags_data
+
+        if tag_id_list:
+            sdses = [sds for sds in sdses if len(sds.tags) != 0]
+
+        res = jsonable_encoder({"total": len(sdses) })
 
         return JSONResponse(content=res)
 
@@ -2161,13 +2239,16 @@ def get_company_sds(
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
             return JSONResponse(status_code=400, content="Bad Request",)
-
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
         if sds.created_user:
             sds.created_user.hashed_password = ""
 
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
+        
+        sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
+        tags_data = [{"id": tag.tag_id} for tag in sds_tags]
+        sds.tags = tags_data
 
         res = jsonable_encoder({"sds": sds, })
         return JSONResponse(content=res)
@@ -2176,3 +2257,147 @@ def get_company_sds(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.post("/{company_id}/tags", response_model=schemas.tag.TagResponse)
+def creat_company_tag(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    name: str = Body(""),
+    extra: str = Body(""),
+) -> Any:
+    try:
+        tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
+        if tag:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "The tag with this tagname already exists in the system."}
+            )
+        
+        tag = crud.tag.get_by_name(db, name=name, company_id=company_id)
+        if tag:
+            tag.deleted_at = None
+            db.commit()
+            tag_response = schemas.tag.TagResponse(
+                company_id=tag.company_id,
+                name=tag.name,
+                id=tag.id,
+                created_at=tag.created_at,
+                updated_at=tag.updated_at,
+            )
+            return tag_response
+
+
+        tag_in = TagCreate(
+            company_id=company_id,
+            name=name
+        )
+        tag = crud.tag.create(db, obj_in=tag_in)
+
+        db.commit()
+
+        tag_response = schemas.tag.TagResponse(
+            company_id=tag.company_id,
+            name=tag.name,
+            id=tag.id,
+            created_at=tag.created_at,
+            updated_at=tag.updated_at,
+        )
+
+        return tag_response
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.get("/{company_id}/tags", response_model=List[schemas.tag.TagResponse],)
+def get_company_tags(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+) -> Any:
+    try:
+        tags = crud.tag.get_company_tags(db = db, company_id=company_id)
+        tags.sort(key=lambda tag: tag.id)
+        res = jsonable_encoder(tags)
+        return JSONResponse(content = res)
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.delete("/tags/{id}", response_model=schemas.tag.TagResponse)
+def delete_tag(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int = Path(...),
+) -> Any:
+    try:
+        tag = crud.tag.get_by_id(db, id=id)
+        if tag is None:
+            return JSONResponse(status_code=400, content="This tag doesn't exist in the database.",)
+
+        tag = crud.tag.delete(db, id=id)
+        crud.sdsTag.delete_tags_id(db, tag_id=id)
+        db.commit()
+
+        return JSONResponse(status_code=200, content="succesful")
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.put("/tags/{id}", response_model=schemas.tag.TagResponse)
+def update_tag(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int = Path(...),
+    update_data: schemas.tag.TagUpdateRequest = Body(...),
+) -> Any:
+    try:
+        name = update_data.name
+        tag = crud.tag.get_by_id(db, id=id)
+        if tag is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        tag = crud.tag.update(db, id=id, name=name)
+
+        db.commit()
+        
+        return JSONResponse(status_code=200, content="succesful")
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+@router.put("/tags/{company_id}/tags/{sds_id}", response_model=schemas.sds_tag.SdsTagRequest)
+async def update_sdstag(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    tags: List[schemas.sds_tag.SdsTagRequest] = Body(default=[]),
+) -> Any:
+    obj_in = [
+        schemas.sds_tag.SdsTagBase(
+            company_id=company_id,
+            sds_id=sds_id,
+            tag_id=tag.id,
+        )
+        for tag in tags
+    ]
+    try:
+        print(obj_in)
+        tags = crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=obj_in)
+
+        db.commit()
+        return JSONResponse(status_code=200, content="successful")
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request")

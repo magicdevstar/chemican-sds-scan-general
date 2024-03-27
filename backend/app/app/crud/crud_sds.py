@@ -18,7 +18,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Departmen
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsType,
-                        User)
+                        User, SdsTag)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -50,6 +50,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         is_order_by_desc: bool = False,
     ) -> Optional[Sds]:
         query = (db.query(Sds)
+                 .options(joinedload(Sds.departments))
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
@@ -296,6 +297,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         created_at: str = "",
         revised_at: str = "",
         user_id_list: list[str] = [],
+        department_id_list: list[str] = [],
         show_deleted_sds: bool = False,
         has_product: bool = False,
         has_section1: bool = False,
@@ -340,6 +342,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
+
+        if len(department_id_list) > 0:
+            subquery = subquery.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
         order_conditions = []
         if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
@@ -620,6 +625,51 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         return subquery.group_by(Sds).count()
+    
+    def all_sdses_condition(
+        self,
+        db: Session,
+        *,
+        status_id_list: list[int] = StatusId.to_list(),
+        user_id_list: list[str] = [],
+        company_id: str = "",
+        keyword_list: List[str] = [],
+        department_id_list: list[str] = [],
+        show_deleted_sds: bool = False,
+    ) -> List[Sds]:
+        # 検索条件に合致するSDSのUUIDを取得する
+        common_uuid_list = set()
+        if keyword_list:
+            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+
+        query = (
+            db.query(Sds)
+            .options(noload(Sds.assistant_log_cross_checks))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .filter(Sds.status_id.in_(status_id_list))
+        )
+
+        if user_id_list:
+            query = query.filter(Sds.created_by.in_(user_id_list))
+
+        if keyword_list:
+            query = query.filter(Sds.uuid.in_(common_uuid_list))
+
+        if department_id_list:
+            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
+
+        if company_id:
+            query = query.filter(Sds.company_id == company_id)
+
+        if not show_deleted_sds:
+            query = query.filter(Sds.deleted_at.is_(None))
+
+        # Finalize the query with .all() after applying all filters
+        sdses = query.all()
+        return sdses
 
     def create(self, db: Session, *, obj_in: SdsCreate) -> Sds:
         db_obj = Sds(

@@ -1,4 +1,4 @@
-from enum import IntEnum
+from enum import IntEnum, Enum
 from typing import List
 
 from app.core.config import settings
@@ -214,11 +214,55 @@ class StatusId(IntEnum):
 
 
 class RoleId(IntEnum):
-    DEFAULT = 0
+    USER_VIEWER = 0
+    USER_EDITOR = 90
+    USER_ADMIN = 100
     ASSISTANT = 6000000
     SUPERVISOR = 7000000
     MANAGER = 8000000
     ADMIN = 9000000
+
+    def to_name(self) -> str:
+        if self is self.USER_VIEWER:
+            return "閲覧者"
+        if self is self.USER_EDITOR:
+            return "編集者"
+        if self is self.USER_ADMIN:
+            return "管理者"
+        if self is self.ASSISTANT:
+            return "[Admin]アルバイト"
+        if self is self.SUPERVISOR:
+            return "[Admin]監督者"
+        if self is self.MANAGER:
+            return "[Admin]仕分者"
+        if self is self.ADMIN:
+            return "[Admin]管理者"
+        return ""
+
+
+class Permission(Enum):
+    ALL_PRIVILEGES = "ALL_PRIVILEGES"
+    COMPANY_EDIT = "COMPANY_EDIT"
+    SDS_UPLOAD = "SDS_UPLOAD"
+    SDS_READ = "SDS_READ"
+    SDS_EDIT = "SDS_EDIT"
+    SDS_DELETE = "SDS_DELETE"
+    SDS_EXPORT = "SDS_EXPORT"
+    SDS_REQUEST = "SDS_REQUEST"
+    CHECK_LIST_READ = "CHECK_LIST_READ"
+    CHECK_LIST_REQUEST = "CHECK_LIST_REQUEST"
+    CHECK_LIST_EXPORT = "CHECK_LIST_EXPORT"
+    TAG_CREATE = "TAG_CREATE"
+    TAG_EDIT = "TAG_EDIT"
+    TAG_DELETE = "TAG_DELETE"
+    DEPARTMENT_CREATE = "DEPARTMENT_CREATE"
+    DEPARTMENT_EDIT = "DEPARTMENT_EDIT"
+    DEPARTMENT_DELETE = "DEPARTMENT_DELETE"
+    USER_CHANGE_ROLE = "USER_CHANGE_ROLE"
+    USER_INVITE = "USER_INVITE"
+    USER_DELETE = "USER_DELETE"
+    ALLOWED_IP_ADDRESS_CREATE = "ALLOWED_IP_ADDRESS_CREATE"
+    ALLOWED_IP_ADDRESS_DELETE = "ALLOWED_IP_ADDRESS_DELETE"
 
 
 class LanguageId(IntEnum):

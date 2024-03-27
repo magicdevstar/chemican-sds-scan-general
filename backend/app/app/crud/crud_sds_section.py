@@ -2182,5 +2182,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section15_list
 
+    def update_note(self, db: Session, *, sds_id: str, note: str) -> Sds:
+        sds = db.query(Sds).filter(Sds.uuid == sds_id).first()
+        if sds is None:
+            return None
+        sds.note = note
+        db.commit()
+        return sds
 
 sds_section = CRUDSds(Sds)

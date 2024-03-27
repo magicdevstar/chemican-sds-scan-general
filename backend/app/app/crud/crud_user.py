@@ -57,6 +57,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[User]:
         return (
             db.query(User)
+            .options(joinedload(User.role).joinedload("permissions"))
             .filter(User.uuid == uuid)
             .filter(User.deleted_at.is_(None))
             .first()
@@ -125,6 +126,14 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         user = db.query(User).filter(User.uuid == db_obj.uuid).first()
 
         user.hashed_password = get_password_hash(obj_in.password)
+        db.flush()
+
+        return user
+
+    def update_role(self, db: Session, *, db_obj: User, role_id: int) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.role_id = role_id
         db.flush()
 
         return user
