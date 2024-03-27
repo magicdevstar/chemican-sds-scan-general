@@ -49,11 +49,13 @@
 <script lang="ts" setup>
 const testimonialList = [
   '/img/top/kao_logo.png',
-  '/img/top/tok_logo.png',
   '/img/top/emtr_logo.png',
+  '/img/top/tok_logo.png',
+  '/img/top/mizkan_logo.png',
   '/img/top/suwa_logo.png',
   '/img/top/shinagawa_logo.png',
-  '/img/top/kishu_logo.png'
+  '/img/top/kishu_logo.png',
+  '/img/top/marubishi_logo.jpg',
 ]
 </script>
 
