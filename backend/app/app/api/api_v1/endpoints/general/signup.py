@@ -10,7 +10,6 @@ from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
-from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
@@ -53,17 +52,12 @@ def create_company_with_user(
 
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
-        customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
-        )
 
         obj_in_company = CompanyCreate(
             uuid=company_id,
             name=company_name,
             phone=phone,
-            customer_id=customer["id"],
+            customer_id="",
             next_paid_at=None,
             plan_id=PlanId.FREE,
             subscription_id="",

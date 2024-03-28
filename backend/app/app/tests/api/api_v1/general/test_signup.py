@@ -20,7 +20,6 @@ from app.tests.utils.utils import random_email, random_lower_string
 def test_signup_success(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -52,7 +51,7 @@ def test_signup_success(
         )
         is not None
     )
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", created_company["customer_id"]) is not None
+    assert created_company["customer_id"] == ""
     assert created_company["name"] == company_name
     assert created_company["subscription_id"] == ""
     assert created_company["next_paid_at"] is None
@@ -80,7 +79,6 @@ def test_signup_success(
 def test_signup_fail_password_lack_of_lowercase(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -108,7 +106,6 @@ def test_signup_fail_password_lack_of_lowercase(
 def test_signup_fail_password_lack_of_uppercase(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -136,7 +133,6 @@ def test_signup_fail_password_lack_of_uppercase(
 def test_signup_fail_password_lack_of_number(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -164,7 +160,6 @@ def test_signup_fail_password_lack_of_number(
 def test_signup_fail_password_lack_of_symbol(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -192,7 +187,6 @@ def test_signup_fail_password_lack_of_symbol(
 def test_signup_fail_password_with_invalid_symbol(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -220,7 +214,6 @@ def test_signup_fail_password_with_invalid_symbol(
 def test_signup_fail_password_with_shorter_length(
     client: TestClient,
     teardown_before_test,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -245,42 +238,12 @@ def test_signup_fail_password_with_shorter_length(
     assert r.status_code == 422
 
 
-def test_signup_fail_create_stripe_account(
-    client: TestClient,
-    teardown_before_test,
-    mock_stripe_customer_create_fail,
-    mock_slack_notification,
-    mock_send_email,
-    db: Session,
-    teardown,
-) -> None:
-    email = random_email()
-    username = "爆轟克樹"
-    company_name = "株式会社Good Moneyger"
-    data = {
-        "first_name": username,
-        "last_name": username,
-        "middle_name": username,
-        "email": email,
-        "password": "11AAaa!!",
-        "company_name": company_name,
-        "phone": customer_company_user_phone,
-        "position": customer_company_user_position,
-        "department": customer_company_user_department,
-    }
-    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
-    response = r.json()
-
-    assert 400 == r.status_code
-
-
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_activation_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_deactivate_user,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -303,7 +266,6 @@ def test_activation_fail_with_token_generated_by_invalid_secret_key(
     teardown_before_test,
     create_company,
     create_deactivate_user,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,
@@ -326,7 +288,6 @@ def test_activation_fail_token_is_expired(
     teardown_before_test,
     create_company,
     create_deactivate_user,
-    mock_stripe_customer_create_success,
     mock_slack_notification,
     mock_send_email,
     db: Session,

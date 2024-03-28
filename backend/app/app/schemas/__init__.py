@@ -89,7 +89,6 @@ from .sds_section_updated_by_ai import (SdsSectionUpdatedByAiCreate,
                                         SdsSectionUpdatedByAiResponse,
                                         SdsSectionUpdatedByAiUpdate)
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
-from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
 from .user_reanalysis_comment import UserReanalysisCommentBase  # noqa; noqa
