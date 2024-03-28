@@ -314,6 +314,8 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'exportCreateSimple', data: string): void;
+  (e: 'exportCreateSimpleV3', data: string): void;
 }>();
 
 const updateIsValid = (e: boolean) => {
