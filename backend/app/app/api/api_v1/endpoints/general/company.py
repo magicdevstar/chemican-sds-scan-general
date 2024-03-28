@@ -2046,6 +2046,7 @@ def get_company_sdses(
             status_id_list=status_id_list,
             user_id_list=user_id_list,
             department_id_list=department_id_list,
+            tag_id_list=tag_id_list,
             created_at=created_at,
             revised_at=revised_at,
             limit=limit,
@@ -2073,17 +2074,6 @@ def get_company_sdses(
 
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
-            
-            if tag_id_list:
-                sds_tags = crud.sdsTag.get_tags_id(db=db, company_id=company_id, sds_id=sds.uuid, tag_id = tag_id_list)
-            else:
-                sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
-
-            tags_data = [{"id": tag.tag_id} for tag in sds_tags]
-            sds.tags = tags_data
-
-        if tag_id_list:
-            sdses = [sds for sds in sdses if len(sds.tags) != 0]
 
         res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
@@ -2120,19 +2110,8 @@ def get_company_sdses_count(
             user_id_list=user_id_list,
             keyword_list=keyword_list,
             department_id_list=department_id_list,
+            tag_id_list=tag_id_list,
         )
-
-        for sds in sdses:
-            if tag_id_list:
-                sds_tags = crud.sdsTag.get_tags_id(db=db, company_id=company_id, sds_id=sds.uuid, tag_id = tag_id_list)
-            else:
-                sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
-        
-            tags_data = [{"id": tag.tag_id} for tag in sds_tags]
-            sds.tags = tags_data
-
-        if tag_id_list:
-            sdses = [sds for sds in sdses if len(sds.tags) != 0]
 
         res = jsonable_encoder({"total": len(sdses) })
 
@@ -2259,7 +2238,7 @@ def get_company_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 @router.post("/{company_id}/tags", response_model=schemas.tag.TagResponse)
-def creat_company_tag(
+def create_company_tag(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
