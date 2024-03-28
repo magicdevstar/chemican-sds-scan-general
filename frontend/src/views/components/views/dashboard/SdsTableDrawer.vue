@@ -144,8 +144,8 @@
                 :fileTags.sync="fileTags"
                 :tags="tags"
                 :departments="departments"
-                @canExportCreateSimpleCount = "canExportCreateSimpleCount"
-                @canExportCreateSimpleCountV3 = "canExportCreateSimpleCountV3"
+                :canExportCreateSimpleCount="canExportCreateSimpleCount"
+                :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
                 @update:note="updateNote"
                 @update:productFormItems="updateProductFormItems"
               />
@@ -662,6 +662,9 @@ const emits = defineEmits<{
   ): void;
   (e: 'addDynamicListResult', sdsId: string, dynamicListId: string): void;
   (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: string): void;
+  (e: 'editDynamicListResult', sdsId: string, dynamicListId: string, dynamicListResult: SdsDynamicListResult): void;
+  (e: 'exportCreateSimple', sdsId: string): void;
+  (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

@@ -267,6 +267,8 @@ const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
+  (e: 'exportCreateSimple', sdsId: string): void;
+  (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
 
 const updatesafetyDataSheets = (index: number, e: boolean) => {
