@@ -1619,6 +1619,7 @@ export default defineComponent({
       departments,
       removeDepartmentId,
       hasFilterCriteria,
+      isChange,
     };
   },
 });
