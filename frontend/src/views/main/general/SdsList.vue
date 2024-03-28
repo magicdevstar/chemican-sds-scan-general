@@ -630,10 +630,6 @@ export default defineComponent({
       page.value = 1;
     };
 
-    const resetSearchForm = (): void => {
-      keywordList.value = [];
-    };
-
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
@@ -1565,7 +1561,6 @@ export default defineComponent({
       doUpdateCompanySds,
       cancelEdit,
       resetPagenation,
-      resetSearchForm,
       doFetchCompanySdses,
       doFetchCompanySdsesCount,
       doFetchCompanySdsesCountWithCondition,
