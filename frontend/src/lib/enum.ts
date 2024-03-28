@@ -171,6 +171,7 @@ export class StatusId {
       StatusId.SECOND_CHECK_DONE.value,
       StatusId.PROCESSED.value,
       StatusId.COMPLETED.value,
+      StatusId.ERROR.value,
     ];
   }
 
