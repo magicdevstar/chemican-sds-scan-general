@@ -2224,10 +2224,6 @@ def get_company_sds(
 
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
-        
-        sds_tags = crud.sdsTag.get_tags(db=db, company_id=company_id, sds_id=sds.uuid)
-        tags_data = [{"id": tag.tag_id} for tag in sds_tags]
-        sds.tags = tags_data
 
         res = jsonable_encoder({"sds": sds, })
         return JSONResponse(content=res)
