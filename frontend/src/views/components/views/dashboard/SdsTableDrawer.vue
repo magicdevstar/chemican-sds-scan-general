@@ -148,6 +148,8 @@
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
                 @update:note="updateNote"
                 @update:productFormItems="updateProductFormItems"
+                @exportCreateSimple="exportCreateSimple"
+                @exportCreateSimpleV3="exportCreateSimpleV3"
               />
             </template>
           </SdsTableSectionAccordionDefault>
