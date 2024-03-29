@@ -138,8 +138,12 @@
       :dynamicLists="dynamicLists"
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
+      :fileTags="sds.tags"
+      :tags="tags"
+      :departments="departments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
+      @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)"
       @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
@@ -203,6 +207,7 @@ import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { formatToDate, removeLastPdfExtension } from '@/lib/formatter';
 import router from '@/router';
 import { store } from '@/store/index';
+import { readDepartments } from '@/store/main/getters';
 import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
@@ -230,6 +235,10 @@ import {
 
 import { casNumberPattern } from '@/lib/regex';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
+import { TagResponse } from '@/interfaces/model/general/tag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
+
 
 export default defineComponent({
   components: {
@@ -312,19 +321,26 @@ export default defineComponent({
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<Sds>();
+    const departments = computed(() => readDepartments(store));
     const {
       sds,
       sdses,
       total,
       pdfBlob,
+      fetchCompanyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
+      updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
+    const { getCompanyDepartments } = useDepartmentComposable();
+
+    const { tags, getCompanyTag } = useTagComposable();
+
     const uploadingToCompletedStatusIdList = ref<Array<number>>([
       ...StatusId.uploadingToCompletedValues(),
     ]);
@@ -487,6 +503,13 @@ export default defineComponent({
       });
     };
 
+    const doFetchCompanyUploadUsers = async (): Promise<void> => {
+      //fetch users from the same company with the current user
+      const res = await fetchCompanyUploadUsers({
+        companyId: store.state.main.company.uuid,
+      });
+    };
+
     const doFetchCompanySdses = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
@@ -560,6 +583,18 @@ export default defineComponent({
       await doFetchCompanySdses();
       await doFetchCompanySdsesCount();
       await doFetchCompanySdsesCountWithCondition();
+    };
+
+    const doUpdateCompanyTag = async (
+      sdsId: string,
+      data: Array<TagResponse>
+    ): Promise<void> => {
+      console.log('sdsId --->', sdsId, '\ndata --->', data);
+      await updateCompanyTag({
+        companyId: store.state.main.company.uuid,
+        sdsId: sdsId,
+        tags: data,
+      });
     };
 
     const doUpdateCompanySds = async (
@@ -1224,6 +1259,9 @@ export default defineComponent({
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
+      await getCompanyTag();
+      await doFetchCompanyUploadUsers();
+      await getCompanyDepartments();
 
       if (router.currentRoute.query.uuid) {
         const name = router.currentRoute.query.name as string;
@@ -1319,7 +1357,13 @@ export default defineComponent({
       deleteDynamicListResult,
       activeSds,
       hasPermission,
-      P,
+      doUpdateCompanyTag,
+      doFetchCompanyUploadUsers,
+      tags,
+      departments,
+      findDynamicListNote,
+      StatusId,
+      P
     };
   },
 });
