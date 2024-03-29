@@ -148,6 +148,8 @@
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
                 @update:note="updateNote"
                 @update:productFormItems="updateProductFormItems"
+                @exportCreateSimple="exportCreateSimple"
+                @exportCreateSimpleV3="exportCreateSimpleV3"
               />
             </template>
           </SdsTableSectionAccordionDefault>
@@ -670,7 +672,7 @@ const emits = defineEmits<{
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const dialog = ref<boolean>(false);
-const isCustomerEdit = ref<boolean>(props.statusId >= StatusId.SECOND_CHECK_DONE.value)
+const isCustomerEdit = ref<boolean>(props.statusId >= StatusId.SECOND_CHECK_DONE.value);
 const expanded = ref<Array<number>>([0]);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
