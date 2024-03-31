@@ -21,6 +21,7 @@
                         :rules="[]"
                         :items="userDepartments"
                         v-model="selectedDepartments"
+                        @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
                         hide-data
                         deletable-chips
@@ -276,6 +277,10 @@ const props = defineProps({
     type: Array as PropType<Array<Tag>>,
     required: true
   },
+  formDepartments: {
+    type: Array as PropType<Array<Department>>,
+    required: true,
+  },
   departments: {
     type: Array as PropType<Array<Department>>,
     required: true,
@@ -312,6 +317,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:formDepartments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
@@ -429,6 +435,7 @@ const { getCompanyTag } = useTagComposable();
 const removeDepartmentId = (uuid: string) => {
   const index = selectedDepartments.value.findIndex((department) => department.uuid === uuid);
   if (index > -1) selectedDepartments.value.splice(index, 1);
+  emits('update:formDepartments', [...selectedDepartments.value]);
 }
 
 const removeTagId = (id: number) => {
