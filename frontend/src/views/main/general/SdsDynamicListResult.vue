@@ -143,8 +143,7 @@
       :departments="sds.departments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
-      @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)"
-      @updateCompanySds="doUpdateCompanySds(sds.uuid, sds)"
+      @updateCompanySds="(newTags, newDepartments) => doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)"
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
@@ -200,6 +199,7 @@ import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
+import { Department } from '@/interfaces/model/general/department';
 import { MAX_LIMIT } from '@/lib/constant';
 import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
@@ -334,7 +334,6 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
-      updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
@@ -585,24 +584,16 @@ export default defineComponent({
       await doFetchCompanySdsesCountWithCondition();
     };
 
-    const doUpdateCompanyTag = async (
-      sdsId: string,
-      data: Array<TagResponse>
-    ): Promise<void> => {
-      console.log('sdsId --->', sdsId, '\ndata --->', data);
-      await updateCompanyTag({
-        companyId: store.state.main.company.uuid,
-        sdsId: sdsId,
-        tags: data,
-      });
-    };
-
     const doUpdateCompanySds = async (
       sdsId: string,
-      data: SdsTable
+      data: SdsTable,
+      tags: TagResponse[],
+      departments: Department[]
     ): Promise<void> => {
       const res = await updateCompanySds(store.state.main.company.uuid, sdsId, {
         name: data.name,
+        department_id_list: departments.map((d) => d.uuid),
+        tag_id_list: tags.map((t) => t.id),
         note: data.note,
         status_id: data.status_id,
         published_at: data.published_at,
@@ -932,12 +923,10 @@ export default defineComponent({
           };
         }),
       });
-      if (res) {
-        await doFetchCompanySds(data.uuid);
-        await doFetchCompanySdses();
-        await doFetchCompanySdsesCount();
-        await doFetchCompanySdsesCountWithCondition();
-      }
+      await doFetchCompanySds(data.uuid);
+      await doFetchCompanySdses();
+      await doFetchCompanySdsesCount();
+      await doFetchCompanySdsesCountWithCondition();
     };
 
     const downloadExportData = (): void => {
@@ -1357,7 +1346,6 @@ export default defineComponent({
       deleteDynamicListResult,
       activeSds,
       hasPermission,
-      doUpdateCompanyTag,
       doFetchCompanyUploadUsers,
       tags,
       departments,
