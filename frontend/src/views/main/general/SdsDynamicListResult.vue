@@ -927,6 +927,7 @@ export default defineComponent({
       await doFetchCompanySdses();
       await doFetchCompanySdsesCount();
       await doFetchCompanySdsesCountWithCondition();
+      await fetchDynamicListResults();
     };
 
     const downloadExportData = (): void => {
