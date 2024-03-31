@@ -18,5 +18,17 @@ class CRUDSdsDepartment(CRUDBase[SdsDepartment, SdsDepartmentCreate, None]):
         db.flush()
         return list_db_obj
 
+    def update(self, db: Session, *, sds_id: str, list_obj_in: list[SdsDepartmentCreate]) -> list[SdsDepartment]:
+        self.delete_all_by_sds_id(db, sds_id=sds_id)
+        if len(list_obj_in) == 0:
+            return []
+        return self.create_bulk(db=db, list_obj_in=list_obj_in)
+
+    def delete_all_by_sds_id(self, db: Session, *, sds_id: str) -> None:
+        (db.query(SdsDepartment)
+         .filter(SdsDepartment.sds_id == sds_id)
+         .delete(synchronize_session='fetch'))
+        db.flush()
+
 
 sds_department = CRUDSdsDepartment(SdsDepartment)
