@@ -2368,30 +2368,3 @@ def update_tag(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
-
-@router.put("/tags/{company_id}/tags/{sds_id}", response_model=schemas.sds_tag.SdsTagRequest)
-async def update_sdstag(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-    sds_id: str = "",
-    tags: List[schemas.sds_tag.SdsTagRequest] = Body(default=[]),
-) -> Any:
-    obj_in = [
-        schemas.sds_tag.SdsTagBase(
-            company_id=company_id,
-            sds_id=sds_id,
-            tag_id=tag.id,
-        )
-        for tag in tags
-    ]
-    try:
-        print(obj_in)
-        tags = crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=obj_in)
-
-        db.commit()
-        return JSONResponse(status_code=200, content="successful")
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request")
