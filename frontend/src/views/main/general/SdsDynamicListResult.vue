@@ -420,15 +420,15 @@ export default defineComponent({
     };
 
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
-      // 一旦ビューを出す
+      await doFetchCompanySds(item.uuid);
+      await doFetchPdf(item.uuid);
+
       showSdsDetailView.value = true;
       isLoadingSds.value = true;
       canExportCreateSimpleCount.value = 0;
       canExportCreateSimpleCountV3.value = 0;
 
       activeSds.value = item;
-      await doFetchCompanySds(item.uuid);
-      await doFetchPdf(item.uuid);
 
       selectedPdfDisplayOption.value = 'none';
       currentIndex.value = index;
