@@ -1435,6 +1435,8 @@ async def update_sds(
     company_id: str = "",
     sds_id: str = "",
     name: str = Body(default=""),
+    department_id_list: list[str] = Body([]),
+    tag_id_list: list[str] = Body([]),
     note: str = Body(default=""),
     status_id: int = Body(default=0),
     published_at: datetime.date = Body(default=None),
@@ -1482,6 +1484,22 @@ async def update_sds(
         
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
+
+        # 紐づく部署を更新
+        department_in_list = [SdsDepartmentCreate(
+            sds_id=sds_id,
+            department_id=d,
+        ) for d in department_id_list]
+        crud.sds_department.update(db, sds_id=sds_id, list_obj_in=department_in_list)
+
+        # 紐づくタグを更新
+        tag_obj_in = [schemas.sds_tag.SdsTagBase(
+            company_id=company_id,
+            sds_id=sds_id,
+            tag_id=t,
+        ) for t in tag_id_list]
+        crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
+
         if (prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING):
             crud.sds_section.update_note(db = db, sds_id=sds_id, note=note)
             db.commit()
