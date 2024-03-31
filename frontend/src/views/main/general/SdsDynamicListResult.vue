@@ -140,7 +140,7 @@
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
       :fileTags="sds.tags"
       :tags="tags"
-      :departments="departments"
+      :departments="sds.departments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanyTag="doUpdateCompanyTag(sds.uuid, sds.tags)"
