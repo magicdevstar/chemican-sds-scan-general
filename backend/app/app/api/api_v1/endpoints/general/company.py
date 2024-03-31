@@ -1484,8 +1484,9 @@ async def update_sds(
             return JSONResponse(status_code=400, content="Bad Request",)
         if (prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING):
             crud.sds_section.update_note(db = db, sds_id=sds_id, note=note)
+            db.commit()
             return JSONResponse(status_code=200, content="successful",)
-        
+
         crud.sds_section.update_section0(
             db=db,
             sds_id=sds_id,

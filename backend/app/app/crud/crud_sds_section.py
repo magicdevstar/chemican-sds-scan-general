@@ -2187,7 +2187,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             return None
         sds.note = note
-        db.commit()
+        db.flush()
         return sds
 
 sds_section = CRUDSds(Sds)
