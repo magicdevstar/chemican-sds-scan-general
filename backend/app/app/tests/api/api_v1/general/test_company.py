@@ -3396,7 +3396,6 @@ def test_update_company_sds_success(
             .options(subqueryload(SdsProduct.sds_section15_list))
         )
         .options(subqueryload(Sds.sds_section8_list))
-        .options(noload(Sds.sds_section9_list))
         .options(subqueryload(Sds.sds_section14))
         .first()
     )
