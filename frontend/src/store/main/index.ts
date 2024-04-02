@@ -1,5 +1,4 @@
 import { NewCompany } from '@/lib/constructor/vuex/company';
-import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import { actionsMain } from './actionsMain';
 import { getters } from './getters';
@@ -12,7 +11,6 @@ const defaultState: MainState = {
   logInError: false,
   company: { ...NewCompany },
   departments: [],
-  paymentMethods: [...NewPaymentMethod],
   userProfile: { ...NewUser },
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,
