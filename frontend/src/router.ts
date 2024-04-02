@@ -19,11 +19,6 @@ export default new Router({
   base: process.env.BASE_URL,
   routes: [
     {
-      path: '/demo',
-      component: () =>
-        import(/* webpackChunkName: "login" */ './views/main/general/Demo.vue'),
-    },
-    {
       path: '/sample',
       name: 'sample',
       component: () => import('./views/main/general/SampleDashboard.vue'),
@@ -117,15 +112,6 @@ export default new Router({
               /* webpackChunkName: "login" */ './views/main/general/ContactEn.vue'
             ),
         },
-        // 料金体系は各社で異なるため、一旦コメントアウト
-        // {
-        //   path: 'quotation',
-        //   name: 'quotation',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "login" */ './views/main/general/Quotation.vue'
-        //     ),
-        // },
         {
           path: 'reset-password',
           name: 'resetPassword',
@@ -261,30 +247,6 @@ export default new Router({
               /* webpackChunkName: "company-whitelist-ips" */ './views/main/general/CompanyWhitelistIps.vue'
             ),
         },
-        // {
-        //   path: 'company/subscription/confirm',
-        //   name: 'companySubscriptionConfirm',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "company-subscription" */ './views/main/general/CompanySubscriptionConfirm.vue'
-        //     ),
-        // },
-        // {
-        //   path: 'company/subscription',
-        //   name: 'companySubscription',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "company-subscription" */ './views/main/general/CompanySubscription.vue'
-        //     ),
-        // },
-        // {
-        //   path: 'company/plan',
-        //   name: 'companyPlan',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "company-plan" */ './views/main/general/CompanyPlan.vue'
-        //     ),
-        // },
         {
           path: 'company',
           name: 'company',

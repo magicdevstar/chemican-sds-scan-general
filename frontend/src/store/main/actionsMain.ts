@@ -1,11 +1,8 @@
 import {
-  CompanySubscriptionScheduleCreateRequestBody,
-  CompanySubscriptionScheduleUpdateRequestBody,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
   CompanyWhitelistIpCreateRequestBody,
-  CreateBillingPortalSessionRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
@@ -17,12 +14,10 @@ import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
-import { DemoRequestBody } from '@/interfaces/api/general/sds';
-import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
+import { SdsTagUpdateBody } from '@/interfaces/api/general/sds';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
-import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
 import {
@@ -42,7 +37,6 @@ import {
   commitSetCompany,
   commitSetLogInError,
   commitSetLoggedIn,
-  commitSetPaymentMethods,
   commitSetToken,
   commitSetUserLocale,
   commitSetUserProfile,
@@ -183,10 +177,6 @@ export const actionsMain = {
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
-        // 2023/04/21 一旦コメントアウト
-        /* await dispatchGetPaymentMethods(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        }); */
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
           content: 'ログインに成功しました。引き続きケミカンをご利用ください。',
@@ -431,10 +421,6 @@ export const actionsMain = {
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
           });
-          // 2023/04/21 一旦コメントアウト
-          /* await dispatchGetPaymentMethods(context, {
-            companyId: context.state.userProfile?.company_id ?? '',
-          }); */
         } catch (error) {
           await dispatchRemoveLogIn(context);
         }
@@ -450,7 +436,6 @@ export const actionsMain = {
     commitSetUserProfile(context, { ...NewUser });
     commitSetCompany(context, { ...NewCompany });
     commitSetDepartments(context, []);
-    commitSetPaymentMethods(context, [...NewPaymentMethod]);
   },
   async actionLogOut(context: MainContext) {
     await dispatchRemoveLogIn(context);
@@ -649,135 +634,6 @@ export const actionsMain = {
       });
     }
   },
-  async actionGetPaymentMethods(
-    context: MainContext,
-    payload: { companyId: string }
-  ) {
-    try {
-      const response = await generalApi.getPaymentMethods(
-        context.state.token,
-        payload.companyId
-      );
-      if (response.data as Array<StripePaymentMethodResponseUnit>) {
-        commitSetPaymentMethods(context, [...response.data.data]);
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  },
-  async actionGetSubscription(context: MainContext, companyId: string) {
-    try {
-      const response = await generalApi.getSubscription(
-        context.state.token,
-        companyId
-      );
-      if (response.data) {
-        console.log(response.data);
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  },
-  async actionCreateSubscriptionSchedule(
-    context: MainContext,
-    payload: {
-      companyId: string;
-      payload: CompanySubscriptionScheduleCreateRequestBody;
-    }
-  ) {
-    try {
-      const loadingNotification = {
-        content: 'サブスクリプション作成中',
-        showProgress: true,
-      };
-      commitAddNotification(context, loadingNotification);
-      (
-        await Promise.all([
-          generalApi.createSubscriptionSchedule(
-            context.state.token,
-            payload.payload,
-            payload.companyId
-          ),
-          await new Promise((resolve) =>
-            // @ts-ignore
-            setTimeout(() => resolve(), 500)
-          ),
-        ])
-      )[0];
-      await dispatchGetCompany(context, {
-        companyId: context.state.userProfile?.company_id ?? '',
-      });
-      commitRemoveNotification(context, loadingNotification);
-      commitAddNotification(context, {
-        content: 'セッション作成完了',
-        color: 'success',
-      });
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  },
-  async actionUpdateSubscriptionSchedule(
-    context: MainContext,
-    payload: {
-      payload: CompanySubscriptionScheduleUpdateRequestBody;
-      companyId: string;
-    }
-  ) {
-    try {
-      const loadingNotification = {
-        content: 'サブスクリプション作成中',
-        showProgress: true,
-      };
-      commitAddNotification(context, loadingNotification);
-      (
-        await Promise.all([
-          generalApi.updateSubscriptionSchedule(
-            context.state.token,
-            payload.payload,
-            payload.companyId
-          ),
-          await new Promise((resolve) =>
-            // @ts-ignore
-            setTimeout(() => resolve(), 500)
-          ),
-        ])
-      )[0];
-      await dispatchGetCompany(context, {
-        companyId: context.state.userProfile?.company_id ?? '',
-      });
-      commitRemoveNotification(context, loadingNotification);
-      commitAddNotification(context, {
-        content: 'セッション作成完了',
-        color: 'success',
-      });
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  },
   async actionGetCompanyUser(
     context: MainContext,
     payload: {
@@ -856,56 +712,6 @@ export const actionsMain = {
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
-    }
-  },
-
-  async actionCreateBillingPortalSession(
-    context: MainContext,
-    payload: {
-      companyId: string;
-      payload: CreateBillingPortalSessionRequestBody;
-    }
-  ) {
-    try {
-      const response = await generalApi.createBillingPortalSession(
-        context.state.token,
-        payload.companyId,
-        payload.payload
-      );
-      if (response) {
-        console.log(response);
-        return response;
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  },
-
-  async actionPostDemo(
-    context: MainContext,
-    payload: {
-      payload: DemoRequestBody;
-    }
-  ) {
-    try {
-      commitAddNotification(context, {
-        content: 'Processing the sds file. Please wait for a few minutes.',
-        color: 'success',
-      });
-      const response = await generalApi.postDemo(payload.payload);
-      if (response) {
-        return response;
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
       throw error;
     }
   },
@@ -1781,9 +1587,6 @@ export const dispatchUpdateCompanyDepartment = dispatch(actionsMain.actionUpdate
 export const dispatchDeleteCompanyDepartment = dispatch(actionsMain.actionDeleteCompanyDepartment);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
-export const dispatchGetPaymentMethods = dispatch(
-  actionsMain.actionGetPaymentMethods
-);
 export const dispatchGetUserProfile = dispatch(
   actionsMain.actionGetUserProfile
 );
@@ -1807,15 +1610,6 @@ export const dispatchRemoveNotification = dispatch(
 export const dispatchPasswordRecovery = dispatch(actionsMain.passwordRecovery);
 export const dispatchResetPassword = dispatch(actionsMain.resetPassword);
 export const dispatchActivateUser = dispatch(actionsMain.actionActivateUser);
-export const dispatchCreateSubscriptionSchedule = dispatch(
-  actionsMain.actionCreateSubscriptionSchedule
-);
-export const dispatchUpdateSubscriptionSchedule = dispatch(
-  actionsMain.actionUpdateSubscriptionSchedule
-);
-export const dispatchGetSubscription = dispatch(
-  actionsMain.actionGetSubscription
-);
 export const dispatchGetCompanyUser = dispatch(
   actionsMain.actionGetCompanyUser
 );
@@ -1825,10 +1619,6 @@ export const dispatchCreateCompanyUser = dispatch(
 export const dispatchDeleteCompanyUser = dispatch(
   actionsMain.actionDeleteCompanyUser
 );
-export const dispatchCreateBillingPortalSession = dispatch(
-  actionsMain.actionCreateBillingPortalSession
-);
-export const dispatchPostDemo = dispatch(actionsMain.actionPostDemo);
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
 export const dispatchGetCompanyUploadUsers = dispatch(
   actionsMain.actionGetCompanyUploadUsers

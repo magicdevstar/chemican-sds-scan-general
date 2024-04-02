@@ -11,15 +11,12 @@ import {
   CompanySdsIndexResponse,
   CompanySdsShowResponse,
   CompanyShowResponse,
-  CompanySubscriptionScheduleCreateRequestBody,
-  CompanySubscriptionScheduleUpdateRequestBody,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
   CompanyUserCreateResponse,
   CompanyWhitelistIpCreateRequestBody,
   CompanyWhitelistIpCreateResponse,
-  CreateBillingPortalSessionRequestBody,
   CreateCompanySdsRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
@@ -39,8 +36,7 @@ import {
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
 import {
-  DemoRequestBody,
-  DemoResponseBody,
+  SdsTagUpdateBody,
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
@@ -181,41 +177,6 @@ export const generalApi = {
   async activateUser(data: { token: string }) {
     return axios.put(`${apiUrl}/api/v1/signup/activation`, data);
   },
-  async getPaymentMethods(token: string, companyId: string) {
-    return axios.get(
-      `${apiUrl}/api/v1/companies/${companyId}/payment/methods`,
-      authHeaders(token)
-    );
-  },
-  async getSubscription(token: string, companyId: string) {
-    return axios.get(
-      `${apiUrl}/api/v1/companies/${companyId}/subscription`,
-      authHeaders(token)
-    );
-  },
-  async createSubscriptionSchedule(
-    token: string,
-    data: CompanySubscriptionScheduleCreateRequestBody,
-    companyId: string
-  ) {
-    return axios.post(
-      `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,
-      data,
-      authHeaders(token)
-    );
-  },
-  async updateSubscriptionSchedule(
-    token: string,
-    data: CompanySubscriptionScheduleUpdateRequestBody,
-    companyId: string
-  ) {
-    return axios.put(
-      `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,
-      data,
-      authHeaders(token)
-    );
-  },
-
   async getCompanyUser(token: string, companyId: string) {
     return axios.get<CompanyUsersShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/users`,
@@ -241,25 +202,6 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-
-  async createBillingPortalSession(
-    token: string,
-    companyId: string,
-    data: CreateBillingPortalSessionRequestBody
-  ) {
-    return axios.post<CompanyUserCreateResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/portal`,
-      data,
-      authHeaders(token)
-    );
-  },
-
-  async postDemo(data: DemoRequestBody) {
-    const form = new FormData();
-    form.append('file', data.file);
-    return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/sdses/demo`, form);
-  },
-
   async getCompanySds(token: string, companyId: string, sdsId: string) {
     return axios.get<CompanySdsShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
