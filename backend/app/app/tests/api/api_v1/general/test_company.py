@@ -2818,7 +2818,7 @@ def test_update_company_sds_success(
                         "sds_id": flash_point.sds_id,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}",
-                        "flash_point_unit": f"{i}",
+                        "unit_id": 100,
                         "flash_point_min": i,
                         "flash_point_max": i,
                         "flash_point_inequality_sign": i,
@@ -2832,7 +2832,7 @@ def test_update_company_sds_success(
                         "sds_id": boiling_point.sds_id,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}",
-                        "boiling_point_unit": f"{i}",
+                        "unit_id": 100,
                         "boiling_point_min": i,
                         "boiling_point_max": i,
                         "boiling_point_inequality_sign": i,
@@ -3091,7 +3091,7 @@ def test_update_company_sds_success(
         product.sds_section9_flash_point_list.sort(key=lambda x: x.id)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
             assert flash_point.flash_point == f"{j}"
-            assert flash_point.flash_point_unit == f"{j}"
+            assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
             assert flash_point.flash_point_inequality_sign == j
@@ -3386,7 +3386,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "sds_id": flash_point.sds_id,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}",
-                        "flash_point_unit": f"{i}",
+                        "unit_id": 100,
                         "flash_point_min": i,
                         "flash_point_max": i,
                         "flash_point_inequality_sign": i,
@@ -3400,7 +3400,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "sds_id": boiling_point.sds_id,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}",
-                        "boiling_point_unit": f"{i}",
+                        "unit_id": 100,
                         "boiling_point_min": i,
                         "boiling_point_max": i,
                         "boiling_point_inequality_sign": i,
@@ -3732,7 +3732,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "sds_id": flash_point.sds_id,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}",
-                        "flash_point_unit": f"{i}",
+                        "unit_id": 100,
                         "flash_point_min": i,
                         "flash_point_max": i,
                         "flash_point_inequality_sign": i,
@@ -3746,7 +3746,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "sds_id": boiling_point.sds_id,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}",
-                        "boiling_point_unit": f"{i}",
+                        "unit_id": 100,
                         "boiling_point_min": i,
                         "boiling_point_max": i,
                         "boiling_point_inequality_sign": i,
@@ -3897,7 +3897,7 @@ def test_get_company_sds_success(
         product["sds_section9_flash_point_list"].sort(key=lambda x: x["id"])
         for k, flash_point in enumerate(product["sds_section9_flash_point_list"]):
             assert flash_point["flash_point"] == f"{k}"
-            assert flash_point["flash_point_unit"] == f"{k}"
+            assert flash_point["unit_id"] == 100
             assert flash_point["flash_point_min"] == k
             assert flash_point["flash_point_max"] == k
             assert flash_point["flash_point_inequality_sign"] == k

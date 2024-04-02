@@ -21,6 +21,7 @@ from .m_status import MStatus  # noqa
 from .m_sds_section2 import MSdsSection2GHSCategory, MSdsSection2GHSHazard, MSdsSection2GHSItem  # noqa
 from .m_sds_section8_category import MSdsSection8Category  # noqa
 from .role_permmision import RolePermission  # noqa
+from .m_temparature_unit import MTemparatureUnit  # noqa
 from .sds import Sds  # noqa
 from .sds_product import SdsProduct  # noqa
 from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
