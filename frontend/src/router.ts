@@ -117,15 +117,6 @@ export default new Router({
               /* webpackChunkName: "login" */ './views/main/general/ContactEn.vue'
             ),
         },
-        // 料金体系は各社で異なるため、一旦コメントアウト
-        // {
-        //   path: 'quotation',
-        //   name: 'quotation',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "login" */ './views/main/general/Quotation.vue'
-        //     ),
-        // },
         {
           path: 'reset-password',
           name: 'resetPassword',
