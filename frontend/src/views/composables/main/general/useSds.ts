@@ -16,9 +16,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
-  dispatchUpdateCompanySdsTag,
 } from '@/store/main/actionsMain';
-import { SdsTagUpdateRequest } from '@/interfaces/api/general/sds';
 
 export interface SortState {
   [key: string]: 'asc' | 'desc' | 'none';
@@ -530,23 +528,6 @@ export const useSdsComposable = (): any => {
     await dispatchDeleteCompanySdses(store, data);
   };
 
-  const updateCompanyTag = async (
-    data: SdsTagUpdateRequest
-  ): Promise<void> => {
-    try {
-      await dispatchUpdateCompanySdsTag(store, {
-          companyId: data.companyId,
-          sdsId: data.sdsId,
-          // @ts-ignore
-          tags: data.tags,
-      });
-    } catch (e) {
-      console.log(e);
-    } finally {
-      await fetchCompanySds({sdsId: data.sdsId});
-    };
-  };
-
   return {
     sds,
     sdses,
@@ -560,7 +541,6 @@ export const useSdsComposable = (): any => {
     fetchCompanySdsesCount,
     fetchCompanySdsesCountWithCondition,
     updateCompanySds,
-    updateCompanyTag,
     deleteCompanySdses,
   };
 };

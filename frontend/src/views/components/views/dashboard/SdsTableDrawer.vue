@@ -51,9 +51,7 @@
             elevation="0"
             color="primary"
             class="ml-3"
-            @click="
-              resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit(), updateCompanyTag(uuid, fileTags)
-            "
+            @click="resetProductIndex(), updatePdf(''), updateCompanySds(fileTags, formDepartments), endEdit()"
             >保存</v-btn
           >
         </div>
@@ -143,6 +141,7 @@
                 :products="products"
                 :fileTags.sync="fileTags"
                 :tags="tags"
+                :formDepartments.sync="formDepartments"
                 :departments="departments"
                 :canExportCreateSimpleCount="canExportCreateSimpleCount"
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
@@ -428,6 +427,7 @@
 
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
+import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { DateTime } from 'luxon';
 import {
@@ -648,13 +648,12 @@ const emits = defineEmits<{
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
-  (e: 'updateCompanySds'): void;
+  (e: 'updateCompanySds', tags: TagResponse[], departments: Department[]): void;
   (e: 'deleteCompanySds'): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
-  (e: 'updateCompanyTag', sdsId: string, d: Array<TagResponse>): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
     e: 'editDynamicListResult',
@@ -670,6 +669,7 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { getCompanyTag } = useTagComposable();
 
 const dialog = ref<boolean>(false);
 const isCustomerEdit = computed(() => props.statusId >= StatusId.SECOND_CHECK_DONE.value);
@@ -689,6 +689,7 @@ const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
+const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
 
 const textToCopy = ref<string>('');
@@ -719,7 +720,6 @@ const openCloseDict = ref<{ [key: string]: boolean }>({
 });
 
 const toggleDetailSection = () => {
-  console.log('hogehoge');
   openCloseDict.value = {
     SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
   };
@@ -886,8 +886,8 @@ const updateIsEditing = (e: boolean) => {
   emits('update:isEditing', e);
 };
 
-const updateCompanySds = () => {
-  emits('updateCompanySds');
+const updateCompanySds = (tags: TagResponse[], departments: Department[]) => {
+  emits('updateCompanySds', tags, departments);
 };
 
 const deleteCompanySds = () => {
@@ -933,14 +933,6 @@ const editDynamicListResult = (
 ) => {
   emits('editDynamicListResult', sdsId, dynamicListId, dynamicListResult);
 };
-
-const updateCompanyTag = (
-  sdsId: string,
-  d: Array<TagResponse>,
-) => {
-  emits('updateCompanyTag', sdsId, d);
-};
-
 
 const addDynamicListResult = (sdsId: string, dynamicListId: number) => {
   emits('addDynamicListResult', sdsId, dynamicListId);
@@ -1166,8 +1158,6 @@ watch(
     }
   }
 );
-
-const { getCompanyTag } = useTagComposable();
 
 onMounted(async() => {
   await getCompanyTag();

@@ -16,12 +16,12 @@
                 <v-container>
                   <v-row>
                     <v-alert v-if="selectedDepartments.length === 0 && !isEditing" width="100%" height="100%" style="margin-bottom: 0px !important;">部署はありません。</v-alert>
-                    {{ /* TODO: 部署の編集機能のサーバー実装が完了したら v-if="isEditing" にする */ }}
-                    <v-col v-if="false" style="padding-bottom: 0px !important;" cols="12">
+                    <v-col v-if="isEditing" style="padding-bottom: 0px !important;" cols="12">
                       <v-autocomplete
                         :rules="[]"
                         :items="userDepartments"
                         v-model="selectedDepartments"
+                        @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
                         hide-data
                         deletable-chips
@@ -38,7 +38,6 @@
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important;" cols="12">
-                      {{ /* TODO: 部署の編集機能のサーバー実装が完了したら :close="isEditing" にする */ }}
                       <v-chip
                         v-if="selectedDepartments.length"
                         v-for="department in selectedDepartments"
@@ -46,7 +45,7 @@
                         class="ma-1"
                         small
                         label
-                        :close="false"
+                        :close="isEditing"
                         @click:close="removeDepartmentId(department.uuid)">
                         {{ department.name }}
                       </v-chip>
@@ -278,6 +277,10 @@ const props = defineProps({
     type: Array as PropType<Array<Tag>>,
     required: true
   },
+  formDepartments: {
+    type: Array as PropType<Array<Department>>,
+    required: true,
+  },
   departments: {
     type: Array as PropType<Array<Department>>,
     required: true,
@@ -314,6 +317,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:formDepartments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
@@ -431,6 +435,7 @@ const { getCompanyTag } = useTagComposable();
 const removeDepartmentId = (uuid: string) => {
   const index = selectedDepartments.value.findIndex((department) => department.uuid === uuid);
   if (index > -1) selectedDepartments.value.splice(index, 1);
+  emits('update:formDepartments', [...selectedDepartments.value]);
 }
 
 const removeTagId = (id: number) => {

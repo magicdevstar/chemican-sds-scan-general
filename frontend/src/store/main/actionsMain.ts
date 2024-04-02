@@ -17,7 +17,7 @@ import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
-import { DemoRequestBody, SdsTagUpdateBody } from '@/interfaces/api/general/sds';
+import { DemoRequestBody } from '@/interfaces/api/general/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
@@ -1765,39 +1765,6 @@ export const actionsMain = {
       throw error;
     }
   },
-
-  async actionupdateCompanySdsTag(
-    context: MainContext,
-    payload: {
-      companyId: string,
-      sdsId: string,
-      tags: SdsTagUpdateBody,
-    }
-  ) {
-    try {
-      const response = await generalApi.updateSdsTag(
-        context.state.token,
-        payload.companyId,
-        payload.sdsId,
-        payload.tags,
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: '更新に成功',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw error;
-    }
-  }
-
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1883,10 +1850,6 @@ export const dispatchCreateCompanySdses = dispatch(
 );
 export const dispatchDeleteCompanySdses = dispatch(
   actionsMain.actionDeleteCompanySdses
-);
-
-export const dispatchUpdateCompanySdsTag = dispatch(
-  actionsMain.actionupdateCompanySdsTag
 );
 
 export const dispatchUpdateCompanySds = dispatch(
