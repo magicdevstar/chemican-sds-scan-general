@@ -218,8 +218,7 @@
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="filterCriteria.tags.includes(item)"
-                              @input="on.input"
+                              :value="filterCriteria.tags.some(tag => tag.id === item.id)"
                             ></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
@@ -412,7 +411,6 @@
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
-
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
@@ -494,6 +492,7 @@ export default defineComponent({
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const isChange = ref<number>(0);
+    const tagListId = ref<Array<number>>([]);
 
     const reanalysisSdsComment = ref<{
       comment: string;
@@ -1423,6 +1422,7 @@ export default defineComponent({
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
     });
+    
     const hasFilterCriteria = computed(() => {
       return (
         filterCriteria.value.statusGroupId.length ||
@@ -1479,10 +1479,12 @@ export default defineComponent({
     };
 
     const cancelFilters = async (): Promise<void> => {
-      isFilterPanelVisible.value = false;
+    isFilterPanelVisible.value = false;
     };
 
     onMounted(async (): Promise<void> => {
+      const savedCriteria = localStorage.getItem('sdsFilterCriteria');
+      filterCriteria.value = savedCriteria ? JSON.parse(savedCriteria) : filterCriteria.value;
       downloadExportData();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
@@ -1513,6 +1515,10 @@ export default defineComponent({
         await doFetchCompanySdsesCountWithCondition();
         fetchDynamicLists();
       }
+
+      watch(filterCriteria, (newValue) => {
+        localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
+      }, { deep: true, immediate: true })
     });
 
     return {
