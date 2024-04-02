@@ -180,10 +180,7 @@
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="
-                                filterCriteria.uploadUsers.includes(item.uuid)
-                              "
-                              @input="on.input"
+                              :input-value="isUserSelected(item)"
                             ></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
@@ -218,7 +215,7 @@
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="filterCriteria.tags.some(tag => tag.id === item.id)"
+                              :input-value="isTagSelected(item)"
                             ></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
@@ -492,7 +489,6 @@ export default defineComponent({
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const isChange = ref<number>(0);
-    const tagListId = ref<Array<number>>([]);
 
     const reanalysisSdsComment = ref<{
       comment: string;
@@ -507,6 +503,15 @@ export default defineComponent({
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
     );
+    
+    const isTagSelected = (item) => {
+      return filterCriteria.value.tags.some(tag => tag.id === item.id);
+    }
+
+    const isUserSelected = (item) => {
+      return filterCriteria.value.uploadUsers.some(user => user === item.uuid)
+    }
+
     const departments = computed(() => readDepartments(store));
     const {
       sds,
@@ -1540,6 +1545,8 @@ export default defineComponent({
       isLoadingSdses,
       isLoadingSds,
       isEditing,
+      isTagSelected,
+      isUserSelected,
       showSdsDetailView,
       pdpageScalefApp,
       productFormItems,
