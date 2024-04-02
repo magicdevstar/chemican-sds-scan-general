@@ -39,8 +39,7 @@ import {
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
 import {
-  DemoRequestBody,
-  DemoResponseBody,
+  SdsTagUpdateBody,
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
@@ -253,13 +252,6 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-
-  async postDemo(data: DemoRequestBody) {
-    const form = new FormData();
-    form.append('file', data.file);
-    return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/sdses/demo`, form);
-  },
-
   async getCompanySds(token: string, companyId: string, sdsId: string) {
     return axios.get<CompanySdsShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,

@@ -19,11 +19,6 @@ export default new Router({
   base: process.env.BASE_URL,
   routes: [
     {
-      path: '/demo',
-      component: () =>
-        import(/* webpackChunkName: "login" */ './views/main/general/Demo.vue'),
-    },
-    {
       path: '/sample',
       name: 'sample',
       component: () => import('./views/main/general/SampleDashboard.vue'),

@@ -17,7 +17,7 @@ import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
-import { DemoRequestBody } from '@/interfaces/api/general/sds';
+import { SdsTagUpdateBody } from '@/interfaces/api/general/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
@@ -884,28 +884,6 @@ export const actionsMain = {
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
-    }
-  },
-
-  async actionPostDemo(
-    context: MainContext,
-    payload: {
-      payload: DemoRequestBody;
-    }
-  ) {
-    try {
-      commitAddNotification(context, {
-        content: 'Processing the sds file. Please wait for a few minutes.',
-        color: 'success',
-      });
-      const response = await generalApi.postDemo(payload.payload);
-      if (response) {
-        return response;
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
       throw error;
     }
   },
@@ -1828,7 +1806,6 @@ export const dispatchDeleteCompanyUser = dispatch(
 export const dispatchCreateBillingPortalSession = dispatch(
   actionsMain.actionCreateBillingPortalSession
 );
-export const dispatchPostDemo = dispatch(actionsMain.actionPostDemo);
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
 export const dispatchGetCompanyUploadUsers = dispatch(
   actionsMain.actionGetCompanyUploadUsers
