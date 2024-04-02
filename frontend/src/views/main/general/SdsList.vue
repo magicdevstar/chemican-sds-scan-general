@@ -27,20 +27,7 @@
           >
             検索する
           </v-btn>
-          <v-btn
-            class="ml-5 custom-form-item"
-            outlined
-            :disabled="isLoadingSdses"
-            @click="
-              resetSearchForm(),
-                resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
-            "
-          >
-            リセット
-          </v-btn>
-
+          
           <v-btn
             outlined
             class="ml-5 custom-form-item"
@@ -640,10 +627,6 @@ export default defineComponent({
 
     const resetPagenation = (): void => {
       page.value = 1;
-    };
-
-    const resetSearchForm = (): void => {
-      keywordList.value = [];
     };
 
     const showSdsDetail = async (item: any, index: number): Promise<void> => {
@@ -1568,7 +1551,6 @@ export default defineComponent({
       doUpdateCompanySds,
       cancelEdit,
       resetPagenation,
-      resetSearchForm,
       doFetchCompanySdses,
       doFetchCompanySdsesCount,
       doFetchCompanySdsesCountWithCondition,
