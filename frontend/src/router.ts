@@ -247,30 +247,6 @@ export default new Router({
               /* webpackChunkName: "company-whitelist-ips" */ './views/main/general/CompanyWhitelistIps.vue'
             ),
         },
-        // {
-        //   path: 'company/subscription/confirm',
-        //   name: 'companySubscriptionConfirm',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "company-subscription" */ './views/main/general/CompanySubscriptionConfirm.vue'
-        //     ),
-        // },
-        // {
-        //   path: 'company/subscription',
-        //   name: 'companySubscription',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "company-subscription" */ './views/main/general/CompanySubscription.vue'
-        //     ),
-        // },
-        // {
-        //   path: 'company/plan',
-        //   name: 'companyPlan',
-        //   component: () =>
-        //     import(
-        //       /* webpackChunkName: "company-plan" */ './views/main/general/CompanyPlan.vue'
-        //     ),
-        // },
         {
           path: 'company',
           name: 'company',
