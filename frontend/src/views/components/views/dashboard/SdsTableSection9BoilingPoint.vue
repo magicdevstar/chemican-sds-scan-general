@@ -170,7 +170,7 @@
 					<SdsSection9BoilingPointForm
 						:isEditing="isEditing"
 						:isValid.sync="isValidUpdatedBoilingPoint"
-						:boilingPointUnit.sync="updatedBoilingPoint.boiling_point_unit"
+						:unitId.sync="updatedBoilingPoint.unit_id"
 						:boilingPointMin.sync="updatedBoilingPoint.boiling_point_min"
 						:boilingPointMax.sync="updatedBoilingPoint.boiling_point_max"
 						:boilingPointInequalitySign.sync="updatedBoilingPoint.boiling_point_inequality_sign"
@@ -209,7 +209,7 @@
 					<SdsSection9BoilingPointForm
 						:isEditing="isEditing"
 						:isValid.sync="isValidNewBoilingPoint"
-						:boilingPointUnit.sync="newBoilingPoint.boiling_point_unit"
+						:unitId.sync="newBoilingPoint.unit_id"
 						:boilingPointMin.sync="newBoilingPoint.boiling_point_min"
 						:boilingPointMax.sync="newBoilingPoint.boiling_point_max"
 						:boilingPointInequalitySign.sync="newBoilingPoint.boiling_point_inequality_sign"
@@ -255,6 +255,7 @@ import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds'
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9BoilingPointForm from '@/views/components/views/sds/SdsSection9BoilingPointForm.vue';
+import { TemparatureUnitId } from '@/lib/enum';
 
 const props = defineProps({
   isEditing: {
@@ -332,7 +333,7 @@ const bindBoilingPoint = () => {
 	updatedBoilingPoint.boiling_point_min = props.boilingPointList[boilingPointIndex.value].boiling_point_min;
 	updatedBoilingPoint.boiling_point_max = props.boilingPointList[boilingPointIndex.value].boiling_point_max;
 	updatedBoilingPoint.boiling_point_inequality_sign = props.boilingPointList[boilingPointIndex.value].boiling_point_inequality_sign;
-	updatedBoilingPoint.boiling_point_unit = props.boilingPointList[boilingPointIndex.value].boiling_point_unit;
+	updatedBoilingPoint.unit_id = props.boilingPointList[boilingPointIndex.value].unit_id;
 	updatedBoilingPoint.measurement_method = props.boilingPointList[boilingPointIndex.value].measurement_method;
 };
 
@@ -341,7 +342,7 @@ const clearNewForm = () => {
   newBoilingPoint.boiling_point_inequality_sign = 1;
   newBoilingPoint.boiling_point_min = 0;
   newBoilingPoint.boiling_point_max = 0;
-  newBoilingPoint.boiling_point_unit = '℃';
+  newBoilingPoint.unit_id = '℃';
   newBoilingPoint.measurement_method = '';
 };
 
@@ -433,34 +434,35 @@ const rescueBoilingPoint = (): void => {
 
 const parseBoilingPoint = (bp: SdsSection9BoilingPoint):string => {
   let parsedBoilingPoint = '';
+  const unit = TemparatureUnitId.fromId(bp.unit_id).text;
 
   switch(bp.boiling_point_inequality_sign) {
     case 1:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}と等しい(=)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}と等しい(=)`;
       break
     case 2:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}以上(≧)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧)`;
       break
     case 3:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}より大きい(>)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>)`;
       break
     case 4:
-			parsedBoilingPoint = `${bp.boiling_point_max}${bp.boiling_point_unit}以下(≦)`;
+			parsedBoilingPoint = `${bp.boiling_point_max}${unit}以下(≦)`;
       break
     case 5:
-			parsedBoilingPoint = `${bp.boiling_point_max}${bp.boiling_point_unit}未満(<)`;
+			parsedBoilingPoint = `${bp.boiling_point_max}${unit}未満(<)`;
       break
     case 6:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}以上(≧), ${bp.boiling_point_max}${bp.boiling_point_unit}以下(≦)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}以下(≦)`;
       break
     case 7:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}以上(≧), ${bp.boiling_point_max}${bp.boiling_point_unit}未満(<)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}未満(<)`;
       break
     case 8:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}より大きい(>), ${bp.boiling_point_max}${bp.boiling_point_unit}以下(≦)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}以下(≦)`;
       break
     case 9:
-			parsedBoilingPoint = `${bp.boiling_point_min}${bp.boiling_point_unit}より大きい(>), ${bp.boiling_point_max}${bp.boiling_point_unit}未満(<)`;
+			parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}未満(<)`;
       break
     default:
       break

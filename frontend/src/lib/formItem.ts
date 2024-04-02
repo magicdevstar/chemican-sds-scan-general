@@ -9,6 +9,7 @@ import {
   Section2GHSHazardId,
   Section2GHSItemId,
   StatusId,
+  TemparatureUnitId,
 } from '@/lib/enum';
 
 export const unitList = [
@@ -194,16 +195,14 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
   },
 ];
 
-export const section9FlashPointList: Array<FormItem> = [
-  { value: '℃', text: '℃（摂氏）' },
-  { value: '℉', text: '℉（華氏）' },
-  { value: 'K', text: 'K（ケルビン）' },
-];
-
-export const section9BoilingPointList: Array<FormItem> = [
-  { value: '℃', text: '℃（摂氏）' },
-  { value: '℉', text: '℉（華氏）' },
-  { value: 'K', text: 'K（ケルビン）' },
+export const temparatureUnitList: Array<{
+  value: number;
+  text: string;
+}> = [
+  ...TemparatureUnitId.values().filter((item) => item.value != 0).map((item) => ({
+    text: item.text,
+    value: item.value,
+  })),
 ];
 
 export const section9InequalityList: Array<FormItem> = [

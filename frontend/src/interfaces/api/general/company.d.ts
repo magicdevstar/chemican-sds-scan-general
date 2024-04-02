@@ -467,7 +467,7 @@ export interface UpdateCompanySdsRequestBody {
       flash_point_min: number;
       flash_point_max: number;
       flash_point_inequality_sign: number;
-      flash_point_unit: string;
+      unit_id: number;
       flash_point: string;
       measurement_method: string;
       note: string;
@@ -482,7 +482,7 @@ export interface UpdateCompanySdsRequestBody {
       boiling_point_min: number;
       boiling_point_max: number;
       boiling_point_inequality_sign: number;
-      boiling_point_unit: string;
+      unit_id: number;
       boiling_point: string;
       measurement_method: string;
       note: string;
@@ -688,7 +688,7 @@ export interface CompanySdsShowResponse {
         flash_point_min: number;
         flash_point_max: number;
         flash_point_inequality_sign: number;
-        flash_point_unit: string;
+        unit_id: number;
         flash_point: string;
         measurement_method: string;
         note: string;
@@ -703,7 +703,7 @@ export interface CompanySdsShowResponse {
         boiling_point_min: number;
         boiling_point_max: number;
         boiling_point_inequality_sign: number;
-        boiling_point_unit: string;
+        unit_id: number;
         boiling_point: string;
         measurement_method: string;
         note: string;
@@ -1040,7 +1040,7 @@ export interface CompanySdsIndexResponse {
         flash_point_min: number;
         flash_point_max: number;
         flash_point_inequality_sign: number;
-        flash_point_unit: string;
+        unit_id: number;
         flash_point: string;
         measurement_method: string;
         note: string;
@@ -1055,7 +1055,7 @@ export interface CompanySdsIndexResponse {
         boiling_point_min: number;
         boiling_point_max: number;
         boiling_point_inequality_sign: number;
-        boiling_point_unit: string;
+        unit_id: number;
         boiling_point: string;
         measurement_method: string;
         note: string;
