@@ -133,21 +133,6 @@ export interface ISessionCreate {
   customer_id: string;
   price_id: string;
 }
-
-export interface CompanySubscriptionScheduleCreateRequestBody {
-  plan_id: number;
-  customer_id: string;
-  company_id: string;
-  coupon_code: string;
-}
-
-export interface CompanySubscriptionScheduleUpdateRequestBody {
-  plan_id: number;
-}
-
-export interface CreateBillingPortalSessionRequestBody {
-  url: string;
-}
 export interface CompanySdsSingleResponse {
   file: CompanySdsIndexResponseUnit;
 }
