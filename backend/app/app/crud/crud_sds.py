@@ -303,6 +303,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             if revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
             elif revised_at == 'desc':
+                order_conditions.append(case(
+                    [(Sds.revised_at.is_(None), 1)], else_=0
+                ))
                 order_conditions.append(Sds.revised_at.desc())
 
             if created_at == 'asc':
