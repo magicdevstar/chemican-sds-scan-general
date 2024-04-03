@@ -35,9 +35,6 @@ import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
-import {
-  SdsTagUpdateBody,
-} from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
   CompanyUsersShowResponse,

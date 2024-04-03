@@ -120,7 +120,7 @@
         </tr>
         <tr v-if="canExportCreateSimpleCountV3 > 0">
           <td class="content-item-title col-4" >
-            CREATE SIMPLE v3.0
+            CREATE SIMPLE v3.0.2
           </td>
           <td>
             <a @click.stop="exportCreateSimpleV3(uuid)"
@@ -130,7 +130,7 @@
         </tr>
         <tr v-else>
           <td class="content-item-title col-4" >
-            CREATE SIMPLE v3.0
+            CREATE SIMPLE v3.0.2
           </td>
           <td>
             ファイルを生成できる対象がありません
