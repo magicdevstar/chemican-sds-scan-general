@@ -1498,7 +1498,7 @@ export default defineComponent({
     };
 
     onMounted(async (): Promise<void> => {
-      if (!checkLocalStorageAvailable()) console.log("Can't access to the LocalStorage.");
+      if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
       if (checkLocalStorageAvailable()) {
         const savedCriteria = localStorage.getItem('sdsFilterCriteria');
         filterCriteria.value = savedCriteria ? JSON.parse(savedCriteria) : filterCriteria.value;
@@ -1535,7 +1535,7 @@ export default defineComponent({
       }
 
       watch(filterCriteria, (newValue) => {
-        if (!checkLocalStorageAvailable()) console.log("Can't access to the LocalStorage.");
+        if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
         if (checkLocalStorageAvailable()) localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
       }, { deep: true, immediate: true })
     });
