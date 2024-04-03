@@ -14,7 +14,6 @@ import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
-import { SdsTagUpdateBody } from '@/interfaces/api/general/sds';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
