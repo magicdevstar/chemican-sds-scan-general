@@ -1484,12 +1484,25 @@ export default defineComponent({
     };
 
     const cancelFilters = async (): Promise<void> => {
-    isFilterPanelVisible.value = false;
+      isFilterPanelVisible.value = false;
+    };
+
+    const checkLocalStorageAvailable = (): boolean => {
+      try {
+        localStorage.setItem('test', 'test');
+        localStorage.removeItem('test');
+        return true;
+      } catch (error) {
+        return false;
+      }
     };
 
     onMounted(async (): Promise<void> => {
-      const savedCriteria = localStorage.getItem('sdsFilterCriteria');
-      filterCriteria.value = savedCriteria ? JSON.parse(savedCriteria) : filterCriteria.value;
+      if (!checkLocalStorageAvailable()) console.log("Can't access to the LocalStorage.");
+      if (checkLocalStorageAvailable()) {
+        const savedCriteria = localStorage.getItem('sdsFilterCriteria');
+        filterCriteria.value = savedCriteria ? JSON.parse(savedCriteria) : filterCriteria.value;
+      } 
       downloadExportData();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
@@ -1522,7 +1535,8 @@ export default defineComponent({
       }
 
       watch(filterCriteria, (newValue) => {
-        localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
+        if (!checkLocalStorageAvailable()) console.log("Can't access to the LocalStorage.");
+        if (checkLocalStorageAvailable()) localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
       }, { deep: true, immediate: true })
     });
 
@@ -1535,6 +1549,7 @@ export default defineComponent({
       pdfName,
       limit,
       total,
+      checkLocalStorageAvailable,
       page,
       statusList,
       sdsSelectedBottomSheetCheckedSum,
