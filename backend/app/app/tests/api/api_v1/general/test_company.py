@@ -1,17 +1,18 @@
 import base64
-import datetime
+from datetime import datetime, timezone, timedelta
 import re
 import time
 import uuid
 
 import pytest
-from app import crud
+from app import crud, schemas
 from app.constant.enum import (PlanId, RoleId, Section2GHSCategoryId,
                                Section2GHSItemId, StatusId)
 from app.core.config import settings
+from app.core.security import generate_jwt_token
+from app.tests.utils.utils import random_email
 from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection3Material)
-from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_department,
                                      customer_company_other_user_email,
@@ -25,6 +26,7 @@ from app.tests.constant.seed import (customer_company_other_user_department,
 from fastapi.testclient import TestClient
 from google.cloud import storage
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from fastapi import status
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -706,17 +708,88 @@ def test_post_sds_get_signed_url_fail_with_storage_api(
     assert r.status_code == 400
 
 
-def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["plan_id", "current_sds_amount", "expected_status"],
+    [
+      pytest.param(PlanId.FREE, 9, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.FREE, 10, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_100, 99, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_100, 100, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_300, 299, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_300, 300, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_500, 499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_500, 500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.STARTER, 999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.STARTER, 1000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.STARTER_2500, 2499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.STARTER_2500, 2500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH, 3999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH, 4000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH_5000, 4999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH_5000, 5000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH_7500, 7499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH_7500, 7500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.BUSINESS, 9999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.BUSINESS, 10000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.ENTERPRISE, 10000000, status.HTTP_200_OK, id="success"),
+    ],
+)
+def test_post_sds_get_signed_url(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_free_can_upload,
     mock_slack_notification,
+    plan_id,
+    current_sds_amount,
+    expected_status,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    # アップロード済みの枚数をテストケースごとに返す
+    mocker.patch(
+        "app.crud.sds.count_sdses",
+        return_value=current_sds_amount,
+    )
+
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=plan_id,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=RoleId.USER_ADMIN,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
     with open("app/tests/files/test.pdf", "rb") as f:
         sds_uuid = str(uuid.uuid4())
         filename = "test.pdf"
@@ -733,708 +806,12 @@ def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/get_signed_url",  # noqa
+            headers={"Authorization": f"Bearer {access_token}"},
             json=[sds],
         )
 
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_free_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_free_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_trial_100_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_100_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_100_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_100_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_trial_100_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_100_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_100_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_100_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_trial_300_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_300_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_300_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_300_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_trial_300_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_300_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_300_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_300_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_trial_500_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_500_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_trial_500_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_500_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_starter_2500_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_2500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_2500_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_2500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_starter_2500_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_2500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_2500_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_2500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_growth_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_growth_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-def test_post_sds_get_signed_url_success_with_growth_5000_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_5000_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_5000_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_5000_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_growth_5000_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_5000_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_5000_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_5000_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-def test_post_sds_get_signed_url_success_with_growth_7500_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_7500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_7500_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_7500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_growth_7500_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_7500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_7500_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_7500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_business_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_business_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_business_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_business_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_enterprise_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_enterprise_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_enterprise_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
+    assert r.status_code == expected_status
 
 
 def test_post_sdses_success(
@@ -2095,7 +1472,7 @@ def test_get_company_sdses_fail_with_request_from_other_company(
     assert r.status_code == 403
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_analisys_completed(
     client: TestClient,
     teardown_before_test,
@@ -2114,7 +1491,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2135,7 +1512,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
         assert sds.status_id == create_sds_assort.status_id
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_cross_checking_done(
     client: TestClient,
     teardown_before_test,
@@ -2154,7 +1531,7 @@ def test_delete_company_sdses_success_with_cross_checking_done(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2177,7 +1554,7 @@ def test_delete_company_sdses_success_with_cross_checking_done(
         assert sds.name == create_sds_second_check_done.name
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_with_assistant_checking(
     client: TestClient,
     teardown_before_test,
@@ -2197,7 +1574,7 @@ def test_delete_company_sdses_fail_with_assistant_checking(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_with_assistant_done(
     client: TestClient,
     teardown_before_test,
@@ -2217,7 +1594,7 @@ def test_delete_company_sdses_fail_with_assistant_done(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_with_cross_checking(
     client: TestClient,
     teardown_before_test,
@@ -2237,7 +1614,7 @@ def test_delete_company_sdses_fail_with_cross_checking(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_processed(
     client: TestClient,
     teardown_before_test,
@@ -2256,7 +1633,7 @@ def test_delete_company_sdses_success_with_processed(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2278,7 +1655,7 @@ def test_delete_company_sdses_success_with_processed(
         assert sds.status_id == create_sds_analisys_processed.status_id
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_completed(
     client: TestClient,
     teardown_before_test,
@@ -2297,7 +1674,7 @@ def test_delete_company_sdses_success_with_completed(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2305,7 +1682,7 @@ def test_delete_company_sdses_success_with_completed(
         assert sds.deleted_at == now
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_no_effect_to_other_company_sds(
     client: TestClient,
     teardown_before_test,
@@ -2332,7 +1709,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         db, company_id=create_subscribed_free_other_company.uuid, has_product=True
     )
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in own_sdses:
@@ -2389,7 +1766,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
             )
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_request_from_other_company(
     client: TestClient,
     teardown_before_test,
@@ -2459,7 +1836,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.deleted_at is None
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
     client: TestClient,
     teardown_before_test,
@@ -2504,7 +1881,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.deleted_at is None
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
     client: TestClient,
     teardown_before_test,
@@ -2548,7 +1925,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.deleted_at is None
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_update_company_sds_success(
     client: TestClient,
     teardown_before_test,
@@ -2564,8 +1941,8 @@ def test_update_company_sds_success(
         "note": "test",
         "status_id": StatusId.PROCESSED,
         "product_name": "商品名",
-        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "published_at": datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_second_check_done.sds_section14.id,
             "sds_id": create_sds_second_check_done.sds_section14.sds_id,
@@ -2929,10 +2306,10 @@ def test_update_company_sds_success(
     assert sds.timestamp == create_sds_second_check_done.timestamp
     assert sds.company_id == create_sds_second_check_done.company_id
     assert sds.updated_by == create_user.uuid
-    assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+    assert sds.published_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
-    assert sds.revised_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+    assert sds.revised_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
@@ -3116,7 +2493,7 @@ def test_update_company_sds_success(
     assert sds.sds_section14.id == data["sds_section14"]["id"]
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_update_company_sds_fail_with_invalid_sds_id(
     client: TestClient,
     teardown_before_test,
@@ -3132,8 +2509,8 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "note": "test",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
-        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "published_at": datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
             "sds_id": create_sds_assort.sds_section14.sds_id,
@@ -3458,7 +2835,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_update_company_sds_fail_with_other_company_user(
     client: TestClient,
     teardown_before_test,
@@ -3478,8 +2855,8 @@ def test_update_company_sds_fail_with_other_company_user(
         "note": "test",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
-        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "published_at": datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
             "sds_id": create_sds_assort.sds_section14.sds_id,
