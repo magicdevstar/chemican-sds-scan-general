@@ -180,10 +180,7 @@
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="
-                                filterCriteria.uploadUsers.includes(item.uuid)
-                              "
-                              @input="on.input"
+                              :input-value="isUserSelected(item)"
                             ></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
@@ -218,8 +215,7 @@
                         <template v-slot:item="{ item, on }">
                           <v-list-item-action>
                             <v-checkbox
-                              :value="filterCriteria.tags.includes(item)"
-                              @input="on.input"
+                              :input-value="isTagSelected(item)"
                             ></v-checkbox>
                           </v-list-item-action>
                           <v-list-item-content>
@@ -412,7 +408,6 @@
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
-
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
@@ -508,6 +503,15 @@ export default defineComponent({
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
     );
+    
+    const isTagSelected = (item) => {
+      return filterCriteria.value.tags.some(tag => tag.id === item.id);
+    }
+
+    const isUserSelected = (item) => {
+      return filterCriteria.value.uploadUsers.some(user => user === item.uuid)
+    }
+
     const departments = computed(() => readDepartments(store));
     const {
       sds,
@@ -1423,6 +1427,7 @@ export default defineComponent({
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
     });
+    
     const hasFilterCriteria = computed(() => {
       return (
         filterCriteria.value.statusGroupId.length ||
@@ -1482,7 +1487,22 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
+    const checkLocalStorageAvailable = (): boolean => {
+      try {
+        localStorage.setItem('test', 'test');
+        localStorage.removeItem('test');
+        return true;
+      } catch (error) {
+        return false;
+      }
+    };
+
     onMounted(async (): Promise<void> => {
+      if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
+      if (checkLocalStorageAvailable()) {
+        const savedCriteria = localStorage.getItem('sdsFilterCriteria');
+        filterCriteria.value = savedCriteria ? JSON.parse(savedCriteria) : filterCriteria.value;
+      } 
       downloadExportData();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
@@ -1513,6 +1533,11 @@ export default defineComponent({
         await doFetchCompanySdsesCountWithCondition();
         fetchDynamicLists();
       }
+
+      watch(filterCriteria, (newValue) => {
+        if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
+        if (checkLocalStorageAvailable()) localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
+      }, { deep: true, immediate: true })
     });
 
     return {
@@ -1524,6 +1549,7 @@ export default defineComponent({
       pdfName,
       limit,
       total,
+      checkLocalStorageAvailable,
       page,
       statusList,
       sdsSelectedBottomSheetCheckedSum,
@@ -1534,6 +1560,8 @@ export default defineComponent({
       isLoadingSdses,
       isLoadingSds,
       isEditing,
+      isTagSelected,
+      isUserSelected,
       showSdsDetailView,
       pdpageScalefApp,
       productFormItems,
