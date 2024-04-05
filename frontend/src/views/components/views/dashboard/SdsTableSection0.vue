@@ -29,12 +29,6 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">PDFアップロード日</td>
-          <td>
-            <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
-          </td>
-        </tr>
-        <tr>
           <td class="content-item-title col-4">SDS作成日</td>
           <td v-if="!isEditing">
             <div>{{ !!publishedAt ? formatToDate(publishedAt) : '' }}</div>
@@ -104,12 +98,6 @@
                 <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
               </v-date-picker>
             </v-dialog>
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">ケミカンからのコメント</td>
-          <td>
-            <div>{{ adminNote }}</div>
           </td>
         </tr>
         <tr>
