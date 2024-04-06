@@ -12,44 +12,6 @@
             </div>
             <div class="bottom-sheet-buttons">
               <div>
-                <v-dialog v-model="deleteDialog" width="500">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                      elevation="0"
-                      color="error"
-                      class="ml-3"
-                      v-bind="attrs"
-                      v-on="on"
-                      :disabled="!hasPermission(P.SDS_DELETE)"
-                    >
-                      削除
-                    </v-btn>
-                  </template>
-                  <BaseFormCard :header="`選択した${selectedSds}件を削除しますか?`">
-                    <template v-slot:content>
-                      <v-card-text class="mt-2">
-                        「実行する」をクリックすると、選択されたSDSファイルが削除されます。操作は取り消すことはできません。
-                      </v-card-text>
-                    </template>
-                    <template v-slot:action>
-                      <BaseCardAction
-                        isDeletable
-                        valid
-                        @delete="deleteSelectedSds(), closeDeleteModal()"
-                        @deactivate="closeDeleteModal()"
-                      />
-                    </template>
-                  </BaseFormCard>
-                </v-dialog>
-              </div>
-              <div>
-                <v-btn
-                  elevation="0"
-                  class="ml-3"
-                  @click="download"
-                  v-if="isDownloadable"
-                >CSVダウンロード</v-btn
-                >
                 <v-dialog v-model="exportDialog" width="500" v-if="isExportable">
                   <template #activator="{ on, attrs }">
                     <v-btn
@@ -102,6 +64,45 @@
                       </v-btn>
                     </v-card-actions>
                   </v-card>
+                </v-dialog>
+              </div>
+              <div>
+                <v-btn
+                  elevation="0"
+                  class="ml-3"
+                  @click="download"
+                  v-if="isDownloadable"
+                >CSVダウンロード</v-btn
+                >
+
+                <v-dialog v-model="deleteDialog" width="500">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      elevation="0"
+                      color="error"
+                      class="ml-3"
+                      v-bind="attrs"
+                      v-on="on"
+                      :disabled="!hasPermission(P.SDS_DELETE)"
+                    >
+                      削除
+                    </v-btn>
+                  </template>
+                  <BaseFormCard :header="`選択した${selectedSds}件を削除しますか?`">
+                    <template v-slot:content>
+                      <v-card-text class="mt-2">
+                        「実行する」をクリックすると、選択されたSDSファイルが削除されます。操作は取り消すことはできません。
+                      </v-card-text>
+                    </template>
+                    <template v-slot:action>
+                      <BaseCardAction
+                        isDeletable
+                        valid
+                        @delete="deleteSelectedSds(), closeDeleteModal()"
+                        @deactivate="closeDeleteModal()"
+                      />
+                    </template>
+                  </BaseFormCard>
                 </v-dialog>
               </div>
             </div>
