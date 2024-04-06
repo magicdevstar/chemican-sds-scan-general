@@ -57,7 +57,7 @@
                   </v-card>
                 </v-dialog>
 
-                <v-dialog v-model="exportDialog" width="500" v-if="isExportable">
+                <v-dialog v-model="isExportDialogVisible" width="500" v-if="isExportable">
                   <template #activator="{ on, attrs }">
                     <v-btn
                       elevation="0"
@@ -123,7 +123,7 @@
                 >CSVダウンロード</v-btn
                 >
 
-                <v-dialog v-model="deleteDialog" width="500">
+                <v-dialog v-model="isDeleteDialogVisible" width="500">
                   <template v-slot:activator="{ on, attrs }">
                     <v-btn
                       elevation="0"
@@ -146,8 +146,8 @@
                       <BaseCardAction
                         isDeletable
                         valid
-                        @delete="deleteSelectedSds(), closeDeleteModal()"
-                        @deactivate="closeDeleteModal()"
+                        @delete="deleteSelectedSds(), closeDeleteDialog()"
+                        @deactivate="closeDeleteDialog()"
                       />
                     </template>
                   </BaseFormCard>
@@ -199,22 +199,22 @@ const download = (): void => {
 
 const exportSelectedSds = (): void => {
   emits('export');
-  exportDialog.value = false;
+  isExportDialogVisible.value = false;
 };
 
 const deleteSelectedSds = (): void => {
   emits('delete');
 };
 
-const exportDialog = ref(false);
-const deleteDialog = ref(false);
+const isExportDialogVisible = ref(false);
+const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
 
 const closeExportDialog = (): void => {
-  exportDialog.value = false;
+  isExportDialogVisible.value = false;
 }
-const closeDeleteModal = (): void => {
-  deleteDialog.value = false;
+const closeDeleteDialog = (): void => {
+  isDeleteDialogVisible.value = false;
 };
 const closeBulkUpdateModal = (): void => {
   isBulkUpdateDialogVisible.value = false;
