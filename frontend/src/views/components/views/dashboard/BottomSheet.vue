@@ -7,11 +7,8 @@
       >
         <v-sheet class="sds-selected-bottom-sheet-child text-center">
           <div class="wrap-container d-flex align-center">
-            <div class="sds-selected-bottom-sheet-message">
-              {{ selectedSds }}件選択中
-            </div>
             <div class="bottom-sheet-buttons">
-              <div>
+              <div class="d-flex align-center">
                 <v-dialog v-model="exportDialog" width="500" v-if="isExportable">
                   <template #activator="{ on, attrs }">
                     <v-btn
@@ -65,6 +62,9 @@
                     </v-card-actions>
                   </v-card>
                 </v-dialog>
+                <div class="sds-selected-bottom-sheet-message">
+                  {{ selectedSds }}件選択中
+                </div>
               </div>
               <div>
                 <v-btn
