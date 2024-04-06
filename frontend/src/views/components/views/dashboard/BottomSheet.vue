@@ -85,7 +85,7 @@
                       v-on="on"
                       :disabled="!hasPermission(P.SDS_DELETE)"
                     >
-                      削除
+                      ファイル削除
                     </v-btn>
                   </template>
                   <BaseFormCard :header="`選択した${selectedSds}件を削除しますか?`">
