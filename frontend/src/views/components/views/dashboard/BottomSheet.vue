@@ -9,6 +9,54 @@
           <div class="wrap-container d-flex align-center">
             <div class="bottom-sheet-buttons">
               <div class="d-flex align-center">
+                <v-dialog v-model="isBulkUpdateDialogVisible" width="500">
+                  <template #activator="{ on, attrs }">
+                    <v-btn
+                      elevation="0"
+                      class="ml-3"
+                      v-bind="attrs"
+                      v-on="on"
+                      :disabled="!hasPermission(P.SDS_EDIT)"
+                    >
+                      一括編集
+                    </v-btn>
+                  </template>
+                  <v-card>
+                    <template slot="progress">
+                      <v-progress-linear
+                        color="primary"
+                        height="10"
+                        indeterminate
+                      ></v-progress-linear>
+                    </template>
+                    <v-card-title class="text-h5 lighten-2">
+                    </v-card-title>
+
+                    <v-card-text>
+                    </v-card-text>
+
+                    <v-divider></v-divider>
+
+                    <v-card-actions>
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        color="cancel"
+                        text
+                        @click="closeBulkUpdateModal"
+                      >
+                        キャンセル
+                      </v-btn>
+                      <v-btn
+                        color="primary"
+                        text
+                        @click=""
+                      >
+                        実行する
+                      </v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </v-dialog>
+
                 <v-dialog v-model="exportDialog" width="500" v-if="isExportable">
                   <template #activator="{ on, attrs }">
                     <v-btn
@@ -160,12 +208,16 @@ const deleteSelectedSds = (): void => {
 
 const exportDialog = ref(false);
 const deleteDialog = ref(false);
+const isBulkUpdateDialogVisible = ref(false);
 
 const closeExportDialog = (): void => {
   exportDialog.value = false;
 }
 const closeDeleteModal = (): void => {
   deleteDialog.value = false;
+};
+const closeBulkUpdateModal = (): void => {
+  isBulkUpdateDialogVisible.value = false;
 };
 </script>
 
