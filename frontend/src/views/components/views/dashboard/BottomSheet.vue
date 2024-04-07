@@ -12,7 +12,7 @@
                 <v-btn
                   elevation="0"
                   class="ml-3"
-                  :disabled="!hasPermission(P.SDS_DELETE)"
+                  :disabled="!hasPermission(P.SDS_EDIT)"
                   @click="isBulkUpdateDialogVisible = true"
                 >
                   一括編集
@@ -22,7 +22,7 @@
                   v-if="isExportable"
                   elevation="0"
                   class="ml-3"
-                  :disabled="!hasPermission(P.SDS_DELETE)"
+                  :disabled="!hasPermission(P.SDS_EXPORT)"
                   @click="isExportDialogVisible = true"
                 >
                   エクスポート
