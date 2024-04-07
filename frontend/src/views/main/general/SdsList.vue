@@ -316,7 +316,7 @@
 
       <BottomSheet
         :isExportable="true"
-        :selectedSds="sdsSelectedBottomSheetCheckedSum"
+        :selectedSdsCount="sdsSelectedBottomSheetCheckedSum"
         @delete="doDeleteCompanySdses"
         @export="exportSelectedSds"
       />

@@ -3,7 +3,7 @@
     <transition name="bottom-sheet-transition">
       <div
         class="v-dialog v-bottom-sheet v-dialog--active v-dialog--persistent sds-selected-bottom-sheet"
-        v-if="selectedSds > 0"
+        v-if="selectedSdsCount > 0"
       >
         <v-sheet class="sds-selected-bottom-sheet-child text-center">
           <div class="wrap-container d-flex align-center">
@@ -39,7 +39,7 @@
                       ></v-progress-linear>
                     </template>
                     <v-card-title class="text-h5 lighten-2">
-                      選択した{{ selectedSds }}件をエクスポートしますか？
+                      選択した{{ selectedSdsCount }}件をエクスポートしますか？
                     </v-card-title>
 
                     <v-card-text>
@@ -72,7 +72,7 @@
                   </v-card>
                 </v-dialog>
                 <div class="sds-selected-bottom-sheet-message">
-                  {{ selectedSds }}件選択中
+                  {{ selectedSdsCount }}件選択中
                 </div>
               </div>
               <div>
@@ -132,7 +132,7 @@ import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/Bul
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 defineProps({
-  selectedSds: {
+  selectedSdsCount: {
     type: Number,
     default: 0,
   },

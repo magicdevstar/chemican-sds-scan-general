@@ -115,7 +115,7 @@
       </div>
 
       <BottomSheet
-        :selectedSds="sdsSelectedBottomSheetCheckedSum"
+        :selectedSdsCount="sdsSelectedBottomSheetCheckedSum"
         :isDownloadable="false"
         @delete="deleteSelectedSds"
       />
