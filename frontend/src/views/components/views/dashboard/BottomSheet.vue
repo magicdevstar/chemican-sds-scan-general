@@ -84,35 +84,15 @@
                 >CSVダウンロード</v-btn
                 >
 
-                <v-dialog v-model="isDeleteDialogVisible" width="500">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                      elevation="0"
-                      color="error"
-                      class="ml-3"
-                      v-bind="attrs"
-                      v-on="on"
-                      :disabled="!hasPermission(P.SDS_DELETE)"
-                    >
-                      ファイル削除
-                    </v-btn>
-                  </template>
-                  <BaseFormCard :header="`選択した${selectedSds}件を削除しますか?`">
-                    <template v-slot:content>
-                      <v-card-text class="mt-2">
-                        「実行する」をクリックすると、選択されたSDSファイルが削除されます。操作は取り消すことはできません。
-                      </v-card-text>
-                    </template>
-                    <template v-slot:action>
-                      <BaseCardAction
-                        isDeletable
-                        valid
-                        @delete="deleteSelectedSds(), closeDeleteDialog()"
-                        @deactivate="closeDeleteDialog()"
-                      />
-                    </template>
-                  </BaseFormCard>
-                </v-dialog>
+                <v-btn
+                  elevation="0"
+                  color="error"
+                  class="ml-3"
+                  :disabled="!hasPermission(P.SDS_DELETE)"
+                  @click="isDeleteDialogVisible = true"
+                >
+                  ファイル削除
+                </v-btn>
               </div>
             </div>
           </div>
@@ -120,14 +100,14 @@
       </div>
     </transition>
     <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" />
+    <BulkDeleteDialog v-model="isDeleteDialogVisible" :selectedSdsCount="selectedSdsCount" @delete="deleteSelectedSds" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BulkDeleteDialog from '@/views/components/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
@@ -176,9 +156,6 @@ const isBulkUpdateDialogVisible = ref(false);
 const closeExportDialog = (): void => {
   isExportDialogVisible.value = false;
 }
-const closeDeleteDialog = (): void => {
-  isDeleteDialogVisible.value = false;
-};
 </script>
 
 <style scoped>
