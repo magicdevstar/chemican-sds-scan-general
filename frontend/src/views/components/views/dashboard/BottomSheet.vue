@@ -9,53 +9,14 @@
           <div class="wrap-container d-flex align-center">
             <div class="bottom-sheet-buttons">
               <div class="d-flex align-center">
-                <v-dialog v-model="isBulkUpdateDialogVisible" width="500">
-                  <template #activator="{ on, attrs }">
-                    <v-btn
-                      elevation="0"
-                      class="ml-3"
-                      v-bind="attrs"
-                      v-on="on"
-                      :disabled="!hasPermission(P.SDS_EDIT)"
-                    >
-                      一括編集
-                    </v-btn>
-                  </template>
-                  <v-card>
-                    <template slot="progress">
-                      <v-progress-linear
-                        color="primary"
-                        height="10"
-                        indeterminate
-                      ></v-progress-linear>
-                    </template>
-                    <v-card-title class="text-h5 lighten-2">
-                    </v-card-title>
-
-                    <v-card-text>
-                    </v-card-text>
-
-                    <v-divider></v-divider>
-
-                    <v-card-actions>
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        color="cancel"
-                        text
-                        @click="closeBulkUpdateModal"
-                      >
-                        キャンセル
-                      </v-btn>
-                      <v-btn
-                        color="primary"
-                        text
-                        @click=""
-                      >
-                        実行する
-                      </v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </v-dialog>
+                <v-btn
+                  elevation="0"
+                  class="ml-3"
+                  :disabled="!hasPermission(P.SDS_DELETE)"
+                  @click="isBulkUpdateDialogVisible = true"
+                >
+                  一括編集
+                </v-btn>
 
                 <v-dialog v-model="isExportDialogVisible" width="500" v-if="isExportable">
                   <template #activator="{ on, attrs }">
@@ -158,6 +119,7 @@
         </v-sheet>
       </div>
     </transition>
+    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" />
   </div>
 </template>
 
@@ -166,6 +128,7 @@ import { ref } from 'vue';
 
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 defineProps({
@@ -215,9 +178,6 @@ const closeExportDialog = (): void => {
 }
 const closeDeleteDialog = (): void => {
   isDeleteDialogVisible.value = false;
-};
-const closeBulkUpdateModal = (): void => {
-  isBulkUpdateDialogVisible.value = false;
 };
 </script>
 
