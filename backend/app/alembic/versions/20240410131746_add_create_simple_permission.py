@@ -1,8 +1,8 @@
 """add create simple permission
 
 Revision ID: 40744b04f036
-Revises: a71ecf07d1ce
-Create Date: 2024-04-04 13:17:46.872352
+Revises: 00d8a21ed605
+Create Date: 2024-04-10 13:17:46.872352
 
 """
 from alembic import op
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '40744b04f036'
-down_revision = 'a71ecf07d1ce'
+down_revision = '00d8a21ed605'
 branch_labels = None
 depends_on = None
 
