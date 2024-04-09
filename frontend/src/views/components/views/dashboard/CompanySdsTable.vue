@@ -106,10 +106,13 @@
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon class="mr-3 action-icon" v-bind="attrs" v-on="on"
+                <v-icon
+                  :class="`mr-3 ${!hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'disabled-icon' : 'action-icon'}`"
+                  v-bind="attrs"
+                  v-on="on"
                   @click.stop="emits('exportCreateSimpleV3', item.uuid)">mdi-file-document-check-outline</v-icon>
               </template>
-              <span>CREATE SIMPLE v3.0.2を出力</span>
+              <span>CREATE SIMPLE v3.0.2を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
             </v-tooltip>
           </div>
           <div v-else>
@@ -124,10 +127,13 @@
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon class="mr-3 action-icon" v-bind="attrs" v-on="on"
+                <v-icon
+                  :class="`mr-3 ${!hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'disabled-icon' : 'action-icon'}`"
+                  v-bind="attrs"
+                  v-on="on"
                   @click.stop="emits('exportCreateSimple', item.uuid)">mdi-file-document-check-outline</v-icon>
               </template>
-              <span>CREATE SIMPLE v2.5.1を出力</span>
+              <span>CREATE SIMPLE v2.5.1を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
             </v-tooltip>
           </div>
           <div v-else>
@@ -151,6 +157,7 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, ref, watch, } from 'vue';
@@ -270,6 +277,8 @@ const emits = defineEmits<{
   (e: 'exportCreateSimple', sdsId: string): void;
   (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const updatesafetyDataSheets = (index: number, e: boolean) => {
   const data = [...props.safetyDataSheets];
@@ -418,6 +427,6 @@ watch(() => props.isChange, (value) => {
 
 .disabled-icon {
   opacity: 0.5;
-  cursor: default;
+  cursor: default !important;
 }
 </style>

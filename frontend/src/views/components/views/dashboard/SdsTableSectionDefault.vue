@@ -123,9 +123,9 @@
             CREATE SIMPLE v3.0.2
           </td>
           <td>
-            <a @click.stop="exportCreateSimpleV3(uuid)"
-              >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
-            >
+            <span :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)}">
+              <a @click.stop="exportCreateSimpleV3(uuid)">{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a>
+            </span>
           </td>
         </tr>
         <tr v-else>
@@ -141,9 +141,9 @@
             CREATE SIMPLE v2.5.1
           </td>
           <td>
-            <a @click.stop="exportCreateSimple(uuid)"
-              >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
-            >
+            <span :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)}">
+              <a @click.stop="exportCreateSimple(uuid)">{{ canExportCreateSimpleCount }}件ファイルを生成できます</a>
+            </span>
           </td>
         </tr>
         <tr v-else>
@@ -213,6 +213,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { useSdsComposable } from '@/views/composables/main/general/useSds';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 const props = defineProps({
   productFormItems: {
@@ -321,6 +322,8 @@ const emits = defineEmits<{
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
@@ -502,3 +505,13 @@ onMounted(async () => {
   await getCompanyTag()
 });
 </script>
+<style scoped lang="scss">
+
+.disabled {
+  cursor: not-allowed;
+  a {
+    pointer-events: none;
+    color: rgba(0, 0, 0, .26)
+  }
+}
+</style>
