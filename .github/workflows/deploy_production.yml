@@ -68,6 +68,30 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
+      # Netlifyにデプロイ
+      - name: Deploy to Netlify
+        run: |
+          curl -X POST -d {} ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+
+      # Slackに通知
+      - name: Notify Slack
+        if: ${{ always() }}
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: '${{ job.status }}' === 'success' ? `<!here> Netlifyへビルド中です。<https://app.netlify.com/sites/prod-sdsocr/deploys|Netlify>で公開ボタンを押してください。\n*本番確認サイト*: <https://prod.sdsocr.com|https://prod.sdsocr.com>。\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}\n\n` : `<!here> sds_scan_admin_frontendへのデプロイが失敗しました。\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+          RELEASE_NAME: ${{ env.RELEASE_NAME }}
+          RELEASE_URL: ${{ env.RELEASE_URL }}
+
       #frontend依存関係のインストール
       - name: Set up Node.js 18.14.0
         uses: actions/setup-node@v2
@@ -101,21 +125,3 @@ jobs:
           # 環境変数の読み込みとデプロイ
           ./scripts/deploy.frontend.sh prod
       
-      # Slackに通知
-      - name: Notify Slack
-        if: ${{ always() }}
-        uses: 8398a7/action-slack@v3
-        with:
-          status: custom
-          fields: workflow,job,commit
-          custom_payload: |
-            {
-              attachments: [{
-                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: '${{ job.status }}' === 'success' ? `<!here> sds_scan_general_frontendのProductionへのデプロイが成功しました。\n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}` : `<!here> sds_scan_general_frontendのProductionへのデプロイが失敗しました！\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }} \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`
-              }]
-            }
-        env:
-          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
-          RELEASE_NAME: ${{ env.RELEASE_NAME }}
-          RELEASE_URL: ${{ env.RELEASE_URL }}
