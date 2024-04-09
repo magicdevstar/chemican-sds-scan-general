@@ -357,7 +357,7 @@ def test_update_company(
 
     if expected_status != status.HTTP_200_OK:
         return
-
+    create_company = db.merge(create_company)
     updated_company = crud.company.get_by_uuid(
         db=db, uuid=company_uuid,)
     if updated_company is None:
