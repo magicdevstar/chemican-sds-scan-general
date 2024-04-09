@@ -5,7 +5,7 @@ from typing import Any
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.constant import LIMITED_LOGIN_WEEKS
+from app.constant.constant import LIMITED_LOGIN_WEEKS, ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.regex import PASSWORD_PATTERN
 from app.core import security
 from app.core.config import settings
@@ -59,7 +59,7 @@ def login_access_token(
 
         access_token = generate_jwt_token(
             uuid=user.uuid,
-            delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
 
         return {

@@ -10,6 +10,7 @@ from app import crud, schemas, plugin
 from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSCategoryId,
                                Section2GHSItemId, StatusId)
 from app.core.config import settings
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
 from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
@@ -341,7 +342,7 @@ def test_update_company(
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
         "name": name,
@@ -765,7 +766,7 @@ def test_post_sds_get_signed_url(
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     with open("app/tests/files/test.pdf", "rb") as f:
         sds_uuid = str(uuid.uuid4())
@@ -906,7 +907,7 @@ def test_post_sds(
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     sds_uuid = str(uuid.uuid4())
     filename = "sample_ja.pdf"
@@ -1972,7 +1973,7 @@ def test_update_company_sds(
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
-        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     sds = crud.sds.get_sds(
         db=db,
