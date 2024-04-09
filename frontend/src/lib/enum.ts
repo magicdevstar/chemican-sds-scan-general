@@ -799,8 +799,7 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ISHL_0029 = new RegulationId(200020029, '第一類特定化学物質 ; Class I', '第一類特定化学物質', 'Class I', 100020000);
   static readonly REGULATION1_LAW_ISHL_0030 = new RegulationId(200020030, '第二類特定化学物質 ; Class II', '第二類特定化学物質', 'Class II', 100020000);
   static readonly REGULATION1_LAW_ISHL_0031 = new RegulationId(200020031, '第三類特定化学物質 ; Class III', '第三類特定化学物質', 'Class III', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0032 = new RegulationId(200020032, '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0033 = new RegulationId(200020033, '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0032 = new RegulationId(200020032, '皮膚等障害化学物質等(規則 第594条の2 第1項)', '皮膚等障害化学物質等(規則 第594条の2 第1項)', '皮膚等障害化学物質等(規則 第594条の2 第1項)', 100020000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 = new RegulationId(200030000, '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds', '有機シアン化合物から除かれるもの', 'Substances Excluded from Organic Cyanide Compounds', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0001 = new RegulationId(200030001, '毒物（法令） ; Poisonous Substances', '毒物（法令）', 'Poisonous Substances', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0002 = new RegulationId(200030002, '毒物（政令） ; Poisonous Substances', '毒物（政令）', 'Poisonous Substances', 100030000);
