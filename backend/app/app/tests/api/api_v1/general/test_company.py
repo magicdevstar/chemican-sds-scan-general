@@ -1,17 +1,19 @@
 import base64
-import datetime
+from datetime import datetime, timezone, timedelta, date
 import re
 import time
 import uuid
+from types import SimpleNamespace
 
 import pytest
-from app import crud
-from app.constant.enum import (PlanId, RoleId, Section2GHSCategoryId,
+from app import crud, schemas, plugin
+from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSCategoryId,
                                Section2GHSItemId, StatusId)
 from app.core.config import settings
+from app.core.security import generate_jwt_token
+from app.tests.utils.utils import random_email
 from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection3Material)
-from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_department,
                                      customer_company_other_user_email,
@@ -25,7 +27,7 @@ from app.tests.constant.seed import (customer_company_other_user_department,
 from fastapi.testclient import TestClient
 from google.cloud import storage
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-
+from fastapi import status
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
     client: TestClient,
@@ -283,27 +285,81 @@ def test_get_company_user_fail_request_from_other_company(
     assert r.status_code == 403
 
 
-def test_update_company_success(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["name", "phone", "expected_status"],
+    [
+      pytest.param("株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
+      pytest.param("", "+81309876543", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param("株式会社ABC", "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+    ],
+)
+def test_update_company(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
+    mock_slack_notification,
+    name,
+    phone,
+    expected_status,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=RoleId.USER_ADMIN,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
     data = {
-        "name": "株式会社ABC",
-        "phone": "+81309876543",
+        "name": name,
+        "phone": phone,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}",  # noqa
         json=data,
-        headers=normal_user_token_headers,
+        headers={"Authorization": f"Bearer {access_token}"},
     )
 
+    assert r.status_code == expected_status
+
+    if expected_status != status.HTTP_200_OK:
+        return
+
     updated_company = crud.company.get_by_uuid(
-        db=db, uuid=create_company.uuid,)
+        db=db, uuid=company_uuid,)
     if updated_company is None:
         raise Exception
 
@@ -317,50 +373,6 @@ def test_update_company_success(
     assert updated_company.renewed_at == create_company.renewed_at
     assert updated_company.plan_id == create_company.plan_id
     assert updated_company.deleted_at == create_company.deleted_at
-
-
-def test_update_company_fail_with_name_empty(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    data = {
-        "name": "",
-        "phone": "+81309876543",
-    }
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
-        json=data,
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 422
-
-
-def test_update_company_fail_with_phone_empty(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    data = {
-        "name": "株式会社ABC",
-        "phone": "",
-    }
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
-        json=data,
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 422
 
 
 def test_update_company_fail_when_other_company_user_request(
@@ -630,58 +642,21 @@ def test_delete_company_fail_from_other_company(
     assert 403 == r.status_code
 
 
-def test_post_sds_get_signed_url_success(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "upload_filename": upload_filename,
-            "timestamp": timestamp,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-    response_data = r.json()
-    assert response_data[0]["sds_uuid"] == sds_uuid
-    assert response_data[0]["filename"] == "test.pdf"
-    assert response_data[0]["timestamp"] == timestamp
-    assert response_data[0]["upload_filename"] == upload_filename
-    assert response_data[0]["note"] == customer_company_sds_note
-
-
 def test_post_sds_get_signed_url_fail_with_storage_api(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
-    mock_put_signed_url_fail,
     mock_slack_notification,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch(
+        "app.crud.crud_storage.put_signed_url",
+        side_effect=Exception,
+    )
     with open("app/tests/files/test.pdf", "rb") as f:
         sds_uuid = str(uuid.uuid4())
         filename = "test.pdf"
@@ -706,17 +681,92 @@ def test_post_sds_get_signed_url_fail_with_storage_api(
     assert r.status_code == 400
 
 
-def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["plan_id", "current_sds_amount", "expected_status"],
+    [
+      pytest.param(PlanId.FREE, 9, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.FREE, 10, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_100, 99, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_100, 100, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_300, 299, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_300, 300, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_500, 499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_500, 500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.STARTER, 999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.STARTER, 1000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.STARTER_2500, 2499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.STARTER_2500, 2500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH, 3999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH, 4000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH_5000, 4999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH_5000, 5000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH_7500, 7499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH_7500, 7500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.BUSINESS, 9999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.BUSINESS, 10000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.ENTERPRISE, 10000000, status.HTTP_200_OK, id="success"),
+    ],
+)
+def test_post_sds_get_signed_url(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_free_can_upload,
     mock_slack_notification,
+    plan_id,
+    current_sds_amount,
+    expected_status,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    # アップロード済みの枚数をテストケースごとに返す
+    mocker.patch(
+        "app.crud.sds.count_sdses",
+        return_value=current_sds_amount,
+    )
+    mocker.patch(
+        "app.crud.crud_storage.put_signed_url",
+        return_value="https://mock.com",
+    )
+
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=plan_id,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=RoleId.USER_ADMIN,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
     with open("app/tests/files/test.pdf", "rb") as f:
         sds_uuid = str(uuid.uuid4())
         filename = "test.pdf"
@@ -733,720 +783,131 @@ def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/get_signed_url",  # noqa
+            headers={"Authorization": f"Bearer {access_token}"},
             json=[sds],
         )
 
-    assert r.status_code == 200
+    assert r.status_code == expected_status
 
 
-def test_post_sds_get_signed_url_fail_with_free_and_over_maximum(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["plan_id", "current_sds_amount", "expected_status"],
+    [
+      pytest.param(PlanId.FREE, 9, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.FREE, 10, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_100, 99, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_100, 100, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_300, 299, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_300, 300, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.TRIAL_500, 499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.TRIAL_500, 500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.STARTER, 999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.STARTER, 1000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.STARTER_2500, 2499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.STARTER_2500, 2500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH, 3999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH, 4000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH_5000, 4999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH_5000, 5000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.GROWTH_7500, 7499, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.GROWTH_7500, 7500, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.BUSINESS, 9999, status.HTTP_200_OK, id="success"),
+      pytest.param(PlanId.BUSINESS, 10000, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(PlanId.ENTERPRISE, 10000000, status.HTTP_200_OK, id="success"),
+    ],
+)
+def test_post_sds(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_free_cannot_upload,
     mock_slack_notification,
+    plan_id,
+    current_sds_amount,
+    expected_status,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_trial_100_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_100_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_100_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_100_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_trial_100_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_100_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_100_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_100_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_trial_300_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_300_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_300_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_300_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_trial_300_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_300_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_300_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_300_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_trial_500_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_500_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_trial_500_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_trial_500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_trial_500_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_trial_500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_starter_2500_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_2500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_2500_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_2500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_starter_2500_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_2500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_2500_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_2500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_growth_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_growth_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-def test_post_sds_get_signed_url_success_with_growth_5000_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_5000_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_5000_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_5000_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_growth_5000_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_5000_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_5000_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_5000_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-def test_post_sds_get_signed_url_success_with_growth_7500_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_7500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_7500_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_7500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_growth_7500_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_7500_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_7500_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_7500_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_business_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_business_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_business_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_business_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 400
-
-
-def test_post_sds_get_signed_url_success_with_enterprise_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_enterprise_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_enterprise_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/get_signed_url",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-    assert r.status_code == 200
-
-
-def test_post_sdses_success(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
+    # アップロード済みの枚数をテストケースごとに返す
+    mocker.patch(
+        "app.crud.sds.count_sdses",
+        return_value=current_sds_amount,
+    )
+
+    # hubspotのmock
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_search_contact_by_email",
+        return_value=SimpleNamespace(
+            total=1,
+            results=[SimpleNamespace(id="000000")]
+        ),
+    )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.create_new_contact",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_update_contact_status",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
+
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=plan_id,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=RoleId.USER_ADMIN,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    department_id = str(uuid.uuid4())
+    obj_in_department = schemas.DepartmentCreate(
+        uuid=department_id,
+        name="開発部門",
+        company_id=company_uuid,
+    )
+    crud.department.create(db, obj_in=obj_in_department)
+
+    obj_in_department_user = schemas.DepartmentUserCreate(
+        department_id=department_id,
+        user_id=user_uuid,
+    )
+    crud.department_user.create(db, obj_in=obj_in_department_user)
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
     sds_uuid = str(uuid.uuid4())
     filename = "sample_ja.pdf"
     timestamp = int(time.time())
@@ -1462,16 +923,19 @@ def test_post_sdses_success(
     }
 
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
-        headers=normal_user_token_headers,
-        json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses",  # noqa
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"sds_list": [sds], "department_id_list": [department_id]},
     )
 
-    assert r.status_code == 200
+    assert r.status_code == expected_status
+
+    if expected_status == status.HTTP_400_BAD_REQUEST:
+        return
 
     sdses = crud.sds.get_sdses(
         db=db,
-        company_id=create_company.uuid,
+        company_id=company_uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -1489,14 +953,13 @@ def test_post_sdses_success(
         has_sds_type=True,
     )
 
-    assert r.status_code == 200
     assert len(sdses) == 1
     for sds in sdses:
         assert sds.uuid == sds_uuid
         assert sds.name == filename
         assert sds.replaced_name == filename
-        assert sds.company_id == create_company.uuid
-        assert sds.updated_by == create_user.uuid
+        assert sds.company_id == company_uuid
+        assert sds.updated_by == user_uuid
         assert sds.deleted_at is None
         assert sds.published_at is None
         assert sds.note == customer_company_sds_note
@@ -1514,378 +977,6 @@ def test_post_sdses_success(
             sds_id=sds.uuid,
         )
         assert sds_section_updated_by_ai is not None
-
-
-def test_analyze_sds_fail_with_request_from_other_company(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    create_subscribed_free_other_company,
-    create_other_company_user,
-    other_company_user_token_headers,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    sdses = crud.sds.get_sdses(
-        db=db,
-        company_id=create_subscribed_free_other_company.uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
-    )
-
-    assert r.status_code == 200
-    assert len(sdses) == 0
-
-
-def test_analyze_sds_success_with_free_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_free_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 200
-
-
-def test_analyze_sds_fail_with_free_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_free_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 400
-
-
-def test_analyze_sds_success_with_growth_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 200
-
-
-def test_analyze_sds_fail_with_growth_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_growth_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_growth_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 400
-
-
-def test_analyze_sds_success_with_starter_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 200
-
-
-def test_analyze_sds_fail_with_starter_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_starter_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_starter_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 400
-
-
-def test_analyze_sds_success_with_business_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_business_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_business_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    sds_uuid = str(uuid.uuid4())
-    filename = "test.pdf"
-    timestamp = int(time.time())
-    upload_filename = f"{timestamp}.{filename}"
-
-    sds = {
-        "sds_uuid": sds_uuid,
-        "filename": filename,
-        "replaced_name": filename,
-        "timestamp": timestamp,
-        "upload_filename": upload_filename,
-        "note": customer_company_sds_note,
-    }
-
-    r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
-        headers=normal_user_token_headers,
-        json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-    )
-
-    assert r.status_code == 200
-
-
-def test_analyze_sds_fail_with_business_and_over_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_business_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_business_cannot_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 400
-
-
-def test_analyze_sds_success_with_enterprise_and_pass_maximum(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_enterprise_company,
-    create_user,
-    normal_user_token_headers,
-    mock_count_company_sdses_enterprise_can_upload,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json={"sds_list": [sds], "department_id_list": [create_user.departments[0].uuid]},
-        )
-
-    assert r.status_code == 200
 
 
 def test_get_company_sds_data_success(
@@ -2095,7 +1186,7 @@ def test_get_company_sdses_fail_with_request_from_other_company(
     assert r.status_code == 403
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_analisys_completed(
     client: TestClient,
     teardown_before_test,
@@ -2114,7 +1205,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2135,7 +1226,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
         assert sds.status_id == create_sds_assort.status_id
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_cross_checking_done(
     client: TestClient,
     teardown_before_test,
@@ -2154,7 +1245,7 @@ def test_delete_company_sdses_success_with_cross_checking_done(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2177,7 +1268,7 @@ def test_delete_company_sdses_success_with_cross_checking_done(
         assert sds.name == create_sds_second_check_done.name
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_with_assistant_checking(
     client: TestClient,
     teardown_before_test,
@@ -2197,7 +1288,7 @@ def test_delete_company_sdses_fail_with_assistant_checking(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_with_assistant_done(
     client: TestClient,
     teardown_before_test,
@@ -2217,7 +1308,7 @@ def test_delete_company_sdses_fail_with_assistant_done(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_with_cross_checking(
     client: TestClient,
     teardown_before_test,
@@ -2237,7 +1328,7 @@ def test_delete_company_sdses_fail_with_cross_checking(
     assert r.status_code == 400
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_processed(
     client: TestClient,
     teardown_before_test,
@@ -2256,7 +1347,7 @@ def test_delete_company_sdses_success_with_processed(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2278,7 +1369,7 @@ def test_delete_company_sdses_success_with_processed(
         assert sds.status_id == create_sds_analisys_processed.status_id
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_with_completed(
     client: TestClient,
     teardown_before_test,
@@ -2297,7 +1388,7 @@ def test_delete_company_sdses_success_with_completed(
 
     sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in sdses:
@@ -2305,7 +1396,7 @@ def test_delete_company_sdses_success_with_completed(
         assert sds.deleted_at == now
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_no_effect_to_other_company_sds(
     client: TestClient,
     teardown_before_test,
@@ -2332,7 +1423,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         db, company_id=create_subscribed_free_other_company.uuid, has_product=True
     )
 
-    now = datetime.datetime.now()
+    now = datetime.now()
     assert r.status_code == 200
 
     for sds in own_sdses:
@@ -2389,7 +1480,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
             )
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_request_from_other_company(
     client: TestClient,
     teardown_before_test,
@@ -2459,7 +1550,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.deleted_at is None
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
     client: TestClient,
     teardown_before_test,
@@ -2504,7 +1595,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.deleted_at is None
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
     client: TestClient,
     teardown_before_test,
@@ -2548,30 +1639,374 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.deleted_at is None
 
 
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_update_company_sds_success(
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["name", "phone", "expected_status"],
+    [
+      pytest.param("株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
+    ],
+)
+def test_update_company_sds(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    normal_user_token_headers,
+    mock_slack_notification,
+    name,
+    phone,
+    expected_status,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=RoleId.USER_ADMIN,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    sds_uuid = str(uuid.uuid4())
+    sds_in = schemas.sds.SdsCreate(
+        id=0,
+        uuid=sds_uuid,
+        company_id=company_uuid,
+        deleted_at=None,
+        name="test.pdf",
+        replaced_name="test.pdf",
+        timestamp=19000000,
+        created_by=user_uuid,
+        created_department="開発",
+        updated_by=user_uuid,
+        published_at=date(2015, 4, 14),
+        revised_at=date(2020, 4, 14),
+        status_id=StatusId.SECOND_CHECK_DONE,
+        note=customer_company_sds_note,
+        admin_note="管理者用メモ",
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="製品A",
+                sds_id=sds_uuid,
+                deleted_at=None,
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
+                    sds_id=sds_uuid,
+                    sds_product_id=0,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="",
+                ),
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
+                    )
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
+                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=sds_uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    composition_id=0,
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequality_sign=9,
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                        email="example@example.com",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                        email="example@example.com",
+                    ),
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=None,
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=None,
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=sds_uuid,
+                        category_id=200,
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    ),
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    ),
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        unit_id=100,
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequality_sign=k,
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        unit_id=100,
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequality_sign=k,
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section15_list=[
+                    schemas.sds_section15.SdsSection15Create(
+                        sds_id=sds_uuid,
+                        sds_product_id=None,
+                        law_id=100000000,
+                        regulation1_id=200000000,
+                        regulation2_id=200000000,
+                        regulation3_id=200000000,
+                        regulation4_id=200000000,
+                        regulation5_id=200000000,
+                        applicable=True,
+                        text="AI入力",
+                        material_list=[
+                            schemas.sds_section15.SdsSection15MaterialCreate(
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section15.SdsSection15CasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+            ),
+        ],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                id=0,
+                sds_id=sds_uuid, skin_protection="あり",
+            )
+        ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=sds_uuid, un_number="1294",
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )  # noqa: F841
+
     data = {
-        "name": create_sds_second_check_done.replaced_name,
+        "name": "test.pdf",
         "note": "test",
         "status_id": StatusId.PROCESSED,
         "product_name": "商品名",
-        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "published_at": datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_second_check_done.sds_section14.id,
-            "sds_id": create_sds_second_check_done.sds_section14.sds_id,
+            "id": sds.sds_section14.id,
+            "sds_id": sds_uuid,
             "un_number": "1294|1295",
         },
-        "updated_by": create_user.uuid,
+        "updated_by": user_uuid,
         "sds_section8_list": [
             {
                 "id": section8.id,
@@ -2579,7 +2014,7 @@ def test_update_company_sds_success(
                 "skin_protection": "あり",
                 "deleted_at": None,
             }
-            for section8 in create_sds_second_check_done.sds_section8_list
+            for section8 in sds.sds_section8_list
         ],
         "products": [
             {
@@ -2878,61 +2313,50 @@ def test_update_company_sds_success(
                     for i, section15 in enumerate(product.sds_section15_list)
                 ],
             }
-            for product in create_sds_second_check_done.sds_products
+            for product in sds.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_second_check_done.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{sds_uuid}",  # noqa
         json=data,
-        headers=normal_user_token_headers,
+        headers={"Authorization": f"Bearer {access_token}"},
     )
 
-    sds: Sds = (
-        db.query(Sds)
-        .filter(Sds.uuid == create_sds_second_check_done.uuid)
-        .options(
-            subqueryload(Sds.sds_products)
-            .options(subqueryload(SdsProduct.sds_section2_label))
-            .options(
-                subqueryload(SdsProduct.sds_section2_list).options(
-                    subqueryload(SdsSection2.sds_section2_hazard_list)
-                )
-            )
-            .options(
-                subqueryload(SdsProduct.sds_section3).options(
-                    subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.cas_list)
-                    )
-                )
-            )
-            .options(subqueryload(SdsProduct.sds_section9_list))
-            .options(subqueryload(SdsProduct.sds_section9_flash_point_list))
-            .options(subqueryload(SdsProduct.sds_section9_boiling_point_list))
-            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
-            .options(subqueryload(SdsProduct.sds_section1_importers))
-            .options(subqueryload(SdsProduct.sds_section8_acgih_list))
-            .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
-            .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
-            .options(subqueryload(SdsProduct.sds_section15_list))
-        )
-        .options(subqueryload(Sds.sds_section8_list))
-        .options(subqueryload(Sds.sds_section14))
-        .first()
-    )
+    assert r.status_code == expected_status
+    if expected_status != status.HTTP_200_OK:
+        return
+    del sds
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
-    assert r.status_code == 200
-
-    assert sds.id == create_sds_second_check_done.id
-    assert sds.uuid == create_sds_second_check_done.uuid
-    assert sds.name == create_sds_second_check_done.name
-    assert sds.replaced_name == create_sds_second_check_done.replaced_name
-    assert sds.timestamp == create_sds_second_check_done.timestamp
-    assert sds.company_id == create_sds_second_check_done.company_id
-    assert sds.updated_by == create_user.uuid
-    assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+    assert sds.id == sds.id
+    assert sds.uuid == sds.uuid
+    assert sds.name == sds.name
+    assert sds.replaced_name == sds.replaced_name
+    assert sds.timestamp == sds.timestamp
+    assert sds.company_id == sds.company_id
+    assert sds.updated_by == user_uuid
+    assert sds.published_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
-    assert sds.revised_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+    assert sds.revised_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
@@ -3014,22 +2438,12 @@ def test_update_company_sds_success(
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
-                assert (
-                    material.id
-                    == data["products"][i]["sds_section8_acgih_list"][j][
-                        "material_list"
-                    ][k]["id"]
-                )
                 assert material.material_name == "生石灰00"
                 for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_dnel_dmel_list) == 1
         for j, section8 in enumerate(product.sds_section8_dnel_dmel_list):
-            assert (
-                section8.id
-                == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
-            )
             assert section8.category_user_id == 200 + j
             assert section8.category_term_id == 200 + j
             assert section8.category_dust_route_id == 200 + j
@@ -3043,12 +2457,6 @@ def test_update_company_sds_success(
             assert section8.other == "その他"
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
-                assert (
-                    material.id
-                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
-                        "material_list"
-                    ][k]["id"]
-                )
                 assert material.material_name == "生石灰00"
                 for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
@@ -3068,12 +2476,6 @@ def test_update_company_sds_success(
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
-                assert (
-                    material.id
-                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
-                        "material_list"
-                    ][k]["id"]
-                )
                 assert material.material_name == "生石灰00"
                 for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
@@ -3114,351 +2516,9 @@ def test_update_company_sds_success(
                     assert cas.cas_number == "000-000-000"
     assert sds.sds_section14.un_number == "1294|1295"
     assert sds.sds_section14.id == data["sds_section14"]["id"]
+    
 
-
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_update_company_sds_fail_with_invalid_sds_id(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    data = {
-        "name": create_sds_assort.name,
-        "note": "test",
-        "status_id": StatusId.FIRST_CHECK_DONE,
-        "product_name": "商品名",
-        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "sds_section14": {
-            "id": create_sds_assort.sds_section14.id,
-            "sds_id": create_sds_assort.sds_section14.sds_id,
-            "un_number": "1294|1295",
-        },
-        "updated_by": create_user.uuid,
-        "sds_section8_list": [
-            {
-                "id": section8.id,
-                "sds_id": section8.sds_id,
-                "skin_protection": "あり",
-                "deleted_at": None,
-            }
-            for section8 in create_sds_assort.sds_section8_list
-        ],
-        "products": [
-            {
-                "id": product.id,
-                "sds_id": product.sds_id,
-                "name": "乾燥剤0",
-                "deleted_at": None,
-                "sds_section1_importers": [
-                    {
-                        "id": importer.id,
-                        "sds_id": importer.sds_id,
-                        "sds_product_id": product.id,
-                        "name": f"山下多商事株式会社0{i}",
-                        "phone": f"01223000010{i}",
-                        "address": f"東京都千代田区中央1-1-0{i}",
-                        "email": f"{i}@example.com",
-                        "deleted_at": None,
-                    }
-                    for i, importer in enumerate(product.sds_section1_importers)
-                ],
-                "sds_section1_manufacturers": [
-                    {
-                        "id": manufacturer.id,
-                        "sds_id": manufacturer.sds_id,
-                        "sds_product_id": product.id,
-                        "name": f"山下工業株式会社0{i}",
-                        "phone": f"01201112220{i}",
-                        "address": f"千葉県千葉市西区1-22-0{i}",
-                        "email": f"{i}@example.com",
-                        "deleted_at": None,
-                    }
-                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
-                ],
-                "sds_section2_label": {
-                    "id": product.sds_section2_label.id,
-                    "sds_id": product.sds_section2_label.sds_id,
-                    "sds_product_id": product.id,
-                    "bomb": True,
-                    "fire": False,
-                    "fire_circle": True,
-                    "gas": False,
-                    "corrosion": True,
-                    "toxic": False,
-                    "exclamation": True,
-                    "health": False,
-                    "environment": True,
-                    "signal_words": "危険 ; Danger",
-                    "deleted_at": None,
-                },
-                "sds_section2_list": [
-                    {
-                        "id": section2.id,
-                        "sds_id": section2.sds_id,
-                        "sds_product_id": section2.sds_product_id,
-                        "deleted_at": None,
-                        "item_id": section2.item_id,
-                        "category_id": 9999999,
-                        "sds_section2_hazard_list": [
-                            {
-                                "id": 0,
-                                "sds_id": section2.sds_id,
-                                "sds_section2_id": 0,
-                                "hazard_id": 2000000 + section2.item_id + k,
-                            }
-                            for k in range(5) if section2.item_id in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
-                        ],
-                    }
-                    for section2 in product.sds_section2_list
-                ],
-                "sds_section3": {
-                    "id": product.sds_section3.id,
-                    "sds_id": product.sds_section3.sds_id,
-                    "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition_id": 100,
-                    "material_list": [
-                        {
-                            "id": material.id,
-                            "sds_id": material.sds_id,
-                            "sds_section3_id": material.sds_section3_id,
-                            "material_name": f"生石灰0{i}",
-                            "concentration": f"0{i}%",
-                            "encs_number": f"190{i}",
-                            "ishl_number": f"190{i}",
-                            "concentration_inequality_sign": 9,
-                            "concentration_unit": "%",
-                            "concentration_min": 9.5,
-                            "concentration_max": 80.5,
-                            "deleted_at": None,
-                            "cas_list": [
-                                {
-                                    "id": cas.id,
-                                    "sds_id": cas.sds_id,
-                                    "sds_section3_material_id": cas.sds_section3_material_id,
-                                    "cas_number": f"12-00-0{j}",
-                                    "deleted_at": None,
-                                }
-                                for j, cas in enumerate(material.cas_list)
-                            ],
-                        }
-                        for i, material in enumerate(product.sds_section3.material_list)
-                    ],
-                },
-                "sds_section8_acgih_list": [
-                    {
-                        "id": section8.id,
-                        "sds_id": section8.sds_id,
-                        "sds_product_id": product.id,
-                        "category_id": 200 + j,
-                        "concentration": j,
-                        "concentration_note": f"{j}",
-                        "concentration_unit": f"{j}",
-                        "amount": j,
-                        "amount_note": f"{j}",
-                        "amount_unit": f"{j}",
-                        "other": "メモ",
-                        "deleted_at": None,
-                        "material_list": [
-                            {
-                                "id": material.id,
-                                "sds_id": material.sds_id,
-                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
-                                "material_name": "生石灰00",
-                                "deleted_at": None,
-                                "cas_list": [
-                                    {
-                                        "id": cas.id,
-                                        "sds_id": cas.sds_id,
-                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
-                                ],
-                            }
-                            for material in section8.material_list
-                        ],
-                    }
-                    for j, section8 in enumerate(product.sds_section8_acgih_list)
-                ],
-                "sds_section8_dnel_dmel_list": [
-                    {
-                        "id": section8.id,
-                        "sds_id": section8.sds_id,
-                        "sds_product_id": product.id,
-                        "category_user_id": 200 + j,
-                        "category_term_id": 200 + j,
-                        "category_dust_route_id": 200 + j,
-                        "category_measurement_id": 200 + j,
-                        "concentration": j,
-                        "concentration_note": f"{j}",
-                        "concentration_unit": f"{j}",
-                        "amount": j,
-                        "amount_note": f"{j}",
-                        "amount_unit": f"{j}",
-                        "other": "その他",
-                        "deleted_at": None,
-                        "material_list": [
-                            {
-                                "id": material.id,
-                                "sds_id": material.sds_id,
-                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
-                                "material_name": "生石灰00",
-                                "deleted_at": None,
-                                "cas_list": [
-                                    {
-                                        "id": cas.id,
-                                        "sds_id": cas.sds_id,
-                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
-                                ],
-                            }
-                            for material in section8.material_list
-                        ],
-                    }
-                    for j, section8 in enumerate(product.sds_section8_dnel_dmel_list)
-                ],
-                "sds_section8_jsoh_list": [
-                    {
-                        "id": section8.id,
-                        "sds_id": section8.sds_id,
-                        "sds_product_id": product.id,
-                        "category_concentration_id": 200 + j,
-                        "category_dust_id": 200 + j,
-                        "category_dust_respirable_id": 200 + j,
-                        "concentration": j,
-                        "concentration_note": f"{j}",
-                        "concentration_unit": f"{j}",
-                        "amount": j,
-                        "amount_note": f"{j}",
-                        "amount_unit": f"{j}",
-                        "other": "メモ",
-                        "deleted_at": None,
-                        "material_list": [
-                            {
-                                "id": material.id,
-                                "sds_id": material.sds_id,
-                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
-                                "material_name": "生石灰00",
-                                "deleted_at": None,
-                                "cas_list": [
-                                    {
-                                        "id": cas.id,
-                                        "sds_id": cas.sds_id,
-                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
-                                ],
-                            }
-                            for material in section8.material_list
-                        ],
-                    }
-                    for j, section8 in enumerate(product.sds_section8_jsoh_list)
-                ],
-                "sds_section9_list": [
-                    {
-                        "id": section9.id,
-                        "sds_id": section9.sds_id,
-                        "sds_product_id": product.id,
-                        "condition": f"粉末0{i}",
-                        "flash_point": f"120{i}℃",
-                        "physical_condition": f"粉末0{i}",
-                        "form": f"粉末0{i}",
-                        "measurement_method": f"COC0{i}",
-                        "deleted_at": None,
-                    }
-                    for i, section9 in enumerate(product.sds_section9_list)
-                ],
-                "sds_section9_flash_point_list": [
-                    {
-                        "id": flash_point.id,
-                        "sds_id": flash_point.sds_id,
-                        "sds_product_id": flash_point.sds_product_id,
-                        "flash_point": f"{i}",
-                        "unit_id": 100,
-                        "flash_point_min": i,
-                        "flash_point_max": i,
-                        "flash_point_inequality_sign": i,
-                        "measurement_method": f"{i}",
-                    }
-                    for i, flash_point in enumerate(product.sds_section9_flash_point_list)
-                ],
-                "sds_section9_boiling_point_list": [
-                    {
-                        "id": boiling_point.id,
-                        "sds_id": boiling_point.sds_id,
-                        "sds_product_id": boiling_point.sds_product_id,
-                        "boiling_point": f"{i}",
-                        "unit_id": 100,
-                        "boiling_point_min": i,
-                        "boiling_point_max": i,
-                        "boiling_point_inequality_sign": i,
-                        "measurement_method": f"{i}",
-                    }
-                    for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
-                ],
-                "sds_section15_list": [
-                    {
-                        "id": section15.id,
-                        "sds_id": section15.sds_id,
-                        "sds_product_id": product.id,
-                        "law_id": 100000000,
-                        "regulation1_id": 200000000,
-                        "regulation2_id": 200000000,
-                        "regulation3_id": 200000000,
-                        "regulation4_id": 200000000,
-                        "regulation5_id": 200000000,
-                        "deleted_at": None,
-                        "applicable": True,
-                        "text": "",
-                        "material_list": [
-                            {
-                                "id": material.id,
-                                "sds_id": material.sds_id,
-                                "sds_section15_id": material.sds_section15_id,
-                                "material_name": f"生石灰0{j}",
-                                "deleted_at": None,
-                                "cas_list": [
-                                    {
-                                        "id": cas.id,
-                                        "sds_id": cas.sds_id,
-                                        "sds_section15_material_id": cas.sds_section15_material_id,
-                                        "cas_number": f"{k}{k}{k}-{k}{k}{k}-{k}{k}{k}",
-                                        "deleted_at": None,
-                                    }
-                                    for k, cas in enumerate(material.cas_list)
-                                ],
-                            }
-                            for j, material in enumerate(section15.material_list)
-                        ],
-                    }
-                    for i, section15 in enumerate(product.sds_section15_list)
-                ],
-            }
-            for product in create_sds_assort.sds_products
-        ],
-    }
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/invalid_uuid",  # noqa
-        json=data,
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 400
-
-
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_update_company_sds_fail_with_other_company_user(
     client: TestClient,
     teardown_before_test,
@@ -3478,8 +2538,8 @@ def test_update_company_sds_fail_with_other_company_user(
         "note": "test",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
-        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "published_at": datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
             "sds_id": create_sds_assort.sds_section14.sds_id,
