@@ -110,7 +110,7 @@
                   :class="`mr-3 ${!hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'disabled-icon' : 'action-icon'}`"
                   v-bind="attrs"
                   v-on="on"
-                  @click.stop="emits('exportCreateSimpleV3', item.uuid)">mdi-file-document-check-outline</v-icon>
+                  @click.stop="exportCreateSimpleV3(item.uuid)">mdi-file-document-check-outline</v-icon>
               </template>
               <span>CREATE SIMPLE v3.0.2を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
             </v-tooltip>
@@ -131,7 +131,7 @@
                   :class="`mr-3 ${!hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'disabled-icon' : 'action-icon'}`"
                   v-bind="attrs"
                   v-on="on"
-                  @click.stop="emits('exportCreateSimple', item.uuid)">mdi-file-document-check-outline</v-icon>
+                  @click.stop="exportCreateSimple(item.uuid)">mdi-file-document-check-outline</v-icon>
               </template>
               <span>CREATE SIMPLE v2.5.1を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
             </v-tooltip>
@@ -304,10 +304,16 @@ const fetchItems = () => {
 };
 
 const exportCreateSimple = (sdsId: string) => {
+  if (!hasPermission(P.CREATE_SIMPLE_DOWNLOAD)) {
+    return;
+  }
   emits('exportCreateSimple', sdsId);
 };
 
 const exportCreateSimpleV3 = (sdsId: string) => {
+  if (!hasPermission(P.CREATE_SIMPLE_DOWNLOAD)) {
+    return;
+  }
   emits('exportCreateSimpleV3', sdsId);
 };
 
