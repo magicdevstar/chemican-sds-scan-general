@@ -220,14 +220,12 @@ def update_company_department(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     department_id: str = "",
-    name: str = Body("", embed=True),
+    name: str = Body(default="", embed=True, min_length=1),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     try:
-        if name == "":
-            return JSONResponse(status_code=400, content="Bad Request",)
-
         dept = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
         if dept is None:
             return JSONResponse(status_code=400, content="Bad Request", )
