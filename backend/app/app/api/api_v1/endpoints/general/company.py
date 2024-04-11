@@ -611,6 +611,7 @@ def create_company_whitelist_ip(
     name: str = Body("", embed=True),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     """
     Args:
@@ -705,6 +706,7 @@ def delete_company_whitelist_ip(
     ip_address: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     """
     Args:
