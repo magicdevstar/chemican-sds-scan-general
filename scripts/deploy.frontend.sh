@@ -9,7 +9,7 @@ if [ "$1" = "prod" ]; then
     # 環境変数の取得のためにGoogle Cloudにログインする
     gcloud auth login
   fi
-  gcloud config set project sds-ocr
+  gcloud config set project sds-scan
   # 環境変数の読み込み
   echo "環境変数を読み込んでいます..."
   source scripts/load_frontend_env.sh
