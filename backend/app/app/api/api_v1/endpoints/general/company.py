@@ -339,10 +339,11 @@ def create_company_user(
     departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
-    role_id: int = Body(default=RoleId.USER_VIEWER),
+    role_id: int = Body(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     """
     Args:
@@ -355,7 +356,6 @@ def create_company_user(
         position(str): 招待したユーザーのposition
         phone(str): 招待したユーザーのphone
         role_id(int): 招待したユーザーのrole_id
-        password(str): 招待したユーザーのpassword
     Returns:
         None
     """
@@ -526,16 +526,12 @@ def update_company_user_role(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
-    role_id: int = Body(default=RoleId.USER_VIEWER, embed=True),
+    role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     try:
-        # general からは admin の権限には変更できないようにする
-        role = RoleId(role_id)
-        if role not in [RoleId.USER_VIEWER, RoleId.USER_EDITOR, RoleId.USER_ADMIN]:
-            return JSONResponse(status_code=400, content="Bad Request",)
-
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
             return JSONResponse(status_code=400, content="Bad Request",)
