@@ -3714,9 +3714,82 @@ def test_delete_company_department(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/departments/{department_id}",  # noqa
         headers={"Authorization": f"Bearer {access_token}"},
     )
-    department = r.json()
 
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
         departments = db.query(Department).filter(Department.company_id == company_uuid).filter(Department.deleted_at.is_(None)).all()
         assert len(departments) == 0
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_get_company_sds_export(
+    client: TestClient,
+    teardown_before_test,
+    role_id,
+    expected_status,
+    db: Session,
+    teardown,
+    mocker,
+) -> None:
+    # backgrount_tasksのmock
+    mocker.patch(
+        "fastapi.BackgroundTasks.add_task",
+        return_value="",
+    )
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export",
+        headers={
+            "Authorization": f"Bearer {access_token}",
+        },
+    )
+    assert r.status_code == expected_status

@@ -1807,7 +1807,8 @@ async def get_sds_export(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    sds_uuid_list: Optional[List[str]] = Query(default=None)
+    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    sds_uuid_list: Optional[List[str]] = Query(default=None),
 ) -> Any:
     try:
         if sds_uuid_list is not None:
