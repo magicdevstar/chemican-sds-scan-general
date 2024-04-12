@@ -49,37 +49,6 @@ def test_get_dynamic_list_results_success_with_normal_user(
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_export_dynamic_list_result_success(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_first_check_done,
-    create_dynamic_list_results,
-    normal_user_token_headers,
-    db,
-) -> None:
-    dynamic_list_id = create_dynamic_list_results.dynamic_list_id
-
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/dynamic_list_results/{dynamic_list_id}/export",
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 200
-    assert "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" in r.headers["Content-Type"]
-    assert f"dynamic_list_result_{dynamic_list_id}.xlsx" in r.headers["Content-Disposition"]
-
-    # Excelファイルの内容を確認
-    excel_file = BytesIO(r.content)
-    workbook = load_workbook(excel_file)
-    worksheet = workbook.active
-
-    # 例: シートのB2セルの値を確認
-    assert worksheet["B2"].value == "test.pdf"
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_post_dynamic_list_results_success_with_normal_user(
     client: TestClient,
     teardown_before_test,
@@ -549,3 +518,14 @@ def test_export_dynamic_list_result(
     )
 
     assert r.status_code == expected_status
+    if expected_status == status.HTTP_200_OK:
+        assert "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" in r.headers["Content-Type"]
+        assert f"dynamic_list_result_{dynamic_list.id}.xlsx" in r.headers["Content-Disposition"]
+
+        # Excelファイルの内容を確認
+        excel_file = BytesIO(r.content)
+        workbook = load_workbook(excel_file)
+        worksheet = workbook.active
+
+        # 例: シートのB2セルの値を確認
+        assert worksheet["B2"].value == "test.pdf"

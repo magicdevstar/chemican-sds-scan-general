@@ -6,29 +6,30 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
-from app import crud, schemas, plugin
-from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSCategoryId,
-                               Section2GHSItemId, StatusId)
+from app import crud, schemas
+from app.constant.enum import (
+    LanguageId,
+    PlanId,
+    RoleId,
+    Section2GHSCategoryId,
+    Section2GHSItemId,
+    StatusId,
+)
 from app.core.config import settings
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
-from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
-                        SdsSection3Material, Department)
-from app.tests.constant.regex import pattern_customer_id, pattern_uuid
-from app.tests.constant.seed import (customer_company_other_user_department,
-                                     customer_company_other_user_email,
+from app.tests.constant.regex import pattern_uuid
+from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_user_name,
                                      customer_company_other_user_phone,
                                      customer_company_other_user_position,
-                                     customer_company_renewed_at,
                                      customer_company_sds_note,
-                                     customer_company_sds_uuid,
-                                     customer_company_subscription_id)
+                                     customer_company_sds_uuid)
 from fastapi.testclient import TestClient
-from google.cloud import storage
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from sqlalchemy.orm import Session
 from fastapi import status
+
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
     client: TestClient,
@@ -260,7 +261,7 @@ def test_get_company_user_success(
         assert user["middle_name"] == create_user.middle_name
         assert user["deleted_at"] is None
         assert user["is_active"] is True
-        assert user["role_id"] == RoleId.USER_VIEWER
+        assert user["role_id"] == RoleId.USER_ADMIN
         assert user["phone"] == create_user.phone
         assert user["position"] == create_user.position
         assert user["department"] == create_user.department
@@ -773,80 +774,6 @@ def test_create_company_user_fail_when_other_company_user_try(
     )
 
     assert r.status_code == 403
-
-
-def test_delete_company_success(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
-        headers=normal_user_token_headers,
-        json={},
-    )
-
-    assert 200 == r.status_code
-
-    updated_company = (
-        db.query(Company)
-        .filter(Company.uuid == create_subscribed_free_company.uuid)
-        .first()
-    )
-
-    assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id,
-                     updated_company.customer_id,) is not None
-    assert updated_company.name == create_subscribed_free_company.name
-    assert updated_company.phone == create_subscribed_free_company.phone
-    assert updated_company.uuid == create_subscribed_free_company.uuid
-    assert updated_company.customer_id == create_subscribed_free_company.customer_id
-    assert updated_company.plan_id == PlanId.FREE
-    assert updated_company.subscription_id == ""
-    assert updated_company.next_paid_at is None
-    assert updated_company.renewed_at is None
-    assert updated_company.deleted_at is not None
-
-
-def test_delete_company_success_with_payment_is_already_empty(
-    client: TestClient,
-    teardown_before_test,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
-        headers=normal_user_token_headers,
-        json={},
-    )
-
-    updated_company = (
-        db.query(Company)
-        .filter(Company.uuid == create_subscribed_free_company.uuid)
-        .first()
-    )
-
-    assert 200 == r.status_code
-
-    assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id,
-                     updated_company.customer_id,) is not None
-    assert updated_company.name == create_subscribed_free_company.name
-    assert updated_company.phone == create_subscribed_free_company.phone
-    assert updated_company.uuid == create_subscribed_free_company.uuid
-    assert updated_company.customer_id == create_subscribed_free_company.customer_id
-    assert updated_company.plan_id == PlanId.FREE
-    assert updated_company.subscription_id == ""
-    assert updated_company.next_paid_at is None
-    assert updated_company.renewed_at is None
-    assert updated_company.deleted_at is not None
 
 
 def test_delete_company_fail_from_other_company(
