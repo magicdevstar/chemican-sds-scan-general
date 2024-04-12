@@ -554,6 +554,7 @@ def update_company(
     phone: str = Body(..., min_length=1),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     """
     Args:

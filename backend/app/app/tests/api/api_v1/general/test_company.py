@@ -288,17 +288,24 @@ def test_get_company_user_fail_request_from_other_company(
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
-    ["name", "phone", "expected_status"],
+    ["role_id", "name", "phone", "expected_status"],
     [
-      pytest.param("株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
-      pytest.param("", "+81309876543", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("株式会社ABC", "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, "", "+81309876543", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.MANAGER, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company(
     client: TestClient,
     teardown_before_test,
     mock_slack_notification,
+    role_id,
     name,
     phone,
     expected_status,
@@ -330,7 +337,7 @@ def test_update_company(
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
-        role_id=RoleId.USER_ADMIN,
+        role_id=role_id,
         phone="03-1111-1111",
         position="-",
         department="-",
