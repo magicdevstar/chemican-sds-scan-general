@@ -130,7 +130,8 @@ def read_dynamic_list(
 def request_dynamic_list(
     company_name: str = Body(...),
     description: str = Body(...),
-    current_user: User = Depends(deps.is_whitelist_ip_return_user)
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     """
 
