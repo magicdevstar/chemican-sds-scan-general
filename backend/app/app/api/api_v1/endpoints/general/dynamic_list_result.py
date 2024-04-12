@@ -96,6 +96,7 @@ def export_dynamic_list_result(
     dynamic_list_id: int,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
 ) -> Any:
     try:
         dynamic_list = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
