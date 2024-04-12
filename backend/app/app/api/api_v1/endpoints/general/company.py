@@ -745,6 +745,7 @@ def delete_company(
     company_id: str = Path(...),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -817,6 +818,7 @@ async def post_sdses(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -985,6 +987,7 @@ async def post_sds_get_signed_url(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1097,6 +1100,7 @@ async def update_sds(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
