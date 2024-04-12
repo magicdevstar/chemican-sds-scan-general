@@ -1031,6 +1031,7 @@ def delete_company_sdses(
     sds_uuid_list: list[str] = Form(...),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
 ) -> Any:
     """
     Args:

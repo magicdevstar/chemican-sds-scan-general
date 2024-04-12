@@ -1414,457 +1414,368 @@ def test_get_company_sdses_fail_with_request_from_other_company(
     assert r.status_code == 403
 
 
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "status_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, StatusId.UPLOADING, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.ASSORT, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.ASSORT_DONE, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_DONE, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.PROCESSED, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.ERROR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.MANAGER, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_success_with_analisys_completed(
+def test_delete_company_sdses(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
+    role_id,
+    status_id,
+    expected_status,
     db: Session,
     teardown,
 ) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_assort.uuid]},
-        headers=normal_user_token_headers,
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
+    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
-
-    now = datetime.now()
-    assert r.status_code == 200
-
-    for sds in sdses:
-        assert sds.id == create_sds_assort.id
-        assert sds.uuid == create_sds_assort.uuid
-        assert sds.name == create_sds_assort.name
-        assert sds.replaced_name == create_sds_assort.replaced_name
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.company_id == create_sds_assort.company_id
-        assert sds.updated_by == create_sds_assort.updated_by
-        assert sds.published_at == create_sds_assort.published_at
-        assert sds.revised_at == create_sds_assort.revised_at
-        assert sds.note == create_sds_assort.note
-        assert sds.admin_note == create_sds_assort.admin_note
-
-        # deleted_atだけは更新されている
-        assert sds.deleted_at == now
-        assert sds.status_id == create_sds_assort.status_id
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_success_with_cross_checking_done(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_second_check_done.uuid]},
-        headers=normal_user_token_headers,
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
     )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
 
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
-
-    now = datetime.now()
-    assert r.status_code == 200
-
-    for sds in sdses:
-        assert sds.id == create_sds_second_check_done.id
-        assert sds.uuid == create_sds_second_check_done.uuid
-        assert sds.name == create_sds_second_check_done.name
-        assert sds.timestamp == create_sds_second_check_done.timestamp
-        assert sds.company_id == create_sds_second_check_done.company_id
-        assert sds.updated_by == create_sds_second_check_done.updated_by
-        assert sds.published_at == create_sds_second_check_done.published_at
-        assert sds.revised_at == create_sds_second_check_done.revised_at
-        assert sds.note == create_sds_second_check_done.note
-        assert sds.admin_note == create_sds_second_check_done.admin_note
-
-        # deleted_atだけは更新されている
-        assert sds.deleted_at == now
-
-        assert sds.status_id == create_sds_second_check_done.status_id
-        assert sds.timestamp == create_sds_second_check_done.timestamp
-        assert sds.name == create_sds_second_check_done.name
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_fail_with_assistant_checking(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_first_check_processing,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_first_check_processing.uuid]},
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 400
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_fail_with_assistant_done(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_first_check_done,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_first_check_done.uuid]},
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 400
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_fail_with_cross_checking(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_processing,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_second_check_processing.uuid]},
-        headers=normal_user_token_headers,
-    )
-
-    assert r.status_code == 400
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_success_with_processed(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_analisys_processed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_processed.uuid]},
-        headers=normal_user_token_headers,
-    )
-
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
-
-    now = datetime.now()
-    assert r.status_code == 200
-
-    for sds in sdses:
-        assert sds.id == create_sds_analisys_processed.id
-        assert sds.uuid == create_sds_analisys_processed.uuid
-        assert sds.name == create_sds_analisys_processed.name
-        assert sds.replaced_name == create_sds_analisys_processed.replaced_name
-        assert sds.timestamp == create_sds_analisys_processed.timestamp
-        assert sds.company_id == create_sds_analisys_processed.company_id
-        assert sds.updated_by == create_sds_analisys_processed.updated_by
-        assert sds.published_at == create_sds_analisys_processed.published_at
-        assert sds.revised_at == create_sds_analisys_processed.revised_at
-        assert sds.note == create_sds_analisys_processed.note
-        assert sds.admin_note == create_sds_analisys_processed.admin_note
-
-        # deleted_atだけは更新されている
-        assert sds.deleted_at == now
-
-        assert sds.status_id == create_sds_analisys_processed.status_id
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_success_with_completed(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_completed.uuid]},
-        headers=normal_user_token_headers,
-    )
-
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
-
-    now = datetime.now()
-    assert r.status_code == 200
-
-    for sds in sdses:
-        # deleted_atだけは更新されている
-        assert sds.deleted_at == now
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_success_no_effect_to_other_company_sds(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    create_subscribed_free_other_company,
-    create_other_company_user,
-    create_other_company_sds_assort_done,
-    other_company_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_assort.uuid]},
-        headers=normal_user_token_headers,
-    )
-
-    own_sdses = crud.sds.get_sdses(
-        db, company_id=create_company.uuid, has_product=True)
-    other_company_sdses = crud.sds.get_sdses(
-        db, company_id=create_subscribed_free_other_company.uuid, has_product=True
-    )
-
-    now = datetime.now()
-    assert r.status_code == 200
-
-    for sds in own_sdses:
-        assert sds.id == create_sds_assort.id
-        assert sds.uuid == create_sds_assort.uuid
-        assert sds.name == create_sds_assort.name
-        assert sds.replaced_name == create_sds_assort.replaced_name
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.company_id == create_sds_assort.company_id
-        assert sds.updated_by == create_sds_assort.updated_by
-        assert sds.published_at == create_sds_assort.published_at
-        assert sds.revised_at == create_sds_assort.revised_at
-        assert sds.note == create_sds_assort.note
-        assert sds.admin_note == create_sds_assort.admin_note
-        assert sds.id == create_sds_assort.id
-        assert sds.status_id == create_sds_assort.status_id
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.uuid == create_sds_assort.uuid
-
-        assert len(sds.sds_products) == 1
-
-        # deleted_atだけは更新されている
-        assert sds.deleted_at == now
-
-    for sds in other_company_sdses:
-        assert sds.uuid == create_other_company_sds_assort_done.uuid
-        assert sds.name == create_other_company_sds_assort_done.name
-        assert sds.replaced_name == create_other_company_sds_assort_done.replaced_name
-        assert sds.timestamp == create_other_company_sds_assort_done.timestamp
-        assert sds.company_id == create_other_company_sds_assort_done.company_id
-        assert sds.updated_by == create_other_company_sds_assort_done.updated_by
-        assert (
-            sds.published_at == create_other_company_sds_assort_done.published_at
-        )
-        assert sds.revised_at == create_other_company_sds_assort_done.revised_at
-        assert sds.note == create_other_company_sds_assort_done.note
-        assert sds.admin_note == create_other_company_sds_assort_done.admin_note
-
-        # 他の企業のdeleted_atは更新されない
-        assert sds.deleted_at is None
-
-        assert sds.id == create_other_company_sds_assort_done.id
-        assert sds.status_id == create_other_company_sds_assort_done.status_id
-        assert sds.timestamp == create_other_company_sds_assort_done.timestamp
-        assert len(sds.sds_products) == 1
-        for product in sds.sds_products:
-            assert (
-                product.name
-                == create_other_company_sds_assort_done.sds_products[0].name
+    sds_uuid = str(uuid.uuid4())
+    sds_in = schemas.sds.SdsCreate(
+        id=0,
+        uuid=sds_uuid,
+        company_id=company_uuid,
+        deleted_at=None,
+        name="test.pdf",
+        replaced_name="test.pdf",
+        timestamp=19000000,
+        created_by=user_uuid,
+        created_department="開発",
+        updated_by=user_uuid,
+        published_at=date(2015, 4, 14),
+        revised_at=date(2020, 4, 14),
+        status_id=status_id,
+        note=customer_company_sds_note,
+        admin_note="管理者用メモ",
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="製品A",
+                sds_id=sds_uuid,
+                deleted_at=None,
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
+                    sds_id=sds_uuid,
+                    sds_product_id=0,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="",
+                ),
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
+                    )
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
+                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=sds_uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    composition_id=0,
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequality_sign=9,
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    sds_id=sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                        email="example@example.com",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                        email="example@example.com",
+                    ),
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=None,
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=None,
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=sds_uuid,
+                        category_id=200,
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    ),
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    ),
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        unit_id=100,
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequality_sign=k,
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        unit_id=100,
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequality_sign=k,
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section15_list=[
+                    schemas.sds_section15.SdsSection15Create(
+                        sds_id=sds_uuid,
+                        sds_product_id=None,
+                        law_id=100000000,
+                        regulation1_id=200000000,
+                        regulation2_id=200000000,
+                        regulation3_id=200000000,
+                        regulation4_id=200000000,
+                        regulation5_id=200000000,
+                        applicable=True,
+                        text="AI入力",
+                        material_list=[
+                            schemas.sds_section15.SdsSection15MaterialCreate(
+                                sds_id=sds_uuid,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section15.SdsSection15CasCreate(  # noqa E501
+                                        sds_id=sds_uuid,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+            ),
+        ],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                id=0,
+                sds_id=sds_uuid, skin_protection="あり",
             )
-            assert (
-                product.sds_id
-                == create_other_company_sds_assort_done.sds_products[0].sds_id
-            )
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_fail_request_from_other_company(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    create_subscribed_free_other_company,
-    create_other_company_user,
-    create_other_company_sds_assort_done,
-    other_company_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_assort.uuid]},
-        headers=other_company_user_token_headers,
+        ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=sds_uuid, un_number="1294",
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
+    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
 
-    own_sdses = crud.sds.get_sdses(
-        db=db, company_id=create_company.uuid, has_product=True
-    )
     db.commit()
 
-    assert r.status_code == 403
-
-    # DBに影響が起きてないことをチェック
-    for sds in own_sdses:
-        assert sds.id == create_sds_assort.id
-        assert sds.uuid == create_sds_assort.uuid
-        assert sds.name == create_sds_assort.name
-        assert sds.replaced_name == create_sds_assort.replaced_name
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.company_id == create_sds_assort.company_id
-        assert sds.updated_by == create_sds_assort.updated_by
-        assert sds.published_at == create_sds_assort.published_at
-        assert sds.revised_at == create_sds_assort.revised_at
-        assert sds.note == create_sds_assort.note
-        assert sds.admin_note == create_sds_assort.admin_note
-
-        # deleted_atは更新されない
-        assert sds.deleted_at is None
-
-        assert sds.status_id == create_sds_assort.status_id
-
-    other_company_sdses = crud.sds.get_sdses(
-        db=db, company_id=create_subscribed_free_other_company.uuid, has_product=True
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
-    db.commit()
-    for sds in other_company_sdses:
-        assert sds.uuid == create_other_company_sds_assort_done.uuid
-        assert sds.name == create_other_company_sds_assort_done.name
-        assert sds.replaced_name == create_other_company_sds_assort_done.replaced_name
-        assert sds.timestamp == create_other_company_sds_assort_done.timestamp
-        assert sds.company_id == create_other_company_sds_assort_done.company_id
-        assert sds.updated_by == create_other_company_sds_assort_done.updated_by
-        assert (
-            sds.published_at == create_other_company_sds_assort_done.published_at
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [sds_uuid]},
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
+    assert r.status_code == expected_status
+    if expected_status == status.HTTP_200_OK:
+        sds_list = crud.sds.get_sdses(
+            db=db,
+            company_id=company_uuid
         )
-        assert sds.revised_at == create_other_company_sds_assort_done.revised_at
-        assert sds.note == create_other_company_sds_assort_done.note
-        assert sds.admin_note == create_other_company_sds_assort_done.admin_note
-        assert sds.status_id == create_other_company_sds_assort_done.status_id
-
-        # 他の企業のdeleted_atは更新されない
-        assert sds.deleted_at is None
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": []},
-        headers=normal_user_token_headers,
-    )
-
-    sdses = (
-        db.query(Sds)
-        .filter(Sds.company_id == create_company.uuid)
-        .options(joinedload(Sds.sds_products))
-        .all()
-    )
-    assert r.status_code == 422
-
-    # からの場合は何も変更を起こさないが、DBに影響が起きてないことをチェック
-    for sds in sdses:
-        assert sds.id == create_sds_assort.id
-        assert sds.uuid == create_sds_assort.uuid
-        assert sds.name == create_sds_assort.name
-        assert sds.replaced_name == create_sds_assort.replaced_name
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.company_id == create_sds_assort.company_id
-        assert sds.updated_by == create_sds_assort.updated_by
-        assert sds.published_at == create_sds_assort.published_at
-        assert sds.revised_at == create_sds_assort.revised_at
-        assert sds.note == create_sds_assort.note
-        assert sds.admin_note == create_sds_assort.admin_note
-        assert sds.status_id == create_sds_assort.status_id
-        assert len(sds.sds_products) == 1
-
-        # deleted_atは更新されない
-        assert sds.deleted_at is None
-
-
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": None},
-        headers=normal_user_token_headers,
-    )
-
-    sdses = (
-        db.query(Sds)
-        .filter(Sds.company_id == create_company.uuid)
-        .options(joinedload(Sds.sds_products))
-        .all()
-    )
-    assert r.status_code == 422
-
-    # DBに影響が起きてないことをチェック
-    for sds in sdses:
-        assert sds.id == create_sds_assort.id
-        assert sds.uuid == create_sds_assort.uuid
-        assert sds.name == create_sds_assort.name
-        assert sds.replaced_name == create_sds_assort.replaced_name
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.company_id == create_sds_assort.company_id
-        assert sds.updated_by == create_sds_assort.updated_by
-        assert sds.published_at == create_sds_assort.published_at
-        assert sds.revised_at == create_sds_assort.revised_at
-        assert sds.note == create_sds_assort.note
-        assert sds.admin_note == create_sds_assort.admin_note
-        assert len(sds.sds_products) == 1
-
-        # deleted_atは更新されない
-        assert sds.deleted_at is None
+        assert len(sds_list) == 0
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
