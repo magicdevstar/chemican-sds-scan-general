@@ -1,5 +1,6 @@
 from datetime import datetime, timezone, timedelta
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from app import crud, schemas
@@ -77,7 +78,21 @@ def test_request_dynamic_list(
     expected_status,
     teardown,
     db,
+    mocker,
 ) -> None:
+    # hubspotのmock
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_search_contact_by_email",
+        return_value=SimpleNamespace(
+            total=1,
+            results=[SimpleNamespace(
+                id="000000",
+                properties=dict(
+                    hs_lead_status="000000",
+                ),
+            )]
+        ),
+    )
     company_uuid = str(uuid.uuid4())
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
