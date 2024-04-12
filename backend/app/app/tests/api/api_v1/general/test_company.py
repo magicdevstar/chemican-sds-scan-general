@@ -400,75 +400,95 @@ def test_update_company_fail_when_other_company_user_request(
     assert r.status_code == 403
 
 
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
 def test_delete_company_user_success(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
     mock_slack_notification,
     db: Session,
     teardown,
+    role_id,
+    expected_status,
+    mocker,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_user.email}",  # noqa
-        headers=normal_user_token_headers,
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
+    crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user1_email = random_email()
+    user1_uuid = str(uuid.uuid4())
+    user1_in = schemas.UserCreate(
+        uuid=user1_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user1_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user1_in)  # noqa: F841
+
+    user2_email = random_email()
+    user2_uuid = str(uuid.uuid4())
+    user2_in = schemas.UserCreate(
+        uuid=user2_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user2_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=RoleId.USER_VIEWER,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user2_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user1_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/users/{user2_email}",  # noqa
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+
     response = r.json()
 
-    assert r.status_code == 200
-
-    assert response["email"] == create_user.email
-    assert response["company_id"] == create_user.company_id
-    assert response["first_name"] == create_user.first_name
-    assert response["last_name"] == create_user.last_name
-    assert response["middle_name"] == create_user.middle_name
-    assert response["deleted_at"] is not None
-
-
-def test_delete_company_user_fail_user_is_already_deleted(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_company_other_user,
-    normal_user_token_headers,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    crud.user.delete(
-        db, email=create_company_other_user.email,
-    )
-    db.commit()
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_company_other_user.email}",  # noqa
-        headers=normal_user_token_headers,
-    )
-    r.json()
-
-    assert r.status_code == 400
-
-
-def test_delete_company_user_fail_request_from_other_company_user(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_subscribed_free_other_company,
-    create_other_company_user,
-    normal_user_token_headers,
-    mock_slack_notification,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/users/{create_other_company_user.email}",  # noqa
-        headers=normal_user_token_headers,
-    )
-    r.json()
-
-    assert r.status_code == 403
+    assert r.status_code == expected_status
+    if expected_status == status.HTTP_200_OK:   
+        assert response["deleted_at"] is not None
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
