@@ -5,6 +5,7 @@ import time
 import uuid
 from types import SimpleNamespace
 
+from backend.app.app.models.tag import Tag
 import pytest
 from app import crud, schemas, plugin
 from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSCategoryId,
@@ -3180,7 +3181,7 @@ def test_update_tag_success(
     tag = Tag(
         id=tag_id,
         name="1-tag",
-        company_id=str(uuid4()),
+        company_id=str(uuid.uuid4()),
         created_at=datetime.now(),
         updated_at=datetime.now()
     )
@@ -3188,7 +3189,7 @@ def test_update_tag_success(
     db.commit()
 
     access_token = generate_jwt_token(
-        uuid=str(uuid4()),
+        uuid=str(uuid.uuid4()),
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
@@ -3220,7 +3221,7 @@ def test_update_tag_fail_when_tag_not_found(
 ) -> None:
     tag_id = 9999  # Non-existent tag id
     access_token = generate_jwt_token(
-        uuid=str(uuid4()),
+        uuid=str(uuid.uuid4()),
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
@@ -3248,7 +3249,7 @@ def test_update_tag_fail_when_unauthorized_user(
     tag = Tag(
         id=tag_id,
         name="1-tag",
-        company_id=str(uuid4()),
+        company_id=str(uuid.uuid4()),
         created_at=datetime.now(),
         updated_at=datetime.now()
     )
@@ -3256,7 +3257,7 @@ def test_update_tag_fail_when_unauthorized_user(
     db.commit()
 
     access_token = generate_jwt_token(
-        uuid=str(uuid4()),  # Random UUID
+        uuid=str(uuid.uuid4()),  # Random UUID
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = {
