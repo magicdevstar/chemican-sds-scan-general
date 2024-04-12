@@ -259,6 +259,7 @@ def delete_company_department(
     department_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_user_admin=Depends(deps.is_user_admin),
 ) -> Any:
     try:
         department = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
