@@ -208,6 +208,15 @@ def is_whitelist_ip_return_user(
         raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)
 
 
+def is_user_editor_or_more(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> models.User:
+    if current_user.role_id not in RoleId.get_user_editer_or_more():
+        raise HTTPException(status_code=403, detail="Not Authorized Role")
+    return current_user
+
+
 def is_user_admin(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
