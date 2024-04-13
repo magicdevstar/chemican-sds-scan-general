@@ -296,5 +296,10 @@ onBeforeMount(async () => {
 .v-chip:not(.selected) {
   border: 1px solid #e0e0e0;
 }
-
+::v-deep(.col) {
+  overflow-x: auto;
+}
+::v-deep(.v-chip) {
+  max-width: none;
+}
 </style>
