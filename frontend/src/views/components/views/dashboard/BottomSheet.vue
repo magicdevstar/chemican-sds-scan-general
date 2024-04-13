@@ -57,7 +57,7 @@
       </div>
     </transition>
     <ExportDialog v-model="isExportDialogVisible" :selectedSdsCount="selectedSdsCount" @export="exportSelectedSds" />
-    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" />
+    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" :selectedSdsCount="selectedSdsCount" />
     <BulkDeleteDialog v-model="isDeleteDialogVisible" :selectedSdsCount="selectedSdsCount" @delete="deleteSelectedSds" />
   </div>
 </template>

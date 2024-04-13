@@ -1,53 +1,300 @@
 <template>
   <v-dialog v-model="value" width="500" @click:outside="closeDialog">
-    <BaseFormCard :header="`一括編集`">
+    <BaseFormCard :header="dialogTitle">
       <template v-slot:content>
         <v-card-text class="mt-2">
-          <v-tabs>
+          <v-tabs v-model="activeTab" @change="handleTabChange">
             <v-tab>追加</v-tab>
-            <v-tab>削除</v-tab>
+            <v-tab active-class="delete-active">削除</v-tab>
           </v-tabs>
+          <v-tabs-items v-model="activeTab">
+            <v-tab-item>
+              <v-card flat>
+                <div v-if="currentStep === 'select'">
+                  <v-card-text>追加したい項目を入力し、「追加する」ボタンを押してください。</v-card-text>
+                  <v-row>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <v-autocomplete
+                        :rules="[]"
+                        :items="departments"
+                        v-model="selectedDepartments"
+                        background-color="#eee"
+                        hide-data
+                        deletable-chips
+                        hide-selected
+                        item-text="name"
+                        item-value="uuid"
+                        outlined
+                        dense
+                        label="担当部署"
+                        multiple
+                        placeholder="部署を入力..."
+                        prepend-inner-icon="mdi-account-multiple-outline"
+                        return-object
+                        clearable
+                      />
+                    </v-col>
+                    <v-col cols="12">
+                      <v-chip
+                        v-for="department in selectedDepartments"
+                        :key="department.uuid"
+                        class="ma-1"
+                        small
+                        label
+                        close
+                        @click:close="removeDepartment(department.uuid)"
+                      >
+                        {{ department.name }}
+                      </v-chip>
+                    </v-col>
+                  </v-row>
+
+                  <v-row>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">タグ</p>
+                      <v-autocomplete
+                        :rules="[]"
+                        :items="tags"
+                        v-model="selectedTags"
+                        background-color="#eee"
+                        hide-data
+                        deletable-chips
+                        hide-selected
+                        item-text="name"
+                        item-value="id"
+                        outlined
+                        dense
+                        label="タグ"
+                        multiple
+                        placeholder="タグを入力..."
+                        prepend-inner-icon="mdi-tag-outline"
+                        return-object
+                        clearable
+                      />
+                    </v-col>
+                    <v-col cols="12">
+                      <v-chip
+                        v-for="tag in selectedTags"
+                        :key="tag.id"
+                        class="ma-1"
+                        small
+                        label
+                        close
+                        @click:close="removeTag(tag.id)"
+                      >
+                        {{ tag.name }}
+                      </v-chip>
+                    </v-col>
+                  </v-row>
+                </div>
+                <div v-else>
+                  <v-card-text>「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルに以下の項目が追加されます。</v-card-text>
+                  <v-row>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <p>{{ selectedDepartments.map(d => d.name).join('、')}}</p>
+                    </v-col>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">タグ</p>
+                      <p>{{ selectedTags.map(t => t.name).join('、')}}</p>
+                    </v-col>
+                  </v-row>
+                </div>
+              </v-card>
+            </v-tab-item>
+            <v-tab-item>
+              <v-card flat>
+                <div v-if="currentStep === 'select'">
+                  <v-card-text>削除したい項目を選択し、「削除する」ボタンを押してください。</v-card-text>
+                  <v-row>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <v-chip
+                        v-for="department in departments"
+                        :key="department.uuid"
+                        class="ma-1"
+                        :class="{ selected: isSelectedDepartment(department.uuid)}"
+                        small
+                        label
+                        @click="toggleDepartment(department)"
+                      >
+                        {{ department.name }}
+                      </v-chip>
+                    </v-col>
+                  </v-row>
+
+                  <v-row>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">タグ</p>
+                      <v-chip
+                        v-for="tag in tags"
+                        :key="tag.id"
+                        class="ma-1"
+                        :class="{ selected: isSelectedTag(tag.id)}"
+                        small
+                        label
+                        @click="toggleTag(tag)"
+                      >
+                        {{ tag.name }}
+                      </v-chip>
+                    </v-col>
+                  </v-row>
+                </div>
+                <div v-else>
+                  <v-card-text>「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。</v-card-text>
+                  <v-row>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <p>{{ selectedDepartments.map(d => d.name).join('、')}}</p>
+                    </v-col>
+                    <v-col cols="12">
+                      <p class="font-weight-bold mb-2">タグ</p>
+                      <p>{{ selectedTags.map(t => t.name).join('、')}}</p>
+                    </v-col>
+                  </v-row>
+                </div>
+              </v-card>
+            </v-tab-item>
+          </v-tabs-items>
         </v-card-text>
       </template>
+
       <template v-slot:action>
         <v-card-actions>
+          <v-btn v-if="currentStep === 'confirm'" color="cancel" text @click="handleBackStepClick">
+            戻る
+          </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="handleCancelClick">
             キャンセル
           </v-btn>
-          <v-btn color="primary" text @click="handleExecuteClick">実行する</v-btn>
+          <template v-if="currentStep === 'select'">
+            <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleNextStepClick">追加する</v-btn>
+          </template>
+          <template v-else>
+            <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleExecuteClick">実行する</v-btn>
+          </template>
         </v-card-actions>
       </template>
     </BaseFormCard>
   </v-dialog>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue';
+import { Department } from '@/interfaces/model/general/department';
+import { Tag } from '@/interfaces/model/general/tag';
+import store from '@/store';
+import { readDepartments } from '@/store/main/getters';
+import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { computed, onBeforeMount, ref } from 'vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
+const { getCompanyDepartments } = useDepartmentComposable();
+const { tags, getCompanyTag } = useTagComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const props = defineProps<{
   value: boolean;
+  selectedSdsCount: number;
 }>();
 const emit = defineEmits<{
   (e: 'input', value: boolean): void
 }>();
 
+const departments = computed(() => {
+  return readDepartments(store);
+});
+const selectedDepartments = ref<Department[]>([]);
+const selectedTags = ref<Tag[]>([]);
+
+const activeTab = ref<number>();
+const isDeleteMode = computed(() => {
+  return activeTab.value === 1;
+});
+const currentStep = ref<'select' | 'confirm'>('select');
 const model = computed({
   get: () => props.value,
   set: value => emit('input', value),
 })
 
 const closeDialog = () => {
+  selectedDepartments.value = [];
+  selectedTags.value = [];
+  currentStep.value = 'select';
   model.value = false;
 };
 
+const handleTabChange = () => {
+  selectedDepartments.value = [];
+  selectedTags.value = [];
+  currentStep.value = 'select';
+};
+const handleNextStepClick = () => {
+  currentStep.value = 'confirm';
+};
+const handleBackStepClick = () => {
+  currentStep.value = 'select';
+};
 const handleExecuteClick = () => {
   closeDialog();
 };
 const handleCancelClick = () => {
   closeDialog();
 };
+
+const toggleDepartment = (department: Department) => {
+  if (selectedDepartments.value.find(d => d.uuid === department.uuid)) {
+    removeDepartment(department.uuid);
+  } else {
+    selectedDepartments.value.push(department);
+  }
+};
+const removeDepartment = (uuid: string) => {
+  selectedDepartments.value = selectedDepartments.value.filter((department: any) => department.uuid !== uuid);
+};
+const toggleTag = (tag: Tag) => {
+  if (selectedTags.value.find(t => t.id === tag.id)) {
+    removeTag(tag.id);
+  } else {
+    selectedTags.value.push(tag);
+  }
+};
+const removeTag = (id: number) => {
+  selectedTags.value = selectedTags.value.filter((tag: Tag) => tag.id !== id);
+};
+
+const isSelectedDepartment = (uuid: string) => {
+  return selectedDepartments.value.some(d => d.uuid === uuid);
+};
+const isSelectedTag = (id: number) => {
+  return selectedTags.value.some(t => t.id === id);
+};
+const dialogTitle = computed(() => {
+  if (currentStep.value === 'select') {
+    return '一括編集';
+  }
+  return `選択した項目を一括${isDeleteMode.value ? '削除' : '追加'}しますか？`;
+});
+
+onBeforeMount(async () => {
+  await getCompanyDepartments();
+  await getCompanyTag();
+});
 </script>
+<style scoped lang="scss">
+::v-deep(.v-slide-group__wrapper):has(.delete-active) .v-tabs-slider {
+  background-color: #ff5252;
+}
+.delete-active {
+  color: #ff5252;
+}
+.v-chip.selected {
+  border: 1px solid #ff5252;
+}
+.v-chip:not(.selected) {
+  border: 1px solid #e0e0e0;
+}
+
+</style>
