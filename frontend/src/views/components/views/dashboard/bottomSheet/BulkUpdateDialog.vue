@@ -10,8 +10,8 @@
           <v-tabs-items v-model="activeTab">
             <v-tab-item>
               <v-card flat>
-                <div v-if="currentStep === 'select'">
-                  <v-card-text>追加したい項目を入力し、「追加する」ボタンを押してください。</v-card-text>
+                <div v-if="currentStep === 'select'" class="my-4">
+                  <p class="mb-4">追加したい項目を入力し、「追加する」ボタンを押してください。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
@@ -34,19 +34,19 @@
                         return-object
                         clearable
                       />
-                    </v-col>
-                    <v-col cols="12">
-                      <v-chip
-                        v-for="department in selectedDepartments"
-                        :key="department.uuid"
-                        class="ma-1"
-                        small
-                        label
-                        close
-                        @click:close="removeDepartment(department.uuid)"
-                      >
-                        {{ department.name }}
-                      </v-chip>
+                      <div class="chip-area">
+                        <v-chip
+                          v-for="department in selectedDepartments"
+                          :key="department.uuid"
+                          class="ma-1"
+                          small
+                          label
+                          close
+                          @click:close="removeDepartment(department.uuid)"
+                        >
+                          {{ department.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                   </v-row>
 
@@ -72,32 +72,32 @@
                         return-object
                         clearable
                       />
-                    </v-col>
-                    <v-col cols="12">
-                      <v-chip
-                        v-for="tag in selectedTags"
-                        :key="tag.id"
-                        class="ma-1"
-                        small
-                        label
-                        close
-                        @click:close="removeTag(tag.id)"
-                      >
-                        {{ tag.name }}
-                      </v-chip>
+                      <div class="chip-area">
+                        <v-chip
+                          v-for="tag in selectedTags"
+                          :key="tag.id"
+                          class="ma-1"
+                          small
+                          label
+                          close
+                          @click:close="removeTag(tag.id)"
+                        >
+                          {{ tag.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                   </v-row>
                 </div>
-                <div v-else>
-                  <v-card-text>「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルに以下の項目が追加されます。</v-card-text>
+                <div v-else class="my-4">
+                  <p class="mb-4">「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルに以下の項目が追加されます。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
-                      <p>{{ selectedDepartments.map(d => d.name).join('、')}}</p>
+                      <p class="mb-0">{{ selectedDepartments.map(d => d.name).join('、')}}</p>
                     </v-col>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">タグ</p>
-                      <p>{{ selectedTags.map(t => t.name).join('、')}}</p>
+                      <p class="mb-0">{{ selectedTags.map(t => t.name).join('、')}}</p>
                     </v-col>
                   </v-row>
                 </div>
@@ -105,52 +105,53 @@
             </v-tab-item>
             <v-tab-item>
               <v-card flat>
-                <div v-if="currentStep === 'select'">
-                  <v-card-text>削除したい項目を選択し、「削除する」ボタンを押してください。</v-card-text>
+                <div v-if="currentStep === 'select'" class="my-4">
+                  <p class="mb-4">削除したい項目を選択し、「削除する」ボタンを押してください。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
-                      <v-chip
-                        v-for="department in departments"
-                        :key="department.uuid"
-                        class="ma-1"
-                        :class="{ selected: isSelectedDepartment(department.uuid)}"
-                        small
-                        label
-                        @click="toggleDepartment(department)"
-                      >
-                        {{ department.name }}
-                      </v-chip>
+                      <div class="chip-area">
+                        <v-chip
+                          v-for="department in departments"
+                          :key="department.uuid"
+                          class="ma-1"
+                          :class="{ selected: isSelectedDepartment(department.uuid)}"
+                          small
+                          label
+                          @click="toggleDepartment(department)"
+                        >
+                          {{ department.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
-                  </v-row>
-
-                  <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">タグ</p>
-                      <v-chip
-                        v-for="tag in tags"
-                        :key="tag.id"
-                        class="ma-1"
-                        :class="{ selected: isSelectedTag(tag.id)}"
-                        small
-                        label
-                        @click="toggleTag(tag)"
-                      >
-                        {{ tag.name }}
-                      </v-chip>
+                      <div class="chip-area">
+                        <v-chip
+                          v-for="tag in tags"
+                          :key="tag.id"
+                          class="ma-1"
+                          :class="{ selected: isSelectedTag(tag.id)}"
+                          small
+                          label
+                          @click="toggleTag(tag)"
+                        >
+                          {{ tag.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                   </v-row>
                 </div>
-                <div v-else>
-                  <v-card-text>「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。</v-card-text>
+                <div v-else class="my-4">
+                  <p class="mb-4">「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
-                      <p>{{ selectedDepartments.map(d => d.name).join('、')}}</p>
+                      <p class="mb-0">{{ selectedDepartments.map(d => d.name).join('、')}}</p>
                     </v-col>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">タグ</p>
-                      <p>{{ selectedTags.map(t => t.name).join('、')}}</p>
+                      <p class="mb-0">{{ selectedTags.map(t => t.name).join('、')}}</p>
                     </v-col>
                   </v-row>
                 </div>
@@ -170,7 +171,7 @@
             キャンセル
           </v-btn>
           <template v-if="currentStep === 'select'">
-            <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleNextStepClick">追加する</v-btn>
+            <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleNextStepClick">{{ isDeleteMode ? '削除' : '追加'}}する</v-btn>
           </template>
           <template v-else>
             <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleExecuteClick">実行する</v-btn>
@@ -220,6 +221,7 @@ const model = computed({
 })
 
 const closeDialog = () => {
+  activeTab.value = 0;
   selectedDepartments.value = [];
   selectedTags.value = [];
   currentStep.value = 'select';
@@ -296,7 +298,7 @@ onBeforeMount(async () => {
 .v-chip:not(.selected) {
   border: 1px solid #e0e0e0;
 }
-::v-deep(.col) {
+.chip-area {
   overflow-x: auto;
 }
 ::v-deep(.v-chip) {
