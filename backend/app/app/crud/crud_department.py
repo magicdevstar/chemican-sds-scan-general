@@ -29,6 +29,16 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
 
         return query.first()
 
+    def get_by_uuid_list(self, db: Session, *, department_id_list: list, company_id: str) -> list[Department]:
+        query = (
+            db.query(Department)
+            .filter(Department.uuid.in_(department_id_list))
+            .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
+        )
+
+        return query.all()
+
     def get_by_name(self, db: Session, *, name: str, company_id: str) -> Department:
         query = (
             db.query(Department)

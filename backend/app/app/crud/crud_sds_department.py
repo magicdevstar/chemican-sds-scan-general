@@ -30,5 +30,12 @@ class CRUDSdsDepartment(CRUDBase[SdsDepartment, SdsDepartmentCreate, None]):
          .delete(synchronize_session='fetch'))
         db.flush()
 
+    def delete_by_sds_id_list_and_department_id_list(self, db: Session, *, sds_id_list: list[str], department_id_list: list[str]) -> None:
+        (db.query(SdsDepartment)
+         .filter(SdsDepartment.sds_id.in_(sds_id_list))
+         .filter(SdsDepartment.department_id.in_(department_id_list))
+         .delete(synchronize_session='fetch'))
+        db.flush()
+
 
 sds_department = CRUDSdsDepartment(SdsDepartment)

@@ -37,6 +37,14 @@ class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
     def get_by_id(self, db: Session, *, id: int) -> Optional[Tag]:
         return db.query(Tag).filter(Tag.id == id).filter(Tag.deleted_at.is_(None)).first()
 
+    def get_by_id_list(self, db: Session, *, company_id: str, id_list: List[int]) -> List[Tag]:
+        return (db
+                .query(Tag)
+                .filter(Tag.company_id == company_id)
+                .filter(Tag.id.in_(id_list))
+                .filter(Tag.deleted_at.is_(None))
+                .all())
+
     def create(self, db: Session, *, obj_in: TagCreate) -> Tag:
         db_obj = Tag(
             company_id=obj_in.company_id,

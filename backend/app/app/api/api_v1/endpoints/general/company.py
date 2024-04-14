@@ -1026,6 +1026,65 @@ async def post_sds_get_signed_url(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+@router.put("/{company_id}/sdses")
+def update_company_sdses(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_uuid_list: list[str] = Body(...),
+    add_department_id_list: list[str] = Body(default=[]),
+    add_tag_id_list: list[int] = Body(default=[]),
+    delete_department_id_list: list[str] = Body(default=[]),
+    delete_tag_id_list: list[int] = Body(default=[]),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
+        if (add_department_id_list and delete_department_id_list) or (add_tag_id_list and delete_tag_id_list):
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if not sds_uuid_list:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
+        if not sdses:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        sds_ids = [s.uuid for s in sdses]
+
+        # 担当部署の削除
+        if delete_department_id_list:
+            delete_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=delete_department_id_list)
+            if delete_departments:
+                crud.sds_department.delete_by_sds_id_list_and_department_id_list(
+                    db, sds_id_list=sds_ids, department_id_list=[d.uuid for d in delete_departments]
+                )
+
+        # タグの削除
+        if delete_tag_id_list:
+            delete_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=delete_tag_id_list)
+            if delete_tags:
+                crud.sdsTag.delete_by_sds_id_list_and_tag_id_list(
+                    db, sds_id_list=sds_ids, tag_id_list=[t.id for t in delete_tags]
+                )
+
+        # 担当部署の追加
+        if add_department_id_list:
+            print("")
+
+        # タグの追加
+        if add_tag_id_list:
+            print("")
+
+        db.commit()
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
 @router.put("/{company_id}/sdses/delete", response_model=DeleteCompanySdsesResponse)
 def delete_company_sdses(
     *,
