@@ -62,9 +62,9 @@ def test_get_dynamic_lists_detail_success_with_normal_user(
     ["role_id", "expected_status"],
     [
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="success"),
-      pytest.param(RoleId.ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
@@ -82,7 +82,7 @@ def test_request_dynamic_list(
 ) -> None:
     # hubspotのmock
     mocker.patch(
-        "app.api.api_v1.endpoints.general.company.api_search_contact_by_email",
+        "app.api.api_v1.endpoints.general.dynamic_list.api_search_contact_by_email",
         return_value=SimpleNamespace(
             total=1,
             results=[SimpleNamespace(

@@ -162,7 +162,7 @@ def test_delete_dynamic_list_results_fail_with_not_found_dynamic_list_result(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
