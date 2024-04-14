@@ -171,7 +171,7 @@
             キャンセル
           </v-btn>
           <template v-if="currentStep === 'select'">
-            <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleNextStepClick">{{ isDeleteMode ? '削除' : '追加'}}する</v-btn>
+            <v-btn :disabled="!isSelected" :color="isDeleteMode ? 'error' : 'primary'" text @click="handleNextStepClick">{{ isDeleteMode ? '削除' : '追加'}}する</v-btn>
           </template>
           <template v-else>
             <v-btn :color="isDeleteMode ? 'error' : 'primary'" text @click="handleExecuteClick">実行する</v-btn>
@@ -221,6 +221,10 @@ const model = computed({
   get: () => props.value,
   set: value => emit('input', value),
 })
+
+const isSelected = computed(() => {
+  return selectedDepartments.value.length > 0 || selectedTags.value.length > 0;
+});
 
 const closeDialog = () => {
   activeTab.value = 0;
