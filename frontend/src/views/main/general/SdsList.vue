@@ -1514,6 +1514,7 @@ export default defineComponent({
           color: 'success',
         });
       }
+      await doFetchCompanySdses();
     };
 
     onMounted(async (): Promise<void> => {
