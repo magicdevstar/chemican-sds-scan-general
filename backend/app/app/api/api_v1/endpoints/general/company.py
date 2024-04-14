@@ -1045,7 +1045,12 @@ def update_company_sdses(
             return JSONResponse(status_code=400, content="Bad Request",)
         if not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
-        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
+        sdses = crud.sds.get_sdses_by_uuid(
+            db=db,
+            uuid_list=sds_uuid_list,
+            with_departments=True,
+            with_tags=True,
+        )
         if not sdses:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -1069,11 +1074,38 @@ def update_company_sdses(
 
         # 担当部署の追加
         if add_department_id_list:
-            print("")
+            add_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=add_department_id_list)
+            add_department_ids = [d.uuid for d in add_departments]
+            sds_department_create_list = []
+            for sds in sdses:
+                sds_department_ids = [d.uuid for d in sds.departments]
+                # 既に追加されている部署は追加しない
+                for department_id in add_department_ids:
+                    if department_id not in sds_department_ids:
+                        sds_department_create_list.append(SdsDepartmentCreate(
+                            department_id=department_id,
+                            sds_id=sds.uuid,
+                        ))
+            if sds_department_create_list:
+                crud.sds_department.create_bulk(db, list_obj_in=sds_department_create_list)
 
         # タグの追加
         if add_tag_id_list:
-            print("")
+            add_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=add_tag_id_list)
+            add_tag_ids = [t.id for t in add_tags]
+            sds_tag_create_list = []
+            for sds in sdses:
+                sds_tag_ids = [t.id for t in sds.tags]
+                # 既に追加されているタグは追加しない
+                for tag_id in add_tag_ids:
+                    if tag_id not in sds_tag_ids:
+                        sds_tag_create_list.append(SdsTagCreate(
+                            company_id=company_id,
+                            sds_id=sds.uuid,
+                            tag_id=tag_id,
+                        ))
+            if sds_tag_create_list:
+                crud.sdsTag.create_bulk(db, list_obj_in=sds_tag_create_list)
 
         db.commit()
         res = jsonable_encoder({"message": "success"})
