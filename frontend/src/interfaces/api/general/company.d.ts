@@ -1227,3 +1227,11 @@ export interface CompanyTagCreateResponse {
   created_at: Date | null;
   updated_at: Date | null;
 }
+
+export type UpdateCompanySdsesRequestBody = {
+  sds_uuid_list: string[];
+  add_department_id_list?: string[];
+  add_tag_id_list?: number[];
+  delete_department_id_list?: string[];
+  delete_tag_id_list?: number[];
+}

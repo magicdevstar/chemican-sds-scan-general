@@ -182,13 +182,14 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
+import { computed, onBeforeMount, ref } from 'vue';
+import store from '@/store';
+import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { Tag } from '@/interfaces/model/general/tag';
-import store from '@/store';
 import { readDepartments } from '@/store/main/getters';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
-import { computed, onBeforeMount, ref } from 'vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
@@ -202,6 +203,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   (e: 'input', value: boolean): void
+  (e: 'update', form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>): void
 }>();
 
 const departments = computed(() => {
@@ -240,6 +242,17 @@ const handleBackStepClick = () => {
   currentStep.value = 'select';
 };
 const handleExecuteClick = () => {
+  if (isDeleteMode.value) {
+    emit('update', {
+      delete_department_id_list: selectedDepartments.value.map(d => d.uuid),
+      delete_tag_id_list: selectedTags.value.map(t => t.id),
+    });
+  } else {
+    emit('update', {
+      add_department_id_list: selectedDepartments.value.map(d => d.uuid),
+      add_tag_id_list: selectedTags.value.map(t => t.id),
+    });
+  }
   closeDialog();
 };
 const handleCancelClick = () => {

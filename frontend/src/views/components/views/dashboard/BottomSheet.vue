@@ -56,15 +56,16 @@
         </v-sheet>
       </div>
     </transition>
-    <ExportDialog v-model="isExportDialogVisible" :selectedSdsCount="selectedSdsCount" @export="exportSelectedSds" />
-    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" :selectedSdsCount="selectedSdsCount" />
-    <BulkDeleteDialog v-model="isDeleteDialogVisible" :selectedSdsCount="selectedSdsCount" @delete="deleteSelectedSds" />
+    <ExportDialog v-model="isExportDialogVisible" :selectedSdsCount="selectedSdsCount" @export="exportSelectedSdses" />
+    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" :selectedSdsCount="selectedSdsCount" @update="updateSelectedSdses"/>
+    <BulkDeleteDialog v-model="isDeleteDialogVisible" :selectedSdsCount="selectedSdsCount" @delete="deleteSelectedSdses" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
 
+import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import ExportDialog from '@/views/components/views/dashboard/bottomSheet/ExportDialog.vue';
 import BulkDeleteDialog from '@/views/components/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
@@ -91,6 +92,7 @@ const emits = defineEmits<{
   (e: 'download'): void;
   (e: 'delete'): void;
   (e: 'export'): void;
+  (e: 'update', form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -99,12 +101,16 @@ const download = (): void => {
   emits('download');
 };
 
-const exportSelectedSds = (): void => {
+const exportSelectedSdses = (): void => {
   emits('export');
 };
 
-const deleteSelectedSds = (): void => {
+const deleteSelectedSdses = (): void => {
   emits('delete');
+};
+
+const updateSelectedSdses = (form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>): void => {
+  emits('update', form);
 };
 
 const isExportDialogVisible = ref(false);

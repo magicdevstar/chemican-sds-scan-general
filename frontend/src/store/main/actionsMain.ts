@@ -8,6 +8,7 @@ import {
   UpdateCompanySdsRequestBody,
   CompanyTagCreateRequestBody,
   CompanyTagUpdateRequestBody,
+  UpdateCompanySdsesRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -1080,6 +1081,32 @@ export const actionsMain = {
     }
   },
 
+  async actionUpdateCompanySdses(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: UpdateCompanySdsesRequestBody;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.updateCompanySdses(
+        context.state.token,
+        companyId,
+        data,
+      );
+
+      return response;
+    } catch (error) {
+      console.log(error);
+      await dispatchCheckApiError(context, error);
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
   async actionDeleteCompanySdses(
     context: MainContext,
     payload: {
@@ -1643,6 +1670,9 @@ export const dispatchDeleteCompanySdses = dispatch(
 
 export const dispatchUpdateCompanySds = dispatch(
   actionsMain.actionUpdateCompanySds
+);
+export const dispatchUpdateCompanySdses = dispatch(
+  actionsMain.actionUpdateCompanySdses
 );
 export const dispatchGetCompanyWhitelistIp = dispatch(
   actionsMain.actionGetCompanyWhitelistIp
