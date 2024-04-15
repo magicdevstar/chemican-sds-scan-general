@@ -61,6 +61,7 @@ customer_company_other_user_phone = "+866666666"
 customer_company_other_user_position = "課長代理"
 customer_company_other_user_department = "営業2課"
 customer_company_other_tag_name = "2024年3月追加分"
+customer_company_other_update_tag_name = "2024年4月追加分"
 customer_company_subscribed_at = 1800000000
 customer_company_renewed_at = 1860000000
 

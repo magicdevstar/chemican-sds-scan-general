@@ -25,7 +25,8 @@ from app.tests.constant.seed import (customer_company_other_user_department,
                                      customer_company_sds_note,
                                      customer_company_sds_uuid,
                                      customer_company_subscription_id,
-                                     customer_company_other_tag_name)
+                                     customer_company_other_tag_name,
+                                     customer_company_other_update_tag_name)
 from fastapi.testclient import TestClient
 from google.cloud import storage
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -3192,3 +3193,69 @@ def test_create_company_tag(
     tag = crud.tag.get_by_name(db=db, name=data["name"], company_id=create_company.uuid)
     assert tag
     assert tag.name == created_tag["name"]
+
+def test_get_company_tag(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/tags",
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert len(response["tag"]) == 10
+
+    i = 1
+    for tag in response["tag"]:
+        assert tag["company_id"] == create_company.uuid
+        assert tag["name"] == str(i)
+        i += 1
+
+def test_delete_company_tag(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/1",
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+
+def test_put_company_tag(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": customer_company_other_update_tag_name
+    }
+
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/1",
+        headers=normal_user_token_headers,
+        json = data,
+    )
+    response = r.json()
+    assert r.status_code == 200
+
