@@ -10,6 +10,7 @@
             <div class="bottom-sheet-buttons">
               <div class="d-flex align-center">
                 <v-btn
+                  v-if="isEditable"
                   elevation="0"
                   class="ml-3"
                   :disabled="!hasPermission(P.SDS_EDIT)"
@@ -76,6 +77,11 @@ defineProps({
   selectedSdses: {
     type: Array as PropType<Sds[]>,
     default: [],
+  },
+  isEditable: {
+    type: Boolean,
+    default: false,
+    required: false,
   },
   isDownloadable: {
     type: Boolean,

@@ -315,6 +315,7 @@
       </div>
 
       <BottomSheet
+        :isEditable="true"
         :isExportable="true"
         :selectedSdses="selectedSdses"
         @delete="doDeleteCompanySdses"
