@@ -231,6 +231,10 @@ const ROLE_PERMISSIONS = {
       actions: ['閲覧', 'エクスポート']
     },
     {
+      feature: 'CREATE SIMPLE',
+      actions: ['ダウンロード']
+    },
+    {
       feature: 'タグ',
       actions: ['作成', '編集', '削除']
     },
@@ -243,6 +247,10 @@ const ROLE_PERMISSIONS = {
     {
       feature: 'チェックリスト',
       actions: ['閲覧', 'エクスポート', 'リクエスト']
+    },
+    {
+      feature: 'CREATE SIMPLE',
+      actions: ['ダウンロード']
     },
     {
       feature: 'タグ',
