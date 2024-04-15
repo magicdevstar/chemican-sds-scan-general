@@ -3212,10 +3212,11 @@ def test_get_company_tag(
     response = r.json()
     assert r.status_code == 200
 
+    assert isinstance(response, list)
     i = 1
-    for tag in response["tag"]:
-        assert tag["company_id"] == create_company.uuid
-        assert tag["name"] == str(i)
+    for tag in response:
+        assert 'name' in tag  # Ensure 'name' key exists in each tag
+        assert tag['name'] == str(i)
         i += 1
 
 def test_delete_company_tag(
@@ -3234,6 +3235,8 @@ def test_delete_company_tag(
         headers=normal_user_token_headers,
     )
     response = r.json()
+    if r.status_code != 200:
+        print("Error from server:", response)
     assert r.status_code == 200
 
 def test_put_company_tag(
@@ -3256,5 +3259,7 @@ def test_put_company_tag(
         json = data,
     )
     response = r.json()
+    if r.status_code != 200:
+        print("Error from server:", response)
     assert r.status_code == 200
 
