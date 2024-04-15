@@ -316,7 +316,7 @@
 
       <BottomSheet
         :isExportable="true"
-        :selectedSdsCount="sdsSelectedBottomSheetCheckedSum"
+        :selectedSdses="selectedSdses"
         @delete="doDeleteCompanySdses"
         @export="exportSelectedSds"
         @update="updateSelectedSdses"
@@ -603,12 +603,8 @@ export default defineComponent({
       }
     });
 
-    const selectedSds = computed(() => {
+    const selectedSdses = computed(() => {
       return sdses.value.filter((row) => row.check === true);
-    });
-
-    const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-      return selectedSds.value.length;
     });
 
     const currentIndex = ref(0);
@@ -1413,7 +1409,7 @@ export default defineComponent({
           StatusId.PROCESSED.value,
           StatusId.COMPLETED.value,
         ],
-        sdsUuidList: selectedSds.value.map((sds) => sds.uuid),
+        sdsUuidList: selectedSdses.value.map((sds) => sds.uuid),
       });
       if (res && res.data) {
         commitAddNotification(store, {
@@ -1505,7 +1501,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         data: {
           ...form,
-          sds_uuid_list: selectedSds.value.map((sds) => sds.uuid),
+          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
         },
       });
       if (res && res.data) {
@@ -1572,7 +1568,6 @@ export default defineComponent({
       checkLocalStorageAvailable,
       page,
       statusList,
-      sdsSelectedBottomSheetCheckedSum,
       allSdsCheck,
       pdfDisplayOptions,
       sds,
@@ -1640,7 +1635,8 @@ export default defineComponent({
       removeDepartmentId,
       hasFilterCriteria,
       isChange,
-      updateSelectedSdses
+      updateSelectedSdses,
+      selectedSdses,
     };
   },
 });

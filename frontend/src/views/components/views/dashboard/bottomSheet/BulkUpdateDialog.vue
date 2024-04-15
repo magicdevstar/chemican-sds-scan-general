@@ -89,7 +89,7 @@
                   </v-row>
                 </div>
                 <div v-else class="my-4">
-                  <p class="mb-4">「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルに以下の項目が追加されます。</p>
+                  <p class="mb-4">「実行する」をクリックすると、選択された{{ selectedSdses.length }}件のSDSファイルに以下の項目が追加されます。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
@@ -112,7 +112,7 @@
                       <p class="font-weight-bold mb-2">担当部署</p>
                       <div class="chip-area">
                         <v-chip
-                          v-for="department in departments"
+                          v-for="department in existingDepartments"
                           :key="department.uuid"
                           class="ma-1"
                           :class="{ selected: isSelectedDepartment(department.uuid)}"
@@ -128,7 +128,7 @@
                       <p class="font-weight-bold mb-2">タグ</p>
                       <div class="chip-area">
                         <v-chip
-                          v-for="tag in tags"
+                          v-for="tag in existingTags"
                           :key="tag.id"
                           class="ma-1"
                           :class="{ selected: isSelectedTag(tag.id)}"
@@ -143,7 +143,7 @@
                   </v-row>
                 </div>
                 <div v-else class="my-4">
-                  <p class="mb-4">「実行する」をクリックすると、選択された{{ selectedSdsCount }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。</p>
+                  <p class="mb-4">「実行する」をクリックすると、選択された{{ selectedSdses.length }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
@@ -186,7 +186,8 @@ import { computed, onBeforeMount, ref } from 'vue';
 import store from '@/store';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
-import { Tag } from '@/interfaces/model/general/tag';
+import { Sds } from '@/interfaces/model/general/sds';
+import { TagResponse } from '@/interfaces/model/general/tag';
 import { readDepartments } from '@/store/main/getters';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
@@ -199,7 +200,7 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const props = defineProps<{
   value: boolean;
-  selectedSdsCount: number;
+  selectedSdses: Sds[],
 }>();
 const emit = defineEmits<{
   (e: 'input', value: boolean): void
@@ -210,7 +211,7 @@ const departments = computed(() => {
   return readDepartments(store);
 });
 const selectedDepartments = ref<Department[]>([]);
-const selectedTags = ref<Tag[]>([]);
+const selectedTags = ref<TagResponse[]>([]);
 
 const activeTab = ref<number>();
 const isDeleteMode = computed(() => {
@@ -224,6 +225,25 @@ const model = computed({
 
 const isSelected = computed(() => {
   return selectedDepartments.value.length > 0 || selectedTags.value.length > 0;
+});
+
+const existingDepartments = computed(() => {
+  const hashMap = new Map<string, Department>();
+  props.selectedSdses.forEach(sds => {
+    sds.departments.forEach(d => {
+      hashMap.set(d.uuid, d);
+    });
+  });
+  return Array.from(hashMap.values());
+});
+const existingTags = computed(() => {
+  const hashMap = new Map<number, TagResponse>();
+  props.selectedSdses.forEach(sds => {
+    sds.tags.forEach(t => {
+      hashMap.set(t.id, t);
+    });
+  });
+  return Array.from(hashMap.values());
 });
 
 const closeDialog = () => {
@@ -273,7 +293,7 @@ const toggleDepartment = (department: Department) => {
 const removeDepartment = (uuid: string) => {
   selectedDepartments.value = selectedDepartments.value.filter((department: any) => department.uuid !== uuid);
 };
-const toggleTag = (tag: Tag) => {
+const toggleTag = (tag: TagResponse) => {
   if (selectedTags.value.find(t => t.id === tag.id)) {
     removeTag(tag.id);
   } else {
@@ -281,7 +301,7 @@ const toggleTag = (tag: Tag) => {
   }
 };
 const removeTag = (id: number) => {
-  selectedTags.value = selectedTags.value.filter((tag: Tag) => tag.id !== id);
+  selectedTags.value = selectedTags.value.filter((tag: TagResponse) => tag.id !== id);
 };
 
 const isSelectedDepartment = (uuid: string) => {

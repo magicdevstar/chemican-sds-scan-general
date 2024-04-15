@@ -3,7 +3,7 @@
     <transition name="bottom-sheet-transition">
       <div
         class="v-dialog v-bottom-sheet v-dialog--active v-dialog--persistent sds-selected-bottom-sheet"
-        v-if="selectedSdsCount > 0"
+        v-if="selectedSdses.length > 0"
       >
         <v-sheet class="sds-selected-bottom-sheet-child text-center">
           <div class="wrap-container d-flex align-center">
@@ -29,7 +29,7 @@
                 </v-btn>
 
                 <div class="sds-selected-bottom-sheet-message">
-                  {{ selectedSdsCount }}件選択中
+                  {{ selectedSdses.length }}件選択中
                 </div>
               </div>
               <div>
@@ -56,15 +56,16 @@
         </v-sheet>
       </div>
     </transition>
-    <ExportDialog v-model="isExportDialogVisible" :selectedSdsCount="selectedSdsCount" @export="exportSelectedSdses" />
-    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" :selectedSdsCount="selectedSdsCount" @update="updateSelectedSdses"/>
-    <BulkDeleteDialog v-model="isDeleteDialogVisible" :selectedSdsCount="selectedSdsCount" @delete="deleteSelectedSdses" />
+    <ExportDialog v-model="isExportDialogVisible" :selectedSdsCount="selectedSdses.length" @export="exportSelectedSdses" />
+    <BulkUpdateDialog v-model="isBulkUpdateDialogVisible" :selectedSdses="selectedSdses" @update="updateSelectedSdses"/>
+    <BulkDeleteDialog v-model="isDeleteDialogVisible" :selectedSdsCount="selectedSdses.length" @delete="deleteSelectedSdses" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { PropType, ref } from 'vue';
 
+import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import ExportDialog from '@/views/components/views/dashboard/bottomSheet/ExportDialog.vue';
 import BulkDeleteDialog from '@/views/components/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
@@ -72,9 +73,9 @@ import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/Bul
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 defineProps({
-  selectedSdsCount: {
-    type: Number,
-    default: 0,
+  selectedSdses: {
+    type: Array as PropType<Sds[]>,
+    default: [],
   },
   isDownloadable: {
     type: Boolean,
