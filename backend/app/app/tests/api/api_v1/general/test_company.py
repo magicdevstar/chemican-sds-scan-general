@@ -3189,6 +3189,6 @@ def test_create_company_tag(
     )
     assert 200 <= r.status_code < 300
     created_tag = r.json()
-    tag = crud.tag.get_by_name(db=db, name=data.name, company_id=create_company.uuid)
+    tag = crud.tag.get_by_name(db=db, name=data["name"], company_id=create_company.uuid)
     assert tag
     assert tag.name == created_tag.name
