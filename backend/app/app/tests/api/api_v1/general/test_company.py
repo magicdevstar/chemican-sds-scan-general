@@ -3237,7 +3237,8 @@ def test_delete_company_tag(
     response = r.json()
     if r.status_code != 200:
         print("Error from server:", response)
-    assert r.status_code == 200
+    assert r.status_code == 200, f"Expected 200 OK, got {r.status_code}"
+
 
 def test_put_company_tag(
     client: TestClient,
@@ -3261,5 +3262,5 @@ def test_put_company_tag(
     response = r.json()
     if r.status_code != 200:
         print("Error from server:", response)
-    assert r.status_code == 200
+    assert r.status_code == 200, f"Expected 200 OK, got {r.status_code}"
 
