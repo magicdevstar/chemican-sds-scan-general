@@ -3191,4 +3191,4 @@ def test_create_company_tag(
     created_tag = r.json()
     tag = crud.tag.get_by_name(db=db, name=data["name"], company_id=create_company.uuid)
     assert tag
-    assert tag.name == created_tag.name
+    assert tag.name == created_tag["name"]
