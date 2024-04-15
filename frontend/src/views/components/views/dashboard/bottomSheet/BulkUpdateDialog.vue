@@ -122,6 +122,7 @@
                         >
                           {{ department.name }}
                         </v-chip>
+                        <span v-if="existingDepartments.length === 0">削除可能な部署がありません。</span>
                       </div>
                     </v-col>
                     <v-col cols="12">
@@ -138,6 +139,7 @@
                         >
                           {{ tag.name }}
                         </v-chip>
+                        <span v-if="existingTags.length === 0">削除可能なタグがありません。</span>
                       </div>
                     </v-col>
                   </v-row>
