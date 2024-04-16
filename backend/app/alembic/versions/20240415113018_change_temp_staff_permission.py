@@ -1,7 +1,7 @@
 """change_temp_staff_permission
 
 Revision ID: 43db21134012
-Revises: 40744b04f036
+Revises: 0e38b581d089
 Create Date: 2024-04-15 11:30:18.648891
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '43db21134012'
-down_revision = '40744b04f036'
+down_revision = '0e38b581d089'
 branch_labels = None
 depends_on = None
 
