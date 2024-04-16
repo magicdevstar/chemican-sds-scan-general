@@ -75,6 +75,7 @@ def read_dynamic_list_result(
     dynamic_list_id: int,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    has_permission=Depends(deps.has_check_list_read_permission),
 ) -> Any:
     try:
         dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(
@@ -96,6 +97,7 @@ def export_dynamic_list_result(
     dynamic_list_id: int,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    has_permission=Depends(deps.has_check_list_export_permission),
 ) -> Any:
     try:
         dynamic_list = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
@@ -126,6 +128,7 @@ def create_dynamic_list_result(
     sds_id: str,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    has_permission=Depends(deps.has_check_list_create_permission),
 ) -> Any:
     try:
         dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(
@@ -164,6 +167,7 @@ def delete_dynamic_list_result(
     sds_id: str,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    has_permission=Depends(deps.has_check_list_delete_permission),
 ) -> Any:
     try:
         previous_dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(
@@ -201,6 +205,7 @@ def update_dynamic_list_result(
     obj_in: DynamicListResultUpdate,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
     try:
         dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(
