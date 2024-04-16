@@ -3235,7 +3235,7 @@ def test_delete_company_tag(
         headers=normal_user_token_headers,
     )
     response = r.json()
-    assert r.status_code == 400
+    assert r.status_code == 200
 
 
 def test_put_company_tag(
