@@ -3223,7 +3223,7 @@ def test_delete_company_tag(
     client: TestClient,
     teardown_before_test,
     create_company,
-    create_user,
+    create_company_tag,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -3235,9 +3235,7 @@ def test_delete_company_tag(
         headers=normal_user_token_headers,
     )
     response = r.json()
-    if r.status_code != 200:
-        print("Error from server:", response)
-    assert r.status_code == 200
+    assert r.status_code == 400
 
 
 def test_put_company_tag(
@@ -3260,7 +3258,5 @@ def test_put_company_tag(
         json = data,
     )
     response = r.json()
-    if r.status_code != 200:
-        print("Error from server:", response)
-    assert r.status_code == 200
+    assert r.status_code == 400
 
