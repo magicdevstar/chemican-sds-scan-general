@@ -217,7 +217,7 @@ def get_create_simple_files(
     sds_id: str = "",
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_create_simple_download_permission),
 ) -> Any:
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")
@@ -281,7 +281,7 @@ def get_create_simple_files_v3(
     sds_id: str = "",
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_create_simple_download_permission),
 ) -> Any:
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")

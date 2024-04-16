@@ -518,7 +518,7 @@ def test_delete_company_user_success(
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
-def test_create_company_user_success(
+def test_create_company_user(
     client: TestClient,
     teardown_before_test,
     mock_slack_notification,
@@ -2048,7 +2048,6 @@ def test_update_company_sds(
     )
     sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
 
-    db.commit()
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
@@ -2396,6 +2395,9 @@ def test_update_company_sds(
             for product in sds.sds_products
         ],
     }
+
+    db.commit()
+
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{sds_uuid}",  # noqa
         json=data,

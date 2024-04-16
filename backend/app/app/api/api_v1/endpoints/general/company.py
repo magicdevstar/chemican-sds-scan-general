@@ -191,7 +191,7 @@ def create_company_department(
     name: str = Body(default="", embed=True, min_length=1),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_department_create_permission),
 ) -> Any:
     try:
         same_department = crud.department.get_by_name(db=db, name=name, company_id=company_id)
@@ -223,7 +223,7 @@ def update_company_department(
     name: str = Body(default="", embed=True, min_length=1),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_department_edit_permission),
 ) -> Any:
     try:
         dept = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
@@ -259,7 +259,7 @@ def delete_company_department(
     department_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_department_delete_permission),
 ) -> Any:
     try:
         department = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
@@ -341,7 +341,7 @@ def create_company_user(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_user_invite_permission),
 ) -> Any:
     """
     Args:
@@ -527,7 +527,7 @@ def update_company_user_role(
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_user_change_role_permission),
 ) -> Any:
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
@@ -555,7 +555,7 @@ def update_company(
     phone: str = Body(..., min_length=1),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_company_edit_permission),
 ) -> Any:
     """
     Args:
@@ -613,7 +613,7 @@ def create_company_whitelist_ip(
     name: str = Body("", embed=True),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_allowed_ip_address_create_permission),
 ) -> Any:
     """
     Args:
@@ -666,7 +666,7 @@ def delete_company_user(
     email: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_user_delete_permission),
 ) -> Any:
     """
     Args:
@@ -709,7 +709,7 @@ def delete_company_whitelist_ip(
     ip_address: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_allowed_ip_address_delete_permission),
 ) -> Any:
     """
     Args:
@@ -745,7 +745,7 @@ def delete_company(
     company_id: str = Path(...),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_company_delete_permission),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -818,7 +818,7 @@ async def post_sdses(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_sds_upload_permission),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -987,7 +987,7 @@ async def post_sds_get_signed_url(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_sds_upload_permission),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1034,7 +1034,7 @@ def delete_company_sdses(
     sds_uuid_list: list[str] = Form(...),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_sds_delete_permission),
 ) -> Any:
     """
     Args:
@@ -1100,7 +1100,7 @@ async def update_sds(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_sds_edit_permission),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1657,6 +1657,7 @@ def get_company_sds_pdf(
     sds_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
@@ -1706,6 +1707,7 @@ def get_company_sdses(
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
         if len(status_id_list) == 0:
@@ -1767,6 +1769,7 @@ def get_company_sdses_count(
     department_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
         if len(status_id_list) == 0:
@@ -1812,7 +1815,7 @@ async def get_sds_export(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    is_user_editor_or_more=Depends(deps.is_user_editor_or_more),
+    has_permission=Depends(deps.has_sds_export_permission),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
 ) -> Any:
     try:
@@ -1864,6 +1867,7 @@ def get_company_sds(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
         sds = crud.sds.get_sds(

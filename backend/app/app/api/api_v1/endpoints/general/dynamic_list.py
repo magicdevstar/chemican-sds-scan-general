@@ -131,7 +131,7 @@ def request_dynamic_list(
     company_name: str = Body(...),
     description: str = Body(...),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
-    is_user_admin=Depends(deps.is_user_admin),
+    has_permission=Depends(deps.has_check_list_request_permission),
 ) -> Any:
     """
 
