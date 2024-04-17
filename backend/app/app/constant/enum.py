@@ -175,6 +175,14 @@ class RoleId(IntEnum):
             return "[Admin]管理者"
         return ""
 
+    @classmethod
+    def get_user_editer_or_more(cls) -> str:
+        return [cls.USER_EDITOR, cls.USER_ADMIN]
+
+    @classmethod
+    def get_user_admin(cls) -> str:
+        return [cls.USER_ADMIN]
+
 
 class Permission(Enum):
     ALL_PRIVILEGES = "ALL_PRIVILEGES"

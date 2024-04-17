@@ -217,6 +217,7 @@ def get_create_simple_files(
     sds_id: str = "",
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_create_simple_download_permission),
 ) -> Any:
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")
@@ -280,6 +281,7 @@ def get_create_simple_files_v3(
     sds_id: str = "",
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_create_simple_download_permission),
 ) -> Any:
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")
@@ -317,7 +319,7 @@ def get_create_simple_files_v3(
             # concentrationを降順にソートし、10個で切り取る（CREATE-SIMPLE v3.0の上限）
             cas_list = sorted(cas_list, key=lambda x: x["concentration"], reverse=True)[:10]
 
-            output_file_name = f"CREATE-SIMPLE_ver3.0_{idx + 1}.xlsm"
+            output_file_name = f"CREATE-SIMPLE_ver3.0.2.xlsm" if len(cas_list) == 1 else f"CREATE-SIMPLE_ver3.0.2_{idx + 1}.xlsm"
             output_file_path = os.path.join(temp_dir, output_file_name)
 
             file_path = f"app/files/CREATE-SIMPLE_ver3.0_{len(cas_list)}.xlsm"

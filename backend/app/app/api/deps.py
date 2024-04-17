@@ -206,3 +206,393 @@ def is_whitelist_ip_return_user(
         return current_user
     else:
         raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)
+
+
+def is_user_editor_or_more(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> models.User:
+    if current_user.role_id not in RoleId.get_user_editer_or_more() and current_user.role_id != RoleId.ADMIN:
+        raise HTTPException(status_code=403, detail="Not Authorized Role")
+    return current_user
+
+
+def is_user_admin(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> models.User:
+    if current_user.role_id not in RoleId.get_user_admin() and current_user.role_id != RoleId.ADMIN:
+        raise HTTPException(status_code=403, detail="Not Authorized Role")
+    return current_user
+
+
+def has_allowed_ip_address_create_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "ALLOWED_IP_ADDRESS_CREATE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_allowed_ip_address_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "ALLOWED_IP_ADDRESS_DELETE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_check_list_create_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CHECK_LIST_CREATE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_check_list_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CHECK_LIST_DELETE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_check_list_edit_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CHECK_LIST_EDIT"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_check_list_export_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CHECK_LIST_EXPORT"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_check_list_read_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CHECK_LIST_READ"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_check_list_request_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CHECK_LIST_REQUEST"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_company_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "COMPANY_DELETE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_company_edit_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "COMPANY_EDIT"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_create_simple_download_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "CREATE_SIMPLE_DOWNLOAD"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_department_create_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "DEPARTMENT_CREATE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_department_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "DEPARTMENT_DELETE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_department_edit_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "DEPARTMENT_EDIT"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_sds_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_DELETE"
+    print(permission)
+    print(current_user.role.permissions)
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_sds_edit_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_EDIT"
+    print(permission)
+    print(current_user.role.permissions)
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_sds_export_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_EXPORT"
+    print(permission)
+    print(current_user.role.permissions)
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_sds_read_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_READ"
+    print(permission)
+    print(current_user.role.permissions)
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_sds_request_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_REQUEST"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_sds_upload_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_UPLOAD"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_tag_create_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "TAG_CREATE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_tag_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "TAG_DELETE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_tag_edit_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "TAG_EDIT"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_user_change_role_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "USER_CHANGE_ROLE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_user_delete_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "USER_DELETE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
+
+
+def has_user_invite_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "USER_INVITE"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return current_user
