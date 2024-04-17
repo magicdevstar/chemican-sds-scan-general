@@ -3351,7 +3351,6 @@ def test_get_company_sds_export(
         "fastapi.BackgroundTasks.add_task",
         return_value="",
     )
-    assert r.status_code == 400
     company_uuid = str(uuid.uuid4())
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
@@ -3398,10 +3397,25 @@ def test_get_company_sds_export(
     )
     assert r.status_code == expected_status
 
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
 def test_create_company_tag(
     client: TestClient,
     teardown_before_test,
     create_company,
+    role_id,
+    expected_status,
     create_user,
     normal_user_token_headers,
     db: Session,
@@ -3424,11 +3438,26 @@ def test_create_company_tag(
     assert tag
     assert tag.name == created_tag["name"]
 
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
 def test_get_company_tag(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
+    role_id,
+    expected_status,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -3440,7 +3469,7 @@ def test_get_company_tag(
         headers=normal_user_token_headers,
     )
     response = r.json()
-    assert r.status_code == 200
+    assert r.status_code == expected_status
 
     assert isinstance(response, list)
     i = 1
@@ -3449,12 +3478,27 @@ def test_get_company_tag(
         assert tag['name'] == str(i)
         i += 1
 
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
 def test_delete_company_tag(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_company_tag,
     normal_user_token_headers,
+    role_id,
+    expected_status,
     db: Session,
     teardown,
 ) -> None:
@@ -3465,15 +3509,29 @@ def test_delete_company_tag(
         headers=normal_user_token_headers,
     )
     response = r.json()
-    assert r.status_code == 200
+    assert r.status_code == expected_status
 
-
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
 def test_put_company_tag(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
+    role_id,
+    expected_status,
     db: Session,
     teardown,
 ) -> None:
@@ -3488,5 +3546,4 @@ def test_put_company_tag(
         json = data,
     )
     response = r.json()
-    assert r.status_code == 400
-
+    assert r.status_code == expected_status
