@@ -1393,10 +1393,10 @@ def test_update_company_sdses_success(
         },
         headers=normal_user_token_headers,
     )
-    sds = (db.query(Sds)
-           .options(joinedload(Sds.departments))
-           .options(joinedload(Sds.tags))
-           .filter(Sds.uuid == create_sds_assort.uuid).first())
+    sds = (db.query(models.Sds)
+           .options(joinedload(models.Sds.departments))
+           .options(joinedload(models.Sds.tags))
+           .filter(models.Sds.uuid == create_sds_assort.uuid).first())
 
     assert r.status_code == 200
     assert create_departments[0].uuid not in [d.uuid for d in sds.departments]
