@@ -1202,22 +1202,6 @@ export const section15List = [
     ],
   },
   {
-    text: '労働安全衛生法 ; 安衛法 | 労安法_エポキシ樹脂の硬化剤による健康障害防止 ;',
-    value: '労働安全衛生法 ; 安衛法 | 労安法_エポキシ樹脂の硬化剤による健康障害防止 ;',
-    lawId: LawId.LAW_ISHL.value,
-    regulation1Id: RegulationId.REGULATION1_LAW_ISHL_0033.value,
-    regulation2Id: RegulationId.DEFAULT.value,
-    regulation3Id: RegulationId.DEFAULT.value,
-    regulation4Id: RegulationId.DEFAULT.value,
-    regulation5Id: RegulationId.DEFAULT.value,
-    children: [
-      {
-        text: 'エポキシ樹脂の硬化剤による健康障害防止 ;',
-        value: 'エポキシ樹脂の硬化剤による健康障害防止 ;',
-      },
-    ],
-  },
-  {
     text: '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
     value:
       '毒物及び劇物取締法 ; 毒劇法 ; Poisonous and Deleterious Substances Control Act ; -',
@@ -2561,6 +2545,16 @@ export const section15List = [
     regulation3Id: 0,
     regulation4Id: 0,
     regulation5Id: 0,
+  },
+  {
+    text: '労働基準法_エポキシ樹脂の硬化剤による健康障害防止 ; - ; Labor Standards Act ; -',
+    value: '労働基準法_エポキシ樹脂の硬化剤による健康障害防止 ; - ; Labor Standards Act ; -',
+    lawId: LawId.LAW_LABOR_STANDARDS_ACT.value,
+    regulation1Id: RegulationId.REGULATION1_LAW_LABOR_STANDARDS_ACT_0000.value,
+    regulation2Id: RegulationId.DEFAULT.value,
+    regulation3Id: RegulationId.DEFAULT.value,
+    regulation4Id: RegulationId.DEFAULT.value,
+    regulation5Id: RegulationId.DEFAULT.value,
   },
   {
     text: '道路法 ; - ; Road Act ; -',
