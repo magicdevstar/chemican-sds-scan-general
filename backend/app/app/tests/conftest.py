@@ -4990,15 +4990,15 @@ def create_departments(db: Session, worker_id):
     db.commit()
     return res
 
-@pytest.fixture(scope="function")
-def create_company_tag(db: Session, worker_id):
-    tag_in = schemas.TagCreate(
-        name="2024年3月追加分",
-        company_id=customer_company_uuid,  # Ensure this is defined or passed correctly
-    )
-    tag = crud.tag.create(db, obj_in=tag_in)
-    db.commit()  # Commit here to save the tag to the database
-    return copy.deepcopy(tag)
+# @pytest.fixture(scope="function")
+# def create_company_tag(db: Session, customer_company_uuid):
+#     tag_in = schemas.TagCreate(
+#         name="2024年3月追加分",
+#         company_id=customer_company_uuid,  # Ensure this is defined or passed correctly
+#     )
+#     tag = crud.tag.create(db, obj_in=tag_in)
+#     db.commit()  # Commit here to save the tag to the database
+#     return tag
 
 
 @pytest.fixture(scope="function")

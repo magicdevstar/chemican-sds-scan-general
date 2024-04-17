@@ -1916,6 +1916,7 @@ def create_company_tag(
     company_id: str = "",
     name: str = Body(""),
     extra: str = Body(""),
+    has_permission=Depends(deps.has_tag_create_permission),
 ) -> Any:
     try:
         tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
@@ -1985,6 +1986,7 @@ def delete_tag(
     *,
     db: Session = Depends(deps.get_db),
     id: int = Path(...),
+    has_permission=Depends(deps.has_tag_delete_permission),
 ) -> Any:
     try:
         tag = crud.tag.get_by_id(db, id=id)
@@ -2008,6 +2010,7 @@ def update_tag(
     db: Session = Depends(deps.get_db),
     id: int = Path(...),
     update_data: schemas.tag.TagUpdateRequest = Body(...),
+    has_permission=Depends(deps.has_tag_edit_permission),
 ) -> Any:
     try:
         name = update_data.name

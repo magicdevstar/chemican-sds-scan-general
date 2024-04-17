@@ -32,6 +32,9 @@ from app.tests.constant.seed import (customer_company_other_user_email,
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
+import logging
+
+logging.basicConfig(level=logging.INFO)
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -3470,27 +3473,69 @@ def test_get_company_tag(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_tag(
     client: TestClient,
     teardown_before_test,
     create_company,
-    create_company_tag,
-    normal_user_token_headers,
     role_id,
     expected_status,
     db: Session,
     teardown,
 ) -> None:
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.flush()
+    data = schemas.tag.TagCreate(
+        company_id = str(create_company.uuid),
+        name = str(customer_company_other_tag_name)
+    )
+    
+    tag = crud.tag.create(db=db, obj_in=data)
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/1",
-        headers=normal_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
+        headers={"Authorization": f"Bearer {access_token}"},
     )
     response = r.json()
     assert r.status_code == expected_status
@@ -3501,11 +3546,11 @@ def test_delete_company_tag(
     [
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_put_company_tag(
@@ -3519,19 +3564,56 @@ def test_put_company_tag(
     db: Session,
     teardown,
 ) -> None:
-    data1 = schemas.TagCreate(
-        company_id = create_company.uuid,
-        name = customer_company_other_tag_name
+    company_uuid = str(uuid.uuid4())
+    company_in = schemas.CompanyCreate(
+        name="株式会社ケミカン",
+        customer_id="",
+        phone="03-1111-1111",
+        uuid=company_uuid,
+        next_paid_at=None,
+        plan_id=PlanId.ENTERPRISE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
-    data2 = {
-        "name": customer_company_other_update_tag_name
-    }
-    crud.tag.create(db, obj_in=data1)
-    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=company_uuid,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.flush()
+    data = schemas.tag.TagCreate(
+        company_id = str(create_company.uuid),
+        name = str(customer_company_other_tag_name)
+    )
+    
+    tag = crud.tag.create(db=db, obj_in=data)
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/1",
-        headers=normal_user_token_headers,
-        json = data2,
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json = {"name": customer_company_other_update_tag_name}
     )
     response = r.json()
     assert r.status_code == expected_status
