@@ -3419,27 +3419,49 @@ def test_create_company_tag(
     create_company,
     role_id,
     expected_status,
-    create_user,
-    normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
-    
+    user_email = random_email()
+    user_uuid = str(uuid.uuid4())
+    user_in = schemas.UserCreate(
+        uuid=user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=user_email,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=create_company.uuid,
+        role_id=role_id,
+        phone="03-1111-1111",
+        position="-",
+        department="-",
+        is_active=True,
+    )
+    crud.user.create(db, obj_in=user_in)  # noqa: F841
+
+    db.commit()
+
+    access_token = generate_jwt_token(
+        uuid=user_uuid,
+        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    )
+
     data = {
         "name": customer_company_other_tag_name,
     }
 
-    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/tags",
         json=data,
-        headers=normal_user_token_headers,
+        headers={"Authorization": f"Bearer {access_token}"},
     )
-    assert 200 <= r.status_code < 300
-    created_tag = r.json()
-    tag = crud.tag.get_by_name(db=db, name=data["name"], company_id=create_company.uuid)
-    assert tag
-    assert tag.name == created_tag["name"]
+    assert r.status_code == expected_status
+    if (r.status_code == 200):
+        created_tag = r.json()
+        tag = crud.tag.get_by_name(db=db, name=data["name"], company_id=create_company.uuid)
+        assert tag
+        assert tag.name == created_tag["name"]
 
 def test_get_company_tag(
     client: TestClient,
