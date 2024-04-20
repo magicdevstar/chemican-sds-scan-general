@@ -133,7 +133,7 @@
         </tr>
       </tbody>
     </v-simple-table>
-    <v-dialog v-if="targetUser" v-model="showRoleDialog" width="800" :retain-focus="false"
+    <v-dialog v-if="targetUser" v-model="showRoleDialog" width="500" :retain-focus="false"
       @click:outside="closeRoleDialog">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
