@@ -38,7 +38,7 @@ import {
   commitSetLoggedIn,
   commitSetToken,
   commitSetUserLocale,
-  commitSetUserProfile,
+  commitSetCurrentUser,
   commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
@@ -141,7 +141,7 @@ export const actionsMain = {
         commitSetToken(context, token);
         commitSetLoggedIn(context, true);
         commitSetLogInError(context, false);
-        await dispatchGetUserProfile(context);
+        await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
@@ -172,7 +172,7 @@ export const actionsMain = {
         commitSetToken(context, token);
         commitSetLoggedIn(context, true);
         commitSetLogInError(context, false);
-        await dispatchGetUserProfile(context);
+        await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
@@ -293,11 +293,11 @@ export const actionsMain = {
   actionUpdateCompanyDepartment,
   actionDeleteCompanyDepartment,
 
-  async actionGetUserProfile(context: MainContext) {
+  async actionGetCurrentUser(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
       if (response.data) {
-        commitSetUserProfile(context, {
+        commitSetCurrentUser(context, {
           uuid: response.data.uuid,
           first_name: response.data.first_name,
           last_name: response.data.last_name,
@@ -323,7 +323,7 @@ export const actionsMain = {
       throw error;
     }
   },
-  async actionUpdateUserProfile(context: MainContext, payload: UserUpdateRequestBody) {
+  async actionUpdateCurrentUser(context: MainContext, payload: UserUpdateRequestBody) {
     try {
       const loadingNotification = { content: 'saving', showProgress: true };
       commitAddNotification(context, loadingNotification);
@@ -336,7 +336,7 @@ export const actionsMain = {
           ),
         ])
       )[0];
-      commitSetUserProfile(context, {
+      commitSetCurrentUser(context, {
         uuid: response.data.uuid,
         first_name: response.data.first_name,
         last_name: response.data.last_name,
@@ -402,7 +402,7 @@ export const actionsMain = {
         try {
           const response = await generalApi.getMe(token);
           await commitSetLoggedIn(context, true);
-          await commitSetUserProfile(context, {
+          await commitSetCurrentUser(context, {
             uuid: response.data.uuid,
             first_name: response.data.first_name,
             last_name: response.data.last_name,
@@ -432,7 +432,7 @@ export const actionsMain = {
     removeLocalToken();
     commitSetToken(context, '');
     commitSetLoggedIn(context, false);
-    commitSetUserProfile(context, { ...NewUser });
+    commitSetCurrentUser(context, { ...NewUser });
     commitSetCompany(context, { ...NewCompany });
     commitSetDepartments(context, []);
   },
@@ -1586,9 +1586,7 @@ export const dispatchUpdateCompanyDepartment = dispatch(actionsMain.actionUpdate
 export const dispatchDeleteCompanyDepartment = dispatch(actionsMain.actionDeleteCompanyDepartment);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
-export const dispatchGetUserProfile = dispatch(
-  actionsMain.actionGetUserProfile
-);
+export const dispatchGetCurrentUser = dispatch(actionsMain.actionGetCurrentUser);
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
 export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
@@ -1599,9 +1597,7 @@ export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
 export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
-export const dispatchUpdateUserProfile = dispatch(
-  actionsMain.actionUpdateUserProfile
-);
+export const dispatchUpdateCurrentUser = dispatch(actionsMain.actionUpdateCurrentUser);
 export const dispatchUpdateUserRole = dispatch(actionsMain.actionUpdateUserRole);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification

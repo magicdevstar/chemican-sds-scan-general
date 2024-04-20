@@ -6,8 +6,8 @@ import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
 import {
-  dispatchGetUserProfile,
-  dispatchUpdateUserProfile,
+  dispatchGetCurrentUser,
+  dispatchUpdateCurrentUser,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
@@ -127,10 +127,10 @@ export const useUserComposable = () => {
     await getCompanyUser();
   };
 
-  const updateUser = async (): Promise<void> => {
+  const updateCurrentUser = async (): Promise<void> => {
     isLoading.value = true;
     try {
-      await dispatchUpdateUserProfile(store, {
+      await dispatchUpdateCurrentUser(store, {
         first_name: user.first_name,
         last_name: user.last_name,
         middle_name: user.middle_name,
@@ -139,7 +139,7 @@ export const useUserComposable = () => {
         position: user.position,
         departments: user.departments.map((x) => x.uuid),
       });
-      await dispatchGetUserProfile(store);
+      await dispatchGetCurrentUser(store);
     } catch (e) {
       console.log(e);
     } finally {
@@ -161,7 +161,7 @@ export const useUserComposable = () => {
       isLoading.value = false;
     }
     if (userId === readUserProfile(store).uuid) {
-      await dispatchGetUserProfile(store);
+      await dispatchGetCurrentUser(store);
     }
     await getCompanyUser();
   };
@@ -177,7 +177,7 @@ export const useUserComposable = () => {
     getCompanyUser,
     regenerateActivationMail,
     createCompanyUser,
-    updateUser,
+    updateCurrentUser,
     deleteCompanyUser,
     updateUserRole,
   };
