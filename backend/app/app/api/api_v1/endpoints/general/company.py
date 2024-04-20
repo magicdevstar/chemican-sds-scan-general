@@ -518,12 +518,13 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.put("/{company_id}/users/{user_id}/role", response_model=schemas.user.UserResponse)
-def update_company_user_role(
+@router.put("/{company_id}/users/{user_id}", response_model=schemas.user.UserResponse)
+def update_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
+    department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -534,6 +535,10 @@ def update_company_user_role(
         if user is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        crud.department_user.update(db, user_id=user_id, list_obj_in=[schemas.department_user.DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in department_id_list])
         user = crud.user.update_role(db, db_obj=user, role_id=role_id)
         db.commit()
         return user
