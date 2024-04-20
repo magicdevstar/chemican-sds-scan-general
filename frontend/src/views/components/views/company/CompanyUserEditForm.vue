@@ -3,7 +3,21 @@
     <p class="mb-0">氏名</p>
     <p>{{ `${user.last_name}${user.middle_name}${user.first_name}` }}</p>
 
-    <div class="role-select">
+    <div>
+      <v-autocomplete
+        :items="selectableDepartments"
+        v-model="user.departments"
+        label="部署"
+        dense
+        outlined
+        item-text="name"
+        item-value="uuid"
+        multiple
+        return-object
+      ></v-autocomplete>
+    </div>
+
+    <div>
       <v-select
         v-model="user.role_id"
         :items="roleList"
@@ -22,9 +36,11 @@ import { ref } from 'vue';
 import { User } from '@/interfaces/vuex/user';
 import { roleList } from '@/lib/formItem';
 import { required } from '@/lib/rule';
+import { Department } from '@/interfaces/model/general/department';
 
 defineProps<{
   user: User;
+  selectableDepartments: Department[];
   isValidForm: boolean;
 }>();
 const emits = defineEmits<{
@@ -40,7 +56,4 @@ const updateIsValidForm = (e: boolean) => {
 </script>
 
 <style scoped lang="scss">
-.role-select {
-  width: 200px;
-}
 </style>

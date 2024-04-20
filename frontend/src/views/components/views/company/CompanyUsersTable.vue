@@ -140,7 +140,10 @@
           ユーザー情報を変更
         </v-card-title>
         <v-card-text>
-          <CompanyUserEditForm :user="targetUser" :isValidForm="isUserEditFormValid"
+          <CompanyUserEditForm
+            :user="targetUser"
+            :selectableDepartments="selectableDepartments"
+            :isValidForm="isUserEditFormValid"
             @update:isValidForm="isUserEditFormValid = $event" />
           <div class="permission-detail">
             <v-list-item>
@@ -209,6 +212,7 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import CompanyUserEditForm from '@/views/components/views/company/CompanyUserEditForm.vue';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { Department } from '@/interfaces/model/general/department';
 
 const ROLE_PERMISSIONS = {
   [RoleId.USER_VIEWER.value]: [
@@ -278,6 +282,11 @@ const ROLE_PERMISSIONS = {
 const props = defineProps({
   users: {
     type: Array as PropType<Array<User & { dialog: boolean; activationDialog: boolean }>>,
+    default: () => [],
+    required: true,
+  },
+  selectableDepartments: {
+    type: Array as PropType<Department[]>,
     default: () => [],
     required: true,
   },

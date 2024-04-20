@@ -63,6 +63,7 @@
         @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
         :isLoading="isLoading"
+        :selectableDepartments="selectableDepartments"
       />
     </div>
   </div>
