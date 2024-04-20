@@ -192,7 +192,7 @@
           <v-btn color="cancel" text @click="closeRoleDialog">
             キャンセル
           </v-btn>
-          <v-btn color="primary" text @click="updateCompanyUserRole(targetUser.uuid, targetUser.role_id)">
+          <v-btn color="primary" text @click="updateCompanyUser(targetUser.uuid, targetUser.departments, targetUser.role_id)">
             更新する
           </v-btn>
         </v-card-actions>
@@ -294,7 +294,7 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'deleteCompanyUser', email: string): void;
-  (e: 'updateUserRole', userId: string, roleId: number): void;
+  (e: 'updateUser', data: { userId: string, departments: Department[], roleId: number }): void;
   (e: 'regenerateActivationMail', email: string): void;
   (e: 'update:users', users: Array<User & { dialog: boolean; activationDialog: boolean }>): void;
 }>();
@@ -318,8 +318,8 @@ const deleteCompanyUser = (email: string): void => {
   emits('deleteCompanyUser', email);
 };
 
-const updateCompanyUserRole = (userId: string, roleId: number): void => {
-  emits('updateUserRole', userId, roleId);
+const updateCompanyUser = (userId: string, departments: Department[], roleId: number): void => {
+  emits('updateUser', { userId, departments, roleId });
   closeRoleDialog();
 };
 

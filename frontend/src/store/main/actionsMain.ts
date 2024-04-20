@@ -15,6 +15,7 @@ import {
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
+import { Department } from '@/interfaces/model/general/department';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -366,12 +367,13 @@ export const actionsMain = {
       throw error;
     }
   },
-  async actionUpdateUserRole( context: MainContext, payload: { companyId: string; userId: string; roleId: number }) {
+  async actionUpdateUser(context: MainContext, payload: { companyId: string; userId: string; departments: Department[], roleId: number }) {
     try {
-      const response = await generalApi.updateCompanyUserRole(
+      const response = await generalApi.updateCompanyUser(
         context.state.token,
         payload.companyId,
         payload.userId,
+        payload.departments.map(d => d.uuid),
         payload.roleId
       );
       if (response.data) {
@@ -1598,7 +1600,7 @@ export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
 export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateCurrentUser = dispatch(actionsMain.actionUpdateCurrentUser);
-export const dispatchUpdateUserRole = dispatch(actionsMain.actionUpdateUserRole);
+export const dispatchUpdateUser = dispatch(actionsMain.actionUpdateUser);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
 );

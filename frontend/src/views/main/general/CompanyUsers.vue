@@ -59,7 +59,7 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         @deleteCompanyUser="deleteCompanyUser"
-        @updateUserRole="updateUserRole"
+        @updateUser="updateUser"
         @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
         :isLoading="isLoading"
@@ -90,7 +90,7 @@ const {
   getCompanyUser,
   createCompanyUser,
   deleteCompanyUser,
-  updateUserRole,
+  updateUser,
 } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
