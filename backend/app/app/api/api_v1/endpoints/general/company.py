@@ -527,7 +527,7 @@ def update_company_user_role(
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_user_change_role_permission),
+    has_permission=Depends(deps.has_user_edit_permission),
 ) -> Any:
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
