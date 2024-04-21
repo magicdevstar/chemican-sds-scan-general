@@ -343,10 +343,10 @@ const headers = [
   { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
   { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
   {
-    text: '',
+    text: 'CREATE SIMPLEを出力',
     value: 'actions',
     sortable: false,
-    width: '140px',
+    width: '160px',
   },
 ];
 
