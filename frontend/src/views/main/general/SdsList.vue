@@ -1509,9 +1509,10 @@ export default defineComponent({
       await doFetchCompanyUploadUsers();
       await getCompanyDepartments();
 
-      if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
-        const name = router.currentRoute.query.name as string;
-        keywordList.value.push(name);
+      if (router.currentRoute.query.uuid && typeof router.currentRoute.query.uuid === 'string') {
+        const uuid = router.currentRoute.query.uuid;
+        await doFetchCompanySds(uuid);
+        keywordList.value.push(sds.value.name);
 
         await doFetchCompanySdses();
         await doFetchCompanySdsesCount();
@@ -1519,10 +1520,10 @@ export default defineComponent({
         fetchDynamicLists();
 
         currentIndex.value = sdses.value.findIndex(
-          (x) => x.uuid === router.currentRoute.query.uuid
+          (x) => x.uuid === uuid
         );
         const item = sdses.value.find(
-          (x) => x.uuid === router.currentRoute.query.uuid
+          (x) => x.uuid === uuid
         );
         if (item) {
           showSdsDetail(item, sdses.value.indexOf(item));
