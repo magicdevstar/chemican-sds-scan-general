@@ -29,14 +29,14 @@
                       :department.sync="department"
                       :position.sync="position"
                       :password.sync="password"
-                      @update:isValidForm="isValidForm = $event"
-                    />
-                    <div class="text-body-1 text-center">
-                      <router-link to="/privacypolicy">
-                        プライバシーポリシー </router-link
-                      >及び
-                      <router-link to="/terms"> 利用規約 </router-link
-                      >に同意して、<br />「ケミカンを無料で使う」をクリックして進んでください。
+                      @update:isValidForm="isValidForm = $event" />
+                    <div class="terms-wrapper">
+                      <input class="term-checkbox" type="checkbox" v-model="checkedTerm" />
+                      <div class="text-body-1 text-center">
+                        <router-link to="/privacypolicy" target="_blank">
+                          プライバシーポリシー </router-link>及び
+                        <router-link to="/terms" target="_blank"> 利用規約 </router-link>に同意に同意する
+                      </div>
                     </div>
                   </v-card-text>
                 </template>
@@ -46,10 +46,9 @@
                       class="px-2"
                       text="ケミカンを無料で使う"
                       @click="submit"
-                      :disabled="!isValidForm"
+                      :disabled="!(isValidForm && checkedTerm)"
                       :isLoading="isLoading"
-                      dataCy="signup-button"
-                    />
+                      dataCy="signup-button" />
                   </v-card-actions>
                 </template>
               </BaseFormCard>
@@ -66,6 +65,9 @@ import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 import { useSignUpComposable } from '@/views/composables/main/general/useSignUp';
+import { ref } from 'vue';
+
+const checkedTerm = ref(false);
 
 const {
   isValidForm,
@@ -83,4 +85,13 @@ const {
 } = useSignUpComposable();
 </script>
 
-<style></style>
+<style lang="scss">
+.terms-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.term-checkbox {
+  margin-right: 12px;
+}
+</style>
