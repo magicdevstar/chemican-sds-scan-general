@@ -20,7 +20,7 @@
         <v-row>
           <BaseButtonSubmit
             text="更新する"
-            @click="updateUser"
+            @click="updateCurrentUser"
             :disabled="!isValidForm"
             :isLoading="isLoading"
           />
@@ -34,16 +34,16 @@
 import { computed, onMounted } from 'vue';
 import { store } from '@/store/index';
 import { readCompany, readDepartments } from '@/store/main/getters';
-import { dispatchGetCompanyDepartments, dispatchGetUserProfile } from '@/store/main/actionsMain';
+import { dispatchGetCompanyDepartments, dispatchGetCurrentUser } from '@/store/main/actionsMain';
 import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 
 const selectableDepartments = computed(() => readDepartments(store));
 
-const { isValidForm, isLoading, user, updateUser } = useUserComposable();
+const { isValidForm, isLoading, user, updateCurrentUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
-  await dispatchGetUserProfile(store);
+  await dispatchGetCurrentUser(store);
   await dispatchGetCompanyDepartments(store,  {
     companyId: readCompany(store)['uuid'],
   });

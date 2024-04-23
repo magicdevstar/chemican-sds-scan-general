@@ -14,8 +14,8 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(user, index) in users" :key="user.email" :class="{ 'table-row': hasPermission(P.USER_CHANGE_ROLE) }"
-          @click.stop="openRoleDialog(user)">
+        <tr v-for="(user, index) in users" :key="user.email" :class="{ 'table-row': hasPermission(P.USER_EDIT) }"
+          @click.stop="openUserEditDialog(user)">
           <td>
             <v-tooltip v-if="user.is_active" bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -135,15 +135,18 @@
         </tr>
       </tbody>
     </v-simple-table>
-    <v-dialog v-if="targetUser" v-model="showRoleDialog" width="800" :retain-focus="false"
+    <v-dialog v-if="targetUser" v-model="showRoleDialog" width="500" :retain-focus="false"
       @click:outside="closeRoleDialog">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          ユーザー権限を変更
+          ユーザー情報を変更
         </v-card-title>
         <v-card-text>
-          <CompanyUserRoleForm :user="targetUser" :isValidForm="isRoleFormValid"
-            @update:isValidForm="isRoleFormValid = $event" />
+          <CompanyUserEditForm
+            :user="targetUser"
+            :selectableDepartments="selectableDepartments"
+            :isValidForm="isUserEditFormValid"
+            @update:isValidForm="isUserEditFormValid = $event" />
           <div class="permission-detail">
             <v-list-item>
               <v-list-item-content>
@@ -191,7 +194,7 @@
           <v-btn color="cancel" text @click="closeRoleDialog">
             キャンセル
           </v-btn>
-          <v-btn color="primary" text @click="updateCompanyUserRole(targetUser.uuid, targetUser.role_id)">
+          <v-btn color="primary" text @click="updateCompanyUser(targetUser.uuid, targetUser.departments, targetUser.role_id)">
             更新する
           </v-btn>
         </v-card-actions>
@@ -208,9 +211,10 @@ import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
-import CompanyUserRoleForm from '@/views/components/views/company/CompanyUserRoleForm.vue';
+import CompanyUserEditForm from '@/views/components/views/company/CompanyUserEditForm.vue';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { Department } from '@/interfaces/model/general/department';
 
 const ROLE_PERMISSIONS = {
   [RoleId.USER_VIEWER.value]: [
@@ -268,7 +272,7 @@ const ROLE_PERMISSIONS = {
     },
     {
       feature: 'ユーザー',
-      actions: ['招待', '削除']
+      actions: ['招待', '編集', '削除']
     },
     {
       feature: '会社',
@@ -283,17 +287,22 @@ const props = defineProps({
     default: () => [],
     required: true,
   },
+  selectableDepartments: {
+    type: Array as PropType<Department[]>,
+    default: () => [],
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
   (e: 'deleteCompanyUser', email: string): void;
-  (e: 'updateUserRole', userId: string, roleId: number): void;
+  (e: 'updateUser', data: { userId: string, departments: Department[], roleId: number }): void;
   (e: 'regenerateActivationMail', email: string): void;
   (e: 'update:users', users: Array<User & { dialog: boolean; activationDialog: boolean }>): void;
 }>();
 
 const showRoleDialog = ref(false);
-const isRoleFormValid = ref(false);
+const isUserEditFormValid = ref(false);
 const targetUser = ref<User>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -311,8 +320,8 @@ const deleteCompanyUser = (email: string): void => {
   emits('deleteCompanyUser', email);
 };
 
-const updateCompanyUserRole = (userId: string, roleId: number): void => {
-  emits('updateUserRole', userId, roleId);
+const updateCompanyUser = (userId: string, departments: Department[], roleId: number): void => {
+  emits('updateUser', { userId, departments, roleId });
   closeRoleDialog();
 };
 
@@ -348,8 +357,8 @@ const closeActivationDialog = (index: number): void => {
   emits('update:users', newUsers);
 };
 
-const openRoleDialog = (user: User) => {
-  if (!hasPermission(P.USER_CHANGE_ROLE)) {
+const openUserEditDialog = (user: User) => {
+  if (!hasPermission(P.USER_EDIT)) {
     return;
   }
   showRoleDialog.value = true;

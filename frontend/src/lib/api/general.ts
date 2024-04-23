@@ -138,10 +138,13 @@ export const generalApi = {
     );
   },
 
-  async updateCompanyUserRole(token: string, companyId: string, userId: string, roleId: number) {
+  async updateCompanyUser(token: string, companyId: string, userId: string, departmentIds: string[], roleId: number) {
     return axios.put(
-      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/role`,
-      { role_id: roleId },
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}`,
+      {
+        role_id: roleId,
+        department_id_list: departmentIds,
+      },
       authHeaders(token)
     );
   },
