@@ -115,7 +115,7 @@
       </div>
 
       <BottomSheet
-        :selectedSds="sdsSelectedBottomSheetCheckedSum"
+        :selectedSdses="selectedSdses"
         :isDownloadable="false"
         @delete="deleteSelectedSds"
       />
@@ -234,11 +234,8 @@ export default defineComponent({
       }
     });
 
-    const selectedSds = computed(() => {
+    const selectedSdses = computed(() => {
       return companyFiles.value.filter((row) => row.check === true);
-    });
-    const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-      return selectedSds.value.length;
     });
 
     const sdsDetailItem = reactive<CompanySds>({ ...NewSds, check: false });
@@ -438,7 +435,7 @@ export default defineComponent({
     };
 
     const deleteSelectedSds = async (): Promise<void> => {
-      const uuidList = selectedSds.value.map((s) => s.uuid);
+      const uuidList = selectedSdses.value.map((s) => s.uuid);
       await deleteCompanySds(uuidList);
     };
 
@@ -469,7 +466,6 @@ export default defineComponent({
       total,
       page,
       statusList,
-      sdsSelectedBottomSheetCheckedSum,
       allSdsCheck,
       pdfDisplayOptions,
       sdsDetailItem,
@@ -497,6 +493,7 @@ export default defineComponent({
       fetchCompanySds,
       fetchPdfData,
       activeSds,
+      selectedSdses,
     };
   },
 });

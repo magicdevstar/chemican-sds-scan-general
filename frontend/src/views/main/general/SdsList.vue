@@ -315,10 +315,12 @@
       </div>
 
       <BottomSheet
+        :isEditable="true"
         :isExportable="true"
-        :selectedSds="sdsSelectedBottomSheetCheckedSum"
+        :selectedSdses="selectedSdses"
         @delete="doDeleteCompanySdses"
         @export="exportSelectedSds"
+        @update="updateSelectedSdses"
       />
     </v-main>
     <SdsTableDrawer
@@ -432,6 +434,7 @@ import {
   dispatchGetExportCreateSimpleV3,
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
+  dispatchUpdateCompanySdses,
 } from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
@@ -445,6 +448,7 @@ import {
   SortState,
 } from '@/views/composables/main/general/useSds';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 
@@ -600,12 +604,8 @@ export default defineComponent({
       }
     });
 
-    const selectedSds = computed(() => {
+    const selectedSdses = computed(() => {
       return sdses.value.filter((row) => row.check === true);
-    });
-
-    const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-      return selectedSds.value.length;
     });
 
     const currentIndex = ref(0);
@@ -1410,7 +1410,7 @@ export default defineComponent({
           StatusId.PROCESSED.value,
           StatusId.COMPLETED.value,
         ],
-        sdsUuidList: selectedSds.value.map((sds) => sds.uuid),
+        sdsUuidList: selectedSdses.value.map((sds) => sds.uuid),
       });
       if (res && res.data) {
         commitAddNotification(store, {
@@ -1497,6 +1497,23 @@ export default defineComponent({
       }
     };
 
+    const updateSelectedSdses = async (form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>) => {
+      const res = await dispatchUpdateCompanySdses(store, {
+        companyId: store.state.main.company.uuid,
+        data: {
+          ...form,
+          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+        },
+      });
+      if (res && res.data) {
+        commitAddNotification(store, {
+          content: '選択したSDSを更新しました。',
+          color: 'success',
+        });
+      }
+      await doFetchCompanySdses();
+    };
+
     onMounted(async (): Promise<void> => {
       if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
       if (checkLocalStorageAvailable()) {
@@ -1553,7 +1570,6 @@ export default defineComponent({
       checkLocalStorageAvailable,
       page,
       statusList,
-      sdsSelectedBottomSheetCheckedSum,
       allSdsCheck,
       pdfDisplayOptions,
       sds,
@@ -1621,6 +1637,8 @@ export default defineComponent({
       removeDepartmentId,
       hasFilterCriteria,
       isChange,
+      updateSelectedSdses,
+      selectedSdses,
     };
   },
 });
