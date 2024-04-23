@@ -37,12 +37,6 @@ const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
 const pages = [
   {
-    title: '契約中のプラン',
-    to: { name: 'companyPlan' },
-    exact: true,
-    disabled: true,
-  },
-  {
     title: '企業ページ',
     to: { name: 'company' },
     exact: true,
