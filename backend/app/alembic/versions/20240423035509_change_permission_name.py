@@ -1,8 +1,8 @@
 """change permission name
 
 Revision ID: 5c01023f7c58
-Revises: 62f96b70c03e
-Create Date: 2024-04-20 03:55:09.340242
+Revises: b180b4bf04d6
+Create Date: 2024-04-23 03:55:09.340242
 
 """
 from alembic import op
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '5c01023f7c58'
-down_revision = '62f96b70c03e'
+down_revision = 'b180b4bf04d6'
 branch_labels = None
 depends_on = None
 
