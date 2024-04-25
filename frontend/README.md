@@ -27,14 +27,8 @@ npm install
 # サーバーとの通信不要で開発したいとき
 npm run serve
 
-# サーバーと接続しながら開発するとき(メインこっち)
-npm run build:dev
-
-# staging環境へデプロイするとき
-npm run build:stg
-
-# production環境へデプロイするとき
-npm run build:prod
+# リモートサーバーと通信して開発したいとき
+./scripts/serve.dev.sh
 ```
 
 ### リリース
