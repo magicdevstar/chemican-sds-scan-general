@@ -26,6 +26,12 @@ class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
 
         return list_db_in
 
+    def update(self, db: Session, *, user_id: str, list_obj_in: list[DepartmentUserCreate]) -> list[DepartmentUser]:
+        self.delete_all_by_user_id(db, user_id=user_id)
+        if len(list_obj_in) == 0:
+            return []
+        return self.create_bulk(db=db, list_obj_in=list_obj_in)
+
     def delete_all_by_user_id(
             self, db: Session, *, user_id: str
     ) -> None:

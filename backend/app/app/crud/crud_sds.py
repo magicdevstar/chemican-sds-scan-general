@@ -450,20 +450,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sdses
 
     def get_sdses_by_uuid(
-        self, db: Session, *, uuid_list: List[str] = [],
+        self, db: Session, *, uuid_list: List[str] = [], with_departments: bool = False, with_tags: bool = False
     ) -> List[Sds]:
-        sdses = (
-            db.query(Sds)
-            .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.uuid.in_(uuid_list))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.id.asc())
-            .all()
-        )
+        query = (db.query(Sds)
+                 .filter(Sds.deleted_at.is_(None))
+                 .filter(Sds.uuid.in_(uuid_list))
+                 .options(noload(Sds.assistant_logs))
+                 .options(noload(Sds.assistant_log_cross_checks))
+                 .options(noload(Sds.sds_products))
+                 .options(noload(Sds.sds_section8_list))
+                 .options(noload(Sds.sds_section14))
+                 .order_by(Sds.created_at.desc(), Sds.id.asc()))
+
+        if with_departments:
+            query = query.options(joinedload(Sds.departments))
+
+        if with_tags:
+            query = query.options(joinedload(Sds.tags))
+
+        sdses = query.all()
+
         res = copy.deepcopy(sdses)
         db.commit()
         return res

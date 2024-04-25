@@ -518,22 +518,27 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.put("/{company_id}/users/{user_id}/role", response_model=schemas.user.UserResponse)
-def update_company_user_role(
+@router.put("/{company_id}/users/{user_id}", response_model=schemas.user.UserResponse)
+def update_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
+    department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_user_change_role_permission),
+    has_permission=Depends(deps.has_user_edit_permission),
 ) -> Any:
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        crud.department_user.update(db, user_id=user_id, list_obj_in=[schemas.department_user.DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in department_id_list])
         user = crud.user.update_role(db, db_obj=user, role_id=role_id)
         db.commit()
         return user
@@ -1022,6 +1027,97 @@ async def post_sds_get_signed_url(
 
     except Exception as e:
         print(e)
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{company_id}/sdses")
+def update_company_sdses(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_uuid_list: list[str] = Body(...),
+    add_department_id_list: list[str] = Body(default=[]),
+    add_tag_id_list: list[int] = Body(default=[]),
+    delete_department_id_list: list[str] = Body(default=[]),
+    delete_tag_id_list: list[int] = Body(default=[]),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
+        if (add_department_id_list and delete_department_id_list) or (add_tag_id_list and delete_tag_id_list):
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if not sds_uuid_list:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        sdses = crud.sds.get_sdses_by_uuid(
+            db=db,
+            uuid_list=sds_uuid_list,
+            with_departments=True,
+            with_tags=True,
+        )
+        if not sdses:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        sds_ids = [s.uuid for s in sdses]
+
+        # 担当部署の削除
+        if delete_department_id_list:
+            delete_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=delete_department_id_list)
+            if delete_departments:
+                crud.sds_department.delete_by_sds_id_list_and_department_id_list(
+                    db, sds_id_list=sds_ids, department_id_list=[d.uuid for d in delete_departments]
+                )
+
+        # タグの削除
+        if delete_tag_id_list:
+            delete_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=delete_tag_id_list)
+            if delete_tags:
+                crud.sdsTag.delete_by_sds_id_list_and_tag_id_list(
+                    db, sds_id_list=sds_ids, tag_id_list=[t.id for t in delete_tags]
+                )
+
+        # 担当部署の追加
+        if add_department_id_list:
+            add_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=add_department_id_list)
+            add_department_ids = [d.uuid for d in add_departments]
+            sds_department_create_list = []
+            for sds in sdses:
+                sds_department_ids = [d.uuid for d in sds.departments]
+                # 既に追加されている部署は追加しない
+                for department_id in add_department_ids:
+                    if department_id not in sds_department_ids:
+                        sds_department_create_list.append(SdsDepartmentCreate(
+                            department_id=department_id,
+                            sds_id=sds.uuid,
+                        ))
+            if sds_department_create_list:
+                crud.sds_department.create_bulk(db, list_obj_in=sds_department_create_list)
+
+        # タグの追加
+        if add_tag_id_list:
+            add_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=add_tag_id_list)
+            add_tag_ids = [t.id for t in add_tags]
+            sds_tag_create_list = []
+            for sds in sdses:
+                sds_tag_ids = [t.id for t in sds.tags]
+                # 既に追加されているタグは追加しない
+                for tag_id in add_tag_ids:
+                    if tag_id not in sds_tag_ids:
+                        sds_tag_create_list.append(SdsTagCreate(
+                            company_id=company_id,
+                            sds_id=sds.uuid,
+                            tag_id=tag_id,
+                        ))
+            if sds_tag_create_list:
+                crud.sdsTag.create_bulk(db, list_obj_in=sds_tag_create_list)
+
+        db.commit()
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
