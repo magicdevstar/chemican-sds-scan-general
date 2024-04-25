@@ -21,7 +21,7 @@ export const mutations = {
   setDepartments(state: MainState, payload: DepartmentsState) {
     state.departments = payload;
   },
-  setUserProfile(state: MainState, payload: User) {
+  setCurrentUserProfile(state: MainState, payload: User) {
     state.userProfile = payload;
   },
   setDashboardMiniDrawer(state: MainState, payload: boolean) {
@@ -57,7 +57,7 @@ export const commitSetLogInError = commit(mutations.setLogInError);
 export const commitSetToken = commit(mutations.setToken);
 export const commitSetCompany = commit(mutations.setCompany);
 export const commitSetDepartments = commit(mutations.setDepartments);
-export const commitSetUserProfile = commit(mutations.setUserProfile);
+export const commitSetCurrentUser = commit(mutations.setCurrentUserProfile);
 export const commitAddNotification = commit(mutations.addNotification);
 export const commitRemoveNotification = commit(mutations.removeNotification);
 export const commitSetUserLocale = commit(mutations.setUserLocale);

@@ -698,7 +698,7 @@ const tooltipMessage = ref<string>('コピーする');
 const generateUrl = (): string => {
   const protocol = window.location.protocol;
   const host = window.location.host;
-  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}&name=${props.name}`;
+  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}`;
   return url;
 };
 

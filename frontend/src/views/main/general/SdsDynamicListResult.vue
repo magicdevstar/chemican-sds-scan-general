@@ -222,7 +222,6 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
-import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import DynamicListResultTable from '@/views/components/views/dashboard/DynamicListResultTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -242,7 +241,6 @@ import { useDepartmentComposable } from '@/views/composables/main/general/useDep
 
 export default defineComponent({
   components: {
-    BottomSheet,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,

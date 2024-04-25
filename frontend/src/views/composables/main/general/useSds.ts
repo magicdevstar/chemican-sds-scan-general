@@ -7,7 +7,7 @@ import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 
-import { UpdateCompanySdsRequestBody } from '@/interfaces/api/general/company';
+import { UpdateCompanySdsesRequestBody, UpdateCompanySdsRequestBody } from '@/interfaces/api/general/company';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
@@ -16,6 +16,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
+  dispatchUpdateCompanySdses,
 } from '@/store/main/actionsMain';
 
 export interface SortState {
@@ -520,6 +521,16 @@ export const useSdsComposable = (): any => {
     });
   };
 
+  const updateCompanySdses = async (
+    companyId: string,
+    form: UpdateCompanySdsesRequestBody
+  ): Promise<void> => {
+    await dispatchUpdateCompanySdses(store, {
+      companyId: companyId,
+      data: form,
+    });
+  };
+
   const deleteCompanySdses = async (data: {
     companyId: string;
     form: {
@@ -543,5 +554,6 @@ export const useSdsComposable = (): any => {
     fetchCompanySdsesCountWithCondition,
     updateCompanySds,
     deleteCompanySdses,
+    updateCompanySdses,
   };
 };

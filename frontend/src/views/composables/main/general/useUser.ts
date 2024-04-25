@@ -6,13 +6,13 @@ import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
 import {
-  dispatchGetUserProfile,
-  dispatchUpdateUserProfile,
+  dispatchGetCurrentUser,
+  dispatchUpdateCurrentUser,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
   dispatchRegenerateActivationMail,
-  dispatchUpdateUserRole,
+  dispatchUpdateUser,
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -127,10 +127,10 @@ export const useUserComposable = () => {
     await getCompanyUser();
   };
 
-  const updateUser = async (): Promise<void> => {
+  const updateCurrentUser = async (): Promise<void> => {
     isLoading.value = true;
     try {
-      await dispatchUpdateUserProfile(store, {
+      await dispatchUpdateCurrentUser(store, {
         first_name: user.first_name,
         last_name: user.last_name,
         middle_name: user.middle_name,
@@ -139,7 +139,7 @@ export const useUserComposable = () => {
         position: user.position,
         departments: user.departments.map((x) => x.uuid),
       });
-      await dispatchGetUserProfile(store);
+      await dispatchGetCurrentUser(store);
     } catch (e) {
       console.log(e);
     } finally {
@@ -147,21 +147,22 @@ export const useUserComposable = () => {
     }
   };
 
-  const updateUserRole = async (userId: string, roleId: number): Promise<void> => {
+  const updateUser = async (data: { userId: string, departments: Department[], roleId: number }): Promise<void> => {
     isLoading.value = true;
     try {
-      await dispatchUpdateUserRole(store, {
+      await dispatchUpdateUser(store, {
         companyId: readCompany(store)['uuid'],
-        userId,
-        roleId,
+        userId: data.userId,
+        departments: data.departments,
+        roleId: data.roleId,
       });
     } catch (e) {
       console.log(e);
     } finally {
       isLoading.value = false;
     }
-    if (userId === readUserProfile(store).uuid) {
-      await dispatchGetUserProfile(store);
+    if (data.userId === readUserProfile(store).uuid) {
+      await dispatchGetCurrentUser(store);
     }
     await getCompanyUser();
   };
@@ -177,8 +178,8 @@ export const useUserComposable = () => {
     getCompanyUser,
     regenerateActivationMail,
     createCompanyUser,
-    updateUser,
+    updateCurrentUser,
     deleteCompanyUser,
-    updateUserRole,
+    updateUser,
   };
 };

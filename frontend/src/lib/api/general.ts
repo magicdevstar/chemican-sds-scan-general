@@ -23,7 +23,8 @@ import {
   UpdateCompanySdsRequestBody,
   CompanyTagCreateRequestBody,
   CompanyTagCreateResponse,
-  CompanyTagUpdateRequestBody
+  CompanyTagUpdateRequestBody,
+  UpdateCompanySdsesRequestBody
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -138,10 +139,13 @@ export const generalApi = {
     );
   },
 
-  async updateCompanyUserRole(token: string, companyId: string, userId: string, roleId: number) {
+  async updateCompanyUser(token: string, companyId: string, userId: string, departmentIds: string[], roleId: number) {
     return axios.put(
-      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/role`,
-      { role_id: roleId },
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}`,
+      {
+        role_id: roleId,
+        department_id_list: departmentIds,
+      },
       authHeaders(token)
     );
   },
@@ -337,6 +341,18 @@ export const generalApi = {
     data: CreateCompanySdsRequestBody
   ) {
     return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses`,
+      data,
+      authHeaders(token)
+    );
+  },
+
+  async updateCompanySdses(
+    token: string,
+    companyId: string,
+    data: UpdateCompanySdsesRequestBody
+  ) {
+    return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses`,
       data,
       authHeaders(token)

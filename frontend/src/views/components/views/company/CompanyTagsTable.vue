@@ -16,114 +16,115 @@
             </template>
           {{ `${tag.name}` }}
         </td>
-        <td class="d-flex align-center justify-end">
+        <td>
+          <div class="d-flex align-center justify-end">
+            <v-dialog
+              :value="tag.editorDialog"
+              width="500"
+              :retain-focus="false"
+            >
+            <template v-slot:activator="dialogEditor">
+                <v-tooltip bottom>
+                  <template v-slot:activator="tooltipEditor">
+                    <v-btn
+                      :disabled="!hasPermission(P.TAG_EDIT)"
+                      class="ma-2"
+                      icon
+                      x-small
+                      color="primary"
+                      v-on="{ ...tooltipEditor.on, ...dialogEditor.on }"
+                      @click="openUpdateDialog(index)"
+                      v-bind="{
+                        ...tooltipEditor.attrs,
+                        ...dialogEditor.attrs,
+                      }"
+                    >
+                      <v-icon>mdi-square-edit-outline</v-icon>
+                    </v-btn>
+                  </template>
+                  <span>このタグを編集します。</span>
+                </v-tooltip>
+              </template>
+              <v-card>
+                <v-card-title class="text-h5 lighten-2">
+                  タグを更新する
+                </v-card-title>
 
-          <v-dialog
-            :value="tag.editorDialog"
-            width="500"
-            :retain-focus="false"
-          >
-          <template v-slot:activator="dialogEditor">
-              <v-tooltip bottom>
-                <template v-slot:activator="tooltipEditor">
+                <v-divider></v-divider>
+                <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-text-field
+                    v-model="editTagName"
+                    :rules="[required]"
+                    label="タグ名"
+                    type="text"
+                  />
                   <v-btn
-                    :disabled="!hasPermission(P.TAG_EDIT)"
-                    class="ma-2"
-                    icon
-                    x-small
+                    color="cancel"
+                    text
+                    @click="closeUpdateDialog(index)"
+                  >
+                    キャンセル
+                  </v-btn>
+                  <v-btn
                     color="primary"
-                    v-on="{ ...tooltipEditor.on, ...dialogEditor.on }"
-                    @click="openUpdateDialog(index)"
-                    v-bind="{
-                      ...tooltipEditor.attrs,
-                      ...dialogEditor.attrs,
-                    }"
+                    text
+                    @click="submitUpdate(tag.id, index)"
                   >
-                    <v-icon>mdi-square-edit-outline</v-icon>
+                    アップデート
                   </v-btn>
-                </template>
-                <span>このタグを編集します。</span>
-              </v-tooltip>
-            </template>
-            <v-card>
-              <v-card-title class="text-h5 lighten-2">
-                タグを更新する
-              </v-card-title>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
+            <v-dialog
+              :value="tag.deleteDialog"
+              width="500"
+              :retain-focus="false"
+            >
+              <template v-slot:activator="dialogActivator">
+                <v-tooltip bottom>
+                  <template v-slot:activator="tooltipActivator">
+                    <v-btn
+                      :disabled="!hasPermission(P.TAG_DELETE)"
+                      class="ma-2"
+                      icon
+                      x-small
+                      color="error"
+                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
+                      @click="openDelteDialog(index)"
+                      v-bind="{
+                        ...tooltipActivator.attrs,
+                        ...dialogActivator.attrs,
+                      }"
+                    >
+                      <v-icon>mdi-delete</v-icon>
+                    </v-btn>
+                  </template>
+                  <span>このタグを削除します</span>
+                </v-tooltip>
+              </template>
 
-              <v-divider></v-divider>
-              <v-card-actions>
-                <v-spacer></v-spacer>
-                <v-text-field
-                  v-model="editTagName"
-                  :rules="[required]"
-                  label="タグ名"
-                  type="text"
-                />
-                <v-btn
-                  color="cancel"
-                  text
-                  @click="closeUpdateDialog(index)"
-                >
-                  キャンセル
-                </v-btn>
-                <v-btn
-                  color="primary"
-                  text
-                  @click="submitUpdate(tag.id, index)"
-                >
-                  アップデート
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-dialog>
-          <v-dialog
-            :value="tag.deleteDialog"
-            width="500"
-            :retain-focus="false"
-          >
-            <template v-slot:activator="dialogActivator">
-              <v-tooltip bottom>
-                <template v-slot:activator="tooltipActivator">
+              <v-card>
+                <v-card-title class="text-h5 lighten-2">
+                  タグを削除しますか?
+                </v-card-title>
+                <v-card-text> この操作は取り消すことができません </v-card-text>
+                <v-card-actions>
                   <v-btn
-                    :disabled="!hasPermission(P.TAG_DELETE)"
-                    class="ma-2"
-                    icon
-                    x-small
                     color="error"
-                    v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
-                    @click="openDelteDialog(index)"
-                    v-bind="{
-                      ...tooltipActivator.attrs,
-                      ...dialogActivator.attrs,
-                    }"
+                    text
+                    @click="() => deleteCompanyTag(tag.id)"
                   >
-                    <v-icon>mdi-delete</v-icon>
+                    削除する
                   </v-btn>
-                </template>
-                <span>このタグを削除します</span>
-              </v-tooltip>
-            </template>
-
-            <v-card>
-              <v-card-title class="text-h5 lighten-2">
-                タグを削除しますか?
-              </v-card-title>
-              <v-card-text> この操作は取り消すことができません </v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  text
-                  @click="() => deleteCompanyTag(tag.id)"
-                >
-                  削除する
-                </v-btn>
-                <v-spacer></v-spacer>
-                <v-btn color="primary" text @click="closeDeleteDialog(index)">
-                  キャンセル
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-dialog>
+                  <v-spacer></v-spacer>
+                  <v-btn color="primary" text @click="closeDeleteDialog(index)">
+                    キャンセル
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
+          </div>
         </td>
       </tr>
     </tbody>
