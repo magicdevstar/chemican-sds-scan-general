@@ -279,6 +279,7 @@ def test_export_dynamic_list_result(
                             concentration="10% >",
                             encs_number="1234",
                             ishl_number="9876",
+                            is_statement="true",
                             concentration_inequality_sign=9,
                             concentration_unit="%",
                             concentration_min=2.5,
