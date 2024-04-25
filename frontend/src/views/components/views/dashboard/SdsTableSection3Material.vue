@@ -38,6 +38,11 @@
           {{ concentrationText(item) }}
         </span>
       </template>
+      <template v-slot:item.is_statement="{ item }">
+        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          {{ item.is_statement ? "あり" : "なし" }}
+        </span>
+      </template>
       <template v-slot:item.action="{ item, index }" v-if="isEditing">
         <v-btn
           @click="
@@ -181,6 +186,7 @@
             :casList.sync="newMaterial.cas_list"
             :encsNumber.sync="newMaterial.encs_number"
             :ishlNumber.sync="newMaterial.ishl_number"
+            :isStatement.sync="newMaterial.is_statement"
             :concentration.sync="newMaterial.concentration"
             :concentrationMin.sync="newMaterial.concentration_min"
             :concentrationMax.sync="newMaterial.concentration_max"
@@ -201,8 +207,8 @@
             :disabled="!isValidAddForm"
             @click="
               addMaterial();
-              clearNewMaterial();
               closeAddSection3MaterialModal();
+              clearNewMaterial();
             "
             color="primary"
             text
@@ -229,6 +235,7 @@
             :casList.sync="updatedMaterial.cas_list"
             :encsNumber.sync="updatedMaterial.encs_number"
             :ishlNumber.sync="updatedMaterial.ishl_number"
+            :isStatement.sync="updatedMaterial.is_statement"
             :concentration.sync="updatedMaterial.concentration"
             :concentrationMin.sync="updatedMaterial.concentration_min"
             :concentrationMax.sync="updatedMaterial.concentration_max"
@@ -301,6 +308,7 @@ const headerSection3 = [
   { text: '化審法番号', value: 'encsNumber', sortable: false },
   { text: '安衛法番号', value: 'ishlNumber', sortable: false },
   { text: '含有割合・含有量・濃度', value: 'concentration', sortable: false },
+  { text: 'SDS記載', value: 'is_statement', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -370,6 +378,7 @@ const bindUpdatedMaterial = (material: SdsSection3Material): void => {
   updatedMaterial.concentration_unit = material.concentration_unit;
   updatedMaterial.encs_number = material.encs_number;
   updatedMaterial.ishl_number = material.ishl_number;
+  updatedMaterial.is_statement = material.is_statement;
   updatedMaterial.cas_list = material.cas_list;
   updatedMaterial.deleted_at = material.deleted_at;
 
@@ -427,6 +436,7 @@ const clearNewMaterial = (): void => {
   newMaterial.concentration_unit = '%';
   newMaterial.encs_number = '';
   newMaterial.ishl_number = '';
+  newMaterial.is_statement = true;
   newMaterial.cas_list = [];
   newMaterial.deleted_at = null;
   newConcentrationInequarity.value = 1;
@@ -446,6 +456,7 @@ const updateMaterial = (material: SdsSection3Material, index: number): void => {
   section3.material_list[index].encs_number = material.encs_number;
   section3.material_list[index].ishl_number = material.ishl_number;
   section3.material_list[index].cas_list = material.cas_list;
+  section3.material_list[index].is_statement = material.is_statement;
   section3.material_list[index].deleted_at = material.deleted_at;
 
   emits('update:section3', section3);

@@ -258,6 +258,7 @@ export const useSdsComposable = (): any => {
                 concentration: s3.concentration,
                 encs_number: s3.encs_number,
                 ishl_number: s3.ishl_number,
+                is_statement: s3.is_statement,
                 concentration_inequality_sign: s3.concentration_inequality_sign,
                 concentration_min: s3.concentration_min,
                 concentration_max: s3.concentration_max,

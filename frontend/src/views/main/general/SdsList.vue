@@ -944,6 +944,7 @@ export default defineComponent({
                   concentration_max: s3.concentration_max,
                   encs_number: s3.encs_number,
                   ishl_number: s3.ishl_number,
+                  is_statement: s3.is_statement,
                   deleted_at: s3.deleted_at,
                   cas_list: s3.cas_list.map((cas) => {
                     return {

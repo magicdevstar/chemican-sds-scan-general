@@ -89,6 +89,17 @@
           />
         </v-col>
       </v-row>
+      <v-row style="margin-top: 0px;">
+        <v-col style="padding-top: 0px;">
+          <v-checkbox
+            style="margin-top: 0px"
+            v-model="isStatement"
+            @change="updateIsStatement"
+            label="SDS記載なし"
+            color="primary"
+          />
+        </v-col>
+      </v-row>
       <v-row v-if="concentrationInequalitySign !== 0">
         <v-col>
           <v-select
@@ -201,6 +212,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  isStatement: {
+    type: Boolean,
+    required: true,
+  },
   concentration: {
     type: String,
     required: true,
@@ -232,6 +247,7 @@ const emits = defineEmits<{
   (e: 'update:casList', data: Array<SdsSection3Cas>): void;
   (e: 'update:encsNumber', data: string): void;
   (e: 'update:ishlNumber', data: string): void;
+  (e: 'update:isStatement', data: boolean): void;
   (e: 'update:concentrationInequalitySign', data: number): void;
   (e: 'update:concentrationMin', data: number | null): void;
   (e: 'update:concentrationMax', data: number | null): void;
@@ -354,6 +370,10 @@ const ishlNumberValue = (ishlNumber: string): Array<string> => {
 
 const updateIsValid = (e: boolean): void => {
   emits('update:isValid', e);
+};
+
+const updateIsStatement = (e: boolean): void => {
+  emits('update:isStatement', e);
 };
 
 const updateMaterialName = (e: string): void => {

@@ -180,6 +180,7 @@ export interface SdsSection3Material {
   concentration_min: number | null;
   concentration_max: number | null;
   concentration_unit: string;
+  is_statement: boolean;
   cas_list: Array<SdsSection3Cas>;
   created_at: string;
   updated_at: string;
