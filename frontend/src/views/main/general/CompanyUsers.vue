@@ -21,9 +21,7 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         @updateUser="updateUser"
-        @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
-        :isLoading="isLoading"
         :selectableDepartments="selectableDepartments"
         @deleted="fetchUsers"
       />
@@ -43,11 +41,7 @@ import { useUserComposable } from '@/views/composables/main/general/useUser';
 import UserInviteDialog from '@/views/components/views/company/users/UserInviteDialog.vue';
 
 const {
-  dialog,
-  isValidForm,
-  isLoading,
   users,
-  regenerateActivationMail,
   getCompanyUser,
   updateUser,
 } = useUserComposable();
@@ -56,12 +50,6 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const isUserInviteDialogVisible = ref(false);
 
 const selectableDepartments = computed(() => readDepartments(store));
-
-const postRegenerateActivationMail = async (email: string): Promise<void> => {
-  await regenerateActivationMail({
-    email: email
-  });
-};
 
 const fetchUsers = async () => {
   await getCompanyUser();

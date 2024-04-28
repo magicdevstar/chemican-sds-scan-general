@@ -44,56 +44,24 @@
           <td>{{ formatDate(user.created_at) }}</td>
           <td>
             <div class="d-flex align-center justify-end">
-              <v-dialog v-if="!isMyAccount(user.email) && !user.is_active" :value="user.activationDialog" width="500"
-                :retain-focus="false">
-                <template v-slot:activator="dialogActivator">
-                  <v-tooltip bottom>
-                    <template v-slot:activator="tooltipActivator">
-                      <v-btn :disabled="!hasPermission(P.USER_INVITE)" class="ma-2" icon x-small color="primary"
-                        v-on="{ ...tooltipActivator.on, ...dialogActivator.on }" @click="openActivationDialog(index)"
-                        v-bind="{
-            ...tooltipActivator.attrs,
-            ...dialogActivator.attrs,
-          }">
-                        <v-icon>mdi-account-sync</v-icon>
-                      </v-btn>
-                    </template>
-                    <span>このユーザーにアカウント登録完了メールを再送信する</span>
-                  </v-tooltip>
+              <v-tooltip bottom>
+                <template v-slot:activator="tooltipActivator">
+                  <v-btn
+                    :disabled="!hasPermission(P.USER_INVITE)"
+                    class="ma-2"
+                    icon
+                    x-small
+                    color="primary"
+                    v-on="{ ...tooltipActivator.on }"
+                    @click.stop="showSendActivationDialog(user)"
+                    v-bind="{ ...tooltipActivator.attrs }"
+                    v-if="!isMyAccount(user.email) && !user.is_active"
+                  >
+                    <v-icon>mdi-account-sync</v-icon>
+                  </v-btn>
                 </template>
-
-                <v-card>
-                  <v-card-title class="text-h5 lighten-2">
-                    アカウント登録完了用メールを再送信しますか？
-                  </v-card-title>
-
-                  <v-card-text>
-                    「送信する」をクリックすると、以下のメールアドレスにアカウント登録完了用のメールが送信されます。<br />
-                    <br />
-                    氏名:
-                    {{ `${user.last_name} ${user.middle_name} ${user.first_name}`
-                    }}<br />
-                    Email: {{ user.email }}<br />
-                    <br />
-                    ※ 送信後は24時間以内にアカウント登録完了を完了してください。<br />
-                  </v-card-text>
-
-                  <v-divider></v-divider>
-
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="cancel" text @click="closeActivationDialog(index)">
-                      キャンセル
-                    </v-btn>
-                    <v-btn color="primary" text @click="
-            regenerateActivationMail(user.email),
-            closeActivationDialog(index)
-            ">
-                      送信する
-                    </v-btn>
-                  </v-card-actions>
-                </v-card>
-              </v-dialog>
+                <span>このユーザーにアカウント登録完了メールを再送信する</span>
+              </v-tooltip>
               <v-tooltip bottom>
                 <template v-slot:activator="tooltipActivator">
                   <v-btn
@@ -183,6 +151,7 @@
       </v-card>
     </v-dialog>
     <UserDeleteDialog v-model="isUserDeleteDialogVisible" :user="targetUser" @delete="deleteUser"/>
+    <UserSendActivationDialog v-model="isUserSendActivationDialogVisible" :user="targetUser" @send="sendActivationMail"/>
   </div>
 </template>
 
@@ -199,6 +168,7 @@ import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { Department } from '@/interfaces/model/general/department';
 import UserDeleteDialog from '@/views/components/views/company/users/UserDeleteDialog.vue';
+import UserSendActivationDialog from '@/views/components/views/company/users/UserSendActivationDialog.vue';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 
 const ROLE_PERMISSIONS = {
@@ -281,7 +251,6 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'updateUser', data: { userId: string, departments: Department[], roleId: number }): void;
-  (e: 'regenerateActivationMail', email: string): void;
   (e: 'update:users', users: Array<User & { dialog: boolean; activationDialog: boolean }>): void;
   (e: 'deleted'): void;
 }>();
@@ -289,9 +258,10 @@ const emits = defineEmits<{
 const showRoleDialog = ref(false);
 const isUserEditFormValid = ref(false);
 const isUserDeleteDialogVisible = ref(false);
+const isUserSendActivationDialogVisible = ref(false);
 const targetUser = ref<User>();
 
-const { deleteCompanyUser } = useUserComposable();
+const { deleteCompanyUser, regenerateActivationMail } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const formatDate = (dateTime: string): string => {
@@ -303,6 +273,10 @@ const isMyAccount = (email: string): boolean => {
   return myEmail == email;
 };
 
+const sendActivationMail = async (email: string) => {
+  await regenerateActivationMail({ email });
+};
+
 const deleteUser = async (email: string) => {
   await deleteCompanyUser(email);
   emits('deleted');
@@ -311,38 +285,6 @@ const deleteUser = async (email: string) => {
 const updateCompanyUser = (userId: string, departments: Department[], roleId: number): void => {
   emits('updateUser', { userId, departments, roleId });
   closeRoleDialog();
-};
-
-const regenerateActivationMail = (email: string): void => {
-  emits('regenerateActivationMail', email);
-};
-
-const openDialog = (index: number): void => {
-  const newUsers = [...props.users];
-  newUsers[index].dialog = true;
-
-  emits('update:users', newUsers);
-};
-
-const closeDialog = (index: number): void => {
-  const newUsers = [...props.users];
-  newUsers[index].dialog = false;
-
-  emits('update:users', newUsers);
-};
-
-const openActivationDialog = (index: number): void => {
-  const newUsers = [...props.users];
-  newUsers[index].activationDialog = true;
-
-  emits('update:users', newUsers);
-};
-
-const closeActivationDialog = (index: number): void => {
-  const newUsers = [...props.users];
-  newUsers[index].activationDialog = false;
-
-  emits('update:users', newUsers);
 };
 
 const openUserEditDialog = (user: User) => {
@@ -356,6 +298,14 @@ const openUserEditDialog = (user: User) => {
 const closeRoleDialog = () => {
   showRoleDialog.value = false;
   targetUser.value = undefined;
+}
+
+const showSendActivationDialog = (user: User) => {
+  if (!hasPermission(P.USER_INVITE)) {
+    return;
+  }
+  isUserSendActivationDialogVisible.value = true;
+  targetUser.value = { ...user };
 }
 
 const showDeleteDialog = (user: User) => {
