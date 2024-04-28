@@ -97,18 +97,20 @@
       />
       <v-tooltip top>
         <template v-slot:activator="{ on, attrs }">
-          <v-icon
-            class="ml-2 mt-2"
-            color="primary"
-            dark
-            v-bind="attrs"
-            v-on="on"
-          >
-            mdi-information-outline
-          </v-icon>
+          <span class="ml-2 mt-2 permission-detail d-flex align-center" v-bind="attrs" v-on="on">
+            <v-icon
+              class="mr-1"
+              color="primary"
+              dark
+              small
+            >
+              mdi-information-outline
+            </v-icon>
+            選択中の権限詳細を確認
+          </span>
         </template>
-        <div class="permission-detail">
-          <div>
+        <div>
+          <div v-if="userForm.roleId === RoleId.USER_VIEWER.value">
             <span class="font-weight-bold">{{ RoleId.USER_VIEWER.text }}</span>
             <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_VIEWER.value]" :key="permission.feature">
               <li>
@@ -117,7 +119,7 @@
               </li>
             </ul>
           </div>
-          <div>
+          <div v-if="userForm.roleId === RoleId.USER_EDITOR.value">
             <span class="font-weight-bold">{{ RoleId.USER_EDITOR.text }}</span>
             <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_EDITOR.value]" :key="permission.feature">
               <li>
@@ -126,7 +128,7 @@
               </li>
             </ul>
           </div>
-          <div>
+          <div v-if="userForm.roleId === RoleId.USER_ADMIN.value">
             <span class="font-weight-bold">{{ RoleId.USER_ADMIN.text }}</span>
             <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_ADMIN.value]" :key="permission.feature">
               <li>
@@ -189,10 +191,7 @@ defineExpose({
   max-width: 200px;
 }
 .permission-detail {
-  display: flex-start;
-  >div:not(:last-child) {
-    border-bottom: 1px solid #ccc;
-  }
+  font-size: 14px;
 }
 
 .permission {
