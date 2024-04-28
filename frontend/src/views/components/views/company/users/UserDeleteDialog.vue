@@ -1,30 +1,28 @@
 <template>
   <v-dialog v-model="value" width="500" :retain-focus="false" @click:outside="closeDialog">
-    <v-card>
-      <v-card-title class="text-h5 lighten-2">
-        ユーザーを削除しますか？
-      </v-card-title>
-
-      <v-card-text> この操作は取り消すことができません </v-card-text>
-
-      <v-divider></v-divider>
-
-      <v-card-actions>
-        <v-btn color="error" text @click="handleDeleteClick">
-          削除する
-        </v-btn>
-        <v-spacer></v-spacer>
-        <v-btn color="primary" text @click="closeDialog">
-          キャンセル
-        </v-btn>
-      </v-card-actions>
-    </v-card>
+    <BaseFormCard header="ユーザーを削除しますか？">
+      <template v-slot:content>
+        <v-card-text class="mt-4"> この操作は取り消すことができません </v-card-text>
+      </template>
+      <template v-slot:action>
+        <v-card-actions>
+          <v-btn color="error" text @click="handleDeleteClick">
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="primary" text @click="closeDialog">
+            キャンセル
+          </v-btn>
+        </v-card-actions>
+      </template>
+    </BaseFormCard>
   </v-dialog>
 </template>
 
 <script setup lang="ts">
-import { User } from '@/interfaces/vuex/user';
 import { computed } from 'vue';
+import { User } from '@/interfaces/vuex/user';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 
 const props = defineProps<{
   value: boolean;
