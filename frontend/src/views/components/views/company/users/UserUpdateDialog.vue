@@ -5,6 +5,7 @@
         <v-card-text class="mt-2">
           <CompanyUserForm
             ref="formRef"
+            isEdit
             :userForm.sync="userForm"
             :selectableDepartments="selectableDepartments"
             @update:isValidForm="isValidForm = $event"

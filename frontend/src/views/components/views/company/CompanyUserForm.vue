@@ -9,8 +9,8 @@
       type="text"
       outlined
       dense
-      readonly
-      disabled
+      :readonly="isEdit"
+      :disabled="isEdit"
     />
 
     <v-row>
@@ -158,6 +158,7 @@ import {
 } from '@/lib/rule';
 
 defineProps<{
+  isEdit?: boolean;
   userForm: CompanyUserFormData;
   selectableDepartments: Department[];
 }>();
