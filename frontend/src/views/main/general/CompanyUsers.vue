@@ -20,12 +20,12 @@
     </div>
     <div class="d-flex flex-column">
       <CompanyUsersTable
-        @deleteCompanyUser="deleteCompanyUser"
         @updateUser="updateUser"
         @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
         :isLoading="isLoading"
         :selectableDepartments="selectableDepartments"
+        @deleted="fetchUsers"
       />
     </div>
     <UserInviteDialog v-model="isUserInviteDialogVisible" />
@@ -49,7 +49,6 @@ const {
   users,
   regenerateActivationMail,
   getCompanyUser,
-  deleteCompanyUser,
   updateUser,
 } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -64,8 +63,12 @@ const postRegenerateActivationMail = async (email: string): Promise<void> => {
   });
 };
 
-onMounted(async () => {
+const fetchUsers = async () => {
   await getCompanyUser();
+};
+
+onMounted(async () => {
+  await fetchUsers();
   await dispatchGetCompanyDepartments(store,  {
     companyId: readCompany(store)['uuid'],
   });

@@ -94,42 +94,24 @@
                   </v-card-actions>
                 </v-card>
               </v-dialog>
-              <v-dialog v-if="!isMyAccount(user.email)" :value="user.dialog" width="500" :retain-focus="false">
-                <template v-slot:activator="dialogActivator">
-                  <v-tooltip bottom>
-                    <template v-slot:activator="tooltipActivator">
-                      <v-btn :disabled="!hasPermission(P.USER_DELETE)" class="ma-2" icon x-small color="error"
-                        v-on="{ ...tooltipActivator.on, ...dialogActivator.on }" @click="openDialog(index)" v-bind="{
-            ...tooltipActivator.attrs,
-            ...dialogActivator.attrs,
-          }">
-                        <v-icon>mdi-delete</v-icon>
-                      </v-btn>
-                    </template>
-                    <span>このユーザーを削除</span>
-                  </v-tooltip>
+              <v-tooltip bottom>
+                <template v-slot:activator="tooltipActivator">
+                  <v-btn
+                    :disabled="!hasPermission(P.USER_DELETE)"
+                    class="ma-2"
+                    icon
+                    x-small
+                    color="error"
+                    v-on="{ ...tooltipActivator.on }"
+                    @click.stop="showDeleteDialog(user)"
+                    v-bind="{ ...tooltipActivator.attrs }"
+                    v-if="!isMyAccount(user.email)"
+                  >
+                    <v-icon>mdi-delete</v-icon>
+                  </v-btn>
                 </template>
-
-                <v-card>
-                  <v-card-title class="text-h5 lighten-2">
-                    ユーザーを削除しますか？
-                  </v-card-title>
-
-                  <v-card-text> この操作は取り消すことができません </v-card-text>
-
-                  <v-divider></v-divider>
-
-                  <v-card-actions>
-                    <v-btn color="error" text @click="deleteCompanyUser(user.email)">
-                      削除する
-                    </v-btn>
-                    <v-spacer></v-spacer>
-                    <v-btn color="primary" text @click="closeDialog(index)">
-                      キャンセル
-                    </v-btn>
-                  </v-card-actions>
-                </v-card>
-              </v-dialog>
+                <span>このユーザーを削除</span>
+              </v-tooltip>
             </div>
           </td>
         </tr>
@@ -200,6 +182,7 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <UserDeleteDialog v-model="isUserDeleteDialogVisible" :user="targetUser" @delete="deleteUser"/>
   </div>
 </template>
 
@@ -215,6 +198,8 @@ import CompanyUserEditForm from '@/views/components/views/company/CompanyUserEdi
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { Department } from '@/interfaces/model/general/department';
+import UserDeleteDialog from '@/views/components/views/company/users/UserDeleteDialog.vue';
+import { useUserComposable } from '@/views/composables/main/general/useUser';
 
 const ROLE_PERMISSIONS = {
   [RoleId.USER_VIEWER.value]: [
@@ -295,16 +280,18 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'deleteCompanyUser', email: string): void;
   (e: 'updateUser', data: { userId: string, departments: Department[], roleId: number }): void;
   (e: 'regenerateActivationMail', email: string): void;
   (e: 'update:users', users: Array<User & { dialog: boolean; activationDialog: boolean }>): void;
+  (e: 'deleted'): void;
 }>();
 
 const showRoleDialog = ref(false);
 const isUserEditFormValid = ref(false);
+const isUserDeleteDialogVisible = ref(false);
 const targetUser = ref<User>();
 
+const { deleteCompanyUser } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const formatDate = (dateTime: string): string => {
@@ -316,8 +303,9 @@ const isMyAccount = (email: string): boolean => {
   return myEmail == email;
 };
 
-const deleteCompanyUser = (email: string): void => {
-  emits('deleteCompanyUser', email);
+const deleteUser = async (email: string) => {
+  await deleteCompanyUser(email);
+  emits('deleted');
 };
 
 const updateCompanyUser = (userId: string, departments: Department[], roleId: number): void => {
@@ -368,6 +356,14 @@ const openUserEditDialog = (user: User) => {
 const closeRoleDialog = () => {
   showRoleDialog.value = false;
   targetUser.value = undefined;
+}
+
+const showDeleteDialog = (user: User) => {
+  if (!hasPermission(P.USER_DELETE)) {
+    return;
+  }
+  isUserDeleteDialogVisible.value = true;
+  targetUser.value = { ...user };
 }
 
 </script>
