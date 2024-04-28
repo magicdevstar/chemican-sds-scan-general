@@ -20,10 +20,10 @@
     </div>
     <div class="d-flex flex-column">
       <CompanyUsersTable
-        @updateUser="updateUser"
         :users.sync="users"
         :selectableDepartments="selectableDepartments"
         @deleted="fetchUsers"
+        @updated="fetchUsers"
       />
     </div>
     <UserInviteDialog v-model="isUserInviteDialogVisible" @invited="fetchUsers" />
@@ -43,7 +43,6 @@ import UserInviteDialog from '@/views/components/views/company/users/UserInviteD
 const {
   users,
   getCompanyUser,
-  updateUser,
 } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 

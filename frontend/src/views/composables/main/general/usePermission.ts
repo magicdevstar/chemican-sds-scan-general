@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
-
+import { RoleId } from '@/lib/enum';
 
 const PERMISSIONS = {
   ALL_PRIVILEGES: 'ALL_PRIVILEGES',
@@ -34,6 +34,71 @@ const PERMISSIONS = {
 } as const;
 export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
 
+const ROLE_PERMISSIONS_DESCRIPTION = {
+  [RoleId.USER_VIEWER.value]: [
+    {
+      feature: 'SDS',
+      actions: ['閲覧']
+    },
+    {
+      feature: 'チェックリスト',
+      actions: ['閲覧']
+    },
+  ],
+  [RoleId.USER_EDITOR.value]: [
+    {
+      feature: 'SDS',
+      actions: ['閲覧', '編集', '削除', 'アップロード', 'エクスポート', '再データ化依頼']
+    },
+    {
+      feature: 'チェックリスト',
+      actions: ['閲覧', 'エクスポート']
+    },
+    {
+      feature: 'CREATE SIMPLE',
+      actions: ['ダウンロード']
+    },
+    {
+      feature: 'タグ',
+      actions: ['作成', '編集', '削除']
+    },
+  ],
+  [RoleId.USER_ADMIN.value]: [
+    {
+      feature: 'SDS',
+      actions: ['閲覧', '編集', '削除', 'アップロード', 'エクスポート', '再データ化依頼']
+    },
+    {
+      feature: 'チェックリスト',
+      actions: ['閲覧', 'エクスポート', 'リクエスト']
+    },
+    {
+      feature: 'CREATE SIMPLE',
+      actions: ['ダウンロード']
+    },
+    {
+      feature: 'タグ',
+      actions: ['作成', '編集', '削除']
+    },
+    {
+      feature: 'ホワイトリストIPアドレス',
+      actions: ['作成', '削除']
+    },
+    {
+      feature: '部署',
+      actions: ['作成', '編集', '削除']
+    },
+    {
+      feature: 'ユーザー',
+      actions: ['招待', '編集', '削除']
+    },
+    {
+      feature: '会社',
+      actions: ['編集']
+    }
+  ],
+} as const;
+
 export const usePermissionComposable = () => {
   const userPermissions = computed(() => {
     return readUserProfile(store).role.permissions.map(p => p.id);
@@ -54,5 +119,6 @@ export const usePermissionComposable = () => {
   return {
     hasPermission,
     PERMISSIONS,
+    ROLE_PERMISSIONS_DESCRIPTION,
   };
 };
