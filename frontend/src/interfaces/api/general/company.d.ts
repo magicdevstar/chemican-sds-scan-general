@@ -25,7 +25,6 @@ export interface CompanyUserResponseUnit {
   last_name: string;
   middle_name: string;
   phone: string;
-  department: string;
   position: string;
   company_id: string;
   id: number;

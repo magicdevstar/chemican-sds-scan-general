@@ -114,7 +114,7 @@ import { useUserComposable } from '@/views/composables/main/general/useUser';
 
 const props = defineProps({
   users: {
-    type: Array as PropType<Array<User & { dialog: boolean; activationDialog: boolean }>>,
+    type: Array as PropType<User[]>,
     default: () => [],
     required: true,
   },

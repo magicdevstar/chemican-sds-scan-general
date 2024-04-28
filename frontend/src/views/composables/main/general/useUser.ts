@@ -30,7 +30,7 @@ export interface CompanyUserFormData {
 export const useUserComposable = () => {
   const isLoading = ref<boolean>(false);
   const user: User = { ...readUserProfile(store) };
-  const users = ref<Array<User & { dialog: boolean; activationDialog: boolean }>>([]);
+  const users = ref<User[]>([]);
 
   const getCompanyUser = async (): Promise<void> => {
     users.value.splice(0);
@@ -48,8 +48,6 @@ export const useUserComposable = () => {
             middle_name: x.middle_name,
             email: x.email,
             phone: x.phone,
-            // @deprecated
-            department: x.department,
             departments: x.departments,
             position: x.position,
             company_id: x.company_id,
@@ -57,8 +55,6 @@ export const useUserComposable = () => {
             role: x.role,
             created_at: x.created_at,
             is_active: x.is_active,
-            dialog: false,
-            activationDialog: false,
           };
         })
       );

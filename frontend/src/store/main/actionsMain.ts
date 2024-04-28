@@ -639,7 +639,6 @@ export const actionsMain = {
       showProgress: false,
     };
     try {
-      console.log(payload);
       commitAddNotification(context, notificationActivating);
       await generalApi.regenerateActivationMail({ email: payload.email });
       commitRemoveNotification(context, notificationActivating);
