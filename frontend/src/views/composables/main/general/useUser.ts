@@ -116,24 +116,28 @@ export const useUserComposable = () => {
     }
   };
 
-  const updateUser = async (data: { userId: string, departments: Department[], roleId: number }): Promise<void> => {
+  const updateUser = async (userId: string, form: Omit<CompanyUserFormData, 'email'>) => {
     isLoading.value = true;
     try {
       await dispatchUpdateUser(store, {
         companyId: readCompany(store)['uuid'],
-        userId: data.userId,
-        departments: data.departments,
-        roleId: data.roleId,
+        userId: userId,
+        firstName: form.firstName,
+        lastName: form.lastName,
+        middleName: form.middleName,
+        position: form.position,
+        phone: form.phone,
+        departments: form.departments,
+        roleId: form.roleId,
       });
     } catch (e) {
       console.log(e);
     } finally {
       isLoading.value = false;
     }
-    if (data.userId === readUserProfile(store).uuid) {
+    if (userId === readUserProfile(store).uuid) {
       await dispatchGetCurrentUser(store);
     }
-    await getCompanyUser();
   };
 
   return {

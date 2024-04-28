@@ -89,6 +89,7 @@
       v-model="isUserUpdateDialogVisible"
       :user="targetUser"
       :selectableDepartments="selectableDepartments"
+      @updated="emits('updated')"
     />
     <UserDeleteDialog v-model="isUserDeleteDialogVisible" :user="targetUser" @delete="deleteUser"/>
     <UserSendActivationDialog v-model="isUserSendActivationDialogVisible" :user="targetUser" @send="sendActivationMail"/>

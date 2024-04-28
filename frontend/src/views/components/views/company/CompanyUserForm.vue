@@ -9,6 +9,8 @@
       type="text"
       outlined
       dense
+      readonly
+      disabled
     />
 
     <v-row>

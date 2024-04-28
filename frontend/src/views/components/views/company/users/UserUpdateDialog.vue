@@ -133,7 +133,15 @@ const handleUpdateClick = async () => {
   }
   try {
     isLoading.value =true;
-    await updateUser({ userId: props.user?.uuid || '', departments: userForm.departments, roleId: userForm.roleId });
+    await updateUser(props.user?.uuid || '', {
+      firstName: userForm.firstName,
+      lastName: userForm.lastName,
+      middleName: userForm.middleName,
+      position: userForm.position,
+      phone: userForm.phone,
+      departments: userForm.departments,
+      roleId: userForm.roleId
+    });
     isLoading.value = false;
     closeDialog();
     emits('updated');

@@ -98,6 +98,16 @@ export interface CompanyUserCreateResponse {
   deleted_at: Date | null;
 }
 
+export type UpdateCompanyUserRequestBody = {
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  position: string;
+  phone: string;
+  role_id: number;
+  department_id_list: string[];
+}
+
 export interface CompanyDepartmentCreateRequestBody {
   name: string;
 }
