@@ -42,8 +42,9 @@ const { getCompanyDepartments } = useDepartmentComposable();
 const props = defineProps<{
   value: boolean;
 }>();
-const emit = defineEmits<{
+const emits = defineEmits<{
   (e: 'input', value: boolean): void;
+  (e: 'invited'): void;
 }>();
 
 const isValidForm = ref(false);
@@ -66,7 +67,7 @@ const selectableDepartments = computed(() => {
 
 const model = computed({
   get: () => props.value,
-  set: value => emit('input', value),
+  set: value => emits('input', value),
 })
 
 const resetForm = () => {
@@ -94,11 +95,13 @@ const handleInviteClick = async () => {
   if (!isValidForm.value) {
     return;
   }
+  isLoading.value =true;
   try {
-    isLoading.value =true;
     await createCompanyUser(userForm);
+    isLoading.value = false;
     closeDialog();
-  } finally {
+    emits('invited');
+  } catch (e) {
     isLoading.value = false;
   }
 };

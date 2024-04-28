@@ -28,7 +28,7 @@
         @deleted="fetchUsers"
       />
     </div>
-    <UserInviteDialog v-model="isUserInviteDialogVisible" />
+    <UserInviteDialog v-model="isUserInviteDialogVisible" @invited="fetchUsers" />
   </div>
 </template>
 
