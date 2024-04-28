@@ -84,8 +84,9 @@
       dense
     />
 
-    <div class="role-select">
+    <div class="d-flex align-start">
       <v-select
+        class="role-select"
         v-model="userForm.roleId"
         :items="roleList"
         :rules="[required]"
@@ -94,6 +95,48 @@
         outlined
         dense
       />
+      <v-tooltip top>
+        <template v-slot:activator="{ on, attrs }">
+          <v-icon
+            class="ml-2 mt-2"
+            color="primary"
+            dark
+            v-bind="attrs"
+            v-on="on"
+          >
+            mdi-information-outline
+          </v-icon>
+        </template>
+        <div class="permission-detail">
+          <div>
+            <span class="font-weight-bold">{{ RoleId.USER_VIEWER.text }}</span>
+            <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_VIEWER.value]" :key="permission.feature">
+              <li>
+                <div class="feature">{{ permission.feature }}</div>
+                <div class="action">{{ permission.actions.join(', ') }}</div>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <span class="font-weight-bold">{{ RoleId.USER_EDITOR.text }}</span>
+            <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_EDITOR.value]" :key="permission.feature">
+              <li>
+                <div class="feature">{{ permission.feature }}</div>
+                <div class="action">{{ permission.actions.join(', ') }}</div>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <span class="font-weight-bold">{{ RoleId.USER_ADMIN.text }}</span>
+            <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_ADMIN.value]" :key="permission.feature">
+              <li>
+                <div class="feature">{{ permission.feature }}</div>
+                <div class="action">{{ permission.actions.join(', ') }}</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </v-tooltip>
     </div>
   </v-form>
 </template>
@@ -104,6 +147,8 @@ import { CompanyUserFormData } from '@/views/composables/main/general/useUser';
 import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { roleList } from '@/lib/formItem';
+import { RoleId } from '@/lib/enum';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import {
   required,
   phoneNumber,
@@ -117,6 +162,8 @@ defineProps<{
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
 }>();
+
+const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 
 const form = ref<any | null>(null);
 const isValidForm = ref<boolean>(false);
@@ -137,4 +184,28 @@ defineExpose({
 });
 </script>
 
-<style></style>
+<style lang="scss">
+.role-select {
+  max-width: 200px;
+}
+.permission-detail {
+  display: flex-start;
+  >div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+  }
+}
+
+.permission {
+  margin-left: 8px;
+  margin-bottom: 4px;
+
+  .feature {
+    font-weight: bold;
+  }
+
+  .action {
+    font-size: .8rem;
+    margin-left: 8px;
+  }
+}
+</style>

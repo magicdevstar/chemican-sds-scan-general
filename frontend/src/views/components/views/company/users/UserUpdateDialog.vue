@@ -10,44 +10,6 @@
             @update:isValidForm="isValidForm = $event"
           />
         </v-card-text>
-        <div class="permission-detail">
-          <v-list-item>
-            <v-list-item-content>
-              <v-list-item-title>{{ RoleId.USER_VIEWER.text }}</v-list-item-title>
-              <v-list-item-subtitle>
-                <div class="permission" v-for="(permission, index) in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_VIEWER.value]"
-                     :key="index">
-                  <div class="feature">{{ permission.feature }}</div>
-                  <div class="action">{{ permission.actions.join(', ') }}</div>
-                </div>
-              </v-list-item-subtitle>
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item>
-            <v-list-item-content>
-              <v-list-item-title>{{ RoleId.USER_EDITOR.text }}</v-list-item-title>
-              <v-list-item-subtitle>
-                <div class="permission" v-for="(permission, index) in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_EDITOR.value]"
-                     :key="index">
-                  <div class="feature">{{ permission.feature }}</div>
-                  <div class="action">{{ permission.actions.join(', ') }}</div>
-                </div>
-              </v-list-item-subtitle>
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item>
-            <v-list-item-content>
-              <v-list-item-title>{{ RoleId.USER_ADMIN.text }}</v-list-item-title>
-              <v-list-item-subtitle>
-                <div class="permission" v-for="(permission, index) in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_ADMIN.value]"
-                     :key="index">
-                  <div class="feature">{{ permission.feature }}</div>
-                  <div class="action">{{ permission.actions.join(', ') }}</div>
-                </div>
-              </v-list-item-subtitle>
-            </v-list-item-content>
-          </v-list-item>
-        </div>
       </template>
 
       <template v-slot:action>
@@ -66,7 +28,6 @@
 </template>
 <script setup lang="ts">
 import { User } from '@/interfaces/vuex/user';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { computed, reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
@@ -75,7 +36,6 @@ import { CompanyUserFormData, useUserComposable } from '@/views/composables/main
 import { Department } from '@/interfaces/model/general/department';
 
 const { updateUser } = useUserComposable();
-const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 
 const props = defineProps<{
   value: boolean;
