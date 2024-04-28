@@ -72,8 +72,7 @@ import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import { CompanyUserFormData, useUserComposable } from '@/views/composables/main/general/useUser';
-import store from '@/store';
-import { readDepartments } from '@/store/main/getters';
+import { Department } from '@/interfaces/model/general/department';
 
 const { updateUser } = useUserComposable();
 const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
@@ -81,6 +80,7 @@ const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 const props = defineProps<{
   value: boolean;
   user?: User;
+  selectableDepartments: Department[];
 }>();
 const emits = defineEmits<{
   (e: 'input', value: boolean): void;
@@ -99,10 +99,6 @@ const userForm = reactive<CompanyUserFormData>({
   position: '',
   phone: '',
   roleId: RoleId.USER_VIEWER.value
-});
-
-const selectableDepartments = computed(() => {
-  return readDepartments(store);
 });
 
 const model = computed({

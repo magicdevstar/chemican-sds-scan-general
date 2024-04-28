@@ -27,13 +27,12 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeMount, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import { CompanyUserFormData, useUserComposable } from '@/views/composables/main/general/useUser';
-import store from '@/store';
-import { readDepartments } from '@/store/main/getters';
+import { Department } from '@/interfaces/model/general/department';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 
 const { createCompanyUser } = useUserComposable();
@@ -41,6 +40,7 @@ const { getCompanyDepartments } = useDepartmentComposable();
 
 const props = defineProps<{
   value: boolean;
+  selectableDepartments: Department[];
 }>();
 const emits = defineEmits<{
   (e: 'input', value: boolean): void;
@@ -59,10 +59,6 @@ const userForm = reactive<CompanyUserFormData>({
   position: '',
   phone: '',
   roleId: RoleId.USER_VIEWER.value
-});
-
-const selectableDepartments = computed(() => {
-  return readDepartments(store);
 });
 
 const model = computed({
@@ -108,10 +104,6 @@ const handleInviteClick = async () => {
 const handleCancelClick = () => {
   closeDialog();
 };
-
-onBeforeMount(async () => {
-  await getCompanyDepartments();
-});
 </script>
 <style scoped lang="scss">
 </style>

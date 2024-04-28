@@ -85,7 +85,11 @@
         </tr>
       </tbody>
     </v-simple-table>
-    <UserUpdateDialog v-model="isUserUpdateDialogVisible" :user="targetUser" />
+    <UserUpdateDialog
+      v-model="isUserUpdateDialogVisible"
+      :user="targetUser"
+      :selectableDepartments="selectableDepartments"
+    />
     <UserDeleteDialog v-model="isUserDeleteDialogVisible" :user="targetUser" @delete="deleteUser"/>
     <UserSendActivationDialog v-model="isUserSendActivationDialogVisible" :user="targetUser" @send="sendActivationMail"/>
   </div>

@@ -26,7 +26,11 @@
         @updated="fetchUsers"
       />
     </div>
-    <UserInviteDialog v-model="isUserInviteDialogVisible" @invited="fetchUsers" />
+    <UserInviteDialog
+      v-model="isUserInviteDialogVisible"
+      @invited="fetchUsers"
+      :selectableDepartments="selectableDepartments"
+    />
   </div>
 </template>
 
