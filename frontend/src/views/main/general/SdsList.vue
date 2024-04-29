@@ -316,10 +316,8 @@
 
       <BottomSheet
         :is-editable="true"
-        :is-exportable="true"
         :selected-sdses="selectedSdses"
         @delete="doDeleteCompanySdses"
-        @export="exportSelectedSds"
         @update="updateSelectedSdses"
       />
     </v-main>
