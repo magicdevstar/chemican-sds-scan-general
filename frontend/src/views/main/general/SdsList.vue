@@ -51,8 +51,8 @@
             </v-btn>
             <ExportSdsDialog
               :is-open="isOpenExportDialog"
+              :selected-sdses="selectedSdses"
               :is-exporting="isExporting"
-              @exportToExcel="exportToExcel"
               @closeDialog="closeExportDialog"
             ></ExportSdsDialog>
           </div>
@@ -429,7 +429,6 @@ import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
   dispatchDeleteDynamicListResult,
-  dispatchGetCompanySdsesAsExcel,
   dispatchGetDynamicLists,
   dispatchGetExportCreateSimple,
   dispatchGetExportCreateSimpleV3,
@@ -480,8 +479,7 @@ export default defineComponent({
   props: {
     isExporting: Boolean,
   },
-  emits: ['exportToExcel', 'update:exportDialog'],
-  setup(props, { emit }) {
+  setup() {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -508,9 +506,6 @@ export default defineComponent({
     };
     const closeExportDialog = (): void => {
       isOpenExportDialog.value = false;
-    };
-    const exportToExcel = (): void => {
-      emit('exportToExcel');
     };
 
     const reanalysisSdsComment = ref<{
@@ -1426,25 +1421,6 @@ export default defineComponent({
       }
     };
 
-    const exportSelectedSds = async (): Promise<void> => {
-      const res = await dispatchGetCompanySdsesAsExcel(store, {
-        companyId: store.state.main.company.uuid,
-        statusIdList: [
-          StatusId.SECOND_CHECK_DONE.value,
-          StatusId.PROCESSED.value,
-          StatusId.COMPLETED.value,
-        ],
-        sdsUuidList: selectedSdses.value.map((sds) => sds.uuid),
-      });
-      if (res && res.data) {
-        commitAddNotification(store, {
-          content:
-            'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
-          color: 'success',
-        });
-      }
-    };
-
     const filterCriteria: Ref<FilterCriteria> = ref({
       statusGroupId: [], // Keep the status filter
       uploadUsers: [], // Add a filter for the upload user
@@ -1652,7 +1628,6 @@ export default defineComponent({
       editDynamicListResult,
       addDynamicListResult,
       deleteDynamicListResult,
-      exportSelectedSds,
       activeSds,
       selectableStatusList,
       statusTextList,
@@ -1678,7 +1653,6 @@ export default defineComponent({
       isOpenExportDialog,
       openExportDialog,
       closeExportDialog,
-      exportToExcel,
     };
   },
 });

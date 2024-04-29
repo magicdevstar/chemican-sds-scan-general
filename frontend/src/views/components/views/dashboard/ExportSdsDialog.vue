@@ -1,5 +1,10 @@
 <template>
-  <v-dialog v-model="visible" width="500" @click:outside="emits('closeDialog')">
+  <v-dialog
+    v-model="visible"
+    width="500"
+    @click:outside="handleCloseAction"
+    @keydown.esc="handleCloseAction"
+  >
     <v-card :loading="isExporting" style="color: #000 !important">
       <template slot="progress">
         <v-progress-linear
@@ -25,9 +30,9 @@
               @change="updateExportTarget"
             >
               <v-radio value="all" label="全てのSDS"></v-radio>
-              <v-radio value="selected" :disabled="selectedSdsCount === 0">
+              <v-radio value="selected" :disabled="selectedSdses.length === 0">
                 <template #label>
-                  選択した{{ selectedSdsCount }}件のSDS
+                  選択した{{ selectedSdses.length }}件のSDS
                 </template></v-radio
               >
             </v-radio-group>
@@ -64,7 +69,7 @@
           class="font-weight-bold"
           color="cancel"
           text
-          @click="emits('closeDialog')"
+          @click="handleCloseAction"
         >
           キャンセル
         </v-btn>
@@ -72,7 +77,7 @@
           color="primary"
           class="font-weight-bold"
           text
-          @click="emits('exportToExcel')"
+          @click="handleExportAction"
         >
           実行する
         </v-btn>
@@ -82,22 +87,33 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, PropType } from 'vue';
+import { store } from '@/store/index';
+import { commitAddNotification } from '@/store/main/mutations';
+import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
+import { StatusId } from '@/lib/enum';
+import { SdsTable } from '@/views/composables/main/general/useSds';
 
 const props = defineProps({
   isOpen: {
     type: Boolean,
     required: true,
   },
-  selectedSdsCount: {
-    type: Number,
-    default: 0,
+  selectedSdses: {
+    type: Array as PropType<SdsTable[]>,
+    required: true,
+    default: () => [],
   },
   isExporting: {
     type: Boolean,
     default: false,
   },
 });
+
+const emits = defineEmits<{
+  (e: 'closeDialog'): void;
+  (e: 'update:isExporting', isExporting: boolean): void;
+}>();
 
 const exportTarget = ref<'all' | 'selected'>();
 const exportType = ref<'normal' | 'simple'>();
@@ -109,12 +125,57 @@ const updateExportType = (e: 'normal' | 'simple'): void => {
   exportType.value = e;
 };
 
-const emits = defineEmits<{
-  (e: 'exportToExcel'): void;
-  (e: 'closeDialog'): void;
-  (e: 'update:isExporting', isExporting: boolean): void;
-  (e: 'update:exportDialog', exportDialog: boolean): void;
-}>();
+const exportSelectedSds = async (): Promise<void> => {
+  emits('update:isExporting', true);
+  const sdsUuidList =
+    exportTarget.value === 'selected'
+      ? props.selectedSdses.map((sds) => sds.uuid)
+      : undefined;
+  const res = await dispatchGetCompanySdsesAsExcel(store, {
+    companyId: store.state.main.company.uuid,
+    statusIdList: [
+      StatusId.SECOND_CHECK_DONE.value,
+      StatusId.PROCESSED.value,
+      StatusId.COMPLETED.value,
+    ],
+    sdsUuidList,
+  });
+  if (res && res.data) {
+    commitAddNotification(store, {
+      content:
+        'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
+      color: 'success',
+    });
+  }
+  emits('update:isExporting', false);
+};
+
+const handleExportAction = () => {
+  if (!exportTarget.value) {
+    commitAddNotification(store, {
+      content: 'エクスポート対象を指定してください',
+      color: 'error',
+    });
+    return;
+  }
+  if (!exportType.value) {
+    commitAddNotification(store, {
+      content: 'エクスポート種別を指定してください',
+      color: 'error',
+    });
+    return;
+  }
+  exportSelectedSds();
+  emits('closeDialog');
+  exportTarget.value = undefined;
+  exportType.value = undefined;
+};
+
+const handleCloseAction = () => {
+  emits('closeDialog');
+  exportTarget.value = undefined;
+  exportType.value = undefined;
+};
 
 const visible = computed(() => props.isOpen);
 </script>
