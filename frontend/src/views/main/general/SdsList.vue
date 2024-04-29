@@ -537,6 +537,7 @@ export default defineComponent({
     const { tags, getCompanyTag } = useTagComposable();
 
     const sortState = ref<SortState>({
+      name: 'none',
       revised_at: 'none',
       created_at: 'none',
     });
