@@ -6,7 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
-            :keywordList.sync="keywordList"
+            :keyword-list.sync="keywordList"
             :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
@@ -27,12 +27,12 @@
           >
             検索する
           </v-btn>
-          
+
           <v-btn
             outlined
             class="ml-5 custom-form-item"
-            @click="toggleFilterPane"
             :disabled="isLoadingSdses"
+            @click="toggleFilterPane"
           >
             <v-icon left>mdi-filter</v-icon>
             フィルター
@@ -44,11 +44,11 @@
           >
             <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
             <v-select
+              v-model="selectedPdfDisplayOption"
               class="custom-form-item overflow-visible"
               :items="pdfDisplayOptions"
               item-text="name"
               item-value="value"
-              v-model="selectedPdfDisplayOption"
               hide-details
               dense
               outlined
@@ -136,9 +136,9 @@
               <v-btn
                 v-if="hasFilterCriteria"
                 text
-                @click="resetFilters()"
                 :disabled="isLoadingSdses"
                 class="text-decoration-underline"
+                @click="resetFilters()"
               >
                 フィルターをクリアする
               </v-btn>
@@ -162,8 +162,8 @@
                         v-model="filterCriteria.statusGroupId"
                         :items="statusTextList"
                         label="ステータスを選択してください"
-                        @change="applyFilters"
                         multiple
+                        @change="applyFilters"
                       >
                       </v-select>
                     </v-col>
@@ -173,11 +173,11 @@
                         :items="companyUploadUsers"
                         item-value="uuid"
                         label="アップロードユーザーを選択してください"
-                        @change="applyFilters"
                         multiple
                         hide-details
+                        @change="applyFilters"
                       >
-                        <template v-slot:item="{ item, on }">
+                        <template #item="{ item }">
                           <v-list-item-action>
                             <v-checkbox
                               :input-value="isUserSelected(item)"
@@ -188,7 +188,7 @@
                             {{ item.first_name }}
                           </v-list-item-content>
                         </template>
-                        <template v-slot:selection="{ item, index }">
+                        <template #selection="{ item, index }">
                           <span>
                             {{ item.last_name }} {{ item.middle_name }}
                             {{ item.first_name }}
@@ -208,11 +208,11 @@
                         v-model="filterCriteria.tags"
                         :items="tags"
                         label="タグを選択してください"
-                        @change="applyFilters"
                         multiple
                         hide-details
+                        @change="applyFilters"
                       >
-                        <template v-slot:item="{ item, on }">
+                        <template #item="{ item }">
                           <v-list-item-action>
                             <v-checkbox
                               :input-value="isTagSelected(item)"
@@ -222,7 +222,7 @@
                             {{ item.name }}
                           </v-list-item-content>
                         </template>
-                        <template v-slot:selection="{ item, index }">
+                        <template #selection="{ item, index }">
                           <span>
                             {{ item.name }}
                             <span v-if="index < filterCriteria.tags.length - 1"
@@ -241,9 +241,9 @@
                         item-value="uuid"
                         item-text="name"
                         label="部署を選択してください"
-                        @change="applyFilters"
                         multiple
                         return-object
+                        @change="applyFilters"
                       >
                       </v-select>
                     </v-col>
@@ -265,7 +265,7 @@
         <div class="d-flex flex-row fill-height">
           <div
             class="sds-list-table mr-2"
-            v-bind:class="{
+            :class="{
               'col-12': selectedPdfDisplayOption === 'none',
               'col-6': selectedPdfDisplayOption === 'default',
               'col-8': selectedPdfDisplayOption === 'min',
@@ -274,16 +274,16 @@
           >
             <CompanySdsTable
               class="mt-2"
-              :sortState="sortState"
-              :toggleSort="toggleSort"
-              :itemsPerPage.sync="limit"
+              :sort-state="sortState"
+              :toggle-sort="toggleSort"
+              :items-per-page.sync="limit"
               :page.sync="page"
               :total="total"
-              :safetyDataSheets.sync="sdses"
+              :safety-data-sheets.sync="sdses"
               :tags="tags"
-              :isChange="isChange"
-              :allSdsCheck.sync="allSdsCheck"
-              :isLoading="isLoadingSdses"
+              :is-change="isChange"
+              :all-sds-check.sync="allSdsCheck"
+              :is-loading="isLoadingSdses"
               :active-sds="activeSds"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
@@ -296,7 +296,7 @@
           </div>
           <v-card
             class="mt-4 ml-2"
-            v-bind:class="{
+            :class="{
               'd-none': selectedPdfDisplayOption === 'none',
               'col-6': selectedPdfDisplayOption === 'default',
               'col-4': selectedPdfDisplayOption === 'min',
@@ -304,20 +304,20 @@
             }"
           >
             <PdfViewer
-              class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
+              class="sds-pdf-container"
               :pdf="pdfBlob"
-              :fileName="pdfName"
-              :pdpageScalefApp="pdpageScalefApp"
+              :file-name="pdfName"
+              :pdpage-scalef-app="pdpageScalefApp"
             />
           </v-card>
         </div>
       </div>
 
       <BottomSheet
-        :isEditable="true"
-        :isExportable="true"
-        :selectedSdses="selectedSdses"
+        :is-editable="true"
+        :is-exportable="true"
+        :selected-sdses="selectedSdses"
         @delete="doDeleteCompanySdses"
         @export="exportSelectedSds"
         @update="updateSelectedSdses"
@@ -325,40 +325,43 @@
     </v-main>
     <SdsTableDrawer
       v-if="showSdsDetailView"
-      :isEditing.sync="isEditing"
-      :isLoadingSds="isLoadingSds"
-      :statusList="statusList"
-      :showSdsDetailView.sync="showSdsDetailView"
+      :is-editing.sync="isEditing"
+      :is-loading-sds="isLoadingSds"
+      :status-list="statusList"
+      :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :uuid="sds.uuid"
-      :statusId.sync="sds.status_id"
-      :publishedAt.sync="sds.published_at"
-      :revisedAt.sync="sds.revised_at"
-      :createdAt="sds.created_at"
-      :updatedAt="sds.updated_at"
+      :status-id.sync="sds.status_id"
+      :published-at.sync="sds.published_at"
+      :revised-at.sync="sds.revised_at"
+      :created-at="sds.created_at"
+      :updated-at="sds.updated_at"
       :name.sync="sds.name"
       :check="sds.check"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
-      :adminNote="sds.admin_note"
-      :sdsSection8List.sync="sds.sds_section8_list"
-      :unNumber.sync="sds.sds_section14.un_number"
-      :hasPrevSds="hasPrevSds"
-      :hasNextSds="hasNextSds"
-      :productFormItems.sync="productFormItems"
-      :materialFormItems.sync="materialFormItems"
-      :casFormItems.sync="casFormItems"
-      :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
-      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3"
-      :dynamicLists="dynamicLists"
-      :dynamicListResult="sds.dynamic_list_result"
-      :assistantLogCrossChecks="sds.assistant_log_cross_checks"
-      :fileTags="sds.tags"
+      :admin-note="sds.admin_note"
+      :sds-section8-list.sync="sds.sds_section8_list"
+      :un-number.sync="sds.sds_section14.un_number"
+      :has-prev-sds="hasPrevSds"
+      :has-next-sds="hasNextSds"
+      :product-form-items.sync="productFormItems"
+      :material-form-items.sync="materialFormItems"
+      :cas-form-items.sync="casFormItems"
+      :can-export-create-simple-count.sync="canExportCreateSimpleCount"
+      :can-export-create-simple-count-v3.sync="canExportCreateSimpleCountV3"
+      :dynamic-lists="dynamicLists"
+      :dynamic-list-result="sds.dynamic_list_result"
+      :assistant-log-cross-checks="sds.assistant_log_cross_checks"
+      :file-tags="sds.tags"
       :tags="tags"
       :departments="sds.departments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
-      @updateCompanySds="(newTags, newDepartments) => doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)"
+      @updateCompanySds="
+        (newTags, newDepartments) =>
+          doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)
+      "
       @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
@@ -369,7 +372,7 @@
       @deleteDynamicListResult="deleteDynamicListResult"
     />
     <DownloadProgress
-      :dialogShow="dialogShow"
+      :dialog-show="dialogShow"
       @cancelExportCreateSimple="cancelExportCreateSimple"
     />
     <v-dialog v-model="reanalysisSdsModalShow" width="500">
@@ -413,7 +416,6 @@ import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
-import { User } from '@/interfaces/vuex/user';
 import { Department } from '@/interfaces/model/general/department';
 import { FilterCriteria } from '@/lib/filterCriteria';
 import { MAX_LIMIT } from '@/lib/constant';
@@ -473,7 +475,7 @@ export default defineComponent({
       next();
     }
   },
-  setup(props) {
+  setup() {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -507,14 +509,16 @@ export default defineComponent({
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
     );
-    
+
     const isTagSelected = (item) => {
-      return filterCriteria.value.tags.some(tag => tag.id === item.id);
-    }
+      return filterCriteria.value.tags.some((tag) => tag.id === item.id);
+    };
 
     const isUserSelected = (item) => {
-      return filterCriteria.value.uploadUsers.some(user => user === item.uuid)
-    }
+      return filterCriteria.value.uploadUsers.some(
+        (user) => user === item.uuid
+      );
+    };
 
     const departments = computed(() => readDepartments(store));
     const {
@@ -594,11 +598,11 @@ export default defineComponent({
       await doFetchCompanySds(reanalysisSdsComment.value.sds_id);
     };
 
-    watch(allSdsCheck, (next, prev) => {
+    watch(allSdsCheck, (next) => {
       sdses.value.forEach((row) => (row.check = next));
     });
 
-    watch(showSdsDetailView, (next, prev) => {
+    watch(showSdsDetailView, (next) => {
       if (next === false) {
         activeSds.value = undefined;
       }
@@ -710,7 +714,7 @@ export default defineComponent({
     };
 
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
-      const res = await fetchCompanySds({
+      await fetchCompanySds({
         sdsId: sdsId,
         companyId: store.state.main.company.uuid,
       });
@@ -718,7 +722,7 @@ export default defineComponent({
 
     const doFetchCompanyUploadUsers = async (): Promise<void> => {
       //fetch users from the same company with the current user
-      const res = await fetchCompanyUploadUsers({
+      await fetchCompanyUploadUsers({
         companyId: store.state.main.company.uuid,
       });
     };
@@ -726,7 +730,7 @@ export default defineComponent({
     const doFetchCompanySdses = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
-      const res = await fetchCompanySdses({
+      await fetchCompanySdses({
         limit: limit.value,
         page: page.value - 1,
         keywordList: keywordList.value,
@@ -766,7 +770,7 @@ export default defineComponent({
     const doFetchCompanySdsesCountWithCondition = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
-      const res = await fetchCompanySdsesCountWithCondition({
+      await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keywordList: keywordList.value,
         statusIdList: filterCriteria.value.statusGroupId.length
@@ -791,7 +795,7 @@ export default defineComponent({
     const doFetchCompanySdsesCount = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
-      const res = await fetchCompanySdsesCount({
+      await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
         keywordList: keywordList.value,
       });
@@ -814,7 +818,7 @@ export default defineComponent({
     const doDeleteCompanySdses = async (): Promise<void> => {
       const checkedFileList = sdses.value.filter((row) => row.check === true);
 
-      const res = await deleteCompanySdses({
+      await deleteCompanySdses({
         companyId: store.state.main.company.uuid,
         form: {
           sds_uuid_list: checkedFileList.map((x) => x.uuid),
@@ -1184,6 +1188,7 @@ export default defineComponent({
       const params = new URLSearchParams(location.href.split('?')[1]);
       const isExport = params.get('export');
 
+      // eslint-disable-next-line no-extra-boolean-cast
       if (!!isExport) {
         const link = document.createElement('a');
         const bucket = params.get('bucket');
@@ -1204,7 +1209,7 @@ export default defineComponent({
         const newBlob = new Blob([blob]);
         const objUrl = window.URL.createObjectURL(newBlob);
         link.href = objUrl;
-        link.download = `SDS一覧.xlsx`;
+        link.download = 'SDS一覧.xlsx';
         link.click();
       }
     };
@@ -1427,7 +1432,7 @@ export default defineComponent({
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
     });
-    
+
     const hasFilterCriteria = computed(() => {
       return (
         filterCriteria.value.statusGroupId.length ||
@@ -1497,7 +1502,9 @@ export default defineComponent({
       }
     };
 
-    const updateSelectedSdses = async (form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>) => {
+    const updateSelectedSdses = async (
+      form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
+    ) => {
       const res = await dispatchUpdateCompanySdses(store, {
         companyId: store.state.main.company.uuid,
         data: {
@@ -1515,18 +1522,24 @@ export default defineComponent({
     };
 
     onMounted(async (): Promise<void> => {
-      if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
+      if (!checkLocalStorageAvailable())
+        console.log('Unable to access LocalStorage.');
       if (checkLocalStorageAvailable()) {
         const savedCriteria = localStorage.getItem('sdsFilterCriteria');
-        filterCriteria.value = savedCriteria ? JSON.parse(savedCriteria) : filterCriteria.value;
-      } 
+        filterCriteria.value = savedCriteria
+          ? JSON.parse(savedCriteria)
+          : filterCriteria.value;
+      }
       downloadExportData();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
       await doFetchCompanyUploadUsers();
       await getCompanyDepartments();
 
-      if (router.currentRoute.query.uuid && typeof router.currentRoute.query.uuid === 'string') {
+      if (
+        router.currentRoute.query.uuid &&
+        typeof router.currentRoute.query.uuid === 'string'
+      ) {
         const uuid = router.currentRoute.query.uuid;
         await doFetchCompanySds(uuid);
         keywordList.value.push(sds.value.name);
@@ -1536,12 +1549,8 @@ export default defineComponent({
         await doFetchCompanySdsesCountWithCondition();
         fetchDynamicLists();
 
-        currentIndex.value = sdses.value.findIndex(
-          (x) => x.uuid === uuid
-        );
-        const item = sdses.value.find(
-          (x) => x.uuid === uuid
-        );
+        currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
+        const item = sdses.value.find((x) => x.uuid === uuid);
         if (item) {
           showSdsDetail(item, sdses.value.indexOf(item));
         }
@@ -1552,10 +1561,16 @@ export default defineComponent({
         fetchDynamicLists();
       }
 
-      watch(filterCriteria, (newValue) => {
-        if (!checkLocalStorageAvailable()) console.log("Unable to access LocalStorage.");
-        if (checkLocalStorageAvailable()) localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
-      }, { deep: true, immediate: true })
+      watch(
+        filterCriteria,
+        (newValue) => {
+          if (!checkLocalStorageAvailable())
+            console.log('Unable to access LocalStorage.');
+          if (checkLocalStorageAvailable())
+            localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
+        },
+        { deep: true, immediate: true }
+      );
     });
 
     return {
