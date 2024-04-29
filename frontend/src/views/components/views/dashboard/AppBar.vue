@@ -23,7 +23,11 @@
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
-        <v-tab :to="{ name: 'sdsUpload' }" :disabled="!hasPermission(P.SDS_UPLOAD)">SDS登録</v-tab>
+        <v-tab
+          :to="{ name: 'sdsUpload' }"
+          :disabled="!hasPermission(P.SDS_UPLOAD)"
+          >SDS登録</v-tab
+        >
         <v-tab :to="{ name: 'sdsList' }">SDS一覧</v-tab>
         <v-tab
           :to="{ name: 'sdsDynamicList', exact: false }"
@@ -32,12 +36,13 @@
         >
         <v-tab :to="{ name: 'sdsError' }">分析不可SDS</v-tab>
         <v-dialog :value="exportDialog" width="500" :retain-focus="false">
-          <template v-slot:activator="dialogActivator">
+          <template #activator="dialogActivator">
             <v-tab
-              v-on="{ ...dialogActivator.on }"
+              v-click-outside="closeDialog"
               v-bind="{ ...dialogActivator.attrs }"
-              @click="openDialog"
               :disabled="!hasPermission(P.SDS_EXPORT)"
+              v-on="{ ...dialogActivator.on }"
+              @click="openDialog"
             >
               エクスポート
             </v-tab>
@@ -70,16 +75,16 @@
               <v-btn
                 color="cancel"
                 text
-                @click="closeDialog"
                 :disabled="isExporting"
+                @click="closeDialog"
               >
                 キャンセル
               </v-btn>
               <v-btn
                 color="primary"
                 text
-                @click="exportToExcel"
                 :disabled="isExporting"
+                @click="exportToExcel"
               >
                 エクスポートする
               </v-btn>
@@ -91,7 +96,7 @@
 
     <v-spacer></v-spacer>
 
-    <DashboardMenu v-on:logout="$emit('logout')" />
+    <DashboardMenu @logout="$emit('logout')" />
   </v-app-bar>
 </template>
 
@@ -125,6 +130,7 @@ const closeDialog = (): void => {
 
 const emits = defineEmits<{
   (e: 'exportToExcel'): void;
+  (e: 'logout'): void;
   (e: 'update:exportDialog', exportDialog: boolean): void;
 }>();
 
