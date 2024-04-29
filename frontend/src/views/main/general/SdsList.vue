@@ -39,21 +39,22 @@
           </v-btn>
 
           <v-spacer></v-spacer>
-          <div
-            class="d-flex flex-row align-start text-start pdf-display-selector"
-          >
-            <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-            <v-select
-              v-model="selectedPdfDisplayOption"
-              class="custom-form-item overflow-visible"
-              :items="pdfDisplayOptions"
-              item-text="name"
-              item-value="value"
-              hide-details
-              dense
-              outlined
+          <div class="d-flex justify-content-end">
+            <v-btn
+              depressed
+              class="font-weight-bold"
+              color="primary"
+              :disabled="!hasPermission(P.SDS_EXPORT)"
+              @click="openExportDialog"
             >
-            </v-select>
+              エクスポート
+            </v-btn>
+            <ExportSdsDialog
+              :is-open="isOpenExportDialog"
+              :is-exporting="isExporting"
+              @exportToExcel="exportToExcel"
+              @closeDialog="closeExportDialog"
+            ></ExportSdsDialog>
           </div>
         </div>
 
@@ -447,10 +448,12 @@ import {
   useSdsComposable,
   SortState,
 } from '@/views/composables/main/general/useSds';
+import ExportSdsDialog from '@/views/components/views/dashboard/ExportSdsDialog.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 export default defineComponent({
   components: {
@@ -460,6 +463,7 @@ export default defineComponent({
     SdsSearchForm,
     PdfViewer,
     DownloadProgress,
+    ExportSdsDialog,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -473,7 +477,11 @@ export default defineComponent({
       next();
     }
   },
-  setup() {
+  props: {
+    isExporting: Boolean,
+  },
+  emits: ['exportToExcel', 'update:exportDialog'],
+  setup(props, { emit }) {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -493,6 +501,17 @@ export default defineComponent({
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const isChange = ref<number>(0);
+    const isOpenExportDialog = ref(false);
+
+    const openExportDialog = (): void => {
+      isOpenExportDialog.value = true;
+    };
+    const closeExportDialog = (): void => {
+      isOpenExportDialog.value = false;
+    };
+    const exportToExcel = (): void => {
+      emit('exportToExcel');
+    };
 
     const reanalysisSdsComment = ref<{
       comment: string;
@@ -535,6 +554,8 @@ export default defineComponent({
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
+
+    const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -1652,6 +1673,12 @@ export default defineComponent({
       isChange,
       updateSelectedSdses,
       selectedSdses,
+      hasPermission,
+      P,
+      isOpenExportDialog,
+      openExportDialog,
+      closeExportDialog,
+      exportToExcel,
     };
   },
 });
