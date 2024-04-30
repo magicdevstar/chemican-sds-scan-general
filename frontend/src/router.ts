@@ -14,6 +14,15 @@ const isLogin = async (): Promise<boolean> => {
   return !!readIsLoggedIn(store);
 };
 
+function getEnvironmentBasedRedirectUrl(basePath) {
+  const baseUrl = {
+    production: 'https://chemican.com',
+    staging: 'https://stg.chemican.com',
+  }[process.env.NODE_ENV] || '';
+
+  return baseUrl + basePath;
+}
+
 export default new Router({
   mode: 'hash',
   base: process.env.BASE_URL,
@@ -36,17 +45,35 @@ export default new Router({
     {
       path: '/',
       component: () => import('./views/layouts/LPLayout.vue'),
+      beforeEnter: (to, from, next) => {
+        if (to.path === '/') {
+          const redirectUrl = getEnvironmentBasedRedirectUrl('');
+          if (redirectUrl) {
+            window.location.href = redirectUrl;
+          } else {
+            next();
+          }
+        } else {
+          next();
+        }
+      },
       children: [
         {
-          path: '/top',
+          path: 'top',
           beforeEnter: () => {
-            window.location.href = 'https://chemican.com';
+            const redirectUrl = getEnvironmentBasedRedirectUrl('');
+            if (redirectUrl) {
+              window.location.href = redirectUrl;
+            }
           }
         },
         {
-          path: '/corporate',
+          path: 'corporate',
           beforeEnter: () => {
-            window.location.href = 'https://chemican.com/corporate';
+            const redirectUrl = getEnvironmentBasedRedirectUrl('/corporate');
+            if (redirectUrl) {
+              window.location.href = redirectUrl;
+            }
           }
         },
         {
