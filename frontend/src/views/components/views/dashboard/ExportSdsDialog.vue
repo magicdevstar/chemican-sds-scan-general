@@ -46,11 +46,11 @@
               @change="updateExportType"
             >
               <v-radio value="normal" label="通常エクスポート"></v-radio>
-              <v-radio
+              <!-- <v-radio
                 value="simple"
                 label="CREATE SIMPLEエクスポート"
                 :disabled="true"
-              ></v-radio>
+              ></v-radio> -->
             </v-radio-group>
           </div>
         </v-form>
