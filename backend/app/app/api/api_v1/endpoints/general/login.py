@@ -5,7 +5,8 @@ from typing import Any
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.constant import LIMITED_LOGIN_WEEKS, ACCESS_TOKEN_EXPIRE_MINUTES
+from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
+                                   LIMITED_LOGIN_WEEKS)
 from app.constant.regex import PASSWORD_PATTERN
 from app.core import security
 from app.core.config import settings
@@ -133,9 +134,9 @@ SDSのデータ化は簡単２ステップです。<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://chemican.net/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： n-mogi.r9i@chemican.com<br>
 ===================================<br>
             """,
         )
@@ -231,9 +232,9 @@ URLの有効期限は24時間です。<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://chemican.net/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： n-mogi.r9i@chemican.com<br>
 ===================================<br>
 """,
         )
@@ -304,9 +305,9 @@ URLの有効期限は24時間です。<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://chemican.net/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： n-mogi.r9i@chemican.com<br>
 ===================================<br>"""
             )
             count += 1
@@ -373,9 +374,9 @@ def delete_expired_unactivated_users(
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://chemican.net/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： n-mogi.r9i@chemican.com<br>
 ===================================<br>"""
             )
             db.commit()
