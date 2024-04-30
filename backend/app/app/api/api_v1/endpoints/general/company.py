@@ -31,7 +31,7 @@ from app.schemas.sds_tag import (SdsTagBase, SdsTagCreate, SdsTagRequest,
                                  SdsTagUpdate)
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate, UserUpdate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, Request)
@@ -524,6 +524,11 @@ def update_company_user(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
+    first_name: str = Body(..., min_length=1),
+    last_name: str = Body(..., min_length=1),
+    middle_name: str = Body(default=None),
+    position: str = Body(..., min_length=1),
+    phone: str = Body(""),
     department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
@@ -535,11 +540,26 @@ def update_company_user(
         if user is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        user_in = schemas.UserUpdate(
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
+            position=position,
+            phone=phone,
+            role_id=role_id,
+            # 以下の項目は更新しない
+            company_id=user.company_id,
+            is_active=user.is_active,
+            email=user.email,
+        )
+
+        user = crud.user.update(db, db_obj=user, obj_in=user_in)
+
         crud.department_user.update(db, user_id=user_id, list_obj_in=[schemas.department_user.DepartmentUserCreate(
             department_id=d,
             user_id=user_id
         ) for d in department_id_list])
-        user = crud.user.update_role(db, db_obj=user, role_id=role_id)
+
         db.commit()
         return user
 
