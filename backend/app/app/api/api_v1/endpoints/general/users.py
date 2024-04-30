@@ -19,13 +19,14 @@ cloud_logger = CloudLogger()
 def update_user_me(
     *,
     db: Session = Depends(deps.get_db),
-    first_name: str = Body(...),
-    last_name: str = Body(...),
-    middle_name: str = Body(default=""),
-    email: EmailStr = Body(...),
+    password: str = Body(None),
+    first_name: str = Body(None),
+    last_name: str = Body(None),
+    middle_name: str = Body(None),
+    email: EmailStr = Body(None),
     departments: List[str] = Body([]),
-    position: str = Body(...),
-    phone: str = Body(...),
+    position: str = Body(""),
+    phone: str = Body(""),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
@@ -33,14 +34,21 @@ def update_user_me(
     """
     try:
         current_user_data = jsonable_encoder(current_user)
-
         user_in = schemas.UserUpdate(**current_user_data)
-        user_in.first_name = first_name
-        user_in.last_name = last_name
-        user_in.middle_name = middle_name
-        user_in.email = email
-        user_in.position = position
-        user_in.phone = phone
+        if password is not None:
+            user_in.password = password
+        if first_name is not None:
+            user_in.first_name = first_name
+        if last_name is not None:
+            user_in.last_name = last_name
+        if middle_name is not None:
+            user_in.middle_name = middle_name
+        if email is not None:
+            user_in.email = email
+        if position is not None:
+            user_in.position = position
+        if phone is not None:
+            user_in.phone = phone
 
         company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
@@ -56,11 +64,7 @@ def update_user_me(
             user_id=current_user.uuid
         ) for d in departments])
 
-        user = crud.user.update(
-            db,
-            obj_in=user_in,
-            user_id=current_user.uuid,
-        )
+        user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
 
         db.commit()
 
