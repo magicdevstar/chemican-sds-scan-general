@@ -68,10 +68,6 @@ def authentication_token_from_email(
         user = crud.user.create(db, obj_in=user_in_create)
     else:
         user_in_update = UserUpdate(password=password)
-        user = crud.user.update(
-            db,
-            obj_in=user_in_update,
-            user_id=user.uuid,
-        )
+        user = crud.user.update(db, db_obj=user, obj_in=user_in_update)
 
     return user_authentication_headers(client=client, email=email, password=password)

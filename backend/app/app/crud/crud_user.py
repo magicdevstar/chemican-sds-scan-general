@@ -108,30 +108,17 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return db_obj
 
     def update(
-        self,
-        db: Session,
-        *,
-        obj_in: Union[UserUpdate, Dict[str, Any]],
-        user_id: str,
+        self, db: Session, *, db_obj: User, obj_in: Union[UserUpdate, Dict[str, Any]],
     ) -> User:
-        user = db.query(User).filter(User.uuid == user_id).first()
-        if user is None:
-            raise Exception
-
-        user.first_name = obj_in.first_name
-        user.last_name = obj_in.last_name
-        user.middle_name = obj_in.middle_name
-        user.email = obj_in.email
-        user.phone = obj_in.phone
-        user.department = obj_in.department
-        user.position = obj_in.position
-        user.is_active = obj_in.is_active
-        user.role_id = obj_in.role_id
-        user.company_id = obj_in.company_id
-
-        db.flush()
-
-        return user
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.dict(exclude_unset=True)
+        if update_data.get("password"):
+            hashed_password = get_password_hash(update_data["password"])
+            del update_data["password"]
+            update_data["hashed_password"] = hashed_password
+        return super().update(db, db_obj=db_obj, obj_in=update_data)
 
     def update_password(
         self, db: Session, *, db_obj: User, obj_in: UserUpdatePassword,
