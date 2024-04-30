@@ -368,18 +368,35 @@ export const actionsMain = {
       throw error;
     }
   },
-  async actionUpdateUser(context: MainContext, payload: { companyId: string; userId: string; departments: Department[], roleId: number }) {
+  async actionUpdateUser(context: MainContext, payload: {
+    companyId: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+    middleName: string;
+    position: string;
+    phone: string;
+    departments: Department[],
+    roleId: number
+  }) {
     try {
       const response = await generalApi.updateCompanyUser(
         context.state.token,
         payload.companyId,
         payload.userId,
-        payload.departments.map(d => d.uuid),
-        payload.roleId
+        {
+          first_name: payload.firstName,
+          last_name: payload.lastName,
+          middle_name: payload.middleName,
+          position: payload.position,
+          phone: payload.phone,
+          department_id_list: payload.departments.map(d => d.uuid),
+          role_id: payload.roleId
+        }
       );
       if (response.data) {
         commitAddNotification(context, {
-          content: 'ユーザー権限を更新しました。',
+          content: 'ユーザー情報を更新しました。',
           color: 'success',
         });
       }
@@ -622,7 +639,6 @@ export const actionsMain = {
       showProgress: false,
     };
     try {
-      console.log(payload);
       commitAddNotification(context, notificationActivating);
       await generalApi.regenerateActivationMail({ email: payload.email });
       commitRemoveNotification(context, notificationActivating);

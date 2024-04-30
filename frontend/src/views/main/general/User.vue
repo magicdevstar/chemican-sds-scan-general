@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { store } from '@/store/index';
 import { readCompany, readDepartments } from '@/store/main/getters';
 import { dispatchGetCompanyDepartments, dispatchGetCurrentUser } from '@/store/main/actionsMain';
@@ -39,9 +39,10 @@ import UserProfileEditForm from '@/views/components/views/main/profile/UserProfi
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 
+const isValidForm = ref(false);
 const selectableDepartments = computed(() => readDepartments(store));
 
-const { isValidForm, isLoading, user, updateCurrentUser } = useUserComposable();
+const { isLoading, user, updateCurrentUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
   await dispatchGetCurrentUser(store);
   await dispatchGetCompanyDepartments(store,  {
