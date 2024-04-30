@@ -79,7 +79,7 @@ jobs:
           SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
           SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
 
-    - name: Migration
+    - name: Migration for pytest
       working-directory: sds_scan_database
       run: |
         # GCP Service Accountの認証

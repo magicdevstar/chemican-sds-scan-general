@@ -130,7 +130,23 @@ jobs:
         env:
             SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
             SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-    
+
+      - name: Migration for pytest
+        working-directory: sds_scan_database
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+          # 環境変数の読み込みとテスト実行
+          cd scripts
+          # alembicのmigrationを実行
+          ./migration.sh test upgrade auto
+        env:
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
       # pytest実行
       - name: Run pytest
         run: |
