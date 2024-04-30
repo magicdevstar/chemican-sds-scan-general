@@ -38,20 +38,16 @@ export default new Router({
       component: () => import('./views/layouts/LPLayout.vue'),
       children: [
         {
-          path: '',
-          name: 'top',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Top.vue'
-            ),
+          path: '/top',
+          beforeEnter: () => {
+            window.location.href = 'https://chemican.com';
+          }
         },
         {
-          path: 'corporate',
-          name: 'corporate',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Corporate.vue'
-            ),
+          path: '/corporate',
+          beforeEnter: () => {
+            window.location.href = 'https://chemican.com/corporate';
+          }
         },
         {
           path: 'privacypolicy',
