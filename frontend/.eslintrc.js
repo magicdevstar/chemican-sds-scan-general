@@ -2,6 +2,7 @@ module.exports = {
   env: {
     browser: true,
     es2022: true,
+    node: true
   },
   extends: [
     'eslint:recommended',
@@ -13,7 +14,8 @@ module.exports = {
   parserOptions: {
     parser: '@typescript-eslint/parser',
     sourceType: 'module',
-    project: './tsconfig.json'
+    project: './tsconfig.json',
+    extraFileExtensions: ['.vue']
   },
   plugins: ['vue'],
   rules: {
@@ -36,4 +38,5 @@ module.exports = {
       },
     },
   ],
+  ignorePatterns: ['.eslintrc.*', 'babel.config.*', 'vue.config.*'],
 };
