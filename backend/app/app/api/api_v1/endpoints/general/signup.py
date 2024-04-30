@@ -213,7 +213,6 @@ def activate_user(
             )
 
         obj_in_user = UserUpdate(
-            uuid=user.uuid,
             first_name=user.first_name,
             last_name=user.last_name,
             middle_name=user.middle_name,
@@ -226,7 +225,11 @@ def activate_user(
             position=user.position,
             phone=user.phone,
         )
-        user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
+        user = crud.user.update(
+            db,
+            obj_in=obj_in_user,
+            user_id=user.uuid,
+        )
 
         send_email(
             toList=[user.email],
