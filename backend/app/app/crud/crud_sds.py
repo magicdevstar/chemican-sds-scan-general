@@ -237,8 +237,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword_list: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
-        created_at: str = "",
-        revised_at: str = "",
+        order_by_created_at: str = "",
+        order_by_revised_at: str = "",
+        order_by_name: str = "",
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -298,19 +299,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
         order_conditions = []
-        if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
+
+        if order_by_name == 'asc':
+            order_conditions.append(Sds.name.asc())
+        elif order_by_name == 'desc':
+            order_conditions.append(Sds.name.desc())
+
+        if order_by_revised_at in ['asc', 'desc'] or order_by_created_at in ['asc', 'desc']:
             
-            if revised_at == 'asc':
+            if order_by_revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
-            elif revised_at == 'desc':
+            elif order_by_revised_at == 'desc':
                 order_conditions.append(case(
                     [(Sds.revised_at.is_(None), 1)], else_=0
                 ))
                 order_conditions.append(Sds.revised_at.desc())
 
-            if created_at == 'asc':
+            if order_by_created_at == 'asc':
                 order_conditions.append(Sds.created_at.asc())
-            elif created_at == 'desc':
+            elif order_by_created_at == 'desc':
                 order_conditions.append(Sds.created_at.desc())
 
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
