@@ -60,6 +60,7 @@ export default new Router({
       children: [
         {
           path: 'top',
+          name: 'top',
           beforeEnter: () => {
             const redirectUrl = getEnvironmentBasedRedirectUrl('');
             if (redirectUrl) {
@@ -69,6 +70,7 @@ export default new Router({
         },
         {
           path: 'corporate',
+          name: 'corporate',
           beforeEnter: () => {
             const redirectUrl = getEnvironmentBasedRedirectUrl('/corporate');
             if (redirectUrl) {
