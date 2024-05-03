@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="model" width="500">
+  <v-dialog v-model="model" width="500" @click:outside="closeDialog" keydown.esc="closeDialog">
     <BaseFormCard :header="`選択した${selectedSdsCount}件を削除しますか?`">
       <template v-slot:content>
         <v-card-text class="mt-2">

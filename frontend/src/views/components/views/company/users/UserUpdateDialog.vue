@@ -1,5 +1,12 @@
 <template>
-  <v-dialog v-model="value" width="500" :retain-focus="false" @click:outside="closeDialog" :persistent="isLoading">
+  <v-dialog
+    v-model="value"
+    width="500"
+    :retain-focus="false"
+    @click:outside="closeDialog"
+    @keydown.esc="closeDialog"
+    :persistent="isLoading"
+  >
     <BaseFormCard header="ユーザー情報を変更">
       <template v-slot:content>
         <v-card-text class="mt-2">

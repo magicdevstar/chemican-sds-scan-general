@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="value" width="500" @click:outside="closeDialog">
+  <v-dialog v-model="value" width="500" @click:outside="closeDialog" @keydown.esc="closeDialog">
     <BaseFormCard :header="dialogTitle">
       <template v-slot:content>
         <v-card-text class="mt-2">
