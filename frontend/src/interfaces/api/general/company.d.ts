@@ -644,7 +644,7 @@ export interface CompanySdsShowResponse {
           concentration: string;
           encs_number: string;
           ishl_number: string;
-          is_statement: boolean;
+          is_stated: boolean;
           concentration_inequality_sign: number;
           concentration_min: number;
           concentration_max: number;
@@ -1001,7 +1001,7 @@ export interface CompanySdsIndexResponse {
           concentration_min: number;
           concentration_max: number;
           concentration_unit: string;
-          is_statement: boolean;
+          is_stated: boolean;
           cas_list: Array<{
             id: number;
             sds_id: string;

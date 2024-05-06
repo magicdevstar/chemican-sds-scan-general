@@ -107,7 +107,7 @@ export const NewSdsSection3Material: SdsSection3Material = {
   concentration: '',
   encs_number: '',
   ishl_number: '',
-  is_statement: true,
+  is_stated: true,
   concentration_inequality_sign: 0,
   concentration_min: 0,
   concentration_max: 0,
