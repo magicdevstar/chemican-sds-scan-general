@@ -1167,7 +1167,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
                 ishl_number=stmt.excluded.ishl_number,
-                is_statement=stmt.excluded.is_statement,
+                is_stated=stmt.excluded.is_stated,
                 concentration_inequality_sign=stmt.excluded.concentration_inequality_sign,  # noqa E501
                 concentration_unit=stmt.excluded.concentration_unit,
                 concentration_min=stmt.excluded.concentration_min,
@@ -1221,7 +1221,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
-                        is_statement=material.is_statement,
+                        is_stated=material.is_stated,
                         concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
@@ -1271,7 +1271,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
-                        is_statement=material.is_statement,
+                        is_stated=material.is_stated,
                         concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,

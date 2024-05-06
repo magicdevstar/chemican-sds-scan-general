@@ -55,7 +55,7 @@ class SdsSection3Material(BaseModel):
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)
     ishl_number = Column(String, server_default="", nullable=False)
-    is_statement = Column(Boolean, server_default="", nullable=False)
+    is_stated = Column(Boolean, server_default="", nullable=False)
     concentration_inequality_sign = Column(
         Integer, server_default="0", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
