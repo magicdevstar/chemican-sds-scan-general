@@ -1,0 +1,269 @@
+<template>
+  <v-dialog v-model="value" width="662" :retain-focus="false" @click:outside="closeDialog" @keydown.esc="closeDialog">
+    <BaseFormCard :header="dialogTitle">
+      <template v-slot:content>
+        <v-card-text class="mt-4">
+          <div class="content-mode">
+            <v-form ref="formRef" v-model="isValidForm">
+              <div v-if="current.mode === ''">
+                <div class="mb-6">チェックリストの作成モードを選択してください</div>
+                <div class="button-area">
+                  <v-btn
+                    class="flex-grow-1 custom-form-item"
+                    outlined
+                    @click="handleCreateByLawsAndRegulationsClick"
+                  >
+                    <v-icon left>mdi-plus</v-icon>
+                    法令から作成する
+                  </v-btn>
+                  <v-btn
+                    class="flex-grow-1 custom-form-item"
+                    outlined
+                    @click="handleCreateByMaterialsClick"
+                    disabled
+                  >
+                    <v-icon left>mdi-plus</v-icon>
+                    物質から作成する
+                  </v-btn>
+                </div>
+                <div>
+                  <button type="button" class="request-button" @click="handleCreateByRequestsClick">
+                    対象法令がない、または細かい条件をケミカンに依頼する
+                  </button>
+                </div>
+              </div>
+              <div v-else-if="current.mode === 'byLawsAndRegulations'">
+                <CreateByLawsAndRegulationsForm :form="form.byLawsAndRegulations" :step="current.step" />
+              </div>
+              <div v-else-if="current.mode === 'byMaterials'">
+                <CreateByMaterialsForm />
+              </div>
+              <div v-else-if="current.mode === 'byRequests'">
+                <CreateByRequestsForm :form="form.byRequests" :company="company" />
+              </div>
+            </v-form>
+          </div>
+        </v-card-text>
+        <v-divider></v-divider>
+      </template>
+      <template v-slot:action>
+        <!-- 法令から作成 -->
+        <template v-if="current.mode === 'byLawsAndRegulations'">
+          <v-card-actions v-if="current.step === 2">
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
+            <v-btn class="font-weight-bold" color="primary" text :disabled="form.byLawsAndRegulations.extractionTargets.length === 0" @click="handleNextStepClick">次へ進む</v-btn>
+          </v-card-actions>
+          <v-card-actions v-else-if="current.step === 3">
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :disabled="form.byLawsAndRegulations.title === '' || form.byLawsAndRegulations.description === ''"
+              @click="handleNextStepClick"
+            >
+              作成する
+            </v-btn>
+          </v-card-actions>
+          <v-card-actions v-else-if="current.step === 4">
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              @click="handleSubmitByLawsAndRegulations"
+            >
+              実行する
+            </v-btn>
+          </v-card-actions>
+        </template>
+        <template v-else-if="current.mode === 'byLawsAndRegulations'">
+          <v-card-actions v-if="current.step === 2">
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
+            <v-btn class="font-weight-bold" color="primary" text @click="handleSubmitByRequests">ケミカンへ依頼を送信する</v-btn>
+          </v-card-actions>
+        </template>
+      </template>
+    </BaseFormCard>
+  </v-dialog>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import CreateByLawsAndRegulationsForm, {
+  LawsAndRegulationsForm
+} from '@/views/components/views/dynamicList/CreateByLawsAndRegulationsForm.vue';
+import CreateByMaterialsForm from '@/views/components/views/dynamicList/CreateByMaterialsForm.vue';
+import CreateByRequestsForm, { RequestsForm } from '@/views/components/views/dynamicList/CreateByRequestsForm.vue';
+import { Company } from '@/interfaces/vuex/company';
+import { PlanId } from '@/lib/enum';
+import { readCompany } from '@/store/main/getters';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import { store } from "@/store/index";
+
+const props = defineProps<{
+  value: boolean;
+  company: Company;
+}>();
+const emit = defineEmits<{
+  (e: 'input', value: boolean): void;
+}>();
+const model = computed({
+  get: () => props.value,
+  set: value => emit('input', value),
+})
+
+const current = ref<{
+  mode: '' | 'byLawsAndRegulations' | 'byMaterials' | 'byRequests';
+  step: number;
+}>({
+  mode: '',
+  step: 1,
+});
+const form = ref<{
+  byLawsAndRegulations: LawsAndRegulationsForm;
+  byMaterials?: unknown;
+  byRequests: RequestsForm;
+}>({
+  byLawsAndRegulations: {
+    lawRegulationIds: [],
+    extractionTargets: [],
+    title: '',
+    description: '',
+  },
+  byRequests: {
+    title: '',
+    description: '',
+  },
+});
+
+const isValidForm = ref(false);
+const formRef = ref();
+
+const dialogTitle = computed(() => {
+  if (current.value.mode === '') {
+    return '作成モードの選択';
+  }
+  if (current.value.mode === 'byLawsAndRegulations') {
+    if (current.value.step === 1) {
+      return '法令から作成する';
+    }
+    if (current.value.step === 2) {
+      return '対象法令 / 細則の選択'
+    }
+    if (current.value.step === 3) {
+      return 'チェックリストを作成';
+    }
+    if (current.value.step === 4) {
+      return 'チェックリスト内容の確認';
+    }
+  }
+
+  if (current.value.mode === 'byMaterials') {
+    return '物質から作成する';
+  }
+  if (current.value.mode === 'byRequests') {
+    return 'ケミカンに依頼';
+  }
+  return '';
+});
+
+const closeDialog = () => {
+  model.value = false;
+  current.value.mode = '';
+  current.value.step = 1;
+  resetForm();
+};
+
+const resetForm = (step = 1) => {
+  if (step < 2) {
+    form.value.byLawsAndRegulations.lawRegulationIds = [];
+    form.value.byLawsAndRegulations.extractionTargets = [];
+  }
+  if (step < 3) {
+    form.value.byLawsAndRegulations.title = '';
+    form.value.byLawsAndRegulations.description = '';
+  }
+};
+
+const hasSubscription = computed((): boolean => {
+  return readCompany(store)["plan_id"] > PlanId.FREE.value;
+});
+
+const requestDynamicList = async () => {
+  // const payload = {
+  //   companyName: company.value.name,
+  //   description: description.value,
+  // };
+  // await dispatchRequestDynamicList(store, payload);
+  // dialog.value = false;
+};
+
+const handleCreateByLawsAndRegulationsClick = () => {
+  current.value.mode = 'byLawsAndRegulations';
+  current.value.step = 2;
+};
+const handleCreateByMaterialsClick = () => {
+  current.value.mode = 'byMaterials';
+  current.value.step = 2;
+};
+const handleCreateByRequestsClick = () => {
+  current.value.mode = 'byRequests';
+  current.value.step = 2;
+};
+
+const handlePrevStepClick = () => {
+  current.value.step -= 1;
+  if (current.value.step === 1) {
+    current.value.mode = '';
+  }
+  resetForm(current.value.step);
+};
+
+const handleNextStepClick = () => {
+  current.value.step += 1;
+};
+
+const handleSubmit = () => {
+  requestDynamicList();
+};
+
+const handleSubmitByLawsAndRegulations = async () => {
+  console.log('laws and regulations!!');
+};
+
+const handleSubmitByRequests = async () => {
+  console.log('request!!');
+};
+</script>
+
+<style scoped lang="scss">
+.content-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .button-area {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 92px;
+  }
+
+  .request-button {
+    color: $color-primary;
+    text-decoration: underline;
+    font-size: 12px;
+    line-height: 20px;
+    letter-spacing: 0.048px;
+  }
+}
+
+</style>
