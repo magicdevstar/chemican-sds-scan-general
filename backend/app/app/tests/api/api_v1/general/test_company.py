@@ -738,6 +738,11 @@ def test_update_company_user(
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = dict(
+        first_name="太郎",
+        last_name="テスト",
+        middle_name="ミドル",
+        position="ポジション",
+        phone="090-0000-0000",
         role_id=updated_user_role_id,
         department_id_list=[department_uuid]
     )
@@ -751,6 +756,11 @@ def test_update_company_user(
 
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
+        assert user["first_name"] == data["first_name"]
+        assert user["last_name"] == data["last_name"]
+        assert user["middle_name"] == data["middle_name"]
+        assert user["phone"] == data["phone"]
+        assert user["position"] == data["position"]
         assert user["role_id"] == updated_user_role_id
         assert user["departments"][0]["name"] == "test部"
 

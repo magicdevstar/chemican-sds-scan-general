@@ -31,7 +31,7 @@ from app.schemas.sds_tag import (SdsTagBase, SdsTagCreate, SdsTagRequest,
                                  SdsTagUpdate)
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate, UserUpdate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, Request)
@@ -460,9 +460,9 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
 〒104-0045
 東京都中央区築地 3-7-1
 
-会社ウェブサイト： https://chemican.net/
-ケミカンウェブサイト： https://sdsocr.com/
-お問い合わせ： n-mogi.r9i@chemican.net
+会社ウェブサイト： https://chemican.com/corporate
+ケミカンウェブサイト： https://chemican.com
+お問い合わせ： n-mogi.r9i@chemican.com
 ===================================
             """,
         )
@@ -524,6 +524,11 @@ def update_company_user(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
+    first_name: str = Body(..., min_length=1),
+    last_name: str = Body(..., min_length=1),
+    middle_name: str = Body(default=None),
+    position: str = Body(..., min_length=1),
+    phone: str = Body(""),
     department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
@@ -535,11 +540,26 @@ def update_company_user(
         if user is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        user_in = schemas.UserUpdate(
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
+            position=position,
+            phone=phone,
+            role_id=role_id,
+            # 以下の項目は更新しない
+            company_id=user.company_id,
+            is_active=user.is_active,
+            email=user.email,
+        )
+
+        user = crud.user.update(db, db_obj=user, obj_in=user_in)
+
         crud.department_user.update(db, user_id=user_id, list_obj_in=[schemas.department_user.DepartmentUserCreate(
             department_id=d,
             user_id=user_id
         ) for d in department_id_list])
-        user = crud.user.update_role(db, db_obj=user, role_id=role_id)
+
         db.commit()
         return user
 
@@ -1783,8 +1803,9 @@ def get_company_sdses(
     company_id: str = "",
     keyword_list: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
-    created_at: str = Query(default=''),
-    revised_at: str = Query(default=''),
+    order_by_created_at: str = Query(default=''),
+    order_by_revised_at: str = Query(default=''),
+    order_by_name: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
@@ -1817,8 +1838,9 @@ def get_company_sdses(
             user_id_list=user_id_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
-            created_at=created_at,
-            revised_at=revised_at,
+            order_by_created_at=order_by_created_at,
+            order_by_revised_at=order_by_revised_at,
+            order_by_name=order_by_name,
             limit=limit,
             skip=page * limit,
             keyword_list=keyword_list,
