@@ -14,6 +14,7 @@ from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
+from app.models.company import Company
 from app.models.department_user import DepartmentUser
 from app.models.user import User
 from app.plugin.aws import send_email
@@ -1249,7 +1250,7 @@ async def update_sds(
             has_assistant_log_cannot_analysis=False,
             has_sds_type=False,
         )
-        
+
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -1923,6 +1924,32 @@ def request_export(url: str, sds_uuid_list: Optional[List[str]]):
     return res
 
 
+def request_export_create_simple(
+    url: str,
+    user_first_name: str,
+    user_last_name: str,
+    user_email: str,
+    company_id: str,
+    company_name: str,
+    company_plan: str,
+    sds_uuid_list: List[str],
+):
+    res = requests.post(
+        url,
+        headers={"Content-Type": "application/json"},
+        json={
+            "userFirstName": user_first_name,
+            "userLastName": user_last_name,
+            "userEmail": user_email,
+            "companyId": company_id,
+            "companyName": company_name,
+            "companyPlan": company_plan,
+            "sdsIds": sds_uuid_list,
+        },
+    )
+    return res
+
+
 @router.get("/{company_id}/sdses/export", response_model=GetSdsExportResponse)
 async def get_sds_export(
     *,
@@ -1931,16 +1958,24 @@ async def get_sds_export(
     company_id: str = "",
     keyword: Optional[list[str]] = Query(default=[StatusId.PROCESSED]),
     status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
-    company=Depends(deps.is_company_user),
+    company: Company = Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_export_permission),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
+    export_type: str = Query(default=None),
 ) -> Any:
     try:
+        if export_type == "simple" and sds_uuid_list is None:
+            return JSONResponse(
+                content={
+                    "detail": "エクスポート対象のSDSを選択してください",
+                },
+                status_code=400,
+            )
+
         if sds_uuid_list is not None:
-            sds_list = crud.sds.get_sdses_by_uuid(
-                db=db, uuid_list=sds_uuid_list)
+            sds_list = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
             # 分析完了,編集中,完了のみエクスポート可
             denied_sds_list = []
             for sds in sds_list:
@@ -1952,21 +1987,40 @@ async def get_sds_export(
                     denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
 
             if denied_sds_list:
-                return JSONResponse(content={
-                    "detail": "分析完了していないデータはエクスポートできません",
-                    "denied_sds_list": denied_sds_list,
-                }, status_code=400)
+                return JSONResponse(
+                    content={
+                        "detail": "分析完了していないデータはエクスポートできません",
+                        "denied_sds_list": denied_sds_list,
+                    },
+                    status_code=400,
+                )
 
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
         if current_user.company_id != company_id:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
-        background_tasks.add_task(
-            request_export,
-            f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
-            sds_uuid_list
-        )
+        if export_type == "normal":
+            background_tasks.add_task(
+                request_export,
+                f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
+                sds_uuid_list,
+            )
+        else:
+            background_tasks.add_task(
+                request_export_create_simple,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/create-simple",
+                current_user.first_name,
+                current_user.last_name,
+                current_user.email,
+                company_id,
+                company.name,
+                PlanId(company.plan_id).to_string(),
+                sds_uuid_list,
+            )
 
         res = jsonable_encoder(GetSdsExportResponse(sdses=[]))
         return JSONResponse(status_code=200, content=res)
@@ -1974,7 +2028,10 @@ async def get_sds_export(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.get("/{company_id}/sdses/{sds_id}", response_model=GetCompanySdsResponse)
@@ -2043,7 +2100,7 @@ def create_company_tag(
                 status_code=400,
                 content={"detail": "The tag with this tagname already exists in the system."}
             )
-        
+
         tag = crud.tag.get_by_name(db, name=name, company_id=company_id)
         if tag:
             tag.deleted_at = None
@@ -2075,7 +2132,7 @@ def create_company_tag(
         )
 
         return tag_response
-    
+
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -2092,7 +2149,7 @@ def get_company_tags(
         tags.sort(key=lambda tag: tag.id)
         res = jsonable_encoder(tags)
         return JSONResponse(content = res)
-    
+
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -2137,7 +2194,7 @@ def update_tag(
         tag = crud.tag.update(db, id=id, name=name)
 
         db.commit()
-        
+
         return JSONResponse(status_code=200, content="succesful")
 
     except Exception as e:

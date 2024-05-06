@@ -99,6 +99,7 @@ class Settings(BaseSettings):
 
     SDS_SCAN_API: str
     SDS_GOLANG_API: str
+    SDS_EXPORT_CREATE_SIMPLE_API: str
 
     SLACK_WEBHOOK_URL_SDS: str
     SLACK_WEBHOOK_URL_REGISTRATION: str
