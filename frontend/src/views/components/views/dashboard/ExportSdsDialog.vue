@@ -46,11 +46,11 @@
               @change="updateExportType"
             >
               <v-radio value="normal" label="通常エクスポート"></v-radio>
-              <!-- <v-radio
+              <v-radio
                 value="simple"
                 label="CREATE SIMPLEエクスポート"
-                :disabled="true"
-              ></v-radio> -->
+                :disabled="exportTarget === 'all'"
+              ></v-radio>
             </v-radio-group>
           </div>
         </v-form>
@@ -94,6 +94,9 @@ import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
 import { StatusId } from '@/lib/enum';
 import { SdsTable } from '@/views/composables/main/general/useSds';
 
+type ExportTarget = 'all' | 'selected';
+type ExportType = 'normal' | 'simple';
+
 const props = defineProps({
   isOpen: {
     type: Boolean,
@@ -115,24 +118,28 @@ const emits = defineEmits<{
   (e: 'update:isExporting', isExporting: boolean): void;
 }>();
 
-const exportTarget = ref<'all' | 'selected'>();
-const exportType = ref<'normal' | 'simple'>();
+const exportTarget = ref<ExportTarget>();
+const exportType = ref<ExportType>();
 
-const updateExportTarget = (e: 'all' | 'selected'): void => {
+const updateExportTarget = (e: ExportTarget): void => {
   exportTarget.value = e;
 };
-const updateExportType = (e: 'normal' | 'simple'): void => {
+const updateExportType = (e: ExportType): void => {
   exportType.value = e;
 };
 
-const exportSelectedSds = async (): Promise<void> => {
+const exportSelectedSds = async (
+  exportTarget: ExportTarget,
+  exportType: ExportType
+): Promise<void> => {
   emits('update:isExporting', true);
   const sdsUuidList =
-    exportTarget.value === 'selected'
+    exportTarget === 'selected'
       ? props.selectedSdses.map((sds) => sds.uuid)
       : undefined;
   const res = await dispatchGetCompanySdsesAsExcel(store, {
     companyId: store.state.main.company.uuid,
+    exportType: exportType,
     statusIdList: [
       StatusId.SECOND_CHECK_DONE.value,
       StatusId.PROCESSED.value,
@@ -165,7 +172,14 @@ const handleExportAction = () => {
     });
     return;
   }
-  exportSelectedSds();
+  if (exportType.value === 'simple' && exportTarget.value === 'all') {
+    commitAddNotification(store, {
+      content: 'エクスポート対象のSDSを選択してください',
+      color: 'error',
+    });
+    return;
+  }
+  exportSelectedSds(exportTarget.value, exportType.value);
   emits('closeDialog');
   exportTarget.value = undefined;
   exportType.value = undefined;

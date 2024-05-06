@@ -132,7 +132,7 @@ export const generalApi = {
   async deleteCompanyDepartment(
     token: string,
     companyId: string,
-    departmentId: string,
+    departmentId: string
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
@@ -140,7 +140,12 @@ export const generalApi = {
     );
   },
 
-  async updateCompanyUser(token: string, companyId: string, userId: string, data: UpdateCompanyUserRequestBody) {
+  async updateCompanyUser(
+    token: string,
+    companyId: string,
+    userId: string,
+    data: UpdateCompanyUserRequestBody
+  ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/users/${userId}`,
       data,
@@ -280,7 +285,7 @@ export const generalApi = {
     statusIdList?: Array<number>,
     userIdList?: Array<string>,
     tagIdList?: Array<number>,
-    departmentIdList?: Array<string>,
+    departmentIdList?: Array<string>
   ) {
     const query = qs.stringify(
       {
@@ -308,11 +313,12 @@ export const generalApi = {
   async getCompanySdsesExport(
     token: string,
     companyId: string,
+    exportType: 'normal' | 'simple',
     statusIdList: Array<number>,
-    sdsUuidList?: Array<string>
+    sdsUuidList?: Array<string>,
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, sds_uuid_list: sdsUuidList },
+      { status_id_list: statusIdList, sds_uuid_list: sdsUuidList, export_type: exportType },
       { indices: false }
     );
 
@@ -605,7 +611,7 @@ export const generalApi = {
   async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
     return axios.put<CompanyTagUpdateRequestBody>(
       `${apiUrl}/api/v1/companies/tags/${data.id}`,
-      {name: data.name},
+      { name: data.name },
       authHeaders(token)
     );
   },
