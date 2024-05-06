@@ -7,6 +7,15 @@
         <v-simple-checkbox :indeterminate="allSdsCheck" :value="allSdsCheck" @input="updateAllSdsCheck" />
       </template>
 
+      <template v-slot:[`header.name`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.name === 'asc'">mdi-arrow-up</v-icon>
+          <v-icon small v-if="sortState.name === 'desc'">mdi-arrow-down</v-icon>
+          <v-icon small v-if="sortState.name === 'none'">mdi-arrow-up-down</v-icon>
+        </span>
+      </template>
+
       <template v-slot:[`header.revised_at`]="{ header }">
         <span @click="toggleSort(header.value)" class="action-icon">
           {{ header.text }}
@@ -246,6 +255,7 @@ const props = defineProps({
   sortState: {
     type: Object as PropType<SortState>,
     default: {
+      name: 'none',
       revised_at: 'none',
       created_at: 'none',
     },

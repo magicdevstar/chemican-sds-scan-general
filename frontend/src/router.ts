@@ -14,6 +14,15 @@ const isLogin = async (): Promise<boolean> => {
   return !!readIsLoggedIn(store);
 };
 
+function getEnvironmentBasedRedirectUrl(basePath) {
+  const baseUrl = {
+    production: 'https://chemican.com',
+    staging: 'https://stg.chemican.com',
+  }[process.env.NODE_ENV] || '';
+
+  return baseUrl + basePath;
+}
+
 export default new Router({
   mode: 'hash',
   base: process.env.BASE_URL,
@@ -36,22 +45,38 @@ export default new Router({
     {
       path: '/',
       component: () => import('./views/layouts/LPLayout.vue'),
+      beforeEnter: (to, from, next) => {
+        if (to.path === '/') {
+          const redirectUrl = getEnvironmentBasedRedirectUrl('');
+          if (redirectUrl) {
+            window.location.href = redirectUrl;
+          } else {
+            next();
+          }
+        } else {
+          next();
+        }
+      },
       children: [
         {
-          path: '',
+          path: 'top',
           name: 'top',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Top.vue'
-            ),
+          beforeEnter: () => {
+            const redirectUrl = getEnvironmentBasedRedirectUrl('');
+            if (redirectUrl) {
+              window.location.href = redirectUrl;
+            }
+          }
         },
         {
           path: 'corporate',
           name: 'corporate',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Corporate.vue'
-            ),
+          beforeEnter: () => {
+            const redirectUrl = getEnvironmentBasedRedirectUrl('/corporate');
+            if (redirectUrl) {
+              window.location.href = redirectUrl;
+            }
+          }
         },
         {
           path: 'privacypolicy',

@@ -24,7 +24,8 @@ import {
   CompanyTagCreateRequestBody,
   CompanyTagCreateResponse,
   CompanyTagUpdateRequestBody,
-  UpdateCompanySdsesRequestBody
+  UpdateCompanySdsesRequestBody,
+  UpdateCompanyUserRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -139,13 +140,10 @@ export const generalApi = {
     );
   },
 
-  async updateCompanyUser(token: string, companyId: string, userId: string, departmentIds: string[], roleId: number) {
+  async updateCompanyUser(token: string, companyId: string, userId: string, data: UpdateCompanyUserRequestBody) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/users/${userId}`,
-      {
-        role_id: roleId,
-        department_id_list: departmentIds,
-      },
+      data,
       authHeaders(token)
     );
   },
@@ -249,8 +247,9 @@ export const generalApi = {
         user_id_list: userIdList,
         tag_id_list: tagIdList,
         department_id_list: departmentIdList,
-        created_at: sortState?.created_at,
-        revised_at: sortState?.revised_at,
+        order_by_created_at: sortState?.created_at,
+        order_by_revised_at: sortState?.revised_at,
+        order_by_name: sortState?.name,
         keyword_list: keywordList,
         has_product: hasProduct,
         has_section1: hasSection1,

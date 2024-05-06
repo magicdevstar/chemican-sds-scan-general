@@ -84,7 +84,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: '${{ job.status }}' === 'success' ? `<!here> Netlifyへビルド中です。<https://app.netlify.com/sites/prod-sdsocr/deploys|Netlify>で公開ボタンを押してください。\n*本番確認サイト*: <https://prod.sdsocr.com|https://prod.sdsocr.com>。\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}\n\n` : `<!here> sds_scan_admin_frontendへのデプロイが失敗しました。\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}`,
+                text: '${{ job.status }}' === 'success' ? `<!here> Netlifyへビルド中です。<https://app.netlify.com/sites/prod-sdsocr/deploys|Netlify>で公開ボタンを押してください。\n*本番確認サイト*: <https://prod.sdsocr.com/#/login|https://prod.sdsocr.com/#/login>。\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}\n\n` : `<!here> sds_scan_admin_frontendへのデプロイが失敗しました。\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}`,
               }]
             }
         env:

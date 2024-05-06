@@ -1,9 +1,8 @@
-import { ref, reactive } from 'vue';
+import { ref } from 'vue';
 
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
-import { RoleId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
 import {
   dispatchGetCurrentUser,
@@ -21,7 +20,6 @@ export interface CompanyUserFormData {
   firstName: string;
   lastName: string;
   middleName: string;
-  department: string;
   departments: Department[];
   position: string;
   phone: string;
@@ -30,33 +28,9 @@ export interface CompanyUserFormData {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useUserComposable = () => {
-  const dialog = ref<boolean>(false);
-  const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);
   const user: User = { ...readUserProfile(store) };
-  const newUserForm = reactive<CompanyUserFormData>({
-    firstName: '',
-    lastName: '',
-    middleName: '',
-    email: '',
-    department: '',
-    departments: [],
-    position: '',
-    phone: '',
-    roleId: RoleId.USER_VIEWER.value
-  });
-  const users = ref<Array<User & { dialog: boolean; activationDialog: boolean }>>([]);
-
-  const resetForm = (): void => {
-    newUserForm.firstName = '';
-    newUserForm.lastName = '';
-    newUserForm.middleName = '';
-    newUserForm.email = '';
-    newUserForm.department = '';
-    newUserForm.position = '';
-    newUserForm.phone = '';
-    newUserForm.roleId = RoleId.USER_VIEWER.value;
-  };
+  const users = ref<User[]>([]);
 
   const getCompanyUser = async (): Promise<void> => {
     users.value.splice(0);
@@ -74,8 +48,6 @@ export const useUserComposable = () => {
             middle_name: x.middle_name,
             email: x.email,
             phone: x.phone,
-            // @deprecated
-            department: x.department,
             departments: x.departments,
             position: x.position,
             company_id: x.company_id,
@@ -83,8 +55,6 @@ export const useUserComposable = () => {
             role: x.role,
             created_at: x.created_at,
             is_active: x.is_active,
-            dialog: false,
-            activationDialog: false,
           };
         })
       );
@@ -97,29 +67,24 @@ export const useUserComposable = () => {
     await dispatchRegenerateActivationMail(store, data);
   };
 
-  const createCompanyUser = async (): Promise<void> => {
-    dialog.value = false;
-
+  const createCompanyUser = async (form: CompanyUserFormData): Promise<void> => {
     await dispatchCreateCompanyUser(store, {
       payload: {
-        first_name: newUserForm.firstName,
-        last_name: newUserForm.lastName,
-        middle_name: newUserForm.middleName,
-        email: newUserForm.email,
-        departments: newUserForm.departments.map(d => d.uuid),
-        position: newUserForm.position,
-        phone: newUserForm.phone,
-        role_id: newUserForm.roleId,
+        first_name: form.firstName,
+        last_name: form.lastName,
+        middle_name: form.middleName,
+        email: form.email,
+        departments: form.departments.map(d => d.uuid),
+        position: form.position,
+        phone: form.phone,
+        role_id: form.roleId,
       },
       companyId: readCompany(store)['uuid'],
     });
     await getCompanyUser();
-    resetForm();
   };
 
   const deleteCompanyUser = async (email: string): Promise<void> => {
-    dialog.value = false;
-
     await dispatchDeleteCompanyUser(store, {
       companyId: readCompany(store)['uuid'],
       email: email,
@@ -147,34 +112,34 @@ export const useUserComposable = () => {
     }
   };
 
-  const updateUser = async (data: { userId: string, departments: Department[], roleId: number }): Promise<void> => {
+  const updateUser = async (userId: string, form: Omit<CompanyUserFormData, 'email'>) => {
     isLoading.value = true;
     try {
       await dispatchUpdateUser(store, {
         companyId: readCompany(store)['uuid'],
-        userId: data.userId,
-        departments: data.departments,
-        roleId: data.roleId,
+        userId: userId,
+        firstName: form.firstName,
+        lastName: form.lastName,
+        middleName: form.middleName,
+        position: form.position,
+        phone: form.phone,
+        departments: form.departments,
+        roleId: form.roleId,
       });
     } catch (e) {
       console.log(e);
     } finally {
       isLoading.value = false;
     }
-    if (data.userId === readUserProfile(store).uuid) {
+    if (userId === readUserProfile(store).uuid) {
       await dispatchGetCurrentUser(store);
     }
-    await getCompanyUser();
   };
 
   return {
-    dialog,
-    isValidForm,
     isLoading,
     user,
     users,
-    newUserForm,
-    resetForm,
     getCompanyUser,
     regenerateActivationMail,
     createCompanyUser,

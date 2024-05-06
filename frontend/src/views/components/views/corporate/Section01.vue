@@ -11,7 +11,7 @@
         <br class="break-point" />
         クライアントに最適な方法でDXを推進します。
       </p>
-      <a href="https://sdsocr.com/#/" target="_blank" class="button button_line link-button" large outlined
+      <a href="https://chemican.com" target="_blank" class="button button_line link-button" large outlined
         color="primary">
         ケミカンについて詳しく知る
       </a>

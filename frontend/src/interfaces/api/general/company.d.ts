@@ -25,7 +25,6 @@ export interface CompanyUserResponseUnit {
   last_name: string;
   middle_name: string;
   phone: string;
-  department: string;
   position: string;
   company_id: string;
   id: number;
@@ -96,6 +95,16 @@ export interface CompanyUserCreateResponse {
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
+}
+
+export type UpdateCompanyUserRequestBody = {
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  position: string;
+  phone: string;
+  role_id: number;
+  department_id_list: string[];
 }
 
 export interface CompanyDepartmentCreateRequestBody {
