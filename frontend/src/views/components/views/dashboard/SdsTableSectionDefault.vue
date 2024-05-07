@@ -9,6 +9,12 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">分析完了日時</td>
+          <td>
+            <div>{{ lastCrossCheckEndedAt ? formatToDateTime(lastCrossCheckEndedAt) : '' }}</div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">担当部署</td>
           <td>
             <div class="mt-3 mb-3">
@@ -206,7 +212,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { StatusId, Section2GHSItemId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate, formatToDateTime } from '@/lib/formatter';
 import store from '@/store';
 import { readHasAdminAccess } from '@/store/main/getters';
 import { FormItem } from '@/interfaces/lib/model';
@@ -238,6 +244,10 @@ const props = defineProps({
     default: null,
   },
   createdAt: {
+    type: String,
+    default: null,
+  },
+  lastCrossCheckEndedAt: {
     type: String,
     default: null,
   },

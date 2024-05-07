@@ -32,9 +32,6 @@
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
-      <div v-if="lastCrossCheckEndedAt" class="mr-4">
-        分析完了日時: {{ lastCrossCheckEndedAt }}
-      </div>
       <div>最終更新日時: {{ lastUpdatedAt }}</div>
       <template>
         <div v-if="isEditing">
@@ -131,6 +128,7 @@
                 :uuid="uuid"
                 :name="name"
                 :createdAt="createdAt"
+                :lastCrossCheckEndedAt="lastCrossCheckEndedAt"
                 :statusId="statusId"
                 :note="note"
                 :adminNote="adminNote"
@@ -976,13 +974,9 @@ const lastCrossCheckEndedAt = computed(() => {
     .filter((item) => !item.deleted_at)
     .map((item) => item.ended_at)
     .filter(nonNullable);
-  const maxEndedAt = DateTime.max(
+  return DateTime.max(
     ...endedAtList.map((x) => DateTime.fromISO(x))
   );
-
-  return maxEndedAt
-    ? maxEndedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm')
-    : '';
 });
 
 const lastUpdatedAt = computed((): string => {
