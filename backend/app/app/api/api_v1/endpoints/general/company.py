@@ -1448,6 +1448,7 @@ async def update_sds(
                             concentration=material.concentration,
                             encs_number=material.encs_number,
                             ishl_number=material.ishl_number,
+                            is_stated=material.is_stated,
                             concentration_inequality_sign=material.concentration_inequality_sign,
                             concentration_unit=material.concentration_unit,
                             concentration_min=material.concentration_min,
