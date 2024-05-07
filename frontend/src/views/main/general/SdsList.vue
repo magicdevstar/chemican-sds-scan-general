@@ -577,6 +577,11 @@ export default defineComponent({
       } else {
         sortState.value[column] = 'none';
       }
+      Object.keys(sortState.value).forEach((key) => {
+        if (key !== column) {
+          sortState.value[key] = 'none';
+        }
+      });
 
       applyFilters();
     };
