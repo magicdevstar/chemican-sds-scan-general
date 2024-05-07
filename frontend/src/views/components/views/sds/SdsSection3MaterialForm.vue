@@ -93,7 +93,7 @@
         <v-col style="padding-top: 0px;">
           <v-checkbox
             style="margin-top: 0px"
-            v-model="isStated"
+            v-model="isNotStated"
             @change="updateisStated"
             label="SDS記載なし"
             color="primary"
@@ -239,6 +239,7 @@ const props = defineProps({
 });
 
 const isMaterialConcentrationSecret = ref<boolean>(false);
+const isNotStated = ref<boolean>(!props.isStated)
 const form = ref<any | null>(null);
 
 const emits = defineEmits<{
@@ -373,7 +374,7 @@ const updateIsValid = (e: boolean): void => {
 };
 
 const updateisStated = (e: boolean): void => {
-  emits('update:isStated', e);
+  emits('update:isStated', !e);
 };
 
 const updateMaterialName = (e: string): void => {
