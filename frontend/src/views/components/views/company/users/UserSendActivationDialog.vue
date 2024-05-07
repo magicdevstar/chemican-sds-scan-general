@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="value" width="500" :retain-focus="false" @click:outside="closeDialog">
+  <v-dialog
+    v-model="value"
+    width="500"
+    :retain-focus="false"
+    @click:outside="closeDialog"
+    @keydown.esc="closeDialog"
+  >
     <BaseFormCard header="アカウント登録完了用メールを再送信しますか？">
       <template v-slot:content>
         <v-card-text class="mt-4">

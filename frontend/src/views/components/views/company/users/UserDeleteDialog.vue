@@ -1,5 +1,11 @@
 <template>
-  <v-dialog v-model="value" width="500" :retain-focus="false" @click:outside="closeDialog">
+  <v-dialog
+    v-model="value"
+    width="500"
+    :retain-focus="false"
+    @click:outside="closeDialog"
+    @keydown.esc="closeDialog"
+  >
     <BaseFormCard header="ユーザーを削除しますか？">
       <template v-slot:content>
         <v-card-text class="mt-4"> この操作は取り消すことができません </v-card-text>
