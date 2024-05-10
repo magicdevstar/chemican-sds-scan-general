@@ -48,9 +48,8 @@ export const sqlSelect = (value: string): boolean | string =>
   !!sqlSelectRegex.test(value) || 'SELECT文以外は使用できません';
 // eslint-disable-next-line
 export const phoneNumber = (value: string): boolean | string => {
-  // 空文字の場合は許可
   if (!value) {
-    return false;
+    return true;
   }
   const phoneNumber = parsePhoneNumberFromString(value, 'JP');
   return (
@@ -60,9 +59,8 @@ export const phoneNumber = (value: string): boolean | string => {
 };
 
 export const phoneNumberEn = (value: string): boolean | string => {
-  // 空文字の場合は許可
   if (!value) {
-    return false;
+    return true;
   }
   const phoneNumber = parsePhoneNumberFromString(value, 'JP');
   return (
@@ -89,13 +87,21 @@ export const isDepartmentNameEn = (value: string): boolean | string =>
   !!value.match(departmentNamePattern) ||
   'Department name is invalid. Please use alphabet number. for department name (special characters, etc. cannot be used at the beginning of the sentence).';
 
-export const isPositionName = (value: string): boolean | string =>
-  !!value.match(positionNamePattern) ||
-  '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+export const isPositionName = (value: string): boolean | string => {
+  if (!value) {
+    return true;
+  }
+  return !!value.match(positionNamePattern) ||
+    '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+};
 
-export const isPositionNameEn = (value: string): boolean | string =>
-  !!value.match(positionNamePattern) ||
-  'Position name is invalid. Please use alphabet number. for position name (special characters, etc. cannot be used at the beginning of the sentence).';
+export const isPositionNameEn = (value: string): boolean | string => {
+  if (!value) {
+    return true;
+  }
+  return !!value.match(positionNamePattern) ||
+    'Position name is invalid. Please use alphabet number. for position name (special characters, etc. cannot be used at the beginning of the sentence).';
+};
 
 export const isNumberAndHyphen = (value: string): boolean | string =>
   !!value.match(patternNumberAndHyphen) ||

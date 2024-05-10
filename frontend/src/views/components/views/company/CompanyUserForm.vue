@@ -64,7 +64,7 @@
     <p class="mb-0">役職</p>
     <v-text-field
       v-model="userForm.position"
-      :rules="[required, isPositionName]"
+      :rules="[isPositionName]"
       name="position"
       label="役職"
       type="text"
@@ -79,7 +79,7 @@
       name="phone"
       label="電話番号"
       type="text"
-      :rules="[required, phoneNumber]"
+      :rules="[phoneNumber]"
       outlined
       dense
     />
