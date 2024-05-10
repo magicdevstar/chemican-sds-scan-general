@@ -49,7 +49,6 @@
               <v-radio
                 value="simple"
                 label="CREATE SIMPLEエクスポート"
-                :disabled="exportTarget === 'all'"
               ></v-radio>
             </v-radio-group>
           </div>
@@ -168,13 +167,6 @@ const handleExportAction = () => {
   if (!exportType.value) {
     commitAddNotification(store, {
       content: 'エクスポート種別を指定してください',
-      color: 'error',
-    });
-    return;
-  }
-  if (exportType.value === 'simple' && exportTarget.value === 'all') {
-    commitAddNotification(store, {
-      content: 'エクスポート対象のSDSを選択してください',
       color: 'error',
     });
     return;
