@@ -70,7 +70,7 @@
     <v-text-field
       :value="position"
       @input="updatePosition"
-      :rules="[required, isPositionName]"
+      :rules="[isPositionName]"
       name="position"
       label="役職"
       type="text"
