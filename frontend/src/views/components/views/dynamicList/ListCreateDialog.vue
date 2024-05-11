@@ -26,7 +26,7 @@
                     物質から作成する
                   </v-btn>
                 </div>
-                <div>
+                <div v-if="!hasSubscription">
                   <button type="button" class="request-button" @click="handleCreateByRequestsClick">
                     対象法令がない、または細かい条件をケミカンに依頼する
                   </button>
@@ -83,7 +83,7 @@
             </v-btn>
           </v-card-actions>
         </template>
-        <template v-else-if="current.mode === 'byLawsAndRegulations'">
+        <template v-else-if="current.mode === 'byRequests'">
           <v-card-actions v-if="current.step === 2">
             <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
             <v-spacer></v-spacer>
@@ -108,6 +108,7 @@ import { PlanId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import { store } from "@/store/index";
+import { dispatchRequestDynamicList } from '@/store/main/actionsMain';
 
 const props = defineProps<{
   value: boolean;
@@ -140,7 +141,7 @@ const form = ref<{
     description: '',
   },
   byRequests: {
-    title: '',
+    lawRegulationIds: [],
     description: '',
   },
 });
@@ -187,6 +188,8 @@ const resetForm = (step = 1) => {
   if (step < 2) {
     form.value.byLawsAndRegulations.lawRegulationIds = [];
     form.value.byLawsAndRegulations.extractionTargets = [];
+    form.value.byRequests.lawRegulationIds = [];
+    form.value.byRequests.description = '';
   }
   if (step < 3) {
     form.value.byLawsAndRegulations.title = '';
@@ -197,15 +200,6 @@ const resetForm = (step = 1) => {
 const hasSubscription = computed((): boolean => {
   return readCompany(store)["plan_id"] > PlanId.FREE.value;
 });
-
-const requestDynamicList = async () => {
-  // const payload = {
-  //   companyName: company.value.name,
-  //   description: description.value,
-  // };
-  // await dispatchRequestDynamicList(store, payload);
-  // dialog.value = false;
-};
 
 const handleCreateByLawsAndRegulationsClick = () => {
   current.value.mode = 'byLawsAndRegulations';
@@ -232,16 +226,17 @@ const handleNextStepClick = () => {
   current.value.step += 1;
 };
 
-const handleSubmit = () => {
-  requestDynamicList();
-};
-
 const handleSubmitByLawsAndRegulations = async () => {
   console.log('laws and regulations!!');
 };
 
 const handleSubmitByRequests = async () => {
-  console.log('request!!');
+  const company = readCompany(store);
+  const payload = {
+      companyName: company.name,
+      description: form.value.byRequests.description,
+    };
+    await dispatchRequestDynamicList(store, payload);
 };
 </script>
 
