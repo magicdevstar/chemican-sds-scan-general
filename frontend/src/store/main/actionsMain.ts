@@ -954,6 +954,7 @@ export const actionsMain = {
         context.state.token,
         payload.companyId,
         payload.exportType,
+        payload.exportCharacterCode,
         payload.statusIdList,
         payload.sdsUuidList,
       );

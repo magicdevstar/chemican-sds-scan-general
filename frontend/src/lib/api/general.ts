@@ -314,11 +314,12 @@ export const generalApi = {
     token: string,
     companyId: string,
     exportType: 'normal' | 'simple',
+    exportCharacterCode: 'utf-8' | 'shift-jis',
     statusIdList: Array<number>,
     sdsUuidList?: Array<string>,
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, sds_uuid_list: sdsUuidList, export_type: exportType },
+      { status_id_list: statusIdList, sds_uuid_list: sdsUuidList, export_type: exportType, character_code: exportCharacterCode},
       { indices: false }
     );
 
