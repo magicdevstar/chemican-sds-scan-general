@@ -944,6 +944,7 @@ export const actionsMain = {
     payload: {
       companyId: string;
       exportType: 'normal' | 'simple';
+      exportCharacterCode: 'utf-8' | 'shift-jis';
       statusIdList: Array<number>;
       sdsUuidList?: Array<string>;
     }

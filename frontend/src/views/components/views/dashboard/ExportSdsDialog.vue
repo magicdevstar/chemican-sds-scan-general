@@ -52,6 +52,21 @@
               ></v-radio>
             </v-radio-group>
           </div>
+          <div v-if="exportType==='simple'">
+            <p class="mb-0 font-weight-bold">エクスポート文字コード</p>
+            <v-radio-group
+              row
+              :value="exportCharacterCode"
+              class="mt-0"
+              @change="updateExportCharacterCode"
+            >
+              <v-radio value="utf-8" label="UTF-8"></v-radio>
+              <v-radio
+                value="shift-jis"
+                label="Shift-JIS"
+              ></v-radio>
+            </v-radio-group>
+          </div>
         </v-form>
         <p class="caution">
           ※ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）
@@ -95,6 +110,7 @@ import { SdsTable } from '@/views/composables/main/general/useSds';
 
 type ExportTarget = 'all' | 'selected';
 type ExportType = 'normal' | 'simple';
+type ExportCharacterCode = 'utf-8' | 'shift-jis';
 
 const props = defineProps({
   isOpen: {
@@ -119,6 +135,7 @@ const emits = defineEmits<{
 
 const exportTarget = ref<ExportTarget>();
 const exportType = ref<ExportType>();
+const exportCharacterCode = ref<ExportCharacterCode>('utf-8');
 
 const updateExportTarget = (e: ExportTarget): void => {
   exportTarget.value = e;
@@ -127,9 +144,14 @@ const updateExportType = (e: ExportType): void => {
   exportType.value = e;
 };
 
+const updateExportCharacterCode = (e: ExportCharacterCode): void => {
+  exportCharacterCode.value = e;
+};
+
 const exportSelectedSds = async (
   exportTarget: ExportTarget,
-  exportType: ExportType
+  exportType: ExportType,
+  exportCharacterCode: ExportCharacterCode
 ): Promise<void> => {
   emits('update:isExporting', true);
   const sdsUuidList =
@@ -139,6 +161,7 @@ const exportSelectedSds = async (
   const res = await dispatchGetCompanySdsesAsExcel(store, {
     companyId: store.state.main.company.uuid,
     exportType: exportType,
+    exportCharacterCode: exportCharacterCode,
     statusIdList: [
       StatusId.SECOND_CHECK_DONE.value,
       StatusId.PROCESSED.value,
@@ -171,7 +194,14 @@ const handleExportAction = () => {
     });
     return;
   }
-  exportSelectedSds(exportTarget.value, exportType.value);
+  if (exportType.value === 'simple' && !exportCharacterCode.value) {
+    commitAddNotification(store, {
+      content: 'エクスポート文字コードを指定してください',
+      color: 'error',
+    });
+    return;
+  }
+  exportSelectedSds(exportTarget.value, exportType.value, exportCharacterCode.value);
   emits('closeDialog');
   exportTarget.value = undefined;
   exportType.value = undefined;
