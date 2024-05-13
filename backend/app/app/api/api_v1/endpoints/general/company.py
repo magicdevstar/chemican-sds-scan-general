@@ -1933,6 +1933,7 @@ def request_export_create_simple(
     company_name: str,
     company_plan: str,
     sds_uuid_list: List[str],
+    character_code: str,
 ):
     res = requests.post(
         url,
@@ -1945,6 +1946,7 @@ def request_export_create_simple(
             "companyName": company_name,
             "companyPlan": company_plan,
             "sdsIds": sds_uuid_list,
+            "characterCode": character_code,
         },
     )
     return res
@@ -1964,16 +1966,9 @@ async def get_sds_export(
     has_permission=Depends(deps.has_sds_export_permission),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
     export_type: str = Query(default=None),
+    character_code: Optional[str] = Query(default="utf-8"),
 ) -> Any:
     try:
-        if export_type == "simple" and sds_uuid_list is None:
-            return JSONResponse(
-                content={
-                    "detail": "エクスポート対象のSDSを選択してください",
-                },
-                status_code=400,
-            )
-
         if sds_uuid_list is not None:
             sds_list = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
             # 分析完了,編集中,完了のみエクスポート可
@@ -2020,6 +2015,7 @@ async def get_sds_export(
                 company.name,
                 PlanId(company.plan_id).to_string(),
                 sds_uuid_list,
+                character_code,
             )
 
         res = jsonable_encoder(GetSdsExportResponse(sdses=[]))
