@@ -527,7 +527,7 @@ def update_company_user(
     first_name: str = Body(..., min_length=1),
     last_name: str = Body(..., min_length=1),
     middle_name: str = Body(default=None),
-    position: str = Body(..., min_length=1),
+    position: str = Body(""),
     phone: str = Body(""),
     department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
