@@ -1966,7 +1966,7 @@ async def get_sds_export(
     has_permission=Depends(deps.has_sds_export_permission),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
     export_type: str = Query(default=None),
-    character_code: Optional[str] = Query(default="utf-8"),
+    character_code: Optional[str] = Query(default=None),
 ) -> Any:
     try:
         if sds_uuid_list is not None:
@@ -2004,7 +2004,14 @@ async def get_sds_export(
                 f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
                 sds_uuid_list,
             )
-        else:
+
+        elif export_type == "simple":
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for simple export type",
+                )
+
             background_tasks.add_task(
                 request_export_create_simple,
                 f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/create-simple",
@@ -2017,6 +2024,13 @@ async def get_sds_export(
                 sds_uuid_list,
                 character_code,
             )
+            
+        else:
+            return JSONResponse(
+                status_code=400,
+                content="Invalid export type",
+            )
+
 
         res = jsonable_encoder(GetSdsExportResponse(sdses=[]))
         return JSONResponse(status_code=200, content=res)
