@@ -19,10 +19,13 @@ from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_user_phone,
                                      customer_company_other_user_position,
                                      customer_company_sds_note,
+                                     customer_company_other_tag_name,
+                                     customer_company_other_update_tag_name,
                                      customer_company_sds_uuid)
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
 from fastapi import status
+from app.tests.utils.utils import random_email
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
