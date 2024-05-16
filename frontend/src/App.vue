@@ -18,11 +18,11 @@
         </v-container>
       </v-main>
       <router-view
+        v-else
+        :is-exporting.sync="isExporting"
+        :export-dialog.sync="exportDialog"
         @exportToExcel="exportToExcel"
         @logout="logout"
-        :isExporting.sync="isExporting"
-        :exportDialog.sync="exportDialog"
-        v-else
       />
       <BaseNotificationsManager />
     </v-app>
@@ -62,6 +62,7 @@ const exportToExcel = async (): Promise<void> => {
       StatusId.PROCESSED.value,
       StatusId.COMPLETED.value,
     ],
+    exportType: 'normal',
   });
   if (res && res.data) {
     commitAddNotification(store, {

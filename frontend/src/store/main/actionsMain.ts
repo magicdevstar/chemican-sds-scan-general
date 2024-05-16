@@ -943,6 +943,8 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      exportType: 'normal' | 'simple';
+      exportCharacterCode: 'utf-8' | 'shift-jis';
       statusIdList: Array<number>;
       sdsUuidList?: Array<string>;
     }
@@ -951,8 +953,10 @@ export const actionsMain = {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
+        payload.exportType,
+        payload.exportCharacterCode,
         payload.statusIdList,
-        payload.sdsUuidList
+        payload.sdsUuidList,
       );
 
       return response;

@@ -1214,7 +1214,7 @@ export default defineComponent({
         const link = document.createElement('a');
         const bucket = params.get('bucket');
         const companyId = params.get('companyId');
-        const filename = params.get('filename');
+        const filename = params.get('filename'); // 「タイムスタンプ値.SDS一覧.拡張子」
         const query = {
           'X-Goog-Algorithm': params.get('X-Goog-Algorithm') ?? '',
           'X-Goog-Credential': params.get('X-Goog-Credential') ?? '',
@@ -1230,7 +1230,10 @@ export default defineComponent({
         const newBlob = new Blob([blob]);
         const objUrl = window.URL.createObjectURL(newBlob);
         link.href = objUrl;
-        link.download = 'SDS一覧.xlsx';
+
+        const tmp = filename?.split('.');
+        const downloadFilename = tmp ? `${tmp[1]}.${tmp[2]}` : 'SDS一覧.xlsx';
+        link.download = downloadFilename;
         link.click();
       }
     };
