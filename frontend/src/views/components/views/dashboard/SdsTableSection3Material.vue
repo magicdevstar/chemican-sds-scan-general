@@ -436,7 +436,7 @@ const clearNewMaterial = (): void => {
   newMaterial.concentration_unit = '%';
   newMaterial.encs_number = '';
   newMaterial.ishl_number = '';
-  newMaterial.is_stated = true;
+  newMaterial.is_stated = false;
   newMaterial.cas_list = [];
   newMaterial.deleted_at = null;
   newConcentrationInequarity.value = 1;
