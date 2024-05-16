@@ -6,7 +6,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
-from app import crud, schemas
+from app import crud, models, schemas
 from app.constant.enum import (
     LanguageId,
     PlanId,
@@ -30,7 +30,7 @@ from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_tag_name,
                                      customer_company_other_update_tag_name)
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from fastapi import status
 import logging
 
@@ -668,7 +668,7 @@ def test_create_company_user(
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
-def test_update_company_user_role(
+def test_update_company_user(
     client: TestClient,
     teardown_before_test,
     mock_slack_notification,
@@ -693,6 +693,13 @@ def test_update_company_user_role(
         subscribed_at=None,
     )
     crud.company.create(db, obj_in=company_in)  # noqa: F841
+
+    department_uuid = str(uuid.uuid4())
+    crud.department.create(db, obj_in=schemas.DepartmentCreate(
+        uuid=department_uuid,
+        company_id=company_uuid,
+        name="test部"
+    ))
 
     user1_email = random_email()
     user1_uuid = str(uuid.uuid4())
@@ -737,11 +744,17 @@ def test_update_company_user_role(
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     data = dict(
+        first_name="太郎",
+        last_name="テスト",
+        middle_name="ミドル",
+        position="ポジション",
+        phone="090-0000-0000",
         role_id=updated_user_role_id,
+        department_id_list=[department_uuid]
     )
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/users/{user2_uuid}/role",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/users/{user2_uuid}",  # noqa
         headers={"Authorization": f"Bearer {access_token}"},
         json=data,
     )
@@ -749,7 +762,13 @@ def test_update_company_user_role(
 
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
+        assert user["first_name"] == data["first_name"]
+        assert user["last_name"] == data["last_name"]
+        assert user["middle_name"] == data["middle_name"]
+        assert user["phone"] == data["phone"]
+        assert user["position"] == data["position"]
         assert user["role_id"] == updated_user_role_id
+        assert user["departments"][0]["name"] == "test部"
 
 
 def test_create_company_user_fail_when_other_company_user_try(
@@ -1360,6 +1379,54 @@ def test_get_company_sdses_fail_with_request_from_other_company(
 
     assert r.status_code == 403
 
+def test_update_company_sdses_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_departments,
+    create_company_tags,
+    create_user,
+    create_sds_assort,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",
+        json={
+            "sds_uuid_list": [create_sds_assort.uuid],
+            "add_department_id_list": [create_departments[0].uuid],
+            "add_tag_id_list": [create_company_tags[0].id],
+        },
+        headers=normal_user_token_headers,
+    )
+    sds = (db.query(models.Sds)
+           .options(joinedload(models.Sds.departments))
+           .options(joinedload(models.Sds.tags))
+           .filter(models.Sds.uuid == create_sds_assort.uuid).first())
+
+    assert r.status_code == 200
+    assert create_departments[0].uuid in [d.uuid for d in sds.departments]
+    assert create_company_tags[0].id in [t.id for t in sds.tags]
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",
+        json={
+            "sds_uuid_list": [create_sds_assort.uuid],
+            "delete_department_id_list": [create_departments[0].uuid],
+            "delete_tag_id_list": [create_company_tags[0].id],
+        },
+        headers=normal_user_token_headers,
+    )
+    sds = (db.query(models.Sds)
+           .options(joinedload(models.Sds.departments))
+           .options(joinedload(models.Sds.tags))
+           .filter(models.Sds.uuid == create_sds_assort.uuid).first())
+
+    assert r.status_code == 200
+    assert create_departments[0].uuid not in [d.uuid for d in sds.departments]
+    assert create_company_tags[0].id not in [t.id for t in sds.tags]
+
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
@@ -1495,6 +1562,7 @@ def test_delete_company_sdses(
                             concentration="10% >",
                             encs_number="1234",
                             ishl_number="9876",
+                            is_stated=True,
                             concentration_inequality_sign=9,
                             concentration_unit="%",
                             concentration_min=2.5,
@@ -1845,6 +1913,7 @@ def test_update_company_sds(
                             concentration="10% >",
                             encs_number="1234",
                             ishl_number="9876",
+                            is_stated=True,
                             concentration_inequality_sign=9,
                             concentration_unit="%",
                             concentration_min=2.5,
@@ -2183,6 +2252,7 @@ def test_update_company_sds(
                             "concentration": f"0{i}%",
                             "encs_number": f"190{i}",
                             "ishl_number": f"190{i}",
+                            "is_stated": True,
                             "concentration_inequality_sign": 9,
                             "concentration_unit": "%",
                             "concentration_min": 9.5,

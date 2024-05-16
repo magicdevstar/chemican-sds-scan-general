@@ -427,8 +427,6 @@ def has_sds_delete_permission(
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
     permission = "SDS_DELETE"
-    print(permission)
-    print(current_user.role.permissions)
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -443,8 +441,6 @@ def has_sds_edit_permission(
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
     permission = "SDS_EDIT"
-    print(permission)
-    print(current_user.role.permissions)
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -459,8 +455,6 @@ def has_sds_export_permission(
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
     permission = "SDS_EXPORT"
-    print(permission)
-    print(current_user.role.permissions)
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -475,8 +469,6 @@ def has_sds_read_permission(
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
     permission = "SDS_READ"
-    print(permission)
-    print(current_user.role.permissions)
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -556,11 +548,11 @@ def has_tag_edit_permission(
     return current_user
 
 
-def has_user_change_role_permission(
+def has_user_edit_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "USER_CHANGE_ROLE"
+    permission = Permission.USER_EDIT.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(

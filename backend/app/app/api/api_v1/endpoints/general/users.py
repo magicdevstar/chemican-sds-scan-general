@@ -59,14 +59,10 @@ def update_user_me(
                     content="Bad Request",
                 )
 
-        # 所属部署の delete-insert
-        crud.department_user.delete_all_by_user_id(db, user_id=current_user.uuid)
-        department_user_in_list = [schemas.department_user.DepartmentUserCreate(
+        crud.department_user.update(db, user_id=current_user.uuid, list_obj_in=[schemas.department_user.DepartmentUserCreate(
             department_id=d,
             user_id=current_user.uuid
-        ) for d in departments]
-        if department_user_in_list:
-            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
+        ) for d in departments])
 
         user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
 

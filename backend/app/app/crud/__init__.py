@@ -20,7 +20,7 @@ from .crud_tag import tag  #noqa
 from .crud_user import user  # noqa
 from .crud_user_reanalysis_comment import user_reanalysis_comment  # noqa
 from .crud_whitelist_ip import whitelist_ip  # noqa
-from .crud_std_tag import sdsTag #noqa
+from .crud_sds_tag import sdsTag #noqa
 
 # For a new basic set of CRUD operations you could just do
 

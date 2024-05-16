@@ -237,8 +237,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword_list: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
-        created_at: str = "",
-        revised_at: str = "",
+        order_by_created_at: str = "",
+        order_by_revised_at: str = "",
+        order_by_name: str = "",
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -298,19 +299,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
         order_conditions = []
-        if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
+
+        if order_by_name == 'asc':
+            order_conditions.append(Sds.name.asc())
+        elif order_by_name == 'desc':
+            order_conditions.append(Sds.name.desc())
+
+        if order_by_revised_at in ['asc', 'desc'] or order_by_created_at in ['asc', 'desc']:
             
-            if revised_at == 'asc':
+            if order_by_revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
-            elif revised_at == 'desc':
+            elif order_by_revised_at == 'desc':
                 order_conditions.append(case(
                     [(Sds.revised_at.is_(None), 1)], else_=0
                 ))
                 order_conditions.append(Sds.revised_at.desc())
 
-            if created_at == 'asc':
+            if order_by_created_at == 'asc':
                 order_conditions.append(Sds.created_at.asc())
-            elif created_at == 'desc':
+            elif order_by_created_at == 'desc':
                 order_conditions.append(Sds.created_at.desc())
 
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
@@ -450,20 +457,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sdses
 
     def get_sdses_by_uuid(
-        self, db: Session, *, uuid_list: List[str] = [],
+        self, db: Session, *, uuid_list: List[str] = [], with_departments: bool = False, with_tags: bool = False
     ) -> List[Sds]:
-        sdses = (
-            db.query(Sds)
-            .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.uuid.in_(uuid_list))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.id.asc())
-            .all()
-        )
+        query = (db.query(Sds)
+                 .filter(Sds.deleted_at.is_(None))
+                 .filter(Sds.uuid.in_(uuid_list))
+                 .options(noload(Sds.assistant_logs))
+                 .options(noload(Sds.assistant_log_cross_checks))
+                 .options(noload(Sds.sds_products))
+                 .options(noload(Sds.sds_section8_list))
+                 .options(noload(Sds.sds_section14))
+                 .order_by(Sds.created_at.desc(), Sds.id.asc()))
+
+        if with_departments:
+            query = query.options(joinedload(Sds.departments))
+
+        if with_tags:
+            query = query.options(joinedload(Sds.tags))
+
+        sdses = query.all()
+
         res = copy.deepcopy(sdses)
         db.commit()
         return res
@@ -701,6 +714,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 concentration=ss3.concentration,
                                 encs_number=ss3.encs_number,
                                 ishl_number=ss3.ishl_number,
+                                is_stated=ss3.is_stated,
                                 concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
                                 concentration_unit=ss3.concentration_unit,
                                 concentration_min=ss3.concentration_min,
@@ -1007,6 +1021,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                     concentration=ss3.concentration,
                                     encs_number=ss3.encs_number,
                                     ishl_number=ss3.ishl_number,
+                                    is_stated=ss3.is_stated,
                                     concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
                                     concentration_unit=ss3.concentration_unit,
                                     concentration_min=ss3.concentration_min,

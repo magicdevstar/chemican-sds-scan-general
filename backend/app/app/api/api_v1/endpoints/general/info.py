@@ -127,9 +127,9 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://chemican.net/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： n-mogi.r9i@chemican.net<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： n-mogi.r9i@chemican.com<br>
 ===================================<br>
 """,
         )
@@ -227,7 +227,7 @@ Best regards,
 Tosh Shimizu<br>
 CEO<br>
 Chemican Inc.<br>
-t-shimizu@chemican.net<br>
+t-shimizu@chemican.com<br>
 """,
         )
 
