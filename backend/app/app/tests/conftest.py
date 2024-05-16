@@ -5001,7 +5001,6 @@ def create_departments(db: Session, worker_id):
     db.commit()
     return res
 
-
 @pytest.fixture(scope="function")
 def create_company_tags(db: Session, worker_id):
     tags = []

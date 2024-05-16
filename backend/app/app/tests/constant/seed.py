@@ -60,6 +60,8 @@ customer_company_other_user_name = "木下藤吉郎"
 customer_company_other_user_phone = "+866666666"
 customer_company_other_user_position = "課長代理"
 customer_company_other_user_department = "営業2課"
+customer_company_other_tag_name = "2024年3月追加分"
+customer_company_other_update_tag_name = "2024年4月追加分"
 customer_company_subscribed_at = 1800000000
 customer_company_renewed_at = 1860000000
 
@@ -71,6 +73,7 @@ customer_company_sds_revised_at = "2020-10-02"
 customer_company_sds_url = "https://via.placeholder.com/150"
 customer_company_sds_note = "備考欄です"
 customer_company_sds_company_name = "株式会社架空商事"
+
 
 customer_company_sds_uuid = "9245dffb-14a0-4be9-9dce-2e4cd787f1ad"
 
