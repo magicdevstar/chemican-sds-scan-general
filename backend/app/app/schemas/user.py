@@ -1,12 +1,11 @@
 import re
 from datetime import datetime
-from typing import Optional, List
+from typing import List, Optional
 
-from pydantic import EmailStr, validator
-
+from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
-from app.schemas.base import BaseSchema
+from pydantic import EmailStr, validator
 
 
 # Shared properties
@@ -17,8 +16,8 @@ class UserBase(BaseSchema):
     middle_name: str
     # TODO: 正規化完了後に削除
     department: Optional[str] = ""
-    position: str
-    phone: str
+    position: Optional[str] = ""
+    phone: Optional[str] = ""
     deleted_at: Optional[datetime] = None
 
     @validator("email")
