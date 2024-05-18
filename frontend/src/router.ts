@@ -35,24 +35,10 @@ export default new Router({
     },
     {
       path: '/',
+      name: 'root',
+      redirect: { name: 'login'},
       component: () => import('./views/layouts/LPLayout.vue'),
       children: [
-        {
-          path: '',
-          name: 'top',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Top.vue'
-            ),
-        },
-        {
-          path: 'corporate',
-          name: 'corporate',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Corporate.vue'
-            ),
-        },
         {
           path: 'privacypolicy',
           name: 'privacypolicy',
