@@ -17,7 +17,7 @@
         データを読み込んでいます
       </div>
     </v-overlay>
-    <v-toolbar elevation="0">
+    <v-toolbar class="header" elevation="0">
       <v-btn icon @click="updatePdf(''), closeSdsDetail()">
         <v-icon>mdi-close</v-icon>
       </v-btn>
@@ -72,9 +72,9 @@
     <v-divider></v-divider>
 
     <div
-      class="main-container d-flex flex-column pt-3 sds-detail-attach height-auto"
+      class="main-container d-flex flex-column sds-detail-attach height-auto drawer-content"
     >
-      <div class="d-flex flex-row align-center wrap-container pb-5">
+      <div class="d-flex flex-row align-center wrap-container pt-3 pb-5">
         <div class="content-subtitle">SDS名：{{ name }}</div>
         <v-spacer></v-spacer>
         <div
@@ -1173,5 +1173,16 @@ onMounted(async() => {
 
 .section-closed {
   display: none;
+}
+
+.header {
+  width: 100%;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+}
+
+.drawer-content {
+  padding-top: 64px;
 }
 </style>
