@@ -755,6 +755,7 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ENCS_0009 = new RegulationId(200000009, '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)', '旧第二種監視化学物質', 'Type II Monitoring Chemical Substances (before amendment)', 100000000);
   static readonly REGULATION1_LAW_ENCS_0010 = new RegulationId(200000010, '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)', '旧第三種監視化学物質', 'Type III Monitoring Chemical Substances (before amendment)', 100000000);
   static readonly REGULATION1_LAW_ENCS_0011 = new RegulationId(200000011, '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount', '製造輸入量の届出を要しない物質（届出不要物質）', 'Chemical Substances exempted from notification of manufacturing or import amount', 100000000);
+  static readonly REGULATION1_LAW_ENCS_0012 = new RegulationId(200000012, '一般化学物質 ; ', '一般化学物質', '', 100000000);
   static readonly REGULATION1_LAW_PRTR_0000 = new RegulationId(200010000, '指定化学物質', '指定化学物質', '', 100010000);
   static readonly REGULATION1_LAW_PRTR_0001 = new RegulationId(200010001, '第一種指定化学物質 ; Class I', '第一種指定化学物質', 'Class I', 100010000);
   static readonly REGULATION1_LAW_PRTR_0002 = new RegulationId(200010002, '第二種指定化学物質 ; Class II', '第二種指定化学物質', 'Class II', 100010000);
