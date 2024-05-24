@@ -1,15 +1,13 @@
 <template>
   <div>
     <v-main class="d-flex flex-row fill-height pt-0">
-      <div
-        class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
-      >
+      <div class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container">
         <div class="d-flex flex-row align-start mb-3">
-          <router-link :to="{ name: 'sdsDynamicList' }"
-            ><div class="font-bold primary--text">
+          <router-link :to="{ name: 'sdsDynamicList' }">
+            <div class="font-bold primary--text">
               &lt; 一覧に戻る
-            </div></router-link
-          >
+            </div>
+          </router-link>
           <v-spacer></v-spacer>
         </div>
         <div class="align-start mt-5">
@@ -23,15 +21,12 @@
             <div class="ml-2">作成者：ケミカン運営</div>
           </div>
         </div>
-        <div
-          class="mt-8 description-text"
-          style="
+        <div class="mt-8 description-text" style="
             background-color: white;
             border-radius: 3px;
             color: #6c6c6c;
             padding: 15px;
-          "
-        >
+          ">
           {{ dynamicList.description }}
         </div>
         <div class="text-left mt-5 text-subtitle-2">
@@ -55,108 +50,54 @@
           </div>
           <v-spacer></v-spacer>
           <div class="d-flex flex-row align-end fill-height">
-            <v-btn
-              :disabled="!hasPermission(P.CHECK_LIST_EXPORT)"
-              @click="exportDynamicListResults"
-              class="ml-5 custom-form-item"
-              outlined
-            >
+            <v-btn :disabled="!hasPermission(P.CHECK_LIST_EXPORT)" @click="exportDynamicListResults"
+              class="ml-5 custom-form-item" outlined>
               一括エクスポート
             </v-btn>
           </div>
         </div>
         <div class="d-flex flex-row fill-height">
-          <div
-            class="sds-list-table mr-2"
-            v-bind:class="{
-              'col-12': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-8': selectedPdfDisplayOption === 'min',
-              'col-5': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <DynamicListResultTable
-              class="mt-2"
-              :itemsPerPage.sync="limit"
-              :page.sync="page"
-              :total="total"
-              :safetyDataSheets.sync="companyFiles"
-              :isLoading="isLoadingSdses"
-              :active-sds="activeSds"
-              @showSdsDetail="showSdsDetail"
-              @showPdf="showPdf"
-              @fetchItems="fetchDynamicListResults"
-            />
+          <div class="sds-list-table mr-2" v-bind:class="{
+            'col-12': selectedPdfDisplayOption === 'none',
+            'col-6': selectedPdfDisplayOption === 'default',
+            'col-8': selectedPdfDisplayOption === 'min',
+            'col-5': selectedPdfDisplayOption === 'max',
+          }">
+            <DynamicListResultTable class="mt-2" :itemsPerPage.sync="limit" :page.sync="page" :total="total"
+              :safetyDataSheets.sync="companyFiles" :isLoading="isLoadingSdses" :active-sds="activeSds"
+              @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="fetchDynamicListResults" />
           </div>
-          <v-card
-            class="mt-4 ml-2"
-            v-bind:class="{
-              'd-none': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-4': selectedPdfDisplayOption === 'min',
-              'col-7': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <PdfViewer
-              class="sds-pdf-container"
-              v-if="selectedPdfDisplayOption != 'none'"
-              :pdf="pdfBlob"
-              :fileName="pdfName"
-              :pdpageScalefApp="pdpageScalefApp"
-            />
+          <v-card class="mt-4 ml-2" v-bind:class="{
+            'd-none': selectedPdfDisplayOption === 'none',
+            'col-6': selectedPdfDisplayOption === 'default',
+            'col-4': selectedPdfDisplayOption === 'min',
+            'col-7': selectedPdfDisplayOption === 'max',
+          }">
+            <PdfViewer class="sds-pdf-container" v-if="selectedPdfDisplayOption != 'none'" :pdf="pdfBlob"
+              :fileName="pdfName" :pdpageScalefApp="pdpageScalefApp" />
           </v-card>
         </div>
       </div>
     </v-main>
-    <SdsTableDrawer
-      v-if="showSdsDetailView"
-      :isEditing.sync="isEditing"
-      :isLoadingSds="isLoadingSds"
-      :statusList="statusList"
-      :showSdsDetailView.sync="showSdsDetailView"
-      :pdf="pdfBlob"
-      :uuid="sds.uuid"
-      :statusId.sync="sds.status_id"
-      :publishedAt.sync="sds.published_at"
-      :revisedAt.sync="sds.revised_at"
-      :createdAt="sds.created_at"
-      :updatedAt="sds.updated_at"
-      :name.sync="sds.name"
-      :check="sds.check"
-      :products.sync="sds.sds_products"
-      :note.sync="sds.note"
-      :adminNote="sds.admin_note"
-      :sdsSection8List.sync="sds.sds_section8_list"
-      :unNumber.sync="sds.sds_section14.un_number"
-      :hasPrevSds="hasPrevSds"
-      :hasNextSds="hasNextSds"
-      :productFormItems.sync="productFormItems"
-      :materialFormItems.sync="materialFormItems"
-      :casFormItems.sync="casFormItems"
+    <SdsTableDrawer v-if="showSdsDetailView" :isEditing.sync="isEditing" :isLoadingSds="isLoadingSds"
+      :statusList="statusList" :showSdsDetailView.sync="showSdsDetailView" :pdf="pdfBlob" :uuid="sds.uuid"
+      :statusId.sync="sds.status_id" :publishedAt.sync="sds.published_at" :revisedAt.sync="sds.revised_at"
+      :createdAt="sds.created_at" :updatedAt="sds.updated_at" :name.sync="sds.name" :check="sds.check"
+      :products.sync="sds.sds_products" :note.sync="sds.note" :adminNote="sds.admin_note"
+      :sdsSection8List.sync="sds.sds_section8_list" :unNumber.sync="sds.sds_section14.un_number"
+      :hasPrevSds="hasPrevSds" :hasNextSds="hasNextSds" :productFormItems.sync="productFormItems"
+      :materialFormItems.sync="materialFormItems" :casFormItems.sync="casFormItems"
       :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
-      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3"
-      :dynamicLists="dynamicLists"
-      :dynamicListResult="sds.dynamic_list_result"
-      :assistantLogCrossChecks="sds.assistant_log_cross_checks"
-      :fileTags="sds.tags"
-      :tags="tags"
-      :departments="sds.departments"
-      @showPrevSds="showPrevSds"
+      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3" :dynamicLists="dynamicLists"
+      :dynamicListResult="sds.dynamic_list_result" :assistantLogCrossChecks="sds.assistant_log_cross_checks"
+      :fileTags="sds.tags" :tags="tags" :departments="sds.departments" @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="(newTags, newDepartments) => doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)"
-      @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
-      @cancelEdit="cancelEdit(sds.uuid)"
-      @exportCreateSimple="exportCreateSimple(sds.uuid)"
-      @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
-      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
-      @editDynamicListResult="editDynamicListResult"
-      @addDynamicListResult="addDynamicListResult"
-      @deleteDynamicListResult="deleteDynamicListResult"
-    />
-    <DownloadProgress
-      :dialogShow="dialogShow"
-      @cancelExportCreateSimple="cancelExportCreateSimple"
-    />
+      @deleteCompanySds="doDeleteCompanySds(sds.uuid)" @cancelEdit="cancelEdit(sds.uuid)"
+      @exportCreateSimple="exportCreateSimple(sds.uuid)" @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)" @editDynamicListResult="editDynamicListResult"
+      @addDynamicListResult="addDynamicListResult" @deleteDynamicListResult="deleteDynamicListResult" />
+    <DownloadProgress :dialogShow="dialogShow" @cancelExportCreateSimple="cancelExportCreateSimple" />
     <v-dialog v-model="reanalysisSdsModalShow" width="500">
       <v-card>
         <v-card-title>
@@ -165,24 +106,14 @@
         <v-card-text>
           <p class="mb-3">問題のあった項目、不足点を記入してください</p>
 
-          <v-textarea
-            v-model="reanalysisSdsComment.comment"
-            outlined
-            name="input"
-            hide-details="auto"
-          ></v-textarea>
+          <v-textarea v-model="reanalysisSdsComment.comment" outlined name="input" hide-details="auto"></v-textarea>
         </v-card-text>
         <v-card-actions>
           <v-btn color="gray" text @click="closeReanalysisSdsModal">
             キャンセル
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn
-            :disabled="reanalysisSdsComment.comment === ''"
-            color="primary"
-            text
-            @click="reanalysisSds()"
-          >
+          <v-btn :disabled="reanalysisSdsComment.comment === ''" color="primary" text @click="reanalysisSds()">
             再データ化依頼
           </v-btn>
         </v-card-actions>
@@ -701,6 +632,7 @@ export default defineComponent({
                   concentration_max: s3.concentration_max,
                   encs_number: s3.encs_number,
                   ishl_number: s3.ishl_number,
+                  is_stated: s3.is_stated,
                   deleted_at: s3.deleted_at,
                   cas_list: s3.cas_list.map((cas) => {
                     return {
@@ -1365,10 +1297,12 @@ export default defineComponent({
 .v-data-table__wrapper {
   overflow-x: auto;
 }
+
 .transparent-table td,
 .transparent-table th {
   padding: 10px !important; // 上下のpaddingを調整
 }
+
 .font-bold {
   font-weight: 900;
 }
@@ -1381,6 +1315,7 @@ export default defineComponent({
   margin-right: 5px;
   border-radius: 5px;
 }
+
 .description-text {
   white-space: pre-line;
 }
@@ -1390,6 +1325,7 @@ ul.checklist-info {
   margin-top: 10px;
   margin-left: 45px;
 }
+
 .checklist-info li {
   font-size: 12px;
   list-style-type: disc;
