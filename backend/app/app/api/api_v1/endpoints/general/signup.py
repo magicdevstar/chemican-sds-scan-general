@@ -75,8 +75,6 @@ def create_company_with_user(
             password=password,
             is_active=False,
             role_id=RoleId.USER_ADMIN,
-            # TODO: 正規化完了後に削除
-            department="",
             position=position,
             phone=phone,
         )
@@ -237,8 +235,6 @@ def activate_user(
             company_id=user.company_id,
             is_active=True,
             role_id=user.role_id,
-            # TODO: 正規化完了後に削除
-            department="",
             position=user.position,
             phone=user.phone,
         )
