@@ -32,7 +32,6 @@
 </template>
 
 <script setup lang="ts">
-import { checkRevision } from '@/revision_check';
 import router from '@/router';
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
 import { onMounted } from 'vue';
@@ -68,15 +67,5 @@ const exportToExcel = (): void => {
   return;
 };
 
-onMounted(async () => {
-  const env = process.env.VUE_APP_ENV;
-  if (env === 'production' || env === 'staging') {
-    try {
-      await checkRevision();
-    } catch (error) {
-      console.error('Error checking revision:', error);
-      router.push({ name: 'login' });
-    }
-  }
-});
+onMounted(async () => {});
 </script>
