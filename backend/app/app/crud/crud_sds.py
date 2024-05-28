@@ -617,9 +617,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         show_deleted_sds: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list = set()
+        common_uuid_list_by_keyword = set()
+        common_uuid_list_by_tag = set()
         if keyword_list:
-            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
+        
+        if tag_id_list:
+            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
+            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
 
         query = (
             db.query(Sds)
@@ -635,7 +640,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.filter(Sds.created_by.in_(user_id_list))
 
         if keyword_list:
-            query = query.filter(Sds.uuid.in_(common_uuid_list))
+            query = query.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        
+        if tag_id_list:
+            query = query.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
         if department_id_list:
             query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
