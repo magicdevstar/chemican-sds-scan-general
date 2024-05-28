@@ -340,6 +340,7 @@ export interface UpdateCompanySdsRequestBody {
         concentration: string;
         encs_number: string;
         ishl_number: string;
+        is_stated: boolean,
         concentration_inequality_sign: number;
         concentration_min: number;
         concentration_max: number;
