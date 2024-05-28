@@ -34,7 +34,6 @@
 <script setup lang="ts">
 import router from '@/router';
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
-import { onMounted } from 'vue';
 
 defineProps({
   isExporting: {
@@ -66,6 +65,4 @@ const exportToExcel = (): void => {
 
   return;
 };
-
-onMounted(async () => {});
 </script>
