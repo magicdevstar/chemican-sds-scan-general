@@ -1,31 +1,15 @@
 <template>
-  <header
-    :class="[
-      'header',
-      { 'is-scrolled': isScrolled, 'drawer-opened': drawerOpened },
-    ]"
-  >
+  <header :class="['header', { 'is-scrolled': isScrolled, 'drawer-opened': drawerOpened }]">
     <router-link to="/">
       <template v-if="$i18n.locale === 'ja'">
-        <img
-          src="/img/logo.min.svg"
-          alt="ケミカン - SDSを正確にデータ化"
-          class="logo"
-        />
+        <img src="/img/logo.min.svg" alt="ケミカン - SDSを正確にデータ化" class="logo" />
       </template>
 
       <template v-else>
-        <img
-          src="/img/logo.en.png"
-          alt="Chemical - Accurate SDS Data"
-          class="logo"
-        />
+        <img src="/img/logo.en.png" alt="Chemical - Accurate SDS Data" class="logo" />
       </template>
     </router-link>
-    <LPHeaderMenuSp
-      :drawerOpened="drawerOpened"
-      @toggleDrawer="handleToggleDrawer"
-    />
+    <LPHeaderMenuSp :drawerOpened="drawerOpened" @toggleDrawer="handleToggleDrawer" />
     <LPHeaderMenuPc />
   </header>
 </template>
@@ -34,6 +18,7 @@
 import LPHeaderMenuPc from '@/views/components/common/LPHeader/LPHeaderMenuPc.vue';
 import LPHeaderMenuSp from '@/views/components/common/LPHeader/LPHeaderMenuSp.vue';
 
+import { checkRevision } from '@/revision_check';
 import { store } from '@/store/index';
 import { dispatchSetUserLocale } from '@/store/main/actionsMain';
 import { onMounted, onUnmounted, ref } from 'vue';
@@ -51,7 +36,7 @@ const handleScroll = () => {
 
 const handleToggleDrawer = (opened: boolean) => {
   drawerOpened.value = opened;
-};
+}
 
 onMounted(async () => {
   window.addEventListener('scroll', handleScroll);
@@ -61,6 +46,15 @@ onMounted(async () => {
 
   if (lang === 'en') {
     changeLocale('en');
+  }
+
+  const env = process.env.VUE_APP_ENV;
+  if (env === 'production') {
+    try {
+      await checkRevision();
+    } catch (error) {
+      console.error('Error checking revision:', error);
+    }
   }
 });
 
@@ -80,8 +74,8 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   z-index: 1000;
-  transition: padding 0.2s ease, background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: padding 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
 }
 
 .header.is-scrolled {
@@ -99,6 +93,7 @@ onUnmounted(() => {
   width: 190px;
   height: 56px;
 }
+
 
 //for tablet
 @media only screen and (min-width: 700px) and (max-width: 960px) {
