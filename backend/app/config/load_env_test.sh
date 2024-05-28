@@ -21,6 +21,7 @@ fi
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
+export SDS_EXPORT_CREATE_SIMPLE_API=$(gcloud secrets versions access latest --secret="SDS_EXPORT_CREATE_SIMPLE_API_STG")
 
 if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/dev.json"
