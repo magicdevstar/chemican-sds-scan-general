@@ -51,6 +51,12 @@ export const useSdsComposable = (): any => {
   const fetchCompanySdsesCountWithCondition = async (data: {
     companyId: string;
     keywordList: string[];
+    sdsName?: string;
+    productName?: string;
+    sdsStartDate?: string;
+    sdsEndDate?: string;
+    pdfStartDate?: string;
+    pdfEndDate?: string;
     statusIdList?: number[];
     userIdList?: string[];
     tagIdList?: number[];
@@ -101,6 +107,12 @@ export const useSdsComposable = (): any => {
     userIdList: string[];
     tagIdList: number[];
     departmentIdList: string[];
+    sdsName: string;
+    productName: string;
+    sdsStartDate: string;
+    sdsEndDate: string;
+    pdfStartDate: string;
+    pdfEndDate: string;
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -126,6 +138,12 @@ export const useSdsComposable = (): any => {
       userIdList: data.userIdList,
       tagIdList: data.tagIdList,
       departmentIdList: data.departmentIdList,
+      sdsName: data.sdsName,
+      productName: data.productName,
+      sdsStartDate: data.sdsStartDate,
+      sdsEndDate: data.sdsEndDate,
+      pdfStartDate: data.pdfStartDate,
+      pdfEndDate: data.pdfEndDate,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,
