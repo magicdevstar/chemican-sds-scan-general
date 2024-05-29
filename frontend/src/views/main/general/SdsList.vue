@@ -194,6 +194,7 @@
                               no-title
                               dense
                               locale="ja-jp"
+                              :max="filterCriteria.revisedAtEndDate"
                             >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(1)">OK</v-btn>
@@ -226,6 +227,7 @@
                               no-title
                               dense
                               locale="ja-jp"
+                              :min="filterCriteria.revisedAtStartDate"
                             >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(2)">OK</v-btn>
@@ -261,6 +263,7 @@
                             no-title
                             dense
                             locale="ja-jp"
+                            :max="filterCriteria.createdAtEndDate"
                           >
                           <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(3)">OK</v-btn>
@@ -293,6 +296,7 @@
                             no-title
                             dense
                             locale="ja-jp"
+                            :min="filterCriteria.createdAtStartDate"
                           >
                           <v-spacer></v-spacer>
                           <v-btn text color="primary" @click="saveDate(4)">OK</v-btn>
