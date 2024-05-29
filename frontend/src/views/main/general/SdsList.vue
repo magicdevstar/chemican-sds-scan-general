@@ -167,18 +167,18 @@
                       <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.productName" outlined dense @change="applyFilters"></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">SDS改定日</span>
+                      <span class="subtitle-2">SDS改訂日</span>
                         <div class="d-flex pt-2 pb-2" style="height:48px">
                           <span class="subtitle-2 pt-1">開始</span>
                           <v-dialog
                             ref="dialog"
-                            v-model="dialogVisible1"
+                            v-model="isDialogVisibleRevisedAtStartDate"
                             width="290px"
                           >
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                 append-icon="mdi-calendar"
-                                v-model="filterCriteria.sdsStartDate"
+                                v-model="filterCriteria.revisedAtStartDate"
                                 v-bind="attrs"
                                 v-on="on"
                                 outlined
@@ -190,9 +190,10 @@
                               ></v-text-field>
                             </template>
                             <v-date-picker
-                              v-model="filterCriteria.sdsStartDate"
+                              v-model="filterCriteria.revisedAtStartDate"
                               no-title
                               dense
+                              locale="ja-jp"
                             >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(1)">OK</v-btn>
@@ -203,13 +204,13 @@
                           <span class="subtitle-2 pt-1">終了</span>
                           <v-dialog
                             ref="dialog"
-                            v-model="dialogVisible2"
+                            v-model="isDialogVisibleRevisedAtEndDate"
                             width="290px"
                           >
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                 append-icon="mdi-calendar"
-                                v-model="filterCriteria.sdsEndDate"
+                                v-model="filterCriteria.revisedAtEndDate"
                                 v-bind="attrs"
                                 v-on="on"
                                 outlined
@@ -221,9 +222,10 @@
                               ></v-text-field>
                             </template>
                             <v-date-picker
-                              v-model="filterCriteria.sdsEndDate"
+                              v-model="filterCriteria.revisedAtEndDate"
                               no-title
                               dense
+                              locale="ja-jp"
                             >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(2)">OK</v-btn>
@@ -237,14 +239,14 @@
                         <span class="subtitle-2 pt-1">開始</span>
                         <v-dialog
                           ref="dialog1"
-                          v-model="dialogVisible3"
+                          v-model="isDialogVisibleCreatedAtStartDate"
                           width="290px"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                               append-icon="mdi-calendar"
                               readonly
-                              v-model="filterCriteria.pdfStartDate"
+                              v-model="filterCriteria.createdAtStartDate"
                               v-bind="attrs"
                               v-on="on"
                               outlined
@@ -255,9 +257,10 @@
                             ></v-text-field>
                           </template>
                           <v-date-picker
-                            v-model="filterCriteria.pdfStartDate"
+                            v-model="filterCriteria.createdAtStartDate"
                             no-title
                             dense
+                            locale="ja-jp"
                           >
                           <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(3)">OK</v-btn>
@@ -268,14 +271,14 @@
                         <span class="subtitle-2 pt-1">終了</span>
                         <v-dialog
                           ref="dialog1"
-                          v-model="dialogVisible4"
+                          v-model="isDialogVisibleCreatedAtEndDate"
                           width="290px"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                               append-icon="mdi-calendar"
                               readonly
-                              v-model="filterCriteria.pdfEndDate"
+                              v-model="filterCriteria.createdAtEndDate"
                               v-bind="attrs"
                               v-on="on"
                               outlined
@@ -286,9 +289,10 @@
                             ></v-text-field>
                           </template>
                           <v-date-picker
-                            v-model="filterCriteria.pdfEndDate"
+                            v-model="filterCriteria.createdAtEndDate"
                             no-title
                             dense
+                            locale="ja-jp"
                           >
                           <v-spacer></v-spacer>
                           <v-btn text color="primary" @click="saveDate(4)">OK</v-btn>
@@ -639,16 +643,16 @@ export default defineComponent({
     const isChange = ref<number>(0);
     const isOpenExportDialog = ref(false);
 
-    const dialogVisible1 = ref(false);
-    const dialogVisible2 = ref(false);
-    const dialogVisible3 = ref(false);
-    const dialogVisible4 = ref(false);
+    const isDialogVisibleRevisedAtStartDate = ref(false);
+    const isDialogVisibleRevisedAtEndDate = ref(false);
+    const isDialogVisibleCreatedAtStartDate = ref(false);
+    const isDialogVisibleCreatedAtEndDate = ref(false);
 
     const saveDate = (state) => {
-      if(state == 1){dialogVisible1.value = false;}
-      if(state == 2){dialogVisible2.value = false;}
-      if(state == 3){dialogVisible3.value = false;}
-      if(state == 4){dialogVisible4.value = false;}
+      if(state == 1){isDialogVisibleRevisedAtStartDate.value = false;}
+      if(state == 2){isDialogVisibleRevisedAtEndDate.value = false;}
+      if(state == 3){isDialogVisibleCreatedAtStartDate.value = false;}
+      if(state == 4){isDialogVisibleCreatedAtEndDate.value = false;}
       applyFilters();
     };
 
@@ -923,10 +927,10 @@ export default defineComponent({
         departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
         sdsName: filterCriteria.value.sdsName,
         productName: filterCriteria.value.productName,
-        sdsStartDate: filterCriteria.value.sdsStartDate,
-        sdsEndDate: filterCriteria.value.sdsEndDate,
-        pdfStartDate: filterCriteria.value.pdfStartDate,
-        pdfEndDate: filterCriteria.value.pdfEndDate,
+        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
+        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
+        createdAtStartDate: filterCriteria.value.createdAtStartDate,
+        createdAtEndDate: filterCriteria.value.createdAtEndDate,
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,
@@ -952,10 +956,10 @@ export default defineComponent({
         keywordList: keywordList.value,
         sdsName: filterCriteria.value.sdsName,
         productName: filterCriteria.value.productName,
-        sdsStartDate: filterCriteria.value.sdsStartDate,
-        sdsEndDate: filterCriteria.value.sdsEndDate,
-        pdfStartDate: filterCriteria.value.pdfStartDate,
-        pdfEndDate: filterCriteria.value.pdfEndDate,
+        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
+        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
+        createdAtStartDate: filterCriteria.value.createdAtStartDate,
+        createdAtEndDate: filterCriteria.value.createdAtEndDate,
         statusIdList: filterCriteria.value.statusGroupId.length
           ? selectableStatusList
               .filter((statusId) =>
@@ -1601,10 +1605,10 @@ export default defineComponent({
       departments: [], // Add a filter for the department
       sdsName: "",
       productName: "",
-      sdsStartDate: "",
-      sdsEndDate: "",
-      pdfStartDate: "",
-      pdfEndDate: ""
+      revisedAtStartDate: "",
+      revisedAtEndDate: "",
+      createdAtStartDate: "",
+      createdAtEndDate: ""
     }) ;
 
     const hasFilterCriteria = computed(() => {
@@ -1660,10 +1664,10 @@ export default defineComponent({
       filterCriteria.value.departments = [];
       filterCriteria.value.sdsName = "";
       filterCriteria.value.productName = "";
-      filterCriteria.value.sdsStartDate = "";
-      filterCriteria.value.sdsEndDate = "";
-      filterCriteria.value.pdfStartDate = "";
-      filterCriteria.value.pdfEndDate = "";
+      filterCriteria.value.revisedAtStartDate = "";
+      filterCriteria.value.revisedAtEndDate = "";
+      filterCriteria.value.createdAtStartDate = "";
+      filterCriteria.value.createdAtEndDate = "";
       applyFilters();
       isFilterPanelVisible.value = false;
     };
@@ -1838,10 +1842,10 @@ export default defineComponent({
       isOpenExportDialog,
       openExportDialog,
       closeExportDialog,
-      dialogVisible1,
-      dialogVisible2,
-      dialogVisible3,
-      dialogVisible4,
+      isDialogVisibleRevisedAtStartDate,
+      isDialogVisibleRevisedAtEndDate,
+      isDialogVisibleCreatedAtStartDate,
+      isDialogVisibleCreatedAtEndDate,
       saveDate,
     };
   },

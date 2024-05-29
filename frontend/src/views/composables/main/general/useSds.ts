@@ -53,10 +53,10 @@ export const useSdsComposable = (): any => {
     keywordList: string[];
     sdsName?: string;
     productName?: string;
-    sdsStartDate?: string;
-    sdsEndDate?: string;
-    pdfStartDate?: string;
-    pdfEndDate?: string;
+    revisedAtStartDate?: string;
+    revisedAtEndDate?: string;
+    createdAtStartDate?: string;
+    createdAtEndDate?: string;
     statusIdList?: number[];
     userIdList?: string[];
     tagIdList?: number[];
@@ -109,10 +109,10 @@ export const useSdsComposable = (): any => {
     departmentIdList: string[];
     sdsName: string;
     productName: string;
-    sdsStartDate: string;
-    sdsEndDate: string;
-    pdfStartDate: string;
-    pdfEndDate: string;
+    revisedAtStartDate: string;
+    revisedAtEndDate: string;
+    createdAtStartDate: string;
+    createdAtEndDate: string;
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -140,10 +140,10 @@ export const useSdsComposable = (): any => {
       departmentIdList: data.departmentIdList,
       sdsName: data.sdsName,
       productName: data.productName,
-      sdsStartDate: data.sdsStartDate,
-      sdsEndDate: data.sdsEndDate,
-      pdfStartDate: data.pdfStartDate,
-      pdfEndDate: data.pdfEndDate,
+      revisedAtStartDate: data.revisedAtStartDate,
+      revisedAtEndDate: data.revisedAtEndDate,
+      createdAtStartDate: data.createdAtStartDate,
+      createdAtEndDate: data.createdAtEndDate,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,

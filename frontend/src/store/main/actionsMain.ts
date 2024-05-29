@@ -889,10 +889,10 @@ export const actionsMain = {
       departmentIdList: Array<string>;
       sdsName: string;
       productName: string;
-      sdsStartDate: string;
-      sdsEndDate: string;
-      pdfStartDate: string;
-      pdfEndDate: string;
+      revisedAtStartDate: string;
+      revisedAtEndDate: string;
+      createdAtStartDate: string;
+      createdAtEndDate: string;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -921,10 +921,10 @@ export const actionsMain = {
         payload.departmentIdList,
         payload.sdsName,
         payload.productName,
-        payload.sdsStartDate,
-        payload.sdsEndDate,
-        payload.pdfStartDate,
-        payload.pdfEndDate,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -1000,10 +1000,10 @@ export const actionsMain = {
       companyId: string;
       sdsName?: string;
       productName?: string;
-      sdsStartDate?: string;
-      sdsEndDate?: string;
-      pdfStartDate?: string;
-      pdfEndDate?: string;
+      revisedAtStartDate?: string;
+      revisedAtEndDate?: string;
+      createdAtStartDate?: string;
+      createdAtEndDate?: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
       tagIdList?: Array<number>;
@@ -1017,10 +1017,10 @@ export const actionsMain = {
         payload.companyId,
         payload.sdsName,
         payload.productName,
-        payload.sdsStartDate,
-        payload.sdsEndDate,
-        payload.pdfStartDate,
-        payload.pdfEndDate,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.keywordList,
         payload.statusIdList,
         payload.userIdList,

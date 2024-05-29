@@ -8,8 +8,8 @@ export interface FilterCriteria {
   departments: Department[];
   sdsName: string;
   productName: string;
-  sdsStartDate: string;
-  sdsEndDate: string;
-  pdfStartDate: string;
-  pdfEndDate: string;
+  revisedAtStartDate: string;
+  revisedAtEndDate: string;
+  createdAtStartDate: string;
+  createdAtEndDate: string;
 }
