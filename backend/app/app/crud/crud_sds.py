@@ -652,6 +652,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if tag_id_list:
             common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
             common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
 
         query = (
             db.query(Sds)
