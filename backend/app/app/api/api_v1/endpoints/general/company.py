@@ -1812,6 +1812,12 @@ def get_company_sdses(
     department_id_list: List[str] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
+    sds_name: str = Query(default=''),
+    product_name: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    created_at_end_date: str = Query(default=''),
     has_product: bool = Query(default=False),
     has_section1: bool = Query(default=False),
     has_section2: bool = Query(default=False),
@@ -1829,6 +1835,7 @@ def get_company_sdses(
     has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
+        print("---------------------------------------------")
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
@@ -1845,6 +1852,12 @@ def get_company_sdses(
             limit=limit,
             skip=page * limit,
             keyword_list=keyword_list,
+            sds_name=sds_name,
+            product_name=product_name,
+            revised_at_start_date=revised_at_start_date,
+            revised_at_end_date=revised_at_end_date,
+            created_at_start_date=created_at_start_date,
+            created_at_end_date=created_at_end_date,
             has_product=has_product,
             has_section1=has_section1,
             has_section2=has_section2,
@@ -1883,6 +1896,12 @@ def get_company_sdses_count(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     keyword_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=''),
+    product_name: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    created_at_end_date: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
@@ -1900,6 +1919,12 @@ def get_company_sdses_count(
         sdses = crud.sds.all_sdses_condition(
             db,
             company_id=company_id,
+            sds_name=sds_name,
+            product_name=product_name,
+            revised_at_start_date=revised_at_start_date,
+            revised_at_end_date=revised_at_end_date,
+            created_at_start_date=created_at_start_date,
+            created_at_end_date=created_at_end_date,
             status_id_list=status_id_list,
             user_id_list=user_id_list,
             keyword_list=keyword_list,
