@@ -9,16 +9,18 @@
             <v-data-table
               outlined
               :headers="[
-                { text: '法令', value: 'law', width: '30%' },
-                { text: '細則', value: 'regulations', width: '30%' },
-                { text: 'フラグ (該当/非該当)', value: 'flag', width: '10%' },
-                { text: '該当する記述', value: 'text', width: '20%' },
-                { text: '', value: 'actions', width: '10%' }
+                { text: '法令', value: 'law', width: '30%', sortable: false },
+                { text: '細則', value: 'regulations', width: '30%', sortable: false },
+                { text: 'フラグ (該当/非該当)', value: 'flag', width: '10%', sortable: false },
+                { text: '該当する記述', value: 'text', width: '20%', sortable: false },
+                { text: '', value: 'actions', width: '10%', sortable: false }
               ]"
               :items="section15"
               item-key="id"
               class="elevation-1"
-              :items-per-page="5"
+              :items-per-page="section15.length"
+              hide-default-footer
+              no-data-text="データが登録されていません"
             >
               <template v-slot:item.law="{ item }">
                 <div v-if="item.law_id">{{ LawId.fromId(item.law_id).textJp }}</div>
