@@ -6,97 +6,99 @@
         <v-divider></v-divider>
         <v-expansion-panel-content class="pt-3 primary-bg">
           <div class="detail-table" style="overflow-x: auto;">
-            <table style="width: 135%; text-align: left;">
-              <thead>
-                <tr>
-                  <th style="width: 40%;">法令</th>
-                  <th style="width: 40%;">細則</th>
-                  <th style="width: 15%;">フラグ<br>(該当/非該当)</th>
-                  <th style="width: 25%;">該当する記述</th>
-                  <th style="width: 15%;"></th>
-                </tr>
-              </thead>
-              <tbody
-                v-for="(s15, index) in section15"
-                :key="index"
-              >
-                <tr :style="{ textDecoration: s15.deleted_at ? 'line-through' : 'none' }">
-                  <td>
-                    <div v-if="s15.law_id">{{ LawId.fromId(s15.law_id).textJp }}</div>
-                  </td>
-                  <td>
-                    <div v-if="s15.regulation1_id">{{ RegulationId.fromId(s15.regulation1_id).textJp }}</div>
-                    <div v-if="s15.regulation2_id">{{ RegulationId.fromId(s15.regulation2_id).textJp }}</div>
-                    <div v-if="s15.regulation3_id">{{ RegulationId.fromId(s15.regulation3_id).textJp }}</div>
-                    <div v-if="s15.regulation4_id">{{ RegulationId.fromId(s15.regulation4_id).textJp }}</div>
-                    <div v-if="s15.regulation5_id">{{ RegulationId.fromId(s15.regulation5_id).textJp }}</div>
-                  </td>
-                  <td>
-                    <v-chip color="primary" v-if="s15.applicable" label>該当</v-chip>
-                    <v-chip color="error" v-else label>非該当</v-chip>
-                  </td>
-                  <td>{{ s15.text }}</td>
-                  <td>
-                    <v-btn
-                      @click="
-                        openEditSection15Modal();
-                        section15Index = index;
-                        parseSection15(s15);
-                      "
-                      :disabled="!isEditing || !!s15.deleted_at"
-                      x-small
-                      fab
-                      depressed
-                      color="primary"
-                      class="mr-2"
-                    >
-                      <v-icon>mdi-pencil</v-icon>
-                    </v-btn>
-                    <v-btn
-                      v-if="!s15.deleted_at"
-                      @click="
-                        openDeleteSection15Modal();
-                        section15Index = index;
-                      "
-                      :disabled="!isEditing || !!s15.deleted_at"
-                      x-small
-                      fab
-                      depressed
-                      color="error"
-                    >
-                      <v-icon>mdi-minus</v-icon>
-                    </v-btn>
-                    <v-btn
-                      v-else
-                      :disabled="!isEditing || !s15.deleted_at"
-                      @click="
-                        section15Index = index;
-                        openRescueSection15Modal();
-                      "
-                      x-small
-                      fab
-                      depressed
-                      color="primary"
-                    >
-                      <v-icon>mdi-delete-clock-outline</v-icon>
-                    </v-btn>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <v-data-table
+              outlined
+              :headers="[
+                { text: '法令', value: 'law', width: '30%' },
+                { text: '細則', value: 'regulations', width: '30%' },
+                { text: 'フラグ (該当/非該当)', value: 'flag', width: '10%' },
+                { text: '該当する記述', value: 'text', width: '20%' },
+                { text: '', value: 'actions', width: '10%' }
+              ]"
+              :items="section15"
+              item-key="id"
+              class="elevation-1"
+              :items-per-page="5"
+            >
+              <template v-slot:item.law="{ item }">
+                <div v-if="item.law_id">{{ LawId.fromId(item.law_id).textJp }}</div>
+              </template>
+              <template v-slot:item.regulations="{ item }">
+                <div v-if="item.regulation1_id">{{ RegulationId.fromId(item.regulation1_id).textJp }}</div>
+                <div v-if="item.regulation2_id">{{ RegulationId.fromId(item.regulation2_id).textJp }}</div>
+                <div v-if="item.regulation3_id">{{ RegulationId.fromId(item.regulation3_id).textJp }}</div>
+                <div v-if="item.regulation4_id">{{ RegulationId.fromId(item.regulation4_id).textJp }}</div>
+                <div v-if="item.regulation5_id">{{ RegulationId.fromId(item.regulation5_id).textJp }}</div>
+              </template>
+              <template v-slot:item.flag="{ item }">
+                <v-chip color="primary" v-if="item.applicable" label>該当</v-chip>
+                <v-chip color="error" v-else label>非該当</v-chip>
+              </template>
+              <template v-slot:item.text="{ item }">
+                {{ item.text }}
+              </template>
+              <template v-slot:item.actions="{ item, index }">
+                <v-btn
+                  @click="
+                    openEditSection15Modal();
+                    section15Index = index;
+                    parseSection15(item);
+                  "
+                  :disabled="!isEditing || !!item.deleted_at"
+                  x-small
+                  fab
+                  outlined
+                  depressed
+                  color="primary"
+                  class="mr-2"
+                >
+                  <v-icon>mdi-pencil</v-icon>
+                </v-btn>
+                <v-btn
+                  v-if="!item.deleted_at"
+                  @click="
+                    openDeleteSection15Modal();
+                    section15Index = index;
+                  "
+                  :disabled="!isEditing || !!item.deleted_at"
+                  x-small
+                  fab
+                  depressed
+                  outlined
+                  color="error"
+                >
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+                <v-btn
+                  v-else
+                  :disabled="!isEditing || !item.deleted_at"
+                  @click="
+                    section15Index = index;
+                    openRescueSection15Modal();
+                  "
+                  x-small
+                  fab
+                  outlined
+                  depressed
+                  color="primary"
+                >
+                  <v-icon>mdi-delete-clock-outline</v-icon>
+                </v-btn>
+              </template>
+            </v-data-table>
           </div>
           <v-btn v-if="isEditing"
-              style="background-color:#EEEEEE"
-              block
-              outlined
-              color="primary"
-              @click="
-                newSection15.applicable = true;
-                openAddSection15Modal();
-              "
-            >
-              <v-icon>mdi-plus</v-icon>該当する法令を追加
-            </v-btn>
+            style="background-color:#EEEEEE"
+            block
+            outlined
+            color="primary"
+            @click="
+              newSection15.applicable = true;
+              openAddSection15Modal();
+            "
+          >
+            <v-icon>mdi-plus</v-icon>該当する法令を追加
+          </v-btn>
         </v-expansion-panel-content>
       </v-expansion-panel>
     </v-expansion-panels>
