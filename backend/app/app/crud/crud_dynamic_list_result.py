@@ -35,6 +35,7 @@ class CRUDDynamicListResult(
                 joinedload(DynamicListResult.sds).subqueryload(Sds.created_user),
                 joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
                 joinedload(DynamicListResult.sds).subqueryload(Sds.departments),
+                joinedload(DynamicListResult.sds).joinedload(Sds.tags),
             )
             .filter(
                 DynamicListResult.dynamic_list_id == dynamic_list_id,

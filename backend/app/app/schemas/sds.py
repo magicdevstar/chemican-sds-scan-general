@@ -129,6 +129,12 @@ class CreatedUser(BaseSchema):
     class Config:
         orm_mode = True
 
+class Tag(BaseSchema):
+    name: str
+    company_id: str
+
+    class Config:
+        orm_mode = True
 
 class DynamicListResult(BaseSchema):
     id: int
@@ -151,6 +157,7 @@ class SdsForUser(BaseSchema):
     timestamp: int
     company_id: str
     departments: List[DepartmentResponse]
+    tags: Optional[List[Tag]] = None
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
     updated_by: str
