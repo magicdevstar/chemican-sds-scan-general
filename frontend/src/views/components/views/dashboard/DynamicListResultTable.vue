@@ -105,6 +105,14 @@
           {{ getJoinedDepartmentName(item.departments) }}
         </div>
       </template>
+      <template v-slot:item.tags="{ item }">
+        <div>
+            <v-chip class="my-1 mx-1" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small"
+            small color="primary" text-color="white">
+            {{tag.name}}
+          </v-chip>
+        </div>
+      </template>
       <template v-slot:footer.page-text> </template>
     </v-data-table>
   </div>
@@ -254,6 +262,7 @@ const headers = [
     sortable: false,
     width: '120px',
   },
+  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
 ];
 
 const footerProps = {
