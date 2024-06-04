@@ -240,6 +240,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_by_created_at: str = "",
         order_by_revised_at: str = "",
         order_by_name: str = "",
+        sds_name: str = "",
+        product_name: str = "",
+        revised_at_start_date: str = "",
+        revised_at_end_date: str = "",
+        created_at_start_date: str = "",
+        created_at_end_date: str = "",
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -286,6 +292,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
             subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        
+        if sds_name:
+            subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
+        if product_name:
+            subquery = subquery.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
+            subquery = subquery.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+        if revised_at_start_date:
+            subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
+        if revised_at_end_date:
+            subquery = subquery.filter(Sds.revised_at <= revised_at_end_date)
+        if created_at_start_date:
+            subquery = subquery.filter(Sds.created_at >= created_at_start_date)
+        if created_at_end_date:
+            subquery = subquery.filter(Sds.created_at <= created_at_end_date)
+
         if tag_id_list:
             subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
@@ -611,6 +632,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         status_id_list: list[int] = StatusId.to_list(),
         user_id_list: list[str] = [],
         company_id: str = "",
+        sds_name: str = "",
+        product_name: str = "",
+        revised_at_start_date: str = "",
+        revised_at_end_date: str = "",
+        created_at_start_date: str = "",
+        created_at_end_date: str = "",
         keyword_list: List[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -625,6 +652,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if tag_id_list:
             common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
             common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
 
         query = (
             db.query(Sds)
@@ -642,6 +670,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if keyword_list:
             query = query.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
         
+        if sds_name:
+            query = query.filter(Sds.name.ilike(f"%{sds_name}%"))
+        if product_name:
+            query = query.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
+            query = query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+        if revised_at_start_date:
+            query = query.filter(Sds.revised_at >= revised_at_start_date)
+        if revised_at_end_date:
+            query = query.filter(Sds.revised_at <= revised_at_end_date)
+        if created_at_start_date:
+            query = query.filter(Sds.created_at >= created_at_start_date)
+        if created_at_end_date:
+            query = query.filter(Sds.created_at <= created_at_end_date)
+            
         if tag_id_list:
             query = query.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
