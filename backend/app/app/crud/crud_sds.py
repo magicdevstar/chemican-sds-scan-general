@@ -299,12 +299,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
             subquery = subquery.filter(SdsProduct.name.ilike(f"%{product_name}%"))
         if revised_at_start_date:
+            revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
         if revised_at_end_date:
+            revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.revised_at <= revised_at_end_date)
         if created_at_start_date:
+            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.created_at >= created_at_start_date)
         if created_at_end_date:
+            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.created_at <= created_at_end_date)
 
         if tag_id_list:
@@ -676,12 +680,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
             query = query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
         if revised_at_start_date:
+            revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             query = query.filter(Sds.revised_at >= revised_at_start_date)
         if revised_at_end_date:
+            revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
             query = query.filter(Sds.revised_at <= revised_at_end_date)
         if created_at_start_date:
+            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
             query = query.filter(Sds.created_at >= created_at_start_date)
         if created_at_end_date:
+            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
             query = query.filter(Sds.created_at <= created_at_end_date)
             
         if tag_id_list:
