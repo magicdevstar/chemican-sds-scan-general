@@ -64,7 +64,7 @@
             'col-5': selectedPdfDisplayOption === 'max',
           }">
             <DynamicListResultTable class="mt-2" :itemsPerPage.sync="limit" :page.sync="page" :total="total"
-              :safetyDataSheets.sync="companyFiles" :isLoading="isLoadingSdses" :active-sds="activeSds"
+              :safetyDataSheets.sync="companyFiles" :isLoading="isLoadingSdses" :active-sds="activeSds" 
               @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="fetchDynamicListResults" />
           </div>
           <v-card class="mt-4 ml-2" v-bind:class="{
@@ -981,6 +981,8 @@ export default defineComponent({
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
               created_at: x.created_at,
+              updated_at: x.updated_at,
+              tags: x.sds.tags,
             };
           })
         );
