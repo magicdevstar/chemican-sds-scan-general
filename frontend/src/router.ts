@@ -49,7 +49,11 @@ export default new Router({
       beforeEnter: (to, from, next) => {
         if (to.path === '/') {
           const redirectUrl = getEnvironmentBasedRedirectUrl('/');
-          if (redirectUrl) {
+          if (
+            redirectUrl &&
+            process.env.VUE_APP_ENV !== 'development' &&
+            process.env.NODE_ENV !== 'development'
+          ) {
             window.location.href = redirectUrl;
           } else {
             next();
@@ -64,7 +68,11 @@ export default new Router({
           name: 'top',
           beforeEnter: (to, from, next) => {
             const redirectUrl = getEnvironmentBasedRedirectUrl('/');
-            if (redirectUrl) {
+            if (
+              redirectUrl &&
+              process.env.VUE_APP_ENV !== 'development' &&
+              process.env.NODE_ENV !== 'development'
+            ) {
               window.location.href = redirectUrl;
             } else {
               next();
@@ -76,7 +84,11 @@ export default new Router({
           name: 'corporate',
           beforeEnter: (to, from, next) => {
             const redirectUrl = getEnvironmentBasedRedirectUrl('/corporate');
-            if (redirectUrl) {
+            if (
+              redirectUrl &&
+              process.env.VUE_APP_ENV !== 'development' &&
+              process.env.NODE_ENV !== 'development'
+            ) {
               window.location.href = redirectUrl;
             } else {
               next();
