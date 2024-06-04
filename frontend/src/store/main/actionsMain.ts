@@ -887,6 +887,12 @@ export const actionsMain = {
       userIdList: Array<string>;
       tagIdList: Array<number>;
       departmentIdList: Array<string>;
+      sdsName: string;
+      productName: string;
+      revisedAtStartDate: string;
+      revisedAtEndDate: string;
+      createdAtStartDate: string;
+      createdAtEndDate: string;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -913,6 +919,12 @@ export const actionsMain = {
         payload.userIdList,
         payload.tagIdList,
         payload.departmentIdList,
+        payload.sdsName,
+        payload.productName,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -986,6 +998,12 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      sdsName?: string;
+      productName?: string;
+      revisedAtStartDate?: string;
+      revisedAtEndDate?: string;
+      createdAtStartDate?: string;
+      createdAtEndDate?: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
       tagIdList?: Array<number>;
@@ -997,6 +1015,12 @@ export const actionsMain = {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
+        payload.sdsName,
+        payload.productName,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.keywordList,
         payload.statusIdList,
         payload.userIdList,

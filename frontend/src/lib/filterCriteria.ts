@@ -6,4 +6,10 @@ export interface FilterCriteria {
   uploadUsers: string[];
   tags: TagResponse[];
   departments: Department[];
+  sdsName: string;
+  productName: string;
+  revisedAtStartDate: string;
+  revisedAtEndDate: string;
+  createdAtStartDate: string;
+  createdAtEndDate: string;
 }
