@@ -83,6 +83,11 @@
           </v-chip>
         </div>
       </template>
+      <template v-slot:item.updated_at="{ item }">
+        <div>
+          {{ formatToDate(item.updated_at) }}
+        </div>
+      </template>
       <template v-slot:item.created_at="{ item }">
         <div>
           {{ formatToDate(item.created_at) }}
@@ -244,11 +249,12 @@ const headers = [
   { text: 'メモ', value: 'note', sortable: false, width: '100px' },
   { text: '要因', value: 'cause', sortable: false, width: '200px' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
+  { text: 'アップロード日', value: 'updated_at', sortable: false, width: '140px' },
   {
-    text: 'データ更新日',
+    text: 'チェックリスト追加日',
     value: 'created_at',
     sortable: false,
-    width: '140px',
+    width: '180px',
   },
   {
     text: 'アップロードユーザー',
