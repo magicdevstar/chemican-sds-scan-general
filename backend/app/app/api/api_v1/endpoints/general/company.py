@@ -1835,11 +1835,6 @@ def get_company_sdses(
     has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
-        if created_at_start_date and created_at_end_date and created_at_start_date > created_at_end_date:
-            raise HTTPException(status_code=400, detail="Created end date cannot be earlier than start date.")
-        if revised_at_start_date and revised_at_end_date and revised_at_start_date > revised_at_end_date:
-            raise HTTPException(status_code=400, detail="Revised end date cannot be earlier than start date.")
-        
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
@@ -1915,11 +1910,6 @@ def get_company_sdses_count(
     has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
-        if created_at_start_date and created_at_end_date and created_at_start_date > created_at_end_date:
-            raise HTTPException(status_code=400, detail="Bad Request")
-        if revised_at_start_date and revised_at_end_date and revised_at_start_date > revised_at_end_date:
-            raise HTTPException(status_code=400, detail="Bad Request")
-
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
 
