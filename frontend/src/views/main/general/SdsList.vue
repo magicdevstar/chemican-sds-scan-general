@@ -237,11 +237,11 @@
                   <v-row>
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">SDS名</span>
-                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.sdsName" outlined dense @change="applyFilters"></v-text-field>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.sdsName" outlined dense></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">製品名</span>
-                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.productName" outlined dense @change="applyFilters"></v-text-field>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.productName" outlined dense></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">SDS改訂日</span>
@@ -389,7 +389,6 @@
                         :items="statusTextList"
                         label="ステータスを選択してください"
                         multiple
-                        @change="applyFilters"
                       >
                       </v-select>
                     </v-col>
@@ -401,7 +400,6 @@
                         label="アップロードユーザーを選択してください"
                         multiple
                         hide-details
-                        @change="applyFilters"
                       >
                         <template #item="{ item }">
                           <v-list-item-action>
@@ -436,7 +434,6 @@
                         label="タグを選択してください"
                         multiple
                         hide-details
-                        @change="applyFilters"
                       >
                         <template #item="{ item }">
                           <v-list-item-action>
@@ -467,7 +464,6 @@
                         label="部署を選択してください"
                         multiple
                         return-object
-                        @change="applyFilters"
                       >
                       </v-select>
                     </v-col>
@@ -477,7 +473,7 @@
                   <v-btn color="cancel" text @click="cancelFilters"
                     >閉じる</v-btn
                   >
-                  <v-btn color="primary" text @click="resetFilters"
+                  <v-btn color="primary" text @click="applyFilters"
                     >適用する</v-btn
                   >
                 </v-card-actions>
@@ -734,7 +730,6 @@ export default defineComponent({
       if(state == 2){isDialogVisibleRevisedAtEndDate.value = false;}
       if(state == 3){isDialogVisibleCreatedAtStartDate.value = false;}
       if(state == 4){isDialogVisibleCreatedAtEndDate.value = false;}
-      applyFilters();
     };
 
     const openExportDialog = (): void => {
@@ -1716,56 +1711,46 @@ export default defineComponent({
     const removeStatusGroupId = async (index: string): Promise<void> => {
       filterCriteria.value.statusGroupId =
         filterCriteria.value.statusGroupId.filter((value) => value !== index);
-      applyFilters();
     };
 
     const removeUploadUserId = async (index: string): Promise<void> => {
       filterCriteria.value.uploadUsers =
         filterCriteria.value.uploadUsers.filter((value) => value !== index);
-      applyFilters();
     };
 
     const removeTagsId = async (index: number): Promise<void> => {
       filterCriteria.value.tags = filterCriteria.value.tags.filter(
         (value) => value.id !== index
       );
-      applyFilters();
     };
 
     const removeDepartmentId = async (uuid: string): Promise<void> => {
       filterCriteria.value.departments =
         filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
-      applyFilters();
     };
 
     const removeSdsName = async (): Promise<void> => {
       filterCriteria.value.sdsName = "";
-      applyFilters();
     };
 
     const removeProductName = async (): Promise<void> => {
       filterCriteria.value.productName = "";
-      applyFilters();
     };
 
     const removeRevisedAtStartDate = async (): Promise<void> => {
       filterCriteria.value.revisedAtEndDate = "";
-      applyFilters();
     };
 
     const removeRevisedAtEndDate = async (): Promise<void> => {
       filterCriteria.value.revisedAtEndDate = "";
-      applyFilters();
     };
 
     const removeCreatedAtStartDate = async (): Promise<void> => {
       filterCriteria.value.createdAtStartDate = "";
-      applyFilters();
     };
 
     const removeCreatedAtEndDate = async (): Promise<void> => {
       filterCriteria.value.createdAtEndDate = "";
-      applyFilters();
     };
 
     const applyFilters = async (): Promise<void> => {
@@ -1786,11 +1771,11 @@ export default defineComponent({
       filterCriteria.value.createdAtStartDate = "";
       filterCriteria.value.createdAtEndDate = "";
       applyFilters();
-      isFilterPanelVisible.value = false;
     };
 
     const cancelFilters = async (): Promise<void> => {
       isFilterPanelVisible.value = false;
+      resetFilters();
     };
 
     const checkLocalStorageAvailable = (): boolean => {
