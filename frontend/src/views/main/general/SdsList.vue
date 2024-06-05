@@ -66,6 +66,83 @@
             <div class="d-flex align-center justify-content-start">
               <div>
                 <div
+                  v-if="filterCriteria.sdsName || filterCriteria.productName"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <v-chip
+                    v-if="filterCriteria.sdsName"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeSdsName()"
+                  >
+                    SDS名:
+                    {{ filterCriteria.sdsName }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.productName"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeProductName()"
+                  >
+                    Product名:
+                    {{ filterCriteria.productName }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.revisedAtStartDate || filterCriteria.revisedAtEndDate"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="mr-2 mb-1 body-2">SDS改訂日 :</span>
+                  <v-chip
+                    v-if="filterCriteria.revisedAtStartDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeRevisedAtStartDate()"
+                  >
+                    開始:
+                    {{ filterCriteria.revisedAtStartDate }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.revisedAtEndDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeRevisedAtEndDate()"
+                  >
+                    終了:
+                    {{ filterCriteria.revisedAtEndDate }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.createdAtStartDate || filterCriteria.createdAtEndDate"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="mr-2 mb-1 body-2">PDFアップロード日 :</span>
+                  <v-chip
+                    v-if="filterCriteria.createdAtStartDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeCreatedAtStartDate()"
+                  >
+                    開始:
+                    {{ filterCriteria.createdAtStartDate }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.createdAtEndDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeCreatedAtEndDate()"
+                  >
+                    終了:
+                    {{ filterCriteria.createdAtEndDate }}
+                  </v-chip>
+                </div>
+                <div
                   v-if="filterCriteria.statusGroupId.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
@@ -400,7 +477,7 @@
                   <v-btn color="cancel" text @click="cancelFilters"
                     >閉じる</v-btn
                   >
-                  <v-btn color="primary" v-show="false" text @click="resetFilters"
+                  <v-btn color="primary" text @click="resetFilters"
                     >適用する</v-btn
                   >
                 </v-card-actions>
@@ -1620,7 +1697,13 @@ export default defineComponent({
         filterCriteria.value.statusGroupId.length ||
         filterCriteria.value.uploadUsers.length ||
         filterCriteria.value.tags.length ||
-        filterCriteria.value.departments.length
+        filterCriteria.value.departments.length ||
+        filterCriteria.value.sdsName ||
+        filterCriteria.value.productName ||
+        filterCriteria.value.revisedAtStartDate ||
+        filterCriteria.value.revisedAtEndDate ||
+        filterCriteria.value.createdAtStartDate ||
+        filterCriteria.value.createdAtEndDate 
       );
     });
 
@@ -1652,6 +1735,36 @@ export default defineComponent({
     const removeDepartmentId = async (uuid: string): Promise<void> => {
       filterCriteria.value.departments =
         filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
+      applyFilters();
+    };
+
+    const removeSdsName = async (): Promise<void> => {
+      filterCriteria.value.sdsName = "";
+      applyFilters();
+    };
+
+    const removeProductName = async (): Promise<void> => {
+      filterCriteria.value.productName = "";
+      applyFilters();
+    };
+
+    const removeRevisedAtStartDate = async (): Promise<void> => {
+      filterCriteria.value.revisedAtEndDate = "";
+      applyFilters();
+    };
+
+    const removeRevisedAtEndDate = async (): Promise<void> => {
+      filterCriteria.value.revisedAtEndDate = "";
+      applyFilters();
+    };
+
+    const removeCreatedAtStartDate = async (): Promise<void> => {
+      filterCriteria.value.createdAtStartDate = "";
+      applyFilters();
+    };
+
+    const removeCreatedAtEndDate = async (): Promise<void> => {
+      filterCriteria.value.createdAtEndDate = "";
       applyFilters();
     };
 
@@ -1837,6 +1950,12 @@ export default defineComponent({
       tags,
       departments,
       removeDepartmentId,
+      removeSdsName,
+      removeProductName,
+      removeRevisedAtStartDate,
+      removeRevisedAtEndDate,
+      removeCreatedAtStartDate,
+      removeCreatedAtEndDate,
       hasFilterCriteria,
       isChange,
       updateSelectedSdses,
