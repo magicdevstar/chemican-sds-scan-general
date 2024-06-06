@@ -86,7 +86,7 @@
                     class="mr-2"
                     @click:close="removeProductName()"
                   >
-                    Product名:
+                  製品名:
                     {{ filterCriteria.productName }}
                   </v-chip>
                 </div>
@@ -237,11 +237,11 @@
                   <v-row>
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">SDS名</span>
-                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.sdsName" outlined dense></v-text-field>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="tempfilterCriteria.sdsName" outlined dense></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">製品名</span>
-                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="filterCriteria.productName" outlined dense></v-text-field>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="tempfilterCriteria.productName" outlined dense></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">SDS改訂日</span>
@@ -255,7 +255,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                 append-icon="mdi-calendar"
-                                v-model="filterCriteria.revisedAtStartDate"
+                                v-model="tempfilterCriteria.revisedAtStartDate"
                                 v-bind="attrs"
                                 v-on="on"
                                 outlined
@@ -267,11 +267,11 @@
                               ></v-text-field>
                             </template>
                             <v-date-picker
-                              v-model="filterCriteria.revisedAtStartDate"
+                              v-model="tempfilterCriteria.revisedAtStartDate"
                               no-title
                               dense
                               locale="ja-jp"
-                              :max="filterCriteria.revisedAtEndDate"
+                              :max="tempfilterCriteria.revisedAtEndDate"
                             >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(1)">OK</v-btn>
@@ -288,7 +288,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                 append-icon="mdi-calendar"
-                                v-model="filterCriteria.revisedAtEndDate"
+                                v-model="tempfilterCriteria.revisedAtEndDate"
                                 v-bind="attrs"
                                 v-on="on"
                                 outlined
@@ -300,11 +300,11 @@
                               ></v-text-field>
                             </template>
                             <v-date-picker
-                              v-model="filterCriteria.revisedAtEndDate"
+                              v-model="tempfilterCriteria.revisedAtEndDate"
                               no-title
                               dense
                               locale="ja-jp"
-                              :min="filterCriteria.revisedAtStartDate"
+                              :min="tempfilterCriteria.revisedAtStartDate"
                             >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(2)">OK</v-btn>
@@ -325,7 +325,7 @@
                             <v-text-field
                               append-icon="mdi-calendar"
                               readonly
-                              v-model="filterCriteria.createdAtStartDate"
+                              v-model="tempfilterCriteria.createdAtStartDate"
                               v-bind="attrs"
                               v-on="on"
                               outlined
@@ -336,11 +336,11 @@
                             ></v-text-field>
                           </template>
                           <v-date-picker
-                            v-model="filterCriteria.createdAtStartDate"
+                            v-model="tempfilterCriteria.createdAtStartDate"
                             no-title
                             dense
                             locale="ja-jp"
-                            :max="filterCriteria.createdAtEndDate"
+                            :max="tempfilterCriteria.createdAtEndDate"
                           >
                           <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="saveDate(3)">OK</v-btn>
@@ -358,7 +358,7 @@
                             <v-text-field
                               append-icon="mdi-calendar"
                               readonly
-                              v-model="filterCriteria.createdAtEndDate"
+                              v-model="tempfilterCriteria.createdAtEndDate"
                               v-bind="attrs"
                               v-on="on"
                               outlined
@@ -369,11 +369,11 @@
                             ></v-text-field>
                           </template>
                           <v-date-picker
-                            v-model="filterCriteria.createdAtEndDate"
+                            v-model="tempfilterCriteria.createdAtEndDate"
                             no-title
                             dense
                             locale="ja-jp"
-                            :min="filterCriteria.createdAtStartDate"
+                            :min="tempfilterCriteria.createdAtStartDate"
                           >
                           <v-spacer></v-spacer>
                           <v-btn text color="primary" @click="saveDate(4)">OK</v-btn>
@@ -385,7 +385,7 @@
                   <v-row>
                     <v-col cols="3">
                       <v-select
-                        v-model="filterCriteria.statusGroupId"
+                        v-model="tempfilterCriteria.statusGroupId"
                         :items="statusTextList"
                         label="ステータスを選択してください"
                         multiple
@@ -394,7 +394,7 @@
                     </v-col>
                     <v-col cols="3">
                       <v-select
-                        v-model="filterCriteria.uploadUsers"
+                        v-model="tempfilterCriteria.uploadUsers"
                         :items="companyUploadUsers"
                         item-value="uuid"
                         label="アップロードユーザーを選択してください"
@@ -419,7 +419,7 @@
                             <!-- Add a comma after the item if it is not the last selected item -->
                             <span
                               v-if="
-                                index < filterCriteria.uploadUsers.length - 1
+                                index < tempfilterCriteria.uploadUsers.length - 1
                               "
                               >,&nbsp;</span
                             >
@@ -429,7 +429,7 @@
                     </v-col>
                     <v-col cols="3">
                       <v-select
-                        v-model="filterCriteria.tags"
+                        v-model="tempfilterCriteria.tags"
                         :items="tags"
                         label="タグを選択してください"
                         multiple
@@ -448,7 +448,7 @@
                         <template #selection="{ item, index }">
                           <span>
                             {{ item.name }}
-                            <span v-if="index < filterCriteria.tags.length - 1"
+                            <span v-if="index < tempfilterCriteria.tags.length - 1"
                               >,&nbsp;</span
                             >
                           </span>
@@ -457,7 +457,7 @@
                     </v-col>
                     <v-col cols="3">
                       <v-select
-                        v-model="filterCriteria.departments"
+                        v-model="tempfilterCriteria.departments"
                         :items="departments"
                         item-value="uuid"
                         item-text="name"
@@ -473,7 +473,7 @@
                   <v-btn color="cancel" text @click="cancelFilters"
                     >閉じる</v-btn
                   >
-                  <v-btn color="primary" text @click="applyFilters"
+                  <v-btn color="primary" text @click="setFilters"
                     >適用する</v-btn
                   >
                 </v-card-actions>
@@ -1687,6 +1687,19 @@ export default defineComponent({
       createdAtEndDate: ""
     }) ;
 
+    const tempfilterCriteria: Ref<FilterCriteria> = ref({
+      statusGroupId: [], // Keep the status filter
+      uploadUsers: [], // Add a filter for the upload user
+      tags: [], //Add a filter for the tags
+      departments: [], // Add a filter for the department
+      sdsName: "",
+      productName: "",
+      revisedAtStartDate: "",
+      revisedAtEndDate: "",
+      createdAtStartDate: "",
+      createdAtEndDate: ""
+    }) ;
+
     const hasFilterCriteria = computed(() => {
       return (
         filterCriteria.value.statusGroupId.length ||
@@ -1711,46 +1724,66 @@ export default defineComponent({
     const removeStatusGroupId = async (index: string): Promise<void> => {
       filterCriteria.value.statusGroupId =
         filterCriteria.value.statusGroupId.filter((value) => value !== index);
+      tempfilterCriteria.value.statusGroupId = [...filterCriteria.value.statusGroupId];
+      applyFilters();
     };
 
     const removeUploadUserId = async (index: string): Promise<void> => {
       filterCriteria.value.uploadUsers =
         filterCriteria.value.uploadUsers.filter((value) => value !== index);
+      tempfilterCriteria.value.uploadUsers = [...filterCriteria.value.uploadUsers];
+      applyFilters();
     };
 
     const removeTagsId = async (index: number): Promise<void> => {
       filterCriteria.value.tags = filterCriteria.value.tags.filter(
         (value) => value.id !== index
       );
+      tempfilterCriteria.value.tags = [...filterCriteria.value.tags];
+      applyFilters();
     };
 
     const removeDepartmentId = async (uuid: string): Promise<void> => {
       filterCriteria.value.departments =
         filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
+      tempfilterCriteria.value.departments = [...filterCriteria.value.departments];
+      applyFilters();
     };
 
     const removeSdsName = async (): Promise<void> => {
       filterCriteria.value.sdsName = "";
+      tempfilterCriteria.value.sdsName = "";
+      applyFilters();
     };
 
     const removeProductName = async (): Promise<void> => {
       filterCriteria.value.productName = "";
+      tempfilterCriteria.value.productName = "";
+      applyFilters();
     };
 
     const removeRevisedAtStartDate = async (): Promise<void> => {
-      filterCriteria.value.revisedAtEndDate = "";
+      filterCriteria.value.revisedAtStartDate = "";
+      tempfilterCriteria.value.revisedAtStartDate = "";
+      applyFilters();
     };
 
     const removeRevisedAtEndDate = async (): Promise<void> => {
       filterCriteria.value.revisedAtEndDate = "";
+      tempfilterCriteria.value.revisedAtEndDate = "";
+      applyFilters();
     };
 
     const removeCreatedAtStartDate = async (): Promise<void> => {
       filterCriteria.value.createdAtStartDate = "";
+      tempfilterCriteria.value.createdAtStartDate = "";
+      applyFilters();
     };
 
     const removeCreatedAtEndDate = async (): Promise<void> => {
       filterCriteria.value.createdAtEndDate = "";
+      tempfilterCriteria.value.createdAtEndDate = "";
+      applyFilters();
     };
 
     const applyFilters = async (): Promise<void> => {
@@ -1770,6 +1803,12 @@ export default defineComponent({
       filterCriteria.value.revisedAtEndDate = "";
       filterCriteria.value.createdAtStartDate = "";
       filterCriteria.value.createdAtEndDate = "";
+      tempfilterCriteria.value = { ...filterCriteria.value };
+      applyFilters();
+    };
+
+    const setFilters = async (): Promise<void> => {
+      filterCriteria.value = { ...tempfilterCriteria.value };
       applyFilters();
     };
 
@@ -1924,12 +1963,14 @@ export default defineComponent({
       statusTextList,
       isFilterPanelVisible,
       filterCriteria,
+      tempfilterCriteria,
       toggleFilterPane,
       removeStatusGroupId,
       removeUploadUserId,
       removeTagsId,
       applyFilters,
       resetFilters,
+      setFilters,
       cancelFilters,
       getFullName,
       tags,
