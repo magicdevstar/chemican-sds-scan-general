@@ -166,6 +166,7 @@ class SdsForUser(BaseSchema):
     sds_products: List[SdsProductForUser]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
+    created_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
     class Config:
