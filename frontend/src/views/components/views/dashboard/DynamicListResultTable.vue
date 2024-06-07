@@ -85,7 +85,7 @@
       </template>
       <template v-slot:item.created_at="{ item }">
         <div>
-          {{ formatToDate(item.created_at) }}
+          {{ formatToDate(item.upload_at) }}
         </div>
       </template>
       <template v-slot:item.updated_at="{ item }">
