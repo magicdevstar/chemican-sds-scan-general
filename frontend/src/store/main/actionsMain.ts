@@ -27,6 +27,13 @@ import {
   actionGetCompanyDepartments,
   actionUpdateCompanyDepartment
 } from '@/store/main/actions/actionDepartment';
+import {
+  actionGetDynamicList,
+  actionGetDynamicListResults,
+  actionGetDynamicLists,
+  actionGetExportDynamicListResults,
+  actionRequestDynamicList
+} from '@/store/main/actions/actionDynamicList';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -1208,102 +1215,12 @@ export const actionsMain = {
     }
   },
 
-  async actionGetDynamicList(
-    context: MainContext,
-    payload: {
-      dynamicListId: number;
-    }
-  ) {
-    try {
-      return await generalApi.getDynamicList(
-        context.state.token,
-        payload.dynamicListId
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
+  actionGetDynamicList,
+  actionGetDynamicLists,
+  actionGetDynamicListResults,
+  actionGetExportDynamicListResults,
+  actionRequestDynamicList,
 
-  async actionGetDynamicLists(
-    context: MainContext,
-    payload: {
-      page: number;
-      limit: number;
-    }
-  ) {
-    try {
-      return await generalApi.getDynamicLists(
-        context.state.token,
-        payload.page,
-        payload.limit
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetDynamicListResults(
-    context: MainContext,
-    payload: {
-      dynamicListId: number;
-    }
-  ) {
-    try {
-      return await generalApi.getDynamicListResults(
-        context.state.token,
-        payload.dynamicListId
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetExportDynamicListResults(
-    context: MainContext,
-    payload: {
-      dynamicListId: number;
-    }
-  ) {
-    try {
-      return await generalApi.getExportDynamicListResults(
-        context.state.token,
-        payload.dynamicListId
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-  async actionRequestDynamicList(
-    context: MainContext,
-    payload: {
-      companyName: string;
-      description: string;
-    }
-  ) {
-    try {
-      const data = {
-        company_name: payload.companyName,
-        description: payload.description,
-      };
-      const response = await generalApi.requestDynamicList(
-        context.state.token,
-        data
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'リスト作成を依頼しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
   async actionGetExportCreateSimple(
     context: MainContext,
     payload: {
