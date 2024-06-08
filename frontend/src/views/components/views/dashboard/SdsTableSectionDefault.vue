@@ -9,6 +9,12 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">最終更新日時</td>
+          <td>
+            <div>{{lastUpdatedAt}}</div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">分析完了日時</td>
           <td>
             <div>{{ lastCrossCheckEndedAt ? formatToDateTime(lastCrossCheckEndedAt) : '' }}</div>
@@ -247,8 +253,12 @@ const props = defineProps({
     type: String,
     default: null,
   },
-  lastCrossCheckEndedAt: {
+  lastUpdatedAt: {
     type: String,
+    default: null,
+  },
+  lastCrossCheckEndedAt: {
+    type: DateTime,
     default: null,
   },
   publishedAt: {

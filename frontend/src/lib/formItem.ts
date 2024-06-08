@@ -72,7 +72,6 @@ export const pdfDisplayOptions: Array<{
   value: string;
   name: string;
 }> = [
-  { value: 'none', name: 'なし' },
   { value: 'default', name: '標準' },
   { value: 'max', name: '拡大' },
   { value: 'min', name: '縮小' },
