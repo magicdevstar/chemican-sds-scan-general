@@ -26,7 +26,7 @@
                     物質から作成する
                   </v-btn>
                 </div>
-                <div v-if="!hasSubscription">
+                <div v-if="hasSubscription">
                   <button type="button" class="request-button" @click="handleCreateByRequestsClick">
                     対象法令がない、または細かい条件をケミカンに依頼する
                   </button>
