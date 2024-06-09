@@ -29,6 +29,7 @@ import {
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
+  CreateDynamicListRequestBody,
   GetDynamicList,
   GetDynamicLists,
 } from '@/interfaces/api/general/dynamicList';
@@ -463,6 +464,13 @@ export const generalApi = {
         ...authHeaders(token),
         responseType: 'blob',
       }
+    );
+  },
+  async createDynamicList(token: string, data: CreateDynamicListRequestBody) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_lists`,
+      data,
+      authHeaders(token)
     );
   },
   async requestDynamicList(

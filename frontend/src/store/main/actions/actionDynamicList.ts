@@ -1,5 +1,5 @@
 import { generalApi } from '@/lib/api/general';
-import { dispatchCheckApiError, MainContext } from '@/store/main/actionsMain';
+import { dispatchCheckApiError, dispatchLogOut, MainContext } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 
 export const actionGetDynamicList = async (
@@ -97,5 +97,38 @@ export const actionRequestDynamicList = async (
   } catch (error) {
     // @ts-ignore
     await dispatchCheckApiError(context, error);
+  }
+};
+
+export const actionCreateDynamicList = async (
+  context: MainContext,
+  payload: {
+    lawRegulationIds: string[],
+    extractionTargets: string[],
+    title: string,
+    description: string;
+  }) => {
+  try {
+    const response = await generalApi.createDynamicList(
+      context.state.token,
+      {
+        law_regulation_ids: payload.lawRegulationIds,
+        extraction_targets: payload.extractionTargets,
+        title: payload.title,
+        description: payload.description
+      }
+    );
+    if (response) {
+      commitAddNotification(context, {
+        content: 'チェックリストを作成しました',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    await dispatchCheckApiError(context, error);
+    if (error?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw error;
   }
 };

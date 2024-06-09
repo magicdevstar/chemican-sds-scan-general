@@ -50,7 +50,7 @@
         </div>
       </div>
     </v-main>
-    <ListCreateDialog v-model="isListCreateDialogVisible" :company="company"/>
+    <ListCreateDialog v-model="isListCreateDialogVisible" :company="company" @created="fetchDynamicLists" />
   </div>
 </template>
 

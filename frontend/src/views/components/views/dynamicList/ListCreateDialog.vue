@@ -50,34 +50,45 @@
         <!-- 法令から作成 -->
         <template v-if="current.mode === 'byLawsAndRegulations'">
           <v-card-actions v-if="current.step === 2">
-            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick" :loading="isLoading">戻る</v-btn>
             <v-spacer></v-spacer>
-            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
-            <v-btn class="font-weight-bold" color="primary" text :disabled="form.byLawsAndRegulations.extractionTargets.length === 0" @click="handleNextStepClick">次へ進む</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog" :loading="isLoading">キャンセル</v-btn>
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :disabled="form.byLawsAndRegulations.extractionTargets.length === 0"
+              @click="handleNextStepClick"
+              :loading="isLoading"
+            >
+              次へ進む
+            </v-btn>
           </v-card-actions>
           <v-card-actions v-else-if="current.step === 3">
-            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick" :loading="isLoading">戻る</v-btn>
             <v-spacer></v-spacer>
-            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog" :loading="isLoading">キャンセル</v-btn>
             <v-btn
               class="font-weight-bold"
               color="primary"
               text
               :disabled="form.byLawsAndRegulations.title === '' || form.byLawsAndRegulations.description === ''"
               @click="handleNextStepClick"
+              :loading="isLoading"
             >
               作成する
             </v-btn>
           </v-card-actions>
           <v-card-actions v-else-if="current.step === 4">
-            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick" :loading="isLoading">戻る</v-btn>
             <v-spacer></v-spacer>
-            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog" :loading="isLoading">キャンセル</v-btn>
             <v-btn
               class="font-weight-bold"
               color="primary"
               text
               @click="handleSubmitByLawsAndRegulations"
+              :loading="isLoading"
             >
               実行する
             </v-btn>
@@ -85,10 +96,10 @@
         </template>
         <template v-else-if="current.mode === 'byRequests'">
           <v-card-actions v-if="current.step === 2">
-            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick">戻る</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick" :loading="isLoading">戻る</v-btn>
             <v-spacer></v-spacer>
-            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog">キャンセル</v-btn>
-            <v-btn class="font-weight-bold" color="primary" text @click="handleSubmitByRequests">ケミカンへ依頼を送信する</v-btn>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog" :loading="isLoading">キャンセル</v-btn>
+            <v-btn class="font-weight-bold" color="primary" text @click="handleSubmitByRequests" :loading="isLoading">ケミカンへ依頼を送信する</v-btn>
           </v-card-actions>
         </template>
       </template>
@@ -108,7 +119,7 @@ import { PlanId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import { store } from "@/store/index";
-import { dispatchRequestDynamicList } from '@/store/main/actionsMain';
+import { dispatchCreateDynamicList, dispatchRequestDynamicList } from '@/store/main/actionsMain';
 
 const props = defineProps<{
   value: boolean;
@@ -116,6 +127,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
+  (e: 'created'): void;
 }>();
 const model = computed({
   get: () => props.value,
@@ -146,6 +158,7 @@ const form = ref<{
   },
 });
 
+const isLoading = ref(false);
 const isValidForm = ref(false);
 const formRef = ref();
 
@@ -227,16 +240,32 @@ const handleNextStepClick = () => {
 };
 
 const handleSubmitByLawsAndRegulations = async () => {
-  console.log('laws and regulations!!');
+  isLoading.value = true;
+  try {
+    const { lawRegulationIds, extractionTargets, title, description } = form.value.byLawsAndRegulations;
+    await dispatchCreateDynamicList(store, {
+      lawRegulationIds, extractionTargets, title, description,
+    });
+    emit('created');
+    closeDialog();
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 const handleSubmitByRequests = async () => {
-  const company = readCompany(store);
-  const payload = {
+  isLoading.value = true;
+  try {
+    const company = readCompany(store);
+    const payload = {
       companyName: company.name,
       description: form.value.byRequests.description,
     };
     await dispatchRequestDynamicList(store, payload);
+    closeDialog();
+  } finally {
+    isLoading.value = false;
+  }
 };
 </script>
 

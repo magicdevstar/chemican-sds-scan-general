@@ -28,6 +28,7 @@ import {
   actionUpdateCompanyDepartment
 } from '@/store/main/actions/actionDepartment';
 import {
+  actionCreateDynamicList,
   actionGetDynamicList,
   actionGetDynamicListResults,
   actionGetDynamicLists,
@@ -1219,6 +1220,7 @@ export const actionsMain = {
   actionGetDynamicLists,
   actionGetDynamicListResults,
   actionGetExportDynamicListResults,
+  actionCreateDynamicList,
   actionRequestDynamicList,
 
   async actionGetExportCreateSimple(
@@ -1633,6 +1635,9 @@ export const dispatchGetDynamicListResults = dispatch(
 );
 export const dispatchGetExportDynamicListResults = dispatch(
   actionsMain.actionGetExportDynamicListResults
+);
+export const dispatchCreateDynamicList = dispatch(
+  actionsMain.actionCreateDynamicList
 );
 export const dispatchRequestDynamicList = dispatch(
   actionsMain.actionRequestDynamicList

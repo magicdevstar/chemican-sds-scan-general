@@ -22,3 +22,10 @@ export interface DynamicList {
   last_count: number;
   updated_at: string;
 }
+
+export type CreateDynamicListRequestBody = {
+  law_regulation_ids: string[],
+  extraction_targets: string[],
+  title: string,
+  description: string
+}
