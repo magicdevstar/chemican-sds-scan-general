@@ -62,7 +62,7 @@
       <div class="d-flex mb-6">
         <div class="law-regulation-area">
           <div class="text-subtitle-1 black--text font-weight-bold">対象法令 / 細則</div>
-          <div>
+          <div class="law-regulation-list">
             <ul class="px-1">
               <li v-for="lawRegulationId in form.lawRegulationIds" :key="lawRegulationId">
                 {{ getLawRegulationText(lawRegulationId) }}
@@ -172,8 +172,13 @@ const includesShowSection3Material = (lawRegulationIds: string[]): boolean => {
   flex-basis: 50%;
 }
 
+.law-regulation-list {
+  max-height: 130px;
+  overflow-y: auto;
+}
+
 .description {
-  height: 130px;
+  max-height: 130px;
   overflow-y: auto;
   white-space: pre-wrap;
 }

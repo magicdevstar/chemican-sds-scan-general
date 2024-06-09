@@ -29,3 +29,9 @@ export type CreateDynamicListRequestBody = {
   title: string,
   description: string
 }
+
+export type RequestDynamicListRequestBody = {
+  company_name: string,
+  description: string
+  law_regulation_text: string[],
+}

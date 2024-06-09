@@ -1,12 +1,11 @@
 <template>
-  <div>
+  <div v-if="step === 2">
     <div>依頼内容をを記入してください</div>
     <div class="mb-6 red--text text--accent-2">※ケミカンへ依頼する場合、5営業日〜15営業日のお時間いただく場合がございます</div>
     <div class="mb-2 text-subtitle-1 black--text font-weight-bold">企業名：{{ company.name }} </div>
     <div>
       <div class="half-width">
         <v-autocomplete
-          :rules="[requiredSelection]"
           :items="lawRegulationList"
           v-model="form.lawRegulationIds"
           deletable-chips
@@ -31,13 +30,32 @@
       </div>
     </div>
   </div>
+  <div v-else-if="step === 3">
+    <div class="mb-6">「実行する」をクリックすると、以下の項目でケミカンにチェクリストの依頼をします。</div>
+    <div class="mb-6">
+      <div class="text-subtitle-1 black--text font-weight-bold">会社名</div>
+      <div class="description">{{ company.name }}</div>
+    </div>
+    <div class="mb-6">
+      <div class="text-subtitle-1 black--text font-weight-bold">対象法令 / 細則</div>
+      <div class="law-regulation-list">
+        <ul class="px-1">
+          <li v-for="lawRegulationId in form.lawRegulationIds" :key="lawRegulationId">
+            {{ getLawRegulationText(lawRegulationId) }}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="mb-6">
+      <div class="text-subtitle-1 black--text font-weight-bold">説明</div>
+      <div class="description">{{ form.description }}</div>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { Company } from '@/interfaces/vuex/company';
-import { required, requiredSelection } from '@/lib/rule';
-import store from '@/store';
-import { readCompany } from '@/store/main/getters';
+import { required } from '@/lib/rule';
 import { useLawAndRegulationComposable } from '@/views/composables/main/general/useLawAndRegulation';
 
 export type RequestsForm = {
@@ -45,17 +63,26 @@ export type RequestsForm = {
   description: string;
 };
 
-const props = defineProps<{
+defineProps<{
   company: Company;
+  step: number;
   form: RequestsForm;
 }>();
 
-const company = readCompany(store);
-const { lawRegulationList } = useLawAndRegulationComposable();
+const { getLawRegulationText, lawRegulationList } = useLawAndRegulationComposable();
 </script>
 
 <style scoped lang="scss">
 .half-width {
   width: 50%;
+}
+.law-regulation-list {
+  max-height: 130px;
+  overflow-y: auto;
+}
+.description {
+  max-height: 130px;
+  overflow-y: auto;
+  white-space: pre-wrap;
 }
 </style>

@@ -32,6 +32,7 @@ import {
   CreateDynamicListRequestBody,
   GetDynamicList,
   GetDynamicLists,
+  RequestDynamicListRequestBody,
 } from '@/interfaces/api/general/dynamicList';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -475,7 +476,7 @@ export const generalApi = {
   },
   async requestDynamicList(
     token: string,
-    data: { company_name: string; description: string }
+    data: RequestDynamicListRequestBody
   ) {
     return axios.post(
       `${apiUrl}/api/v1/dynamic_lists/request`,

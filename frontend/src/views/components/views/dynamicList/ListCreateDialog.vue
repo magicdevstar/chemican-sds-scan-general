@@ -39,7 +39,7 @@
                 <CreateByMaterialsForm />
               </div>
               <div v-else-if="current.mode === 'byRequests'">
-                <CreateByRequestsForm :form="form.byRequests" :company="company" />
+                <CreateByRequestsForm :form="form.byRequests" :company="company" :step="current.step" />
               </div>
             </v-form>
           </div>
@@ -94,12 +94,28 @@
             </v-btn>
           </v-card-actions>
         </template>
+        <!-- 依頼 -->
         <template v-else-if="current.mode === 'byRequests'">
           <v-card-actions v-if="current.step === 2">
             <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick" :loading="isLoading">戻る</v-btn>
             <v-spacer></v-spacer>
             <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog" :loading="isLoading">キャンセル</v-btn>
-            <v-btn class="font-weight-bold" color="primary" text @click="handleSubmitByRequests" :loading="isLoading">ケミカンへ依頼を送信する</v-btn>
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              @click="handleNextStepClick"
+              :disabled="form.byRequests.description === ''"
+              :loading="isLoading"
+            >
+              ケミカンへ依頼を送信する
+            </v-btn>
+          </v-card-actions>
+          <v-card-actions v-if="current.step === 3">
+            <v-btn class="font-weight-bold" color="cancel" text @click="handlePrevStepClick" :loading="isLoading">戻る</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn class="font-weight-bold" color="cancel" text @click="closeDialog" :loading="isLoading">キャンセル</v-btn>
+            <v-btn class="font-weight-bold" color="primary" text @click="handleSubmitByRequests" :loading="isLoading">実行する</v-btn>
           </v-card-actions>
         </template>
       </template>
@@ -120,6 +136,7 @@ import { readCompany } from '@/store/main/getters';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import { store } from "@/store/index";
 import { dispatchCreateDynamicList, dispatchRequestDynamicList } from '@/store/main/actionsMain';
+import { useLawAndRegulationComposable } from '@/views/composables/main/general/useLawAndRegulation';
 
 const props = defineProps<{
   value: boolean;
@@ -162,6 +179,8 @@ const isLoading = ref(false);
 const isValidForm = ref(false);
 const formRef = ref();
 
+const { getLawRegulationText } = useLawAndRegulationComposable();
+
 const dialogTitle = computed(() => {
   if (current.value.mode === '') {
     return '作成モードの選択';
@@ -185,7 +204,12 @@ const dialogTitle = computed(() => {
     return '物質から作成する';
   }
   if (current.value.mode === 'byRequests') {
-    return 'ケミカンに依頼';
+    if (current.value.step === 2) {
+      return 'ケミカンに依頼';
+    }
+    if (current.value.step === 3) {
+      return '依頼内容の確認';
+    }
   }
   return '';
 });
@@ -260,6 +284,7 @@ const handleSubmitByRequests = async () => {
     const payload = {
       companyName: company.name,
       description: form.value.byRequests.description,
+      law_regulation_text: form.value.byRequests.lawRegulationIds.map(lawRegulationId => `${getLawRegulationText(lawRegulationId)}(${lawRegulationId})`)
     };
     await dispatchRequestDynamicList(store, payload);
     closeDialog();

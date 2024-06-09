@@ -75,14 +75,15 @@ export const actionGetExportDynamicListResults = async (
 export const actionRequestDynamicList = async (
   context: MainContext,
   payload: {
-  companyName: string;
-  description: string;
-}
-) => {
+    companyName: string;
+    description: string;
+    law_regulation_text: string[];
+  }) => {
   try {
     const data = {
       company_name: payload.companyName,
       description: payload.description,
+      law_regulation_text: payload.law_regulation_text,
     };
     const response = await generalApi.requestDynamicList(
       context.state.token,
