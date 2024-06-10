@@ -285,6 +285,7 @@ def read_dynamic_list(
 def request_dynamic_list(
     company_name: str = Body(...),
     description: str = Body(...),
+    law_regulation_text: list[str] = Body(default=[]),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_request_permission),
 ) -> Any:
@@ -307,9 +308,10 @@ def request_dynamic_list(
         department_names = []
         for d in current_user.departments:
             department_names.append(d.name)
+        law_regulation = "\n".join(law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {','.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}",  # noqa
+            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {current_user.department}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         res = jsonable_encoder({"message": "success"})
