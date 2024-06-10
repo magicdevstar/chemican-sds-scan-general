@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+import re
 from io import BytesIO
 from typing import Any, List, Union
 
@@ -12,7 +13,7 @@ from app.schemas.dynamic_list_result import (DynamicListResultCreate,
                                              DynamicListResultResponse,
                                              DynamicListResultUpdate)
 from app.models.dynamic_list_result import DynamicListResult
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 from openpyxl import load_workbook
 from sqlalchemy.orm import Session
@@ -76,20 +77,59 @@ def read_dynamic_list_result(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_read_permission),
+    keyword_list: List[str] = Query(default=[]),
+    order_by_name: str = Query(default=''),
+    order_by_revised_at: str = Query(default=''),
+    order_by_created_at: str = Query(default=''),
+    order_by_updated_at: str = Query(default=''),
+    pdf_name: str = Query(default=''),
+    product_name: str = Query(default=''),
+    note: str = Query(default=''),
+    cause: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    created_at_end_date: str = Query(default=''),
+    updated_at_start_date: str = Query(default=''),
+    updated_at_end_date: str = Query(default=''),
+    status_id_list: List[int] = Query(default=[]),
+     user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
+    is_new: bool = Query(default=0),
 ) -> Any:
     try:
-        dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(
-            db=db, dynamic_list_id=dynamic_list_id, company_id=current_user.company_id)
-
-        if not dynamic_list_results:
-            raise ValueError("指定されたIDのDynamicListResultは存在しません。")
-
+        keyword_list = [re.escape(k.lower()) for k in keyword_list]
+        dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_condition(
+            db=db, 
+            dynamic_list_id=dynamic_list_id, 
+            company_id=current_user.company_id,
+            keyword_list=keyword_list,
+            order_by_name=order_by_name,
+            order_by_revised_at=order_by_revised_at,
+            order_by_created_at=order_by_created_at,
+            order_by_updated_at=order_by_updated_at,
+            pdf_name=pdf_name,
+            product_name=product_name,
+            note=note,
+            cause=cause,
+            revised_at_start_date=revised_at_start_date,
+            revised_at_end_date=revised_at_end_date,
+            created_at_start_date=created_at_start_date,
+            created_at_end_date=created_at_end_date,
+            updated_at_start_date=updated_at_start_date,
+            updated_at_end_date=updated_at_end_date,
+            status_id_list=status_id_list,
+            user_id_list=user_id_list,
+            department_id_list=department_id_list,
+            tag_id_list=tag_id_list,
+            is_new=is_new,
+            )
         return dynamic_list_results
 
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
-
 
 @router.get("/{dynamic_list_id}/export", tags=["exports"])
 def export_dynamic_list_result(
