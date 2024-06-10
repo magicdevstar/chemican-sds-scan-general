@@ -1272,46 +1272,12 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       dynamicListId: number;
-      keywordList?: Array<string>;
-      sortState?: SortState;
-      pdfName?: string;
-      productName?: string;
-      note?: string;
-      cause?: string;
-      revisedAtStartDate?: string;
-      revisedAtEndDate?: string;
-      createdAtStartDate?: string;
-      createdAtEndDate?: string;
-      updatedAtStartDate?: string;
-      updatedAtEndDate?: string;
-      statusIdList?: Array<number>;
-      userIdList?: Array<string>;
-      tagIdList?: Array<number>;
-      departmentIdList?: Array<string>;
-      isNew?: boolean;
     }
   ) {
     try {
       return await generalApi.getDynamicListResults(
         context.state.token,
-        payload.dynamicListId,
-        payload.keywordList,
-        payload.sortState,
-        payload.pdfName,
-        payload.productName,
-        payload.note,
-        payload.cause,
-        payload.revisedAtStartDate,
-        payload.revisedAtEndDate,
-        payload.createdAtStartDate,
-        payload.createdAtEndDate,
-        payload.updatedAtStartDate,
-        payload.updatedAtEndDate,
-        payload.statusIdList,
-        payload.userIdList,
-        payload.tagIdList,
-        payload.departmentIdList,
-        payload.isNew,
+        payload.dynamicListId
       );
     } catch (error) {
       // @ts-ignore
