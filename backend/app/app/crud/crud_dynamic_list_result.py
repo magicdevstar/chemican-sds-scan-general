@@ -124,11 +124,13 @@ class CRUDDynamicListResult(
                 DynamicListResult.dynamic_list_id == dynamic_list_id,
                 DynamicListResult.company_id == company_id,
                 DynamicListResult.deleted_at.is_(None),
-                Sds.status_id.in_(status_id_list),
             )
         )
 
-        if len(user_id_list) > 0:
+        if status_id_list:
+            query = query.filter(Sds.status_id.in_(status_id_list))
+
+        if user_id_list:
             query = query.filter(Sds.created_by.in_(user_id_list))
 
         if keyword_list:
