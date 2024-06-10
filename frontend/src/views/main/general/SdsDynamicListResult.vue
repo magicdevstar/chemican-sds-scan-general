@@ -40,7 +40,7 @@
             </li>
             <li>チェックは1日1回、深夜に行われます。</li>
           </ul>
-        </div>
+        </div>      
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
             対象SDS
@@ -49,12 +49,604 @@
             </div>
           </div>
           <v-spacer></v-spacer>
-          <div class="d-flex flex-row align-end fill-height">
+        </div>
+        <div class="d-flex flex-row align-start">
+          <SdsSearchForm
+            :keyword-list.sync="keywordList"
+            :disabled="isLoadingSdses"
+            @change="
+              resetPagenation(),
+              fetchDynamicListResults()
+              "
+          />
+
+          <v-btn
+            class="ml-5 custom-form-item"
+            outlined
+            :disabled="isLoadingSdses"
+            @click="
+              resetPagenation(),
+              fetchDynamicListResults()
+            "
+          >
+            検索する
+          </v-btn>
+
+          <v-btn
+            outlined
+            class="ml-5 custom-form-item"
+            :disabled="isLoadingSdses"
+            @click="toggleFilterPane"
+          >
+            <v-icon left>mdi-filter</v-icon>
+            フィルター
+          </v-btn>
+
+          <v-spacer></v-spacer>
+          <div class="d-flex justify-content-end">
+            <div class="d-flex flex-row align-end fill-height">
             <v-btn :disabled="!hasPermission(P.CHECK_LIST_EXPORT)" @click="exportDynamicListResults"
               class="ml-5 custom-form-item" outlined>
               一括エクスポート
             </v-btn>
           </div>
+          </div>
+        </div>
+        <div class="py-2">
+          <div class="d-flex flex-column justify-content-start">
+            <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
+              >現在の検索条件 :</span
+            >
+            <div class="d-flex align-center justify-content-start">
+              <div>
+                <div
+                  v-if="filterCriteria.pdfName || filterCriteria.productName || filterCriteria.note || filterCriteria.cause"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <v-chip
+                    v-if="filterCriteria.pdfName"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removePdfName()"
+                  >
+                    SDS名:
+                    {{ filterCriteria.pdfName }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.productName"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeProductName()"
+                  >
+                  製品名:
+                    {{ filterCriteria.productName }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.note"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeNote()"
+                  >
+                  メモ:
+                    {{ filterCriteria.note }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.cause"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeCause()"
+                  >
+                  要因:
+                    {{ filterCriteria.cause }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.revisedAtStartDate || filterCriteria.revisedAtEndDate"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="mr-2 mb-1 body-2">SDS改訂日 :</span>
+                  <v-chip
+                    v-if="filterCriteria.revisedAtStartDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeRevisedAtStartDate()"
+                  >
+                    開始:
+                    {{ filterCriteria.revisedAtStartDate }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.revisedAtEndDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeRevisedAtEndDate()"
+                  >
+                    終了:
+                    {{ filterCriteria.revisedAtEndDate }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.createdAtStartDate || filterCriteria.createdAtEndDate"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="mr-2 mb-1 body-2">PDFアップロード日 :</span>
+                  <v-chip
+                    v-if="filterCriteria.createdAtStartDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeCreatedAtStartDate()"
+                  >
+                    開始:
+                    {{ filterCriteria.createdAtStartDate }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.createdAtEndDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeCreatedAtEndDate()"
+                  >
+                    終了:
+                    {{ filterCriteria.createdAtEndDate }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.updatedAtStartDate || filterCriteria.updatedAtEndDate"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="mr-2 mb-1 body-2">チェックリスト追加日 :</span>
+                  <v-chip
+                    v-if="filterCriteria.updatedAtStartDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeUpdatedAtStartDate()"
+                  >
+                    開始:
+                    {{ filterCriteria.updatedAtStartDate }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.updatedAtEndDate"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeUpdatedAtEndDate()"
+                  >
+                    終了:
+                    {{ filterCriteria.updatedAtEndDate }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.statusGroupId.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">ステータス : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(statusId, index) in filterCriteria.statusGroupId"
+                    :key="`status-${index}`"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeStatusGroupId(statusId)"
+                  >
+                    {{ statusId }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.uploadUsers.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">アップロードユーザー : </span
+                  >&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(userId, index) in filterCriteria.uploadUsers"
+                    :key="`user-${index}`"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeUploadUserId(userId)"
+                  >
+                    {{ getFullName(userId) }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.tags.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">タグ : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(tag, index) in filterCriteria.tags"
+                    :key="index"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeTagsId(tag.id)"
+                  >
+                    {{ tag.name }}
+                  </v-chip>
+                </div>
+                <div
+                  v-if="filterCriteria.departments.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="department in filterCriteria.departments"
+                    :key="department.uuid"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeDepartmentId(department.uuid)"
+                  >
+                    {{ department.name }}
+                  </v-chip>
+                </div>
+              </div>
+
+              <v-spacer></v-spacer>
+
+              <v-btn
+                v-if="hasFilterCriteria"
+                text
+                :disabled="isLoadingSdses"
+                class="text-decoration-underline"
+                @click="resetFilters()"
+              >
+                フィルターをクリアする
+              </v-btn>
+            </div>
+          </div>
+        </div>
+        <div>
+          <v-expand-transition>
+            <div v-if="isFilterPanelVisible" class="filter-pane">
+              <v-sheet class="pa-5" rounded="lg">
+                <v-card-title class="d-flex justify-start">
+                  <span class="py-1 rounded accent-font"
+                    ><v-icon>mdi-filter</v-icon> フィルター</span
+                  >
+                </v-card-title>
+                <v-card-text>
+                  <v-row>
+                    <v-col cols="3" class="p-2">
+                      <span class="subtitle-2">PDF名</span>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="tempfilterCriteria.pdfName" outlined dense></v-text-field>
+                    </v-col>
+                    <v-col cols="3" class="p-2">
+                      <span class="subtitle-2">製品名</span>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="tempfilterCriteria.productName" outlined dense></v-text-field>
+                    </v-col>
+                    <v-col cols="3" class="p-2">
+                      <span class="subtitle-2">メモ</span>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="tempfilterCriteria.note" outlined dense></v-text-field>
+                    </v-col>
+                    <v-col cols="3" class="p-2">
+                      <span class="subtitle-2">要因</span>
+                      <v-text-field class="pt-2 pb-2" type = "plain" v-model="tempfilterCriteria.cause" outlined dense></v-text-field>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="4" class="p-2">
+                      <span class="subtitle-2">SDS改訂日</span>
+                        <div class="d-flex pt-2 pb-2" style="height:48px">
+                          <span class="subtitle-2 pt-1">開始</span>
+                          <v-dialog
+                            ref="dialog"
+                            v-model="isDialogVisibleRevisedAtStartDate"
+                            width="290px"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                append-icon="mdi-calendar"
+                                v-model="tempfilterCriteria.revisedAtStartDate"
+                                v-bind="attrs"
+                                v-on="on"
+                                outlined
+                                dense
+                                clearable
+                                readonly
+                                @change="saveDate(1)"
+                                class="ml-2 h-10"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="tempfilterCriteria.revisedAtStartDate"
+                              no-title
+                              dense
+                              locale="ja-jp"
+                              :max="tempfilterCriteria.revisedAtEndDate"
+                            >
+                            <v-spacer></v-spacer>
+                            <v-btn text color="primary" @click="saveDate(1)">OK</v-btn>
+                            </v-date-picker>
+                          </v-dialog>
+                        </div>
+                        <div class="d-flex pt-2 pb-2">
+                          <span class="subtitle-2 pt-1">終了</span>
+                          <v-dialog
+                            ref="dialog"
+                            v-model="isDialogVisibleRevisedAtEndDate"
+                            width="290px"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                append-icon="mdi-calendar"
+                                v-model="tempfilterCriteria.revisedAtEndDate"
+                                v-bind="attrs"
+                                v-on="on"
+                                outlined
+                                dense
+                                clearable
+                                readonly
+                                @change="saveDate(2)"
+                                class="ml-2 h-10"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="tempfilterCriteria.revisedAtEndDate"
+                              no-title
+                              dense
+                              locale="ja-jp"
+                              :min="tempfilterCriteria.revisedAtStartDate"
+                            >
+                            <v-spacer></v-spacer>
+                            <v-btn text color="primary" @click="saveDate(2)">OK</v-btn>
+                            </v-date-picker>
+                          </v-dialog>
+                        </div>
+                    </v-col>
+                    <v-col cols="4" class="p-2">
+                      <span class="subtitle-2">PDFアップロード日</span>
+                        <div class="d-flex pt-2 pb-2" style="height:48px">
+                          <span class="subtitle-2 pt-1">開始</span>
+                          <v-dialog
+                            ref="dialog"
+                            v-model="isDialogVisibleCreatedAtStartDate"
+                            width="290px"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                append-icon="mdi-calendar"
+                                v-model="tempfilterCriteria.createdAtStartDate"
+                                v-bind="attrs"
+                                v-on="on"
+                                outlined
+                                dense
+                                clearable
+                                readonly
+                                @change="saveDate(3)"
+                                class="ml-2 h-10"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="tempfilterCriteria.createdAtStartDate"
+                              no-title
+                              dense
+                              locale="ja-jp"
+                              :max="tempfilterCriteria.createdAtEndDate"
+                            >
+                            <v-spacer></v-spacer>
+                            <v-btn text color="primary" @click="saveDate(3)">OK</v-btn>
+                            </v-date-picker>
+                          </v-dialog>
+                        </div>
+                        <div class="d-flex pt-2 pb-2">
+                          <span class="subtitle-2 pt-1">終了</span>
+                          <v-dialog
+                            ref="dialog"
+                            v-model="isDialogVisibleCreatedAtEndDate"
+                            width="290px"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                append-icon="mdi-calendar"
+                                v-model="tempfilterCriteria.createdAtEndDate"
+                                v-bind="attrs"
+                                v-on="on"
+                                outlined
+                                dense
+                                clearable
+                                readonly
+                                @change="saveDate(4)"
+                                class="ml-2 h-10"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="tempfilterCriteria.createdAtEndDate"
+                              no-title
+                              dense
+                              locale="ja-jp"
+                              :min="tempfilterCriteria.createdAtStartDate"
+                            >
+                            <v-spacer></v-spacer>
+                            <v-btn text color="primary" @click="saveDate(4)">OK</v-btn>
+                            </v-date-picker>
+                          </v-dialog>
+                        </div>
+                    </v-col>
+                    <v-col cols="4" class="p-2">
+                      <span class="subtitle-2"> チェックリスト追加日</span>
+                        <div class="d-flex pt-2 pb-2" style="height:48px">
+                          <span class="subtitle-2 pt-1">開始</span>
+                          <v-dialog
+                            ref="dialog"
+                            v-model="isDialogVisibleUpdatedAtStartDate"
+                            width="290px"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                append-icon="mdi-calendar"
+                                v-model="tempfilterCriteria.updatedAtStartDate"
+                                v-bind="attrs"
+                                v-on="on"
+                                outlined
+                                dense
+                                clearable
+                                readonly
+                                @change="saveDate(5)"
+                                class="ml-2 h-10"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="tempfilterCriteria.updatedAtStartDate"
+                              no-title
+                              dense
+                              locale="ja-jp"
+                              :max="tempfilterCriteria.updatedAtEndDate"
+                            >
+                            <v-spacer></v-spacer>
+                            <v-btn text color="primary" @click="saveDate(5)">OK</v-btn>
+                            </v-date-picker>
+                          </v-dialog>
+                        </div>
+                        <div class="d-flex pt-2 pb-2">
+                          <span class="subtitle-2 pt-1">終了</span>
+                          <v-dialog
+                            ref="dialog"
+                            v-model="isDialogVisibleUpdatedAtEndDate"
+                            width="290px"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                append-icon="mdi-calendar"
+                                v-model="tempfilterCriteria.updatedAtEndDate"
+                                v-bind="attrs"
+                                v-on="on"
+                                outlined
+                                dense
+                                clearable
+                                readonly
+                                @change="saveDate(6)"
+                                class="ml-2 h-10"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="tempfilterCriteria.updatedAtEndDate"
+                              no-title
+                              dense
+                              locale="ja-jp"
+                              :min="tempfilterCriteria.revisedAtStartDate"
+                            >
+                            <v-spacer></v-spacer>
+                            <v-btn text color="primary" @click="saveDate(6)">OK</v-btn>
+                            </v-date-picker>
+                          </v-dialog>
+                        </div>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="3">
+                      <span class="subtitle-2"> ステータス</span>
+                      <v-select
+                        v-model="tempfilterCriteria.statusGroupId"
+                        :items="statusTextList"
+                        label="選択してください"
+                        multiple
+                      >
+                      </v-select>
+                    </v-col>
+                    <v-col cols="3">
+                      <span class="subtitle-2"> アップロードユーザー</span>
+                      <v-select
+                        v-model="tempfilterCriteria.uploadUsers"
+                        :items="companyUploadUsers"
+                        item-value="uuid"
+                        label="選択してください"
+                        multiple
+                        hide-details
+                      >
+                        <template #item="{ item }">
+                          <v-list-item-action>
+                            <v-checkbox
+                              :input-value="isUserSelected(item)"
+                            ></v-checkbox>
+                          </v-list-item-action>
+                          <v-list-item-content>
+                            {{ item.last_name }} {{ item.middle_name }}
+                            {{ item.first_name }}
+                          </v-list-item-content>
+                        </template>
+                        <template #selection="{ item, index }">
+                          <span>
+                            {{ item.last_name }} {{ item.middle_name }}
+                            {{ item.first_name }}
+                            <!-- Add a comma after the item if it is not the last selected item -->
+                            <span
+                              v-if="index < (tempfilterCriteria.uploadUsers?.length || 0) - 1"
+                              >,&nbsp;</span
+                            >
+                          </span>
+                        </template>
+                      </v-select>
+                    </v-col>
+                    <v-col cols="3">
+                      <span class="subtitle-2"> タグ</span>
+                      <v-select
+                        v-model="tempfilterCriteria.tags"
+                        :items="tags"
+                        label="選択してください"
+                        multiple
+                        hide-details
+                      >
+                        <template #item="{ item }">
+                          <v-list-item-action>
+                            <v-checkbox
+                              :input-value="isTagSelected(item)"
+                            ></v-checkbox>
+                          </v-list-item-action>
+                          <v-list-item-content>
+                            {{ item.name }}
+                          </v-list-item-content>
+                        </template>
+                        <template #selection="{ item, index }">
+                          <span>
+                            {{ item.name }}
+                            <span v-if="index < (tempfilterCriteria.tags?.length || 0) - 1"
+                              >,&nbsp;</span
+                            >
+                          </span>
+                        </template>
+                      </v-select>
+                    </v-col>
+                    <v-col cols="3">
+                      <span class="subtitle-2"> 部署 </span>
+                      <v-select
+                        v-model="tempfilterCriteria.departments"
+                        :items="departments"
+                        item-value="uuid"
+                        item-text="name"
+                        label="選択してください"
+                        multiple
+                        return-object
+                      >
+                      </v-select>
+                    </v-col>
+                  </v-row>
+                  <v-row class="d-flex align-center">
+                    <v-checkbox v-model="tempfilterCriteria.isNew" class="mr-2 ml-4"></v-checkbox>
+                    <div class="new-label">
+                      NEW
+                    </div>
+                    最近のファイル
+                  </v-row>
+                </v-card-text>
+                <v-card-actions class="justify-end">
+                  <v-btn color="cancel" text @click="cancelFilters"
+                    >閉じる</v-btn
+                  >
+                  <v-btn color="primary" text @click="setFilters"
+                    >適用する</v-btn
+                  >
+                </v-card-actions>
+              </v-sheet>
+            </div>
+          </v-expand-transition>
         </div>
         <div class="d-flex flex-row fill-height">
           <div class="sds-list-table mr-2" v-bind:class="{
@@ -63,8 +655,10 @@
             'col-8': selectedPdfDisplayOption === 'min',
             'col-5': selectedPdfDisplayOption === 'max',
           }">
-            <DynamicListResultTable class="mt-2" :itemsPerPage.sync="limit" :page.sync="page" :total="total"
-              :safetyDataSheets.sync="companyFiles" :isLoading="isLoadingSdses" :active-sds="activeSds" 
+            <DynamicListResultTable class="mt-2" 
+            :sort-state="sortState"
+            :toggle-sort="toggleSort" :itemsPerPage.sync="limit" :page.sync="page" :total="total"
+              :safetyDataSheets.sync="companyFiles" :isLoading="isLoadingSdses" :active-sds="activeSds"
               @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="fetchDynamicListResults" />
           </div>
           <v-card class="mt-4 ml-2" v-bind:class="{
@@ -123,12 +717,13 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, ref, watch } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch ,Ref} from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { FormItem } from '@/interfaces/lib/model';
+import { DynamicListResultFilterCriteria } from '@/lib/filterCriteria';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_LIMIT } from '@/lib/constant';
@@ -161,6 +756,7 @@ import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vu
 import {
   SdsTable,
   useSdsComposable,
+  SortState,
 } from '@/views/composables/main/general/useSds';
 
 import { casNumberPattern } from '@/lib/regex';
@@ -229,6 +825,7 @@ export default defineComponent({
     const casFormItems = ref<Array<FormItem>>([]);
     const page = ref<number>(1);
     const limit = ref<number>(50);
+    const allStatusIdList = StatusId.values();
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
@@ -256,6 +853,7 @@ export default defineComponent({
       sdses,
       total,
       pdfBlob,
+      companyUploadUsers,
       fetchCompanyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
@@ -265,9 +863,80 @@ export default defineComponent({
       updateCompanySds,
       deleteCompanySdses,
     } = useSdsComposable();
+
+    const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
+    const statusTextList: Array<string> = Array.from(
+      new Set(selectableStatusList.map((status) => status.groupId))
+    );
+
+    const isDialogVisibleRevisedAtStartDate = ref(false);
+    const isDialogVisibleRevisedAtEndDate = ref(false);
+    const isDialogVisibleCreatedAtStartDate = ref(false);
+    const isDialogVisibleCreatedAtEndDate = ref(false);
+    const isDialogVisibleUpdatedAtStartDate = ref(false);
+    const isDialogVisibleUpdatedAtEndDate = ref(false);
+
+    const saveDate = (state) => {
+      if(state == 1){isDialogVisibleRevisedAtStartDate.value = false;}
+      if(state == 2){isDialogVisibleRevisedAtEndDate.value = false;}
+      if(state == 3){isDialogVisibleCreatedAtStartDate.value = false;}
+      if(state == 4){isDialogVisibleCreatedAtEndDate.value = false;}
+      if(state == 5){isDialogVisibleUpdatedAtStartDate.value = false;}
+      if(state == 6){isDialogVisibleUpdatedAtEndDate.value = false;}
+    };
+
+    const hasFilterCriteria = computed(() => {
+      return (
+        filterCriteria.value.statusGroupId.length ||
+        filterCriteria.value.uploadUsers.length ||
+        filterCriteria.value.tags.length ||
+        filterCriteria.value.departments.length ||
+        filterCriteria.value.pdfName ||
+        filterCriteria.value.productName ||
+        filterCriteria.value.cause ||
+        filterCriteria.value.note ||
+        filterCriteria.value.revisedAtStartDate ||
+        filterCriteria.value.revisedAtEndDate ||
+        filterCriteria.value.createdAtStartDate ||
+        filterCriteria.value.createdAtEndDate ||
+        filterCriteria.value.updatedAtStartDate ||
+        filterCriteria.value.updatedAtEndDate
+      );
+    });
+
+    const resetFilters = async (): Promise<void> => {
+      filterCriteria.value.statusGroupId = [];
+      filterCriteria.value.uploadUsers = [];
+      filterCriteria.value.tags = [];
+      filterCriteria.value.departments = [];
+      filterCriteria.value.pdfName = "";
+      filterCriteria.value.productName = "";
+      filterCriteria.value.cause = "";
+      filterCriteria.value.note = "";
+      filterCriteria.value.revisedAtStartDate = "";
+      filterCriteria.value.revisedAtEndDate = "";
+      filterCriteria.value.createdAtStartDate = "";
+      filterCriteria.value.createdAtEndDate = "";
+      filterCriteria.value.updatedAtStartDate = "";
+      filterCriteria.value.updatedAtEndDate = "";
+      tempfilterCriteria.value = { ...filterCriteria.value };
+      applyFilters();
+    };
+
+    const cancelFilters = async (): Promise<void> => {
+      isFilterPanelVisible.value = false;
+      resetFilters();
+    };
+
     const { getCompanyDepartments } = useDepartmentComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
+
+    const isFilterPanelVisible = ref(false);
+
+    const toggleFilterPane = (): void => {
+      isFilterPanelVisible.value = !isFilterPanelVisible.value;
+    };
 
     const uploadingToCompletedStatusIdList = ref<Array<number>>([
       ...StatusId.uploadingToCompletedValues(),
@@ -960,6 +1629,33 @@ export default defineComponent({
 
       const res = await dispatchGetDynamicListResults(store, {
         dynamicListId: Number(router.currentRoute.params.id),
+        keywordList: keywordList.value,
+        sortState: sortState.value,
+        pdfName: filterCriteria.value.pdfName,
+        productName: filterCriteria.value.productName,
+        note: filterCriteria.value.note,
+        cause: filterCriteria.value.note,
+        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
+        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
+        createdAtStartDate: filterCriteria.value.createdAtStartDate,
+        createdAtEndDate: filterCriteria.value.createdAtEndDate,
+        updatedAtStartDate: filterCriteria.value.updatedAtStartDate,
+        updatedAtEndDate: filterCriteria.value.updatedAtEndDate,
+        statusIdList: filterCriteria.value.statusGroupId.length
+          ? selectableStatusList
+              .filter((statusId) =>
+                filterCriteria.value.statusGroupId.includes(statusId.groupId)
+              )
+              .map((statusId) => statusId.value)
+          : allStatusIdList,
+        userIdList: filterCriteria.value.uploadUsers.length
+          ? filterCriteria.value.uploadUsers
+          : [],
+        tagIdList: filterCriteria.value.tags.length
+          ? filterCriteria.value.tags.map((tag) => tag.id)
+          : [],
+        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
+        isNew: filterCriteria.value.isNew,
       });
       if (res) {
         total.value = res.data.total;
@@ -981,6 +1677,7 @@ export default defineComponent({
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
               created_at: x.created_at,
+              upload_at: x.sds.created_at,
               updated_at: x.updated_at,
               tags: x.sds.tags,
             };
@@ -989,6 +1686,105 @@ export default defineComponent({
       }
 
       isLoadingSdses.value = false;
+    };
+
+    const removeStatusGroupId = async (index: string): Promise<void> => {
+      filterCriteria.value.statusGroupId =
+        filterCriteria.value.statusGroupId.filter((value) => value !== index);
+      tempfilterCriteria.value.statusGroupId = [...filterCriteria.value.statusGroupId];
+      applyFilters();
+    };
+
+    const removeUploadUserId = async (index: string): Promise<void> => {
+      filterCriteria.value.uploadUsers =
+        filterCriteria.value.uploadUsers.filter((value) => value !== index);
+      tempfilterCriteria.value.uploadUsers = [...filterCriteria.value.uploadUsers];
+      applyFilters();
+    };
+
+    const removeTagsId = async (index: number): Promise<void> => {
+      filterCriteria.value.tags = filterCriteria.value.tags.filter(
+        (value) => value.id !== index
+      );
+      tempfilterCriteria.value.tags = [...filterCriteria.value.tags];
+      applyFilters();
+    };
+
+    const removeDepartmentId = async (uuid: string): Promise<void> => {
+      filterCriteria.value.departments =
+        filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
+      tempfilterCriteria.value.departments = [...filterCriteria.value.departments];
+      applyFilters();
+    };
+
+    const removePdfName = async (): Promise<void> => {
+      filterCriteria.value.pdfName = "";
+      tempfilterCriteria.value.pdfName = "";
+      applyFilters();
+    };
+
+    const removeProductName = async (): Promise<void> => {
+      filterCriteria.value.productName = "";
+      tempfilterCriteria.value.productName = "";
+      applyFilters();
+    };
+
+    const removeCause = async (): Promise<void> => {
+      filterCriteria.value.productName = "";
+      tempfilterCriteria.value.productName = "";
+      applyFilters();
+    };
+
+    const removeNote = async (): Promise<void> => {
+      filterCriteria.value.productName = "";
+      tempfilterCriteria.value.productName = "";
+      applyFilters();
+    };
+
+    const removeRevisedAtStartDate = async (): Promise<void> => {
+      filterCriteria.value.revisedAtStartDate = "";
+      tempfilterCriteria.value.revisedAtStartDate = "";
+      applyFilters();
+    };
+
+    const removeRevisedAtEndDate = async (): Promise<void> => {
+      filterCriteria.value.revisedAtEndDate = "";
+      tempfilterCriteria.value.revisedAtEndDate = "";
+      applyFilters();
+    };
+
+    const removeCreatedAtStartDate = async (): Promise<void> => {
+      filterCriteria.value.createdAtStartDate = "";
+      tempfilterCriteria.value.createdAtStartDate = "";
+      applyFilters();
+    };
+
+    const removeCreatedAtEndDate = async (): Promise<void> => {
+      filterCriteria.value.createdAtEndDate = "";
+      tempfilterCriteria.value.createdAtEndDate = "";
+      applyFilters();
+    };
+
+    const removeUpdatedAtStartDate = async (): Promise<void> => {
+      filterCriteria.value.updatedAtStartDate = "";
+      tempfilterCriteria.value.updatedAtStartDate = "";
+      applyFilters();
+    };
+
+    const removeUpdatedAtEndDate = async (): Promise<void> => {
+      filterCriteria.value.updatedAtEndDate = "";
+      tempfilterCriteria.value.updatedAtEndDate = "";
+      applyFilters();
+    };
+
+    const applyFilters = async (): Promise<void> => {
+      resetPagenation();
+      fetchDynamicListResults();
+    };
+
+    const setFilters = async (): Promise<void> => {
+      filterCriteria.value = { ...tempfilterCriteria.value };
+      applyFilters();
     };
 
     const exportDynamicListResults = async (): Promise<void> => {
@@ -1178,6 +1974,86 @@ export default defineComponent({
       }
     };
 
+    const filterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
+      statusGroupId: [], // Keep the status filter
+      uploadUsers: [], // Add a filter for the upload user
+      tags: [], //Add a filter for the tags
+      departments: [], // Add a filter for the department
+      pdfName: "",
+      productName: "",
+      note: "",
+      cause: "",
+      revisedAtStartDate: "",
+      revisedAtEndDate: "",
+      createdAtStartDate: "",
+      createdAtEndDate: "",
+      updatedAtStartDate: "",
+      updatedAtEndDate: "",
+      isNew: false,
+    }) ;
+
+    const tempfilterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
+      statusGroupId: [], // Keep the status filter
+      uploadUsers: [], // Add a filter for the upload user
+      tags: [], //Add a filter for the tags
+      departments: [], // Add a filter for the department
+      pdfName: "",
+      productName: "",
+      note: "",
+      cause: "",
+      revisedAtStartDate: "",
+      revisedAtEndDate: "",
+      createdAtStartDate: "",
+      createdAtEndDate: "",
+      updatedAtStartDate: "",
+      updatedAtEndDate: "",
+      isNew: false,
+    }) ;
+
+    const isUserSelected = (item) => {
+      return filterCriteria.value.uploadUsers.some(
+        (user) => user === item.uuid
+      );
+    };
+
+
+    const isTagSelected = (item) => {
+      return filterCriteria.value.tags.some((tag) => tag.id === item.id);
+    };
+
+    const sortState = ref<SortState>({
+      name: 'none',
+      revised_at: 'none',
+      updated_at: 'none',
+      created_at: 'none',
+    });
+
+    const getFullName = (userId: string): string => {
+      const user = companyUploadUsers.value.find(
+        (user) => user.uuid === userId
+      );
+      return user
+        ? `${user.last_name || 'Unknown'} ${user.first_name || ''}`
+        : '';
+    };
+
+    const toggleSort = (column: string): void => {
+      if (sortState.value[column] === 'none') {
+        sortState.value[column] = 'asc';
+      } else if (sortState.value[column] === 'asc') {
+        sortState.value[column] = 'desc';
+      } else {
+        sortState.value[column] = 'none';
+      }
+      Object.keys(sortState.value).forEach((key) => {
+        if (key !== column) {
+          sortState.value[key] = 'none';
+        }
+      });
+
+      fetchDynamicListResults();
+    };
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
@@ -1212,12 +2088,29 @@ export default defineComponent({
     });
 
     return {
+      sortState,
+      toggleSort,
+      applyFilters,
+      resetFilters,
+      cancelFilters,
+      setFilters,
       keywordList,
       pdfBlob,
       pdfName,
       limit,
       total,
       page,
+      filterCriteria,
+      tempfilterCriteria,
+      toggleFilterPane,
+      isDialogVisibleRevisedAtStartDate,
+      isDialogVisibleRevisedAtEndDate,
+      isDialogVisibleCreatedAtStartDate,
+      isDialogVisibleCreatedAtEndDate,
+      isDialogVisibleUpdatedAtStartDate,
+      isDialogVisibleUpdatedAtEndDate,
+      saveDate,
+      isFilterPanelVisible,
       statusList,
       sdsSelectedBottomSheetCheckedSum,
       allSdsCheck,
@@ -1283,6 +2176,26 @@ export default defineComponent({
       tags,
       departments,
       findDynamicListNote,
+      statusTextList,
+      companyUploadUsers,
+      isUserSelected,
+      isTagSelected,
+      hasFilterCriteria,
+      removeStatusGroupId,
+      removeUploadUserId,
+      removeTagsId,
+      removeDepartmentId,
+      removePdfName,
+      removeProductName,
+      removeCause,
+      removeNote,
+      removeRevisedAtStartDate,
+      removeRevisedAtEndDate,
+      removeCreatedAtStartDate,
+      removeCreatedAtEndDate,
+      removeUpdatedAtStartDate,
+      removeUpdatedAtEndDate,
+      getFullName,
       StatusId,
       P
     };
