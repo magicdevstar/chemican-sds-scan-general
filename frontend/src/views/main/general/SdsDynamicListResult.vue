@@ -981,6 +981,7 @@ export default defineComponent({
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
               created_at: x.created_at,
+              upload_at: x.sds.created_at,
               updated_at: x.updated_at,
               tags: x.sds.tags,
             };
