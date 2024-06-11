@@ -555,12 +555,22 @@
                       <span class="subtitle-2"> アップロードユーザー</span>
                       <v-select
                         v-model="tempfilterCriteria.uploadUsers"
-                        :items="companyUploadUsers"
+                        :items="filteredUsers"
                         item-value="uuid"
                         label="選択してください"
                         multiple
                         hide-details
                       >
+                        <template #prepend-item>
+                          <v-text-field
+                            v-model="searchUserText"
+                            prepend-inner-icon="mdi-magnify"
+                            outlined
+                            hide-details
+                            class="mr-2 ml-2"
+                            dense
+                          ></v-text-field>
+                        </template>
                         <template #item="{ item }">
                           <v-list-item-action>
                             <v-checkbox
@@ -589,11 +599,21 @@
                       <span class="subtitle-2"> タグ</span>
                       <v-select
                         v-model="tempfilterCriteria.tags"
-                        :items="tags"
+                        :items="filteredTags"
                         label="選択してください"
                         multiple
                         hide-details
                       >
+                       <template #prepend-item>
+                          <v-text-field
+                            v-model="searchTagText"
+                            prepend-inner-icon="mdi-magnify"
+                            outlined
+                            hide-details
+                            class="mr-2 ml-2"
+                            dense
+                          ></v-text-field>
+                        </template>
                         <template #item="{ item }">
                           <v-list-item-action>
                             <v-checkbox
@@ -618,13 +638,23 @@
                       <span class="subtitle-2"> 部署 </span>
                       <v-select
                         v-model="tempfilterCriteria.departments"
-                        :items="departments"
+                        :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
                         label="選択してください"
                         multiple
                         return-object
                       >
+                        <template #prepend-item>
+                          <v-text-field
+                            v-model="searchDepartmentText"
+                            prepend-inner-icon="mdi-magnify"
+                            outlined
+                            hide-details
+                            class="mr-2 ml-2"
+                            dense
+                          ></v-text-field>
+                        </template>
                       </v-select>
                     </v-col>
                   </v-row>
@@ -868,6 +898,10 @@ export default defineComponent({
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
     );
+
+    const searchUserText = ref<string>('');
+    const searchTagText = ref<string>('');
+    const searchDepartmentText = ref<string>('');
 
     const isDialogVisibleRevisedAtStartDate = ref(false);
     const isDialogVisibleRevisedAtEndDate = ref(false);
@@ -2054,6 +2088,36 @@ export default defineComponent({
       fetchDynamicListResults();
     };
 
+    const filteredUsers = computed(() => {
+      if (searchUserText.value === '') {
+        return companyUploadUsers.value;
+      }
+      return companyUploadUsers.value.filter(user => {
+        const fullName = `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase();
+        return fullName.includes(searchUserText.value.toLowerCase());
+      });
+    });
+
+    const filteredTags = computed(() => {
+      if (searchTagText.value === '') {
+        return tags.value;
+      }
+      return tags.value.filter(item => {
+        const tag_name = `${item.name}`.toLowerCase();
+        return tag_name.includes(searchTagText.value.toLowerCase());
+      });
+    });
+
+    const filteredDepartments = computed(() => {
+      if (searchDepartmentText.value === '') {
+        return departments.value;
+      }
+      return departments.value.filter(item => {
+        const departments_name = `${item.name}`.toLowerCase();
+        return departments_name.includes(searchDepartmentText.value.toLowerCase());
+      });
+    });
+
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
@@ -2196,6 +2260,12 @@ export default defineComponent({
       removeUpdatedAtStartDate,
       removeUpdatedAtEndDate,
       getFullName,
+      searchUserText,
+      searchTagText,
+      searchDepartmentText,
+      filteredUsers,
+      filteredTags,
+      filteredDepartments,
       StatusId,
       P
     };

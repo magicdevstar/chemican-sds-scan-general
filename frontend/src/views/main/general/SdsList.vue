@@ -307,21 +307,23 @@
                   </v-row>
                   <v-row>
                     <v-col cols="3">
+                      <span class="subtitle-2"> ステータス</span>
                       <v-select
                         v-model="filterCriteria.statusGroupId"
                         :items="statusTextList"
-                        label="ステータスを選択してください"
+                        label="選択してください"
                         multiple
                         @change="applyFilters"
                       >
                       </v-select>
                     </v-col>
                     <v-col cols="3">
+                      <span class="subtitle-2"> アップロードユーザー</span>
                       <v-select
                         v-model="filterCriteria.uploadUsers"
                         :items="filteredUsers"
                         item-value="uuid"
-                        label="アップロードユーザーを選択してください"
+                        label="選択してください"
                         multiple
                         hide-details
                         @change="applyFilters"
@@ -363,10 +365,11 @@
                       </v-select>
                     </v-col>
                     <v-col cols="3">
+                      <span class="subtitle-2"> タグ</span>
                       <v-select
                         v-model="filterCriteria.tags"
                         :items="filteredTags"
-                        label="タグを選択してください"
+                        label="選択してください"
                         multiple
                         hide-details
                         @change="applyFilters"
@@ -402,12 +405,13 @@
                       </v-select>
                     </v-col>
                     <v-col cols="3">
+                      <span class="subtitle-2"> 部署 </span>
                       <v-select
                         v-model="filterCriteria.departments"
                         :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
-                        label="部署を選択してください"
+                        label="選択してください"
                         multiple
                         return-object
                         @change="applyFilters"
