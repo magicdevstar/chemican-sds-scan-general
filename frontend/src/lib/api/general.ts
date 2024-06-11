@@ -520,7 +520,7 @@ export const generalApi = {
       { indices: false }
     );
     return axios.get(
-      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/?${query}`,
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}?${query}`,
       authHeaders(token)
     );
   },
