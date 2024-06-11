@@ -319,13 +319,23 @@
                     <v-col cols="3">
                       <v-select
                         v-model="filterCriteria.uploadUsers"
-                        :items="companyUploadUsers"
+                        :items="filteredUsers"
                         item-value="uuid"
                         label="アップロードユーザーを選択してください"
                         multiple
                         hide-details
                         @change="applyFilters"
                       >
+                      <template #prepend-item>
+                        <v-text-field
+                          v-model="searchUserText"
+                          prepend-inner-icon="mdi-magnify"
+                          outlined
+                          hide-details
+                          class="mr-2 ml-2"
+                          dense
+                        ></v-text-field>
+                      </template>
                         <template #item="{ item }">
                           <v-list-item-action>
                             <v-checkbox
@@ -355,12 +365,22 @@
                     <v-col cols="3">
                       <v-select
                         v-model="filterCriteria.tags"
-                        :items="tags"
+                        :items="filteredTags"
                         label="タグを選択してください"
                         multiple
                         hide-details
                         @change="applyFilters"
                       >
+                        <template #prepend-item>
+                          <v-text-field
+                            v-model="searchTagText"
+                            prepend-inner-icon="mdi-magnify"
+                            outlined
+                            hide-details
+                            class="mr-2 ml-2"
+                            dense
+                          ></v-text-field>
+                        </template>
                         <template #item="{ item }">
                           <v-list-item-action>
                             <v-checkbox
@@ -384,7 +404,7 @@
                     <v-col cols="3">
                       <v-select
                         v-model="filterCriteria.departments"
-                        :items="departments"
+                        :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
                         label="部署を選択してください"
@@ -392,6 +412,16 @@
                         return-object
                         @change="applyFilters"
                       >
+                        <template #prepend-item>
+                          <v-text-field
+                            v-model="searchDepartmentText"
+                            prepend-inner-icon="mdi-magnify"
+                            outlined
+                            hide-details
+                            class="mr-2 ml-2"
+                            dense
+                          ></v-text-field>
+                        </template>
                       </v-select>
                     </v-col>
                   </v-row>
@@ -646,6 +676,10 @@ export default defineComponent({
     const reanalysisSdsModalShow = ref<boolean>(false);
     const isChange = ref<number>(0);
     const isOpenExportDialog = ref(false);
+
+    const searchUserText = ref<string>('');
+    const searchTagText = ref<string>('');
+    const searchDepartmentText = ref<string>('');
 
     const isDialogVisibleRevisedAtStartDate = ref(false);
     const isDialogVisibleRevisedAtEndDate = ref(false);
@@ -1680,6 +1714,36 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
+    const filteredUsers = computed(() => {
+      if (searchUserText.value === '') {
+        return companyUploadUsers.value;
+      }
+      return companyUploadUsers.value.filter(user => {
+        const fullName = `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase();
+        return fullName.includes(searchUserText.value.toLowerCase());
+      });
+    });
+
+    const filteredTags = computed(() => {
+      if (searchTagText.value === '') {
+        return tags.value;
+      }
+      return tags.value.filter(item => {
+        const tag_name = `${item.name}`.toLowerCase();
+        return tag_name.includes(searchTagText.value.toLowerCase());
+      });
+    });
+
+    const filteredDepartments = computed(() => {
+      if (searchDepartmentText.value === '') {
+        return departments.value;
+      }
+      return departments.value.filter(item => {
+        const departments_name = `${item.name}`.toLowerCase();
+        return departments_name.includes(searchDepartmentText.value.toLowerCase());
+      });
+    });
+
     const checkLocalStorageAvailable = (): boolean => {
       try {
         localStorage.setItem('test', 'test');
@@ -1851,6 +1915,12 @@ export default defineComponent({
       isDialogVisibleCreatedAtStartDate,
       isDialogVisibleCreatedAtEndDate,
       saveDate,
+      searchUserText,
+      searchTagText,
+      searchDepartmentText,
+      filteredUsers,
+      filteredTags,
+      filteredDepartments,
     };
   },
 });
