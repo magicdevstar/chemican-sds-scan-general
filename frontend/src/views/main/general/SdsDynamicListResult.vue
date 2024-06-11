@@ -557,6 +557,7 @@
                         v-model="tempfilterCriteria.uploadUsers"
                         :items="filteredUsers"
                         item-value="uuid"
+                        item-text="full_name"
                         label="選択してください"
                         multiple
                         hide-details
@@ -571,28 +572,6 @@
                             dense
                           ></v-text-field>
                         </template>
-                        <template #item="{ item }">
-                          <v-list-item-action>
-                            <v-checkbox
-                              :input-value="isUserSelected(item)"
-                            ></v-checkbox>
-                          </v-list-item-action>
-                          <v-list-item-content>
-                            {{ item.last_name }} {{ item.middle_name }}
-                            {{ item.first_name }}
-                          </v-list-item-content>
-                        </template>
-                        <template #selection="{ item, index }">
-                          <span>
-                            {{ item.last_name }} {{ item.middle_name }}
-                            {{ item.first_name }}
-                            <!-- Add a comma after the item if it is not the last selected item -->
-                            <span
-                              v-if="index < (tempfilterCriteria.uploadUsers?.length || 0) - 1"
-                              >,&nbsp;</span
-                            >
-                          </span>
-                        </template>
                       </v-select>
                     </v-col>
                     <v-col cols="3">
@@ -602,7 +581,10 @@
                         :items="filteredTags"
                         label="選択してください"
                         multiple
+                        item-value="uuid"
+                        item-text="name"
                         hide-details
+                        return-object
                       >
                        <template #prepend-item>
                           <v-text-field
@@ -614,24 +596,7 @@
                             dense
                           ></v-text-field>
                         </template>
-                        <template #item="{ item }">
-                          <v-list-item-action>
-                            <v-checkbox
-                              :input-value="isTagSelected(item)"
-                            ></v-checkbox>
-                          </v-list-item-action>
-                          <v-list-item-content>
-                            {{ item.name }}
-                          </v-list-item-content>
-                        </template>
-                        <template #selection="{ item, index }">
-                          <span>
-                            {{ item.name }}
-                            <span v-if="index < (tempfilterCriteria.tags?.length || 0) - 1"
-                              >,&nbsp;</span
-                            >
-                          </span>
-                        </template>
+                        
                       </v-select>
                     </v-col>
                     <v-col cols="3">
@@ -2045,6 +2010,7 @@ export default defineComponent({
     }) ;
 
     const isUserSelected = (item) => {
+
       return filterCriteria.value.uploadUsers.some(
         (user) => user === item.uuid
       );
@@ -2089,12 +2055,17 @@ export default defineComponent({
     };
 
     const filteredUsers = computed(() => {
+      const usersWithFullName = companyUploadUsers.value.map(user => ({
+        ...user,
+        full_name: `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase()
+      }));
+
       if (searchUserText.value === '') {
-        return companyUploadUsers.value;
+        return usersWithFullName;
       }
-      return companyUploadUsers.value.filter(user => {
-        const fullName = `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase();
-        return fullName.includes(searchUserText.value.toLowerCase());
+
+      return usersWithFullName.filter(user => {
+        return user.full_name.includes(searchUserText.value.toLowerCase());
       });
     });
 
