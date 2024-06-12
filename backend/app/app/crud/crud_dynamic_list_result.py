@@ -161,8 +161,8 @@ class CRUDDynamicListResult(
         if updated_at_start_date:
             updated_at_start_date = datetime.strptime(updated_at_start_date, "%Y-%m-%d")
             query = query.filter(DynamicListResult.updated_at >= updated_at_start_date)
-        if created_at_end_date:
-            created_at_end_date = datetime.strptime(updated_at_end_date, "%Y-%m-%d")
+        if updated_at_end_date:
+            updated_at_end_date = datetime.strptime(updated_at_end_date, "%Y-%m-%d")
             query = query.filter(DynamicListResult.updated_at <= updated_at_end_date)
 
         if tag_id_list:

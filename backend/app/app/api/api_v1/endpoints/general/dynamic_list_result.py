@@ -93,7 +93,7 @@ def read_dynamic_list_result(
     updated_at_start_date: str = Query(default=''),
     updated_at_end_date: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
-     user_id_list: List[str] = Query(default=[]),
+    user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
     is_new: bool = Query(default=0),
