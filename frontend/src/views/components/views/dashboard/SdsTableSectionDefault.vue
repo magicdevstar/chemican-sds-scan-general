@@ -133,7 +133,7 @@
                     >
                       <v-autocomplete
                         :rules="[]"
-                        :items="userDepartments"
+                        :items="currentUserDepartments"
                         v-model="selectedDepartments"
                         @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
@@ -617,7 +617,7 @@ const getJoinedTagName = (index: number) => {
   return tag ? tag.name : '';
 };
 
-const { getCompanyDepartments } = useDepartmentComposable();
+const { getCompanyDepartments, currentUserDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {
@@ -632,7 +632,7 @@ const removeTagId = (id: number) => {
   let fileTags = structuredClone(props.fileTags);
   const index = fileTags.findIndex((tag) => tag.id === id);
   if (index > -1) fileTags.splice(index, 1);
-  
+
   emits("update:fileTags", fileTags)
 };
 
@@ -643,19 +643,9 @@ const updateFileTags = (tags: Array<Tag>) => {
       name: tag.name,
     }
   })
-  
+
   emits("update:fileTags", fileTags)
 };
-
-const userDepartments = computed(() => {
-  const userDepartmentUuidList = readUserProfile(store).departments.map(
-    (d) => d.uuid
-  );
-  const companyDepartments = readDepartments(store);
-  return companyDepartments.filter((d) =>
-    userDepartmentUuidList.includes(d.uuid)
-  );
-});
 
 const formattedTags = computed(() => {
   return props.tags.map((tag) => {

@@ -79,7 +79,7 @@
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
             <div class="form my-4">
               <v-form ref="form" v-model="isValidForm">
-                <v-autocomplete style="width: 308px" :rules="[]" :items="userDepartments" :value="selectedDepartments"
+                <v-autocomplete style="width: 308px" :rules="[]" :items="currentUserDepartments" :value="selectedDepartments"
                   @input="selectedDepartments = $event" label="担当部署" dense outlined item-text="name" item-value="uuid"
                   multiple return-object clearable></v-autocomplete>
               </v-form>
@@ -217,16 +217,9 @@ const uploadDialog = ref<boolean>(false);
 const alertMessages = ref<Array<string>>([]);
 const alertVisible = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
-const userDepartments = computed(() => {
-  const userDepartmentUuidList = readUserProfile(store).departments.map(
-    (d) => d.uuid
-  );
-  const companyDepartments = readDepartments(store);
-  return companyDepartments.filter((d) =>
-    userDepartmentUuidList.includes(d.uuid)
-  );
-});
-const selectedDepartments = ref<Department[]>([...userDepartments.value]);
+const { currentUserDepartments } = useDepartmentComposable();
+
+const selectedDepartments = ref<Department[]>([...currentUserDepartments.value]);
 const isChange = ref<number>(0);
 
 const showPdf = async (file): Promise<void> => {
@@ -422,7 +415,7 @@ const reset = (): void => {
   files.value.splice(0);
   pdfBlob.value = '';
   selectedPdfDisplayOption.value = 'none';
-  selectedDepartments.value = [...userDepartments.value];
+  selectedDepartments.value = [...currentUserDepartments.value];
 };
 
 const createFiles = async () => {

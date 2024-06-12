@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import {
   CompanyDepartmentCreateRequestBody,
   CompanyDepartmentUpdateRequestBody
@@ -10,7 +10,7 @@ import {
   dispatchGetCompanyDepartments,
   dispatchUpdateCompanyDepartment
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
+import { readCompany, readDepartments, readUserProfile } from '@/store/main/getters';
 
 export const useDepartmentComposable = () => {
   const isFetching = ref(false);
@@ -74,6 +74,16 @@ export const useDepartmentComposable = () => {
     }
   };
 
+  const currentUserDepartments = computed(() => {
+    const userDepartmentUuidList = readUserProfile(store).departments.map(
+      (d) => d.uuid
+    );
+    const companyDepartments = readDepartments(store);
+    return companyDepartments.filter((d) =>
+      userDepartmentUuidList.includes(d.uuid)
+    );
+  });
+
   return {
     isFetching,
     isCreating,
@@ -83,5 +93,6 @@ export const useDepartmentComposable = () => {
     createCompanyDepartment,
     updateCompanyDepartment,
     deleteCompanyDepartment,
+    currentUserDepartments,
   };
 };
