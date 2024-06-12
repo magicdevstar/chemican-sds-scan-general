@@ -789,7 +789,7 @@ def delete_company(
         if prev_company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
         # 有料アカウントならエラー
-        if prev_company.plan_id >= PlanId.STARTER:
+        if prev_company.plan_id >= PlanId.PAID_100:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         # companyテーブルのplan_idをFREEにして、deleted_atにフラグを立てる

@@ -733,7 +733,7 @@ def create_subscribed_trial_100_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.TRIAL_100,
+        plan_id=PlanId.PAID_100,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -754,7 +754,7 @@ def create_subscribed_trial_300_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.TRIAL_300,
+        plan_id=PlanId.PAID_300,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -775,7 +775,7 @@ def create_subscribed_trial_500_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.TRIAL_500,
+        plan_id=PlanId.PAID_500,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -796,7 +796,7 @@ def create_subscribed_starter_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.STARTER,
+        plan_id=PlanId.PAID_1000,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -817,7 +817,7 @@ def create_subscribed_starter_2500_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.STARTER_2500,
+        plan_id=PlanId.PAID_2500,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -838,7 +838,7 @@ def create_subscribed_growth_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.GROWTH,
+        plan_id=PlanId.PAID_4000,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -859,7 +859,7 @@ def create_subscribed_growth_5000_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.GROWTH_5000,
+        plan_id=PlanId.PAID_5000,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -880,7 +880,7 @@ def create_subscribed_growth_7500_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.GROWTH_7500,
+        plan_id=PlanId.PAID_7500,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -901,7 +901,7 @@ def create_subscribed_business_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.BUSINESS,
+        plan_id=PlanId.PAID_10000,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -922,7 +922,7 @@ def create_subscribed_enterprise_company(db: Session, worker_id):
         phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.ENTERPRISE,
+        plan_id=PlanId.PAID_UNLIMITED,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
