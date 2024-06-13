@@ -12,6 +12,17 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session, joinedload, subqueryload
 from sqlalchemy import desc, func, or_, and_
 
+def parse_date(date_string):
+    if date_string:
+        return datetime.strptime(date_string, "%Y-%m-%d")
+    return None
+
+def filter_by_date(query, field, start_date, end_date):
+    if start_date:
+        query = query.filter(field >= start_date)
+    if end_date:
+        query = query.filter(field <= end_date)
+    return query
 
 class CRUDDynamicListResult(
     CRUDBase[DynamicListResult, DynamicListResultCreate, DynamicListResultUpdate]
@@ -146,24 +157,16 @@ class CRUDDynamicListResult(
         if note:
             query = query.filter(func.lower(DynamicListResult.note).ilike(f"%{note}%"))
 
-        if revised_at_start_date:
-            revised_at_start_date = datetime.strptime(revised_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.revised_at >= revised_at_start_date)
-        if revised_at_end_date:
-            revised_at_end_date = datetime.strptime(revised_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.revised_at <= revised_at_end_date)
-        if created_at_start_date:
-            created_at_start_date = datetime.strptime(created_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at >= created_at_start_date)
-        if created_at_end_date:
-            created_at_end_date = datetime.strptime(created_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at <= created_at_end_date)
-        if updated_at_start_date:
-            updated_at_start_date = datetime.strptime(updated_at_start_date, "%Y-%m-%d")
-            query = query.filter(DynamicListResult.updated_at >= updated_at_start_date)
-        if updated_at_end_date:
-            updated_at_end_date = datetime.strptime(updated_at_end_date, "%Y-%m-%d")
-            query = query.filter(DynamicListResult.updated_at <= updated_at_end_date)
+        revised_at_start_date = parse_date(revised_at_start_date)
+        revised_at_end_date = parse_date(revised_at_end_date)
+        created_at_start_date = parse_date(created_at_start_date)
+        created_at_end_date = parse_date(created_at_end_date)
+        updated_at_start_date = parse_date(updated_at_start_date)
+        updated_at_end_date = parse_date(updated_at_end_date)
+
+        query = filter_by_date(query, Sds.revised_at, revised_at_start_date, revised_at_end_date)
+        query = filter_by_date(query, Sds.created_at, created_at_start_date, created_at_end_date)
+        query = filter_by_date(query, DynamicListResult.updated_at, updated_at_start_date, updated_at_end_date)
 
         if tag_id_list:
             query = query.filter(Sds.uuid.in_(common_uuid_list_by_tag))
