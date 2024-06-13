@@ -1633,7 +1633,7 @@ export default defineComponent({
         pdfName: filterCriteria.value.pdfName,
         productName: filterCriteria.value.productName,
         note: filterCriteria.value.note,
-        cause: filterCriteria.value.note,
+        cause: filterCriteria.value.cause,
         revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
         revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
         createdAtStartDate: filterCriteria.value.createdAtStartDate,
