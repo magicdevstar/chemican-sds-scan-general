@@ -474,9 +474,53 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  async getDynamicListResults(token: string, dynamicListId: number) {
+  async getDynamicListResults(token: string,
+    dynamicListId: number,
+    keywordList?: Array<string>,
+    sortState?: SortState,
+    pdfName?: string,
+    productName?: string,
+    note?: string,
+    cause?: string,
+    revisedAtStartDate?: string,
+    revisedAtEndDate?: string,
+    createdAtStartDate?: string,
+    createdAtEndDate?: string,
+    updatedAtStartDate?: string,
+    updatedAtEndDate?: string,
+    statusIdList?: Array<number>,
+    userIdList?: Array<string>,
+    tagIdList?: Array<number>,
+    departmentIdList?: Array<string>,
+    isNew?: boolean,
+  ) {
+    const query = qs.stringify(
+      {
+        keyword_list: keywordList,
+        order_by_name: sortState?.name,
+        order_by_revised_at: sortState?.revised_at,
+        order_by_created_at: sortState?.created_at,
+        order_by_updated_at: sortState?.updated_at,
+        pdf_name: pdfName,
+        product_name: productName,
+        note: note,
+        cause: cause,
+        revised_at_start_date: revisedAtStartDate,
+        revised_at_end_date: revisedAtEndDate,
+        created_at_start_date: createdAtStartDate,
+        created_at_end_date: createdAtEndDate,
+        updated_at_start_date: updatedAtStartDate,
+        updated_at_end_date: updatedAtEndDate,
+        status_id_list: statusIdList,
+        user_id_list: userIdList,
+        tag_id_list: tagIdList,
+        department_id_list: departmentIdList,
+        is_new: isNew,
+      },
+      { indices: false }
+    );
     return axios.get(
-      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}`,
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}?${query}`,
       authHeaders(token)
     );
   },
