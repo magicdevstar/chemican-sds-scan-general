@@ -493,6 +493,7 @@
               class="mt-2"
               :sort-state="sortState"
               :toggle-sort="toggleSort"
+              :on-click-product-name="onClickProductName"
               :items-per-page.sync="limit"
               :page.sync="page"
               :total="total"
@@ -800,6 +801,11 @@ export default defineComponent({
       return user
         ? `${user.last_name || 'Unknown'} ${user.first_name || ''}`
         : '';
+    };
+
+    const onClickProductName = (name: string): void => {
+      filterCriteria.value.productName = name;
+      applyFilters();
     };
 
     const toggleSort = (column: string): void => {
@@ -2040,6 +2046,7 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       saveDate,
+      onClickProductName,
     };
   },
 });
