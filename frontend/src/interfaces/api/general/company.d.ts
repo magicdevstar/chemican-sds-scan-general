@@ -105,7 +105,7 @@ export type UpdateCompanyUserRequestBody = {
   phone: string;
   role_id: number;
   department_id_list: string[];
-}
+};
 
 export interface CompanyDepartmentCreateRequestBody {
   name: string;
@@ -208,8 +208,8 @@ export interface CompanySdsDataResponse {
 }
 
 export interface TagBody {
-  id: number,
-  name: string,
+  id: number;
+  name: string;
 }
 
 export interface CreateCompanySdsRequestUnit {
@@ -251,6 +251,7 @@ export interface UpdateCompanySdsRequestBody {
   published_at: string | null;
   revised_at: string | null;
   supplier_confirmed_at: string | null;
+  assessed_at: string | null;
   updated_by: string;
   department_id_list: string[];
   tag_id_list: string[];
@@ -341,7 +342,7 @@ export interface UpdateCompanySdsRequestBody {
         concentration: string;
         encs_number: string;
         ishl_number: string;
-        is_stated: boolean,
+        is_stated: boolean;
         concentration_inequality_sign: number;
         concentration_min: number;
         concentration_max: number;
@@ -498,7 +499,7 @@ export interface UpdateCompanySdsRequestBody {
       regulation5_id: number;
       applicable: boolean;
       text: string;
-      deleted_at: string | null;      
+      deleted_at: string | null;
       material_list: Array<{
         id: number;
         sds_id: string;
@@ -534,6 +535,7 @@ export interface CompanySdsShowResponse {
     published_at: string | null;
     revised_at: string | null;
     supplier_confirmed_at: string | null;
+    assessed_at: string | null;
     created_user: UserResponse;
     dynamic_list_result: Array<{
       id: number;
@@ -825,7 +827,7 @@ export interface CompanySdsShowResponse {
         regulation2_id: number;
         regulation3_id: number;
         regulation4_id: number;
-        regulation5_id: number;        
+        regulation5_id: number;
         applicable: boolean;
         text: string;
         created_at: string;
@@ -890,6 +892,7 @@ export interface CompanySdsIndexResponse {
     published_at: string | null;
     revised_at: string | null;
     supplier_confirmed_at: string | null;
+    assessed_at: string | null;
     dynamic_list_result: Array<{
       id: number;
       name: string;
@@ -1222,8 +1225,8 @@ export interface CompanySdsIndexResponse {
       updated_at: string;
       deleted_at: string | null;
     };
-    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>; 
-    tags: Array<TagResponse>
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
+    tags: Array<TagResponse>;
   }>;
 }
 
@@ -1249,4 +1252,4 @@ export type UpdateCompanySdsesRequestBody = {
   add_tag_id_list?: number[];
   delete_department_id_list?: string[];
   delete_tag_id_list?: number[];
-}
+};

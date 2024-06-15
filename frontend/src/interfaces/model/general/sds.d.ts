@@ -22,6 +22,7 @@ export interface Sds {
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
+  assessed_at: string | null;
   dynamic_list_result: Array<SdsDynamicListResult>;
   sds_section8_list: Array<SdsSection8>;
   sds_section14: {
