@@ -133,7 +133,7 @@
                     >
                       <v-autocomplete
                         :rules="[]"
-                        :items="currentUserDepartments"
+                        :items="selectableDepartments"
                         v-model="selectedDepartments"
                         @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
@@ -617,7 +617,7 @@ const getJoinedTagName = (index: number) => {
   return tag ? tag.name : '';
 };
 
-const { getCompanyDepartments, currentUserDepartments } = useDepartmentComposable();
+const { getCompanyDepartments, selectableDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {

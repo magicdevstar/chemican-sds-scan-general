@@ -17,7 +17,7 @@
                       <p class="font-weight-bold mb-2">担当部署</p>
                       <v-autocomplete
                         :rules="[]"
-                        :items="currentUserDepartments"
+                        :items="selectableDepartments"
                         v-model="selectedDepartments"
                         background-color="#eee"
                         hide-data
@@ -209,7 +209,7 @@ const emit = defineEmits<{
   (e: 'update', form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>): void
 }>();
 
-const { currentUserDepartments } = useDepartmentComposable();
+const { selectableDepartments } = useDepartmentComposable();
 
 const selectedDepartments = ref<Department[]>([]);
 const selectedTags = ref<TagResponse[]>([]);
@@ -232,7 +232,7 @@ const existingDepartments = computed(() => {
   const hashMap = new Map<string, Department>();
   props.selectedSdses.forEach(sds => {
     sds.departments.forEach(d => {
-      if (!currentUserDepartments.value.find(cd => cd.uuid === d.uuid)) {
+      if (!selectableDepartments.value.find(cd => cd.uuid === d.uuid)) {
         return;
       }
       hashMap.set(d.uuid, d);

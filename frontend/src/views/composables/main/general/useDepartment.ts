@@ -4,6 +4,7 @@ import {
   CompanyDepartmentUpdateRequestBody
 } from '@/interfaces/api/general/company';
 import store from '@/store';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import {
   dispatchCreateCompanyDepartment,
   dispatchDeleteCompanyDepartment,
@@ -13,6 +14,7 @@ import {
 import { readCompany, readDepartments, readUserProfile } from '@/store/main/getters';
 
 export const useDepartmentComposable = () => {
+  const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
   const isFetching = ref(false);
   const isCreating = ref(false);
   const isUpdating = ref(false);
@@ -74,11 +76,15 @@ export const useDepartmentComposable = () => {
     }
   };
 
-  const currentUserDepartments = computed(() => {
+  const selectableDepartments = computed(() => {
     const userDepartmentUuidList = readUserProfile(store).departments.map(
       (d) => d.uuid
     );
     const companyDepartments = readDepartments(store);
+
+    if (hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)) {
+      return companyDepartments;
+    }
     return companyDepartments.filter((d) =>
       userDepartmentUuidList.includes(d.uuid)
     );
@@ -93,6 +99,6 @@ export const useDepartmentComposable = () => {
     createCompanyDepartment,
     updateCompanyDepartment,
     deleteCompanyDepartment,
-    currentUserDepartments,
+    selectableDepartments,
   };
 };
