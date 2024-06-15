@@ -73,7 +73,7 @@
             color="primary"
             class="ml-3"
             @click="startEdit"
-            :disabled="!hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)"
+            :disabled="!hasSdsEditPermission(departments)"
           >
             編集
           </v-btn>
@@ -731,7 +731,7 @@ const emits = defineEmits<{
   (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
 
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { hasPermission, hasSdsEditPermission, PERMISSIONS: P } = usePermissionComposable();
 const { getCompanyTag } = useTagComposable();
 
 const dialog = ref<boolean>(false);

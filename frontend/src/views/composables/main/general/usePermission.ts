@@ -2,6 +2,7 @@ import { computed } from 'vue';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { RoleId } from '@/lib/enum';
+import { Department } from '@/interfaces/model/general/department';
 
 const PERMISSIONS = {
   ALL_PRIVILEGES: 'ALL_PRIVILEGES',
@@ -49,7 +50,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
   [RoleId.USER_EDITOR.value]: [
     {
       feature: 'SDS',
-      actions: ['閲覧', '編集', '削除', 'アップロード', 'エクスポート', '再データ化依頼']
+      actions: ['閲覧', '編集(自部署)', '削除', 'アップロード', 'エクスポート', '再データ化依頼']
     },
     {
       feature: 'チェックリスト',
@@ -67,7 +68,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
   [RoleId.USER_ADMIN.value]: [
     {
       feature: 'SDS',
-      actions: ['閲覧', '編集', '削除', 'アップロード', 'エクスポート', '再データ化依頼']
+      actions: ['閲覧', '編集(自部署)', '編集(他部署)', '削除', 'アップロード', 'エクスポート', '再データ化依頼']
     },
     {
       feature: 'チェックリスト',
@@ -117,8 +118,29 @@ export const usePermissionComposable = () => {
     return userPermissions.value.includes(required);
   };
 
+  const hasSdsEditPermission = (sdsDepartments: Department[]) => {
+    const userDepartmentIds = readUserProfile(store).departments.map(d => d.uuid);
+    const sdsDepartmentIds = sdsDepartments.map(d => d.uuid);
+    const hasOwnDepartment = sdsDepartmentIds.some(d => userDepartmentIds.includes(d));
+
+    if (!hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT) && !hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)) {
+      return false;
+    }
+    if (hasOwnDepartment && hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT)) {
+      return true;
+    }
+    if (!hasOwnDepartment && hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)) {
+      return true;
+    }
+    if (sdsDepartments.length === 0) {
+      return true;
+    }
+    return false;
+  };
+
   return {
     hasPermission,
+    hasSdsEditPermission,
     PERMISSIONS,
     ROLE_PERMISSIONS_DESCRIPTION,
   };
