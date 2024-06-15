@@ -73,7 +73,7 @@
             color="primary"
             class="ml-3"
             @click="startEdit"
-            :disabled="!hasPermission(P.SDS_EDIT)"
+            :disabled="!hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)"
           >
             編集
           </v-btn>
