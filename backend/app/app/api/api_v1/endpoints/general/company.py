@@ -1219,7 +1219,7 @@ async def update_sds(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_sds_edit_permission),
+    has_permission=Depends(deps.has_own_department_sds_edit_permission),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
