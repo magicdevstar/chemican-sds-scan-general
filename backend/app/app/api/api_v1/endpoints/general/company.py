@@ -1209,6 +1209,7 @@ async def update_sds(
     status_id: int = Body(default=0),
     published_at: datetime.date = Body(default=None),
     revised_at: datetime.date = Body(default=None),
+    supplier_confirmed_at: datetime.date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=""),
     sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[
@@ -1284,6 +1285,7 @@ async def update_sds(
                 updated_by=updated_by,
                 published_at=published_at,
                 revised_at=revised_at,
+                supplier_confirmed_at=supplier_confirmed_at,
                 status_id=status_id,
                 note=note,
                 admin_note=prev_sds.admin_note,

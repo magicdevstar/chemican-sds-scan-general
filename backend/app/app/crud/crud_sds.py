@@ -724,6 +724,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             updated_by=obj_in.updated_by,
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
+            supplier_confirmed_at=obj_in.supplier_confirmed_at,
             deleted_at=obj_in.deleted_at,
             sds_products=[
                 SdsProduct(
@@ -1030,6 +1031,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
                 deleted_at=obj_in.deleted_at,
+                supplier_confirmed_at=obj_in.supplier_confirmed_at,
                 sds_products=[
                     SdsProduct(
                         name=p.name,
