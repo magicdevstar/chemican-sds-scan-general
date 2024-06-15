@@ -252,6 +252,7 @@ export interface UpdateCompanySdsRequestBody {
   revised_at: string | null;
   supplier_confirmed_at: string | null;
   assessed_at: string | null;
+  supplier_confirmed_at: string | null;
   updated_by: string;
   department_id_list: string[];
   tag_id_list: string[];
@@ -536,6 +537,7 @@ export interface CompanySdsShowResponse {
     revised_at: string | null;
     supplier_confirmed_at: string | null;
     assessed_at: string | null;
+    supplier_confirmed_at: string | null;
     created_user: UserResponse;
     dynamic_list_result: Array<{
       id: number;
@@ -893,6 +895,7 @@ export interface CompanySdsIndexResponse {
     revised_at: string | null;
     supplier_confirmed_at: string | null;
     assessed_at: string | null;
+    supplier_confirmed_at: string | null;
     dynamic_list_result: Array<{
       id: number;
       name: string;
