@@ -31,16 +31,16 @@ def reanalysis(
             has_assistant_log=True,
             has_assistant_log_cross_check=True,
         )
-        
+
         if sds is None or sds.status_id is None:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "不正なリクエストです"},
                 status_code=400,
             )
 
         if sds.company_id != current_user.company_id:
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "企業が一致しません"},
                 status_code=400,
             )
 
@@ -50,7 +50,7 @@ def reanalysis(
             sds.status_id != StatusId.COMPLETED
         ):
             return JSONResponse(
-                content={"data": "不正なリクエストです"},
+                content={"detail": "リクエストできないステータスです"},
                 status_code=400,
             )
 
