@@ -8,48 +8,59 @@
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
+      :footer-props="footerProps"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
-      :footer-props="footerProps"
     >
-      <template v-slot:header.check>
+      <template #[`header.check`]>
         <v-simple-checkbox
           :indeterminate="allSdsCheck"
           :value="allSdsCheck"
           @input="updateAllSdsCheck"
         />
       </template>
-      <template v-slot:item.check="{ item, index }">
+      <template #[`item.check`]="{ item, index }">
         <v-simple-checkbox
           :value="item.check"
           @input="updatesafetyDataSheets(index, $event)"
         />
       </template>
-      <template v-slot:item.name="{ item }">
-        <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
-          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
-          <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
+      <template #[`item.name`]="{ item }">
+        <div class="sds-list-pdf-name" @click="emits('showPdf', item)">
+          <v-icon
+            :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            class="mr-1"
+            >mdi-file-pdf-box</v-icon
+          >
+          <span
+            :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            class="mr-1"
+          >
             {{ omitString(item.name, 20) }}
           </span>
-          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            >mdi-open-in-new</v-icon
+          >
         </div>
       </template>
-      <template v-slot:item.status_id="{ item }">
+      <template #[`item.status_id`]="{ item }">
         <div>
           {{ StatusId.fromStatusId(item.status_id).text }}
         </div>
       </template>
-      <template v-slot:item.created_at="{ item }">
+      <template #[`item.created_at`]="{ item }">
         <div>
           {{ formatToDate(item.created_at) }}
         </div>
       </template>
-      <template v-slot:item.comment="{ item }">
-        <div v-if="item.assistant_log_cannot_analysis" v-html="formatToHtml(item.assistant_log_cannot_analysis[0].comment)">
-        </div>
+      <template #[`item.comment`]="{ item }">
+        <div
+          v-if="item.assistant_log_cannot_analysis"
+          v-html="formatToHtml(item.assistant_log_cannot_analysis[0].comment)"
+        ></div>
         <div v-else></div>
       </template>
-      <template v-slot:item.comment_created_at="{ item }">
+      <template #[`item.comment_created_at`]="{ item }">
         <div>
           {{
             item.assistant_log_cannot_analysis
@@ -64,258 +75,15 @@
 
 <script setup lang="ts">
 import { Sds } from '@/interfaces/model/general/sds';
-import { SdsTable } from '@/views/composables/main/general/useSds';
-import { DateTime } from 'luxon';
 import { PropType } from 'vue';
-
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
-
-export interface CompanySds {
-  id: number;
-  uuid: string;
-  name: string;
-  note: string;
-  admin_note: string;
-  status_id: number;
-  timestamp: number;
-  updated_by: string;
-  sds_id: string;
-  company_id: string;
-  published_at: string | null;
-  revised_at: string | null;
-  created_at: string;
-  deleted_at: string | null;
-  updated_at: string;
-  check?: boolean;
-  sds_section2_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    item_id: number;
-    category_id: number;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    sds_section2_hazard_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section2_id: number;
-      hazard_id: number;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-  }>;
-  sds_section2_label: SdsSection2Label;
-  sds_section8_list: Array<SdsSection8>;
-  sds_section14: {
-    id: number;
-    sds_id: string;
-    un_number: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
-  sds_products: Array<SdsProduct>;
-  assistant_log_cannot_analysis: Array<AssistantLogCannotAnalysis>;
-}
-
-export interface AssistantLogCannotAnalysis {
-  id: number;
-  user_id: string;
-  created_at: string;
-  sds_id: string;
-  comment: string;
-}
-
-export interface SdsSection2Label {
-  id: number;
-  sds_id: string;
-  bomb: boolean;
-  fire: boolean;
-  fire_circle: boolean;
-  gas: boolean;
-  toxic: boolean;
-  corrosion: boolean;
-  exclamation: boolean;
-  health: boolean;
-  environment: boolean;
-  signal_words: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface SdsSection8 {
-  id: number;
-  sds_id: string;
-  skin_protection: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface SdsProduct {
-  id: number;
-  name: string;
-  sds_id: string;
-  sds_section3_list: Array<SdsSection3>;
-  sds_section1_manufacturers: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    name: string;
-    address: string;
-    phone: string;
-    email: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section1_importers: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    name: string;
-    address: string;
-    phone: string;
-    email: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_acgih_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    sds_section3_cas_id: string;
-    category: string;
-    ppm: number;
-    amount: number;
-    other: string;
-    concentration_unit: string;
-    amount_unit: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_jsoh_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    sds_section3_cas_id: string;
-    category_concentration: string;
-    category_dust: string;
-    category_dust_respirable: string;
-    ppm: number;
-    amount: number;
-    other: string;
-    concentration_unit: string;
-    amount_unit: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_dnel_dmel_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    sds_section3_cas_id: string;
-    category_user: string;
-    category_term: string;
-    category_dust_route: string;
-    category_measurement: string;
-    ppm: number;
-    amount: number;
-    other: string;
-    concentration_unit: string;
-    amount_unit: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section15_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    law_id: number;
-    regulation1_id: number;
-    regulation2_id: number;
-    regulation3_id: number;
-    regulation4_id: number;
-    regulation5_id: number;
-    applicable: boolean;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section9_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    condition: string;
-    flash_point: string;
-    physical_condition: string;
-    form: string;
-    measurement_method: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface SdsSection3 {
-  id: number;
-  material_name: string;
-  concentration: string;
-  encs_number: string;
-  ishl_number: string;
-  sds_id: string;
-  sds_product_id: number;
-  cas_list: Array<SdsSection3Cas>;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface SdsSection3Cas {
-  id: number;
-  cas_number: string;
-  sds_id: string;
-  sds_section3_id: number;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface CompanySdsDetail {
-  title: string;
-  items?: Array<CompanySdsDetailItem>;
-}
-export interface CompanySdsDetailItem {
-  type: string;
-  title: string;
-  text: string;
-}
-
-export interface SelectSdsItems {
-  items: Array<CompanySds>;
-  value: boolean;
-}
-export interface SelectSdsItem {
-  item: CompanySds;
-  value: boolean;
-}
+import { CompanySds } from './CompanySdsTable.vue';
 
 const props = defineProps({
   safetyDataSheets: {
     type: Array as PropType<Array<CompanySds>>,
-    default: [
+    default: () => [
       {
         id: 1,
         uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
@@ -343,9 +111,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  pdfBlob: {
-    default: null,
-  },
   pageLength: {
     type: Number,
     default: 1,
@@ -371,7 +136,6 @@ const props = defineProps({
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: CompanySds, index: number): void;
   (e: 'showPdf', item: CompanySds);
-  (e: 'itemSelected', event: SelectSdsItem): void;
   (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
@@ -416,17 +180,7 @@ const footerProps = {
   'items-per-page-text': '行/ページ:',
 };
 
-const overageWarning = (reviseDate: string | undefined): string => {
-  if (!reviseDate) {
-    return '';
-  }
-
-  return new Date().getTime() - DateTime.fromISO(reviseDate) > 157680000 * 1000
-    ? '5年経過'
-    : '';
-};
-
-const isActiveSds = (uuid: String): boolean => {
+const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
 };
 </script>

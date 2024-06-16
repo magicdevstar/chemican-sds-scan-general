@@ -56,11 +56,11 @@
           >
             <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
             <v-select
+              v-model="selectedPdfDisplayOption"
               class="custom-form-item overflow-visible"
               :items="pdfDisplayOptions"
               item-text="name"
               item-value="value"
-              v-model="selectedPdfDisplayOption"
               hide-details
               dense
               outlined
@@ -72,7 +72,7 @@
         <div class="d-flex flex-row fill-height">
           <div
             class="col sds-list-table mr-2"
-            v-bind:class="{
+            :class="{
               'col-12': selectedPdfDisplayOption === 'none',
               'col-6': selectedPdfDisplayOption === 'default',
               'col-8': selectedPdfDisplayOption === 'min',
@@ -81,13 +81,13 @@
           >
             <CompanySdsTable
               class="mt-2"
-              :itemsPerPage.sync="limit"
+              :items-per-page.sync="limit"
               :page.sync="page"
               :total="total"
-              :safetyDataSheets.sync="companyFiles"
-              :allSdsCheck.sync="allSdsCheck"
-              @showSdsDetail="showSdsDetail"
+              :safety-data-sheets.sync="companyFiles"
+              :all-sds-check.sync="allSdsCheck"
               :active-sds="activeSds"
+              @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
               @fetchItems="
                 fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
@@ -96,7 +96,7 @@
           </div>
           <v-card
             class="mt-4 ml-2"
-            v-bind:class="{
+            :class="{
               'd-none': selectedPdfDisplayOption === 'none',
               'col-6': selectedPdfDisplayOption === 'default',
               'col-4': selectedPdfDisplayOption === 'min',
@@ -104,46 +104,46 @@
             }"
           >
             <PdfViewer
-              class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
+              class="sds-pdf-container"
               :pdf="pdfBlob"
-              :fileName="pdfName"
-              :pdpageScalefApp="pdpageScalefApp"
+              :file-name="pdfName"
+              :pdpage-scalef-app="pdpageScalefApp"
             />
           </v-card>
         </div>
       </div>
 
       <BottomSheet
-        :selectedSdses="selectedSdses"
-        :isDownloadable="false"
+        :selected-sdses="selectedSdses"
+        :is-downloadable="false"
         @delete="deleteSelectedSds"
       />
     </v-main>
 
     <SdsTableDrawer
       v-if="showSdsDetailView"
-      :isEditing.sync="isEditing"
-      :isLoadingSds="isLoadingSds"
-      :statusList="statusList"
-      :showSdsDetailView.sync="showSdsDetailView"
+      :is-editing.sync="isEditing"
+      :is-loading-sds="isLoadingSds"
+      :status-list="statusList"
+      :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
-      :statusId.sync="sdsDetailItem.status_id"
-      :publishedAt.sync="sdsDetailItem.published_at"
-      :revisedAt.sync="sdsDetailItem.revised_at"
-      :createdAt="sdsDetailItem.created_at"
-      :updatedAt="sdsDetailItem.updated_at"
+      :status-id.sync="sdsDetailItem.status_id"
+      :published-at.sync="sdsDetailItem.published_at"
+      :revised-at.sync="sdsDetailItem.revised_at"
+      :created-at="sdsDetailItem.created_at"
+      :updated-at="sdsDetailItem.updated_at"
       :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
-      :adminNote.sync="sdsDetailItem.admin_note"
-      :unNumber.sync="sdsDetailItem.sds_section14.un_number"
-      :hasPrevSds="hasPrevSds"
-      :hasNextSds="hasNextSds"
-      :productFormItems.sync="productFormItems"
-      :materialFormItems="[]"
-      :casFormItems="[]"
+      :admin-note.sync="sdsDetailItem.admin_note"
+      :un-number.sync="sdsDetailItem.sds_section14.un_number"
+      :has-prev-sds="hasPrevSds"
+      :has-next-sds="hasNextSds"
+      :product-form-items.sync="productFormItems"
+      :material-form-items="[]"
+      :cas-form-items="[]"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @deleteCompanySds="deleteSds(sdsDetailItem.uuid)"
@@ -173,7 +173,6 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -206,7 +205,7 @@ export default defineComponent({
       next();
     }
   },
-  setup(props) {
+  setup() {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -224,10 +223,12 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const activeSds = ref<Sds>();
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     watch(allSdsCheck, (next, prev) => {
       companyFiles.value.forEach((row) => (row.check = next));
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     watch(selectedPdfDisplayOption, (next, prev) => {
       if (next === 'none') {
         activeSds.value = undefined;
