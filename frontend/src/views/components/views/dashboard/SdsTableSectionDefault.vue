@@ -160,7 +160,7 @@
                         class="ma-1"
                         small
                         label
-                        :close="isEditing"
+                        :close="isEditing && isOwnDepartment(department.uuid)"
                         @click:close="removeDepartmentId(department.uuid)"
                       >
                         {{ department.name }}
@@ -663,6 +663,12 @@ const exportCreateSimple = (sdsId: string) => {
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
+
+const isOwnDepartment = (departmentId: string): boolean => {
+  const userDepartments = readUserProfile(store).departments;
+  return userDepartments.some((userDepartment) => userDepartment.uuid === departmentId);
+}
+
 const selectedDepartments = ref<Department[]>([...props.departments]);
 
 onMounted(async () => {
