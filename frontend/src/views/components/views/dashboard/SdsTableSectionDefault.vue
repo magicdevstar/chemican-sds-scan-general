@@ -133,15 +133,14 @@
                     >
                       <v-autocomplete
                         :rules="[]"
-                        :items="selectableDepartments"
+                        :items="companyDepartments"
                         v-model="selectedDepartments"
                         @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
                         hide-data
-                        deletable-chips
-                        hide-selected
                         item-text="name"
                         item-value="uuid"
+                        :item-disabled="handleDepartmentItemDisabled"
                         outlined
                         dense
                         label="担当部署"
@@ -149,7 +148,6 @@
                         placeholder="担当部署を追加"
                         prepend-inner-icon="mdi-account-multiple-outline"
                         return-object
-                        clearable
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
@@ -350,7 +348,6 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref } from 'vue';
-import { readDepartments, readUserProfile } from '@/store/main/getters';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
@@ -459,6 +456,7 @@ const props = defineProps({
   },
 });
 
+const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 
 const isValid = ref<boolean>(false);
@@ -617,7 +615,7 @@ const getJoinedTagName = (index: number) => {
   return tag ? tag.name : '';
 };
 
-const { getCompanyDepartments, selectableDepartments } = useDepartmentComposable();
+const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {
@@ -664,9 +662,8 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
-const isOwnDepartment = (departmentId: string): boolean => {
-  const userDepartments = readUserProfile(store).departments;
-  return userDepartments.some((userDepartment) => userDepartment.uuid === departmentId);
+const handleDepartmentItemDisabled = (item: Department) => {
+  return !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
 }
 
 const selectedDepartments = ref<Department[]>([...props.departments]);
@@ -686,5 +683,11 @@ onMounted(async () => {
     pointer-events: none;
     color: rgba(0, 0, 0, 0.26);
   }
+}
+.v-select-list ::v-deep(.v-list-item--disabled) {
+  .v-icon, .v-list-item__title {
+    color: #757575 !important;
+  }
+  opacity: 0.3 !important;
 }
 </style>
