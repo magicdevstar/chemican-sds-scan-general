@@ -22,6 +22,7 @@ from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment
+from app.models.assistant_log_reconfirmation import AssistantLogReconfirmation
 from app.models.company import Company
 from app.models.department import Department
 from app.models.department_user import DepartmentUser
@@ -4679,6 +4680,8 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(AssistantLogAssort).delete()
 
+    db.query(AssistantLogReconfirmation).delete()
+
     db.query(AssistantLogCannotAnalysis).delete()
 
     db.query(AssistantLogCrossCheckComment).delete()
@@ -4779,6 +4782,8 @@ def teardown(db: Session, worker_id):
     db.query(AssistantLogCrossCheckComment).delete()
 
     db.query(AssistantLogAssort).delete()
+
+    db.query(AssistantLogReconfirmation).delete()
 
     db.query(AssistantLogCannotAnalysis).delete()
 

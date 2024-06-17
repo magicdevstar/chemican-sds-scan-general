@@ -2,11 +2,9 @@ import base64
 import datetime
 import os
 import re
-import time
 import traceback
 import uuid
 from typing import Any, List, Optional
-
 import requests
 from app import crud, schemas
 from app.api import deps
@@ -15,12 +13,14 @@ from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.models.company import Company
-from app.models.department_user import DepartmentUser
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_status, create_new_contact)
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_status,
+    create_new_contact,
+)
 from app.plugin.slack import sendSlackNotification
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
@@ -28,14 +28,21 @@ from app.schemas.sds import SdsCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
-from app.schemas.sds_tag import (SdsTagBase, SdsTagCreate, SdsTagRequest,
-                                 SdsTagUpdate)
+from app.schemas.sds_tag import SdsTagCreate
 from app.schemas.sds_type import SdsTypeCreate
-from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.tag import TagCreate
+from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
-                     HTTPException, Path, Query, Request)
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    Form,
+    HTTPException,
+    Path,
+    Query,
+)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -1807,6 +1814,7 @@ def get_company_sdses(
     order_by_created_at: str = Query(default=''),
     order_by_revised_at: str = Query(default=''),
     order_by_name: str = Query(default=''),
+    order_by_status: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
@@ -1824,6 +1832,7 @@ def get_company_sdses(
     has_section14: bool = Query(default=False),
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
+    has_assistant_log_reconfirmation: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
@@ -1842,6 +1851,7 @@ def get_company_sdses(
             order_by_created_at=order_by_created_at,
             order_by_revised_at=order_by_revised_at,
             order_by_name=order_by_name,
+            order_by_status=order_by_status,
             limit=limit,
             skip=page * limit,
             keyword_list=keyword_list,
@@ -1857,6 +1867,7 @@ def get_company_sdses(
             has_section14=has_section14,
             has_section15=has_section15,
             has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+            has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
             is_order_by_desc=True,
         )
 
@@ -2024,7 +2035,7 @@ async def get_sds_export(
                 sds_uuid_list,
                 character_code,
             )
-            
+
         else:
             return JSONResponse(
                 status_code=400,
