@@ -84,9 +84,9 @@
               :items-per-page.sync="limit"
               :page.sync="page"
               :total="total"
-              :safety-data-sheets.sync="companyFiles"
+              :safety-data-sheets.sync="reconfirmationSds"
               :all-sds-check.sync="allSdsCheck"
-              :active-sds="activeSds"
+              :active-sds-id="activeSdsId"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
               @fetchItems="
@@ -123,6 +123,10 @@
 
     <SdsTableDrawer
       v-if="showSdsDetailView"
+      :uuid="sdsDetailItem.uuid"
+      :file-tags="sdsDetailItem.tags"
+      :departments="sdsDetailItem.departments"
+
       :is-editing.sync="isEditing"
       :is-loading-sds="isLoadingSds"
       :status-list="statusList"
@@ -148,7 +152,39 @@
       @showNextSds="showNextSds"
       @deleteCompanySds="deleteSds(sdsDetailItem.uuid)"
       @cancelEdit="fetchCompanySds(sdsDetailItem.uuid)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(activeSdsId)"
     />
+    <v-dialog v-model="reanalysisSdsModalShow" width="500">
+      <v-card>
+        <v-card-title>
+          <span class="text-h5 mb-2">再データ化依頼</span>
+        </v-card-title>
+        <v-card-text>
+          <p class="mb-3">問題のあった項目、不足点を記入してください</p>
+
+          <v-textarea
+            v-model="reanalysisSdsComment.comment"
+            outlined
+            name="input"
+            hide-details="auto"
+          ></v-textarea>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn color="gray" text @click="closeReanalysisSdsModal">
+            キャンセル
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            :disabled="reanalysisSdsComment.comment === ''"
+            color="primary"
+            text
+            @click="reanalysisSds()"
+          >
+            再データ化依頼
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -162,12 +198,12 @@ import {
   watch,
 } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
-
-import { Sds } from '@/interfaces/model/general/sds';
+import { ReconfirmationSds, Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
+  dispatchCreateReanalysisSds,
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
   dispatchGetCompanySdsPdf,
@@ -177,7 +213,7 @@ import {
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableCannotAnalysis.vue';
+import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableReconfirmation.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import { NewSds } from '@/lib/constructor/model/general/sds';
@@ -212,6 +248,7 @@ export default defineComponent({
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const companyFiles = ref<CompanySds[]>([]);
+    const reconfirmationSds = ref<ReconfirmationSds[]>([]); // SDS一覧表示用データ
     const keywordList = ref<string[]>([]);
     const total = ref<number>(0);
     const page = ref<number>(1);
@@ -221,21 +258,34 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const activeSds = ref<Sds>();
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    watch(allSdsCheck, (next, prev) => {
-      companyFiles.value.forEach((row) => (row.check = next));
+    const activeSdsId = ref<string>('');
+    const reanalysisSdsModalShow = ref<boolean>(false);
+    const reanalysisSdsComment = ref<{
+      comment: string;
+      sds_id: string;
+    }>({
+      comment: '',
+      sds_id: '',
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    watch(selectedPdfDisplayOption, (next, prev) => {
+    watch(allSdsCheck, (next) => {
+      reconfirmationSds.value.forEach((row) => (row.check = next));
+    });
+
+    watch(selectedPdfDisplayOption, (next) => {
       if (next === 'none') {
-        activeSds.value = undefined;
+        activeSdsId.value = '';
+      }
+    });
+
+    watch(showSdsDetailView, (next) => {
+      if (next === false) {
+        activeSdsId.value = '';
       }
     });
 
     const selectedSdses = computed(() => {
+      // TODO: 今のところ下部メニューでSdsを使わざるをえない。データがずれるため、処理を見直す
       return companyFiles.value.filter((row) => row.check === true);
     });
 
@@ -279,24 +329,25 @@ export default defineComponent({
     });
 
     const hasNextSds = computed((): boolean => {
-      return currentIndex.value < companyFiles.value.length - 1;
+      return currentIndex.value < reconfirmationSds.value.length - 1;
     });
 
     const showPrevSds = async (): Promise<void> => {
       const index = currentIndex.value - 1;
 
-      showSdsDetail(companyFiles.value[index], index);
+      showSdsDetail(reconfirmationSds.value[index], index);
     };
 
     const showNextSds = async (): Promise<void> => {
       const index = currentIndex.value + 1;
 
-      showSdsDetail(companyFiles.value[index], index);
+      showSdsDetail(reconfirmationSds.value[index], index);
     };
 
-    const showSdsDetail = async (item: any, index: number): Promise<void> => {
+    const showSdsDetail = async (item: ReconfirmationSds, index: number): Promise<void> => {
       // 一旦ビューを出す
       showSdsDetailView.value = true;
+      activeSdsId.value = item.uuid;
       isLoadingSds.value = true;
 
       await fetchCompanySds(item.uuid);
@@ -318,13 +369,13 @@ export default defineComponent({
       isLoadingSds.value = false;
     };
 
-    const showPdf = async (item): Promise<void> => {
+    const showPdf = async (item: ReconfirmationSds): Promise<void> => {
       await fetchPdfData(item.uuid);
 
       selectedPdfDisplayOption.value = 'max';
       showSdsDetailView.value = false;
       pdfName.value = item.name;
-      activeSds.value = item;
+      activeSdsId.value = item.uuid;
     };
 
     const pdpageScalefApp = computed((): string => {
@@ -359,14 +410,18 @@ export default defineComponent({
 
     const fetchCompanySdses = async (): Promise<void> => {
       companyFiles.value.splice(0);
+      reconfirmationSds.value.splice(0);
 
       const res = await dispatchGetCompanySdses(store, {
         companyId: store.state.main.company.uuid,
         limit: limit.value,
         page: page.value - 1,
         keywordList: keywordList.value,
-        statusIdList: [StatusId.ERROR.value],
-        sortState: null,
+        statusIdList: [
+          StatusId.ERROR.value,
+          StatusId.ERROR_RECONFIRMATION.value,
+        ],
+        sortState: { status: 'desc' },
         userIdList: [],
         tagIdList: [],
         departmentIdList: [],
@@ -382,12 +437,46 @@ export default defineComponent({
         hasSection14: false,
         hasSection15: false,
         hasAssistantLogCannotAnalysis: true,
+        hasAssistantLogReconfirmation: true,
       });
       if (res) {
         companyFiles.value.splice(0);
         companyFiles.value.push(
           ...res.data.sdses.map((x) => {
             return { ...x, check: false };
+          })
+        );
+        reconfirmationSds.value.splice(0);
+        reconfirmationSds.value.push(
+          ...res.data.sdses.map((sds) => {
+            let comment = '';
+            let comment_created_at = '';
+            if (
+              sds.status_id === StatusId.ERROR.value &&
+              sds.assistant_log_cannot_analysis &&
+              sds.assistant_log_cannot_analysis.length > 0
+            ) {
+              comment = sds.assistant_log_cannot_analysis[0].comment;
+              comment_created_at =
+                sds.assistant_log_cannot_analysis[0].created_at;
+            } else if (
+              sds.status_id === StatusId.ERROR_RECONFIRMATION.value &&
+              sds.assistant_log_reconfirmation &&
+              sds.assistant_log_reconfirmation.length > 0
+            ) {
+              comment = sds.assistant_log_reconfirmation[0].comment;
+              comment_created_at =
+                sds.assistant_log_reconfirmation[0].created_at;
+            }
+            return {
+              check: false,
+              name: sds.name,
+              uuid: sds.uuid,
+              status_id: sds.status_id,
+              created_at: sds.created_at,
+              comment: comment,
+              comment_created_at: comment_created_at,
+            };
           })
         );
       }
@@ -399,7 +488,10 @@ export default defineComponent({
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
         keywordList: keywordList.value,
-        statusIdList: [StatusId.ERROR.value],
+        statusIdList: [
+          StatusId.ERROR.value,
+          StatusId.ERROR_RECONFIRMATION.value,
+        ],
       });
       if (res) {
         total.value = res.data.total;
@@ -451,6 +543,30 @@ export default defineComponent({
       }
     };
 
+    const openReanalysisSdsModal = (sdsId: string): void => {
+      reanalysisSdsModalShow.value = true;
+      reanalysisSdsComment.value = {
+        comment: '',
+        sds_id: sdsId,
+      };
+    };
+    const closeReanalysisSdsModal = (): void => {
+      reanalysisSdsModalShow.value = false;
+    };
+
+    const reanalysisSds = async (): Promise<void> => {
+      const payload = {
+        sdsId: reanalysisSdsComment.value.sds_id,
+        comment: reanalysisSdsComment.value.comment,
+      };
+      await dispatchCreateReanalysisSds(store, payload);
+      closeReanalysisSdsModal();
+      await fetchCompanySdses();
+      await fetchCompanySdsesCount();
+      await fetchCompanySdsesCountWithCondition();
+      await fetchCompanySds(reanalysisSdsComment.value.sds_id);
+    };
+
     onMounted(async (): Promise<void> => {
       window.onbeforeunload = confirmSave;
 
@@ -471,6 +587,7 @@ export default defineComponent({
       pdfDisplayOptions,
       sdsDetailItem,
       companyFiles,
+      reconfirmationSds,
       isLoadingSdses,
       isLoadingSds,
       isEditing,
@@ -493,8 +610,13 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       fetchCompanySds,
       fetchPdfData,
-      activeSds,
+      activeSdsId,
       selectedSdses,
+      reanalysisSdsModalShow,
+      openReanalysisSdsModal,
+      closeReanalysisSdsModal,
+      reanalysisSdsComment,
+      reanalysisSds,
     };
   },
 });

@@ -137,6 +137,7 @@ export class StatusId {
   static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中', '編集中');
   static readonly COMPLETED = new StatusId(80000, '完了', '完了', '完了');
   static readonly ERROR = new StatusId(90000, '分析不可', '分析不可', '分析不可');
+  static readonly ERROR_RECONFIRMATION = new StatusId(91000, '要確認', '要確認', '要確認');
 
   private constructor(
     readonly value: number,
@@ -172,6 +173,7 @@ export class StatusId {
       StatusId.PROCESSED.value,
       StatusId.COMPLETED.value,
       StatusId.ERROR.value,
+      StatusId.ERROR_RECONFIRMATION.value,
     ];
   }
 

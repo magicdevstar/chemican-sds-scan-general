@@ -899,6 +899,7 @@ export const actionsMain = {
       hasSection14: boolean;
       hasSection15: boolean;
       hasAssistantLogCannotAnalysis: boolean;
+      hasAssistantLogReconfirmation: boolean;
     }
   ) {
     try {
@@ -924,7 +925,8 @@ export const actionsMain = {
         payload.hasSection9,
         payload.hasSection14,
         payload.hasSection15,
-        payload.hasAssistantLogCannotAnalysis
+        payload.hasAssistantLogCannotAnalysis,
+        payload.hasAssistantLogReconfirmation
       );
 
       return response;

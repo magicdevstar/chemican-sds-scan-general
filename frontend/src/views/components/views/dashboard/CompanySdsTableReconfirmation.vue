@@ -25,8 +25,15 @@
           @input="updatesafetyDataSheets(index, $event)"
         />
       </template>
-      <template #[`item.name`]="{ item }">
-        <div class="sds-list-pdf-name" @click="emits('showPdf', item)">
+      <template #[`item.name`]="{ item, index }">
+        <div
+          class="sds-list-pdf-name"
+          @click="
+            item.statsu_id === StatusId.ERROR_RECONFIRMATION.value
+              ? emits('showSdsDetail', item, index)
+              : emits('showPdf', item)
+          "
+        >
           <v-icon
             :class="{ 'primary--text': isActiveSds(item.uuid) }"
             class="mr-1"
@@ -54,18 +61,13 @@
         </div>
       </template>
       <template #[`item.comment`]="{ item }">
-        <div
-          v-if="item.assistant_log_cannot_analysis"
-          v-html="formatToHtml(item.assistant_log_cannot_analysis[0].comment)"
-        ></div>
+        <div v-if="item.comment" v-html="formatToHtml(item.comment)"></div>
         <div v-else></div>
       </template>
       <template #[`item.comment_created_at`]="{ item }">
         <div>
           {{
-            item.assistant_log_cannot_analysis
-              ? formatToDate(item.assistant_log_cannot_analysis[0].created_at)
-              : ''
+            item.comment_created_at ? formatToDate(item.comment_created_at) : ''
           }}
         </div>
       </template>
@@ -74,46 +76,24 @@
 </template>
 
 <script setup lang="ts">
-import { Sds } from '@/interfaces/model/general/sds';
+import { ReconfirmationSds, Sds } from '@/interfaces/model/general/sds';
 import { PropType } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
-import { CompanySds } from './CompanySdsTable.vue';
 
+// 要確認SDS用のSDS一覧ビュー
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanySds>>,
-    default: () => [
-      {
-        id: 1,
-        uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-        name: 'ethanol.pdf',
-        note: 'メモ',
-        admin_note: 'メモ',
-        timestamp: 1560000000,
-        status_id: 10000,
-        company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-        user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
-        check: false,
-        published_at: '2022-10-03',
-        revised_at: '2022-10-03',
-        created_at: '2022-10-03T06:40:48.580289',
-        updated_at: '2022-10-03T06:40:48.580289',
-        deleted_at: null,
-      },
-    ],
+    type: Array as PropType<Array<ReconfirmationSds>>,
+    required: true,
   },
   total: {
     type: Number,
-    default: 1,
+    required: true,
   },
   allSdsCheck: {
     type: Boolean,
     default: false,
-  },
-  pageLength: {
-    type: Number,
-    default: 1,
   },
   page: {
     type: Number,
@@ -127,16 +107,16 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  activeSds: {
-    type: Object as PropType<Sds>,
+  activeSdsId: {
+    type: String,
     default: undefined,
   },
 });
 
 const emits = defineEmits<{
-  (e: 'showSdsDetail', item: CompanySds, index: number): void;
-  (e: 'showPdf', item: CompanySds);
-  (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
+  (e: 'showSdsDetail', item: ReconfirmationSds, index: number): void;
+  (e: 'showPdf', item: ReconfirmationSds);
+  (e: 'update:safetyDataSheets', event: Array<ReconfirmationSds>): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
@@ -181,6 +161,6 @@ const footerProps = {
 };
 
 const isActiveSds = (uuid: string): boolean => {
-  return uuid === props.activeSds?.uuid;
+  return uuid === props.activeSdsId;
 };
 </script>

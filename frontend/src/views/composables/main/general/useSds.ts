@@ -34,7 +34,7 @@ export const useSdsComposable = (): any => {
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const companyUploadUsers: Ref<Array<User>> = ref<Array<User>>([]);
-  
+
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
     keywordList: string[];
@@ -113,6 +113,7 @@ export const useSdsComposable = (): any => {
     hasSection14: boolean;
     hasSection15: boolean;
     hasAssistantLogCannotAnalysis: boolean;
+    hasAssistantLogReconfirmation: boolean;
   }): Promise<void> => {
     sdses.value.splice(0);
 
@@ -138,6 +139,7 @@ export const useSdsComposable = (): any => {
       hasSection14: data.hasSection14,
       hasSection15: data.hasSection15,
       hasAssistantLogCannotAnalysis: data.hasAssistantLogCannotAnalysis,
+      hasAssistantLogReconfirmation: data.hasAssistantLogReconfirmation,
     });
     if (res) {
       sdses.value.push(

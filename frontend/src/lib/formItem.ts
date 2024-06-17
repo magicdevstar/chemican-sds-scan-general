@@ -66,6 +66,11 @@ export const statusList: Array<FormItem> = [
   // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
   // { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
+  {
+    value: StatusId.ERROR_RECONFIRMATION.value,
+    text: StatusId.ERROR_RECONFIRMATION.text,
+    disabled: true,
+  },
 ];
 
 export const pdfDisplayOptions: Array<{
@@ -199,10 +204,12 @@ export const temparatureUnitList: Array<{
   value: number;
   text: string;
 }> = [
-  ...TemparatureUnitId.values().filter((item) => item.value != 0).map((item) => ({
-    text: item.text,
-    value: item.value,
-  })),
+  ...TemparatureUnitId.values()
+    .filter((item) => item.value != 0)
+    .map((item) => ({
+      text: item.text,
+      value: item.value,
+    })),
 ];
 
 export const section9InequalityList: Array<FormItem> = [
@@ -279,34 +286,42 @@ export const lawList = LawId.values().map((x: LawId) => {
   };
 });
 
-export const regulation1List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 2).map((x: RegulationId) => {
-  return {
-    value: x.value,
-    text: x.text,
-    lawId: x.lawId,
-  };
-});
+export const regulation1List = RegulationId.values()
+  .filter((v) => ((v.value / 100000000) | 0) === 2)
+  .map((x: RegulationId) => {
+    return {
+      value: x.value,
+      text: x.text,
+      lawId: x.lawId,
+    };
+  });
 
-export const regulation2List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 3).map((x: RegulationId) => {
-  return {
-    value: x.value,
-    text: x.text,
-    lawId: x.lawId,
-  };
-});
+export const regulation2List = RegulationId.values()
+  .filter((v) => ((v.value / 100000000) | 0) === 3)
+  .map((x: RegulationId) => {
+    return {
+      value: x.value,
+      text: x.text,
+      lawId: x.lawId,
+    };
+  });
 
-export const regulation3List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 4).map((x: RegulationId) => {
-  return {
-    value: x.value,
-    text: x.text,
-    lawId: x.lawId,
-  };
-});
+export const regulation3List = RegulationId.values()
+  .filter((v) => ((v.value / 100000000) | 0) === 4)
+  .map((x: RegulationId) => {
+    return {
+      value: x.value,
+      text: x.text,
+      lawId: x.lawId,
+    };
+  });
 
-export const regulation4List = RegulationId.values().filter((v) => (v.value / 100000000 | 0) === 5).map((x: RegulationId) => {
-  return {
-    value: x.value,
-    text: x.text,
-    lawId: x.lawId,
-  };
-});
+export const regulation4List = RegulationId.values()
+  .filter((v) => ((v.value / 100000000) | 0) === 5)
+  .map((x: RegulationId) => {
+    return {
+      value: x.value,
+      text: x.text,
+      lawId: x.lawId,
+    };
+  });

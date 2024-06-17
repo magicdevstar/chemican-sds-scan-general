@@ -435,3 +435,13 @@ export type AssistantLogCrossCheck = {
   ended_at: string | null
   deleted_at: string | null;
 }
+
+export type ReconfirmationSds = {
+  check: boolean;
+  name: string;
+  uuid: string;
+  status_id: number;
+  created_at: string;
+  comment: string;
+  comment_created_at: string;
+};

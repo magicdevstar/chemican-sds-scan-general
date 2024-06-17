@@ -1,4 +1,6 @@
 import { UserResponse } from '@/interfaces/api/general/user';
+import { AssistantLogCannotAnalysis } from '@/interfaces/model/general/assistant_log_cannot_analysis';
+import { AssistantLogReconfirmation } from '@/interfaces/model/general/assistant_log_reconfirmation';
 import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
 
@@ -497,7 +499,7 @@ export interface UpdateCompanySdsRequestBody {
       regulation5_id: number;
       applicable: boolean;
       text: string;
-      deleted_at: string | null;      
+      deleted_at: string | null;
       material_list: Array<{
         id: number;
         sds_id: string;
@@ -823,7 +825,7 @@ export interface CompanySdsShowResponse {
         regulation2_id: number;
         regulation3_id: number;
         regulation4_id: number;
-        regulation5_id: number;        
+        regulation5_id: number;
         applicable: boolean;
         text: string;
         created_at: string;
@@ -1219,7 +1221,9 @@ export interface CompanySdsIndexResponse {
       updated_at: string;
       deleted_at: string | null;
     };
-    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>; 
+    assistant_log_cross_checks: Array<CompanySdsIndexResponseUnitAssistantLog>;
+    assistant_log_cannot_analysis?: Array<AssistantLogCannotAnalysis>;
+    assistant_log_reconfirmation?: Array<AssistantLogReconfirmation>;
     tags: Array<TagResponse>
   }>;
 }

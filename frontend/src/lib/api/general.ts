@@ -242,7 +242,8 @@ export const generalApi = {
     hasSection9: boolean,
     hasSection14: boolean,
     hasSection15: boolean,
-    hasAssistantLogCannotAnalysis: boolean
+    hasAssistantLogCannotAnalysis: boolean,
+    hasAssistantLogReconfirmation: boolean
   ) {
     const query = qs.stringify(
       {
@@ -255,6 +256,7 @@ export const generalApi = {
         order_by_created_at: sortState?.created_at,
         order_by_revised_at: sortState?.revised_at,
         order_by_name: sortState?.name,
+        order_by_status: sortState?.status,
         keyword_list: keywordList,
         has_product: hasProduct,
         has_section1: hasSection1,
@@ -268,6 +270,7 @@ export const generalApi = {
         has_section14: hasSection14,
         has_section15: hasSection15,
         has_assistant_log_cannot_analysis: hasAssistantLogCannotAnalysis,
+        has_assistant_log_reconfirmation: hasAssistantLogReconfirmation,
       },
       { indices: false }
     );
