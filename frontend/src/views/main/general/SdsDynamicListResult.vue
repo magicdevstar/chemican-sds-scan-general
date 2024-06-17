@@ -652,6 +652,7 @@
           }">
             <DynamicListResultTable class="mt-2" 
             :sort-state="sortState"
+            :on-click-product-name="onClickProductName"
             :toggle-sort="toggleSort" :itemsPerPage.sync="limit" :page.sync="page" :total="total"
               :safetyDataSheets.sync="companyFiles" :isLoading="isLoadingSdses" :active-sds="activeSds"
               @showSdsDetail="showSdsDetail" @showPdf="showPdf" @fetchItems="fetchDynamicListResults" />
@@ -2037,6 +2038,11 @@ export default defineComponent({
         : '';
     };
 
+    const onClickProductName = (name: string): void => {
+      filterCriteria.value.productName = name;
+      applyFilters();
+    };
+
     const toggleSort = (column: string): void => {
       if (sortState.value[column] === 'none') {
         sortState.value[column] = 'asc';
@@ -2237,6 +2243,7 @@ export default defineComponent({
       filteredUsers,
       filteredTags,
       filteredDepartments,
+      onClickProductName,
       StatusId,
       P
     };
