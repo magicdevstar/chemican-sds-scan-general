@@ -5,8 +5,9 @@ from typing import List, Optional
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
-from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Department, MLaw,
-                        MRegulation, Sds, SdsDepartment, SdsProduct, SdsSection1Importer,
+from app.models import (AssistantLog, AssistantLogCrossCheck, Company,
+                        Department, MLaw, MRegulation, Sds, SdsDepartment,
+                        SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
                         SdsSection3Cas, SdsSection3Material, SdsSection8,
@@ -17,8 +18,8 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Departmen
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
-                        SdsSection15Material, SdsSectionUpdatedByAi, SdsType,
-                        User, SdsTag)
+                        SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
+                        SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -725,6 +726,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
             deleted_at=obj_in.deleted_at,
+            assessed_at=obj_in.assessed_at,
             sds_products=[
                 SdsProduct(
                     name=p.name,
@@ -1030,6 +1032,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
                 deleted_at=obj_in.deleted_at,
+                assessed_at=obj_in.assessed_at,
                 sds_products=[
                     SdsProduct(
                         name=p.name,
