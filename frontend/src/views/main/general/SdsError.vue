@@ -86,7 +86,7 @@
               :total="total"
               :safety-data-sheets.sync="reconfirmationSds"
               :all-sds-check.sync="allSdsCheck"
-              :active-sds-id="activeSdsId"
+              :active-sds-id="activeSds.uuid"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
               @fetchItems="
@@ -123,26 +123,25 @@
 
     <SdsTableDrawer
       v-if="showSdsDetailView"
-      :uuid="sdsDetailItem.uuid"
-      :file-tags="sdsDetailItem.tags"
-      :departments="sdsDetailItem.departments"
-
+      :uuid="activeSds.uuid"
+      :file-tags="activeSds.tags"
+      :departments="activeSds.departments"
       :is-editing.sync="isEditing"
       :is-loading-sds="isLoadingSds"
       :status-list="statusList"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
-      :status-id.sync="sdsDetailItem.status_id"
-      :published-at.sync="sdsDetailItem.published_at"
-      :revised-at.sync="sdsDetailItem.revised_at"
-      :created-at="sdsDetailItem.created_at"
-      :updated-at="sdsDetailItem.updated_at"
-      :name.sync="sdsDetailItem.name"
-      :check="sdsDetailItem.check"
-      :products.sync="sdsDetailItem.sds_products"
-      :note.sync="sdsDetailItem.note"
-      :admin-note.sync="sdsDetailItem.admin_note"
-      :un-number.sync="sdsDetailItem.sds_section14.un_number"
+      :status-id.sync="activeSds.status_id"
+      :published-at.sync="activeSds.published_at"
+      :revised-at.sync="activeSds.revised_at"
+      :created-at="activeSds.created_at"
+      :updated-at="activeSds.updated_at"
+      :name.sync="activeSds.name"
+      :check="activeSds.check"
+      :products.sync="activeSds.sds_products"
+      :note.sync="activeSds.note"
+      :admin-note.sync="activeSds.admin_note"
+      :un-number.sync="activeSds.sds_section14.un_number"
       :has-prev-sds="hasPrevSds"
       :has-next-sds="hasNextSds"
       :product-form-items.sync="productFormItems"
@@ -150,9 +149,9 @@
       :cas-form-items="[]"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
-      @deleteCompanySds="deleteSds(sdsDetailItem.uuid)"
-      @cancelEdit="fetchCompanySds(sdsDetailItem.uuid)"
-      @openReanalysisSdsModal="openReanalysisSdsModal(activeSdsId)"
+      @deleteCompanySds="deleteSds(activeSds.uuid)"
+      @cancelEdit="fetchCompanySds(activeSds.uuid)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(activeSds.uuid)"
     />
     <v-dialog v-model="reanalysisSdsModalShow" width="500">
       <v-card>
@@ -189,16 +188,8 @@
 </template>
 
 <script lang="ts">
-import {
-  computed,
-  defineComponent,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue';
+import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
-import { ReconfirmationSds, Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
@@ -216,11 +207,55 @@ import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableReconfirmation.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import { NewSds } from '@/lib/constructor/model/general/sds';
+import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 
-interface CompanySds extends Sds {
-  check: boolean;
-}
+const DefaultReconfirmationSds: ReconfirmationSds = {
+  check: false,
+  comment: '',
+  comment_created_at: '',
+  departments: [],
+  tags: [],
+  created_user: null,
+  dynamic_list_result: [],
+  sds_section8_list: [],
+  sds_section14: {
+    id: 0,
+    sds_id: '',
+    un_number: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  },
+  sds_products: [],
+  sds_type: {
+    id: 0,
+    sds_id: '',
+    language_id: 0,
+    is_embedded: false,
+    fee: 0,
+    comment: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  },
+  assistant_log_cross_checks: [],
+  id: 0,
+  uuid: '',
+  replaced_name: '',
+  name: '',
+  note: '',
+  admin_note: '',
+  status_id: 0,
+  timestamp: 0,
+  created_by: '',
+  updated_by: '',
+  company_id: '',
+  published_at: null,
+  revised_at: null,
+  created_at: '',
+  deleted_at: null,
+  updated_at: '',
+};
 
 export default defineComponent({
   components: {
@@ -247,7 +282,6 @@ export default defineComponent({
     const selectedPdfDisplayOption = ref<string>('none');
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
-    const companyFiles = ref<CompanySds[]>([]);
     const reconfirmationSds = ref<ReconfirmationSds[]>([]); // SDS一覧表示用データ
     const keywordList = ref<string[]>([]);
     const total = ref<number>(0);
@@ -258,7 +292,7 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const activeSdsId = ref<string>('');
+    const activeSds = ref<ReconfirmationSds>(DefaultReconfirmationSds);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const reanalysisSdsComment = ref<{
       comment: string;
@@ -274,46 +308,22 @@ export default defineComponent({
 
     watch(selectedPdfDisplayOption, (next) => {
       if (next === 'none') {
-        activeSdsId.value = '';
+        activeSds.value = DefaultReconfirmationSds;
       }
     });
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
-        activeSdsId.value = '';
+        activeSds.value = DefaultReconfirmationSds;
       }
     });
 
     const selectedSdses = computed(() => {
-      // TODO: 今のところ下部メニューでSdsを使わざるをえない。データがずれるため、処理を見直す
-      return companyFiles.value.filter((row) => row.check === true);
+      return reconfirmationSds.value.filter((row) => row.check === true);
     });
 
-    const sdsDetailItem = reactive<CompanySds>({ ...NewSds, check: false });
-
-    const bindSdsData = (item: CompanySds): void => {
-      sdsDetailItem.check = item.check;
-
-      sdsDetailItem.id = item.id;
-      sdsDetailItem.name = item.name;
-      sdsDetailItem.uuid = item.uuid;
-      sdsDetailItem.updated_by = item.updated_by;
-      sdsDetailItem.timestamp = item.timestamp;
-      sdsDetailItem.note = item.note;
-      sdsDetailItem.admin_note = item.admin_note;
-      sdsDetailItem.status_id = item.status_id;
-      sdsDetailItem.company_id = item.company_id;
-      sdsDetailItem.published_at = item.published_at;
-      sdsDetailItem.revised_at = item.revised_at;
-
-      sdsDetailItem.sds_section14 = item.sds_section14;
-      sdsDetailItem.sds_products = item.sds_products;
-
-      sdsDetailItem.created_at = item.created_at;
-      sdsDetailItem.updated_at = item.updated_at;
-      sdsDetailItem.deleted_at = item.deleted_at;
-
-      sdsDetailItem.sds_products = item.sds_products;
+    const bindSdsData = (item: ReconfirmationSds): void => {
+      activeSds.value = item;
     };
 
     const resetPagenation = (): void => {
@@ -344,11 +354,14 @@ export default defineComponent({
       showSdsDetail(reconfirmationSds.value[index], index);
     };
 
-    const showSdsDetail = async (item: ReconfirmationSds, index: number): Promise<void> => {
+    const showSdsDetail = async (
+      item: ReconfirmationSds,
+      index: number
+    ): Promise<void> => {
       // 一旦ビューを出す
       showSdsDetailView.value = true;
-      activeSdsId.value = item.uuid;
       isLoadingSds.value = true;
+      activeSds.value = item;
 
       await fetchCompanySds(item.uuid);
       await fetchPdfData(item.uuid);
@@ -358,7 +371,7 @@ export default defineComponent({
 
       productFormItems.value.splice(0);
       productFormItems.value.push(
-        ...sdsDetailItem.sds_products.map((x, idx) => {
+        ...item.sds_products.map((x, idx) => {
           return {
             text: x.name,
             value: idx,
@@ -375,7 +388,7 @@ export default defineComponent({
       selectedPdfDisplayOption.value = 'max';
       showSdsDetailView.value = false;
       pdfName.value = item.name;
-      activeSdsId.value = item.uuid;
+      activeSds.value = item;
     };
 
     const pdpageScalefApp = computed((): string => {
@@ -394,6 +407,33 @@ export default defineComponent({
       }
     };
 
+    const createReconfirmationSds = (sds: SdsResponse): ReconfirmationSds => {
+      // ステータスに応じて表示するコメント情報を切り替える
+      let comment = '';
+      let comment_created_at = '';
+      if (
+        sds.status_id === StatusId.ERROR.value &&
+        sds.assistant_log_cannot_analysis &&
+        sds.assistant_log_cannot_analysis.length > 0
+      ) {
+        comment = sds.assistant_log_cannot_analysis[0].comment;
+        comment_created_at = sds.assistant_log_cannot_analysis[0].created_at;
+      } else if (
+        sds.status_id === StatusId.ERROR_RECONFIRMATION.value &&
+        sds.assistant_log_reconfirmation &&
+        sds.assistant_log_reconfirmation.length > 0
+      ) {
+        comment = sds.assistant_log_reconfirmation[0].comment;
+        comment_created_at = sds.assistant_log_reconfirmation[0].created_at;
+      }
+      return {
+        ...sds,
+        check: false,
+        comment: comment,
+        comment_created_at: comment_created_at,
+      };
+    };
+
     const fetchCompanySds = async (sdsId: string): Promise<void> => {
       const res = await dispatchGetCompanySds(store, {
         sdsId: sdsId,
@@ -401,15 +441,11 @@ export default defineComponent({
       });
 
       if (res) {
-        bindSdsData({
-          check: false,
-          ...res.data.sds,
-        });
+        bindSdsData(createReconfirmationSds(res.data.sds));
       }
     };
 
     const fetchCompanySdses = async (): Promise<void> => {
-      companyFiles.value.splice(0);
       reconfirmationSds.value.splice(0);
 
       const res = await dispatchGetCompanySdses(store, {
@@ -440,44 +476,9 @@ export default defineComponent({
         hasAssistantLogReconfirmation: true,
       });
       if (res) {
-        companyFiles.value.splice(0);
-        companyFiles.value.push(
-          ...res.data.sdses.map((x) => {
-            return { ...x, check: false };
-          })
-        );
         reconfirmationSds.value.splice(0);
         reconfirmationSds.value.push(
-          ...res.data.sdses.map((sds) => {
-            let comment = '';
-            let comment_created_at = '';
-            if (
-              sds.status_id === StatusId.ERROR.value &&
-              sds.assistant_log_cannot_analysis &&
-              sds.assistant_log_cannot_analysis.length > 0
-            ) {
-              comment = sds.assistant_log_cannot_analysis[0].comment;
-              comment_created_at =
-                sds.assistant_log_cannot_analysis[0].created_at;
-            } else if (
-              sds.status_id === StatusId.ERROR_RECONFIRMATION.value &&
-              sds.assistant_log_reconfirmation &&
-              sds.assistant_log_reconfirmation.length > 0
-            ) {
-              comment = sds.assistant_log_reconfirmation[0].comment;
-              comment_created_at =
-                sds.assistant_log_reconfirmation[0].created_at;
-            }
-            return {
-              check: false,
-              name: sds.name,
-              uuid: sds.uuid,
-              status_id: sds.status_id,
-              created_at: sds.created_at,
-              comment: comment,
-              comment_created_at: comment_created_at,
-            };
-          })
+          ...res.data.sdses.map((sds) => createReconfirmationSds(sds))
         );
       }
     };
@@ -585,8 +586,6 @@ export default defineComponent({
       statusList,
       allSdsCheck,
       pdfDisplayOptions,
-      sdsDetailItem,
-      companyFiles,
       reconfirmationSds,
       isLoadingSdses,
       isLoadingSds,
@@ -610,7 +609,7 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       fetchCompanySds,
       fetchPdfData,
-      activeSdsId,
+      activeSds,
       selectedSdses,
       reanalysisSdsModalShow,
       openReanalysisSdsModal,

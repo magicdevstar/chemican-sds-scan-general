@@ -76,10 +76,10 @@
 </template>
 
 <script setup lang="ts">
-import { ReconfirmationSds, Sds } from '@/interfaces/model/general/sds';
 import { PropType } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
+import { ReconfirmationSds } from '@/interfaces/api/general/sds';
 
 // 要確認SDS用のSDS一覧ビュー
 const props = defineProps({
