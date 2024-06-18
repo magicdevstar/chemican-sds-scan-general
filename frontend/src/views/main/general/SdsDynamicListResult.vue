@@ -671,7 +671,7 @@
     <SdsTableDrawer v-if="showSdsDetailView" :isEditing.sync="isEditing" :isLoadingSds="isLoadingSds"
       :statusList="statusList" :showSdsDetailView.sync="showSdsDetailView" :pdf="pdfBlob" :uuid="sds.uuid"
       :statusId.sync="sds.status_id" :publishedAt.sync="sds.published_at" :revisedAt.sync="sds.revised_at"
-      :createdAt="sds.created_at" :updatedAt="sds.updated_at" :name.sync="sds.name" :check="sds.check"
+      :createdAt="sds.created_at" :updatedAt="sds.updated_at" :supplierConfirmedAt="sds.supplier_confirmed_at" :name.sync="sds.name" :check="sds.check"
       :products.sync="sds.sds_products" :note.sync="sds.note" :adminNote="sds.admin_note"
       :sdsSection8List.sync="sds.sds_section8_list" :unNumber.sync="sds.sds_section14.un_number"
       :hasPrevSds="hasPrevSds" :hasNextSds="hasNextSds" :productFormItems.sync="productFormItems"

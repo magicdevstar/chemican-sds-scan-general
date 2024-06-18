@@ -551,6 +551,7 @@
       :revised-at.sync="sds.revised_at"
       :created-at="sds.created_at"
       :updated-at="sds.updated_at"
+      :supplier-confirmed-at.sync="sds.supplier_confirmed_at"
       :name.sync="sds.name"
       :check="sds.check"
       :products.sync="sds.sds_products"
@@ -1109,6 +1110,7 @@ export default defineComponent({
         published_at: data.published_at,
         revised_at: data.revised_at,
         updated_by: store.state.main.userProfile.uuid,
+        supplier_confirmed_at: data.supplier_confirmed_at,
         deleted_at: data.deleted_at,
         sds_section14: {
           id: data.sds_section14.id,

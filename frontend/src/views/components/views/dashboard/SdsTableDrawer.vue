@@ -128,6 +128,7 @@
                 :uuid="uuid"
                 :name="name"
                 :createdAt="createdAt"
+                :supplierConfirmedAt="supplierConfirmedAt"
                 :lastCrossCheckEndedAt="lastCrossCheckEndedAt"
                 :statusId="statusId"
                 :note="note"
@@ -144,6 +145,7 @@
                 :canExportCreateSimpleCount="canExportCreateSimpleCount"
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
                 @update:note="updateNote"
+                @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                 @update:productFormItems="updateProductFormItems"
                 @exportCreateSimple="exportCreateSimple"
                 @exportCreateSimpleV3="exportCreateSimpleV3"
@@ -553,6 +555,11 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  supplierConfirmedAt: {
+    type: String,
+    required: false,
+    default: null,
+  },
   statusId: {
     type: Number,
     required: true,
@@ -643,6 +650,7 @@ const emits = defineEmits<{
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
+  (e: 'update:supplierConfirmedAt', d: Object): void;
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
@@ -756,6 +764,11 @@ const currentSection15 = computed((): Array<SdsSection15> => {
 const updateName = (e: string) => {
   emits('update:name', e);
 };
+
+const updateSupplierConfirmedAt = (e: string) => {
+  emits('update:supplierConfirmedAt', e);
+};
+
 
 const showPrevSds = () => {
   emits('showPrevSds');

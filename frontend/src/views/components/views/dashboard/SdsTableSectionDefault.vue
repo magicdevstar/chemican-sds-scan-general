@@ -15,6 +15,43 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">サプライヤーへの確認日</td>
+          <td>
+            <div v-if="!isEditing">{{ supplierConfirmedAt }}</div>
+            <div v-else>
+              <v-dialog
+              ref="dialog"
+              v-model="modalSupplierConfirmedAt"
+              label="サプライヤーへの確認日"
+              width="290px"
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
+                  :value="supplierConfirmedAt"
+                  @click:clear="updateSupplierConfirmedAt(null)"
+                  label="サプライヤーへの確認日"
+                  prepend-icon="mdi-calendar"
+                  readonly
+                  clearable
+                  v-bind="attrs"
+                  v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                :value="supplierConfirmedAt"
+                @input="updateSupplierConfirmedAt"
+                locale="ja"
+                scrollable
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="closeSupplierConfirmedAtModal">OK</v-btn>
+              </v-date-picker>
+            </v-dialog>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
           <td class="content-item-title col-4">担当部署</td>
           <td>
             <div class="mt-3 mb-3">
@@ -259,6 +296,10 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  supplierConfirmedAt: {
+    type: String,
+    default: null,
+  },
   note: {
     type: String,
     default: '',
@@ -313,6 +354,12 @@ const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
+const modalSupplierConfirmedAt = ref<boolean>(false);
+
+const closeSupplierConfirmedAtModal = () => {
+  modalSupplierConfirmedAt.value = false;
+};
+
 
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
@@ -323,6 +370,7 @@ const emits = defineEmits<{
   (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
+  (e: 'update:supplierConfirmedAt', data: string | null): void;
   (e: 'update:statusId', data: Object): void;
   (e: 'update:note', data: Object): void;
   (e: 'update:products', data: Array<SdsProduct>): void;
@@ -341,6 +389,10 @@ const updateIsValid = (e: boolean) => {
 
 const updateStatusId = (e: string) => {
   emits('update:statusId', e);
+};
+
+const updateSupplierConfirmedAt = (e: string | null) => {
+  emits('update:supplierConfirmedAt', e);
 };
 
 const updateNote = (e: string) => {

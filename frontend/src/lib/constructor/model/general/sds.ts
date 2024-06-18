@@ -32,6 +32,7 @@ export const NewSds: Sds = {
   updated_by: '',
   published_at: null,
   revised_at: null,
+  supplier_confirmed_at: null,
   created_at: '',
   updated_at: '',
   deleted_at: null,
