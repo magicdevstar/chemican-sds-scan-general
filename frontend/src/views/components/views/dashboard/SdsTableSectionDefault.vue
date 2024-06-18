@@ -458,11 +458,6 @@ const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
-const modalSupplierConfirmedAt = ref<boolean>(false);
-
-const closeSupplierConfirmedAtModal = () => {
-  modalSupplierConfirmedAt.value = false;
-};
 
 const modalAssessedAt = ref<boolean>(false);
 
@@ -486,7 +481,6 @@ const emits = defineEmits<{
   (e: 'update:revisedAt', data: string | null): void;
   (e: 'update:supplierConfirmedAt', data: string | null): void;
   (e: 'update:assessedAt', data: string | null): void;
-  (e: 'update:supplierConfirmedAt', data: string | null): void;
   (e: 'update:statusId', data: Object): void;
   (e: 'update:note', data: Object): void;
   (e: 'update:products', data: Array<SdsProduct>): void;
