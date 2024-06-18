@@ -141,7 +141,6 @@
                 :createdAt="createdAt"
                 :supplierConfirmedAt="supplierConfirmedAt"
                 :assessedAt="assessedAt"
-                :supplierConfirmedAt="supplierConfirmedAt"
                 :lastCrossCheckEndedAt="lastCrossCheckEndedAt"
                 :statusId="statusId"
                 :note="note"
@@ -610,11 +609,6 @@ const props = defineProps({
     required: false,
     default: null,
   },
-  supplierConfirmedAt: {
-    type: String,
-    required: false,
-    default: null,
-  },
   statusId: {
     type: Number,
     required: true,
@@ -707,7 +701,6 @@ const emits = defineEmits<{
   (e: 'update:revisedAt', d: Object): void;
   (e: 'update:supplierConfirmedAt', d: Object): void;
   (e: 'update:assessedAt', d: Object): void;
-  (e: 'update:supplierConfirmedAt', d: Object): void;
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
