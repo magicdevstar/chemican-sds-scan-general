@@ -47,7 +47,8 @@ def reanalysis(
         if (
             sds.status_id != StatusId.SECOND_CHECK_DONE and
             sds.status_id != StatusId.PROCESSED and
-            sds.status_id != StatusId.COMPLETED
+            sds.status_id != StatusId.COMPLETED and
+            sds.status_id != StatusId.ERROR_RECONFIRMATION
         ):
             return JSONResponse(
                 content={"detail": "リクエストできないステータスです"},
