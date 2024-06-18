@@ -59,6 +59,10 @@
         </div>
         <div v-else>
           <v-btn
+            v-if="
+              props.statusId === StatusId.SECOND_CHECK_DONE.value ||
+              props.statusId === StatusId.ERROR_RECONFIRMATION.value
+            "
             :disabled="!hasPermission(P.SDS_REQUEST)"
             elevation="0"
             color="primary"
@@ -575,6 +579,7 @@ const props = defineProps({
   },
   name: {
     type: String,
+    default: '',
   },
   publishedAt: {
     type: String as PropType<string | null>,
@@ -683,14 +688,12 @@ const emits = defineEmits<{
   (e: 'update:materialFormItems', data: Array<FormItem>): void;
   (e: 'update:casFormItems', data: Array<FormItem>): void;
   (e: 'update:name', d: string): void;
-  (e: 'update:data', d: Object): void;
-  (e: 'update:publishedAt', d: Object): void;
-  (e: 'update:revisedAt', d: Object): void;
-  (e: 'update:statusId', d: Object): void;
-  (e: 'update:note', d: Object): void;
-  (e: 'update:pdf', d: Object): void;
+  (e: 'update:publishedAt', d: string | null): void;
+  (e: 'update:revisedAt', d: string | null): void;
+  (e: 'update:statusId', d: number): void;
+  (e: 'update:note', d: string): void;
+  (e: 'update:pdf', d: string): void;
   (e: 'updateCompanySds', tags: TagResponse[], departments: Department[]): void;
-  (e: 'deleteCompanySds'): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
@@ -699,11 +702,11 @@ const emits = defineEmits<{
   (
     e: 'editDynamicListResult',
     sdsId: string,
-    dynamicListId: string,
+    dynamicListId: number,
     dynamicListResult: SdsDynamicListResult
   ): void;
-  (e: 'addDynamicListResult', sdsId: string, dynamicListId: string): void;
-  (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: string): void;
+  (e: 'addDynamicListResult', sdsId: string, dynamicListId: number): void;
+  (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: number): void;
   (
     e: 'editDynamicListResult',
     sdsId: string,
@@ -735,9 +738,11 @@ const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
+const fileTags = ref<TagResponse[]>([
+  ...props.tags.map((t) => ({ id: t.id, name: t.name })),
+]);
 const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
-
 const textToCopy = ref<string>('');
 const tooltipMessage = ref<string>('コピーする');
 
@@ -758,16 +763,6 @@ const copyText = async () => {
   } catch (err) {
     tooltipMessage.value = 'コピーに失敗しました。';
   }
-};
-
-const openCloseDict = ref<{ [key: string]: boolean }>({
-  SdsTableSection0: false,
-});
-
-const toggleDetailSection = () => {
-  openCloseDict.value = {
-    SdsTableSection0: !openCloseDict.value['SdsTableSection0'],
-  };
 };
 
 const startEdit = () => {
@@ -935,27 +930,23 @@ const updateCompanySds = (tags: TagResponse[], departments: Department[]) => {
   emits('updateCompanySds', tags, departments);
 };
 
-const deleteCompanySds = () => {
-  emits('deleteCompanySds');
-};
-
-const updatePublishedAt = (e: Object) => {
+const updatePublishedAt = (e: string | null) => {
   emits('update:publishedAt', e);
 };
 
-const updateRevisedAt = (e: Object) => {
+const updateRevisedAt = (e: string | null) => {
   emits('update:revisedAt', e);
 };
 
-const updateStatusId = (e: Object) => {
+const updateStatusId = (e: number) => {
   emits('update:statusId', e);
 };
 
-const updateNote = (e: Object) => {
+const updateNote = (e: string) => {
   emits('update:note', e);
 };
 
-const updatePdf = (e: Object) => {
+const updatePdf = (e: string) => {
   emits('update:pdf', e);
 };
 
@@ -1021,7 +1012,9 @@ const lastCrossCheckEndedAt = computed(() => {
     .filter((item) => !item.deleted_at)
     .map((item) => item.ended_at)
     .filter(nonNullable);
-  return DateTime.max(...endedAtList.map((x) => DateTime.fromISO(x)));
+  return DateTime.max(
+    ...endedAtList.map((x) => DateTime.fromISO(x))
+  ).toString();
 });
 
 const lastUpdatedAt = computed((): string => {
@@ -1092,45 +1085,45 @@ const lastUpdatedAt = computed((): string => {
 
 onBeforeMount(() => {
   isValidSection1Importers.value = props.products.map((product) => {
-    return product.sds_section1_importers.map((acgih) => {
+    return product.sds_section1_importers.map(() => {
       return true;
     });
   });
   isValidSection1Manufacturers.value = props.products.map((product) => {
-    return product.sds_section1_manufacturers.map((acgih) => {
+    return product.sds_section1_manufacturers.map(() => {
       return true;
     });
   });
-  isValidSection2Label.value = props.products.map((product) => {
+  isValidSection2Label.value = props.products.map(() => {
     return true;
   });
   isValidSection3.value = props.products.map((product) => {
-    return product.sds_section3.material_list.map((acgih) => {
+    return product.sds_section3.material_list.map(() => {
       return true;
     });
   });
   isValidSection8ACGIH.value = props.products.map((product) => {
-    return product.sds_section8_acgih_list.map((acgih) => {
+    return product.sds_section8_acgih_list.map(() => {
       return true;
     });
   });
   isValidSection8JSOH.value = props.products.map((product) => {
-    return product.sds_section8_jsoh_list.map((acgih) => {
+    return product.sds_section8_jsoh_list.map(() => {
       return true;
     });
   });
   isValidSection8DNELDMEL.value = props.products.map((product) => {
-    return product.sds_section8_dnel_dmel_list.map((acgih) => {
+    return product.sds_section8_dnel_dmel_list.map(() => {
       return true;
     });
   });
   isValidSection15.value = props.products.map((product) => {
-    return product.sds_section15_list.map((x) => {
+    return product.sds_section15_list.map(() => {
       return true;
     });
   });
   isValidSection9.value = props.products.map((product) => {
-    return product.sds_section9_list.map((acgih) => {
+    return product.sds_section9_list.map(() => {
       return true;
     });
   });
@@ -1141,45 +1134,45 @@ watch(
   (next, prev) => {
     if (next.length != prev.length) {
       isValidSection1Importers.value = next.map((product) => {
-        return product.sds_section1_importers.map((x) => {
+        return product.sds_section1_importers.map(() => {
           return true;
         });
       });
       isValidSection1Manufacturers.value = next.map((product) => {
-        return product.sds_section1_manufacturers.map((x) => {
+        return product.sds_section1_manufacturers.map(() => {
           return true;
         });
       });
-      isValidSection2Label.value = props.products.map((product) => {
+      isValidSection2Label.value = props.products.map(() => {
         return true;
       });
       isValidSection3.value = next.map((product) => {
-        return product.sds_section3.material_list.map((x) => {
+        return product.sds_section3.material_list.map(() => {
           return true;
         });
       });
       isValidSection8ACGIH.value = next.map((product) => {
-        return product.sds_section8_acgih_list.map((x) => {
+        return product.sds_section8_acgih_list.map(() => {
           return true;
         });
       });
       isValidSection8JSOH.value = next.map((product) => {
-        return product.sds_section8_jsoh_list.map((x) => {
+        return product.sds_section8_jsoh_list.map(() => {
           return true;
         });
       });
       isValidSection8DNELDMEL.value = next.map((product) => {
-        return product.sds_section8_dnel_dmel_list.map((x) => {
+        return product.sds_section8_dnel_dmel_list.map(() => {
           return true;
         });
       });
       isValidSection9.value = next.map((product) => {
-        return product.sds_section9_list.map((x) => {
+        return product.sds_section9_list.map(() => {
           return true;
         });
       });
       isValidSection15.value = next.map((product) => {
-        return product.sds_section15_list.map((x) => {
+        return product.sds_section15_list.map(() => {
           return true;
         });
       });
@@ -1196,6 +1189,12 @@ watch(
       textToCopy.value = url;
     }
   }
+);
+
+watch(
+  () => props.tags,
+  () =>
+    (fileTags.value = [...props.tags.map((t) => ({ id: t.id, name: t.name }))])
 );
 
 onMounted(async () => {

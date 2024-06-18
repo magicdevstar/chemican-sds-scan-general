@@ -149,7 +149,6 @@
       :cas-form-items="[]"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
-      @deleteCompanySds="deleteSds(activeSds.uuid)"
       @cancelEdit="fetchCompanySds(activeSds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(activeSds.uuid)"
     />
@@ -160,7 +159,6 @@
         </v-card-title>
         <v-card-text>
           <p class="mb-3">問題のあった項目、不足点を記入してください</p>
-
           <v-textarea
             v-model="reanalysisSdsComment.comment"
             outlined
@@ -283,6 +281,7 @@ export default defineComponent({
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const reconfirmationSds = ref<ReconfirmationSds[]>([]); // SDS一覧表示用データ
+    const activeSds = ref<ReconfirmationSds>(DefaultReconfirmationSds);
     const keywordList = ref<string[]>([]);
     const total = ref<number>(0);
     const page = ref<number>(1);
@@ -292,7 +291,6 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const activeSds = ref<ReconfirmationSds>(DefaultReconfirmationSds);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const reanalysisSdsComment = ref<{
       comment: string;
@@ -457,7 +455,7 @@ export default defineComponent({
           StatusId.ERROR.value,
           StatusId.ERROR_RECONFIRMATION.value,
         ],
-        sortState: { status: 'desc' },
+        sortState: { status: 'desc' }, // 要確認を先頭に表示する
         userIdList: [],
         tagIdList: [],
         departmentIdList: [],

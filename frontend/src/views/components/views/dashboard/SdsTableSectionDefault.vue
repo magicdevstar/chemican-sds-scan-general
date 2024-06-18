@@ -1,5 +1,10 @@
 <template>
-  <v-form class="sds-table-section0" v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form
+    ref="form"
+    v-model="isValid"
+    class="sds-table-section0"
+    @input="updateIsValid"
+  >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
@@ -11,7 +16,13 @@
         <tr>
           <td class="content-item-title col-4">分析完了日時</td>
           <td>
-            <div>{{ lastCrossCheckEndedAt ? formatToDateTime(lastCrossCheckEndedAt) : '' }}</div>
+            <div>
+              {{
+                lastCrossCheckEndedAt
+                  ? formatToDateTime(lastCrossCheckEndedAt)
+                  : ''
+              }}
+            </div>
           </td>
         </tr>
         <tr>
@@ -21,13 +32,22 @@
               <v-card>
                 <v-container>
                   <v-row>
-                    <v-alert v-if="selectedDepartments.length === 0 && !isEditing" width="100%" height="100%" style="margin-bottom: 0px !important;">部署はありません。</v-alert>
-                    <v-col v-if="isEditing" style="padding-bottom: 0px !important;" cols="12">
+                    <v-alert
+                      v-if="selectedDepartments.length === 0 && !isEditing"
+                      width="100%"
+                      height="100%"
+                      style="margin-bottom: 0px !important"
+                      >部署はありません。</v-alert
+                    >
+                    <v-col
+                      v-if="isEditing"
+                      style="padding-bottom: 0px !important"
+                      cols="12"
+                    >
                       <v-autocomplete
+                        v-model="selectedDepartments"
                         :rules="[]"
                         :items="userDepartments"
-                        v-model="selectedDepartments"
-                        @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
                         hide-data
                         deletable-chips
@@ -40,19 +60,22 @@
                         multiple
                         placeholder="担当部署を追加"
                         prepend-inner-icon="mdi-account-multiple-outline"
-                        return-object clearable
+                        return-object
+                        clearable
+                        @change="$emit('update:formDepartments', $event)"
                       />
                     </v-col>
-                    <v-col style="padding: 0 0 0 12px !important;" cols="12">
+                    <v-col style="padding: 0 0 0 12px !important" cols="12">
                       <v-chip
-                        v-if="selectedDepartments.length"
                         v-for="department in selectedDepartments"
+                        v-if="selectedDepartments.length"
                         :key="department.uuid"
                         class="ma-1"
                         small
                         label
                         :close="isEditing"
-                        @click:close="removeDepartmentId(department.uuid)">
+                        @click:close="removeDepartmentId(department.uuid)"
+                      >
                         {{ department.name }}
                       </v-chip>
                     </v-col>
@@ -69,12 +92,22 @@
               <v-card>
                 <v-container>
                   <v-row>
-                    <v-alert v-if="selectedTags.length === 0 && !isEditing" width="100%" height="100%" style="margin-bottom: 0px !important;">タグはありません。</v-alert>
-                    <v-col v-if="isEditing" style="padding-bottom: 0px !important;" cols="12">
+                    <v-alert
+                      v-if="selectedTags.length === 0 && !isEditing"
+                      width="100%"
+                      height="100%"
+                      style="margin-bottom: 0px !important"
+                      >タグはありません。</v-alert
+                    >
+                    <v-col
+                      v-if="isEditing"
+                      style="padding-bottom: 0px !important"
+                      cols="12"
+                    >
                       <v-autocomplete
+                        v-model="selectedTags"
                         :rules="[]"
                         :items="formattedTags"
-                        v-model="selectedTags"
                         background-color="#eee"
                         hide-data
                         deletable-chips
@@ -87,19 +120,21 @@
                         multiple
                         placeholder="タグを編集する"
                         prepend-inner-icon="mdi-tag-outline"
-                        return-object clearable
+                        return-object
+                        clearable
                       />
                     </v-col>
-                    <v-col style="padding: 0 0 0 12px !important;" cols="12">
+                    <v-col style="padding: 0 0 0 12px !important" cols="12">
                       <v-chip
-                        v-if="selectedTags.length"
                         v-for="tag in selectedTags"
+                        v-if="selectedTags.length"
                         :key="tag.id"
                         class="ma-1"
                         small
                         label
                         :close="isEditing"
-                        @click:close="removeTagId(tag.id)">
+                        @click:close="removeTagId(tag.id)"
+                      >
                         {{ getJoinedTagName(tag.id) }}
                       </v-chip>
                     </v-col>
@@ -121,61 +156,77 @@
             <div>{{ note }}</div>
           </td>
           <td v-else>
-            <v-textarea :value="note" @input="updateNote" label="備考" />
+            <v-textarea :value="note" label="備考" @input="updateNote" />
           </td>
         </tr>
         <tr v-if="canExportCreateSimpleCountV3 > 0">
-          <td class="content-item-title col-4" >
-            CREATE SIMPLE v3.0.2
-          </td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.2</td>
           <td>
-            <span :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)}">
-              <a @click.stop="exportCreateSimpleV3(uuid)">{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a>
+            <span
+              :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
+            >
+              <a @click.stop="exportCreateSimpleV3(uuid)"
+                >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
+              >
             </span>
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4" >
-            CREATE SIMPLE v3.0.2
-          </td>
-          <td>
-            ファイルを生成できる対象がありません
-          </td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.2</td>
+          <td>ファイルを生成できる対象がありません</td>
         </tr>
         <tr v-if="canExportCreateSimpleCount > 0">
-          <td class="content-item-title col-4">
-            CREATE SIMPLE v2.5.1
-          </td>
+          <td class="content-item-title col-4">CREATE SIMPLE v2.5.1</td>
           <td>
-            <span :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)}">
-              <a @click.stop="exportCreateSimple(uuid)">{{ canExportCreateSimpleCount }}件ファイルを生成できます</a>
+            <span
+              :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
+            >
+              <a @click.stop="exportCreateSimple(uuid)"
+                >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
+              >
             </span>
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4">
-            CREATE SIMPLE v2.5.1
-          </td>
-          <td>
-            ファイルを生成できる対象がありません
-          </td>
+          <td class="content-item-title col-4">CREATE SIMPLE v2.5.1</td>
+          <td>ファイルを生成できる対象がありません</td>
         </tr>
         <tr>
           <td class="content-item-title col-4">ステータス</td>
           <td v-if="!isEditing">
-            <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">{{ StatusId.fromStatusId(statusId).text }}</div>
-            <div v-else style="color: red;">{{ StatusId.fromStatusId(statusId).text }}(分析完了まで以下の情報は編集できません)</div>
+            <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+              {{ StatusId.fromStatusId(statusId).text }}
+            </div>
+            <div v-else style="color: red">
+              {{
+                StatusId.fromStatusId(statusId).text
+              }}(分析完了まで以下の情報は編集できません)
+            </div>
           </td>
           <td v-else>
             <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
-              <v-select :value="statusId" @input="updateStatusId" :items="statusList" label="ステータス" :disabled="!readHasAdminAccess(store)" />
+              <v-select
+                :value="statusId"
+                :items="statusList"
+                label="ステータス"
+                :disabled="!readHasAdminAccess(store)"
+                @input="updateStatusId"
+              />
             </div>
-            <div v-else style="color: red;">{{ StatusId.fromStatusId(statusId).text }}(分析完了まで以下の情報は編集できません)</div>
+            <div v-else style="color: red">
+              {{
+                StatusId.fromStatusId(statusId).text
+              }}(分析完了まで以下の情報は編集できません)
+            </div>
           </td>
         </tr>
       </tbody>
     </v-simple-table>
-    <v-dialog v-if="isEditing && modalDeleteProduct" v-model="modalDeleteProduct" width="500">
+    <v-dialog
+      v-if="isEditing && modalDeleteProduct"
+      v-model="modalDeleteProduct"
+      width="500"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           製品を削除しますか
@@ -195,7 +246,11 @@
             キャンセル
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="primary" text @click="deleteProduct(), closeDeleteProductModal()">
+          <v-btn
+            color="primary"
+            text
+            @click="deleteProduct(), closeDeleteProductModal()"
+          >
             削除する
           </v-btn>
         </v-card-actions>
@@ -209,7 +264,7 @@ import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref, watch } from 'vue';
 import { readDepartments, readUserProfile } from '@/store/main/getters';
 import { Department } from '@/interfaces/model/general/department';
-import { StatusId, Section2GHSItemId } from '@/lib/enum';
+import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { formatToDate, formatToDateTime } from '@/lib/formatter';
@@ -218,7 +273,6 @@ import { readHasAdminAccess } from '@/store/main/getters';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
-import { useSdsComposable } from '@/views/composables/main/general/useSds';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 const props = defineProps({
@@ -286,7 +340,7 @@ const props = defineProps({
   },
   tags: {
     type: Array as PropType<Array<Tag>>,
-    required: true
+    required: true,
   },
   formDepartments: {
     type: Array as PropType<Array<Department>>,
@@ -309,31 +363,33 @@ const props = defineProps({
 });
 
 const selectedProductIndex = ref<number>(0);
-
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
-
-const closeDeleteProductModal = (): void => {
-  modalDeleteProduct.value = false;
-};
+const selectedDepartments = ref<Department[]>([...props.departments]);
+const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
-  (e: 'update:statusId', data: Object): void;
-  (e: 'update:note', data: Object): void;
+  (e: 'update:statusId', data: string): void;
+  (e: 'update:note', data: string): void;
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:fileTags', data: TagResponse[]): void;
   (e: 'update:formDepartments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
+const closeDeleteProductModal = (): void => {
+  modalDeleteProduct.value = false;
+};
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
@@ -347,7 +403,6 @@ const updateNote = (e: string) => {
   emits('update:note', e);
 };
 
-const { updateCompanyTag } = useSdsComposable();
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
   updatedData[selectedProductIndex.value].deleted_at =
@@ -362,15 +417,16 @@ const deleteProduct = (): void => {
     .sds_section1_importers) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section2_list) {
+  for (const x of updatedData[selectedProductIndex.value].sds_section2_list) {
     x.deleted_at = DateTime.local().toString();
     for (const y of x.sds_section2_hazard_list) {
       y.deleted_at = DateTime.local().toString();
     }
   }
-  updatedData[selectedProductIndex.value].sds_section3.deleted_at = DateTime.local().toString();
-  for (const x of updatedData[selectedProductIndex.value].sds_section3.material_list) {
+  updatedData[selectedProductIndex.value].sds_section3.deleted_at =
+    DateTime.local().toString();
+  for (const x of updatedData[selectedProductIndex.value].sds_section3
+    .material_list) {
     x.deleted_at = DateTime.local().toString();
     for (const y of x.cas_list) {
       y.deleted_at = DateTime.local().toString();
@@ -409,10 +465,12 @@ const deleteProduct = (): void => {
   for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section9_flash_point_list) {
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section9_flash_point_list) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section9_boiling_point_list) {
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section9_boiling_point_list) {
     x.deleted_at = DateTime.local().toString();
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {
@@ -446,19 +504,18 @@ const { getCompanyDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {
-  const index = selectedDepartments.value.findIndex((department) => department.uuid === uuid);
+  const index = selectedDepartments.value.findIndex(
+    (department) => department.uuid === uuid
+  );
   if (index > -1) selectedDepartments.value.splice(index, 1);
   emits('update:formDepartments', [...selectedDepartments.value]);
-}
+};
 
 const removeTagId = (id: number) => {
   const index = selectedTags.value.findIndex((tag) => tag.id === id);
   if (index > -1) selectedTags.value.splice(index, 1);
-  props.fileTags.splice(0);
-  selectedTags.value.map((tag) => {
-    props.fileTags.push({id: tag.id, name: tag.name})
-  })
-}
+  emits('update:fileTags', selectedTags.value);
+};
 
 const userDepartments = computed(() => {
   const userDepartmentUuidList = readUserProfile(store).departments.map(
@@ -470,16 +527,14 @@ const userDepartments = computed(() => {
   );
 });
 
-
 const formattedTags = computed(() => {
-  return props.tags.map(tag => {
+  return props.tags.map((tag) => {
     return {
       id: tag.id,
       name: tag.name,
-    }
-  })
-})
-
+    };
+  });
+});
 
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
@@ -489,39 +544,24 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
-const doUpdateCompanyTag = async (sdsId: string, data: Array<TagResponse>): Promise<void> => {
-  await updateCompanyTag({
-    companyId: store.state.main.company.uuid,
-    sdsId: sdsId,
-    tags: data,
-  })
-}
-
-const selectedDepartments = ref<Department[]>([...props.departments]);
-const selectedTags = ref<TagResponse[]>([...props.fileTags]);
-
-watch(selectedTags, (newValue) => {
-  props.fileTags.splice(0);
-  selectedTags.value.map((tag) => {
-    props.fileTags.push({id: tag.id, name: tag.name})
-  })
-})
+watch(selectedTags, () => {
+  emits('update:fileTags', selectedTags.value);
+});
 
 onMounted(async () => {
   if (form.value) {
     form.value.validate();
   }
-  getCompanyDepartments()
-  await getCompanyTag()
+  getCompanyDepartments();
+  await getCompanyTag();
 });
 </script>
 <style scoped lang="scss">
-
 .disabled {
   cursor: not-allowed;
   a {
     pointer-events: none;
-    color: rgba(0, 0, 0, .26)
+    color: rgba(0, 0, 0, 0.26);
   }
 }
 </style>

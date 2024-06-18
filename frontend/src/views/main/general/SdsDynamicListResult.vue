@@ -93,7 +93,7 @@
       :fileTags="sds.tags" :tags="tags" :departments="sds.departments" @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="(newTags, newDepartments) => doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)"
-      @deleteCompanySds="doDeleteCompanySds(sds.uuid)" @cancelEdit="cancelEdit(sds.uuid)"
+      @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)" @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)" @editDynamicListResult="editDynamicListResult"
       @addDynamicListResult="addDynamicListResult" @deleteDynamicListResult="deleteDynamicListResult" />

@@ -361,7 +361,6 @@
         (newTags, newDepartments) =>
           doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)
       "
-      @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
       @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
