@@ -190,6 +190,7 @@ export const useSdsComposable = (): any => {
       sds.value.updated_at = res.data.sds.updated_at;
       sds.value.supplier_confirmed_at = res.data.sds.supplier_confirmed_at;
       sds.value.deleted_at = res.data.sds.deleted_at;
+      sds.value.assessed_at = res.data.sds.assessed_at;
       sds.value.sds_section14 = res.data.sds.sds_section14;
       sds.value.sds_section8_list = res.data.sds.sds_section8_list;
       sds.value.dynamic_list_result = res.data.sds.dynamic_list_result;

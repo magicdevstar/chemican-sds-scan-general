@@ -35,6 +35,7 @@ export const NewSds: Sds = {
   supplier_confirmed_at: null,
   created_at: '',
   updated_at: '',
+  assessed_at: null,
   deleted_at: null,
   sds_products: [],
   dynamic_list_result: [],

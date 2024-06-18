@@ -17,37 +17,57 @@
           {{ header.text }}
           <v-icon small v-if="sortState.name === 'asc'">mdi-arrow-up</v-icon>
           <v-icon small v-if="sortState.name === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.name === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon small v-if="sortState.name === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
 
       <template v-slot:[`header.revised_at`]="{ header }">
         <span @click="toggleSort(header.value)" class="action-icon">
           {{ header.text }}
-          <v-icon small v-if="sortState.revised_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.revised_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.revised_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon small v-if="sortState.revised_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.revised_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.revised_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
 
       <template v-slot:[`header.updated_at`]="{ header }">
         <span @click="toggleSort(header.value)" class="action-icon">
           {{ header.text }}
-          <v-icon small v-if="sortState.updated_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.updated_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.updated_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon small v-if="sortState.updated_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.updated_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.updated_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
 
       <template v-slot:[`header.created_at`]="{ header }">
         <span @click="toggleSort(header.value)" class="action-icon">
           {{ header.text }}
-          <v-icon small v-if="sortState.created_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.created_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.created_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon small v-if="sortState.created_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.created_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.created_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
-      
+
       <template v-slot:item.name="{ item, index }">
         <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
           <div :class="newLabel(item.created_at) ? 'new-label' : 'fake-label'">
@@ -119,11 +139,6 @@
           </v-chip>
         </div>
       </template>
-      <template v-slot:item.created_at="{ item }">
-        <div>
-          {{ formatToDate(item.upload_at) }}
-        </div>
-      </template>
       <template v-slot:item.updated_at="{ item }">
         <div>
           {{ formatToDate(item.updated_at) }}
@@ -137,7 +152,12 @@
             {{ item.created_user.first_name }}
           </div>
           <div>
-            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) }}</span>
+            <span
+              >部署:
+              {{
+                getJoinedDepartmentName(item.created_user?.departments)
+              }}</span
+            >
           </div>
         </div>
       </template>
@@ -148,9 +168,17 @@
       </template>
       <template v-slot:item.tags="{ item }">
         <div>
-            <v-chip class="my-1 mx-1" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small"
-            small color="primary" text-color="white">
-            {{tag.name}}
+          <v-chip
+            class="my-1 mx-1"
+            v-for="(tag, index) in item.tags"
+            :key="index"
+            density="compact"
+            size="x-small"
+            small
+            color="primary"
+            text-color="white"
+          >
+            {{ tag.name }}
           </v-chip>
         </div>
       </template>
@@ -162,7 +190,7 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
-import { SdsTable, SortState} from '@/views/composables/main/general/useSds';
+import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
 
@@ -298,7 +326,12 @@ const headers = [
   { text: 'メモ', value: 'note', sortable: false, width: '100px' },
   { text: '要因', value: 'cause', sortable: false, width: '200px' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
-  { text: 'PDFアップロード日', value: 'created_at', sortable: false, width: '150px' },
+  {
+    text: 'PDFアップロード日',
+    value: 'created_at',
+    sortable: false,
+    width: '150px',
+  },
   {
     text: 'チェックリスト追加日',
     value: 'updated_at',
