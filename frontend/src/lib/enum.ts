@@ -65,6 +65,34 @@ export class PlanId {
     10000,
     '10,000件'
   );
+  static readonly BUSINESS_20000 = new PlanId(
+    3200,
+    '20,000件',
+    '-円',
+    20000,
+    '20,000件'
+  );
+  static readonly BUSINESS_30000 = new PlanId(
+    3300,
+    '30,000件',
+    '-円',
+    30000,
+    '30,000件'
+  );
+  static readonly BUSINESS_40000 = new PlanId(
+    3400,
+    '40,000件',
+    '-円',
+    40000,
+    '40,000件'
+  );
+  static readonly BUSINESS_50000 = new PlanId(
+    3500,
+    '50,000件',
+    '-円',
+    50000,
+    '50,000件'
+  );
   static readonly ENTERPRISE = new PlanId(
     4000,
     'エンタープライズプラン',
