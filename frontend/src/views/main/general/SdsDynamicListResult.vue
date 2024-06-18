@@ -707,6 +707,7 @@
             <DynamicListResultTable
               class="mt-2"
               :sort-state="sortState"
+              :on-click-product-name="onClickProductName"
               :toggle-sort="toggleSort"
               :itemsPerPage.sync="limit"
               :page.sync="page"
@@ -2170,6 +2171,11 @@ export default defineComponent({
         : '';
     };
 
+    const onClickProductName = (name: string): void => {
+      filterCriteria.value.productName = name;
+      applyFilters();
+    };
+
     const toggleSort = (column: string): void => {
       if (sortState.value[column] === 'none') {
         sortState.value[column] = 'asc';
@@ -2373,6 +2379,7 @@ export default defineComponent({
       filteredUsers,
       filteredTags,
       filteredDepartments,
+      onClickProductName,
       StatusId,
       P,
     };

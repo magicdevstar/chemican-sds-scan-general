@@ -55,7 +55,7 @@
         </v-tooltip>
       </template>
       <template v-slot:item.uuid="{ item }">
-        <v-chip label class="date-orber-chip mx-1" x-small v-for="(product, index) in item.sds_products.slice(0, 3)"
+        <v-chip label class="date-orber-chip mx-1" @click="onClickProductName(product.name)" x-small v-for="(product, index) in item.sds_products.slice(0, 3)"
           :key="index">
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -264,7 +264,10 @@ const props = defineProps({
     type: Function as PropType<(column: string) => void>,
     required: true,
   },
-
+  onClickProductName: {
+    type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
   tags: {
     type: Array as PropType<Array<Tag>>,
     required: true
