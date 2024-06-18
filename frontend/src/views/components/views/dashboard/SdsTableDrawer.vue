@@ -51,7 +51,7 @@
             >保存</v-btn
           >
         </div>
-        <div v-else>
+        <div v-else class="action-button-wrapper">
           <v-tooltip bottom>
             <span>{{ tooltipMessage }}</span>
             <template v-slot:activator="{ on, attrs }">
@@ -671,7 +671,7 @@ const isValidSection9NewFlashPoint = ref<boolean>(false);
 const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
-const selectedPdfDisplayDetailViewOption = ref<string>('default');
+const selectedPdfDisplayDetailViewOption = ref<(typeof pdfDisplayOptions)[0]['value']>('default');
 const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
 
@@ -1171,5 +1171,9 @@ onMounted(async() => {
 
 .drawer-content {
   padding: 64px 0 0;
+}
+
+.action-button-wrapper {
+  flex: 0 0 auto;
 }
 </style>
