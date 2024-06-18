@@ -134,7 +134,7 @@
       :createdAt="sdsDetailItem.created_at"
       :updatedAt="sdsDetailItem.updated_at"
       :supplierConfirmedAt="sdsDetailItem.supplier_confirmed_at"
-      :assessedAt.sync="sdsDetailItem.assessed_at"
+      :assessedAt="sdsDetailItem.assessed_at"
       :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
