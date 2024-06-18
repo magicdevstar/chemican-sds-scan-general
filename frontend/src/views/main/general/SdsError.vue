@@ -424,8 +424,17 @@ export default defineComponent({
         comment = sds.assistant_log_reconfirmation[0].comment;
         comment_created_at = sds.assistant_log_reconfirmation[0].created_at;
       }
+
       return {
         ...sds,
+        sds_section14: sds.sds_section14 || {
+          id: 0,
+          sds_id: '',
+          un_number: '',
+          created_at: '',
+          updated_at: '',
+          deleted_at: null,
+        }, // TODO:nullが返ってくることがあるが、型を直すと影響が大きすぎるため初期値設定としている
         check: false,
         comment: comment,
         comment_created_at: comment_created_at,

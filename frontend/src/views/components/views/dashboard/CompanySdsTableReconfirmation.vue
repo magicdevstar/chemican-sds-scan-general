@@ -28,11 +28,7 @@
       <template #[`item.name`]="{ item, index }">
         <div
           class="sds-list-pdf-name"
-          @click="
-            item.statsu_id === StatusId.ERROR_RECONFIRMATION.value
-              ? emits('showSdsDetail', item, index)
-              : emits('showPdf', item)
-          "
+          @click="emits('showSdsDetail', item, index)"
         >
           <v-icon
             :class="{ 'primary--text': isActiveSds(item.uuid) }"
