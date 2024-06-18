@@ -2,72 +2,100 @@ export class PlanId {
   private static readonly _values: PlanId[] = [];
 
   static readonly FREE = new PlanId(0, 'フリープラン', '無料', 10, '10件');
-  static readonly TRIAL_100 = new PlanId(
+  static readonly PAID_100 = new PlanId(
     100,
-    '特別プラン',
+    '100件',
     '15,000円',
     100,
     '100件'
   );
-  static readonly TRIAL_300 = new PlanId(
+  static readonly PAID_300 = new PlanId(
     300,
-    '特別プラン',
+    '300件',
     '20,000円',
     300,
     '300件'
   );
-  static readonly TRIAL_500 = new PlanId(
+  static readonly PAID_500 = new PlanId(
     500,
-    '特別プラン',
+    '500件',
     '25,000円',
     500,
     '500件'
   );
-  static readonly STARTER = new PlanId(
+  static readonly PAID_1000 = new PlanId(
     1000,
-    'スタータープラン',
+    '1,000件',
     '40,000円',
     1000,
     '1,000件'
   );
-  static readonly STARTER_2500 = new PlanId(
-    1500,
-    '特別プラン',
+  static readonly PAID_2500 = new PlanId(
+    2500,
+    '2,500件',
     '60,000円',
     2500,
     '2,500件'
   );
-  static readonly GROWTH = new PlanId(
-    2000,
-    '特別プラン',
+  static readonly PAID_4000 = new PlanId(
+    4000,
+    '4,000件',
     '40,000円',
     4000,
     '4,000件'
   );
-  static readonly GROWTH_5000 = new PlanId(
-    2500,
-    '特別プラン',
+  static readonly PAID_5000 = new PlanId(
+    5000,
+    '5,000件',
     '75,000円',
     5000,
     '5,000件'
   );
-  static readonly GROWTH_7500 = new PlanId(
-    2750,
-    '特別プラン',
+  static readonly PAID_7500 = new PlanId(
+    7500,
+    '7,500件',
     '90,000円',
     7500,
     '7,500件'
   );
-  static readonly BUSINESS = new PlanId(
-    3000,
-    'ビジネスプラン',
+  static readonly PAID_10000 = new PlanId(
+    10000,
+    '10,000件',
     '100,000円',
     10000,
     '10,000件'
   );
-  static readonly ENTERPRISE = new PlanId(
-    4000,
-    'エンタープライズプラン',
+  static readonly PAID_20000 = new PlanId(
+    20000,
+    '20,000件',
+    '-円',
+    20000,
+    '20,000件'
+  );
+  static readonly PAID_30000 = new PlanId(
+    30000,
+    '30,000件',
+    '-円',
+    30000,
+    '30,000件'
+  );
+  static readonly PAID_40000 = new PlanId(
+    40000,
+    '40,000件',
+    '-円',
+    40000,
+    '40,000件'
+  );
+  static readonly PAID_50000 = new PlanId(
+    50000,
+    '50,000件',
+    '-円',
+    50000,
+    '50,000件'
+  );
+  static readonly PAID_UNLIMITED = new PlanId(
+    1000000000,
+    '上限なし',
     'お問い合わせください',
     Infinity,
     '上限なし'
@@ -806,6 +834,9 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ISHL_0035 = new RegulationId(200020035, '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc', '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)', 'Chemical Substances Requiring Labeling and Delivery of Documents, etc', 100020000);
   static readonly REGULATION1_LAW_ISHL_0036 = new RegulationId(200020036, 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 100020000);
   static readonly REGULATION1_LAW_ISHL_0037 = new RegulationId(200020037, '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0038 = new RegulationId(200020038, '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0039 = new RegulationId(200020039, '労働基準局長通達基発第348号の2_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0040 = new RegulationId(200020040, '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', 100020000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 = new RegulationId(200030000, '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds', '有機シアン化合物から除かれるもの', 'Substances Excluded from Organic Cyanide Compounds', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0001 = new RegulationId(200030001, '毒物（法令） ; Poisonous Substances', '毒物（法令）', 'Poisonous Substances', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0002 = new RegulationId(200030002, '毒物（政令） ; Poisonous Substances', '毒物（政令）', 'Poisonous Substances', 100030000);

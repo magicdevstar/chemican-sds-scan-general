@@ -48,7 +48,12 @@
             elevation="0"
             color="primary"
             class="ml-3"
-            @click="resetProductIndex(), updatePdf(''), updateCompanySds(fileTags, formDepartments), endEdit()"
+            @click="
+              resetProductIndex(),
+                updatePdf(''),
+                updateCompanySds(fileTags, formDepartments),
+                endEdit()
+            "
             >保存</v-btn
           >
         </div>
@@ -63,7 +68,13 @@
           >
             再データ化依頼
           </v-btn>
-          <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit" :disabled="!hasPermission(P.SDS_EDIT)">
+          <v-btn
+            elevation="0"
+            color="primary"
+            class="ml-3"
+            @click="startEdit"
+            :disabled="!hasPermission(P.SDS_EDIT)"
+          >
             編集
           </v-btn>
         </div>
@@ -128,6 +139,8 @@
                 :uuid="uuid"
                 :name="name"
                 :createdAt="createdAt"
+                :supplierConfirmedAt="supplierConfirmedAt"
+                :assessedAt="assessedAt"
                 :lastCrossCheckEndedAt="lastCrossCheckEndedAt"
                 :statusId="statusId"
                 :note="note"
@@ -144,6 +157,8 @@
                 :canExportCreateSimpleCount="canExportCreateSimpleCount"
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
                 @update:note="updateNote"
+                @update:supplierConfirmedAt="updateSupplierConfirmedAt"
+                @update:assessedAt="updateAssessedAt"
                 @update:productFormItems="updateProductFormItems"
                 @exportCreateSimple="exportCreateSimple"
                 @exportCreateSimpleV3="exportCreateSimpleV3"
@@ -183,7 +198,7 @@
               <SdsTableSection0DynamicList
                 :dynamicLists="dynamicLists"
                 :dynamicListResult="dynamicListResult"
-                :isEditing="isEditing  && isCustomerEdit"
+                :isEditing="isEditing && isCustomerEdit"
                 :sdsId="uuid"
                 @editDynamicListResult="editDynamicListResult"
                 @addDynamicListResult="addDynamicListResult"
@@ -194,7 +209,12 @@
           <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>1. 化学品及び会社情報(製造者)</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
+              <v-chip
+                label
+                small
+                class="primary body-1 my-1"
+                v-if="isEditing && isCustomerEdit"
+              >
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -205,14 +225,19 @@
                   products[productIndex].sds_section1_manufacturers
                 "
                 @update:manufacturers="updateSection1Manufacturers"
-                :isEditing="isEditing  && isCustomerEdit"
+                :isEditing="isEditing && isCustomerEdit"
               />
             </template>
           </SdsTableSectionAccordion>
           <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>1. 化学品及び会社情報(輸入者・販売者)</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
+              <v-chip
+                label
+                small
+                class="primary body-1 my-1"
+                v-if="isEditing && isCustomerEdit"
+              >
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -221,14 +246,19 @@
                 v-if="products.length"
                 :importers="products[productIndex].sds_section1_importers ?? []"
                 @update:importers="updateSection1Importers"
-                :isEditing="isEditing  && isCustomerEdit"
+                :isEditing="isEditing && isCustomerEdit"
               />
             </template>
           </SdsTableSectionAccordion>
           <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>2. 危険有害性の要約</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
+              <v-chip
+                label
+                small
+                class="primary body-1 my-1"
+                v-if="isEditing && isCustomerEdit"
+              >
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -244,7 +274,12 @@
           <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>2. GHSラベル</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
+              <v-chip
+                label
+                small
+                class="primary body-1 my-1"
+                v-if="isEditing && isCustomerEdit"
+              >
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -261,7 +296,12 @@
           <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>3. 組成及び成分情報</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
+              <v-chip
+                label
+                small
+                class="primary body-1 my-1"
+                v-if="isEditing && isCustomerEdit"
+              >
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -291,7 +331,8 @@
               <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
               <SdsTableSection8
                 :isValid.sync="isValidSection8[index]"
-                v-for="(section8, index) in sdsSection8List" :key="index"
+                v-for="(section8, index) in sdsSection8List"
+                :key="index"
                 :section8="section8"
                 :isEditing="isEditing && isCustomerEdit"
                 @update:section8="updateSection8($event, index)"
@@ -336,7 +377,12 @@
           <SdsTableSectionAccordion :isShow="isCustomerEdit">
             <template v-slot:title>
               <div>9. 物理的及び化学的性質</div>
-              <v-chip label small class="primary body-1 my-1" v-if="isEditing && isCustomerEdit">
+              <v-chip
+                label
+                small
+                class="primary body-1 my-1"
+                v-if="isEditing && isCustomerEdit"
+              >
                 製品を選択すると入力できるようになります
               </v-chip>
             </template>
@@ -463,8 +509,8 @@ import { pdfDisplayOptions } from '@/lib/formItem';
 
 import { StatusId } from '@/lib/enum';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsTableSectionDefault from '@/views/components/views/dashboard/SdsTableSectionDefault.vue'
-import SdsTableSectionAccordionDefault from '@/views/components/views/dashboard/SdsTableSectionAccordionDefault.vue'
+import SdsTableSectionDefault from '@/views/components/views/dashboard/SdsTableSectionDefault.vue';
+import SdsTableSectionAccordionDefault from '@/views/components/views/dashboard/SdsTableSectionAccordionDefault.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection0DynamicList from '@/views/components/views/dashboard/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
@@ -553,6 +599,16 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  supplierConfirmedAt: {
+    type: String,
+    required: false,
+    default: null,
+  },
+  assessedAt: {
+    type: String,
+    required: false,
+    default: null,
+  },
   statusId: {
     type: Number,
     required: true,
@@ -622,7 +678,7 @@ const props = defineProps({
   },
   tags: {
     type: Array as PropType<Array<Tag>>,
-    required: true
+    required: true,
   },
   departments: {
     type: Array as PropType<Array<Department>>,
@@ -643,6 +699,8 @@ const emits = defineEmits<{
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
+  (e: 'update:supplierConfirmedAt', d: Object): void;
+  (e: 'update:assessedAt', d: Object): void;
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
@@ -661,7 +719,12 @@ const emits = defineEmits<{
   ): void;
   (e: 'addDynamicListResult', sdsId: string, dynamicListId: string): void;
   (e: 'deleteDynamicListResult', sdsId: string, dynamicListId: string): void;
-  (e: 'editDynamicListResult', sdsId: string, dynamicListId: string, dynamicListResult: SdsDynamicListResult): void;
+  (
+    e: 'editDynamicListResult',
+    sdsId: string,
+    dynamicListId: string,
+    dynamicListResult: SdsDynamicListResult
+  ): void;
   (e: 'exportCreateSimple', sdsId: string): void;
   (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
@@ -670,7 +733,9 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const { getCompanyTag } = useTagComposable();
 
 const dialog = ref<boolean>(false);
-const isCustomerEdit = computed(() => props.statusId >= StatusId.SECOND_CHECK_DONE.value);
+const isCustomerEdit = computed(
+  () => props.statusId >= StatusId.SECOND_CHECK_DONE.value
+);
 const expanded = ref<Array<number>>([0]);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
@@ -699,7 +764,6 @@ const generateUrl = (): string => {
   const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}`;
   return url;
 };
-
 
 const copyText = async () => {
   try {
@@ -755,6 +819,10 @@ const currentSection15 = computed((): Array<SdsSection15> => {
 
 const updateName = (e: string) => {
   emits('update:name', e);
+};
+
+const updateSupplierConfirmedAt = (e: string) => {
+  emits('update:supplierConfirmedAt', e);
 };
 
 const showPrevSds = () => {
@@ -900,6 +968,10 @@ const updateRevisedAt = (e: Object) => {
   emits('update:revisedAt', e);
 };
 
+const updateAssessedAt = (e: Object) => {
+  emits('update:assessedAt', e);
+};
+
 const updateStatusId = (e: Object) => {
   emits('update:statusId', e);
 };
@@ -974,9 +1046,7 @@ const lastCrossCheckEndedAt = computed(() => {
     .filter((item) => !item.deleted_at)
     .map((item) => item.ended_at)
     .filter(nonNullable);
-  return DateTime.max(
-    ...endedAtList.map((x) => DateTime.fromISO(x))
-  );
+  return DateTime.max(...endedAtList.map((x) => DateTime.fromISO(x)));
 });
 
 const lastUpdatedAt = computed((): string => {
@@ -1153,7 +1223,7 @@ watch(
   }
 );
 
-onMounted(async() => {
+onMounted(async () => {
   await getCompanyTag();
   const url = generateUrl();
   textToCopy.value = url;

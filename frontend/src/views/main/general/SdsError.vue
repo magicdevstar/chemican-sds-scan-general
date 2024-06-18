@@ -133,6 +133,8 @@
       :revisedAt.sync="sdsDetailItem.revised_at"
       :createdAt="sdsDetailItem.created_at"
       :updatedAt="sdsDetailItem.updated_at"
+      :supplierConfirmedAt="sdsDetailItem.supplier_confirmed_at"
+      :assessedAt="sdsDetailItem.assessed_at"
       :name.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :products.sync="sdsDetailItem.sds_products"
@@ -369,12 +371,12 @@ export default defineComponent({
         userIdList: [],
         tagIdList: [],
         departmentIdList: [],
-        sdsName: "",
-        productName: "",
-        revisedAtStartDate: "",
-        revisedAtEndDate: "",
-        createdAtStartDate: "",
-        createdAtEndDate: "",
+        sdsName: '',
+        productName: '',
+        revisedAtStartDate: '',
+        revisedAtEndDate: '',
+        createdAtStartDate: '',
+        createdAtEndDate: '',
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,

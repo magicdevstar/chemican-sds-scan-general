@@ -18,9 +18,11 @@ export interface Sds {
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
+  supplier_confirmed_at: string | null;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
+  assessed_at: string | null;
   dynamic_list_result: Array<SdsDynamicListResult>;
   sds_section8_list: Array<SdsSection8>;
   sds_section14: {
