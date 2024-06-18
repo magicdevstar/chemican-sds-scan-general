@@ -68,7 +68,9 @@
         <tr>
           <td class="content-item-title col-4">サプライヤーへの確認日</td>
           <td>
-            <div v-if="!isEditing">{{ supplierConfirmedAt }}</div>
+            <div v-if="!isEditing">
+              {{ supplierConfirmedAt ? formatToDate(supplierConfirmedAt) : '' }}
+            </div>
             <div v-else>
               <v-dialog
                 ref="dialog"
@@ -78,7 +80,11 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    :value="supplierConfirmedAt"
+                    :value="
+                      supplierConfirmedAt
+                        ? formatToDate(supplierConfirmedAt)
+                        : ''
+                    "
                     @click:clear="updateSupplierConfirmedAt(null)"
                     label="サプライヤーへの確認日"
                     prepend-icon="mdi-calendar"
