@@ -32,7 +32,6 @@
 </template>
 
 <script setup lang="ts">
-import { checkRevision } from '@/revision_check';
 import router from '@/router';
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
 
