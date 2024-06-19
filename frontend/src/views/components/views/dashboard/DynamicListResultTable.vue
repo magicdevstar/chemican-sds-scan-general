@@ -140,6 +140,11 @@
           </v-chip>
         </div>
       </template>
+      <template v-slot:item.created_at="{ item }">
+        <div>
+          {{ formatToDate(item.upload_at) }}
+        </div>
+      </template>
       <template v-slot:item.updated_at="{ item }">
         <div>
           {{ formatToDate(item.updated_at) }}
@@ -335,7 +340,7 @@ const headers = [
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
-    width: '150px',
+    width: '160px',
   },
   {
     text: 'チェックリスト追加日',
