@@ -1826,7 +1826,6 @@ export default defineComponent({
 
     const cancelFilters = async (): Promise<void> => {
       isFilterPanelVisible.value = false;
-      resetFilters();
     };
 
     const checkLocalStorageAvailable = (): boolean => {

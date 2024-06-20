@@ -1052,7 +1052,6 @@ export default defineComponent({
 
     const cancelFilters = async (): Promise<void> => {
       isFilterPanelVisible.value = false;
-      resetFilters();
     };
 
     const { getCompanyDepartments } = useDepartmentComposable();
@@ -1865,14 +1864,14 @@ export default defineComponent({
     };
 
     const removeCause = async (): Promise<void> => {
-      filterCriteria.value.productName = '';
-      tempfilterCriteria.value.productName = '';
+      filterCriteria.value.cause = '';
+      tempfilterCriteria.value.cause = '';
       applyFilters();
     };
 
     const removeNote = async (): Promise<void> => {
-      filterCriteria.value.productName = '';
-      tempfilterCriteria.value.productName = '';
+      filterCriteria.value.note = '';
+      tempfilterCriteria.value.note = '';
       applyFilters();
     };
 
