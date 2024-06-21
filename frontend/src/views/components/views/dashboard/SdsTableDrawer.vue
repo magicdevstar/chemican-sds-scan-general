@@ -150,7 +150,7 @@
                 :statusList="statusList"
                 :productIndex.sync="productIndex"
                 :products="products"
-                :fileTags.sync="fileTags"
+                :fileTags="fileTags"
                 :tags="tags"
                 :formDepartments.sync="formDepartments"
                 :departments="departments"
@@ -160,6 +160,7 @@
                 @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                 @update:assessedAt="updateAssessedAt"
                 @update:productFormItems="updateProductFormItems"
+                @update:fileTags="updateFileTags"
                 @exportCreateSimple="exportCreateSimple"
                 @exportCreateSimpleV3="exportCreateSimpleV3"
               />
@@ -709,6 +710,7 @@ const emits = defineEmits<{
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
+  (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'cancelEdit'): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
@@ -982,6 +984,10 @@ const updateNote = (e: Object) => {
 
 const updatePdf = (e: Object) => {
   emits('update:pdf', e);
+};
+
+const updateFileTags = (e: Array<TagResponse>) => {
+  emits('update:fileTags', e);
 };
 
 const exportCreateSimple = (sdsId: string) => {
