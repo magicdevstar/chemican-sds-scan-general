@@ -571,7 +571,7 @@
       :dynamic-lists="dynamicLists"
       :dynamic-list-result="sds.dynamic_list_result"
       :assistant-log-cross-checks="sds.assistant_log_cross_checks"
-      :file-tags="sds.tags"
+      :file-tags.sync="sds.tags"
       :tags="tags"
       :departments="sds.departments"
       @showPrevSds="showPrevSds"
@@ -782,6 +782,7 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
+      updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
@@ -1944,6 +1945,17 @@ export default defineComponent({
         { deep: true, immediate: true }
       );
     });
+
+    const doUpdateCompanyTag = async (
+      sdsId: string,
+      data: Array<TagResponse>
+    ): Promise<void> => {
+      await updateCompanyTag({
+        companyId: store.state.main.company.uuid,
+        sdsId: sdsId,
+        tags: data,
+      });
+    };
 
     return {
       sortState,

@@ -180,7 +180,7 @@
                 <v-container>
                   <v-row>
                     <v-alert
-                      v-if="selectedTags.length === 0 && !isEditing"
+                      v-if="fileTags.length === 0 && !isEditing"
                       width="100%"
                       height="100%"
                       style="margin-bottom: 0px !important"
@@ -194,7 +194,8 @@
                       <v-autocomplete
                         :rules="[]"
                         :items="formattedTags"
-                        v-model="selectedTags"
+                        :value="fileTags"
+                        @input="updateFileTags"
                         background-color="#eee"
                         hide-data
                         deletable-chips
@@ -213,8 +214,8 @@
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
                       <v-chip
-                        v-if="selectedTags.length"
-                        v-for="tag in selectedTags"
+                        v-if="fileTags.length"
+                        v-for="tag in fileTags"
                         :key="tag.id"
                         class="ma-1"
                         small
@@ -348,10 +349,10 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref, watch } from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 import { readDepartments, readUserProfile } from '@/store/main/getters';
 import { Department } from '@/interfaces/model/general/department';
-import { StatusId, Section2GHSItemId } from '@/lib/enum';
+import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { formatToDate, formatToDateTime } from '@/lib/formatter';
@@ -360,7 +361,6 @@ import { readHasAdminAccess } from '@/store/main/getters';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
-import { useSdsComposable } from '@/views/composables/main/general/useSds';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 const props = defineProps({
@@ -492,6 +492,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'update:formDepartments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
@@ -519,7 +520,6 @@ const updateAssessdAt = (e: string | null) => {
   emits('update:assessedAt', e);
 };
 
-const { updateCompanyTag } = useSdsComposable();
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
   updatedData[selectedProductIndex.value].deleted_at =
@@ -629,12 +629,22 @@ const removeDepartmentId = (uuid: string) => {
 };
 
 const removeTagId = (id: number) => {
-  const index = selectedTags.value.findIndex((tag) => tag.id === id);
-  if (index > -1) selectedTags.value.splice(index, 1);
-  props.fileTags.splice(0);
-  selectedTags.value.map((tag) => {
-    props.fileTags.push({ id: tag.id, name: tag.name });
-  });
+  let fileTags = structuredClone(props.fileTags);
+  const index = fileTags.findIndex((tag) => tag.id === id);
+  if (index > -1) fileTags.splice(index, 1);
+  
+  emits("update:fileTags", fileTags)
+};
+
+const updateFileTags = (tags: Array<Tag>) => {
+  const fileTags = tags.map((tag: Tag) => {
+    return {
+      id: tag.id,
+      name: tag.name,
+    }
+  })
+  
+  emits("update:fileTags", fileTags)
 };
 
 const userDepartments = computed(() => {
@@ -663,27 +673,7 @@ const exportCreateSimple = (sdsId: string) => {
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
-
-const doUpdateCompanyTag = async (
-  sdsId: string,
-  data: Array<TagResponse>
-): Promise<void> => {
-  await updateCompanyTag({
-    companyId: store.state.main.company.uuid,
-    sdsId: sdsId,
-    tags: data,
-  });
-};
-
 const selectedDepartments = ref<Department[]>([...props.departments]);
-const selectedTags = ref<TagResponse[]>([...props.fileTags]);
-
-watch(selectedTags, (newValue) => {
-  props.fileTags.splice(0);
-  selectedTags.value.map((tag) => {
-    props.fileTags.push({ id: tag.id, name: tag.name });
-  });
-});
 
 onMounted(async () => {
   if (form.value) {
