@@ -479,18 +479,8 @@
           </v-expand-transition>
         </div>
 
-        <div class="d-flex flex-row fill-height">
-          <div
-            class="sds-list-table mr-2"
-            :class="{
-              'col-12': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-8': selectedPdfDisplayOption === 'min',
-              'col-5': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <CompanySdsTable
-              class="mt-2"
+        <CompanySdsTable
+              class="fill-height mt-2"
               :sort-state="sortState"
               :toggle-sort="toggleSort"
               :on-click-product-name="onClickProductName"
@@ -504,32 +494,12 @@
               :is-loading="isLoadingSdses"
               :active-sds="activeSds"
               @showSdsDetail="showSdsDetail"
-              @showPdf="showPdf"
               @fetchItems="
                 doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
               "
               @exportCreateSimple="exportCreateSimple"
               @exportCreateSimpleV3="exportCreateSimpleV3"
             />
-          </div>
-          <v-card
-            class="mt-4 ml-2"
-            :class="{
-              'd-none': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-4': selectedPdfDisplayOption === 'min',
-              'col-7': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <PdfViewer
-              v-if="selectedPdfDisplayOption != 'none'"
-              class="sds-pdf-container"
-              :pdf="pdfBlob"
-              :file-name="pdfName"
-              :pdpage-scalef-app="pdpageScalefApp"
-            />
-          </v-card>
-        </div>
       </div>
 
       <BottomSheet
@@ -658,7 +628,6 @@ import {
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
@@ -679,7 +648,6 @@ export default defineComponent({
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
-    PdfViewer,
     DownloadProgress,
     ExportSdsDialog,
   },
@@ -701,7 +669,6 @@ export default defineComponent({
   setup() {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
-    const selectedPdfDisplayOption = ref<string>('none');
     const pdfName = ref<string>('');
     const keywordList = ref<Array<string>>([]);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -910,7 +877,6 @@ export default defineComponent({
       canExportCreateSimpleCount.value = 0;
       canExportCreateSimpleCountV3.value = 0;
 
-      selectedPdfDisplayOption.value = 'none';
       currentIndex.value = index;
 
       productFormItems.value.splice(0);
@@ -953,20 +919,6 @@ export default defineComponent({
 
       isLoadingSds.value = false;
     };
-
-    const showPdf = async (item): Promise<void> => {
-      await doFetchPdf(item.uuid);
-
-      selectedPdfDisplayOption.value = 'max';
-      showSdsDetailView.value = false;
-      pdfName.value = item.name;
-    };
-
-    const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max'
-        ? 'page-width'
-        : 'page-fit';
-    });
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
@@ -1979,16 +1931,13 @@ export default defineComponent({
       isTagSelected,
       isUserSelected,
       showSdsDetailView,
-      pdpageScalefApp,
       productFormItems,
       materialFormItems,
       casFormItems,
-      selectedPdfDisplayOption,
       showPrevSds,
       showNextSds,
       hasPrevSds,
       hasNextSds,
-      showPdf,
       showSdsDetail,
       doDeleteCompanySds,
       doDeleteCompanySdses,
