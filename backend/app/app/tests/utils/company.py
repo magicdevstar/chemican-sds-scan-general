@@ -1,12 +1,19 @@
+import copy
+import time
 import uuid
-from typing import Dict
+from datetime import datetime
+from typing import Dict, List, Optional
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
+from app.models import Company, Department
 from app.models.user import User
+from app.schemas import CompanyCreate, DepartmentCreate, DepartmentUserCreate, SdsCreate, SdsSection14Create
+from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -34,7 +41,6 @@ def create_random_user(db: Session) -> User:
         middle_name=email,
         email=email,
         password=password,
-        uuid="",
         phone="",
         position="",
         department="",
@@ -71,3 +77,160 @@ def authentication_token_from_email(
         user = crud.user.update(db, db_obj=user, obj_in=user_in_update)
 
     return user_authentication_headers(client=client, email=email, password=password)
+
+
+def create_company_v2(
+    db: Session,
+    company_id: Optional[str] = None,
+    name: Optional[str] = None,
+    phone: Optional[str] = None,
+    customer_id: Optional[str] = None,
+    subscription_id: Optional[str] = None,
+    plan_id: Optional[int] = PlanId.FREE.value,
+    next_paid_at: Optional[str] = None,
+    renewed_at: Optional[str] = None,
+    subscribed_at: Optional[str] = None
+) -> Company:
+    company = crud.company.create(db=db, obj_in=CompanyCreate(
+        uuid=company_id if company_id is not None else str(uuid.uuid4()),
+        name=name if name is not None else random_lower_string(),
+        phone=phone if phone is not None else random_lower_string(),
+        customer_id=customer_id if customer_id is not None else random_lower_string(),
+        subscription_id=subscription_id if subscription_id is not None else random_lower_string(),
+        plan_id=plan_id,
+        next_paid_at=next_paid_at,
+        renewed_at=renewed_at,
+        subscribed_at=subscribed_at,
+    ))
+    return copy.deepcopy(crud.company.get(db, uuid=company.uuid))
+
+
+def create_user_v2(
+    client: TestClient,
+    db: Session,
+    company_id: str,
+    user_id: Optional[str] = None,
+    email: Optional[str] = None,
+    password: Optional[str] = None,
+    first_name: Optional[str] = None,
+    last_name: Optional[str] = None,
+    middle_name: Optional[str] = None,
+    position: Optional[str] = "",
+    departments: Optional[List[Department]] = [],
+    phone: Optional[str] = "",
+    role_id: Optional[int] = RoleId.USER_VIEWER.value,
+    is_active: Optional[bool] = True
+):
+    user_uuid = user_id if user_id is not None else str(uuid.uuid4())
+    user_password = password if password is not None else 'Passw0rd!'
+    crud.user.create(db=db, obj_in=UserCreate(
+        company_id=company_id,
+        uuid=user_uuid,
+        email=email if email is not None else random_email(),
+        password=user_password,
+        first_name=first_name if first_name is not None else random_lower_string(),
+        last_name=last_name if last_name is not None else random_lower_string(),
+        middle_name=middle_name if middle_name is not None else random_lower_string(),
+        position=position,
+        phone=phone,
+        role_id=role_id,
+        is_active=is_active,
+    ))
+
+    if departments:
+        for department in departments:
+            crud.department_user.create(db=db, obj_in=DepartmentUserCreate(
+                user_id=user_uuid,
+                department_id=department.uuid,
+            ))
+
+    user = crud.user.get(db, uuid=user_uuid)
+    if user is None:
+        raise ValueError(f"Failed to create user with uuid: {user_uuid}")
+
+    token_headers = user_authentication_headers(client=client, email=user.email, password=user_password)
+    return {"user": copy.deepcopy(user), "token_headers": token_headers}
+
+
+def create_department_v2(
+    db: Session,
+    department_id: Optional[str] = None,
+    company_id: Optional[str] = None,
+    name: Optional[str] = None
+) -> Department:
+    department = crud.department.create(db=db, obj_in=DepartmentCreate(
+        uuid=department_id if department_id is not None else str(uuid.uuid4()),
+        company_id=company_id if company_id is not None else random_lower_string(),
+        name=name if name is not None else random_lower_string(),
+    ))
+    return copy.deepcopy(crud.department.get(db, uuid=department.uuid))
+
+
+def create_sds_v2(
+    db: Session,
+    company: Company,
+    user: User,
+    sds_id: Optional[str] = None,
+    name: Optional[str] = None,
+    replaced_name: Optional[str] = None,
+    timestamp: Optional[int] = None,
+    published_at: Optional[datetime.date] = None,
+    revised_at: Optional[datetime.date] = None,
+    deleted_at: Optional[datetime.date] = None,
+    note: Optional[str] = None,
+    admin_note: Optional[str] = None,
+    status_id: Optional[int] = StatusId.ASSORT,
+    is_empty_department: bool = False
+):
+    sds_uuid = sds_id if sds_id is not None else str(uuid.uuid4())
+    sds = crud.sds.create(db=db, obj_in=SdsCreate(
+        uuid=sds_uuid,
+        company_id=company.uuid,
+        name=name if name is not None else random_lower_string(),
+        replaced_name=replaced_name if replaced_name is not None else random_lower_string(),
+        timestamp=timestamp if timestamp is not None else time.time(),
+        created_by=user.uuid,
+        updated_by=user.uuid,
+        published_at=published_at,
+        deleted_at=deleted_at,
+        revised_at=revised_at,
+        status_id=status_id,
+        note=note if note is not None else random_lower_string(),
+        admin_note=admin_note if admin_note is not None else random_lower_string(),
+        sds_products=[],
+        sds_section8_list=[],
+        sds_section14=SdsSection14Create(
+            un_number="0",
+            sds_id=sds_uuid,
+        ),
+        sds_type=None,
+    ))
+
+    if not is_empty_department:
+        for department in user.departments:
+            crud.sds_department.create(db=db, obj_in=SdsDepartmentCreate(
+                sds_id=sds.uuid,
+                department_id=department.uuid,
+            ))
+
+    db.commit()
+
+    return copy.deepcopy(crud.sds.get_sds(
+        db,
+        uuid=sds.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    ))
