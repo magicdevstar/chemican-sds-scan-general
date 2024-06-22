@@ -340,10 +340,15 @@ export const generalApi = {
     exportType: 'normal' | 'simple',
     exportCharacterCode: 'utf-8' | 'shift-jis',
     statusIdList: Array<number>,
-    sdsUuidList?: Array<string>,
+    sdsUuidList?: Array<string>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, sds_uuid_list: sdsUuidList, export_type: exportType, character_code: exportCharacterCode},
+      {
+        status_id_list: statusIdList,
+        sds_uuid_list: sdsUuidList,
+        export_type: exportType,
+        character_code: exportCharacterCode,
+      },
       { indices: false }
     );
 
@@ -474,7 +479,8 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  async getDynamicListResults(token: string,
+  async getDynamicListResults(
+    token: string,
     dynamicListId: number,
     keywordList?: Array<string>,
     sortState?: SortState,
@@ -492,7 +498,7 @@ export const generalApi = {
     userIdList?: Array<string>,
     tagIdList?: Array<number>,
     departmentIdList?: Array<string>,
-    isNew?: boolean,
+    isNew?: boolean
   ) {
     const query = qs.stringify(
       {

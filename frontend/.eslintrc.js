@@ -1,9 +1,4 @@
 module.exports = {
-  env: {
-    browser: true,
-    es2022: true,
-    node: true
-  },
   extends: [
     'eslint:recommended',
     'plugin:@typescript-eslint/recommended',
@@ -23,8 +18,6 @@ module.exports = {
     quotes: ['error', 'single'],
     "comma-dangle": ["error", "only-multiline"],
     "@typescript-eslint/ban-ts-ignore": 'off',
-    "@typescript-eslint/no-unused-vars": 'error',
-    "@typescript-eslint/ban-types": 'error',
     "@typescript-eslint/no-non-null-assertion": 'error',
     "@typescript-eslint/consistent-type-assertions": 'error'
   },
@@ -33,7 +26,6 @@ module.exports = {
       files: ['*.ts', '*.tsx'],
       rules: {
         '@typescript-eslint/ban-ts-comment': 'off',
-        '@typescript-eslint/no-empty-interface': 'off',
         'no-useless-escape': 'off'
       },
     },

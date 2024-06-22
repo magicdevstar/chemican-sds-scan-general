@@ -493,6 +493,7 @@
               class="mt-2"
               :sort-state="sortState"
               :toggle-sort="toggleSort"
+              :on-click-product-name="onClickProductName"
               :items-per-page.sync="limit"
               :page.sync="page"
               :total="total"
@@ -549,8 +550,10 @@
       :status-id.sync="sds.status_id"
       :published-at.sync="sds.published_at"
       :revised-at.sync="sds.revised_at"
+      :assessed-at.sync="sds.assessed_at"
       :created-at="sds.created_at"
       :updated-at="sds.updated_at"
+      :supplier-confirmed-at.sync="sds.supplier_confirmed_at"
       :name.sync="sds.name"
       :check="sds.check"
       :products.sync="sds.sds_products"
@@ -568,7 +571,7 @@
       :dynamic-lists="dynamicLists"
       :dynamic-list-result="sds.dynamic_list_result"
       :assistant-log-cross-checks="sds.assistant_log_cross_checks"
-      :file-tags="sds.tags"
+      :file-tags.sync="sds.tags"
       :tags="tags"
       :departments="sds.departments"
       @showPrevSds="showPrevSds"
@@ -779,6 +782,7 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
+      updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
@@ -800,6 +804,11 @@ export default defineComponent({
       return user
         ? `${user.last_name || 'Unknown'} ${user.first_name || ''}`
         : '';
+    };
+
+    const onClickProductName = (name: string): void => {
+      filterCriteria.value.productName = name;
+      applyFilters();
     };
 
     const toggleSort = (column: string): void => {
@@ -1108,7 +1117,9 @@ export default defineComponent({
         status_id: data.status_id,
         published_at: data.published_at,
         revised_at: data.revised_at,
+        assessed_at: data.assessed_at,
         updated_by: store.state.main.userProfile.uuid,
+        supplier_confirmed_at: data.supplier_confirmed_at,
         deleted_at: data.deleted_at,
         sds_section14: {
           id: data.sds_section14.id,
@@ -1816,7 +1827,6 @@ export default defineComponent({
 
     const cancelFilters = async (): Promise<void> => {
       isFilterPanelVisible.value = false;
-      resetFilters();
     };
 
     const checkLocalStorageAvailable = (): boolean => {
@@ -1936,6 +1946,17 @@ export default defineComponent({
       );
     });
 
+    const doUpdateCompanyTag = async (
+      sdsId: string,
+      data: Array<TagResponse>
+    ): Promise<void> => {
+      await updateCompanyTag({
+        companyId: store.state.main.company.uuid,
+        sdsId: sdsId,
+        tags: data,
+      });
+    };
+
     return {
       sortState,
       toggleSort,
@@ -2040,6 +2061,7 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       saveDate,
+      onClickProductName,
     };
   },
 });
