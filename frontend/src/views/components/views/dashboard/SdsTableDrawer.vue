@@ -86,9 +86,27 @@
     <div
       class="main-container d-flex flex-column sds-detail-attach height-auto drawer-content"
     >
+      <!-- <div class="d-flex flex-row pdf-size-selector-wrapper"> -->
+      <div class="col-12">
+        <div class=" d-flex flex-row align-center text-center  pdf-size-selector-wrapper">
+          <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
+          <v-select
+            class="custom-form-item overflow-visible pdf-size-selector"
+            :items="pdfDisplayOptions"
+            item-text="name"
+            item-value="value"
+            v-model="selectedPdfDisplayDetailViewOption"
+            hide-details
+            dense
+            outlined
+            label="">
+          </v-select>
+        </div>
+      </div>
       <div class="wrap-container d-flex flex-row">
         <div
-          v-bind:class="{
+          :class="{
+            'col-12': selectedPdfDisplayDetailViewOption === 'none',
             'col-6': selectedPdfDisplayDetailViewOption === 'default',
             'col-8': selectedPdfDisplayDetailViewOption === 'min',
             'col-4': selectedPdfDisplayDetailViewOption === 'max',
@@ -382,20 +400,6 @@
             'col-8': selectedPdfDisplayDetailViewOption === 'max',
           }"
         >
-          <div class="d-flex flex-row pdf-size-selector">
-            <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-            <v-select
-              class="custom-form-item overflow-visible"
-              :items="pdfDisplayOptions"
-              item-text="name"
-              item-value="value"
-              v-model="selectedPdfDisplayDetailViewOption"
-              hide-details
-              dense
-              outlined
-              label="">
-            </v-select>
-          </div>
           <PdfViewer
             :fileName="props.name"
             :pdf="pdf"
@@ -1153,9 +1157,14 @@ onMounted(async() => {
   align-self: flex-start;
 }
 
-.pdf-size-selector {
+.pdf-size-selector-wrapper {
   width: 260px;
   margin-left: auto;
+  margin-right: 50px;
+}
+
+.pdf-size-selector {
+  flex: 1 1 auto;
 }
 
 .section-closed {

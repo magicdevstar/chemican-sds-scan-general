@@ -68,11 +68,12 @@ export const statusList: Array<FormItem> = [
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
 ];
 
-type PdfDisplayOptionValue = 'default' | 'max' | 'min';
+type PdfDisplayOptionValue = 'default' | 'max' | 'min' | 'none';
 export const pdfDisplayOptions: Array<{
   value: PdfDisplayOptionValue;
   name: string;
 }> = [
+  { value: 'none', name: 'なし' },
   { value: 'default', name: '標準' },
   { value: 'max', name: '拡大' },
   { value: 'min', name: '縮小' },
