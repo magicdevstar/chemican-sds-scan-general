@@ -1233,7 +1233,6 @@ onMounted(async () => {
   await getCompanyTag();
   const url = generateUrl();
   textToCopy.value = url;
-  window.scrollTo(0, 0);
 });
 </script>
 
@@ -1242,7 +1241,7 @@ onMounted(async () => {
   height: auto;
 }
 .pdf-sticky {
-  top: 0;
+  top: 64px;
   position: sticky;
   align-self: flex-start;
 }
