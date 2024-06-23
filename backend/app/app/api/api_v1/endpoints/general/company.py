@@ -1774,6 +1774,86 @@ async def update_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+# 要確認SDSからのSDS更新リクエスト
+@router.put("/{company_id}/sdses/{sds_id}/reconfirmation_sds")
+def update_reconfirmation_sds(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    department_id_list: list[str] = Body([]),
+    tag_id_list: list[int] = Body([]),
+    note: str = Body(default=""),
+    _company=Depends(deps.is_company_user),
+    _current_user: User = Depends(deps.get_current_active_user),
+    _client_ip=Depends(deps.is_whitelist_ip),
+    _has_permission=Depends(deps.has_sds_read_permission),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_sds_type=False,
+        )
+
+        if prev_sds is None:
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
+
+        department_in_list = [
+            SdsDepartmentCreate(
+                sds_id=sds_id,
+                department_id=d,
+            )
+            for d in department_id_list
+        ]
+        crud.sds_department.update(db, sds_id=sds_id, list_obj_in=department_in_list)
+
+        tag_obj_in = [
+            schemas.sds_tag.SdsTagBase(
+                company_id=company_id,
+                sds_id=sds_id,
+                tag_id=t,
+            )
+            for t in tag_id_list
+        ]
+        crud.sdsTag.update_tags(
+            db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
+        )
+
+        crud.sds_section.update_note(db=db, sds_id=sds_id, note=note)
+
+        db.commit()
+        return JSONResponse(
+            status_code=200,
+            content="Successful",
+        )
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
 @router.get("/{company_id}/sds/{sds_id}/pdf", response_model=schemas.company.CompanyResponse)
 def get_company_sds_pdf(
     *,
