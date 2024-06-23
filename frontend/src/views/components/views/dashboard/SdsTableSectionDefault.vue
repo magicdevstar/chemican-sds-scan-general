@@ -158,7 +158,7 @@
                         class="ma-1"
                         small
                         label
-                        :close="isEditing && isOwnDepartment(department.uuid)"
+                        :close="isEditing && !handleDepartmentItemDisabled(department)"
                         @click:close="removeDepartmentId(department.uuid)"
                       >
                         {{ department.name }}
