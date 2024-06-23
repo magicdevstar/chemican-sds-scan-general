@@ -28,7 +28,7 @@
           :disabled="!hasPermission(P.SDS_UPLOAD)"
           >SDS登録</v-tab
         >
-        <v-tab :to="{ name: 'sdsList' }">SDS一覧</v-tab>
+        <v-tab :to="{ name: 'sdsList' }" exact>SDS一覧</v-tab>
         <v-tab
           :to="{ name: 'sdsDynamicList', exact: false }"
           :disabled="!hasPermission(P.CHECK_LIST_READ)"
