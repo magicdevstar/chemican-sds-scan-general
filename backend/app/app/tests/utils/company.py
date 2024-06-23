@@ -170,6 +170,7 @@ def create_sds_v2(
     db: Session,
     company: Company,
     user: User,
+    departments: Optional[List[Department]] = [],
     sds_id: Optional[str] = None,
     name: Optional[str] = None,
     replaced_name: Optional[str] = None,
@@ -206,8 +207,8 @@ def create_sds_v2(
         sds_type=None,
     ))
 
-    if not is_empty_department:
-        for department in user.departments:
+    if departments:
+        for department in departments:
             crud.sds_department.create(db=db, obj_in=SdsDepartmentCreate(
                 sds_id=sds.uuid,
                 department_id=department.uuid,
