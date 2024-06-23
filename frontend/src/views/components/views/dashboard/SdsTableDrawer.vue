@@ -59,7 +59,7 @@
         </div>
         <div v-else>
           <v-btn
-            :disabled="!hasPermission(P.SDS_REQUEST)"
+            :disabled="!hasSdsRequestPermission(departments)"
             elevation="0"
             color="primary"
             class="ml-3"
@@ -472,7 +472,6 @@
 
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { DateTime } from 'luxon';
 import {
@@ -731,7 +730,7 @@ const emits = defineEmits<{
   (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
 
-const { hasPermission, hasSdsEditPermission, PERMISSIONS: P } = usePermissionComposable();
+const { hasSdsEditPermission, hasSdsRequestPermission } = usePermissionComposable();
 const { getCompanyTag } = useTagComposable();
 
 const dialog = ref<boolean>(false);
