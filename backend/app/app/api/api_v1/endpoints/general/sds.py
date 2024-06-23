@@ -22,7 +22,7 @@ def reanalysis(
     sds_reanalysis_obj_in: SdsReanalysis,
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_sds_request_permission),
+    has_permission=Depends(deps.has_own_department_sds_request_permission),
 ) -> Any:
     try:
         sds = crud.sds.get_sds(
