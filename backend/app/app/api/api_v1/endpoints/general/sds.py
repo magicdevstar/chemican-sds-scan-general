@@ -2,13 +2,15 @@ from typing import Any
 
 from app import crud
 from app.api import deps
-from app.constant.enum import StatusId
+from app.constant.enum import Permission, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.sds import SdsReanalysis, SdsUpdateStatusId
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+
+from app.utils.permission import verify_permission
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -52,6 +54,18 @@ def reanalysis(
             return JSONResponse(
                 content={"data": "不正なリクエストです"},
                 status_code=400,
+            )
+
+        user_department_id_list = [department.uuid for department in current_user.departments]
+        sds_department_id_list = [department.uuid for department in sds.departments]
+        is_other_department = any(
+            [department_id not in user_department_id_list for department_id in sds_department_id_list]
+        )
+        user_permissions = [p.id for p in current_user.role.permissions]
+        if is_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not Authorized Role",
             )
 
         for log in sds.assistant_logs:

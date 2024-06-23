@@ -867,11 +867,11 @@ async def post_sdses(
 
         # 他部署を登録する場合は他部署SDS編集権限をもっていなければエラー
         current_user_department_id_list = [d.uuid for d in current_user.departments]
-        has_other_department = any(
+        is_other_department = any(
             [department_id not in current_user_department_id_list for department_id in department_id_list]
         )
         user_permissions = [p.id for p in current_user.role.permissions]
-        if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+        if is_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not Authorized Role",
