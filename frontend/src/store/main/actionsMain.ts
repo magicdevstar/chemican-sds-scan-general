@@ -9,6 +9,7 @@ import {
   CompanyTagCreateRequestBody,
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
+  UpdateReconfirmationSdsRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -1210,6 +1211,43 @@ export const actionsMain = {
     }
   },
 
+  async actionUpdateReconfirmationSds(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      sdsId: string;
+      form: UpdateReconfirmationSdsRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateReconfirmationSds(
+        context.state.token,
+        payload.companyId,
+        payload.sdsId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content: '更新しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
   async actionGetDynamicList(
     context: MainContext,
     payload: {
@@ -1693,6 +1731,9 @@ export const dispatchUpdateCompanySds = dispatch(
 );
 export const dispatchUpdateCompanySdses = dispatch(
   actionsMain.actionUpdateCompanySdses
+);
+export const dispatchUpdateReconfirmationSds = dispatch(
+  actionsMain.actionUpdateReconfirmationSds
 );
 export const dispatchGetCompanyWhitelistIp = dispatch(
   actionsMain.actionGetCompanyWhitelistIp

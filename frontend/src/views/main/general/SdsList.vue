@@ -281,7 +281,6 @@
               :page.sync="page"
               :total="total"
               :safety-data-sheets.sync="sdses"
-              :tags="tags"
               :is-change="isChange"
               :all-sds-check.sync="allSdsCheck"
               :is-loading="isLoadingSdses"
@@ -329,19 +328,19 @@
       :status-list="statusList"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
-      :uuid="sds.uuid"
-      :status-id.sync="sds.status_id"
-      :published-at.sync="sds.published_at"
-      :revised-at.sync="sds.revised_at"
-      :created-at="sds.created_at"
-      :updated-at="sds.updated_at"
-      :name.sync="sds.name"
-      :check="sds.check"
-      :products.sync="sds.sds_products"
-      :note.sync="sds.note"
-      :admin-note="sds.admin_note"
-      :sds-section8-list.sync="sds.sds_section8_list"
-      :un-number.sync="sds.sds_section14.un_number"
+      :uuid="activeSds.uuid"
+      :status-id.sync="activeSds.status_id"
+      :published-at.sync="activeSds.published_at"
+      :revised-at.sync="activeSds.revised_at"
+      :created-at="activeSds.created_at"
+      :updated-at="activeSds.updated_at"
+      :name.sync="activeSds.name"
+      :check="activeSds.check"
+      :products.sync="activeSds.sds_products"
+      :note.sync="activeSds.note"
+      :admin-note="activeSds.admin_note"
+      :sds-section8-list.sync="activeSds.sds_section8_list"
+      :un-number.sync="activeSds.sds_section14.un_number"
       :has-prev-sds="hasPrevSds"
       :has-next-sds="hasNextSds"
       :product-form-items.sync="productFormItems"
@@ -350,21 +349,20 @@
       :can-export-create-simple-count.sync="canExportCreateSimpleCount"
       :can-export-create-simple-count-v3.sync="canExportCreateSimpleCountV3"
       :dynamic-lists="dynamicLists"
-      :dynamic-list-result="sds.dynamic_list_result"
-      :assistant-log-cross-checks="sds.assistant_log_cross_checks"
-      :file-tags="sds.tags"
-      :tags="tags"
-      :departments="sds.departments"
+      :dynamic-list-result="activeSds.dynamic_list_result"
+      :assistant-log-cross-checks="activeSds.assistant_log_cross_checks"
+      :file-tags="activeSds.tags"
+      :departments="activeSds.departments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
         (newTags, newDepartments) =>
-          doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)
+          doUpdateCompanySds(activeSds.uuid, activeSds, newTags, newDepartments)
       "
-      @cancelEdit="cancelEdit(sds.uuid)"
-      @exportCreateSimple="exportCreateSimple(sds.uuid)"
-      @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
-      @openReanalysisSdsModal="openReanalysisSdsModal(sds.uuid)"
+      @cancelEdit="cancelEdit(activeSds.uuid)"
+      @exportCreateSimple="exportCreateSimple(activeSds.uuid)"
+      @exportCreateSimpleV3="exportCreateSimpleV3(activeSds.uuid)"
+      @openReanalysisSdsModal="openReanalysisSdsModal(activeSds.uuid)"
       @editDynamicListResult="editDynamicListResult"
       @addDynamicListResult="addDynamicListResult"
       @deleteDynamicListResult="deleteDynamicListResult"
@@ -452,6 +450,9 @@ import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company'
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { NewSds } from '@/lib/constructor/model/general/sds';
+
+const DefaultSds = { ...NewSds, check: false };
 
 export default defineComponent({
   components: {
@@ -515,7 +516,7 @@ export default defineComponent({
       sds_id: '',
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
-    const activeSds = ref<SdsTable>();
+    const activeSds = ref<SdsTable>(DefaultSds);
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
@@ -548,9 +549,7 @@ export default defineComponent({
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
-
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
     const { tags, getCompanyTag } = useTagComposable();
 
     const sortState = ref<SortState>({
@@ -623,7 +622,7 @@ export default defineComponent({
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
-        activeSds.value = undefined;
+        activeSds.value = DefaultSds;
       }
     });
 
@@ -672,7 +671,7 @@ export default defineComponent({
 
       productFormItems.value.splice(0);
       productFormItems.value.push(
-        ...sds.value.sds_products.map((x, idx) => {
+        ...item.sds_products.map((x, idx) => {
           return {
             text: x.name,
             value: idx,
@@ -778,7 +777,7 @@ export default defineComponent({
         hasSection8Jsoh: false,
         hasSection8DnelDmel: false,
         hasSection9: false,
-        hasSection14: false,
+        hasSection14: true,
         hasSection15: false,
         hasAssistantLogCannotAnalysis: false,
       });

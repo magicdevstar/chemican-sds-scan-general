@@ -90,7 +90,7 @@
       :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
       :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3" :dynamicLists="dynamicLists"
       :dynamicListResult="sds.dynamic_list_result" :assistantLogCrossChecks="sds.assistant_log_cross_checks"
-      :fileTags="sds.tags" :tags="tags" :departments="sds.departments" @showPrevSds="showPrevSds"
+      :fileTags="sds.tags" :departments="sds.departments" @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="(newTags, newDepartments) => doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)"
       @cancelEdit="cancelEdit(sds.uuid)"
@@ -153,10 +153,8 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
-import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import DynamicListResultTable from '@/views/components/views/dashboard/DynamicListResultTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
   SdsTable,
@@ -166,15 +164,12 @@ import {
 import { casNumberPattern } from '@/lib/regex';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 
 
 export default defineComponent({
   components: {
-    CompanySdsTable,
     SdsTableDrawer,
-    SdsSearchForm,
     PdfViewer,
     dispatchGetDynamicList,
     dispatchGetCompanySdsesCount,
@@ -266,8 +261,6 @@ export default defineComponent({
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments } = useDepartmentComposable();
-
-    const { tags, getCompanyTag } = useTagComposable();
 
     const uploadingToCompletedStatusIdList = ref<Array<number>>([
       ...StatusId.uploadingToCompletedValues(),
@@ -1179,7 +1172,6 @@ export default defineComponent({
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
-      await getCompanyTag();
       await doFetchCompanyUploadUsers();
       await getCompanyDepartments();
 
@@ -1278,7 +1270,6 @@ export default defineComponent({
       activeSds,
       hasPermission,
       doFetchCompanyUploadUsers,
-      tags,
       departments,
       findDynamicListNote,
       StatusId,

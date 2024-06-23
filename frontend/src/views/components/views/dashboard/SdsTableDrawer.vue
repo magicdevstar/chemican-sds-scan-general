@@ -153,7 +153,6 @@
                 :product-index.sync="productIndex"
                 :products="products"
                 :file-tags.sync="fileTags"
-                :tags="tags"
                 :form-departments.sync="formDepartments"
                 :departments="departments"
                 :can-export-create-simple-count="canExportCreateSimpleCount"
@@ -528,8 +527,7 @@ import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection
 import SdsTableSection9BoilingPoint from '@/views/components/views/dashboard/SdsTableSection9BoilingPoint.vue';
 import SdsTableSection9FlashPoint from '@/views/components/views/dashboard/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/components/views/dashboard/SdsTableSectionAccordion.vue';
-import { Tag, TagResponse } from '@/interfaces/model/general/tag';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   productFormItems: {
@@ -666,11 +664,6 @@ const props = defineProps({
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
     default: () => [],
   },
-  tags: {
-    type: Array as PropType<Array<Tag>>,
-    // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
-    default: () => [],
-  },
   departments: {
     type: Array as PropType<Array<Department>>,
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
@@ -718,10 +711,11 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { getCompanyTag } = useTagComposable();
 
 const isCustomerEdit = computed(
-  () => props.statusId >= StatusId.SECOND_CHECK_DONE.value
+  () =>
+    props.statusId < StatusId.ERROR.value &&
+    props.statusId >= StatusId.SECOND_CHECK_DONE.value
 );
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
@@ -739,7 +733,7 @@ const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
 const fileTags = ref<TagResponse[]>([
-  ...props.tags.map((t) => ({ id: t.id, name: t.name })),
+  ...props.fileTags.map((t) => ({ id: t.id, name: t.name })),
 ]);
 const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
@@ -1192,13 +1186,19 @@ watch(
 );
 
 watch(
-  () => props.tags,
+  () => props.fileTags,
   () =>
-    (fileTags.value = [...props.tags.map((t) => ({ id: t.id, name: t.name }))])
+    (fileTags.value = [
+      ...props.fileTags.map((t) => ({ id: t.id, name: t.name })),
+    ])
+);
+
+watch(
+  () => props.departments,
+  () => (formDepartments.value = [...props.departments])
 );
 
 onMounted(async () => {
-  await getCompanyTag();
   const url = generateUrl();
   textToCopy.value = url;
   window.scrollTo(0, 0);

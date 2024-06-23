@@ -508,6 +508,12 @@ export interface UpdateCompanySdsRequestBody {
   }>;
 }
 
+export interface UpdateReconfirmationSdsRequestBody {
+  department_id_list: string[];
+  tag_id_list: number[];
+  note: string;
+}
+
 export interface CompanySdsShowResponse {
   sds: SdsResponse;
 }

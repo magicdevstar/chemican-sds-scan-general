@@ -278,11 +278,12 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, ref, watch } from 'vue';
+import { PropType, computed, onMounted, ref, watch } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { Tag } from '@/interfaces/model/general/tag';
 
 export interface CompanySds extends Sds {
@@ -340,9 +341,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  pdfBlob: {
-    default: null,
-  },
   page: {
     type: Number,
     default: 1,
@@ -371,16 +369,14 @@ const props = defineProps({
     type: Function as PropType<(column: string) => void>,
     required: true,
   },
-
-  tags: {
-    type: Array as PropType<Array<Tag>>,
-    required: true,
-  },
   isChange: {
     type: Number,
     default: 0,
   },
 });
+
+const isChange = ref(0);
+const selectableTags = ref<Tag[]>([]);
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: CompanySds, index: number): void;
@@ -396,6 +392,7 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
 
 const updatesafetyDataSheets = (index: number, e: boolean) => {
   const data = [...props.safetyDataSheets];
@@ -432,11 +429,6 @@ const exportCreateSimpleV3 = (sdsId: string) => {
     return;
   }
   emits('exportCreateSimpleV3', sdsId);
-};
-
-const getJoinedTagName = (index: number) => {
-  const tag = props.tags.find((tag) => tag.id === index);
-  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
 };
 
 const headers = [
@@ -519,8 +511,6 @@ const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
 };
 
-const isChange = ref(0);
-
 watch(
   () => props.isChange,
   (value) => {
@@ -528,6 +518,11 @@ watch(
   },
   { flush: 'sync' }
 );
+
+onMounted(async () => {
+  await getCompanyTag();
+  selectableTags.value = tags;
+});
 </script>
 <style scoped lang="scss">
 .action-icon {

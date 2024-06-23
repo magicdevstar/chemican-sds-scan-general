@@ -123,14 +123,12 @@
 
     <SdsTableDrawer
       v-if="showSdsDetailView"
-      :uuid="activeSds.uuid"
-      :file-tags="activeSds.tags"
-      :departments="activeSds.departments"
       :is-editing.sync="isEditing"
       :is-loading-sds="isLoadingSds"
       :status-list="statusList"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
+      :uuid="activeSds.uuid"
       :status-id.sync="activeSds.status_id"
       :published-at.sync="activeSds.published_at"
       :revised-at.sync="activeSds.revised_at"
@@ -141,14 +139,21 @@
       :products.sync="activeSds.sds_products"
       :note.sync="activeSds.note"
       :admin-note.sync="activeSds.admin_note"
+      :sds-section8-list.sync="activeSds.sds_section8_list"
       :un-number.sync="activeSds.sds_section14.un_number"
       :has-prev-sds="hasPrevSds"
       :has-next-sds="hasNextSds"
       :product-form-items.sync="productFormItems"
       :material-form-items="[]"
       :cas-form-items="[]"
+      :file-tags="activeSds.tags"
+      :departments="activeSds.departments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
+      @updateCompanySds="
+        (newTags, newDepartments) =>
+          doUpdateCompanySds(activeSds, newTags, newDepartments)
+      "
       @cancelEdit="fetchCompanySds(activeSds.uuid)"
       @openReanalysisSdsModal="openReanalysisSdsModal(activeSds.uuid)"
     />
@@ -198,6 +203,7 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchUpdateReconfirmationSds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -206,6 +212,8 @@ import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableR
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
+import { Department } from '@/interfaces/model/general/department';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 const DefaultReconfirmationSds: ReconfirmationSds = {
   check: false,
@@ -477,7 +485,7 @@ export default defineComponent({
         hasSection8Jsoh: false,
         hasSection8DnelDmel: false,
         hasSection9: false,
-        hasSection14: false,
+        hasSection14: true,
         hasSection15: false,
         hasAssistantLogCannotAnalysis: true,
         hasAssistantLogReconfirmation: true,
@@ -519,6 +527,28 @@ export default defineComponent({
           uploaded_file_number: res.data.total,
         });
       }
+    };
+
+    // 編集可能なSDS項目のみ更新する
+    const doUpdateCompanySds = async (
+      data: ReconfirmationSds,
+      tags: TagResponse[],
+      departments: Department[]
+    ): Promise<void> => {
+      await dispatchUpdateReconfirmationSds(store, {
+        companyId: store.state.main.company.uuid,
+        sdsId: data.uuid,
+        form: {
+          department_id_list: departments.map((v) => v.uuid),
+          tag_id_list: tags.map((v) => v.id),
+          note: data.note,
+        },
+      });
+
+      await fetchCompanySdses();
+      await fetchCompanySdsesCount();
+      await fetchCompanySdsesCountWithCondition();
+      await fetchCompanySds(data.uuid);
     };
 
     const deleteCompanySds = async (uuidList: Array<string>): Promise<void> => {
@@ -577,7 +607,6 @@ export default defineComponent({
 
     onMounted(async (): Promise<void> => {
       window.onbeforeunload = confirmSave;
-
       await fetchCompanySdses();
       await fetchCompanySdsesCount();
       await fetchCompanySdsesCountWithCondition();
@@ -616,6 +645,7 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       fetchCompanySds,
       fetchPdfData,
+      doUpdateCompanySds,
       activeSds,
       selectedSdses,
       reanalysisSdsModalShow,

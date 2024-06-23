@@ -26,6 +26,7 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
+  UpdateReconfirmationSdsRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -393,6 +394,19 @@ export const generalApi = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async updateReconfirmationSds(
+    token: string,
+    companyId: string,
+    sdsId: string,
+    formData: UpdateReconfirmationSdsRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/reconfirmation_sds`,
       formData,
       authHeaders(token)
     );

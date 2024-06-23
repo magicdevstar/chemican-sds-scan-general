@@ -122,6 +122,7 @@
                         prepend-inner-icon="mdi-tag-outline"
                         return-object
                         clearable
+                        @change="$emit('update:fileTags', $event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
@@ -194,7 +195,12 @@
         <tr>
           <td class="content-item-title col-4">ステータス</td>
           <td v-if="!isEditing">
-            <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+            <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
+              {{
+                StatusId.fromStatusId(statusId).text
+              }}(以下の情報は編集できません)
+            </div>
+            <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
               {{ StatusId.fromStatusId(statusId).text }}
             </div>
             <div v-else style="color: red">
@@ -204,7 +210,12 @@
             </div>
           </td>
           <td v-else>
-            <div v-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
+            <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
+              {{
+                StatusId.fromStatusId(statusId).text
+              }}(以下の情報は編集できません)
+            </div>
+            <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
               <v-select
                 :value="statusId"
                 :items="statusList"
@@ -338,10 +349,6 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
-  tags: {
-    type: Array as PropType<Array<Tag>>,
-    required: true,
-  },
   formDepartments: {
     type: Array as PropType<Array<Department>>,
     required: true,
@@ -368,6 +375,7 @@ const form = ref<any | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
 const selectedDepartments = ref<Department[]>([...props.departments]);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
+const selectableTags = ref<Tag[]>([]);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -386,6 +394,8 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { getCompanyDepartments } = useDepartmentComposable();
+const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
@@ -495,14 +505,6 @@ const deleteProduct = (): void => {
   emits('update:productFormItems', formItems);
 };
 
-const getJoinedTagName = (index: number) => {
-  const tag = props.tags.find((tag) => tag.id === index);
-  return tag ? tag.name : '';
-};
-
-const { getCompanyDepartments } = useDepartmentComposable();
-const { getCompanyTag } = useTagComposable();
-
 const removeDepartmentId = (uuid: string) => {
   const index = selectedDepartments.value.findIndex(
     (department) => department.uuid === uuid
@@ -514,7 +516,7 @@ const removeDepartmentId = (uuid: string) => {
 const removeTagId = (id: number) => {
   const index = selectedTags.value.findIndex((tag) => tag.id === id);
   if (index > -1) selectedTags.value.splice(index, 1);
-  emits('update:fileTags', selectedTags.value);
+  emits('update:fileTags', [...selectedTags.value]);
 };
 
 const userDepartments = computed(() => {
@@ -528,7 +530,7 @@ const userDepartments = computed(() => {
 });
 
 const formattedTags = computed(() => {
-  return props.tags.map((tag) => {
+  return selectableTags.value.map((tag) => {
     return {
       id: tag.id,
       name: tag.name,
@@ -544,9 +546,15 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
-watch(selectedTags, () => {
-  emits('update:fileTags', selectedTags.value);
-});
+watch(
+  () => props.fileTags,
+  () => (selectedTags.value = [...props.fileTags])
+);
+
+watch(
+  () => props.formDepartments,
+  () => (selectedDepartments.value = [...props.formDepartments])
+);
 
 onMounted(async () => {
   if (form.value) {
@@ -554,6 +562,7 @@ onMounted(async () => {
   }
   getCompanyDepartments();
   await getCompanyTag();
+  selectableTags.value = tags;
 });
 </script>
 <style scoped lang="scss">
