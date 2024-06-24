@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from app.schemas.sds import CreatedUser
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -25,7 +26,7 @@ class ReadDynamicListsItem(BaseSchema):
     id: int
     name: str
     description: Optional[str] = None
-    created_by: str
+    created_user: Optional[CreatedUser] = None
     total: int
     updated_at: Optional[datetime] = None
     last_count: int = 0
@@ -98,11 +99,8 @@ def read_dynamic_lists(
             return (new_sort, -dl.updated_at.timestamp() or datetime.min.timestamp(), -dl.created_at.timestamp(), -dl.total)
 
         dynamic_lists.sort(key=custom_sort)
-        res = jsonable_encoder({
-            "total": total,
-            "items": dynamic_lists,
-        })
-        return JSONResponse(content=res)
+
+        return ReadDynamicLists(total=total, items=dynamic_lists)
 
     except Exception as e:
         cloud_logger.log_exception(e)
@@ -311,7 +309,7 @@ def request_dynamic_list(
         law_regulation = "\n".join(law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {current_user.department}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {current_user.department}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         res = jsonable_encoder({"message": "success"})

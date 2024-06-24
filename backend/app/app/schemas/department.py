@@ -26,5 +26,5 @@ class DepartmentUpdate(DepartmentBase):
 
 
 class DepartmentResponse(DepartmentBase):
-    company_id: str = Field(exclude=True)
+    company_id: Optional[str] = Field(exclude=True)
     deleted_at: Optional[datetime] = Field(exclude=True)
