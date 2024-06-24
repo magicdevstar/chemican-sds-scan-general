@@ -26,6 +26,93 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">リスクアセスメント実施日</td>
+          <td>
+            <div v-if="!isEditing">
+              {{ assessedAt ? formatToDate(assessedAt) : '' }}
+            </div>
+            <div v-else>
+              <v-dialog
+                ref="dialog"
+                v-model="modalAssessedAt"
+                label="リスクアセスメント実施日"
+                width="290px"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    :value="assessedAt ? formatToDate(assessedAt) : ''"
+                    @click:clear="updateAssessdAt(null)"
+                    label="リスクアセスメント実施日"
+                    prepend-icon="mdi-calendar"
+                    readonly
+                    clearable
+                    v-bind="attrs"
+                    v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                  :value="assessedAt"
+                  @input="updateAssessdAt"
+                  locale="ja"
+                  scrollable
+                >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="closeAssessedAtModal"
+                    >OK</v-btn
+                  >
+                </v-date-picker>
+              </v-dialog>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">サプライヤーへの確認日</td>
+          <td>
+            <div v-if="!isEditing">
+              {{ supplierConfirmedAt ? formatToDate(supplierConfirmedAt) : '' }}
+            </div>
+            <div v-else>
+              <v-dialog
+                ref="dialog"
+                v-model="modalSupplierConfirmedAt"
+                label="サプライヤーへの確認日"
+                width="290px"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    :value="
+                      supplierConfirmedAt
+                        ? formatToDate(supplierConfirmedAt)
+                        : ''
+                    "
+                    @click:clear="updateSupplierConfirmedAt(null)"
+                    label="サプライヤーへの確認日"
+                    prepend-icon="mdi-calendar"
+                    readonly
+                    clearable
+                    v-bind="attrs"
+                    v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                  :value="supplierConfirmedAt"
+                  @input="updateSupplierConfirmedAt"
+                  locale="ja"
+                  scrollable
+                >
+                  <v-spacer></v-spacer>
+                  <v-btn
+                    text
+                    color="primary"
+                    @click="closeSupplierConfirmedAtModal"
+                    >OK</v-btn
+                  >
+                </v-date-picker>
+              </v-dialog>
+            </div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">担当部署</td>
           <td>
             <div class="mt-3 mb-3">
@@ -312,6 +399,11 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  assessedAt: {
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
+  },
   lastCrossCheckEndedAt: {
     type: String,
     default: null,
@@ -322,6 +414,10 @@ const props = defineProps({
   },
   revisedAt: {
     type: String,
+    default: null,
+  },
+  supplierConfirmedAt: {
+    type: String as PropType<string | null>,
     default: null,
   },
   note: {
@@ -376,12 +472,24 @@ const modalDeleteProduct = ref<boolean>(false);
 const selectedDepartments = ref<Department[]>([...props.departments]);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
+const modalAssessedAt = ref<boolean>(false);
+
+const closeAssessedAtModal = () => {
+  modalAssessedAt.value = false;
+};
+const modalSupplierConfirmedAt = ref<boolean>(false);
+
+const closeSupplierConfirmedAtModal = () => {
+  modalSupplierConfirmedAt.value = false;
+};
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
+  (e: 'update:supplierConfirmedAt', data: string | null): void;
+  (e: 'update:assessedAt', data: string | null): void;
   (e: 'update:statusId', data: string): void;
   (e: 'update:note', data: string): void;
   (e: 'update:products', data: Array<SdsProduct>): void;
@@ -409,8 +517,16 @@ const updateStatusId = (e: string) => {
   emits('update:statusId', e);
 };
 
+const updateSupplierConfirmedAt = (e: string | null) => {
+  emits('update:supplierConfirmedAt', e);
+};
+
 const updateNote = (e: string) => {
   emits('update:note', e);
+};
+
+const updateAssessdAt = (e: string | null) => {
+  emits('update:assessedAt', e);
 };
 
 const deleteProduct = (): void => {

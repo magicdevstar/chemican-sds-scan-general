@@ -888,6 +888,12 @@ export const actionsMain = {
       userIdList: Array<string>;
       tagIdList: Array<number>;
       departmentIdList: Array<string>;
+      sdsName: string;
+      productName: string;
+      revisedAtStartDate: string;
+      revisedAtEndDate: string;
+      createdAtStartDate: string;
+      createdAtEndDate: string;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -915,6 +921,12 @@ export const actionsMain = {
         payload.userIdList,
         payload.tagIdList,
         payload.departmentIdList,
+        payload.sdsName,
+        payload.productName,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -989,6 +1001,12 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      sdsName?: string;
+      productName?: string;
+      revisedAtStartDate?: string;
+      revisedAtEndDate?: string;
+      createdAtStartDate?: string;
+      createdAtEndDate?: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
       tagIdList?: Array<number>;
@@ -1000,6 +1018,12 @@ export const actionsMain = {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
+        payload.sdsName,
+        payload.productName,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.keywordList,
         payload.statusIdList,
         payload.userIdList,
@@ -1288,12 +1312,46 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       dynamicListId: number;
+      keywordList?: Array<string>;
+      sortState?: SortState;
+      pdfName?: string;
+      productName?: string;
+      note?: string;
+      cause?: string;
+      revisedAtStartDate?: string;
+      revisedAtEndDate?: string;
+      createdAtStartDate?: string;
+      createdAtEndDate?: string;
+      updatedAtStartDate?: string;
+      updatedAtEndDate?: string;
+      statusIdList?: Array<number>;
+      userIdList?: Array<string>;
+      tagIdList?: Array<number>;
+      departmentIdList?: Array<string>;
+      isNew?: boolean;
     }
   ) {
     try {
       return await generalApi.getDynamicListResults(
         context.state.token,
-        payload.dynamicListId
+        payload.dynamicListId,
+        payload.keywordList,
+        payload.sortState,
+        payload.pdfName,
+        payload.productName,
+        payload.note,
+        payload.cause,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
+        payload.updatedAtStartDate,
+        payload.updatedAtEndDate,
+        payload.statusIdList,
+        payload.userIdList,
+        payload.tagIdList,
+        payload.departmentIdList,
+        payload.isNew,
       );
     } catch (error) {
       // @ts-ignore

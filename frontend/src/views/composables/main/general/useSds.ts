@@ -51,6 +51,12 @@ export const useSdsComposable = (): any => {
   const fetchCompanySdsesCountWithCondition = async (data: {
     companyId: string;
     keywordList: string[];
+    sdsName?: string;
+    productName?: string;
+    revisedAtStartDate?: string;
+    revisedAtEndDate?: string;
+    createdAtStartDate?: string;
+    createdAtEndDate?: string;
     statusIdList?: number[];
     userIdList?: string[];
     tagIdList?: number[];
@@ -101,6 +107,12 @@ export const useSdsComposable = (): any => {
     userIdList: string[];
     tagIdList: number[];
     departmentIdList: string[];
+    sdsName: string;
+    productName: string;
+    revisedAtStartDate: string;
+    revisedAtEndDate: string;
+    createdAtStartDate: string;
+    createdAtEndDate: string;
     hasProduct: boolean;
     hasSection1: boolean;
     hasSection2: boolean;
@@ -127,6 +139,12 @@ export const useSdsComposable = (): any => {
       userIdList: data.userIdList,
       tagIdList: data.tagIdList,
       departmentIdList: data.departmentIdList,
+      sdsName: data.sdsName,
+      productName: data.productName,
+      revisedAtStartDate: data.revisedAtStartDate,
+      revisedAtEndDate: data.revisedAtEndDate,
+      createdAtStartDate: data.createdAtStartDate,
+      createdAtEndDate: data.createdAtEndDate,
       hasProduct: data.hasProduct,
       hasSection1: data.hasSection1,
       hasSection2: data.hasSection2,
@@ -172,7 +190,9 @@ export const useSdsComposable = (): any => {
       sds.value.revised_at = res.data.sds.revised_at;
       sds.value.created_at = res.data.sds.created_at;
       sds.value.updated_at = res.data.sds.updated_at;
+      sds.value.supplier_confirmed_at = res.data.sds.supplier_confirmed_at;
       sds.value.deleted_at = res.data.sds.deleted_at;
+      sds.value.assessed_at = res.data.sds.assessed_at;
       sds.value.sds_section14 = res.data.sds.sds_section14;
       sds.value.sds_section8_list = res.data.sds.sds_section8_list;
       sds.value.dynamic_list_result = res.data.sds.dynamic_list_result;

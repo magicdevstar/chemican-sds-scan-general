@@ -12,6 +12,62 @@
       @update:items-per-page="updateItemsPerPage($event)"
       hide-default-footer
     >
+      <template v-slot:[`header.name`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.name === 'asc'">mdi-arrow-up</v-icon>
+          <v-icon small v-if="sortState.name === 'desc'">mdi-arrow-down</v-icon>
+          <v-icon small v-if="sortState.name === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
+      <template v-slot:[`header.revised_at`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.revised_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.revised_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.revised_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
+      <template v-slot:[`header.updated_at`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.updated_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.updated_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.updated_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
+      <template v-slot:[`header.created_at`]="{ header }">
+        <span @click="toggleSort(header.value)" class="action-icon">
+          {{ header.text }}
+          <v-icon small v-if="sortState.created_at === 'asc'"
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon small v-if="sortState.created_at === 'desc'"
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon small v-if="sortState.created_at === 'none'"
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
       <template v-slot:item.name="{ item, index }">
         <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
           <div :class="newLabel(item.created_at) ? 'new-label' : 'fake-label'">
@@ -56,6 +112,7 @@
         <v-chip
           label
           class="date-orber-chip mx-1"
+          @click="onClickProductName(product.name)"
           x-small
           v-for="(product, index) in item.sds_products.slice(0, 3)"
           :key="index"
@@ -85,7 +142,12 @@
       </template>
       <template v-slot:item.created_at="{ item }">
         <div>
-          {{ formatToDate(item.created_at) }}
+          {{ formatToDate(item.upload_at) }}
+        </div>
+      </template>
+      <template v-slot:item.updated_at="{ item }">
+        <div>
+          {{ formatToDate(item.updated_at) }}
         </div>
       </template>
       <template v-slot:item.created_user="{ item }">
@@ -96,13 +158,34 @@
             {{ item.created_user.first_name }}
           </div>
           <div>
-            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) }}</span>
+            <span
+              >部署:
+              {{
+                getJoinedDepartmentName(item.created_user?.departments)
+              }}</span
+            >
           </div>
         </div>
       </template>
       <template v-slot:item.departments="{ item }">
         <div>
           {{ getJoinedDepartmentName(item.departments) }}
+        </div>
+      </template>
+      <template v-slot:item.tags="{ item }">
+        <div>
+          <v-chip
+            class="my-1 mx-1"
+            v-for="(tag, index) in item.tags"
+            :key="index"
+            density="compact"
+            size="x-small"
+            small
+            color="primary"
+            text-color="white"
+          >
+            {{ tag.name }}
+          </v-chip>
         </div>
       </template>
       <template v-slot:footer.page-text> </template>
@@ -113,7 +196,7 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
-import { SdsTable } from '@/views/composables/main/general/useSds';
+import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
 
@@ -193,6 +276,23 @@ const props = defineProps({
     type: Object as PropType<SdsTable>,
     default: undefined,
   },
+  sortState: {
+    type: Object as PropType<SortState>,
+    default: {
+      name: 'none',
+      revised_at: 'none',
+      created_at: 'none',
+      updated_at: 'none',
+    },
+  },
+  toggleSort: {
+    type: Function as PropType<(column: string) => void>,
+    required: true,
+  },
+  onClickProductName: {
+    type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
@@ -237,10 +337,16 @@ const headers = [
   { text: '要因', value: 'cause', sortable: false, width: '200px' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
   {
-    text: 'データ更新日',
+    text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
-    width: '140px',
+    width: '160px',
+  },
+  {
+    text: 'チェックリスト追加日',
+    value: 'updated_at',
+    sortable: false,
+    width: '180px',
   },
   {
     text: 'アップロードユーザー',
@@ -254,6 +360,7 @@ const headers = [
     sortable: false,
     width: '120px',
   },
+  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
 ];
 
 const footerProps = {

@@ -27,15 +27,6 @@ export const prices: Array<FormItem> = PlanId.values().map((x: PlanId) => {
   };
 });
 
-export const quotations: Array<FormItem> = [
-  // { value: PlanId.STARTER.value, text: 'スタータープラン' },
-  { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
-  {
-    value: PlanId.ENTERPRISE.value,
-    text: 'エンタープライズプラン',
-  },
-];
-
 export const statusList: Array<FormItem> = [
   {
     value: StatusId.UPLOADING.value,

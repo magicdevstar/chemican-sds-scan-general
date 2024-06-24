@@ -143,6 +143,8 @@
                 :uuid="uuid"
                 :name="name"
                 :created-at="createdAt"
+                :supplierConfirmedAt="supplierConfirmedAt"
+                :assessedAt="assessedAt"
                 :last-cross-check-ended-at="lastCrossCheckEndedAt"
                 :status-id="statusId"
                 :note="note"
@@ -160,7 +162,10 @@
                   canExportCreateSimpleCountV3
                 "
                 @update:note="updateNote"
+                @update:supplierConfirmedAt="updateSupplierConfirmedAt"
+                @update:assessedAt="updateAssessedAt"
                 @update:productFormItems="updateProductFormItems"
+                @update:fileTags="updateFileTags"
                 @exportCreateSimple="exportCreateSimple"
                 @exportCreateSimpleV3="exportCreateSimpleV3"
               />
@@ -597,6 +602,16 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  supplierConfirmedAt: {
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
+  },
+  assessedAt: {
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
+  },
   statusId: {
     type: Number,
     required: true,
@@ -683,6 +698,8 @@ const emits = defineEmits<{
   (e: 'update:name', d: string): void;
   (e: 'update:publishedAt', d: string | null): void;
   (e: 'update:revisedAt', d: string | null): void;
+  (e: 'update:supplierConfirmedAt', d: string | null): void;
+  (e: 'update:assessedAt', d: string | null): void;
   (e: 'update:statusId', d: number): void;
   (e: 'update:note', d: string): void;
   (e: 'update:pdf', d: string): void;
@@ -690,6 +707,7 @@ const emits = defineEmits<{
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
+  (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'cancelEdit'): void;
   (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
@@ -791,6 +809,10 @@ const currentSection15 = computed((): Array<SdsSection15> => {
 
 const updateName = (e: string) => {
   emits('update:name', e);
+};
+
+const updateSupplierConfirmedAt = (e: string | null) => {
+  emits('update:supplierConfirmedAt', e);
 };
 
 const showPrevSds = () => {
@@ -932,6 +954,10 @@ const updateRevisedAt = (e: string | null) => {
   emits('update:revisedAt', e);
 };
 
+const updateAssessedAt = (e: string | null) => {
+  emits('update:assessedAt', e);
+};
+
 const updateStatusId = (e: number) => {
   emits('update:statusId', e);
 };
@@ -942,6 +968,10 @@ const updateNote = (e: string) => {
 
 const updatePdf = (e: string) => {
   emits('update:pdf', e);
+};
+
+const updateFileTags = (e: Array<TagResponse>) => {
+  emits('update:fileTags', e);
 };
 
 const exportCreateSimple = (sdsId: string) => {

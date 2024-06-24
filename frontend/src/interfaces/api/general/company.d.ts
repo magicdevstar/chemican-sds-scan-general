@@ -105,7 +105,7 @@ export type UpdateCompanyUserRequestBody = {
   phone: string;
   role_id: number;
   department_id_list: string[];
-}
+};
 
 export interface CompanyDepartmentCreateRequestBody {
   name: string;
@@ -200,8 +200,8 @@ export interface CompanySdsDataResponse {
 }
 
 export interface TagBody {
-  id: number,
-  name: string,
+  id: number;
+  name: string;
 }
 
 export interface CreateCompanySdsRequestUnit {
@@ -242,6 +242,8 @@ export interface UpdateCompanySdsRequestBody {
   status_id: number;
   published_at: string | null;
   revised_at: string | null;
+  supplier_confirmed_at: string | null;
+  assessed_at: string | null;
   updated_by: string;
   department_id_list: string[];
   tag_id_list: string[];
@@ -332,7 +334,7 @@ export interface UpdateCompanySdsRequestBody {
         concentration: string;
         encs_number: string;
         ishl_number: string;
-        is_stated: boolean,
+        is_stated: boolean;
         concentration_inequality_sign: number;
         concentration_min: number;
         concentration_max: number;
@@ -544,4 +546,4 @@ export type UpdateCompanySdsesRequestBody = {
   add_tag_id_list?: number[];
   delete_department_id_list?: string[];
   delete_tag_id_list?: number[];
-}
+};

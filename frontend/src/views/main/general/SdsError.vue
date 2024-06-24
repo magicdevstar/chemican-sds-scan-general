@@ -148,6 +148,8 @@
       :cas-form-items="[]"
       :file-tags="activeSds.tags"
       :departments="activeSds.departments"
+      :supplierConfirmedAt.sync="activeSds.supplier_confirmed_at"
+      :assessedAt.sync="activeSds.assessed_at"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -258,6 +260,8 @@ const DefaultReconfirmationSds: ReconfirmationSds = {
   company_id: '',
   published_at: null,
   revised_at: null,
+  supplier_confirmed_at: null,
+  assessed_at: null,
   created_at: '',
   deleted_at: null,
   updated_at: '',
@@ -479,6 +483,12 @@ export default defineComponent({
         userIdList: [],
         tagIdList: [],
         departmentIdList: [],
+        sdsName: '',
+        productName: '',
+        revisedAtStartDate: '',
+        revisedAtEndDate: '',
+        createdAtStartDate: '',
+        createdAtEndDate: '',
         hasProduct: true,
         hasSection1: false,
         hasSection2: false,

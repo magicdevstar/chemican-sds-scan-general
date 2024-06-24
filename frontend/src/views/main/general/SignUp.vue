@@ -29,14 +29,27 @@
                       :department.sync="department"
                       :position.sync="position"
                       :password.sync="password"
-                      @update:isValidForm="isValidForm = $event" />
+                      @update:isValidForm="isValidForm = $event"
+                    />
                     <div class="terms-wrapper">
-                      <input class="term-checkbox" type="checkbox" v-model="checkedTerm" />
+                      <input
+                        class="term-checkbox"
+                        type="checkbox"
+                        v-model="checkedTerm"
+                      />
                       <div class="text-body-1 text-center">
                         <router-link to="/privacypolicy" target="_blank">
-                          プライバシーポリシー </router-link>及び
-                        <router-link to="/terms" target="_blank"> 利用規約 </router-link>に同意に同意する
+                          プライバシーポリシー </router-link
+                        >及び
+                        <router-link to="/terms" target="_blank">
+                          利用規約 </router-link
+                        >に同意に同意する
                       </div>
+                    </div>
+                    <div class="text-caption text-center red--text mt-3">
+                      ケミカンは、SDSを一元管理する法人向けのツールです。<br />
+                      SDSの一元管理以外の目的でケミカンを利用されていると弊社が判断したは、お客様の利用を断り、又はお客様としての登録を抹消する場合が有ります。<br />
+                      お客様に事前に通知することなく、本サービスの利用の全部または一部を制限または停止、もしくはお客様としての登録を抹消することができるものとします。
                     </div>
                   </v-card-text>
                 </template>
@@ -48,7 +61,8 @@
                       @click="submit"
                       :disabled="!(isValidForm && checkedTerm)"
                       :isLoading="isLoading"
-                      dataCy="signup-button" />
+                      dataCy="signup-button"
+                    />
                   </v-card-actions>
                 </template>
               </BaseFormCard>

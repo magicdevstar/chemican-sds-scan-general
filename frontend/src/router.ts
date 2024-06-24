@@ -14,6 +14,16 @@ const isLogin = async (): Promise<boolean> => {
   return !!readIsLoggedIn(store);
 };
 
+function getEnvironmentBasedRedirectUrl(basePath) {
+  const baseUrl =
+    {
+      production: 'https://chemican.com',
+      staging: 'https://stg.chemican.com',
+    }[process.env.VUE_APP_ENV] || '';
+
+  return baseUrl + basePath;
+}
+
 export default new Router({
   mode: 'hash',
   base: process.env.BASE_URL,
@@ -36,22 +46,54 @@ export default new Router({
     {
       path: '/',
       component: () => import('./views/layouts/LPLayout.vue'),
+      beforeEnter: (to, from, next) => {
+        if (to.path === '/') {
+          const redirectUrl = getEnvironmentBasedRedirectUrl('/');
+          if (
+            redirectUrl &&
+            process.env.VUE_APP_ENV !== 'development' &&
+            process.env.NODE_ENV !== 'development'
+          ) {
+            window.location.href = redirectUrl;
+          } else {
+            next();
+          }
+        } else {
+          next();
+        }
+      },
       children: [
         {
           path: '',
           name: 'top',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Top.vue'
-            ),
+          beforeEnter: (to, from, next) => {
+            const redirectUrl = getEnvironmentBasedRedirectUrl('/');
+            if (
+              redirectUrl &&
+              process.env.VUE_APP_ENV !== 'development' &&
+              process.env.NODE_ENV !== 'development'
+            ) {
+              window.location.href = redirectUrl;
+            } else {
+              next();
+            }
+          },
         },
         {
           path: 'corporate',
           name: 'corporate',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/main/general/Corporate.vue'
-            ),
+          beforeEnter: (to, from, next) => {
+            const redirectUrl = getEnvironmentBasedRedirectUrl('/corporate');
+            if (
+              redirectUrl &&
+              process.env.VUE_APP_ENV !== 'development' &&
+              process.env.NODE_ENV !== 'development'
+            ) {
+              window.location.href = redirectUrl;
+            } else {
+              next();
+            }
+          },
         },
         {
           path: 'privacypolicy',
@@ -159,13 +201,16 @@ export default new Router({
               /* webpackChunkName: "sds-upload" */ './views/main/general/SdsUpload.vue'
             ),
           beforeEnter: async (to: Route, from: Route, next) => {
-            const { hasPermission, PERMISSIONS: { SDS_UPLOAD} } = usePermissionComposable();
+            const {
+              hasPermission,
+              PERMISSIONS: { SDS_UPLOAD },
+            } = usePermissionComposable();
             if (!hasPermission(SDS_UPLOAD)) {
               return next({ name: 'sdsList' });
             } else {
               return next();
             }
-          }
+          },
         },
         {
           path: 'sds/index',
@@ -181,15 +226,18 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicList.vue'
-              ),
+            ),
           beforeEnter: async (to: Route, from: Route, next) => {
-            const { hasPermission, PERMISSIONS: { CHECK_LIST_READ} } = usePermissionComposable();
+            const {
+              hasPermission,
+              PERMISSIONS: { CHECK_LIST_READ },
+            } = usePermissionComposable();
             if (!hasPermission(CHECK_LIST_READ)) {
               return next({ name: 'sdsList' });
             } else {
               return next();
             }
-          }
+          },
         },
         {
           path: 'dynamic/list/:id',
@@ -199,13 +247,16 @@ export default new Router({
               /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicListResult.vue'
             ),
           beforeEnter: async (to: Route, from: Route, next) => {
-            const { hasPermission, PERMISSIONS: { CHECK_LIST_READ} } = usePermissionComposable();
+            const {
+              hasPermission,
+              PERMISSIONS: { CHECK_LIST_READ },
+            } = usePermissionComposable();
             if (!hasPermission(CHECK_LIST_READ)) {
               return next({ name: 'sdsList' });
             } else {
               return next();
             }
-          }
+          },
         },
         {
           path: 'sds/index/error',
@@ -221,7 +272,7 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "company-departments" */ './views/main/general/CompanyDepartments.vue'
-              ),
+            ),
         },
         {
           path: 'company/users',

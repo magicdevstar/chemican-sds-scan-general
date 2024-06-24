@@ -109,6 +109,7 @@
           label
           class="date-orber-chip mx-1"
           x-small
+          @click="onClickProductName(product.name)"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -367,6 +368,10 @@ const props = defineProps({
   },
   toggleSort: {
     type: Function as PropType<(column: string) => void>,
+    required: true,
+  },
+  onClickProductName: {
+    type: Function as PropType<(name: string) => void>,
     required: true,
   },
   isChange: {
