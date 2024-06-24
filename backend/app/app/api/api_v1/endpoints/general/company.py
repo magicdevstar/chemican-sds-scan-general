@@ -487,6 +487,8 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
                 phone=phone,
                 firstname=first_name,
                 lastname=last_name,
+                department="/".join(join_department_names),
+                position=position,
                 service_name=service_name,
             )
 
@@ -964,6 +966,8 @@ async def post_sdses(
                 phone=current_user.phone,
                 firstname=current_user.first_name,
                 lastname=current_user.last_name,
+                position=current_user.position,
+                department="".join([d.name for d in company_departments]),
                 service_name=service_name,
             )
 
