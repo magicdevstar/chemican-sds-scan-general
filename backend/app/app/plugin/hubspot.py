@@ -17,13 +17,15 @@ def api_search_contact_by_email(mail):
     )
 
 
-def create_new_contact(mail, company, phone, firstname, lastname, service_name):
+def create_new_contact(mail, company, phone, firstname, lastname, department, position, service_name):
     new_contact_properties = {
         "email": mail,
         "company": company,
         "phone": phone,
         "firstname": firstname,
         "lastname": lastname,
+        "jobtitle": position,
+        "busyo": department,
         "contact_service": service_name,
         "lifecyclestage": "lead",
     }

@@ -1,16 +1,19 @@
 from datetime import date, datetime
 from typing import List, Optional
-from pydantic import Field
 
 from app.schemas import DepartmentResponse
+from app.schemas.base import BaseSchema
 from app.schemas.sds_product import (SdsProductBase, SdsProductCreate,
                                      SdsProductResponse, SdsProductUpdate)
 from app.schemas.sds_section8 import (SdsSection8Base, SdsSection8Create,
                                       SdsSection8Response, SdsSection8Update)
 from app.schemas.sds_section14 import (SdsSection14Base, SdsSection14Create,
-                                       SdsSection14Response, SdsSection14Update)
-from app.schemas.sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeResponse, SdsTypeUpdate
-from app.schemas.base import BaseSchema
+                                       SdsSection14Response,
+                                       SdsSection14Update)
+from app.schemas.sds_type import (SdsTypeBase, SdsTypeCreate, SdsTypeResponse,
+                                  SdsTypeUpdate)
+from pydantic import Field
+
 from .tag import TagBase, TagWithSds
 
 
@@ -27,7 +30,9 @@ class SdsBase(BaseSchema):
     sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
+    supplier_confirmed_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
+    assessed_at: Optional[date] = None
     tag_ids: Optional[List[int]] = Field(default=[], description="List of tag IDs associated with the SDS")
 
 
@@ -129,6 +134,12 @@ class CreatedUser(BaseSchema):
     class Config:
         orm_mode = True
 
+class Tag(BaseSchema):
+    name: str
+    company_id: str
+
+    class Config:
+        orm_mode = True
 
 class DynamicListResult(BaseSchema):
     id: int
@@ -151,6 +162,7 @@ class SdsForUser(BaseSchema):
     timestamp: int
     company_id: str
     departments: List[DepartmentResponse]
+    tags: Optional[List[Tag]] = None
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
     updated_by: str
@@ -159,6 +171,7 @@ class SdsForUser(BaseSchema):
     sds_products: List[SdsProductForUser]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
+    created_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
     class Config:

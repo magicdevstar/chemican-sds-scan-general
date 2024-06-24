@@ -57,6 +57,8 @@ def send_document(
                 phone=phone,
                 firstname=first_name,
                 lastname=last_name,
+                department=department,
+                position=position,
                 service_name=service_name,
             )
 
@@ -183,6 +185,8 @@ def send_document(
                 phone=phone,
                 firstname=first_name,
                 lastname=last_name,
+                department=department,
+                position=position,
                 service_name=service_name,
             )
 

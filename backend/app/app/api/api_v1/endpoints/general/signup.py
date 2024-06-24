@@ -117,6 +117,8 @@ def create_company_with_user(
                 phone=phone,
                 firstname=first_name,
                 lastname=last_name,
+                department=department,
+                position=position,
                 service_name=service_name,
             )
 

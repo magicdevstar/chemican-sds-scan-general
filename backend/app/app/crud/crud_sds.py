@@ -5,8 +5,9 @@ from typing import List, Optional
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
-from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Department, MLaw,
-                        MRegulation, Sds, SdsDepartment, SdsProduct, SdsSection1Importer,
+from app.models import (AssistantLog, AssistantLogCrossCheck, Company,
+                        Department, MLaw, MRegulation, Sds, SdsDepartment,
+                        SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
                         SdsSection3Cas, SdsSection3Material, SdsSection8,
@@ -17,8 +18,8 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Departmen
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
-                        SdsSection15Material, SdsSectionUpdatedByAi, SdsType,
-                        User, SdsTag)
+                        SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
+                        SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -241,6 +242,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_by_revised_at: str = "",
         order_by_name: str = "",
         order_by_status: str = "",
+        sds_name: str = "",
+        product_name: str = "",
+        revised_at_start_date: str = "",
+        revised_at_end_date: str = "",
+        created_at_start_date: str = "",
+        created_at_end_date: str = "",
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -288,6 +295,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
             subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
+        
+        if sds_name:
+            subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
+        if product_name:
+            subquery = subquery.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
+            subquery = subquery.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+        if revised_at_start_date:
+            revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
+        if revised_at_end_date:
+            revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.revised_at <= revised_at_end_date)
+        if created_at_start_date:
+            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.created_at >= created_at_start_date)
+        if created_at_end_date:
+            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.created_at <= created_at_end_date)
+
         if tag_id_list:
             subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
@@ -621,6 +647,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         status_id_list: list[int] = StatusId.to_list(),
         user_id_list: list[str] = [],
         company_id: str = "",
+        sds_name: str = "",
+        product_name: str = "",
+        revised_at_start_date: str = "",
+        revised_at_end_date: str = "",
+        created_at_start_date: str = "",
+        created_at_end_date: str = "",
         keyword_list: List[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -635,6 +667,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if tag_id_list:
             common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
             common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
+            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
 
         query = (
             db.query(Sds)
@@ -651,7 +684,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if keyword_list:
             query = query.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
-
+        
+        if sds_name:
+            query = query.filter(Sds.name.ilike(f"%{sds_name}%"))
+        if product_name:
+            query = query.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
+            query = query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+        if revised_at_start_date:
+            revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
+            query = query.filter(Sds.revised_at >= revised_at_start_date)
+        if revised_at_end_date:
+            revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
+            query = query.filter(Sds.revised_at <= revised_at_end_date)
+        if created_at_start_date:
+            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
+            query = query.filter(Sds.created_at >= created_at_start_date)
+        if created_at_end_date:
+            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
+            query = query.filter(Sds.created_at <= created_at_end_date)
+            
         if tag_id_list:
             query = query.filter(Sds.uuid.in_(common_uuid_list_by_tag))
 
@@ -684,7 +735,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             updated_by=obj_in.updated_by,
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
+            supplier_confirmed_at=obj_in.supplier_confirmed_at,
             deleted_at=obj_in.deleted_at,
+            assessed_at=obj_in.assessed_at,
             sds_products=[
                 SdsProduct(
                     name=p.name,
@@ -990,6 +1043,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
                 deleted_at=obj_in.deleted_at,
+                assessed_at=obj_in.assessed_at,
+                supplier_confirmed_at=obj_in.supplier_confirmed_at,
                 sds_products=[
                     SdsProduct(
                         name=p.name,

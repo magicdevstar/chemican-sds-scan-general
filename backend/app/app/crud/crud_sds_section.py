@@ -1,11 +1,12 @@
 from typing import List, Optional
 
+from app import schemas
 from app.crud.base import CRUDBase
 from app.models import (Sds, SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
-                        SdsSection2Hazard, SdsSection2Label,
-                        SdsSection3, SdsSection3Cas, SdsSection3Material,
-                        SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
+                        SdsSection2Hazard, SdsSection2Label, SdsSection3,
+                        SdsSection3Cas, SdsSection3Material, SdsSection8,
+                        SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
                         SdsSection8JSOH, SdsSection8JSOHCas,
@@ -13,13 +14,12 @@ from app.models import (Sds, SdsProduct, SdsSection1Importer,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material)
-from app import schemas
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
 from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
                                       SdsSection1ManufacturerUpdate)
-from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section2 import SdsSection2Update
+from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3Update
 from app.schemas.sds_section8 import (SdsSection8ACGIHUpdate,
                                       SdsSection8DNELDMELUpdate,
@@ -428,8 +428,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.updated_by = obj_in.updated_by
         sds.published_at = obj_in.published_at
         sds.revised_at = obj_in.revised_at
+        sds.supplier_confirmed_at = obj_in.supplier_confirmed_at
         sds.status_id = obj_in.status_id
         sds.deleted_at = obj_in.deleted_at
+        sds.assessed_at = obj_in.assessed_at
         sds.note = obj_in.note
         sds.admin_note = obj_in.admin_note
 

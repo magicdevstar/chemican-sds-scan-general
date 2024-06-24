@@ -184,7 +184,7 @@ def test_export_dynamic_list_result(
         phone="03-1111-1111",
         uuid=company_uuid,
         next_paid_at=None,
-        plan_id=PlanId.ENTERPRISE,
+        plan_id=PlanId.PAID_UNLIMITED,
         subscription_id="",
         renewed_at=None,
         subscribed_at=None,

@@ -494,6 +494,8 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
                 phone=phone,
                 firstname=first_name,
                 lastname=last_name,
+                department="/".join(join_department_names),
+                position=position,
                 service_name=service_name,
             )
 
@@ -796,7 +798,7 @@ def delete_company(
         if prev_company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
         # 有料アカウントならエラー
-        if prev_company.plan_id >= PlanId.STARTER:
+        if prev_company.plan_id >= PlanId.PAID_100:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         # companyテーブルのplan_idをFREEにして、deleted_atにフラグを立てる
@@ -971,6 +973,8 @@ async def post_sdses(
                 phone=current_user.phone,
                 firstname=current_user.first_name,
                 lastname=current_user.last_name,
+                position=current_user.position,
+                department="".join([d.name for d in company_departments]),
                 service_name=service_name,
             )
 
@@ -1216,6 +1220,8 @@ async def update_sds(
     status_id: int = Body(default=0),
     published_at: datetime.date = Body(default=None),
     revised_at: datetime.date = Body(default=None),
+    supplier_confirmed_at: datetime.date = Body(default=None),
+    assessed_at: datetime.date = Body(default=None),
     sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=""),
     sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[
@@ -1291,6 +1297,8 @@ async def update_sds(
                 updated_by=updated_by,
                 published_at=published_at,
                 revised_at=revised_at,
+                supplier_confirmed_at=supplier_confirmed_at,
+                assessed_at=assessed_at,
                 status_id=status_id,
                 note=note,
                 admin_note=prev_sds.admin_note,
@@ -1900,6 +1908,12 @@ def get_company_sdses(
     department_id_list: List[str] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
+    sds_name: str = Query(default=''),
+    product_name: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    created_at_end_date: str = Query(default=''),
     has_product: bool = Query(default=False),
     has_section1: bool = Query(default=False),
     has_section2: bool = Query(default=False),
@@ -1935,6 +1949,12 @@ def get_company_sdses(
             limit=limit,
             skip=page * limit,
             keyword_list=keyword_list,
+            sds_name=sds_name,
+            product_name=product_name,
+            revised_at_start_date=revised_at_start_date,
+            revised_at_end_date=revised_at_end_date,
+            created_at_start_date=created_at_start_date,
+            created_at_end_date=created_at_end_date,
             has_product=has_product,
             has_section1=has_section1,
             has_section2=has_section2,
@@ -1974,6 +1994,12 @@ def get_company_sdses_count(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     keyword_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=''),
+    product_name: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    created_at_end_date: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
@@ -1991,6 +2017,12 @@ def get_company_sdses_count(
         sdses = crud.sds.all_sdses_condition(
             db,
             company_id=company_id,
+            sds_name=sds_name,
+            product_name=product_name,
+            revised_at_start_date=revised_at_start_date,
+            revised_at_end_date=revised_at_end_date,
+            created_at_start_date=created_at_start_date,
+            created_at_end_date=created_at_end_date,
             status_id_list=status_id_list,
             user_id_list=user_id_list,
             keyword_list=keyword_list,
