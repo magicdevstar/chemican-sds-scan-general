@@ -58,7 +58,7 @@ def export_to_excel(
         ws[f"H{row_num}"] = item.updated_at
         ws[f"I{row_num}"] = f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name}  部署: {item.sds.created_user.department}" if item.sds.created_user else ""
         ws[f"J{row_num}"] = ", ".join([department.name for department in item.sds.departments]) if item.sds.departments else ""
-        ws[f"K{row_num}"] = " | ".join(
+        ws[f"K{row_num}"] = " , ".join(
             [tag.name for tag in item.sds.tags])
         ws[f"L{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
 
