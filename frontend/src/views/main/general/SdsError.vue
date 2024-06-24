@@ -422,15 +422,18 @@ export default defineComponent({
         sds.assistant_log_cannot_analysis &&
         sds.assistant_log_cannot_analysis.length > 0
       ) {
-        comment = sds.assistant_log_cannot_analysis[0].comment;
-        comment_created_at = sds.assistant_log_cannot_analysis[0].created_at;
+        const recentCannotAnalysis = sds.assistant_log_cannot_analysis.reverse()[0];
+        comment = recentCannotAnalysis.comment;
+        comment_created_at = recentCannotAnalysis.created_at;
       } else if (
         sds.status_id === StatusId.ERROR_RECONFIRMATION.value &&
         sds.assistant_log_reconfirmation &&
         sds.assistant_log_reconfirmation.length > 0
       ) {
-        comment = sds.assistant_log_reconfirmation[0].comment;
-        comment_created_at = sds.assistant_log_reconfirmation[0].created_at;
+
+        const recentReconfirmation = sds.assistant_log_reconfirmation.reverse()[0];
+        comment = recentReconfirmation.comment;
+        comment_created_at = recentReconfirmation.created_at;
       }
 
       return {
