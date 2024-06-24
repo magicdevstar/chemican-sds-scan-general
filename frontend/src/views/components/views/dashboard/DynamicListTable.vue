@@ -70,7 +70,7 @@
               paddingBottom: '20px !important',
             }"
           >
-            ケミカン運営
+            {{ getFullName(item.created_user, 'ケミカン運営') }}
           </td>
         </tr>
       </template>
@@ -90,15 +90,15 @@
 import { FormItem } from '@/interfaces/lib/model';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
-import { Sds } from '@/interfaces/model/general/sds';
-import { StatusId } from '@/lib/enum';
-import { formatToDate, omitString } from '@/lib/formatter';
+import { CreatedUser } from '@/interfaces/api/general/user';
+import { getFullName } from '@/utils/string';
+import { formatToDate } from '@/lib/formatter';
 import router from '@/router';
 
 export interface DynamicList {
   name: string;
   description: string;
-  created_by: string;
+  created_user?: CreatedUser;
   total: number;
   updated_at: string;
   id: number;
@@ -155,7 +155,7 @@ const headers = [
   { text: '対象SDS', value: 'total', width: '65px' },
   { text: '概要', value: 'description', width: '400px' },
   { text: '最終更新日', value: 'updated_at', width: '100px' },
-  { text: '作成者', value: 'created_by', width: '90px' },
+  { text: '作成者', value: 'created_user', width: '90px' },
 ];
 
 const footerProps = {

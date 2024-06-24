@@ -1,3 +1,4 @@
+import { Department } from '@/interfaces/model/general/department';
 import { Permission } from '@/views/composables/main/general/usePermission';
 
 export type Role = {
@@ -47,3 +48,10 @@ export interface UserUpdateRequestBody {
 export type UserUpdateResponse = Omit<UserResponse, 'hashed_password'>;
 
 export type CompanyUsersShowResponse = UserShowResponse[];
+
+export type CreatedUser = {
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  departments: Department[];
+}
