@@ -46,8 +46,8 @@ def reanalysis(
 
         if (
             sds.status_id != StatusId.SECOND_CHECK_DONE and
-            sds.status_id != StatusId.PROCESSED and
-            sds.status_id != StatusId.COMPLETED and
+            sds.status_id != StatusId.PROCESSED and # MEMO: 現在使われていないステータス
+            sds.status_id != StatusId.COMPLETED and # MEMO: 現在使われていないステータス
             sds.status_id != StatusId.ERROR_RECONFIRMATION
         ):
             return JSONResponse(
@@ -55,17 +55,25 @@ def reanalysis(
                 status_code=400,
             )
 
-        for log in sds.assistant_logs:
-            crud.assistant_log.delete(db=db, id=log.id)
+        # 要確認の再データ化依頼は、前の作業者に差し戻す
+        if sds.status_id == StatusId.ERROR_RECONFIRMATION:
+            crud.sds.update_sds_status_id(
+                db=db,
+                sds_id=sds.uuid,
+                obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_PROCESSING),
+            )
+        else:
+            for log in sds.assistant_logs:
+                crud.assistant_log.delete(db=db, id=log.id)
 
-        for cross_check_log in sds.assistant_log_cross_checks:
-            crud.assistant_log_cross_check.delete(db=db, id=cross_check_log.id)
+            for cross_check_log in sds.assistant_log_cross_checks:
+                crud.assistant_log_cross_check.delete(db=db, id=cross_check_log.id)
 
-        crud.sds.update_sds_status_id(
-            db=db,
-            sds_id=sds.uuid,  # type: ignore
-            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT),  # type: ignore
-        )
+            crud.sds.update_sds_status_id(
+                db=db,
+                sds_id=sds.uuid,
+                obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT),
+            )
 
         crud.user_reanalysis_comment.create(
             db=db,
