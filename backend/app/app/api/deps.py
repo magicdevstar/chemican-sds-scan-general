@@ -436,11 +436,11 @@ def has_sds_delete_permission(
     return current_user
 
 
-def has_sds_edit_permission(
+def has_own_department_sds_edit_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "SDS_EDIT"
+    permission = Permission.SDS_EDIT_OWN_DEPARTMENT.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -478,11 +478,11 @@ def has_sds_read_permission(
     return current_user
 
 
-def has_sds_request_permission(
+def has_own_department_sds_request_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "SDS_REQUEST"
+    permission = Permission.SDS_EDIT_OWN_DEPARTMENT.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
