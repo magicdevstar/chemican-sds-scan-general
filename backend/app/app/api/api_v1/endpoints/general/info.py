@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
 from fastapi import APIRouter, Body
@@ -46,6 +47,20 @@ def send_document(
 
         if contact_exists:
             contact_id = contact.results[0].id
+
+            properties = {}
+            hs_department = contact.results[0].properties.get("busyo")
+            hs_position = contact.results[0].properties.get("jobtitle")
+
+            if hs_department is None or hs_department == "":
+                properties["busyo"] = department
+            if hs_position is None or hs_position == "":
+                properties["jobtitle"] = position
+            if properties:
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties
+                )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -174,6 +189,18 @@ def send_document(
 
         if contact_exists:
             contact_id = contact.results[0].id
+            properties = {}
+            hs_department = contact.results[0].properties.get("busyo")
+            hs_position = contact.results[0].properties.get("jobtitle")
+            if hs_department is None or hs_department == "":
+                properties["busyo"] = department
+            if hs_position is None or hs_position == "":
+                properties["jobtitle"] = position
+            if properties:
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties
+                )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )

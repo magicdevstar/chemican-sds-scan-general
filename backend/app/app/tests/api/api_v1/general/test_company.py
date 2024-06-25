@@ -14,18 +14,18 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
-from app.tests.constant.seed import (customer_company_other_user_email,
+from app.tests.constant.seed import (customer_company_other_tag_name,
+                                     customer_company_other_update_tag_name,
+                                     customer_company_other_user_email,
                                      customer_company_other_user_name,
                                      customer_company_other_user_phone,
                                      customer_company_other_user_position,
                                      customer_company_sds_note,
-                                     customer_company_other_tag_name,
-                                     customer_company_other_update_tag_name,
                                      customer_company_sds_uuid)
+from app.tests.utils.utils import random_email
+from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
-from fastapi import status
-from app.tests.utils.utils import random_email
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -552,6 +552,12 @@ def test_create_company_user(
             id="000000",
         ),
     )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_update_contact_properties",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
 
     company_uuid = str(uuid.uuid4())
     company_in = schemas.CompanyCreate(
@@ -1052,6 +1058,12 @@ def test_post_sds(
     )
     mocker.patch(
         "app.api.api_v1.endpoints.general.company.api_update_contact_status",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_update_contact_properties",
         return_value=SimpleNamespace(
             id="000000",
         ),
