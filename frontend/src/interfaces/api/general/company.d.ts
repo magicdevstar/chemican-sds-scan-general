@@ -315,16 +315,12 @@ export interface UpdateCompanySdsRequestBody {
       sds_product_id: number;
       item_id: number;
       category_id: number;
-      created_at: string;
-      updated_at: string;
       deleted_at: string | null;
       sds_section2_hazard_list: Array<{
         id: number;
         sds_id: string;
         sds_section2_id: number;
         hazard_id: number;
-        created_at: string;
-        updated_at: string;
         deleted_at: string | null;
       }>;
     }>;
@@ -344,8 +340,8 @@ export interface UpdateCompanySdsRequestBody {
         ishl_number: string;
         is_stated: boolean;
         concentration_inequality_sign: number;
-        concentration_min: number;
-        concentration_max: number;
+        concentration_min: number | null;
+        concentration_max: number | null;
         concentration_unit: string;
         cas_list: Array<{
           id: number;
