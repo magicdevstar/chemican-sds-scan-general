@@ -25,14 +25,17 @@ export const useDynamicListComposable = () => {
     return lawRegulationIds.some((lawRegulationId) => showSection3MaterialTargets.includes(`${lawRegulationId}`));
   };
 
-  const getLawText = (lawId: string|number, isShortName = true) => {
+  const getLawText = (lawId: string|number, mode: 'short' | 'long' | 'full') => {
     const id = typeof lawId === 'string' ? Number.parseInt(lawId, 10) : lawId;
     if (Number.isNaN(id)) {
       throw new Error(`lawId is not number. lawId=${lawId}`);
     }
     const law = LawId.fromId(id);
-    if (!isShortName) {
+    if (mode === 'long') {
       return law.textJp.includes(' ; ') ? law.textJp.split(' ; ')[0] : law.textJp;
+    }
+    if (mode === 'full') {
+      return law.textJp.includes(' ; ') ? `${law.textJp.split(' ; ')[0]}（${law.textJp.split(' ; ')[1]}）` : law.textJp;
     }
     return law.textJp.includes(' ; ') ? law.textJp.split(' ; ')[1] : law.textJp;
   };
@@ -55,7 +58,7 @@ export const useDynamicListComposable = () => {
 
   const getLawRegulationText = (lawRegulationId: string) => {
     const [lawId, regulationId] = lawRegulationId.split('-');
-    return joinLawRegulationText(getLawText(lawId), getRegulationText(regulationId));
+    return joinLawRegulationText(getLawText(lawId, 'short'), getRegulationText(regulationId));
   };
 
   const lawRegulationList = computed(() => {
@@ -217,13 +220,13 @@ export const useDynamicListComposable = () => {
       if (data.showAll) {
         array.push({
           value: `${lawId}-all`,
-          text: joinLawRegulationText(getLawText(lawId), '全て'),
+          text: joinLawRegulationText(getLawText(lawId, 'short'), '全て'),
         });
       }
       data.regulationIds.forEach((regulationId) => {
         array.push({
           value: `${lawId}-${regulationId}`,
-          text: joinLawRegulationText(getLawText(lawId), getRegulationText(regulationId)),
+          text: joinLawRegulationText(getLawText(lawId, 'short'), getRegulationText(regulationId)),
         });
       });
       return array;

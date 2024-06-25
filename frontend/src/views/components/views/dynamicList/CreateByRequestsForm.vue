@@ -89,13 +89,13 @@ const generateRequestsDescription = (newLawRegulationIds: string[]) => {
     regulationSet.add(regulationId);
   });
 
-  const shortLaws = Array.from(lawSet).map(lawId => getLawText(lawId)).join('、');
-  const longLaws = Array.from(lawSet).map(lawId => getLawText(lawId, false)).join('、');
+  const longLaws = Array.from(lawSet).map(lawId => getLawText(lawId, 'long')).join('、');
+  const fullLaws = Array.from(lawSet).map(lawId => getLawText(lawId, 'full')).join('、');
   const shortRegulations = Array.from(regulationSet).map(regulationId => getRegulationText(regulationId)).join('、');
   return `
 リスト概要：　${longLaws}の規制対象物質を含む可能性のあるSDS
 
-該当法令：　${shortLaws}
+該当法令：　${fullLaws}
 対象規則：　${shortRegulations}
 抽出条件：
 注意事項：
