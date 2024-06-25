@@ -71,7 +71,7 @@
             </template>
           </v-tooltip>
           <v-btn
-            :disabled="!hasPermission(P.SDS_REQUEST)"
+            :disabled="!hasSdsRequestPermission(departments)"
             elevation="0"
             color="primary"
             class="ml-3"
@@ -85,7 +85,7 @@
             color="primary"
             class="ml-3"
             @click="startEdit"
-            :disabled="!hasPermission(P.SDS_EDIT)"
+            :disabled="!hasSdsEditPermission(departments)"
           >
             編集
           </v-btn>
@@ -461,7 +461,6 @@
 
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { DateTime } from 'luxon';
 import {
@@ -720,7 +719,7 @@ const emits = defineEmits<{
   (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
 
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { hasSdsEditPermission, hasSdsRequestPermission } = usePermissionComposable();
 const { getCompanyTag } = useTagComposable();
 
 const dialog = ref<boolean>(false);

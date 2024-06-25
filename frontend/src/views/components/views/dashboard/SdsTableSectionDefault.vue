@@ -139,15 +139,14 @@
                     >
                       <v-autocomplete
                         :rules="[]"
-                        :items="userDepartments"
+                        :items="companyDepartments"
                         v-model="selectedDepartments"
                         @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
                         hide-data
-                        deletable-chips
-                        hide-selected
                         item-text="name"
                         item-value="uuid"
+                        :item-disabled="handleDepartmentItemDisabled"
                         outlined
                         dense
                         label="担当部署"
@@ -155,7 +154,6 @@
                         placeholder="担当部署を追加"
                         prepend-inner-icon="mdi-account-multiple-outline"
                         return-object
-                        clearable
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
@@ -166,7 +164,7 @@
                         class="ma-1"
                         small
                         label
-                        :close="isEditing"
+                        :close="isEditing && !handleDepartmentItemDisabled(department)"
                         @click:close="removeDepartmentId(department.uuid)"
                       >
                         {{ department.name }}
@@ -356,7 +354,6 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref } from 'vue';
-import { readDepartments, readUserProfile } from '@/store/main/getters';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
@@ -469,6 +466,7 @@ const props = defineProps({
   },
 });
 
+const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 
 const isValid = ref<boolean>(false);
@@ -627,7 +625,7 @@ const getJoinedTagName = (index: number) => {
   return tag ? tag.name : '';
 };
 
-const { getCompanyDepartments } = useDepartmentComposable();
+const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {
@@ -642,7 +640,7 @@ const removeTagId = (id: number) => {
   let fileTags = structuredClone(props.fileTags);
   const index = fileTags.findIndex((tag) => tag.id === id);
   if (index > -1) fileTags.splice(index, 1);
-  
+
   emits("update:fileTags", fileTags)
 };
 
@@ -653,19 +651,9 @@ const updateFileTags = (tags: Array<Tag>) => {
       name: tag.name,
     }
   })
-  
+
   emits("update:fileTags", fileTags)
 };
-
-const userDepartments = computed(() => {
-  const userDepartmentUuidList = readUserProfile(store).departments.map(
-    (d) => d.uuid
-  );
-  const companyDepartments = readDepartments(store);
-  return companyDepartments.filter((d) =>
-    userDepartmentUuidList.includes(d.uuid)
-  );
-});
 
 const formattedTags = computed(() => {
   return props.tags.map((tag) => {
@@ -683,6 +671,11 @@ const exportCreateSimple = (sdsId: string) => {
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
+
+const handleDepartmentItemDisabled = (item: Department) => {
+  return !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
+}
+
 const selectedDepartments = ref<Department[]>([...props.departments]);
 
 onMounted(async () => {
@@ -700,5 +693,11 @@ onMounted(async () => {
     pointer-events: none;
     color: rgba(0, 0, 0, 0.26);
   }
+}
+.v-select-list ::v-deep(.v-list-item--disabled) {
+  .v-icon, .v-list-item__title {
+    color: #757575 !important;
+  }
+  opacity: 0.3 !important;
 }
 </style>
