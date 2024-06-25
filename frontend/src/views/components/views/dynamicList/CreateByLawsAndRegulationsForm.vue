@@ -93,7 +93,7 @@
 
 <script setup lang="ts">
 import { required, requiredSelection } from '@/lib/rule';
-import { useLawAndRegulationComposable } from '@/views/composables/main/general/useLawAndRegulation';
+import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
 import { watch } from 'vue';
 
 export type LawsAndRegulationsForm = {
@@ -121,33 +121,12 @@ watch(() => props.form.lawRegulationIds, (newValue) => {
   }
 });
 
-const { lawRegulationList, getLawRegulationText } = useLawAndRegulationComposable();
+const { lawRegulationList, getLawRegulationText, includesShowSection3Cas, includesShowSection3Material } = useDynamicListComposable();
 const extractionTargetText = {
   section3Cas: '3章 CAS番号から抽出',
   section3Material: '3章 物質名称から抽出',
   section15: '15章 細則に該当するものを抽出',
 } as const;
-
-const showSection3Cas = [
-  '100000000-200000000', '100000000-200000001', '100000000-200000002', '100000000-200000003',
-  '100010000-200010010', '100010000-200010011', '100020000-200020016', '100020000-200020004', '100020000-200020002',
-  '100020000-200020003', '100020000-200020005', '100020000-200020006', '100020000-200020007', '100020000-200020008',
-  '100020000-200020009', '100020000-200020010', '100020000-200020014', '100020000-200020025', '100020000-200020027',
-  '100020000-200020028', '100030000-all', '100040000-all', '100020000-200020032', '100020000-200020037',
-];
-const showSection3Material = [
-  '100000000-200000000', '100000000-200000001', '100000000-200000002', '100000000-200000003',
-  '100010000-200010010', '100010000-200010011', '100020000-200020016', '100020000-200020004', '100020000-200020002',
-  '100020000-200020003', '100020000-200020005', '100020000-200020006', '100020000-200020007', '100020000-200020008',
-  '100020000-200020009', '100020000-200020010', '100020000-200020025', '100020000-200020027', '100020000-200020028',
-  '100030000-all', '100040000-all', '100020000-200020032', '100020000-200020037',
-];
-const includesShowSection3Cas = (lawRegulationIds: string[]): boolean => {
-  return lawRegulationIds.some((lawRegulationId) => showSection3Cas.includes(`${lawRegulationId}`));
-};
-const includesShowSection3Material = (lawRegulationIds: string[]): boolean => {
-  return lawRegulationIds.some((lawRegulationId) => showSection3Material.includes(`${lawRegulationId}`));
-};
 </script>
 
 <style scoped lang="scss">

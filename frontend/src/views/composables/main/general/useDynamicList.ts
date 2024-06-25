@@ -1,20 +1,60 @@
 import { LawId, RegulationId } from '@/lib/enum';
 import { computed } from 'vue';
 
-export const useLawAndRegulationComposable = () => {
-  const getLawText = (lawId: number) => {
-    const law = LawId.fromId(lawId);
+const showSection3CasTargets = [
+  '100000000-200000000', '100000000-200000001', '100000000-200000002', '100000000-200000003',
+  '100010000-200010010', '100010000-200010011', '100020000-200020016', '100020000-200020004', '100020000-200020002',
+  '100020000-200020003', '100020000-200020005', '100020000-200020006', '100020000-200020007', '100020000-200020008',
+  '100020000-200020009', '100020000-200020010', '100020000-200020014', '100020000-200020025', '100020000-200020027',
+  '100020000-200020028', '100030000-all', '100040000-all', '100020000-200020032', '100020000-200020037',
+];
+const showSection3MaterialTargets = [
+  '100000000-200000000', '100000000-200000001', '100000000-200000002', '100000000-200000003',
+  '100010000-200010010', '100010000-200010011', '100020000-200020016', '100020000-200020004', '100020000-200020002',
+  '100020000-200020003', '100020000-200020005', '100020000-200020006', '100020000-200020007', '100020000-200020008',
+  '100020000-200020009', '100020000-200020010', '100020000-200020025', '100020000-200020027', '100020000-200020028',
+  '100030000-all', '100040000-all', '100020000-200020032', '100020000-200020037',
+];
+
+export const useDynamicListComposable = () => {
+  const includesShowSection3Cas = (lawRegulationIds: string[]): boolean => {
+    return lawRegulationIds.some((lawRegulationId) => showSection3CasTargets.includes(`${lawRegulationId}`));
+  };
+
+  const includesShowSection3Material = (lawRegulationIds: string[]): boolean => {
+    return lawRegulationIds.some((lawRegulationId) => showSection3MaterialTargets.includes(`${lawRegulationId}`));
+  };
+
+  const getLawText = (lawId: string|number, isShortName = true) => {
+    const id = typeof lawId === 'string' ? Number.parseInt(lawId, 10) : lawId;
+    if (Number.isNaN(id)) {
+      throw new Error(`lawId is not number. lawId=${lawId}`);
+    }
+    const law = LawId.fromId(id);
+    if (!isShortName) {
+      return law.textJp.includes(' ; ') ? law.textJp.split(' ; ')[0] : law.textJp;
+    }
     return law.textJp.includes(' ; ') ? law.textJp.split(' ; ')[1] : law.textJp;
   };
-  const getRegulationText = (regulationId: number) => {
-    const regulation = RegulationId.fromId(regulationId);
+
+  const getRegulationText = (regulationId: string|number, isShortName = true) => {
+    const id = typeof regulationId === 'string' ? Number.parseInt(regulationId, 10) : regulationId;
+    if (Number.isNaN(id)) {
+      throw new Error(`regulationId is not number. regulationId=${regulationId}`);
+    }
+    const regulation = RegulationId.fromId(id);
+    if (!isShortName) {
+      return regulation.textJp.includes(' ; ') ? regulation.textJp.split(' ; ')[0] : regulation.textJp;
+    }
     return regulation.textJp.includes(' ; ') ? regulation.textJp.split(' ; ')[1] : regulation.textJp;
   };
+
   const joinLawRegulationText = (lawText: string, regulationText: string) => {
     return `${lawText}: ${regulationText}`;
   };
+
   const getLawRegulationText = (lawRegulationId: string) => {
-    const [lawId, regulationId] = lawRegulationId.split('-').map(Number);
+    const [lawId, regulationId] = lawRegulationId.split('-');
     return joinLawRegulationText(getLawText(lawId), getRegulationText(regulationId));
   };
 
@@ -193,5 +233,11 @@ export const useLawAndRegulationComposable = () => {
   return {
     lawRegulationList,
     getLawRegulationText,
+    getLawText,
+    getRegulationText,
+    showSection3CasTargets,
+    showSection3MaterialTargets,
+    includesShowSection3Cas,
+    includesShowSection3Material,
   };
 };

@@ -56,20 +56,52 @@
 <script setup lang="ts">
 import { Company } from '@/interfaces/vuex/company';
 import { required } from '@/lib/rule';
-import { useLawAndRegulationComposable } from '@/views/composables/main/general/useLawAndRegulation';
+import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
+import { watch } from 'vue';
 
 export type RequestsForm = {
   lawRegulationIds: string[];
   description: string;
 };
 
-defineProps<{
+const props = defineProps<{
   company: Company;
   step: number;
   form: RequestsForm;
 }>();
 
-const { getLawRegulationText, lawRegulationList } = useLawAndRegulationComposable();
+const { getLawText, getRegulationText, getLawRegulationText, lawRegulationList } = useDynamicListComposable();
+
+watch(() => props.form.lawRegulationIds, (newValue) => {
+  if (newValue.length === 0) {
+    props.form.description = '';
+    return;
+  }
+  props.form.description = generateRequestsDescription(newValue);
+});
+
+const generateRequestsDescription = (newLawRegulationIds: string[]) => {
+  const lawSet: Set<string> = new Set();
+  const regulationSet: Set<string> = new Set();
+  newLawRegulationIds.forEach(lawRegulationId => {
+    const [lawId, regulationId] = lawRegulationId.split('-');
+    lawSet.add(lawId);
+    regulationSet.add(regulationId);
+  });
+
+  const shortLaws = Array.from(lawSet).map(lawId => getLawText(lawId)).join('、');
+  const longLaws = Array.from(lawSet).map(lawId => getLawText(lawId, false)).join('、');
+  const shortRegulations = Array.from(regulationSet).map(regulationId => getRegulationText(regulationId)).join('、');
+  return `
+リスト概要：　${longLaws}の規制対象物質を含む可能性のあるSDS
+
+該当法令：　${shortLaws}
+対象規則：　${shortRegulations}
+抽出条件：
+注意事項：
+出典：
+ `.trim();
+}
 </script>
 
 <style scoped lang="scss">

@@ -136,7 +136,7 @@ import { readCompany } from '@/store/main/getters';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import { store } from "@/store/index";
 import { dispatchCreateDynamicList, dispatchRequestDynamicList } from '@/store/main/actionsMain';
-import { useLawAndRegulationComposable } from '@/views/composables/main/general/useLawAndRegulation';
+import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
 
 const props = defineProps<{
   value: boolean;
@@ -179,7 +179,13 @@ const isLoading = ref(false);
 const isValidForm = ref(false);
 const formRef = ref();
 
-const { getLawRegulationText } = useLawAndRegulationComposable();
+const {
+  getLawText,
+  getLawRegulationText,
+  getRegulationText,
+  showSection3MaterialTargets,
+  showSection3CasTargets,
+} = useDynamicListComposable();
 
 const dialogTitle = computed(() => {
   if (current.value.mode === '') {
@@ -261,6 +267,9 @@ const handlePrevStepClick = () => {
 
 const handleNextStepClick = () => {
   current.value.step += 1;
+  if (current.value.mode === 'byLawsAndRegulations' && current.value.step === 3) {
+    form.value.byLawsAndRegulations.description = generateLawsAndRegulationsDescription();
+  }
 };
 
 const handleSubmitByLawsAndRegulations = async () => {
@@ -292,6 +301,49 @@ const handleSubmitByRequests = async () => {
     isLoading.value = false;
   }
 };
+
+const generateLawsAndRegulationsDescription = () => {
+  const { lawRegulationIds } = form.value.byLawsAndRegulations;
+  const lawSet: Set<string> = new Set();
+  const regulationSet: Set<string> = new Set();
+  lawRegulationIds.forEach(lawRegulationId => {
+    const [lawId, regulationId] = lawRegulationId.split('-');
+    lawSet.add(lawId);
+    regulationSet.add(regulationId);
+  });
+
+  const shortLaws = Array.from(lawSet).map(lawId => getLawText(lawId)).join('、');
+  const longLaws = Array.from(lawSet).map(lawId => getLawText(lawId, false)).join('、');
+  const shortRegulations = Array.from(regulationSet).map(regulationId => getRegulationText(regulationId)).join('、');
+
+  const section3CasLaws = lawRegulationIds
+    .filter(lawRegulationId => showSection3CasTargets.includes(lawRegulationId))
+    .map(lawRegulationId => {
+      const [lawId] = lawRegulationId.split('-');
+      return getLawText(lawId);
+    })
+    .join('、');
+
+  const section3MaterialLaws = lawRegulationIds
+    .filter(lawRegulationId => showSection3MaterialTargets.includes(lawRegulationId))
+    .map(lawRegulationId => {
+      const [lawId] = lawRegulationId.split('-');
+      return getLawText(lawId);
+    })
+    .join('、');
+
+  return `
+リスト概要：　${longLaws}の規制対象物質を含む可能性のあるSDS
+該当法令：　${shortLaws}
+対象規則：　${shortRegulations}
+抽出条件：以下の①②③のいずれかに該当するSDSを抽出
+①　SDS15章（適用法令）に、[毒劇法]（← ここを可変にする）に該当すると考えられる内容の記載があるSDS
+②　SDS3章（組成及び成分情報）に、${section3CasLaws}対象物質に指定されている物質のCAS番号が記載されているSDS
+③　SDS3章（組成及び成分情報）に、${section3MaterialLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS
+注意事項：　抽出条件②について、CAS番号が指定されていない対象物質は抽出しておりません。抽出条件③について、SDS3章（組成及び成分情報）に、対象物質名と一部だけ同じというものは抽出しておりません。
+出典：　NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）
+ `.trim();
+}
 </script>
 
 <style scoped lang="scss">
