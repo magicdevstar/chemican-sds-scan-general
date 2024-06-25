@@ -23,7 +23,7 @@
       </v-btn>
       <v-toolbar-title class="content-title">
         <span v-if="isEditing">SDS編集</span>
-        <span v-else>SDS詳細</span>
+        <span v-else>{{ name }}</span>
       </v-toolbar-title>
       <v-btn icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
         <v-icon>mdi-chevron-left</v-icon>
@@ -32,7 +32,6 @@
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
-      <div>最終更新日時: {{ lastUpdatedAt }}</div>
       <template>
         <div v-if="isEditing">
           <v-btn
@@ -57,7 +56,20 @@
             >保存</v-btn
           >
         </div>
-        <div v-else>
+        <div v-else class="action-button-wrapper">
+          <v-tooltip bottom>
+            <span>{{ tooltipMessage }}</span>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn class="ml-3" color="primary" outlined @click="copyText" v-bind="attrs" v-on="on" >
+                URLをコピー
+                <v-icon>
+                  mdi-content-copy
+                </v-icon>
+              </v-btn>
+              
+              
+            </template>
+          </v-tooltip>
           <v-btn
             :disabled="!hasPermission(P.SDS_REQUEST)"
             elevation="0"
@@ -85,16 +97,12 @@
     <div
       class="main-container d-flex flex-column sds-detail-attach height-auto drawer-content"
     >
-      <div class="d-flex flex-row align-center wrap-container pt-3 pb-5">
-        <div class="content-subtitle">SDS名：{{ name }}</div>
-        <v-spacer></v-spacer>
-        <div
-          class="d-flex flex-row align-center text-center pdf-display-selector"
-          v-if="pdf != ''"
-        >
+      <!-- <div class="d-flex flex-row pdf-size-selector-wrapper"> -->
+      <div class="col-12">
+        <div class=" d-flex flex-row align-center text-center  pdf-size-selector-wrapper">
           <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
           <v-select
-            class="custom-form-item overflow-visible"
+            class="custom-form-item overflow-visible pdf-size-selector"
             :items="pdfDisplayOptions"
             item-text="name"
             item-value="value"
@@ -102,35 +110,17 @@
             hide-details
             dense
             outlined
-            label=""
-          >
+            label="">
           </v-select>
-        </div>
-      </div>
-      <div class="wrap-container mb-5">
-        <div class="mx-3 mb-1">
-          <div class="mr-1 text-caption">
-            <div class="mb-1">
-              URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
-              <v-tooltip bottom>
-                <span>{{ tooltipMessage }}</span>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon @click="copyText" v-bind="attrs" v-on="on">
-                    mdi-content-copy
-                  </v-icon>
-                </template>
-              </v-tooltip>
-            </div>
-          </div>
         </div>
       </div>
       <div class="wrap-container d-flex flex-row">
         <div
-          v-bind:class="{
+          :class="{
+            'col-12': selectedPdfDisplayDetailViewOption === 'none',
             'col-6': selectedPdfDisplayDetailViewOption === 'default',
             'col-8': selectedPdfDisplayDetailViewOption === 'min',
             'col-4': selectedPdfDisplayDetailViewOption === 'max',
-            'col-12': selectedPdfDisplayDetailViewOption === 'none',
           }"
         >
           <SdsTableSectionAccordionDefault>
@@ -139,6 +129,7 @@
                 :uuid="uuid"
                 :name="name"
                 :createdAt="createdAt"
+                :lastUpdatedAt="lastUpdatedAt"
                 :supplierConfirmedAt="supplierConfirmedAt"
                 :assessedAt="assessedAt"
                 :lastCrossCheckEndedAt="lastCrossCheckEndedAt"
@@ -454,11 +445,9 @@
             'col-6': selectedPdfDisplayDetailViewOption === 'default',
             'col-4': selectedPdfDisplayDetailViewOption === 'min',
             'col-8': selectedPdfDisplayDetailViewOption === 'max',
-            'd-none': selectedPdfDisplayDetailViewOption === 'none',
           }"
         >
           <PdfViewer
-            v-if="selectedPdfDisplayDetailViewOption != 'none'"
             :fileName="props.name"
             :pdf="pdf"
             :pdpageScalefApp="pdpageScalefApp"
@@ -507,8 +496,8 @@ import {
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
-
 import { StatusId } from '@/lib/enum';
+import { formatToDateTime } from '@/lib/formatter';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSectionDefault from '@/views/components/views/dashboard/SdsTableSectionDefault.vue';
 import SdsTableSectionAccordionDefault from '@/views/components/views/dashboard/SdsTableSectionAccordionDefault.vue';
@@ -753,12 +742,12 @@ const isValidSection9NewFlashPoint = ref<boolean>(false);
 const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
-const selectedPdfDisplayDetailViewOption = ref<string>('default');
+const selectedPdfDisplayDetailViewOption = ref<(typeof pdfDisplayOptions)[0]['value']>('default');
 const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
 
 const textToCopy = ref<string>('');
-const tooltipMessage = ref<string>('コピーする');
+const tooltipMessage = ref<string>('URLをコピーする');
 
 const generateUrl = (): string => {
   const protocol = window.location.protocol;
@@ -770,12 +759,12 @@ const generateUrl = (): string => {
 const copyText = async () => {
   try {
     await navigator.clipboard.writeText(textToCopy.value);
-    tooltipMessage.value = 'コピーしました！';
+    tooltipMessage.value = 'URLをコピーしました！';
     setTimeout(() => {
-      tooltipMessage.value = 'コピーする';
+      tooltipMessage.value = 'URLをコピーする';
     }, 2000);
   } catch (err) {
-    tooltipMessage.value = 'コピーに失敗しました。';
+    tooltipMessage.value = 'URLをコピーに失敗しました。';
   }
 };
 
@@ -1055,7 +1044,7 @@ const lastCrossCheckEndedAt = computed(() => {
   return DateTime.max(...endedAtList.map((x) => DateTime.fromISO(x)));
 });
 
-const lastUpdatedAt = computed((): string => {
+const lastUpdatedAt = computed(() => {
   const updatedAtList: Array<string> = [];
   updatedAtList.push(props.updatedAt);
   for (const product of props.products) {
@@ -1116,9 +1105,7 @@ const lastUpdatedAt = computed((): string => {
     ...updatedAtList.map((x) => DateTime.fromISO(x))
   );
 
-  return maxUpdatedAt
-    ? maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm')
-    : '';
+  return formatToDateTime(maxUpdatedAt);
 });
 
 onBeforeMount(() => {
@@ -1246,6 +1233,16 @@ onMounted(async () => {
   align-self: flex-start;
 }
 
+.pdf-size-selector-wrapper {
+  width: 260px;
+  margin-left: auto;
+  margin-right: 50px;
+}
+
+.pdf-size-selector {
+  flex: 1 1 auto;
+}
+
 .section-closed {
   display: none;
 }
@@ -1258,6 +1255,10 @@ onMounted(async () => {
 }
 
 .drawer-content {
-  padding-top: 64px;
+  padding: 64px 0 0;
+}
+
+.action-button-wrapper {
+  flex: 0 0 auto;
 }
 </style>

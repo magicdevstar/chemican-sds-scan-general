@@ -14,6 +14,12 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">最終更新日時</td>
+          <td>
+            <div>{{lastUpdatedAt}}</div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">分析完了日時</td>
           <td>
             <div>
@@ -389,13 +395,17 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  lastUpdatedAt: {
+    type: String,
+    default: null,
+  },
   assessedAt: {
     type: String,
     required: false,
     default: null,
   },
   lastCrossCheckEndedAt: {
-    type: String,
+    type: DateTime,
     default: null,
   },
   publishedAt: {
