@@ -20,6 +20,7 @@ from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
 from app.schemas import DepartmentCreate
@@ -476,7 +477,21 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
 
         if contact_exists:
             contact_id = contact.results[0].id
-            hs_lead_status = contact.results[0].properties["hs_lead_status"]
+            hs_lead_status = contact.results[0].properties.get("hs_lead_status")
+            department = contact.results[0].properties.get("busyo")
+            jobtitle = contact.results[0].properties.get("jobtitle")
+            properties = {}
+
+            if hs_lead_status is None:
+                properties["hs_lead_status"] = "NEW"
+            if department is None or department == "":
+                properties["busyo"] = "/".join(join_department_names)
+            if jobtitle is None or jobtitle == "":
+                properties["jobtitle"] = position
+            
+            if properties:
+                contact = api_update_contact_properties(contact_id=contact_id, properties=properties)
+
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -488,6 +503,8 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
                 phone=phone,
                 firstname=first_name,
                 lastname=last_name,
+                department="/".join(join_department_names),
+                position=position,
                 service_name=service_name,
             )
 
@@ -977,6 +994,8 @@ async def post_sdses(
                 phone=current_user.phone,
                 firstname=current_user.first_name,
                 lastname=current_user.last_name,
+                position=current_user.position,
+                department="".join([d.name for d in company_departments]),
                 service_name=service_name,
             )
 

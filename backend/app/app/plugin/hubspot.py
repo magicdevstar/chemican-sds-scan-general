@@ -17,13 +17,15 @@ def api_search_contact_by_email(mail):
     )
 
 
-def create_new_contact(mail, company, phone, firstname, lastname, service_name):
+def create_new_contact(mail, company, phone, firstname, lastname, department, position, service_name):
     new_contact_properties = {
         "email": mail,
         "company": company,
         "phone": phone,
         "firstname": firstname,
         "lastname": lastname,
+        "jobtitle": position,
+        "busyo": department,
         "contact_service": service_name,
         "lifecyclestage": "lead",
     }
@@ -50,4 +52,18 @@ def api_update_contact_status(contact_id, status):
         )
     except Exception as e:
         print(f"Error updating contact status: {e}")
+        return None
+
+
+def api_update_contact_properties(contact_id, properties):
+    simple_public_object_input = SimplePublicObjectInput(
+        properties=properties
+    )
+    try:
+        return api_client.crm.contacts.basic_api.update(
+            contact_id=contact_id,
+            simple_public_object_input=simple_public_object_input,
+        )
+    except Exception as e:
+        print(f"Error updating contact properties: {e}")
         return None
