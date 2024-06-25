@@ -694,50 +694,20 @@
             </div>
           </v-expand-transition>
         </div>
-        <div class="d-flex flex-row fill-height">
-          <div
-            class="sds-list-table mr-2"
-            v-bind:class="{
-              'col-12': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-8': selectedPdfDisplayOption === 'min',
-              'col-5': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <DynamicListResultTable
-              class="mt-2"
-              :sort-state="sortState"
-              :on-click-product-name="onClickProductName"
-              :toggle-sort="toggleSort"
-              :itemsPerPage.sync="limit"
-              :page.sync="page"
-              :total="total"
-              :safetyDataSheets.sync="companyFiles"
-              :isLoading="isLoadingSdses"
-              :active-sds="activeSds"
-              @showSdsDetail="showSdsDetail"
-              @showPdf="showPdf"
-              @fetchItems="fetchDynamicListResults"
-            />
-          </div>
-          <v-card
-            class="mt-4 ml-2"
-            v-bind:class="{
-              'd-none': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-4': selectedPdfDisplayOption === 'min',
-              'col-7': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <PdfViewer
-              class="sds-pdf-container"
-              v-if="selectedPdfDisplayOption != 'none'"
-              :pdf="pdfBlob"
-              :fileName="pdfName"
-              :pdpageScalefApp="pdpageScalefApp"
-            />
-          </v-card>
-        </div>
+        <DynamicListResultTable
+          class="mt-2"
+          :sort-state="sortState"
+          :on-click-product-name="onClickProductName"
+          :toggle-sort="toggleSort"
+          :itemsPerPage.sync="limit"
+          :page.sync="page"
+          :total="total"
+          :safetyDataSheets.sync="companyFiles"
+          :isLoading="isLoadingSdses"
+          :active-sds="activeSds"
+          @showSdsDetail="showSdsDetail"
+          @fetchItems="fetchDynamicListResults"
+        />
       </div>
     </v-main>
     <SdsTableDrawer
@@ -860,9 +830,7 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
-import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import DynamicListResultTable from '@/views/components/views/dashboard/DynamicListResultTable.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
@@ -879,14 +847,9 @@ import { useDepartmentComposable } from '@/views/composables/main/general/useDep
 
 export default defineComponent({
   components: {
-    CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
-    PdfViewer,
-    dispatchGetDynamicList,
-    dispatchGetCompanySdsesCount,
     DynamicListResultTable,
-    formatToDate,
     DownloadProgress,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
@@ -928,7 +891,6 @@ export default defineComponent({
     };
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
-    const selectedPdfDisplayOption = ref<string>('none');
     const pdfName = ref<string>('');
     const keywordList = ref<Array<string>>([]);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -1153,8 +1115,6 @@ export default defineComponent({
       canExportCreateSimpleCountV3.value = 0;
 
       activeSds.value = item;
-
-      selectedPdfDisplayOption.value = 'none';
       currentIndex.value = index;
 
       productFormItems.value.splice(0);
@@ -1197,20 +1157,6 @@ export default defineComponent({
 
       isLoadingSds.value = false;
     };
-
-    const showPdf = async (item): Promise<void> => {
-      await doFetchPdf(item.uuid);
-
-      selectedPdfDisplayOption.value = 'max';
-      showSdsDetailView.value = false;
-      pdfName.value = item.name;
-    };
-
-    const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max'
-        ? 'page-width'
-        : 'page-fit';
-    });
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
@@ -2297,16 +2243,13 @@ export default defineComponent({
       isLoadingSds,
       isEditing,
       showSdsDetailView,
-      pdpageScalefApp,
       productFormItems,
       materialFormItems,
       casFormItems,
-      selectedPdfDisplayOption,
       showPrevSds,
       showNextSds,
       hasPrevSds,
       hasNextSds,
-      showPdf,
       showSdsDetail,
       doDeleteCompanySds,
       doDeleteCompanySdses,
