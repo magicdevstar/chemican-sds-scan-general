@@ -388,7 +388,7 @@
                       <v-select
                         v-model="tempfilterCriteria.statusGroupId"
                         :items="statusTextList"
-                        label="選択してください"
+                        :label="statusLabel"
                         multiple
                       >
                       </v-select>
@@ -400,7 +400,7 @@
                         :items="filteredUsers"
                         item-value="uuid"
                         item-text="full_name"
-                        label="選択してください"
+                        :label="uploadUsersLabel"
                         multiple
                         hide-details
                       >
@@ -421,7 +421,7 @@
                       <v-select
                         v-model="tempfilterCriteria.tags"
                         :items="filteredTags"
-                        label="選択してください"
+                        :label="tagsLabel"
                         multiple
                         item-value="uuid"
                         item-text="name"
@@ -448,7 +448,7 @@
                         :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
-                        label="選択してください"
+                        :label="departmentsLabel"
                         multiple
                         return-object
                       >
@@ -1492,6 +1492,19 @@ export default defineComponent({
       await doFetchCompanySdses();
     };
 
+    const statusLabel = computed(() => {
+      return tempfilterCriteria.value.statusGroupId.length === 0 ? '選択してください' : '';
+    });
+    const uploadUsersLabel = computed(() => {
+      return tempfilterCriteria.value.uploadUsers.length === 0 ? '選択してください' : '';
+    });
+    const tagsLabel = computed(() => {
+      return tempfilterCriteria.value.tags.length === 0 ? '選択してください' : '';
+    });
+    const departmentsLabel = computed(() => {
+      return tempfilterCriteria.value.departments.length === 0 ? '選択してください' : '';
+    });
+
     const filteredUsers = computed(() => {
       const usersWithFullName = companyUploadUsers.value.map(user => ({
         ...user,
@@ -1691,6 +1704,10 @@ export default defineComponent({
       filteredUsers,
       filteredTags,
       filteredDepartments,
+      statusLabel,
+      uploadUsersLabel,
+      tagsLabel,
+      departmentsLabel,
       saveDate,
       onClickProductName,
     };

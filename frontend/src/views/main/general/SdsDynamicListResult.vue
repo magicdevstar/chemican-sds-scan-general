@@ -581,9 +581,9 @@
                       <v-select
                         v-model="tempfilterCriteria.uploadUsers"
                         :items="filteredUsers"
+                        :label="uploadUsersLabel"
                         item-value="uuid"
                         item-text="full_name"
-                        label="選択してください"
                         multiple
                         hide-details
                       >
@@ -604,7 +604,7 @@
                       <v-select
                         v-model="tempfilterCriteria.tags"
                         :items="filteredTags"
-                        label="選択してください"
+                        :label="tagsLabel"
                         multiple
                         item-value="uuid"
                         item-text="name"
@@ -630,7 +630,7 @@
                         :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
-                        label="選択してください"
+                        :label="departmentsLabel"
                         multiple
                         return-object
                       >
@@ -1779,6 +1779,16 @@ export default defineComponent({
       });
     });
 
+    const uploadUsersLabel = computed(() => {
+      return tempfilterCriteria.value.uploadUsers.length === 0 ? '選択してください' : '';
+    });
+    const tagsLabel = computed(() => {
+      return tempfilterCriteria.value.tags.length === 0 ? '選択してください' : '';
+    });
+    const departmentsLabel = computed(() => {
+      return tempfilterCriteria.value.departments.length === 0 ? '選択してください' : '';
+    });
+
     const filteredTags = computed(() => {
       if (searchTagText.value === '') {
         return tags.value;
@@ -1946,6 +1956,9 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       onClickProductName,
+      uploadUsersLabel,
+      tagsLabel,
+      departmentsLabel,
       StatusId,
       P,
     };
