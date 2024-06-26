@@ -146,6 +146,7 @@
                 :departments="departments"
                 :canExportCreateSimpleCount="canExportCreateSimpleCount"
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
+                @update:name="updateName"
                 @update:note="updateNote"
                 @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                 @update:assessedAt="updateAssessedAt"
@@ -160,8 +161,6 @@
             <template v-slot:title> 0. 基礎情報 </template>
             <template v-slot:content>
               <SdsTableSection0
-                :uuid="uuid"
-                :name="name"
                 :createdAt="createdAt"
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
@@ -173,7 +172,6 @@
                 :statusList="statusList"
                 :productIndex.sync="productIndex"
                 :products="products"
-                @update:name="updateName"
                 @update:publishedAt="updatePublishedAt"
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
