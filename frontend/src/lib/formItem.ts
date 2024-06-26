@@ -175,7 +175,7 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
   { value: 0, text: '-' },
   {
     value: 800,
-    text: '吸入性粉じん ; Inhalant',
+    text: '吸入性粉じん ; Respirable dust',
   },
   {
     value: 801,
