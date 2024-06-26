@@ -15,7 +15,6 @@ export interface FilterCriteria {
 }
 
 export interface DynamicListResultFilterCriteria {
-  statusGroupId: string[];
   uploadUsers: string[];
   tags: TagResponse[];
   departments: Department[];
