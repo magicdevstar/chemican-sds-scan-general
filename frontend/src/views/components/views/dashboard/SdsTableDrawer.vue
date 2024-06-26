@@ -22,8 +22,7 @@
         <v-icon>mdi-close</v-icon>
       </v-btn>
       <v-toolbar-title class="content-title">
-        <span v-if="isEditing">SDS編集</span>
-        <span v-else>{{ name }}</span>
+        <span>{{ name }}</span>
       </v-toolbar-title>
       <v-btn icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
         <v-icon>mdi-chevron-left</v-icon>
