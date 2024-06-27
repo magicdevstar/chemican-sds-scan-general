@@ -43,7 +43,6 @@ def create_random_user(db: Session) -> User:
         password=password,
         phone="",
         position="",
-        department="",
     )
     user = crud.user.create(db=db, obj_in=user_in)
     return user
@@ -69,7 +68,6 @@ def authentication_token_from_email(
             password=password,
             phone="",
             position="",
-            department="",
         )
         user = crud.user.create(db, obj_in=user_in_create)
     else:

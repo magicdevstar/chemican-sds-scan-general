@@ -270,7 +270,6 @@ def test_get_company_user_success(
         assert user["role_id"] == RoleId.USER_ADMIN
         assert user["phone"] == create_user.phone
         assert user["position"] == create_user.position
-        assert user["department"] == create_user.department
 
 
 def test_get_company_user_fail_request_from_other_company(
@@ -347,7 +346,6 @@ def test_update_company(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -464,7 +462,6 @@ def test_delete_company_user_success(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user1_in)  # noqa: F841
@@ -482,7 +479,6 @@ def test_delete_company_user_success(
         role_id=RoleId.USER_VIEWER,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user2_in)  # noqa: F841
@@ -595,7 +591,6 @@ def test_create_company_user(
         role_id=creator_role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -649,7 +644,6 @@ def test_create_company_user(
         assert user["is_active"] is False
         assert user["phone"] == customer_company_other_user_phone
         assert user["position"] == customer_company_other_user_position
-        assert user["department"] == ""
         for department in user["departments"]:
             assert department["uuid"] == department_id
             assert department["name"] == "開発部門"
@@ -720,7 +714,6 @@ def test_update_company_user(
         role_id=updater_role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user1_in)  # noqa: F841
@@ -738,7 +731,6 @@ def test_update_company_user(
         role_id=RoleId.USER_VIEWER,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user2_in)  # noqa: F841
@@ -957,7 +949,6 @@ def test_post_sds_get_signed_url(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1105,7 +1096,6 @@ def test_post_sds(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1625,7 +1615,6 @@ def test_delete_company_sdses(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1640,7 +1629,6 @@ def test_delete_company_sdses(
         replaced_name="test.pdf",
         timestamp=19000000,
         created_by=user_uuid,
-        created_department="開発",
         updated_by=user_uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
@@ -1976,7 +1964,6 @@ def test_update_company_sds(
         role_id=RoleId.USER_ADMIN,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1991,7 +1978,6 @@ def test_update_company_sds(
         replaced_name="test.pdf",
         timestamp=19000000,
         created_by=user_uuid,
-        created_department="開発",
         updated_by=user_uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
@@ -3442,7 +3428,6 @@ def test_create_company_whitelist_ip(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3535,7 +3520,6 @@ def test_delete_company_whitelist_ip(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3625,7 +3609,6 @@ def test_get_company_sds_export(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3679,7 +3662,6 @@ def test_create_company_tag(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3781,7 +3763,6 @@ def test_delete_company_tag(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3859,7 +3840,6 @@ def test_put_company_tag(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3941,7 +3921,6 @@ def test_get_company_sds_create_simple_export(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
