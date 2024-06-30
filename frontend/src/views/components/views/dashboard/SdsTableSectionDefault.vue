@@ -14,6 +14,12 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">最終更新日時</td>
+          <td>
+            <div>{{ lastUpdatedAt }}</div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">分析完了日時</td>
           <td>
             <div>
@@ -38,23 +44,23 @@
                 label="リスクアセスメント実施日"
                 width="290px"
               >
-                <template v-slot:activator="{ on, attrs }">
+                <template #activator="{ on, attrs }">
                   <v-text-field
                     :value="assessedAt ? formatToDate(assessedAt) : ''"
-                    @click:clear="updateAssessdAt(null)"
                     label="リスクアセスメント実施日"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
                     v-bind="attrs"
+                    @click:clear="updateAssessdAt(null)"
                     v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
                   :value="assessedAt"
-                  @input="updateAssessdAt"
                   locale="ja"
                   scrollable
+                  @input="updateAssessdAt"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="closeAssessedAtModal"
@@ -78,27 +84,27 @@
                 label="サプライヤーへの確認日"
                 width="290px"
               >
-                <template v-slot:activator="{ on, attrs }">
+                <template #activator="{ on, attrs }">
                   <v-text-field
                     :value="
                       supplierConfirmedAt
                         ? formatToDate(supplierConfirmedAt)
                         : ''
                     "
-                    @click:clear="updateSupplierConfirmedAt(null)"
                     label="サプライヤーへの確認日"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
                     v-bind="attrs"
+                    @click:clear="updateSupplierConfirmedAt(null)"
                     v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
                   :value="supplierConfirmedAt"
-                  @input="updateSupplierConfirmedAt"
                   locale="ja"
                   scrollable
+                  @input="updateSupplierConfirmedAt"
                 >
                   <v-spacer></v-spacer>
                   <v-btn
@@ -134,13 +140,12 @@
                       <v-autocomplete
                         v-model="selectedDepartments"
                         :rules="[]"
-                        :items="userDepartments"
+                        :items="companyDepartments"
                         background-color="#eee"
                         hide-data
-                        deletable-chips
-                        hide-selected
                         item-text="name"
                         item-value="uuid"
+                        :item-disabled="handleDepartmentItemDisabled"
                         outlined
                         dense
                         label="担当部署"
@@ -160,7 +165,9 @@
                         class="ma-1"
                         small
                         label
-                        :close="isEditing"
+                        :close="
+                          isEditing && !handleDepartmentItemDisabled(department)
+                        "
                         @click:close="removeDepartmentId(department.uuid)"
                       >
                         {{ department.name }}
@@ -360,7 +367,6 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref, watch } from 'vue';
-import { readDepartments, readUserProfile } from '@/store/main/getters';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
@@ -399,13 +405,17 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  lastUpdatedAt: {
+    type: String,
+    default: null,
+  },
   assessedAt: {
     type: String as PropType<string | null>,
     required: false,
     default: null,
   },
   lastCrossCheckEndedAt: {
-    type: String,
+    type: DateTime,
     default: null,
   },
   publishedAt: {
@@ -465,6 +475,7 @@ const props = defineProps({
   },
 });
 
+const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
@@ -502,7 +513,7 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { getCompanyDepartments } = useDepartmentComposable();
+const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
@@ -635,15 +646,6 @@ const removeTagId = (id: number) => {
   emits('update:fileTags', [...selectedTags.value]);
 };
 
-const userDepartments = computed(() => {
-  const userDepartmentUuidList = readUserProfile(store).departments.map(
-    (d) => d.uuid
-  );
-  const companyDepartments = readDepartments(store);
-  return companyDepartments.filter((d) =>
-    userDepartmentUuidList.includes(d.uuid)
-  );
-});
 
 const formattedTags = computed(() => {
   return selectableTags.value.map((tag) => {
@@ -660,6 +662,12 @@ const exportCreateSimple = (sdsId: string) => {
 
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
+};
+
+const handleDepartmentItemDisabled = (item: Department) => {
+  return (
+    !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
+  );
 };
 
 watch(
@@ -688,5 +696,12 @@ onMounted(async () => {
     pointer-events: none;
     color: rgba(0, 0, 0, 0.26);
   }
+}
+.v-select-list ::v-deep(.v-list-item--disabled) {
+  .v-icon,
+  .v-list-item__title {
+    color: #757575 !important;
+  }
+  opacity: 0.3 !important;
 }
 </style>

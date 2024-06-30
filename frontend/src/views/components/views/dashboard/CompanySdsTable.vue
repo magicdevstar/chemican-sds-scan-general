@@ -385,7 +385,6 @@ const selectableTags = ref<Tag[]>([]);
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: CompanySds, index: number): void;
-  (e: 'showPdf', item: CompanySds);
   (e: 'itemSelected', event: SelectSdsItem): void;
   (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
   (e: 'update:allSdsCheck', event: boolean): void;

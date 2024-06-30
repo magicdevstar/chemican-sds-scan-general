@@ -504,56 +504,26 @@
           </v-expand-transition>
         </div>
 
-        <div class="d-flex flex-row fill-height">
-          <div
-            class="sds-list-table mr-2"
-            :class="{
-              'col-12': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-8': selectedPdfDisplayOption === 'min',
-              'col-5': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <CompanySdsTable
-              class="mt-2"
-              :sort-state="sortState"
-              :toggle-sort="toggleSort"
-              :on-click-product-name="onClickProductName"
-              :items-per-page.sync="limit"
-              :page.sync="page"
-              :total="total"
-              :safety-data-sheets.sync="sdses"
-              :is-change="isChange"
-              :all-sds-check.sync="allSdsCheck"
-              :is-loading="isLoadingSdses"
-              :active-sds="activeSds"
-              @showSdsDetail="showSdsDetail"
-              @showPdf="showPdf"
-              @fetchItems="
-                doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
-              "
-              @exportCreateSimple="exportCreateSimple"
-              @exportCreateSimpleV3="exportCreateSimpleV3"
-            />
-          </div>
-          <v-card
-            class="mt-4 ml-2"
-            :class="{
-              'd-none': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-4': selectedPdfDisplayOption === 'min',
-              'col-7': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <PdfViewer
-              v-if="selectedPdfDisplayOption != 'none'"
-              class="sds-pdf-container"
-              :pdf="pdfBlob"
-              :file-name="pdfName"
-              :pdpage-scalef-app="pdpageScalefApp"
-            />
-          </v-card>
-        </div>
+        <CompanySdsTable
+          class="fill-height mt-2"
+          :sort-state="sortState"
+          :toggle-sort="toggleSort"
+          :on-click-product-name="onClickProductName"
+          :items-per-page.sync="limit"
+          :page.sync="page"
+          :total="total"
+          :safety-data-sheets.sync="sdses"
+          :is-change="isChange"
+          :all-sds-check.sync="allSdsCheck"
+          :is-loading="isLoadingSdses"
+          :active-sds="activeSds"
+          @showSdsDetail="showSdsDetail"
+          @fetchItems="
+            doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
+          "
+          @exportCreateSimple="exportCreateSimple"
+          @exportCreateSimpleV3="exportCreateSimpleV3"
+        />
       </div>
 
       <BottomSheet
@@ -679,7 +649,6 @@ import {
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
@@ -703,7 +672,6 @@ export default defineComponent({
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
-    PdfViewer,
     DownloadProgress,
     ExportSdsDialog,
   },
@@ -725,7 +693,6 @@ export default defineComponent({
   setup() {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
-    const selectedPdfDisplayOption = ref<string>('none');
     const pdfName = ref<string>('');
     const keywordList = ref<Array<string>>([]);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -939,7 +906,6 @@ export default defineComponent({
       canExportCreateSimpleCount.value = 0;
       canExportCreateSimpleCountV3.value = 0;
 
-      selectedPdfDisplayOption.value = 'none';
       currentIndex.value = index;
 
       productFormItems.value.splice(0);
@@ -982,20 +948,6 @@ export default defineComponent({
 
       isLoadingSds.value = false;
     };
-
-    const showPdf = async (item): Promise<void> => {
-      await doFetchPdf(item.uuid);
-
-      selectedPdfDisplayOption.value = 'max';
-      showSdsDetailView.value = false;
-      pdfName.value = item.name;
-    };
-
-    const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max'
-        ? 'page-width'
-        : 'page-fit';
-    });
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
@@ -1126,340 +1078,14 @@ export default defineComponent({
       tags: TagResponse[],
       departments: Department[]
     ): Promise<void> => {
-      await updateCompanySds(store.state.main.company.uuid, sdsId, {
-        name: data.name,
-        department_id_list: departments.map((d) => d.uuid),
-        tag_id_list: tags.map((t) => t.id),
-        note: data.note,
-        status_id: data.status_id,
-        published_at: data.published_at,
-        revised_at: data.revised_at,
-        assessed_at: data.assessed_at,
-        updated_by: store.state.main.userProfile.uuid,
-        supplier_confirmed_at: data.supplier_confirmed_at,
-        deleted_at: data.deleted_at,
-        sds_section14: {
-          id: data.sds_section14.id,
-          sds_id: data.sds_section14.sds_id,
-          un_number: data.sds_section14.un_number,
-          deleted_at: data.sds_section14.deleted_at,
-        },
-        sds_section8_list: data.sds_section8_list.map((section8) => {
-          return {
-            id: section8.id,
-            sds_id: section8.sds_id,
-            skin_protection: section8.skin_protection,
-            deleted_at: section8.deleted_at,
-          };
-        }),
-        products: data.sds_products.map((x) => {
-          return {
-            id: x.id,
-            sds_id: x.sds_id,
-            name: x.name,
-            deleted_at: x.deleted_at,
-            sds_section1_importers: x.sds_section1_importers.map((im) => {
-              return {
-                id: im.id,
-                sds_id: im.sds_id,
-                sds_product_id: im.sds_product_id,
-                name: im.name,
-                phone: im.phone,
-                address: im.address,
-                email: im.email,
-                deleted_at: im.deleted_at,
-              };
-            }),
-            sds_section1_manufacturers: x.sds_section1_manufacturers.map(
-              (im) => {
-                return {
-                  id: im.id,
-                  sds_id: im.sds_id,
-                  sds_product_id: im.sds_product_id,
-                  name: im.name,
-                  phone: im.phone,
-                  address: im.address,
-                  email: im.email,
-                  deleted_at: im.deleted_at,
-                };
-              }
-            ),
-            sds_section2_list: x.sds_section2_list.map((x) => {
-              return {
-                id: x.id,
-                sds_id: x.sds_id,
-                sds_product_id: x.sds_product_id,
-                item_id: x.item_id,
-                category_id: x.category_id,
-                deleted_at: x.deleted_at,
-                sds_section2_hazard_list: x.sds_section2_hazard_list.map(
-                  (y) => {
-                    return {
-                      id: y.id,
-                      sds_id: y.sds_id,
-                      sds_section2_id: y.sds_section2_id,
-                      hazard_id: y.hazard_id,
-                      deleted_at: y.deleted_at,
-                    };
-                  }
-                ),
-              };
-            }),
-            sds_section2_label: {
-              id: x.sds_section2_label.id,
-              sds_id: x.sds_section2_label.sds_id,
-              sds_product_id: x.sds_section2_label.sds_product_id,
-              bomb: x.sds_section2_label.bomb,
-              fire: x.sds_section2_label.fire,
-              fire_circle: x.sds_section2_label.fire_circle,
-              gas: x.sds_section2_label.gas,
-              corrosion: x.sds_section2_label.corrosion,
-              toxic: x.sds_section2_label.toxic,
-              exclamation: x.sds_section2_label.exclamation,
-              health: x.sds_section2_label.health,
-              environment: x.sds_section2_label.environment,
-              signal_words: x.sds_section2_label.signal_words,
-              deleted_at: x.sds_section2_label.deleted_at,
-            },
-            sds_section3: {
-              id: x.sds_section3.id,
-              sds_id: x.sds_section3.sds_id,
-              sds_product_id: x.sds_section3.sds_product_id,
-              composition_id: x.sds_section3.composition_id,
-              deleted_at: x.sds_section3.deleted_at,
-              material_list: x.sds_section3.material_list.map((s3) => {
-                return {
-                  id: s3.id,
-                  sds_id: s3.sds_id,
-                  sds_section3_id: s3.sds_section3_id,
-                  material_name: s3.material_name,
-                  concentration: s3.concentration,
-                  concentration_inequality_sign:
-                    s3.concentration_inequality_sign,
-                  concentration_unit: s3.concentration_unit,
-                  concentration_min: s3.concentration_min,
-                  concentration_max: s3.concentration_max,
-                  encs_number: s3.encs_number,
-                  ishl_number: s3.ishl_number,
-                  is_stated: s3.is_stated,
-                  deleted_at: s3.deleted_at,
-                  cas_list: s3.cas_list.map((cas) => {
-                    return {
-                      id: s3.id,
-                      sds_id: s3.sds_id,
-                      sds_section3_material_id: cas.sds_section3_material_id,
-                      cas_number: cas.cas_number,
-                      deleted_at: cas.deleted_at,
-                    };
-                  }),
-                };
-              }),
-            },
-            sds_section8_acgih_list: x.sds_section8_acgih_list.map(
-              (section8) => {
-                return {
-                  id: section8.id,
-                  sds_id: section8.sds_id,
-                  sds_product_id: section8.sds_product_id,
-                  category_id: section8.category_id,
-                  concentration: section8.concentration,
-                  concentration_unit: section8.concentration_unit,
-                  concentration_note: section8.concentration_note,
-                  amount: section8.amount,
-                  amount_unit: section8.amount_unit,
-                  amount_note: section8.amount_note,
-                  other: section8.other,
-                  deleted_at: section8.deleted_at,
-                  material_list: section8.material_list.map((material) => {
-                    return {
-                      id: material.id,
-                      sds_id: material.sds_id,
-                      sds_section8_acgih_id: material.sds_section8_acgih_id,
-                      material_name: material.material_name,
-                      deleted_at: material.deleted_at,
-                      cas_list: material.cas_list.map((cas) => {
-                        return {
-                          id: cas.id,
-                          sds_id: cas.sds_id,
-                          sds_section8_acgih_material_id:
-                            cas.sds_section8_acgih_material_id,
-                          cas_number: cas.cas_number,
-                          deleted_at: cas.deleted_at,
-                        };
-                      }),
-                    };
-                  }),
-                };
-              }
-            ),
-            sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
-              return {
-                id: section8.id,
-                sds_id: section8.sds_id,
-                sds_product_id: section8.sds_product_id,
-                category_concentration_id: section8.category_concentration_id,
-                category_dust_id: section8.category_dust_id,
-                category_dust_respirable_id:
-                  section8.category_dust_respirable_id,
-                concentration: section8.concentration,
-                concentration_unit: section8.concentration_unit,
-                concentration_note: section8.concentration_note,
-                amount: section8.amount,
-                amount_unit: section8.amount_unit,
-                amount_note: section8.amount_note,
-                other: section8.other,
-                deleted_at: section8.deleted_at,
-                material_list: section8.material_list.map((material) => {
-                  return {
-                    id: material.id,
-                    sds_id: material.sds_id,
-                    sds_section8_jsoh_id: material.sds_section8_jsoh_id,
-                    material_name: material.material_name,
-                    deleted_at: material.deleted_at,
-                    cas_list: material.cas_list.map((cas) => {
-                      return {
-                        id: cas.id,
-                        sds_id: cas.sds_id,
-                        sds_section8_jsoh_material_id:
-                          cas.sds_section8_jsoh_material_id,
-                        cas_number: cas.cas_number,
-                        deleted_at: cas.deleted_at,
-                      };
-                    }),
-                  };
-                }),
-              };
-            }),
-            sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
-              (section8) => {
-                return {
-                  id: section8.id,
-                  sds_id: section8.sds_id,
-                  sds_product_id: section8.sds_product_id,
-                  category_user_id: section8.category_user_id,
-                  category_term_id: section8.category_term_id,
-                  category_dust_route_id: section8.category_dust_route_id,
-                  category_measurement_id: section8.category_measurement_id,
-                  concentration: section8.concentration,
-                  concentration_unit: section8.concentration_unit,
-                  concentration_note: section8.concentration_note,
-                  amount: section8.amount,
-                  amount_unit: section8.amount_unit,
-                  amount_note: section8.amount_note,
-                  other: section8.other,
-                  deleted_at: section8.deleted_at,
-                  material_list: section8.material_list.map((material) => {
-                    return {
-                      id: material.id,
-                      sds_id: material.sds_id,
-                      sds_section8_dnel_dmel_id:
-                        material.sds_section8_dnel_dmel_id,
-                      material_name: material.material_name,
-                      deleted_at: material.deleted_at,
-                      cas_list: material.cas_list.map((cas) => {
-                        return {
-                          id: cas.id,
-                          sds_id: cas.sds_id,
-                          sds_section8_dnel_dmel_material_id:
-                            cas.sds_section8_dnel_dmel_material_id,
-                          cas_number: cas.cas_number,
-                          deleted_at: cas.deleted_at,
-                        };
-                      }),
-                    };
-                  }),
-                };
-              }
-            ),
-            sds_section9_list: x.sds_section9_list.map((s9) => {
-              return {
-                id: s9.id,
-                sds_id: x.sds_id,
-                sds_product_id: s9.sds_product_id,
-                condition: s9.condition,
-                flash_point: s9.flash_point,
-                physical_condition: s9.physical_condition,
-                form: s9.form,
-                measurement_method: s9.measurement_method,
-                deleted_at: s9.deleted_at,
-              };
-            }),
-            sds_section9_flash_point_list: x.sds_section9_flash_point_list.map(
-              (f) => {
-                return {
-                  id: f.id,
-                  sds_id: f.sds_id,
-                  sds_product_id: f.sds_product_id,
-                  flash_point_min: f.flash_point_min,
-                  flash_point_max: f.flash_point_max,
-                  flash_point_inequality_sign: f.flash_point_inequality_sign,
-                  unit_id: f.unit_id,
-                  flash_point: f.flash_point,
-                  measurement_method: f.measurement_method,
-                  note: f.note,
-                  created_at: f.created_at,
-                  updated_at: f.updated_at,
-                  deleted_at: f.deleted_at,
-                };
-              }
-            ),
-            sds_section9_boiling_point_list:
-              x.sds_section9_boiling_point_list.map((f) => {
-                return {
-                  id: f.id,
-                  sds_id: f.sds_id,
-                  sds_product_id: f.sds_product_id,
-                  boiling_point_min: f.boiling_point_min,
-                  boiling_point_max: f.boiling_point_max,
-                  boiling_point_inequality_sign:
-                    f.boiling_point_inequality_sign,
-                  unit_id: f.unit_id,
-                  boiling_point: f.boiling_point,
-                  measurement_method: f.measurement_method,
-                  note: f.note,
-                  created_at: f.created_at,
-                  updated_at: f.updated_at,
-                  deleted_at: f.deleted_at,
-                };
-              }),
-            sds_section15_list: x.sds_section15_list.map((section15) => {
-              return {
-                id: section15.id,
-                sds_id: section15.sds_id,
-                sds_product_id: section15.sds_product_id,
-                law_id: section15.law_id,
-                regulation1_id: section15.regulation1_id,
-                regulation2_id: section15.regulation2_id,
-                regulation3_id: section15.regulation3_id,
-                regulation4_id: section15.regulation4_id,
-                regulation5_id: section15.regulation5_id,
-                applicable: section15.applicable,
-                text: section15.text,
-                deleted_at: section15.deleted_at,
-                material_list: section15.material_list.map((material) => {
-                  return {
-                    id: material.id,
-                    sds_id: material.sds_id,
-                    sds_section15_id: material.sds_section15_id,
-                    material_name: material.material_name,
-                    deleted_at: material.deleted_at,
-                    cas_list: material.cas_list.map((cas) => {
-                      return {
-                        id: cas.id,
-                        sds_id: cas.sds_id,
-                        sds_section15_material_id:
-                          cas.sds_section15_material_id,
-                        cas_number: cas.cas_number,
-                        deleted_at: cas.deleted_at,
-                      };
-                    }),
-                  };
-                }),
-              };
-            }),
-          };
-        }),
-      });
+      await updateCompanySds(
+        store.state.main.company.uuid,
+        sdsId,
+        data,
+        departments,
+        tags,
+        store.state.main.userProfile
+      );
       await doFetchCompanySds(data.uuid);
       await doFetchCompanySdses();
       await doFetchCompanySdsesCount();
@@ -1564,6 +1190,10 @@ export default defineComponent({
             type: 'application/zip',
           });
           const exportSds = sdses.value.find((x) => x.uuid === sdsId);
+          //for type guard
+          if (!exportSds) {
+            return;
+          }
           const link = document.createElement('a');
 
           const fileName = removeLastPdfExtension(exportSds.name);
@@ -1613,6 +1243,11 @@ export default defineComponent({
             type: 'application/zip',
           });
           const exportSds = sdses.value.find((x) => x.uuid === sdsId);
+          //for type guard
+          if (!exportSds) {
+            return;
+          }
+
           const link = document.createElement('a');
 
           const fileName = removeLastPdfExtension(exportSds.name);
@@ -1993,16 +1628,13 @@ export default defineComponent({
       isTagSelected,
       isUserSelected,
       showSdsDetailView,
-      pdpageScalefApp,
       productFormItems,
       materialFormItems,
       casFormItems,
-      selectedPdfDisplayOption,
       showPrevSds,
       showNextSds,
       hasPrevSds,
       hasNextSds,
-      showPdf,
       showSdsDetail,
       doDeleteCompanySdses,
       doUpdateCompanySds,

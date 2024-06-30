@@ -13,7 +13,7 @@
                   v-if="isEditable"
                   elevation="0"
                   class="ml-3"
-                  :disabled="!hasPermission(P.SDS_EDIT)"
+                  :disabled="!hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)"
                   @click="isBulkUpdateDialogVisible = true"
                 >
                   一括編集
