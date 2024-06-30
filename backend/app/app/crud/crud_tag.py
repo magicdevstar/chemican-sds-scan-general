@@ -49,16 +49,17 @@ class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
         db_obj = Tag(
             company_id=obj_in.company_id,
             name=obj_in.name,
+            color=obj_in.color,
         )
         db.add(db_obj)
         db.flush()
 
         return db_obj
 
-    def update(self, db: Session, *, id: int, name: str) -> Tag:
+    def update(self, db: Session, *, id: int, name: str, color: int) -> Tag:
         tag = db.query(Tag).filter(Tag.id == id).first()
         tag.name = name
-
+        tag.color = color
         db.flush() 
         return tag
 
