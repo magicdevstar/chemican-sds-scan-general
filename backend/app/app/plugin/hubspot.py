@@ -53,3 +53,17 @@ def api_update_contact_status(contact_id, status):
     except Exception as e:
         print(f"Error updating contact status: {e}")
         return None
+
+
+def api_update_contact_properties(contact_id, properties):
+    simple_public_object_input = SimplePublicObjectInput(
+        properties=properties
+    )
+    try:
+        return api_client.crm.contacts.basic_api.update(
+            contact_id=contact_id,
+            simple_public_object_input=simple_public_object_input,
+        )
+    except Exception as e:
+        print(f"Error updating contact properties: {e}")
+        return None

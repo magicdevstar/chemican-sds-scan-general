@@ -9,7 +9,7 @@ import requests
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
-from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
+from app.constant.enum import LanguageId, Permission, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.models.company import Company
@@ -18,6 +18,7 @@ from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (
     api_search_contact_by_email,
+    api_update_contact_properties,
     api_update_contact_status,
     create_new_contact,
 )
@@ -42,12 +43,14 @@ from fastapi import (
     HTTPException,
     Path,
     Query,
+    status
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pydantic.networks import EmailStr, IPvAnyAddress
 from sqlalchemy.orm import Session
+from app.utils.permission import verify_permission
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -482,7 +485,21 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
 
         if contact_exists:
             contact_id = contact.results[0].id
-            hs_lead_status = contact.results[0].properties["hs_lead_status"]
+            hs_lead_status = contact.results[0].properties.get("hs_lead_status")
+            department = contact.results[0].properties.get("busyo")
+            jobtitle = contact.results[0].properties.get("jobtitle")
+            properties = {}
+
+            if hs_lead_status is None:
+                properties["hs_lead_status"] = "NEW"
+            if department is None or department == "":
+                properties["busyo"] = "/".join(join_department_names)
+            if jobtitle is None or jobtitle == "":
+                properties["jobtitle"] = position
+
+            if properties:
+                contact = api_update_contact_properties(contact_id=contact_id, properties=properties)
+
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -873,6 +890,18 @@ async def post_sdses(
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        # 他部署を登録する場合は他部署SDS編集権限をもっていなければエラー
+        current_user_department_id_list = [d.uuid for d in current_user.departments]
+        is_other_department = any(
+            [department_id not in current_user_department_id_list for department_id in department_id_list]
+        )
+        user_permissions = [p.id for p in current_user.role.permissions]
+        if is_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not Authorized Role",
+            )
+
         obj_in_list: list[SdsCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
         for sdsItem in sds_list:
@@ -1075,6 +1104,7 @@ def update_company_sdses(
     delete_tag_id_list: list[int] = Body(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     try:
         # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
@@ -1090,6 +1120,18 @@ def update_company_sdses(
         )
         if not sdses:
             return JSONResponse(status_code=400, content="Bad Request",)
+
+        request_department_id_list = add_department_id_list + delete_department_id_list
+        current_user_department_id_list = [d.uuid for d in current_user.departments]
+        has_other_department = any(
+            [department_id not in current_user_department_id_list for department_id in request_department_id_list]
+        )
+        user_permissions = [p.id for p in current_user.role.permissions]
+        if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not Authorized Role",
+            )
 
         sds_ids = [s.uuid for s in sdses]
 
@@ -1230,7 +1272,7 @@ async def update_sds(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_sds_edit_permission),
+    has_permission=Depends(deps.has_own_department_sds_edit_permission),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1266,6 +1308,21 @@ async def update_sds(
 
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
+
+        sds_department_id_list = [d.uuid for d in prev_sds.departments]
+        current_user_department_id_list = [d.uuid for d in current_user.departments]
+        # 元データとリクエストの部署変更の差分を取得
+        diff_list = (list(set(department_id_list) - set(sds_department_id_list)) if len(department_id_list) >= len(sds_department_id_list)
+                     else list(set(sds_department_id_list) - set(department_id_list)))
+        has_other_department = any(
+            [diff not in current_user_department_id_list for diff in diff_list]
+        )
+        user_permissions = [p.id for p in current_user.role.permissions]
+        if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not Authorized Role",
+            )
 
         # 紐づく部署を更新
         department_in_list = [SdsDepartmentCreate(

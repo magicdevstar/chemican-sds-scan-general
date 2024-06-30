@@ -14,17 +14,25 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
-from app.tests.constant.seed import (customer_company_other_user_email,
+from app.tests.constant.seed import (customer_company_other_tag_name,
+                                     customer_company_other_update_tag_name,
+                                     customer_company_other_user_email,
                                      customer_company_other_user_name,
                                      customer_company_other_user_phone,
                                      customer_company_other_user_position,
                                      customer_company_sds_note,
-                                     customer_company_other_tag_name,
-                                     customer_company_other_update_tag_name,
                                      customer_company_sds_uuid)
+from app.tests.utils.utils import random_email
+from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
 from fastapi import status
+from app.tests.utils.company import (create_company_v2,
+                                     create_department_v2,
+                                     create_sds_v2,
+                                     create_user_v2,
+                                     user_authentication_headers,
+                                     )
 from app.tests.utils.utils import random_email
 
 
@@ -552,6 +560,12 @@ def test_create_company_user(
             id="000000",
         ),
     )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_update_contact_properties",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
 
     company_uuid = str(uuid.uuid4())
     company_in = schemas.CompanyCreate(
@@ -1056,6 +1070,12 @@ def test_post_sds(
             id="000000",
         ),
     )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_update_contact_properties",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
 
     company_uuid = str(uuid.uuid4())
     company_in = schemas.CompanyCreate(
@@ -1179,6 +1199,79 @@ def test_post_sds(
         )
         assert sds_section_updated_by_ai is not None
 
+
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+    ]
+)
+def test_post_sds_with_other_department(
+    client: TestClient,
+    teardown_before_test,
+    mock_slack_notification,
+    role_id,
+    expected_status,
+    db: Session,
+    teardown,
+    mocker,
+) -> None:
+    # アップロード済みの枚数をテストケースごとに返す
+    mocker.patch(
+        "app.crud.sds.count_sdses",
+        return_value=0,
+    )
+
+    # hubspotのmock
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_search_contact_by_email",
+        return_value=SimpleNamespace(
+            total=1,
+            results=[SimpleNamespace(id="000000")]
+        ),
+    )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.create_new_contact",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.company.api_update_contact_status",
+        return_value=SimpleNamespace(
+            id="000000",
+        ),
+    )
+
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id
+    )
+    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+
+    sds_uuid = str(uuid.uuid4())
+    filename = "sample_ja.pdf"
+    timestamp = int(time.time())
+    upload_filename = f"{timestamp}.{filename}"
+    sds = {
+        "sds_uuid": sds_uuid,
+        "filename": filename,
+        "replaced_name": filename,
+        "timestamp": timestamp,
+        "upload_filename": upload_filename,
+        "note": customer_company_sds_note,
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses",  # noqa
+        headers=user_info["token_headers"],
+        json={"sds_list": [sds], "department_id_list": [other_department.uuid]},
+    )
+    assert r.status_code == expected_status
 
 def test_get_company_sds_data_success(
     client: TestClient,
@@ -1434,6 +1527,42 @@ def test_update_company_sdses_success(
     assert create_departments[0].uuid not in [d.uuid for d in sds.departments]
     assert create_company_tags[0].id not in [t.id for t in sds.tags]
 
+
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+    ]
+)
+def test_update_company_sdses_with_other_department(
+    client: TestClient,
+    teardown_before_test,
+    role_id,
+    expected_status,
+    db: Session,
+    teardown,
+) -> None:
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id,
+    )
+    sds = create_sds_v2(db=db, company=company, user=user_info["user"])
+    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses",
+        json={
+            "sds_uuid_list": [sds.uuid],
+            "add_department_id_list": [other_department.uuid],
+            "add_tag_id_list": [],
+        },
+        headers=user_info["token_headers"],
+    )
+    assert r.status_code == expected_status
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
@@ -3028,6 +3157,42 @@ def test_update_company_sds_fail_with_other_company_user(
     )
 
     assert r.status_code == 403
+
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+    ]
+)
+def test_update_company_sds_with_other_department(
+    client: TestClient,
+    teardown_before_test,
+    role_id,
+    expected_status,
+    db: Session,
+    teardown,
+):
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id,
+    )
+    sds = create_sds_v2(db=db, company=company, user=user_info["user"])
+    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+
+    data = {
+        "name": sds.name,
+        "department_id_list": [other_department.uuid],
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/{sds.uuid}",
+        json=data,
+        headers=user_info["token_headers"],
+    )
+    assert r.status_code == expected_status
 
 
 def test_get_company_sds_success(

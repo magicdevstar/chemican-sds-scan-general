@@ -2,8 +2,10 @@ import datetime
 
 import pytest
 from app import crud
-from app.constant.enum import StatusId
+from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
+from app.tests.utils.company import create_company_v2, create_department_v2, create_sds_v2, create_user_v2
+from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -100,3 +102,33 @@ def test_reanalysis_sds_fail_with_other_company_user(
     assert sds.status_id == StatusId.SECOND_CHECK_DONE # type: ignore
     assert len(sds.assistant_logs) == 1 # type: ignore
     assert len(sds.assistant_log_cross_checks) == 1 # type: ignore
+
+
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+    ]
+)
+def test_reanalysis_sds_with_other_department(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    role_id,
+    expected_status,
+) -> None:
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=role_id)
+    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+    sds = create_sds_v2(db=db, company=company, user=user_info["user"], status_id=StatusId.SECOND_CHECK_DONE, departments=[other_department])
+
+    data = {
+        "comment": "test",
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/sdses/{sds.uuid}/reanalysis",  # noqa
+        headers=user_info["token_headers"],
+        json=data,
+    )
