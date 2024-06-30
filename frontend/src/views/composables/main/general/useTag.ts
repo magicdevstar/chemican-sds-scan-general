@@ -54,7 +54,6 @@ export const useTagComposable = (): any => {
   };
 
   const createCompanyTag = async (): Promise<void> => {
-    console.log(newTagForm);
     dialog.value = false;
 
     await dispatchCreateCompanyTag(store, {

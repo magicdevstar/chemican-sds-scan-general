@@ -77,7 +77,7 @@ const form = ref<any | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:addTagForm', data: boolean): void;
-  (e: 'update:formData', data: { name: string, color: int }): void;
+  (e: 'update:formData', data: { name: string, color: number }): void;
 }>();
 
 const tagAddForm = (e: boolean) => {
@@ -86,7 +86,6 @@ const tagAddForm = (e: boolean) => {
 
 const updateName = (e: string) => {
   const updatedFormData = { ...props.formData, name: e };
-  console.log(updatedFormData);
   emits('update:formData', updatedFormData);
 };
 
@@ -106,8 +105,6 @@ onMounted((): void => {
 });
 
 const chipColor = (colorCode: number): string => {
-  // Define your color mapping logic here
-  //alert(colorCode);
   switch (colorCode) {
     case 1:
       return '244,67,54';

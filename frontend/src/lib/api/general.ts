@@ -660,7 +660,6 @@ export const generalApi = {
     companyId: string,
     data: CompanyTagCreateRequestBody
   ) {
-    console.log(data);
     return axios.post<CompanyTagCreateResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/tags`,
       data,

@@ -196,7 +196,6 @@ const selectedColor = ref(0);
 
 const selectColor = (index : number): void => {
   selectedColor.value = index;
- // alert(selectedColor.value);
 };
 
 const colors = [ '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#1976D2', 
@@ -246,19 +245,12 @@ const deleteCompanyTag = (id: number): void => {
   emits('deleteCompanyTag', id);
 };
 
-const updateCompanyTag = (id: number, name: string): void => {
-  //emits('updateCompanyTag', id, name)
-}
-
 const submitUpdate = (id, index) => {
-  alert("1");
   emits('updateCompanyTag', id, editTagName.value, selectedColor.value);
   closeUpdateDialog(index);
 }
 
 const chipColor = (colorCode: number): string => {
-  // Define your color mapping logic here
-  //alert(colorCode);
   switch (colorCode) {
     case 1:
       return '244,67,54';
