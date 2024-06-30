@@ -50,7 +50,7 @@
             @click="
               resetProductIndex(),
                 updatePdf(''),
-                updateCompanySds(fileTags, formDepartments),
+                updateCompanySds(fileTags, departments),
                 endEdit()
             "
             >保存</v-btn
@@ -143,8 +143,8 @@
                 :products="products"
                 :fileTags="fileTags"
                 :tags="tags"
-                :formDepartments.sync="formDepartments"
                 :departments="departments"
+                :company-departments="companyDepartments"
                 :canExportCreateSimpleCount="canExportCreateSimpleCount"
                 :canExportCreateSimpleCountV3="canExportCreateSimpleCountV3"
                 @update:note="updateNote"
@@ -152,6 +152,7 @@
                 @update:assessedAt="updateAssessedAt"
                 @update:productFormItems="updateProductFormItems"
                 @update:fileTags="updateFileTags"
+                @update:departments="updateFileDepartments"
                 @exportCreateSimple="exportCreateSimple"
                 @exportCreateSimpleV3="exportCreateSimpleV3"
               />
@@ -673,6 +674,10 @@ const props = defineProps({
     type: Array as PropType<Array<Department>>,
     required: true,
   },
+  companyDepartments: {
+    type: Array as PropType<Array<Department>>,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
@@ -693,6 +698,7 @@ const emits = defineEmits<{
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
+  (e: 'update:departments', departments: Department[]): void;
   (e: 'updateCompanySds', tags: TagResponse[], departments: Department[]): void;
   (e: 'deleteCompanySds'): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
@@ -742,7 +748,6 @@ const isValidSection9NewBoilingPoint = ref<boolean>(false);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<(typeof pdfDisplayOptions)[0]['value']>('default');
-const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
 
 const textToCopy = ref<string>('');
@@ -976,6 +981,10 @@ const updatePdf = (e: Object) => {
 
 const updateFileTags = (e: Array<TagResponse>) => {
   emits('update:fileTags', e);
+};
+
+const updateFileDepartments = (e: Array<Department>) => {
+  emits('update:departments', e);
 };
 
 const exportCreateSimple = (sdsId: string) => {

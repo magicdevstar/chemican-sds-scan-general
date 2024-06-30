@@ -126,7 +126,7 @@
                 <v-container>
                   <v-row>
                     <v-alert
-                      v-if="selectedDepartments.length === 0 && !isEditing"
+                      v-if="departments.length === 0 && !isEditing"
                       width="100%"
                       height="100%"
                       style="margin-bottom: 0px !important"
@@ -140,8 +140,8 @@
                       <v-autocomplete
                         :rules="[]"
                         :items="companyDepartments"
-                        v-model="selectedDepartments"
-                        @change="$emit('update:formDepartments', $event)"
+                        :value="departments"
+                        @change="$emit('update:departments', $event)"
                         background-color="#eee"
                         hide-data
                         item-text="name"
@@ -158,8 +158,8 @@
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
                       <v-chip
-                        v-if="selectedDepartments.length"
-                        v-for="department in selectedDepartments"
+                        v-if="departments.length"
+                        v-for="department in departments"
                         :key="department.uuid"
                         class="ma-1"
                         small
@@ -446,7 +446,7 @@ const props = defineProps({
     type: Array as PropType<Array<Tag>>,
     required: true,
   },
-  formDepartments: {
+  companyDepartments: {
     type: Array as PropType<Array<Department>>,
     required: true,
   },
@@ -501,7 +501,7 @@ const emits = defineEmits<{
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:fileTags', data: Array<TagResponse>): void;
-  (e: 'update:formDepartments', data: Department[]): void;
+  (e: 'update:departments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
@@ -625,15 +625,15 @@ const getJoinedTagName = (index: number) => {
   return tag ? tag.name : '';
 };
 
-const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {
-  const index = selectedDepartments.value.findIndex(
+  const departments = structuredClone(props.departments);
+  const index = departments.findIndex(
     (department) => department.uuid === uuid
   );
-  if (index > -1) selectedDepartments.value.splice(index, 1);
-  emits('update:formDepartments', [...selectedDepartments.value]);
+  if (index > -1) departments.splice(index, 1);
+  emits('update:departments', departments);
 };
 
 const removeTagId = (id: number) => {
@@ -676,13 +676,10 @@ const handleDepartmentItemDisabled = (item: Department) => {
   return !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
 }
 
-const selectedDepartments = ref<Department[]>([...props.departments]);
-
 onMounted(async () => {
   if (form.value) {
     form.value.validate();
   }
-  getCompanyDepartments();
   await getCompanyTag();
 });
 </script>
