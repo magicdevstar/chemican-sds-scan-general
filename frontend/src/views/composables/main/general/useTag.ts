@@ -14,6 +14,7 @@ import { Tag } from '@/interfaces/model/general/tag';
 
 export interface CompanyTagFormData {
   name: string
+  color: number
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,13 +22,14 @@ export const useTagComposable = (): any => {
   const dialog = ref<boolean>(false);
   const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);
-  const newTagForm = reactive<CompanyTagFormData>({
+  const newTagForm = ref<CompanyTagFormData>({
     name: '',
+    color: 0,
   });
   const tags = ref<Array<Tag>>([]);
 
   const resetForm = (): void => {
-    newTagForm.name = '';
+    newTagForm.value.name = '';
   };
 
   const getCompanyTag = async (): Promise<void> => {
@@ -42,6 +44,7 @@ export const useTagComposable = (): any => {
           return {
             name: x.name,
             id: x.id,
+            color: x.color,
             editorDialog: false,
             deleteDialog: false,
           };
@@ -51,11 +54,13 @@ export const useTagComposable = (): any => {
   };
 
   const createCompanyTag = async (): Promise<void> => {
+    console.log(newTagForm);
     dialog.value = false;
 
     await dispatchCreateCompanyTag(store, {
       payload: {
-        name: newTagForm.name,
+        name: newTagForm.value.name,
+        color: newTagForm.value.color,
       },
       companyId: readCompany(store)['uuid'],
     });
@@ -72,13 +77,14 @@ export const useTagComposable = (): any => {
     await getCompanyTag();
   };
 
-  const updateCompanyTag = async (id: number, name: string): Promise<void> => {
+  const updateCompanyTag = async (id: number, name: string, color: number): Promise<void> => {
     
     try {
       await dispatchUpdateCompanyTag(store, {
         payload: {
           id: id,
           name: name,
+          color: color,
         }
       });
 

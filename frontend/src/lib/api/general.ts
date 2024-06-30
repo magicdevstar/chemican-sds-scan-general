@@ -686,8 +686,9 @@ export const generalApi = {
   async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
     return axios.put<CompanyTagUpdateRequestBody>(
       `${apiUrl}/api/v1/companies/tags/${data.id}`,
-      { name: data.name },
+      data,
       authHeaders(token)
     );
-  },
+  }
+  
 };
