@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (customer_company_other_tag_name,
+                                     customer_company_other_tag_color,
                                      customer_company_other_update_tag_name,
                                      customer_company_other_user_email,
                                      customer_company_other_user_name,
@@ -3691,6 +3692,7 @@ def test_create_company_tag(
 
     data = {
         "name": customer_company_other_tag_name,
+        "color": customer_company_other_tag_color,
     }
 
     r = client.post(
@@ -3786,7 +3788,8 @@ def test_delete_company_tag(
     db.flush()
     data = schemas.tag.TagCreate(
         company_id = str(create_company.uuid),
-        name = str(customer_company_other_tag_name)
+        name = str(customer_company_other_tag_name),
+        color = int(customer_company_other_tag_color)
     )
     
     tag = crud.tag.create(db=db, obj_in=data)
@@ -3863,7 +3866,8 @@ def test_put_company_tag(
     db.flush()
     data = schemas.tag.TagCreate(
         company_id = str(create_company.uuid),
-        name = str(customer_company_other_tag_name)
+        name = str(customer_company_other_tag_name),
+        color = int(customer_company_other_tag_color),
     )
     
     tag = crud.tag.create(db=db, obj_in=data)
@@ -3877,7 +3881,7 @@ def test_put_company_tag(
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
         headers={"Authorization": f"Bearer {access_token}"},
-        json = {"name": customer_company_other_update_tag_name}
+        json = data,
     )
     response = r.json()
     assert r.status_code == expected_status
