@@ -3789,7 +3789,7 @@ def test_delete_company_tag(
     data = schemas.tag.TagCreate(
         company_id = str(create_company.uuid),
         name = str(customer_company_other_tag_name),
-        color = int(customer_company_other_tag_color)
+        color = 0
     )
     
     tag = crud.tag.create(db=db, obj_in=data)
@@ -3867,7 +3867,7 @@ def test_put_company_tag(
     data = schemas.tag.TagCreate(
         company_id = str(create_company.uuid),
         name = str(customer_company_other_tag_name),
-        color = int(customer_company_other_tag_color),
+        color = 0,
     )
     
     tag = crud.tag.create(db=db, obj_in=data)
@@ -3881,7 +3881,7 @@ def test_put_company_tag(
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
         headers={"Authorization": f"Bearer {access_token}"},
-        json = data,
+        json = data.dict(),
     )
     response = r.json()
     assert r.status_code == expected_status

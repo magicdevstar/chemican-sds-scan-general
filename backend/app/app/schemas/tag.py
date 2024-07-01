@@ -5,7 +5,7 @@ from datetime import datetime
 class TagBase(BaseModel):
     company_id: str
     name: str
-    color: int
+    color: int = 0
 
 class TagWithSds(BaseModel):
     id: int
@@ -15,7 +15,7 @@ class TagWithSds(BaseModel):
 class TagCreate(BaseModel):
     company_id: str
     name: str
-    color: int
+    color: int = 0
     pass
 
 # Properties to receive on Tag update
