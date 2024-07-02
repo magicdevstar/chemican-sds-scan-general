@@ -514,7 +514,6 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { companyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
