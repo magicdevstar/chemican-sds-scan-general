@@ -1,9 +1,9 @@
 <template>
   <v-form
-    class="sds-table-section0"
-    v-model="isValid"
-    @input="updateIsValid"
     ref="form"
+    v-model="isValid"
+    class="sds-table-section0"
+    @input="updateIsValid"
   >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
@@ -40,23 +40,23 @@
               label="SDS作成日"
               width="290px"
             >
-              <template v-slot:activator="{ on, attrs }">
+              <template #activator="{ on, attrs }">
                 <v-text-field
-                  :value="formatToDate(publishedAt)"
-                  @click:clear="updatePublishedAt(null)"
+                  :value="publishedAt ? formatToDate(publishedAt) : ''"
                   label="SDS作成日"
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
                   v-bind="attrs"
+                  @click:clear="updatePublishedAt(null)"
                   v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
                 :value="publishedAt"
-                @input="updatePublishedAt"
                 locale="ja"
                 scrollable
+                @input="updatePublishedAt"
               >
                 <v-spacer></v-spacer>
                 <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
@@ -76,23 +76,23 @@
               label="SDS改訂日"
               width="290px"
             >
-              <template v-slot:activator="{ on, attrs }">
+              <template #activator="{ on, attrs }">
                 <v-text-field
-                  :value="formatToDate(revisedAt)"
-                  @click:clear="updateRevisedAt(null)"
+                  :value="revisedAt ? formatToDate(revisedAt) : ''"
                   label="SDS改訂日"
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
                   v-bind="attrs"
+                  @click:clear="updateRevisedAt(null)"
                   v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
                 :value="revisedAt"
-                @input="updateRevisedAt"
                 locale="ja"
                 scrollable
+                @input="updateRevisedAt"
               >
                 <v-spacer></v-spacer>
                 <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
@@ -105,12 +105,12 @@
           <td>
             <v-combobox
               :value="selectedItem"
-              @input="updateProductIndex"
               :items="productFormItems"
               :disabled="!products.length"
-              @update:search-input="updateProductName($event, productIndex)"
               label="製品名の変更(製品名を入力してください)"
               :rules="[hasNoNullTextItem]"
+              @input="updateProductIndex"
+              @update:search-input="updateProductName($event, productIndex)"
             >
             </v-combobox>
           </td>
@@ -156,14 +156,9 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { cloneDeep } from 'lodash';
 import { computed, onMounted, PropType, ref } from 'vue';
-
-import { StatusId, Section2GHSItemId } from '@/lib/enum';
 import { hasNoNullTextItem, hasPdfExtension } from '@/lib/rule';
 import { formatToDate } from '@/lib/formatter';
-import store from '@/store';
-import { readHasAdminAccess } from '@/store/main/getters';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
@@ -195,11 +190,11 @@ const props = defineProps({
     default: null,
   },
   publishedAt: {
-    type: String,
+   type: String as PropType<string | null>,
     default: null,
   },
   revisedAt: {
-    type: String,
+   type: String as PropType<string | null>,
     default: null,
   },
   note: {
@@ -235,7 +230,6 @@ const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalPublishedAt = ref<boolean>(false);
 const modalRevisedAt = ref<boolean>(false);
-const modalAddProduct = ref<boolean>(false);
 const modalDeleteProduct = ref<boolean>(false);
 
 const closeDatePicker = (): void => {
@@ -243,23 +237,11 @@ const closeDatePicker = (): void => {
   modalRevisedAt.value = false;
 };
 
-const openAddProductModal = (): void => {
-  modalAddProduct.value = true;
-};
-
-const closeAddProductModal = (): void => {
-  modalAddProduct.value = false;
-};
-
-const openDeleteProductModal = (): void => {
-  modalDeleteProduct.value = true;
-};
-
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
 };
 
-const calcName = computed({ 
+const calcName = computed({
   get: (): string => {
     return props.name;
   },
@@ -275,8 +257,6 @@ const emits = defineEmits<{
   (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
-  (e: 'update:statusId', data: Object): void;
-  (e: 'update:note', data: Object): void;
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
@@ -294,199 +274,8 @@ const updateRevisedAt = (e: string | null) => {
   emits('update:revisedAt', e);
 };
 
-const updateStatusId = (e: string) => {
-  emits('update:statusId', e);
-};
-
-const updateNote = (e: string) => {
-  emits('update:note', e);
-};
-
 const updateProductIndex = (e: FormItem) => {
-  emits('update:productIndex', e.value);
-};
-
-const addProduct = (): void => {
-  const updatedData = [...props.products];
-
-  // 今表示しているデータをコピーして追加する
-  // cloneDeep以外でコピーしてしまうと参照渡しになってしまう
-  if (props.products.length != 0) {
-    const copy = cloneDeep(props.products[props.productIndex]);
-    copy.id = 0;
-    copy.name = '追加された製品';
-    copy.sds_section2_ghs.id = 0;
-    copy.sds_section2_ghs.sds_product_id = 0;
-    copy.sds_section2_label.id = 0;
-    copy.sds_section2_label.sds_product_id = 0;
-    for (const x of copy.sds_section1_manufacturers) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-    }
-    for (const x of copy.sds_section1_importers) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-    }
-    for (const x of copy.sds_section2_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-      for (const y of x.sds_section2_hazard_list) {
-        y.id = 0;
-        y.sds_section2_id = 0;
-        y.deleted_at = null;
-      }
-    }
-    for (const x of copy.sds_section3_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-      for (const y of x.cas_list) {
-        y.id = 0;
-        y.sds_section3_id = 0;
-        y.deleted_at = null;
-      }
-    }
-    for (const x of copy.sds_section8_acgih_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-      for (const y of x.material_list) {
-        y.id = 0;
-        y.sds_section8_acgih_id = 0;
-        y.deleted_at = null;
-        for (const z of y.cas_list) {
-          z.id = 0;
-          z.sds_section8_acgih_material_id = 0;
-          z.deleted_at = null;
-        }
-      }
-    }
-    for (const x of copy.sds_section8_jsoh_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-      for (const y of x.material_list) {
-        y.id = 0;
-        y.sds_section8_jsoh_id = 0;
-        y.deleted_at = null;
-        for (const z of y.cas_list) {
-          z.id = 0;
-          z.sds_section8_jsoh_material_id = 0;
-          z.deleted_at = null;
-        }
-      }
-    }
-    for (const x of copy.sds_section8_dnel_dmel_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-      for (const y of x.material_list) {
-        y.id = 0;
-        y.sds_section8_dnel_dmel_id = 0;
-        y.deleted_at = null;
-        for (const z of y.cas_list) {
-          z.id = 0;
-          z.sds_section8_dnel_dmel_material_id = 0;
-          z.deleted_at = null;
-        }
-      }
-    }
-    for (const x of copy.sds_section9_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-    }
-    for (const x of copy.sds_section15_list) {
-      x.id = 0;
-      x.sds_product_id = 0;
-      x.deleted_at = null;
-      for (const y of x.material_list) {
-        y.id = 0;
-        y.sds_section15_id = 0;
-        y.deleted_at = null;
-        for (const z of y.cas_list) {
-          z.id = 0;
-          z.sds_section15_material_id = 0;
-          z.deleted_at = null;
-        }
-      }
-    }
-
-    updatedData.push(copy);
-  } else {
-    updatedData.push({
-      id: 0,
-      name: '追加された製品',
-      sds_id: '',
-      sds_section2_label: {
-        id: 0,
-        sds_id: '',
-        sds_product_id: 0,
-        bomb: false,
-        fire: false,
-        fire_circle: false,
-        gas: false,
-        toxic: false,
-        corrosion: false,
-        exclamation: false,
-        health: false,
-        environment: false,
-        signal_words: 'なし',
-        created_at: '2022-10-03T06:40:48.580289',
-        updated_at: '2022-10-03T06:40:48.580289',
-        deleted_at: null,
-      },
-      sds_section2_list: Section2GHSItemId.values().map((x) => {
-        return {
-          id: 0,
-          sds_id: '',
-          sds_product_id: 0,
-          item_id: x.value,
-          category_id: 0,
-          sds_section2_hazard_list: [],
-          created_at: '',
-          updated_at: '',
-          deleted_at: null,
-        };
-      }),
-      sds_section3: {
-        id: 0,
-        sds_id: '',
-        sds_product_id: 0,
-        composition_id: 0,
-        material_list: [],
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      },
-      sds_section1_manufacturers: [],
-      sds_section1_importers: [],
-      sds_section9_list: [],
-      sds_section9_boiling_point_list: [],
-      sds_section9_flash_point_list: [],
-      sds_section8_dnel_dmel_list: [],
-      sds_section8_jsoh_list: [],
-      sds_section8_acgih_list: [],
-      sds_section15_list: [],
-      created_at: '',
-      updated_at: '',
-      deleted_at: null,
-    });
-  }
-
-  emits('update:products', updatedData);
-
-  const formItems = updatedData.map((x, idx) => {
-    return {
-      text: x.name,
-      value: idx,
-      disabled: !!x.deleted_at,
-    };
-  });
-  emits('update:productFormItems', formItems);
+  emits('update:productIndex', e.value as number);
 };
 
 const deleteProduct = (): void => {

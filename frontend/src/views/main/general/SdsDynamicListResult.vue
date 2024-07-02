@@ -743,7 +743,6 @@
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
       :fileTags="sds.tags"
-      :tags="tags"
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       @showPrevSds="showPrevSds"
@@ -752,7 +751,6 @@
         (newTags, newDepartments) =>
           doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)
       "
-      @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
       @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
@@ -1267,7 +1265,8 @@ export default defineComponent({
         data,
         departments,
         tags,
-        store.state.main.userProfile);
+        store.state.main.userProfile
+      );
       await doFetchCompanySds(data.uuid);
       await doFetchCompanySdses();
       await doFetchCompanySdsesCount();
@@ -1964,7 +1963,6 @@ export default defineComponent({
       activeSds,
       hasPermission,
       doFetchCompanyUploadUsers,
-      tags,
       departments,
       findDynamicListNote,
       statusTextList,

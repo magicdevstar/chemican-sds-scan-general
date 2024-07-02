@@ -26,6 +26,7 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
+  UpdateReconfirmationSdsRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -248,7 +249,8 @@ export const generalApi = {
     hasSection9: boolean,
     hasSection14: boolean,
     hasSection15: boolean,
-    hasAssistantLogCannotAnalysis: boolean
+    hasAssistantLogCannotAnalysis: boolean,
+    hasAssistantLogReconfirmation: boolean
   ) {
     const query = qs.stringify(
       {
@@ -261,6 +263,7 @@ export const generalApi = {
         order_by_created_at: sortState?.created_at,
         order_by_revised_at: sortState?.revised_at,
         order_by_name: sortState?.name,
+        order_by_status: sortState?.status,
         keyword_list: keywordList,
         sds_name: sdsName,
         product_name: productName,
@@ -280,6 +283,7 @@ export const generalApi = {
         has_section14: hasSection14,
         has_section15: hasSection15,
         has_assistant_log_cannot_analysis: hasAssistantLogCannotAnalysis,
+        has_assistant_log_reconfirmation: hasAssistantLogReconfirmation,
       },
       { indices: false }
     );
@@ -419,6 +423,19 @@ export const generalApi = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async updateReconfirmationSds(
+    token: string,
+    companyId: string,
+    sdsId: string,
+    formData: UpdateReconfirmationSdsRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/reconfirmation_sds`,
       formData,
       authHeaders(token)
     );

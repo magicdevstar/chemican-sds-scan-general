@@ -10,10 +10,8 @@ import {
 } from '@/store/main/actionsMain';
 import { Tag } from '@/interfaces/model/general/tag';
 
-
-
 export interface CompanyTagFormData {
-  name: string
+  name: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -67,27 +65,30 @@ export const useTagComposable = (): any => {
     dialog.value = false;
 
     await dispatchDeleteCompanyTag(store, {
-      id: id
+      id: id,
     });
     await getCompanyTag();
   };
 
   const updateCompanyTag = async (id: number, name: string): Promise<void> => {
-    
     try {
       await dispatchUpdateCompanyTag(store, {
         payload: {
           id: id,
           name: name,
-        }
+        },
       });
-
     } catch (e) {
       console.log(e);
     } finally {
       await getCompanyTag();
     }
-  }; 
+  };
+
+  const getJoinedTagName = (index: number) => {
+    const tag = tags.value.find((tag: Tag) => tag.id === index);
+    return tag ? tag.name : '';
+  };
 
   return {
     dialog,
@@ -100,5 +101,6 @@ export const useTagComposable = (): any => {
     getCompanyTag,
     deleteCompanyTag,
     updateCompanyTag,
+    getJoinedTagName,
   };
 };
