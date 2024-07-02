@@ -11,6 +11,7 @@ from .assistant_log_cross_check import (  # noqa; noqa
     AssistantLogCrossCheckUpdate)
 from .assistant_log_cross_check_comment import (  # noqa; noqa
     AssistantLogCrossCheckCommentBase, AssistantLogCrossCheckCommentCreate)
+from .assistant_log_reconfirmation import (AssistantLogReconfirmationBase)
 from .base import BaseSchema  # noqa
 from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
                       CompanyUpdate)

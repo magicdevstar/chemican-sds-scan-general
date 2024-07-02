@@ -2,11 +2,9 @@ import base64
 import datetime
 import os
 import re
-import time
 import traceback
 import uuid
 from typing import Any, List, Optional
-
 import requests
 from app import crud, schemas
 from app.api import deps
@@ -15,13 +13,15 @@ from app.constant.enum import LanguageId, Permission, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.models.company import Company
-from app.models.department_user import DepartmentUser
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_properties,
-                                api_update_contact_status, create_new_contact)
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_properties,
+    api_update_contact_status,
+    create_new_contact,
+)
 from app.plugin.slack import sendSlackNotification
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
@@ -29,14 +29,22 @@ from app.schemas.sds import SdsCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
-from app.schemas.sds_tag import (SdsTagBase, SdsTagCreate, SdsTagRequest,
-                                 SdsTagUpdate)
+from app.schemas.sds_tag import SdsTagCreate
 from app.schemas.sds_type import SdsTypeCreate
-from app.schemas.tag import TagCreate, TagWithSds
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.tag import TagCreate
+from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
-                     HTTPException, Path, Query, Request, status)
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    Form,
+    HTTPException,
+    Path,
+    Query,
+    status
+)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -488,7 +496,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
                 properties["busyo"] = "/".join(join_department_names)
             if jobtitle is None or jobtitle == "":
                 properties["jobtitle"] = position
-            
+
             if properties:
                 contact = api_update_contact_properties(contact_id=contact_id, properties=properties)
 
@@ -1831,6 +1839,86 @@ async def update_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+# 要確認SDSからのSDS更新リクエスト
+@router.put("/{company_id}/sdses/{sds_id}/reconfirmation_sds")
+def update_reconfirmation_sds(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    department_id_list: list[str] = Body([]),
+    tag_id_list: list[int] = Body([]),
+    note: str = Body(default=""),
+    _company=Depends(deps.is_company_user),
+    _current_user: User = Depends(deps.get_current_active_user),
+    _client_ip=Depends(deps.is_whitelist_ip),
+    _has_permission=Depends(deps.has_sds_read_permission),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_sds_type=False,
+        )
+
+        if prev_sds is None:
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
+
+        department_in_list = [
+            SdsDepartmentCreate(
+                sds_id=sds_id,
+                department_id=d,
+            )
+            for d in department_id_list
+        ]
+        crud.sds_department.update(db, sds_id=sds_id, list_obj_in=department_in_list)
+
+        tag_obj_in = [
+            schemas.sds_tag.SdsTagBase(
+                company_id=company_id,
+                sds_id=sds_id,
+                tag_id=t,
+            )
+            for t in tag_id_list
+        ]
+        crud.sdsTag.update_tags(
+            db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
+        )
+
+        crud.sds_section.update_note(db=db, sds_id=sds_id, note=note)
+
+        db.commit()
+        return JSONResponse(
+            status_code=200,
+            content="Successful",
+        )
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
 @router.get("/{company_id}/sds/{sds_id}/pdf", response_model=schemas.company.CompanyResponse)
 def get_company_sds_pdf(
     *,
@@ -1871,6 +1959,7 @@ def get_company_sdses(
     order_by_created_at: str = Query(default=''),
     order_by_revised_at: str = Query(default=''),
     order_by_name: str = Query(default=''),
+    order_by_status: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
@@ -1894,6 +1983,7 @@ def get_company_sdses(
     has_section14: bool = Query(default=False),
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
+    has_assistant_log_reconfirmation: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
@@ -1912,6 +2002,7 @@ def get_company_sdses(
             order_by_created_at=order_by_created_at,
             order_by_revised_at=order_by_revised_at,
             order_by_name=order_by_name,
+            order_by_status=order_by_status,
             limit=limit,
             skip=page * limit,
             keyword_list=keyword_list,
@@ -1933,6 +2024,7 @@ def get_company_sdses(
             has_section14=has_section14,
             has_section15=has_section15,
             has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+            has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
             is_order_by_desc=True,
         )
 
@@ -2112,7 +2204,7 @@ async def get_sds_export(
                 sds_uuid_list,
                 character_code,
             )
-            
+
         else:
             return JSONResponse(
                 status_code=400,
