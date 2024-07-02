@@ -101,6 +101,7 @@ class StatusId(IntEnum):
     PROCESSED = 70000
     COMPLETED = 80000
     ERROR = 90000
+    ERROR_RECONFIRMATION = 91000
 
     @classmethod
     def to_list(cls) -> List[int]:
@@ -116,6 +117,7 @@ class StatusId(IntEnum):
             cls.PROCESSED,
             cls.COMPLETED,
             cls.ERROR,
+            cls.ERROR_RECONFIRMATION,
         ]
 
     def to_string(self) -> str:
@@ -141,6 +143,8 @@ class StatusId(IntEnum):
             return "完了"
         if self is self.ERROR:
             return "分析不可"
+        if self is self.ERROR_RECONFIRMATION:
+            return "要確認"
         return ""
 
     def to_admin_string(self) -> str:
@@ -166,6 +170,8 @@ class StatusId(IntEnum):
             return "完了"
         if self is self.ERROR:
             return "分析不可"
+        if self is self.ERROR_RECONFIRMATION:
+            return "要確認"
         return ""
 
 

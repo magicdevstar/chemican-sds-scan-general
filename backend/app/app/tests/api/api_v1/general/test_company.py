@@ -500,7 +500,7 @@ def test_delete_company_user_success(
     response = r.json()
 
     assert r.status_code == expected_status
-    if expected_status == status.HTTP_200_OK:   
+    if expected_status == status.HTTP_200_OK:
         assert response["deleted_at"] is not None
 
 
@@ -1578,6 +1578,7 @@ def test_update_company_sdses_with_other_department(
       pytest.param(RoleId.USER_ADMIN, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, StatusId.PROCESSED, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, StatusId.ERROR, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, StatusId.ERROR_RECONFIRMATION, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.ADMIN, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
@@ -2810,7 +2811,7 @@ def test_update_company_sds(
                     assert cas.cas_number == "000-000-000"
     assert sds.sds_section14.un_number == "1294|1295"
     assert sds.sds_section14.id == data["sds_section14"]["id"]
-    
+
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_update_company_sds_fail_with_other_company_user(
@@ -3560,7 +3561,7 @@ def test_delete_company_whitelist_ip(
             "Authorization": f"Bearer {access_token}",
             "X-Forwarded-For": request_ip_address,
         },
-    )    
+    )
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
         whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
@@ -3788,7 +3789,7 @@ def test_delete_company_tag(
         company_id = str(create_company.uuid),
         name = str(customer_company_other_tag_name)
     )
-    
+
     tag = crud.tag.create(db=db, obj_in=data)
     db.commit()
 
@@ -3865,7 +3866,7 @@ def test_put_company_tag(
         company_id = str(create_company.uuid),
         name = str(customer_company_other_tag_name)
     )
-    
+
     tag = crud.tag.create(db=db, obj_in=data)
     db.commit()
 

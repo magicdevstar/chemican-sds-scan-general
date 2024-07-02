@@ -241,6 +241,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_by_created_at: str = "",
         order_by_revised_at: str = "",
         order_by_name: str = "",
+        order_by_status: str = "",
         sds_name: str = "",
         product_name: str = "",
         revised_at_start_date: str = "",
@@ -265,6 +266,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_assistant_log: bool = False,
         has_assistant_log_cross_check: bool = False,
         has_assistant_log_cannot_analysis: bool = False,
+        has_assistant_log_reconfirmation: bool = False,
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
@@ -288,7 +290,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
-        
+
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword_list:
@@ -331,8 +333,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         elif order_by_name == 'desc':
             order_conditions.append(Sds.name.desc())
 
+        if order_by_status == 'asc':
+            order_conditions.append(Sds.status_id.asc())
+        elif order_by_status == 'desc':
+            order_conditions.append(Sds.status_id.desc())
+
         if order_by_revised_at in ['asc', 'desc'] or order_by_created_at in ['asc', 'desc']:
-            
             if order_by_revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
             elif order_by_revised_at == 'desc':
@@ -347,7 +353,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 order_conditions.append(Sds.created_at.desc())
 
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
-            
         else:
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2,))
             order_conditions.append(Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc())
@@ -394,6 +399,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if has_assistant_log_cannot_analysis is True:
             getQuery = getQuery.options(subqueryload(
                 Sds.assistant_log_cannot_analysis))
+        if has_assistant_log_reconfirmation is True:
+            getQuery = getQuery.options(subqueryload(
+                Sds.assistant_log_reconfirmation))
         if has_product is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_products))
         if has_section1 is True:
@@ -539,6 +547,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
+            .options(noload(Sds.assistant_log_reconfirmation))
             .filter(
                 AssistantLog.started_at <= datetime.datetime.now(
                 ) - datetime.timedelta(days=expired_days)
@@ -572,6 +581,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
+            .options(noload(Sds.assistant_log_reconfirmation))
             .filter(
                 AssistantLogCrossCheck.started_at <= datetime.datetime.now() -
                 datetime.timedelta(days=expired_days)
@@ -629,7 +639,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         return subquery.group_by(Sds).count()
-    
+
     def all_sdses_condition(
         self,
         db: Session,
@@ -653,7 +663,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         common_uuid_list_by_tag = set()
         if keyword_list:
             common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
-        
+
         if tag_id_list:
             common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
             common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
@@ -1333,6 +1343,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cannot_analysis))
+            .options(noload(Sds.assistant_log_reconfirmation))
             .options(noload(Sds.assistant_log_cross_checks))
             .first()
         )
