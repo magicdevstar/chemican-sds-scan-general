@@ -126,7 +126,7 @@
                 <v-container>
                   <v-row>
                     <v-alert
-                      v-if="selectedDepartments.length === 0 && !isEditing"
+                      v-if="departments.length === 0 && !isEditing"
                       width="100%"
                       height="100%"
                       style="margin-bottom: 0px !important"
@@ -138,9 +138,9 @@
                       cols="12"
                     >
                       <v-autocomplete
-                        v-model="selectedDepartments"
                         :rules="[]"
                         :items="companyDepartments"
+                        :value="departments"
                         background-color="#eee"
                         hide-data
                         item-text="name"
@@ -153,25 +153,26 @@
                         placeholder="担当部署を追加"
                         prepend-inner-icon="mdi-account-multiple-outline"
                         return-object
-                        clearable
-                        @change="$emit('update:formDepartments', $event)"
+                        @change="$emit('update:departments', $event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
-                      <v-chip
-                        v-for="department in selectedDepartments"
-                        v-if="selectedDepartments.length"
-                        :key="department.uuid"
-                        class="ma-1"
-                        small
-                        label
-                        :close="
-                          isEditing && !handleDepartmentItemDisabled(department)
-                        "
-                        @click:close="removeDepartmentId(department.uuid)"
-                      >
-                        {{ department.name }}
-                      </v-chip>
+                      <template v-if="departments.length">
+                        <v-chip
+                          v-for="department in departments"
+                          :key="department.uuid"
+                          class="ma-1"
+                          small
+                          label
+                          :close="
+                            isEditing &&
+                            !handleDepartmentItemDisabled(department)
+                          "
+                          @click:close="removeDepartmentId(department.uuid)"
+                        >
+                          {{ department.name }}
+                        </v-chip>
+                      </template>
                     </v-col>
                   </v-row>
                 </v-container>
@@ -220,18 +221,19 @@
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
-                      <v-chip
-                        v-for="tag in selectedTags"
-                        v-if="selectedTags.length"
-                        :key="tag.id"
-                        class="ma-1"
-                        small
-                        label
-                        :close="isEditing"
-                        @click:close="removeTagId(tag.id)"
-                      >
-                        {{ getJoinedTagName(tag.id) }}
-                      </v-chip>
+                      <template v-if="selectedTags.length">
+                        <v-chip
+                          v-for="tag in selectedTags"
+                          :key="tag.id"
+                          class="ma-1"
+                          small
+                          label
+                          :close="isEditing"
+                          @click:close="removeTagId(tag.id)"
+                        >
+                          {{ getJoinedTagName(tag.id) }}
+                        </v-chip>
+                      </template>
                     </v-col>
                   </v-row>
                 </v-container>
@@ -455,7 +457,7 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
-  formDepartments: {
+  companyDepartments: {
     type: Array as PropType<Array<Department>>,
     required: true,
   },
@@ -480,7 +482,6 @@ const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
-const selectedDepartments = ref<Department[]>([...props.departments]);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
@@ -507,13 +508,13 @@ const emits = defineEmits<{
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
-  (e: 'update:formDepartments', data: Department[]): void;
+  (e: 'update:departments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
+const { companyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
@@ -633,11 +634,10 @@ const deleteProduct = (): void => {
 };
 
 const removeDepartmentId = (uuid: string) => {
-  const index = selectedDepartments.value.findIndex(
-    (department) => department.uuid === uuid
-  );
-  if (index > -1) selectedDepartments.value.splice(index, 1);
-  emits('update:formDepartments', [...selectedDepartments.value]);
+  const departments = structuredClone(props.departments);
+  const index = departments.findIndex((department) => department.uuid === uuid);
+  if (index > -1) departments.splice(index, 1);
+  emits('update:departments', departments);
 };
 
 const removeTagId = (id: number) => {
@@ -645,7 +645,6 @@ const removeTagId = (id: number) => {
   if (index > -1) selectedTags.value.splice(index, 1);
   emits('update:fileTags', [...selectedTags.value]);
 };
-
 
 const formattedTags = computed(() => {
   return selectableTags.value.map((tag) => {
@@ -675,16 +674,10 @@ watch(
   () => (selectedTags.value = [...props.fileTags])
 );
 
-watch(
-  () => props.formDepartments,
-  () => (selectedDepartments.value = [...props.formDepartments])
-);
-
 onMounted(async () => {
   if (form.value) {
     form.value.validate();
   }
-  getCompanyDepartments();
   await getCompanyTag();
   selectableTags.value = tags;
 });

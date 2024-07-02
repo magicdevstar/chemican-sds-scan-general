@@ -50,7 +50,7 @@
             @click="
               resetProductIndex(),
                 updatePdf(''),
-                updateCompanySds(fileTags, formDepartments),
+                updateCompanySds(fileTags, departments),
                 endEdit()
             "
             >保存</v-btn
@@ -152,8 +152,8 @@
                 :product-index.sync="productIndex"
                 :products="products"
                 :file-tags.sync="fileTags"
-                :form-departments.sync="formDepartments"
                 :departments="departments"
+                :company-departments="companyDepartments"
                 :can-export-create-simple-count="canExportCreateSimpleCount"
                 :can-export-create-simple-count-v3="
                   canExportCreateSimpleCountV3
@@ -163,6 +163,7 @@
                 @update:assessedAt="updateAssessedAt"
                 @update:productFormItems="updateProductFormItems"
                 @update:fileTags="updateFileTags"
+                @update:departments="updateFileDepartments"
                 @exportCreateSimple="exportCreateSimple"
                 @exportCreateSimpleV3="exportCreateSimpleV3"
               />
@@ -680,6 +681,10 @@ const props = defineProps({
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
     default: () => [],
   },
+  companyDepartments: {
+    type: Array as PropType<Array<Department>>,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
@@ -699,6 +704,7 @@ const emits = defineEmits<{
   (e: 'update:statusId', d: number): void;
   (e: 'update:note', d: string): void;
   (e: 'update:pdf', d: string): void;
+  (e: 'update:departments', departments: Department[]): void;
   (e: 'updateCompanySds', tags: TagResponse[], departments: Department[]): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
@@ -751,7 +757,6 @@ const selectedPdfDisplayDetailViewOption =
 const fileTags = ref<TagResponse[]>([
   ...props.fileTags.map((t) => ({ id: t.id, name: t.name })),
 ]);
-const formDepartments = ref<Department[]>([...props.departments]);
 const productIndex = ref<number>(0);
 const textToCopy = ref<string>('');
 const tooltipMessage = ref<string>('URLをコピーする');
@@ -970,6 +975,10 @@ const updatePdf = (e: string) => {
 
 const updateFileTags = (e: Array<TagResponse>) => {
   emits('update:fileTags', e);
+};
+
+const updateFileDepartments = (e: Array<Department>) => {
+  emits('update:departments', e);
 };
 
 const exportCreateSimple = (sdsId: string) => {
@@ -1217,11 +1226,6 @@ watch(
     (fileTags.value = [
       ...props.fileTags.map((t) => ({ id: t.id, name: t.name })),
     ])
-);
-
-watch(
-  () => props.departments,
-  () => (formDepartments.value = [...props.departments])
 );
 
 onMounted(async () => {

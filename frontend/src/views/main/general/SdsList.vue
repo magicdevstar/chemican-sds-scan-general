@@ -565,7 +565,8 @@
       :dynamic-list-result="activeSds.dynamic_list_result"
       :assistant-log-cross-checks="activeSds.assistant_log_cross_checks"
       :file-tags="activeSds.tags"
-      :departments="activeSds.departments"
+      :departments.sync="sds.departments"
+      :companyDepartments="companyDepartments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -783,7 +784,7 @@ export default defineComponent({
       updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
-    const { getCompanyDepartments } = useDepartmentComposable();
+    const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -1707,6 +1708,7 @@ export default defineComponent({
       filteredDepartments,
       saveDate,
       onClickProductName,
+      companyDepartments,
     };
   },
 });

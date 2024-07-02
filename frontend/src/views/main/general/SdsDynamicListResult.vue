@@ -743,7 +743,8 @@
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
       :fileTags="sds.tags"
-      :departments="sds.departments"
+      :departments.sync="sds.departments"
+      :company-departments="companyDepartments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -1014,7 +1015,7 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
-    const { getCompanyDepartments } = useDepartmentComposable();
+    const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -1993,6 +1994,7 @@ export default defineComponent({
       onClickProductName,
       StatusId,
       P,
+      companyDepartments,
     };
   },
 });
