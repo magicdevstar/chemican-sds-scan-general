@@ -372,7 +372,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return new Date().getTime() - DateTime.fromISO(reviseDate) > 157680000 * 1000
+  return DateTime.fromISO(reviseDate).diffNow('years').years <= -5
     ? '5年経過'
     : '';
 };
@@ -382,7 +382,7 @@ const newLabel = (createdAt: string | undefined): boolean => {
     return false;
   }
 
-  return new Date().getTime() - DateTime.fromISO(createdAt) <= 1209600000
+  return DateTime.fromISO(createdAt).diffNow('days').days <= 14
     ? true
     : false;
 };
@@ -400,7 +400,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
   );
 });
 
-const isActiveSds = (uuid: String): boolean => {
+const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
 };
 </script>

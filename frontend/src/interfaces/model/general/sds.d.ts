@@ -2,6 +2,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/model/general/user';
 import { TagResponse } from './tag';
 
+// TODO: このSdsは今の役割をSdsResponseに委譲し、基本的な定義に縮退したい
 export interface Sds {
   id: number;
   uuid: string;
@@ -25,14 +26,7 @@ export interface Sds {
   assessed_at: string | null;
   dynamic_list_result: Array<SdsDynamicListResult>;
   sds_section8_list: Array<SdsSection8>;
-  sds_section14: {
-    id: number;
-    sds_id: string;
-    un_number: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
+  sds_section14: SdsSection14;
   sds_products: Array<SdsProduct>;
   assistant_log_cross_checks: Array<AssistantLogCrossCheck>;
   tags: Array<TagResponse>;
@@ -53,40 +47,7 @@ export interface SdsProduct {
   sds_section9_list: Array<SdsSection9>;
   sds_section9_flash_point_list: Array<SdsSection9FlashPoint>;
   sds_section9_boiling_point_list: Array<SdsSection9BoilingPoint>;
-  sds_section15_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    law_id: number;
-    regulation1_id: number;
-    regulation2_id: number;
-    regulation3_id: number;
-    regulation4_id: number;
-    regulation5_id: number;
-    applicable: boolean;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section15_id: number;
-      material_name: string;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section15_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-  }>;
+  sds_section15_list: Array<SdsSection15>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -371,6 +332,15 @@ export interface SdsSection9BoilingPoint {
   boiling_point: string;
   measurement_method: string;
   note: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection14 {
+  id: number;
+  sds_id: string;
+  un_number: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

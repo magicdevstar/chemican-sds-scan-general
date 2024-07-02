@@ -10,8 +10,6 @@ import {
 } from '@/store/main/actionsMain';
 import { Tag } from '@/interfaces/model/general/tag';
 
-
-
 export interface CompanyTagFormData {
   name: string
   color: number
@@ -71,7 +69,7 @@ export const useTagComposable = (): any => {
     dialog.value = false;
 
     await dispatchDeleteCompanyTag(store, {
-      id: id
+      id: id,
     });
     await getCompanyTag();
   };
@@ -86,13 +84,17 @@ export const useTagComposable = (): any => {
           color: color,
         }
       });
-
     } catch (e) {
       console.log(e);
     } finally {
       await getCompanyTag();
     }
-  }; 
+  };
+
+  const getJoinedTagName = (index: number) => {
+    const tag = tags.value.find((tag: Tag) => tag.id === index);
+    return tag ? tag.name : '';
+  };
 
   return {
     dialog,
@@ -105,5 +107,6 @@ export const useTagComposable = (): any => {
     getCompanyTag,
     deleteCompanyTag,
     updateCompanyTag,
+    getJoinedTagName,
   };
 };

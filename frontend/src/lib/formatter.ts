@@ -48,13 +48,13 @@ export const remainingDate = (dateTime: string | undefined): string => {
     return '';
   }
 
+  const remain = DateTime.fromISO(dateTime)
+    .plus({ days: 7 })
+    .diffNow('days').days;
   return (
     DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' })
       .plus({ days: 7 })
-      .toFormat('yyyy年MM月dd日') +
-    `（残 ${parseInt(
-      DateTime.fromISO(dateTime).plus({ days: 7 }).diffNow('days').days
-    )}日）`
+      .toFormat('yyyy年MM月dd日') + `（残 ${Math.ceil(remain)}日）`
   );
 };
 
@@ -62,9 +62,9 @@ export const remainingDateWarning = (dateTime: string | undefined): string => {
   if (!dateTime) {
     return '';
   }
-  const remaining = parseInt(
-    DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).diffNow('days').days
-  );
+  const remaining = DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).diffNow(
+    'days'
+  ).days;
   return remaining <= 3 ? 'red--text' : '';
 };
 
