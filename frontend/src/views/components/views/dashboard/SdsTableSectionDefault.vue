@@ -14,6 +14,12 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">最終更新日時</td>
+          <td>
+            <div>{{lastUpdatedAt}}</div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">分析完了日時</td>
           <td>
             <div>
@@ -133,15 +139,14 @@
                     >
                       <v-autocomplete
                         :rules="[]"
-                        :items="userDepartments"
+                        :items="companyDepartments"
                         v-model="selectedDepartments"
                         @change="$emit('update:formDepartments', $event)"
                         background-color="#eee"
                         hide-data
-                        deletable-chips
-                        hide-selected
                         item-text="name"
                         item-value="uuid"
+                        :item-disabled="handleDepartmentItemDisabled"
                         outlined
                         dense
                         label="担当部署"
@@ -149,7 +154,6 @@
                         placeholder="担当部署を追加"
                         prepend-inner-icon="mdi-account-multiple-outline"
                         return-object
-                        clearable
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
@@ -160,7 +164,7 @@
                         class="ma-1"
                         small
                         label
-                        :close="isEditing"
+                        :close="isEditing && !handleDepartmentItemDisabled(department)"
                         @click:close="removeDepartmentId(department.uuid)"
                       >
                         {{ department.name }}
@@ -180,7 +184,7 @@
                 <v-container>
                   <v-row>
                     <v-alert
-                      v-if="selectedTags.length === 0 && !isEditing"
+                      v-if="fileTags.length === 0 && !isEditing"
                       width="100%"
                       height="100%"
                       style="margin-bottom: 0px !important"
@@ -194,7 +198,8 @@
                       <v-autocomplete
                         :rules="[]"
                         :items="formattedTags"
-                        v-model="selectedTags"
+                        :value="fileTags"
+                        @input="updateFileTags"
                         background-color="#eee"
                         hide-data
                         deletable-chips
@@ -213,8 +218,8 @@
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
                       <v-chip
-                        v-if="selectedTags.length"
-                        v-for="tag in selectedTags"
+                        v-if="fileTags.length"
+                        v-for="tag in fileTags"
                         :key="tag.id"
                         class="ma-1"
                         small
@@ -348,10 +353,9 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref, watch } from 'vue';
-import { readDepartments, readUserProfile } from '@/store/main/getters';
+import { computed, onMounted, PropType, ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
-import { StatusId, Section2GHSItemId } from '@/lib/enum';
+import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { formatToDate, formatToDateTime } from '@/lib/formatter';
@@ -360,7 +364,6 @@ import { readHasAdminAccess } from '@/store/main/getters';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
-import { useSdsComposable } from '@/views/composables/main/general/useSds';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 const props = defineProps({
@@ -389,13 +392,17 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  lastUpdatedAt: {
+    type: String,
+    default: null,
+  },
   assessedAt: {
     type: String,
     required: false,
     default: null,
   },
   lastCrossCheckEndedAt: {
-    type: String,
+    type: DateTime,
     default: null,
   },
   publishedAt: {
@@ -459,6 +466,7 @@ const props = defineProps({
   },
 });
 
+const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 
 const isValid = ref<boolean>(false);
@@ -492,6 +500,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'update:formDepartments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
@@ -519,7 +528,6 @@ const updateAssessdAt = (e: string | null) => {
   emits('update:assessedAt', e);
 };
 
-const { updateCompanyTag } = useSdsComposable();
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
   updatedData[selectedProductIndex.value].deleted_at =
@@ -617,7 +625,7 @@ const getJoinedTagName = (index: number) => {
   return tag ? tag.name : '';
 };
 
-const { getCompanyDepartments } = useDepartmentComposable();
+const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 const { getCompanyTag } = useTagComposable();
 
 const removeDepartmentId = (uuid: string) => {
@@ -629,23 +637,23 @@ const removeDepartmentId = (uuid: string) => {
 };
 
 const removeTagId = (id: number) => {
-  const index = selectedTags.value.findIndex((tag) => tag.id === id);
-  if (index > -1) selectedTags.value.splice(index, 1);
-  props.fileTags.splice(0);
-  selectedTags.value.map((tag) => {
-    props.fileTags.push({ id: tag.id, name: tag.name });
-  });
+  let fileTags = structuredClone(props.fileTags);
+  const index = fileTags.findIndex((tag) => tag.id === id);
+  if (index > -1) fileTags.splice(index, 1);
+
+  emits("update:fileTags", fileTags)
 };
 
-const userDepartments = computed(() => {
-  const userDepartmentUuidList = readUserProfile(store).departments.map(
-    (d) => d.uuid
-  );
-  const companyDepartments = readDepartments(store);
-  return companyDepartments.filter((d) =>
-    userDepartmentUuidList.includes(d.uuid)
-  );
-});
+const updateFileTags = (tags: Array<Tag>) => {
+  const fileTags = tags.map((tag: Tag) => {
+    return {
+      id: tag.id,
+      name: tag.name,
+    }
+  })
+
+  emits("update:fileTags", fileTags)
+};
 
 const formattedTags = computed(() => {
   return props.tags.map((tag) => {
@@ -664,26 +672,11 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
-const doUpdateCompanyTag = async (
-  sdsId: string,
-  data: Array<TagResponse>
-): Promise<void> => {
-  await updateCompanyTag({
-    companyId: store.state.main.company.uuid,
-    sdsId: sdsId,
-    tags: data,
-  });
-};
+const handleDepartmentItemDisabled = (item: Department) => {
+  return !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
+}
 
 const selectedDepartments = ref<Department[]>([...props.departments]);
-const selectedTags = ref<TagResponse[]>([...props.fileTags]);
-
-watch(selectedTags, (newValue) => {
-  props.fileTags.splice(0);
-  selectedTags.value.map((tag) => {
-    props.fileTags.push({ id: tag.id, name: tag.name });
-  });
-});
 
 onMounted(async () => {
   if (form.value) {
@@ -700,5 +693,11 @@ onMounted(async () => {
     pointer-events: none;
     color: rgba(0, 0, 0, 0.26);
   }
+}
+.v-select-list ::v-deep(.v-list-item--disabled) {
+  .v-icon, .v-list-item__title {
+    color: #757575 !important;
+  }
+  opacity: 0.3 !important;
 }
 </style>

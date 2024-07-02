@@ -59,8 +59,9 @@ export const statusList: Array<FormItem> = [
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
 ];
 
+type PdfDisplayOptionValue = 'default' | 'max' | 'min' | 'none';
 export const pdfDisplayOptions: Array<{
-  value: string;
+  value: PdfDisplayOptionValue;
   name: string;
 }> = [
   { value: 'none', name: 'なし' },
@@ -174,7 +175,7 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
   { value: 0, text: '-' },
   {
     value: 800,
-    text: '吸入性粉じん ; Inhalant',
+    text: '吸入性粉じん ; Respirable dust',
   },
   {
     value: 801,
