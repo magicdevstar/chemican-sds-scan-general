@@ -1,8 +1,25 @@
 <template>
   <div>
-    <v-data-table class="shades transparent" :headers="headers" :items="safetyDataSheets" :items-per-page="itemsPerPage"
-      :page="page" :server-items-length="total" :loading="isLoading" @update:page="updatePage($event), fetchItems()"
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()" :footer-props="footerProps">
+    <div id="wrapper2">
+      <div id="div2" class="width-scroll"></div>
+    </div>
+    <v-data-table
+      class="shades transparent custom-data-table"
+      :headers="headers"
+      sticky
+      :items="safetyDataSheets"
+      :items-per-page="itemsPerPage"
+      dense
+      ref="dataTable"
+      :page="page"
+      :server-items-length="total"
+      :loading="isLoading"
+      @update:page="updatePage"
+      @update:items-per-page="updateItemsPerPage"
+      :footer-props="footerProps"
+      fixed-header
+      >
+
       <template v-slot:header.check>
         <v-simple-checkbox :indeterminate="allSdsCheck" :value="allSdsCheck" @input="updateAllSdsCheck" />
       </template>
@@ -55,7 +72,7 @@
         </v-tooltip>
       </template>
       <template v-slot:item.uuid="{ item }">
-        <v-chip label class="date-orber-chip mx-1" @click="onClickProductName(product.name)" x-small v-for="(product, index) in item.sds_products.slice(0, 3)"
+        <v-chip label small class="date-orber-chip mx-1" style="font-family:Roboto; display: flexbox;"  v-for="(product, index) in item.sds_products.slice(0, 3)"
           :key="index">
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -64,8 +81,8 @@
         </v-chip>
       </template>
       <template v-slot:item.status_id="{ item }">
-        <div>
-          {{ StatusId.fromStatusId(item.status_id).text }}
+        <div class="d-flex justify-center align-center">
+          <span :class="getClassFromStatusId(item.status_id)"> {{ StatusId.fromStatusId(item.status_id).text }} </span>
         </div>
       </template>
       <template v-slot:item.revised_at="{ item }">
@@ -104,8 +121,7 @@
       <template v-slot:item.tags="{ item }">
         <div>
           <span style="display: none;">{{ isChange }}</span>
-          <v-chip class="my-1 mx-1" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small"
-            small color="primary" text-color="white">
+          <v-chip class = "my-1 mx-1" :class="getClassFromTag(index)" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small" small rounded>
             {{ getJoinedTagName(tag.id) }}
           </v-chip>
         </div>
@@ -120,6 +136,7 @@
                   v-bind="attrs"
                   v-on="on"
                   @click.stop="exportCreateSimpleV3(item.uuid)">mdi-file-document-check-outline</v-icon>
+                  <span>v3.0.2</span>
               </template>
               <span>CREATE SIMPLE v3.0.2を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
             </v-tooltip>
@@ -128,6 +145,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on">mdi-file-document-minus-outline</v-icon>
+                <span>v3.0.2</span>
               </template>
               <span>CREATE SIMPLE
                 v3.0.2：ファイルを生成できる対象成分がありません</span>
@@ -141,6 +159,7 @@
                   v-bind="attrs"
                   v-on="on"
                   @click.stop="exportCreateSimple(item.uuid)">mdi-file-document-check-outline</v-icon>
+                  <span>v2.5.1</span>
               </template>
               <span>CREATE SIMPLE v2.5.1を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
             </v-tooltip>
@@ -149,6 +168,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on">mdi-file-document-minus-outline</v-icon>
+                <span>v2.5.1</span>
               </template>
               <span>CREATE SIMPLE
                 v2.5.1：ファイルを生成できる対象成分がありません</span>
@@ -169,14 +189,13 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, ref, watch, } from 'vue';
+import { PropType, computed, ref, watch, nextTick, onMounted} from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
 import { Tag } from '@/interfaces/model/general/tag';
-
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -264,10 +283,7 @@ const props = defineProps({
     type: Function as PropType<(column: string) => void>,
     required: true,
   },
-  onClickProductName: {
-    type: Function as PropType<(name: string) => void>,
-    required: true,
-  },
+
   tags: {
     type: Array as PropType<Array<Tag>>,
     required: true
@@ -295,7 +311,7 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const updatesafetyDataSheets = (index: number, e: boolean) => {
   const data = [...props.safetyDataSheets];
-  data[index].check = e;
+    data[index].check = e;
 
   emits('update:safetyDataSheets', data);
 };
@@ -336,30 +352,35 @@ const getJoinedTagName = (index: number) => {
 };
 
 const headers = [
-  { text: '', value: 'check', sortable: false, width: '30px' },
-  { text: 'SDS名', value: 'name', sortable: false, width: '200px' },
-  { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
-  { text: 'ステータス', value: 'status_id', sortable: false, width: '95px' },
-  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
+  { text: '', value: 'check', sortable: false, width: '30px', class: 'grey lighten-2 font-weight-bold' },
+  { text: 'SDS名', value: 'name', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold font-size-'},
+  { text: '製品名', value: 'uuid', sortable: false, width: '280px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: 'ステータス', value: 'status_id', sortable: false, width: '95px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px', divider: true, class: 'grey lighten-2 font-weight-bold' },
   {
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
     width: '160px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
   },
   {
     text: 'アップロードユーザー',
     value: 'created_user',
     sortable: false,
     width: '155px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
   },
-  { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
-  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
+  { text: '担当部署', value: 'departments', sortable: false, width: '120px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: 'タグ', value: 'tags', sortable: false, width: '60px', divider: true, class: 'grey lighten-2 font-weight-bold' },
   {
     text: 'CREATE SIMPLEを出力',
     value: 'actions',
     sortable: false,
     width: '160px',
+    class: 'grey lighten-2 font-weight-bold',
   },
 ];
 
@@ -432,14 +453,89 @@ const isActiveSds = (uuid: String): boolean => {
   return uuid === props.activeSds?.uuid;
 };
 
-const isChange = ref(0)
+const getClassFromStatusId = (statusId: number) : String => {
+  if(statusId <= 20000)
+    return 'base-status-class status-pre-analysis-class'
+  if(statusId <= 50000)
+    return 'base-status-class status-analyzing-class';
+  if(statusId == 60000)
+    return 'base-status-class success';
+  if(statusId == 90000)
+    return 'base-status-class error';
+  return 'base-status-class warning';
+};
 
-watch(() => props.isChange, (value) => {
-  isChange.value = value;
-}, { flush: 'sync' });
+const getClassFromTag = (index: number) : String => {
+  if(index == 0)
+    return 'tag-style-class-0';
+  if(index == 1)
+    return 'tag-style-class-1';
+  return 'tag-style-class-2';
+};
+
+
+const isChange = ref(0);
+const dataTable = ref(null);
+
+watch(
+  () => [props.isChange, props.isLoading], // Watch both isChange and isLoading
+  ([newIsChange, newIsLoading]) => { // Destructure the new values
+    isChange.value = newIsChange;
+    // If loading has ended, call synchronizeScroll
+    if (!newIsLoading) {
+      nextTick(() => {
+        synchronizeScroll();
+      });
+    }
+  },
+  { immediate: true, flush: 'sync' } // Options
+);
+
+onMounted(() => {
+      nextTick(() => {
+        document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+        const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
+        if (dataTableElement) {
+          const theadElement = dataTableElement.querySelector('thead');
+          if (theadElement) {
+            const wrapper2 = document.querySelector('#wrapper2');
+            const wrapper2Height = 32;
+          }
+        }
+        synchronizeScroll();
+      });
+    });
+
+function synchronizeScroll() {
+
+  const tableWrapper = document.querySelector('.v-data-table__wrapper');
+  const wrapper2 = document.querySelector('#wrapper2');
+  const div2 = document.querySelector('#div2');
+
+  if (tableWrapper && wrapper2 && div2) {
+    const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
+    if (dataTableElement) {
+      // Set the width of div2 to match the total content width of the data table
+      const dataTableContentWidth = dataTableElement.scrollWidth;
+      div2.style.width = `${dataTableContentWidth}px`;
+      tableWrapper.onscroll = function() {
+        wrapper2.scrollLeft = tableWrapper.scrollLeft;
+      };
+
+      wrapper2.onscroll = function() {
+        tableWrapper.scrollLeft = wrapper2.scrollLeft;
+      };
+    }
+  }
+};
 
 </script>
 <style scoped lang="scss">
+
+.custom-divider {
+  border-right: 2px solid #ff0000; /* Replace with your desired color */
+}
+
 .action-icon {
   cursor: pointer;
 }
@@ -448,4 +544,89 @@ watch(() => props.isChange, (value) => {
   opacity: 0.5;
   cursor: default !important;
 }
+
+.base-status-class {
+  display: inline-block;
+  padding: var(--none, 0px) 12px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  color: #FFF;
+  font-family: Roboto;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.status-else-class {
+  background-color: yellow;
+  color: white;
+}
+
+.status-analysis-impossible-class {
+  background-color: red;
+  color: white;
+}
+
+.status-analysis-complete-class {
+  background-color: green;
+  color: white;
+}
+
+.status-analyzing-class {
+  background-color: #1976d2;
+  color: white;
+}
+
+.status-pre-analysis-class {
+  background-color: #616161;
+  color: white;
+}
+.custom-data-table{
+  overflow-x: scroll;   
+}
+
+.v-data-table__wrapper{
+  scrollbar-width: thin;  
+}
+
+.tag-style-class-0{
+  border-radius:4px!important;
+  background-color: #f7cdca !important;
+  color:#f44336!important;
+}
+
+.tag-style-class-1{
+  border-radius:4px!important;
+  background-color: #f4c4d5 !important;
+  color:#eb477f!important;
+}
+
+.tag-style-class-2{
+  border-radius:4px!important;
+  background-color: #e1c6e7 !important;
+  color:#a131b4!important;
+}
+/* This is the size of the path of the scrollbar */
+#wrapper2{
+      width: 100%;
+      overflow-x: scroll; 
+      overflow-y:hidden;
+      scrollbar-width: thin;
+      top: 64px;
+      z-index: 4;
+}
+
+/* This div allow to make the scroll function and show the scrollbar */
+  #div2 {
+      height: 1px;
+      overflow: scroll;
+  }
+
+  /* This is the size of the scrollbar */
+  .width-scroll{
+    width:auto;
+  }
+
 </style>
