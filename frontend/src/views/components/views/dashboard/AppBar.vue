@@ -28,13 +28,13 @@
           :disabled="!hasPermission(P.SDS_UPLOAD)"
           >SDS登録</v-tab
         >
-        <v-tab :to="{ name: 'sdsList' }">SDS一覧</v-tab>
+        <v-tab :to="{ name: 'sdsList' }" exact>SDS一覧</v-tab>
         <v-tab
           :to="{ name: 'sdsDynamicList', exact: false }"
           :disabled="!hasPermission(P.CHECK_LIST_READ)"
           >チェックリスト</v-tab
         >
-        <v-tab class="v-tab-end" :to="{ name: 'sdsError' }">分析不可SDS</v-tab>
+        <v-tab class="v-tab-end" :to="{ name: 'sdsError' }">要確認SDS</v-tab>
       </v-tabs>
     </div>
 
@@ -45,7 +45,6 @@
 </template>
 
 <script setup lang="ts">
-import router from '@/router';
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 

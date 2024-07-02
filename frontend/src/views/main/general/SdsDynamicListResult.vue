@@ -743,15 +743,14 @@
       :dynamicListResult="sds.dynamic_list_result"
       :assistantLogCrossChecks="sds.assistant_log_cross_checks"
       :fileTags="sds.tags"
-      :tags="tags"
-      :departments="sds.departments"
+      :departments.sync="sds.departments"
+      :company-departments="companyDepartments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
         (newTags, newDepartments) =>
           doUpdateCompanySds(sds.uuid, sds, newTags, newDepartments)
       "
-      @deleteCompanySds="doDeleteCompanySds(sds.uuid)"
       @cancelEdit="cancelEdit(sds.uuid)"
       @exportCreateSimple="exportCreateSimple(sds.uuid)"
       @exportCreateSimpleV3="exportCreateSimpleV3(sds.uuid)"
@@ -1016,7 +1015,7 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
-    const { getCompanyDepartments } = useDepartmentComposable();
+    const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -1266,7 +1265,8 @@ export default defineComponent({
         data,
         departments,
         tags,
-        store.state.main.userProfile);
+        store.state.main.userProfile
+      );
       await doFetchCompanySds(data.uuid);
       await doFetchCompanySdses();
       await doFetchCompanySdsesCount();
@@ -1963,7 +1963,6 @@ export default defineComponent({
       activeSds,
       hasPermission,
       doFetchCompanyUploadUsers,
-      tags,
       departments,
       findDynamicListNote,
       statusTextList,
@@ -1995,6 +1994,7 @@ export default defineComponent({
       onClickProductName,
       StatusId,
       P,
+      companyDepartments,
     };
   },
 });
