@@ -127,6 +127,7 @@
                   : 'action-icon'
                   }`" v-bind="attrs" v-on="on"
                   @click.stop="exportCreateSimpleV3(item.uuid)">mdi-file-document-check-outline</v-icon>
+                <span>v3.0.2</span>
               </template>
               <span>CREATE SIMPLE v3.0.2を出力{{
                 !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
@@ -139,6 +140,7 @@
             <v-tooltip top>
               <template #activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on">mdi-file-document-minus-outline</v-icon>
+                <v-span>v3.0.2</v-span>
               </template>
               <span>CREATE SIMPLE
                 v3.0.2：ファイルを生成できる対象成分がありません</span>
@@ -152,6 +154,7 @@
                   : 'action-icon'
                   }`" v-bind="attrs" v-on="on"
                   @click.stop="exportCreateSimple(item.uuid)">mdi-file-document-check-outline</v-icon>
+                  <span>v2.5.1</span>
               </template>
               <span>CREATE SIMPLE v2.5.1を出力{{
                 !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
