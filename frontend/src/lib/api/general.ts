@@ -26,6 +26,7 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
+  UpdateReconfirmationSdsRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -248,7 +249,8 @@ export const generalApi = {
     hasSection9: boolean,
     hasSection14: boolean,
     hasSection15: boolean,
-    hasAssistantLogCannotAnalysis: boolean
+    hasAssistantLogCannotAnalysis: boolean,
+    hasAssistantLogReconfirmation: boolean
   ) {
     const query = qs.stringify(
       {
@@ -261,6 +263,7 @@ export const generalApi = {
         order_by_created_at: sortState?.created_at,
         order_by_revised_at: sortState?.revised_at,
         order_by_name: sortState?.name,
+        order_by_status: sortState?.status,
         keyword_list: keywordList,
         sds_name: sdsName,
         product_name: productName,
@@ -280,6 +283,7 @@ export const generalApi = {
         has_section14: hasSection14,
         has_section15: hasSection15,
         has_assistant_log_cannot_analysis: hasAssistantLogCannotAnalysis,
+        has_assistant_log_reconfirmation: hasAssistantLogReconfirmation,
       },
       { indices: false }
     );
@@ -424,6 +428,19 @@ export const generalApi = {
     );
   },
 
+  async updateReconfirmationSds(
+    token: string,
+    companyId: string,
+    sdsId: string,
+    formData: UpdateReconfirmationSdsRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/reconfirmation_sds`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
   async getCompanyWhitelistIp(token: string, companyId: string) {
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips`,
@@ -494,7 +511,6 @@ export const generalApi = {
     createdAtEndDate?: string,
     updatedAtStartDate?: string,
     updatedAtEndDate?: string,
-    statusIdList?: Array<number>,
     userIdList?: Array<string>,
     tagIdList?: Array<number>,
     departmentIdList?: Array<string>,
@@ -517,7 +533,6 @@ export const generalApi = {
         created_at_end_date: createdAtEndDate,
         updated_at_start_date: updatedAtStartDate,
         updated_at_end_date: updatedAtEndDate,
-        status_id_list: statusIdList,
         user_id_list: userIdList,
         tag_id_list: tagIdList,
         department_id_list: departmentIdList,
@@ -660,7 +675,6 @@ export const generalApi = {
     companyId: string,
     data: CompanyTagCreateRequestBody
   ) {
-    console.log(data);
     return axios.post<CompanyTagCreateResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/tags`,
       data,
@@ -686,8 +700,9 @@ export const generalApi = {
   async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
     return axios.put<CompanyTagUpdateRequestBody>(
       `${apiUrl}/api/v1/companies/tags/${data.id}`,
-      { name: data.name },
+      data,
       authHeaders(token)
     );
-  },
+  }
+  
 };

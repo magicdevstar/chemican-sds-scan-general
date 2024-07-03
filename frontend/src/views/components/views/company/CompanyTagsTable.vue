@@ -14,7 +14,9 @@
                 mdi-tag
               </v-icon>
             </template>
-          {{ `${tag.name}` }}
+            <v-chip :style="{ backgroundColor: `rgba(${chipColor(tag.color)}, 0.24)`, color: `rgba(${chipColor(tag.color)}, 1)` }">
+              {{ tag.name }}
+            </v-chip>
         </td>
         <td>
           <div class="d-flex align-center justify-end">
@@ -49,16 +51,38 @@
                 <v-card-title class="text-h5 lighten-2">
                   タグを更新する
                 </v-card-title>
-
                 <v-divider></v-divider>
-                <v-card-actions>
-                  <v-spacer></v-spacer>
+                <v-card-text>
+                  <div class="tag-display">
+                    <v-chip :style="{ backgroundColor: `rgba(${chipColor(selectedColor)}, 0.24)`, color: `rgba(${chipColor(selectedColor)}, 1)` }">
+                      {{ editTagName }}
+                    </v-chip>
+                  </div>
                   <v-text-field
                     v-model="editTagName"
                     :rules="[required]"
                     label="タグ名"
                     type="text"
                   />
+                  <div>
+                    <span>カラー</span>
+                    <v-row>
+                      <v-col
+                        v-for="(color, index) in colors"
+                        :key="color"
+                        class="d-flex justify-center"
+                      >
+                        <v-btn
+                          :style="{ backgroundColor: color }"
+                          class="color-btn"
+                          @click="selectColor(index+1)"
+                        ></v-btn>
+                      </v-col>
+                    </v-row>
+                  </div>
+                </v-card-text>
+                <v-card-actions>
+                  <v-spacer></v-spacer>
                   <v-btn
                     color="cancel"
                     text
@@ -71,10 +95,11 @@
                     text
                     @click="submitUpdate(tag.id, index)"
                   >
-                    アップデート
+                    更新する
                   </v-btn>
                 </v-card-actions>
               </v-card>
+
             </v-dialog>
             <v-dialog
               :value="tag.deleteDialog"
@@ -131,6 +156,24 @@
   </v-simple-table>
 </template>
 
+<style scoped>
+  .color-btn {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    border-radius: 4px !important; /* Remove border radius to make them square */
+    margin: 0px !important;
+    padding: 0px !important;
+    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2) !important; /* Add shadow for better appearance */
+  }
+
+  .tag-display {
+    display: flex;
+    margin: 16px;
+  }
+
+</style>
+
 <script setup lang="ts">
 import { PropType, ref } from 'vue';
 import { required } from '@/lib/rule';
@@ -149,9 +192,18 @@ const props = defineProps({
 });
 
 const editTagName = ref('');
+const selectedColor = ref(0);
+
+const selectColor = (index : number): void => {
+  selectedColor.value = index;
+};
+
+const colors = [ '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#1976D2', 
+        '#0288D1', '#00838F', '#00796B', '#2E7D32', '#689F38', '#AFB42B',
+        '#FDD835', '#FFB300', '#F57C00', '#FF5722', '#795548', '#607D8B'];
 
 const emits = defineEmits<{
-  (e: 'updateCompanyTag', id: number, name: string): void;
+  (e: 'updateCompanyTag', id: number, name: string, color: number): void;
   (e: 'deleteCompanyTag', id: number): void;
   (e: 'update:tags', tags: Array<Tag>): void;
 }>();
@@ -162,6 +214,8 @@ const openUpdateDialog = (index: number): void => {
 
   const newTags = [...props.tags];
   newTags[index].editorDialog = true;
+
+  selectedColor.value = tag.color;
 
   emits('update:tags', newTags);
 };
@@ -191,13 +245,52 @@ const deleteCompanyTag = (id: number): void => {
   emits('deleteCompanyTag', id);
 };
 
-const updateCompanyTag = (id: number, name: string): void => {
-  emits('updateCompanyTag', id, name)
-}
-
 const submitUpdate = (id, index) => {
-  emits('updateCompanyTag', id, editTagName.value);
+  emits('updateCompanyTag', id, editTagName.value, selectedColor.value);
   closeUpdateDialog(index);
 }
+
+const chipColor = (colorCode: number): string => {
+  switch (colorCode) {
+    case 1:
+      return '244,67,54';
+    case 2:
+      return '233,30,99';
+    case 3:
+      return '156,39,176';
+    case 4:
+      return '103,58,183';
+    case 5:
+      return '63,81,181';
+    case 6:
+      return '25,118,210';
+    case 7:
+      return '2,136,209';
+    case 8:
+      return '0,131,143';
+    case 9:
+      return '0,121,107';
+    case 10:
+      return '46,125,50';
+    case 11:
+      return '104,159,56';
+    case 12:
+      return '175,180,43';
+    case 13:
+      return '253,216,53';
+    case 14:
+      return '255,179,0';
+    case 15:
+      return '245,124,0';
+    case 16:
+      return '255,87,34';
+    case 17:
+      return '121,85,72';
+    case 18:
+      return '96,125,139';
+    default:
+      return '0,150,136';
+  }
+};
 
 </script>

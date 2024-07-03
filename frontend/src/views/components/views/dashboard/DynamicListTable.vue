@@ -176,7 +176,7 @@ const newJudge = (
     return false;
   }
 
-  return new Date().getTime() - DateTime.fromISO(updatedAt) <= 1209600000
+  return DateTime.fromISO(updatedAt).diffNow('days').days <= 14
     ? true
     : false;
 };
