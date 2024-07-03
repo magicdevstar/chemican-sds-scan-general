@@ -1339,8 +1339,15 @@ async def update_sds(
         ) for t in tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
 
-        if (prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING):
-            crud.sds_section.update_note(db = db, sds_id=sds_id, note=note)
+        if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING:
+            crud.sds_section.update_user_managed(
+                db=db,
+                sds_id=sds_id,
+                name=name,
+                note=note,
+                assessed_at=assessed_at,
+                supplier_confirmed_at=supplier_confirmed_at
+            )
             db.commit()
             return JSONResponse(status_code=200, content="successful",)
 

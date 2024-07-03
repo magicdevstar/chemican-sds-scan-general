@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 
 from app import schemas
@@ -2187,11 +2188,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section15_list
 
-    def update_note(self, db: Session, *, sds_id: str, note: str) -> Sds:
+    def update_user_managed(
+        self,
+        db: Session,
+        *,
+        sds_id: str,
+        name: str,
+        note: str,
+        assessed_at: datetime.date,
+        supplier_confirmed_at: datetime.date,
+    ) -> Sds:
         sds = db.query(Sds).filter(Sds.uuid == sds_id).first()
         if sds is None:
             return None
+        sds.name = name
         sds.note = note
+        sds.assessed_at = assessed_at
+        sds.supplier_confirmed_at = supplier_confirmed_at
         db.flush()
         return sds
 
