@@ -3,6 +3,7 @@ export type Tag = {
   deleteDialog: boolean;
   name: string;
   id: number;
+  color: number;
 }
 
 export type TagResponse = {

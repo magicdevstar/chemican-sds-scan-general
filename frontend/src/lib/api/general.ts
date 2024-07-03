@@ -511,7 +511,6 @@ export const generalApi = {
     createdAtEndDate?: string,
     updatedAtStartDate?: string,
     updatedAtEndDate?: string,
-    statusIdList?: Array<number>,
     userIdList?: Array<string>,
     tagIdList?: Array<number>,
     departmentIdList?: Array<string>,
@@ -534,7 +533,6 @@ export const generalApi = {
         created_at_end_date: createdAtEndDate,
         updated_at_start_date: updatedAtStartDate,
         updated_at_end_date: updatedAtEndDate,
-        status_id_list: statusIdList,
         user_id_list: userIdList,
         tag_id_list: tagIdList,
         department_id_list: departmentIdList,
@@ -677,7 +675,6 @@ export const generalApi = {
     companyId: string,
     data: CompanyTagCreateRequestBody
   ) {
-    console.log(data);
     return axios.post<CompanyTagCreateResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/tags`,
       data,
@@ -703,8 +700,9 @@ export const generalApi = {
   async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
     return axios.put<CompanyTagUpdateRequestBody>(
       `${apiUrl}/api/v1/companies/tags/${data.id}`,
-      { name: data.name },
+      data,
       authHeaders(token)
     );
-  },
+  }
+  
 };

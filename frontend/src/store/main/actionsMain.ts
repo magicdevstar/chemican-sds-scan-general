@@ -1324,7 +1324,6 @@ export const actionsMain = {
       createdAtEndDate?: string;
       updatedAtStartDate?: string;
       updatedAtEndDate?: string;
-      statusIdList?: Array<number>;
       userIdList?: Array<string>;
       tagIdList?: Array<number>;
       departmentIdList?: Array<string>;
@@ -1347,7 +1346,6 @@ export const actionsMain = {
         payload.createdAtEndDate,
         payload.updatedAtStartDate,
         payload.updatedAtEndDate,
-        payload.statusIdList,
         payload.userIdList,
         payload.tagIdList,
         payload.departmentIdList,

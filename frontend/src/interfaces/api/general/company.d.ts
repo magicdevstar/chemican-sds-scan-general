@@ -522,11 +522,13 @@ export interface CompanySdsIndexResponse {
 
 export interface CompanyTagCreateRequestBody {
   name: string;
+  color: number;
 }
 
 export interface CompanyTagUpdateRequestBody {
   id: number;
   name: string;
+  color: number;
 }
 
 export interface CompanyTagCreateResponse {

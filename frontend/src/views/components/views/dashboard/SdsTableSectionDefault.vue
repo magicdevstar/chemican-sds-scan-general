@@ -8,6 +8,27 @@
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
+          <td class="content-item-title col-4">SDS ID</td>
+          <td>
+            {{ uuid }}
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">SDS名</td>
+          <td v-if="!isEditing">
+            {{ name }}
+          </td>
+          <td v-else>
+            <v-text-field
+              v-model="calcName"
+              :rules="[hasPdfExtension]"
+              label="SDS名"
+              class="sds-input"
+              data-cy="input__sds-table-section0__replaced_name"
+            />
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">PDFアップロード日</td>
           <td>
             <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
@@ -380,6 +401,8 @@ import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { patternExtractFileExtension } from '@/lib/regex';
+import { hasPdfExtension } from '@/lib/rule';
 
 const props = defineProps({
   productFormItems: {
@@ -519,6 +542,17 @@ const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
 };
+
+const calcName = computed({
+  get: (): string => {
+    return props.name;
+  },
+  set: (e : string): void => {
+    const fileNameWithoutExtension = e.replace(patternExtractFileExtension, '');
+
+    emits('update:name', `${fileNameWithoutExtension}.pdf`);
+  },
+});
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
