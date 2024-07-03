@@ -238,22 +238,6 @@
                   </v-chip>
                 </div>
                 <div
-                  v-if="filterCriteria.statusGroupId.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">ステータス : </span>&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(statusId, index) in filterCriteria.statusGroupId"
-                    :key="`status-${index}`"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeStatusGroupId(statusId)"
-                  >
-                    {{ statusId }}
-                  </v-chip>
-                </div>
-                <div
                   v-if="filterCriteria.uploadUsers.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
@@ -592,24 +576,14 @@
                     </v-col>
                   </v-row>
                   <v-row>
-                    <v-col cols="3">
-                      <span class="subtitle-2"> ステータス</span>
-                      <v-select
-                        v-model="tempfilterCriteria.statusGroupId"
-                        :items="statusTextList"
-                        label="選択してください"
-                        multiple
-                      >
-                      </v-select>
-                    </v-col>
-                    <v-col cols="3">
+                    <v-col cols="4">
                       <span class="subtitle-2"> アップロードユーザー</span>
                       <v-select
                         v-model="tempfilterCriteria.uploadUsers"
                         :items="filteredUsers"
+                        :label="uploadUsersLabel"
                         item-value="uuid"
                         item-text="full_name"
-                        label="選択してください"
                         multiple
                         hide-details
                       >
@@ -625,12 +599,12 @@
                         </template>
                       </v-select>
                     </v-col>
-                    <v-col cols="3">
+                    <v-col cols="4">
                       <span class="subtitle-2"> タグ</span>
                       <v-select
                         v-model="tempfilterCriteria.tags"
                         :items="filteredTags"
-                        label="選択してください"
+                        :label="tagsLabel"
                         multiple
                         item-value="uuid"
                         item-text="name"
@@ -649,14 +623,14 @@
                         </template>
                       </v-select>
                     </v-col>
-                    <v-col cols="3">
+                    <v-col cols="4">
                       <span class="subtitle-2"> 部署 </span>
                       <v-select
                         v-model="tempfilterCriteria.departments"
                         :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
-                        label="選択してください"
+                        :label="departmentsLabel"
                         multiple
                         return-object
                       >
@@ -975,7 +949,6 @@ export default defineComponent({
 
     const hasFilterCriteria = computed(() => {
       return (
-        filterCriteria.value.statusGroupId.length ||
         filterCriteria.value.uploadUsers.length ||
         filterCriteria.value.tags.length ||
         filterCriteria.value.departments.length ||
@@ -993,7 +966,6 @@ export default defineComponent({
     });
 
     const resetFilters = async (): Promise<void> => {
-      filterCriteria.value.statusGroupId = [];
       filterCriteria.value.uploadUsers = [];
       filterCriteria.value.tags = [];
       filterCriteria.value.departments = [];
@@ -1386,13 +1358,6 @@ export default defineComponent({
         createdAtEndDate: filterCriteria.value.createdAtEndDate,
         updatedAtStartDate: filterCriteria.value.updatedAtStartDate,
         updatedAtEndDate: filterCriteria.value.updatedAtEndDate,
-        statusIdList: filterCriteria.value.statusGroupId.length
-          ? selectableStatusList
-              .filter((statusId) =>
-                filterCriteria.value.statusGroupId.includes(statusId.groupId)
-              )
-              .map((statusId) => statusId.value)
-          : allStatusIdList,
         userIdList: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
@@ -1431,15 +1396,6 @@ export default defineComponent({
       }
 
       isLoadingSdses.value = false;
-    };
-
-    const removeStatusGroupId = async (index: string): Promise<void> => {
-      filterCriteria.value.statusGroupId =
-        filterCriteria.value.statusGroupId.filter((value) => value !== index);
-      tempfilterCriteria.value.statusGroupId = [
-        ...filterCriteria.value.statusGroupId,
-      ];
-      applyFilters();
     };
 
     const removeUploadUserId = async (index: string): Promise<void> => {
@@ -1726,7 +1682,6 @@ export default defineComponent({
     };
 
     const filterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
-      statusGroupId: [], // Keep the status filter
       uploadUsers: [], // Add a filter for the upload user
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
@@ -1744,7 +1699,6 @@ export default defineComponent({
     });
 
     const tempfilterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
-      statusGroupId: [], // Keep the status filter
       uploadUsers: [], // Add a filter for the upload user
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
@@ -1823,6 +1777,16 @@ export default defineComponent({
       return usersWithFullName.filter((user) => {
         return user.full_name.includes(searchUserText.value.toLowerCase());
       });
+    });
+
+    const uploadUsersLabel = computed(() => {
+      return tempfilterCriteria.value.uploadUsers.length === 0 ? '選択してください' : '';
+    });
+    const tagsLabel = computed(() => {
+      return tempfilterCriteria.value.tags.length === 0 ? '選択してください' : '';
+    });
+    const departmentsLabel = computed(() => {
+      return tempfilterCriteria.value.departments.length === 0 ? '選択してください' : '';
     });
 
     const filteredTags = computed(() => {
@@ -1970,7 +1934,6 @@ export default defineComponent({
       isUserSelected,
       isTagSelected,
       hasFilterCriteria,
-      removeStatusGroupId,
       removeUploadUserId,
       removeTagsId,
       removeDepartmentId,
@@ -1992,6 +1955,9 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       onClickProductName,
+      uploadUsersLabel,
+      tagsLabel,
+      departmentsLabel,
       StatusId,
       P,
       companyDepartments,
