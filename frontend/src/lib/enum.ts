@@ -822,7 +822,7 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ISHL_0021 = new RegulationId(200020021, 'リスクアセスメント対象物質 ; Substances requiring Risk Assessment', 'リスクアセスメント対象物質', 'Substances requiring Risk Assessment', 100020000);
   static readonly REGULATION1_LAW_ISHL_0022 = new RegulationId(200020022, '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', 100020000);
   static readonly REGULATION1_LAW_ISHL_0023 = new RegulationId(200020023, '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(200020024, '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances', '皮膚吸収性有害物質', 'Skin Absorbable Hazardous Substances', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(200020024, '皮膚等障害化学物質_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances', '皮膚等障害化学物質_皮膚吸収性有害物質', 'Skin Absorbable Hazardous Substances', 100020000);
   static readonly REGULATION1_LAW_ISHL_0025 = new RegulationId(200020025, 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity', 'がん原性物質（作業記録等の30年保存対象物質）', 'Carcinogenicity', 100020000);
   static readonly REGULATION1_LAW_ISHL_0026 = new RegulationId(200020026, '名称公表化学物質 ; Existing Chemical Substances', '名称公表化学物質', 'Existing Chemical Substances', 100020000);
   static readonly REGULATION1_LAW_ISHL_0027 = new RegulationId(200020027, 'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances', 'がん原性に係る指針対象物質（健康障害を防止するための指針）', 'Guidelines for Carcinogenic Substances', 100020000);
@@ -839,6 +839,8 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ISHL_0038 = new RegulationId(200020038, '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', 100020000);
   static readonly REGULATION1_LAW_ISHL_0039 = new RegulationId(200020039, '労働基準局長通達基発第348号の2_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', 100020000);
   static readonly REGULATION1_LAW_ISHL_0040 = new RegulationId(200020040, '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0041 = new RegulationId(200020041, '皮膚等障害化学物質_皮膚刺激性有害物質', '皮膚等障害化学物質_皮膚刺激性有害物質', '皮膚等障害化学物質_皮膚刺激性有害物質', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(200020042, '変異原性が認められた新規化学物質（第57条の3第1項）', '変異原性が認められた新規化学物質（第57条の3第1項）', '変異原性が認められた新規化学物質（第57条の3第1項）', 100020000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 = new RegulationId(200030000, '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds', '有機シアン化合物から除かれるもの', 'Substances Excluded from Organic Cyanide Compounds', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0001 = new RegulationId(200030001, '毒物（法令） ; Poisonous Substances', '毒物（法令）', 'Poisonous Substances', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0002 = new RegulationId(200030002, '毒物（政令） ; Poisonous Substances', '毒物（政令）', 'Poisonous Substances', 100030000);
