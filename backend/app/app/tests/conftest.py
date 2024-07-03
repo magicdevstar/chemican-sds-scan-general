@@ -290,7 +290,6 @@ def create_superuser(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=True,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -329,7 +328,6 @@ def create_expired_unactivated_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=False,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -374,7 +372,6 @@ def create_halfways_unactivated_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=False,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -419,7 +416,6 @@ def create_recent_unactivated_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=False,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -461,7 +457,6 @@ def create_admin_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone=super_user_phone,
         position=super_user_position,
-        department=super_user_department,
         is_active=True,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -483,7 +478,6 @@ def create_bot_user(db: Session, worker_id):
         role_id=RoleId.ADMIN,
         phone="",
         position="",
-        department="",
         is_active=True,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -502,7 +496,6 @@ def create_deactivated_manager_user(db: Session, worker_id):
         email=manager_user_email,
         phone=manager_user_phone,
         position=manager_user_position,
-        department=manager_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.MANAGER,
@@ -524,7 +517,6 @@ def create_manager_user(db: Session, worker_id):
         email=manager_user_email,
         phone=manager_user_phone,
         position=manager_user_position,
-        department=manager_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.MANAGER,
@@ -546,7 +538,6 @@ def create_deactivated_supervisor_user(db: Session, worker_id):
         email=supervisor_user_email,
         phone=supervisor_user_phone,
         position=supervisor_user_position,
-        department=supervisor_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -568,7 +559,6 @@ def create_supervisor_user(db: Session, worker_id):
         email=supervisor_user_email,
         phone=supervisor_user_phone,
         position=supervisor_user_position,
-        department=supervisor_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -590,7 +580,6 @@ def create_supervisor_user2(db: Session, worker_id):
         email=supervisor_user2_email,
         phone=supervisor_user2_phone,
         position=supervisor_user2_position,
-        department=supervisor_user2_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -612,7 +601,6 @@ def create_deactivated_assistant_user(db: Session, worker_id):
         email=assistant_user_email,
         phone=assistant_user_phone,
         position=assistant_user_position,
-        department=assistant_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -634,7 +622,6 @@ def create_assistant_user(db: Session, worker_id):
         email=assistant_user_email,
         phone=assistant_user_phone,
         position=assistant_user_position,
-        department=assistant_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -656,7 +643,6 @@ def create_assistant_user2(db: Session, worker_id):
         email=assistant_user2_email,
         phone=assistant_user2_phone,
         position=assistant_user2_position,
-        department=assistant_user2_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -778,7 +764,6 @@ def create_deactivate_user(db: Session, worker_id):
         role_id=RoleId.USER_ADMIN,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        department=customer_company_user_department,
         is_active=False,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
@@ -832,7 +817,6 @@ def create_company_other_user(db: Session, worker_id):
         role_id=RoleId.USER_ADMIN,
         phone=customer_company_other_user_phone,
         position=customer_company_other_user_position,
-        department=customer_company_other_user_department,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
@@ -854,7 +838,6 @@ def create_other_company_user(db: Session, worker_id):
         role_id=RoleId.USER_ADMIN,
         phone=other_customer_company_user_phone,
         position=other_customer_company_user_position,
-        department=other_customer_company_user_department,
     )
     user = crud.user.create(db=db, obj_in=user_in)  # noqa: F841
     res = copy.deepcopy(user)
@@ -910,7 +893,6 @@ def create_sds_completed(db: Session, worker_id) -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -1161,7 +1143,6 @@ def create_sds_processed(db: Session, worker_id) -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -1429,7 +1410,6 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -1678,7 +1658,6 @@ def create_sdses_assort_done(db: Session, worker_id):
             replaced_name=customer_company_sds_name,
             timestamp=customer_company_sds_timestamp,
             created_by=customer_company_user_uuid,
-            created_department=customer_company_user_department,
             updated_by=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14),
             status_id=StatusId.ASSORT_DONE,
@@ -1946,7 +1925,6 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -2258,7 +2236,6 @@ def create_sds_first_check_processing_nodata(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -2315,7 +2292,6 @@ def create_sds_first_check_processing(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -2585,7 +2561,6 @@ def create_sds_before_assort(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -2640,7 +2615,6 @@ def create_sds_product_from_ai(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -2749,7 +2723,6 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -2850,7 +2823,6 @@ def create_sds_first_check_done(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -3120,7 +3092,6 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -3425,7 +3396,6 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
         name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -3730,7 +3700,6 @@ def create_sds_analisys_processed(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
@@ -3998,7 +3967,6 @@ def create_sds_uploading(db: Session, worker_id):
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -4060,7 +4028,6 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
         replaced_name=other_customer_company_sds_name,
         timestamp=other_customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-        created_department=customer_company_user_department,
         updated_by=other_customer_company_user_uuid,
         published_at=None,
         revised_at=None,

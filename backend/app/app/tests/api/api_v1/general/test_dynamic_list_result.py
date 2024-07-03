@@ -204,7 +204,6 @@ def test_export_dynamic_list_result(
         role_id=role_id,
         phone="03-1111-1111",
         position="-",
-        department="-",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -219,7 +218,6 @@ def test_export_dynamic_list_result(
         replaced_name="test.pdf",
         timestamp=19000000,
         created_by=user_uuid,
-        created_department="開発",
         updated_by=user_uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),

@@ -149,9 +149,12 @@ def request_dynamic_list(
         else:
             hubspot_url = "Error：詳細を確認してください"
 
+        department_names = []
+        for d in current_user.departments:
+            department_names.append(d.name)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {current_user.department}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}",  # noqa
+            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {','.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}",  # noqa
         )
 
         res = jsonable_encoder({"message": "success"})

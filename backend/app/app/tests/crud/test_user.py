@@ -41,8 +41,6 @@ def test_create_user(
     assert user.first_name == customer_company_user_first_name
     assert user.last_name == customer_company_user_last_name
     assert user.middle_name == customer_company_user_middle_name
-    # TODO: 正規化完了後に削除
-    assert user.department == ""
     assert user.position == customer_company_user_position
     assert user.phone == customer_company_user_phone
 
@@ -75,8 +73,6 @@ def test_authenticate_user(
     assert user.first_name == authenticated_user.first_name
     assert user.last_name == authenticated_user.last_name
     assert user.middle_name == authenticated_user.middle_name
-    # TODO: 正規化完了後に削除
-    assert user.department == ""
     assert user.position == authenticated_user.position
     assert user.phone == authenticated_user.phone
 
@@ -152,8 +148,6 @@ def test_get_by_email_success(
     assert user.first_name == create_user.first_name
     assert user.last_name == create_user.last_name
     assert user.middle_name == create_user.middle_name
-    # TODO: 正規化完了後に削除
-    assert user.department == ""
     assert user.departments[0].uuid == create_user.departments[0].uuid
     assert user.departments[0].name == create_user.departments[0].name
     assert user.position == create_user.position

@@ -69,8 +69,6 @@ def test_signup_success(
         assert user["deleted_at"] is None
         assert user["phone"] == customer_company_user_phone
         assert user["position"] == customer_company_user_position
-        # TODO: 正規化完了後に削除
-        assert user["department"] == ""
         assert user["departments"][0]["name"] == customer_company_user_department
 
     user = crud.user.get_by_email(db, email=email)
