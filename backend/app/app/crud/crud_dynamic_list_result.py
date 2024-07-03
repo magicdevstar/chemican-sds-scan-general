@@ -136,7 +136,6 @@ class CRUDDynamicListResult(
         created_at_end_date: str = "",
         updated_at_start_date: str = "",
         updated_at_end_date: str = "",
-        status_id_list: list[int] = StatusId.to_list(),
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
@@ -166,9 +165,6 @@ class CRUDDynamicListResult(
                 DynamicListResult.deleted_at.is_(None),
             )
         )
-
-        if status_id_list:
-            query = query.filter(Sds.status_id.in_(status_id_list))
 
         if user_id_list:
             query = query.filter(Sds.created_by.in_(user_id_list))
