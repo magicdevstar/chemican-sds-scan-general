@@ -2280,11 +2280,13 @@ def create_company_tag(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    name: str = Body(""),
-    extra: str = Body(""),
+    update_data: schemas.tag.TagUpdateRequest = Body(...),
     has_permission=Depends(deps.has_tag_create_permission),
 ) -> Any:
     try:
+        name = update_data.name
+        color = update_data.color
+
         tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
         if tag:
             return JSONResponse(
@@ -2295,6 +2297,7 @@ def create_company_tag(
         tag = crud.tag.get_by_name(db, name=name, company_id=company_id)
         if tag:
             tag.deleted_at = None
+            tag.color = color
             db.commit()
             tag_response = schemas.tag.TagResponse(
                 company_id=tag.company_id,
@@ -2308,7 +2311,8 @@ def create_company_tag(
 
         tag_in = TagCreate(
             company_id=company_id,
-            name=name
+            name=name,
+            color=color
         )
         tag = crud.tag.create(db, obj_in=tag_in)
 
@@ -2317,6 +2321,7 @@ def create_company_tag(
         tag_response = schemas.tag.TagResponse(
             company_id=tag.company_id,
             name=tag.name,
+            color=tag.color,
             id=tag.id,
             created_at=tag.created_at,
             updated_at=tag.updated_at,
@@ -2380,11 +2385,12 @@ def update_tag(
 ) -> Any:
     try:
         name = update_data.name
+        color = update_data.color
         tag = crud.tag.get_by_id(db, id=id)
         if tag is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        tag = crud.tag.update(db, id=id, name=name)
+        tag = crud.tag.update(db, id=id, name=name, color=color)
 
         db.commit()
 
