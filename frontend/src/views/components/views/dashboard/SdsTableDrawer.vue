@@ -22,8 +22,7 @@
         <v-icon>mdi-close</v-icon>
       </v-btn>
       <v-toolbar-title class="content-title">
-        <span v-if="isEditing">SDS編集</span>
-        <span v-else>{{ name }}</span>
+        <span>{{ name }}</span>
       </v-toolbar-title>
       <v-btn icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
         <v-icon>mdi-chevron-left</v-icon>
@@ -158,6 +157,7 @@
                 :can-export-create-simple-count-v3="
                   canExportCreateSimpleCountV3
                 "
+                @update:name="updateName"
                 @update:note="updateNote"
                 @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                 @update:assessedAt="updateAssessedAt"
@@ -173,8 +173,6 @@
             <template #title> 0. 基礎情報 </template>
             <template #content>
               <SdsTableSection0
-                :uuid="uuid"
-                :name="name"
                 :created-at="createdAt"
                 :published-at="publishedAt"
                 :revised-at="revisedAt"
@@ -186,7 +184,6 @@
                 :status-list="statusList"
                 :product-index.sync="productIndex"
                 :products="products"
-                @update:name="updateName"
                 @update:publishedAt="updatePublishedAt"
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
