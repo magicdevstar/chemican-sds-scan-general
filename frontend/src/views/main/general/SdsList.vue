@@ -547,7 +547,6 @@
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
       :name.sync="activeSds.name"
-      :check="activeSds.check"
       :products.sync="activeSds.sds_products"
       :note.sync="activeSds.note"
       :admin-note="activeSds.admin_note"
@@ -566,7 +565,7 @@
       :assistant-log-cross-checks="activeSds.assistant_log_cross_checks"
       :file-tags="activeSds.tags"
       :departments.sync="sds.departments"
-      :companyDepartments="companyDepartments"
+      :company-departments="companyDepartments"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -625,7 +624,7 @@ import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
-import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
+import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { FilterCriteria } from '@/lib/filterCriteria';
 import { MAX_LIMIT } from '@/lib/constant';
@@ -664,8 +663,6 @@ import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { NewSds } from '@/lib/constructor/model/general/sds';
-
-const DefaultSds = { ...NewSds, check: false };
 
 export default defineComponent({
   components: {
@@ -751,7 +748,7 @@ export default defineComponent({
       sds_id: '',
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
-    const activeSds = ref<SdsTable>(DefaultSds);
+    const activeSds = ref<Sds>(NewSds);
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
     const statusTextList: Array<string> = Array.from(
       new Set(selectableStatusList.map((status) => status.groupId))
@@ -781,7 +778,6 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
-      updateCompanyTag,
       deleteCompanySdses,
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
@@ -863,7 +859,7 @@ export default defineComponent({
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
-        activeSds.value = DefaultSds;
+        activeSds.value = NewSds;
       }
     });
 
@@ -896,12 +892,12 @@ export default defineComponent({
       page.value = 1;
     };
 
-    const showSdsDetail = async (item: any, index: number): Promise<void> => {
+    const showSdsDetail = async (item: SdsTable, index: number): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
-      activeSds.value = item;
+      activeSds.value = sds.value;
       isLoadingSds.value = true;
 
       canExportCreateSimpleCount.value = 0;
@@ -1075,7 +1071,7 @@ export default defineComponent({
 
     const doUpdateCompanySds = async (
       sdsId: string,
-      data: SdsTable,
+      data: Sds,
       tags: TagResponse[],
       departments: Department[]
     ): Promise<void> => {
