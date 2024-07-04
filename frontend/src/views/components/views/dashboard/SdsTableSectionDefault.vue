@@ -440,7 +440,7 @@ const props = defineProps({
     default: null,
   },
   lastCrossCheckEndedAt: {
-    type: DateTime,
+    type: String,
     default: null,
   },
   publishedAt: {
@@ -547,7 +547,7 @@ const calcName = computed({
   get: (): string => {
     return props.name;
   },
-  set: (e : string): void => {
+  set: (e: string): void => {
     const fileNameWithoutExtension = e.replace(patternExtractFileExtension, '');
 
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
