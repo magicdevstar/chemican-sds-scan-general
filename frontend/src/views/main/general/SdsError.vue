@@ -135,7 +135,6 @@
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
       :name.sync="activeSds.name"
-      :check="activeSds.check"
       :products.sync="activeSds.sds_products"
       :note.sync="activeSds.note"
       :admin-note.sync="activeSds.admin_note"
@@ -147,9 +146,10 @@
       :material-form-items="[]"
       :cas-form-items="[]"
       :file-tags="activeSds.tags"
-      :departments="activeSds.departments"
-      :supplierConfirmedAt.sync="activeSds.supplier_confirmed_at"
-      :assessedAt.sync="activeSds.assessed_at"
+      :departments.sync="activeSds.departments"
+      :company-departments="companyDepartments"
+      :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
+      :assessed-at.sync="activeSds.assessed_at"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -213,6 +213,7 @@ import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableReconfirmation.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -311,6 +312,8 @@ export default defineComponent({
       comment: '',
       sds_id: '',
     });
+    const { getCompanyDepartments, companyDepartments } =
+      useDepartmentComposable();
 
     watch(allSdsCheck, (next) => {
       reconfirmationSds.value.forEach((row) => (row.check = next));
@@ -426,7 +429,8 @@ export default defineComponent({
         sds.assistant_log_cannot_analysis &&
         sds.assistant_log_cannot_analysis.length > 0
       ) {
-        const recentCannotAnalysis = sds.assistant_log_cannot_analysis.reverse()[0];
+        const recentCannotAnalysis =
+          sds.assistant_log_cannot_analysis.reverse()[0];
         comment = recentCannotAnalysis.comment;
         comment_created_at = recentCannotAnalysis.created_at;
       } else if (
@@ -434,8 +438,8 @@ export default defineComponent({
         sds.assistant_log_reconfirmation &&
         sds.assistant_log_reconfirmation.length > 0
       ) {
-
-        const recentReconfirmation = sds.assistant_log_reconfirmation.reverse()[0];
+        const recentReconfirmation =
+          sds.assistant_log_reconfirmation.reverse()[0];
         comment = recentReconfirmation.comment;
         comment_created_at = recentReconfirmation.created_at;
       }
@@ -623,6 +627,7 @@ export default defineComponent({
       await fetchCompanySdses();
       await fetchCompanySdsesCount();
       await fetchCompanySdsesCountWithCondition();
+      await getCompanyDepartments();
     });
 
     return {
@@ -666,6 +671,7 @@ export default defineComponent({
       closeReanalysisSdsModal,
       reanalysisSdsComment,
       reanalysisSds,
+      companyDepartments,
     };
   },
 });
