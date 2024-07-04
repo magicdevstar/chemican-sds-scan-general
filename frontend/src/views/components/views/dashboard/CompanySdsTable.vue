@@ -6,7 +6,7 @@
     <v-data-table class="shades transparent custom-data-table" :headers="headers" :items="safetyDataSheets"
       :items-per-page="itemsPerPage" dense ref="dataTable" :page="page" :server-items-length="total"
       :loading="isLoading" @update:page="updatePage" @update:items-per-page="updateItemsPerPage"
-      :footer-props="footerProps">
+      :footer-props="footerProps" fixed-header>
 
       <template v-slot:header.check>
         <v-simple-checkbox :indeterminate="allSdsCheck" :value="allSdsCheck" @input="updateAllSdsCheck" />
@@ -478,13 +478,16 @@ watch(
 onMounted(() => {
   nextTick(() => {
     document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+    document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
+    document.querySelector('thead').style.position = 'sticky';
+    document.querySelector('thead').style.zIndex = 999;
     document.onscroll = function(){
       const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
-      if(table_top < 64){
-        console.log("dadafasf");
+      if(table_top < 72){
+        document.querySelector('thead').style.top = (72-table_top)+"px";
+      }else{
+        document.querySelector('thead').style.top = 0+"px";
       }
-      
-
     }
     const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
     if (dataTableElement) {
@@ -550,7 +553,8 @@ function synchronizeScroll() {
     const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
     if (dataTableElement) {
       // Set the width of div2 to match the total content width of the data table
-      const dataTableContentWidth = dataTableElement.scrollWidth;
+      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
+      
       div2.style.width = `${dataTableContentWidth}px`;
       tableWrapper.onscroll = function () {
         wrapper2.scrollLeft = tableWrapper.scrollLeft;
@@ -561,6 +565,13 @@ function synchronizeScroll() {
       };
     }
   }
+
+  dataTableElement.addEventListener('resize', () => {
+    const dataTableContentWidth = dataTableElement.scrollWidth;
+    div2.style.width = `${dataTableContentWidth}px`;
+    console.log(dataTableContentWidth);
+  });
+  
 };
 
 onMounted(async () => {
@@ -629,15 +640,17 @@ onMounted(async () => {
 #wrapper2 {
   width: 100%;
   overflow-x: scroll;
-  overflow-y: hidden;
+  overflow-y: hidden!important;
   scrollbar-width: thin;
-  top: 64px;
+  top: 60px;
+  position:sticky;
   z-index: 4;
 }
 
 #div2 {
   height: 1px;
   overflow-x: scroll;
+  background-color:white;
 }
 
 .width-scroll {
