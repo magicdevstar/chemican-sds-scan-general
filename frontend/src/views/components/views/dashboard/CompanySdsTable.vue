@@ -110,9 +110,10 @@
       <template #[`item.tags`]="{ item }">
         <div>
           <span style="display: none;">{{ isChange }}</span>
-          <v-chip class="my-1 mx-1"  :style="{ backgroundColor: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 0.24)`, 
-            color: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 1)`,borderRadius: '4px'  }"  v-for="(tag, index) in item.tags" :key="index"
-            density="compact" size="x-small" small rounded>
+          <v-chip class="my-1 mx-1" :style="{
+            backgroundColor: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 0.24)`,
+            color: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 1)`, borderRadius: '4px'
+          }" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small" small rounded>
             {{ getJoinedTagName(tag.id) }}
           </v-chip>
         </div>
@@ -154,7 +155,7 @@
                   : 'action-icon'
                   }`" v-bind="attrs" v-on="on"
                   @click.stop="exportCreateSimple(item.uuid)">mdi-file-document-check-outline</v-icon>
-                  <span>v2.5.1</span>
+                <span>v2.5.1</span>
               </template>
               <span>CREATE SIMPLE v2.5.1を出力{{
                 !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
@@ -193,6 +194,7 @@ import { PropType, computed, ref, watch, nextTick, onMounted } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
+import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { Tag } from '@/interfaces/model/general/tag';
@@ -457,22 +459,19 @@ const getClassFromTag = (index: number): String => {
   return 'tag-style-class-2';
 };
 
-
-
 const dataTable = ref(null);
 
 watch(
-  () => [props.isChange, props.isLoading], // Watch both isChange and isLoading
-  ([newIsChange, newIsLoading]) => { // Destructure the new values
+  () => [props.isChange, props.isLoading],
+  ([newIsChange, newIsLoading]) => {
     isChange.value = newIsChange;
-    // If loading has ended, call synchronizeScroll
     if (!newIsLoading) {
       nextTick(() => {
         synchronizeScroll();
       });
     }
   },
-  { immediate: true, flush: 'sync' } // Options
+  { immediate: true, flush: 'sync' }
 );
 
 onMounted(() => {
@@ -480,70 +479,22 @@ onMounted(() => {
     document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
     document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
     document.querySelector('thead').style.position = 'sticky';
-    document.querySelector('thead').style.zIndex = 999;
-    document.onscroll = function(){
+    document.querySelector('thead').style.zIndex = 5;
+
+    document.onscroll = function () {
       const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
-      if(table_top < 72){
-        document.querySelector('thead').style.top = (72-table_top)+"px";
-      }else{
-        document.querySelector('thead').style.top = 0+"px";
+      if (table_top < 72) {
+        document.querySelector('thead').style.top = (72 - table_top) + "px";
+      } else {
+        document.querySelector('thead').style.top = 0 + "px";
       }
     }
-    const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
-    if (dataTableElement) {
-      const theadElement = dataTableElement.querySelector('thead');
-      if (theadElement) {
-        const wrapper2 = document.querySelector('#wrapper2');
-        const wrapper2Height = 32;
-      }
-    }
+
     synchronizeScroll();
   });
 });
 
-function getTagColor(colorCode: number){
-  switch (colorCode) {
-    case 1:
-      return '244,67,54';
-    case 2:
-      return '233,30,99';
-    case 3:
-      return '156,39,176';
-    case 4:
-      return '103,58,183';
-    case 5:
-      return '63,81,181';
-    case 6:
-      return '25,118,210';
-    case 7:
-      return '2,136,209';
-    case 8:
-      return '0,131,143';
-    case 9:
-      return '0,121,107';
-    case 10:
-      return '46,125,50';
-    case 11:
-      return '104,159,56';
-    case 12:
-      return '175,180,43';
-    case 13:
-      return '253,216,53';
-    case 14:
-      return '255,179,0';
-    case 15:
-      return '245,124,0';
-    case 16:
-      return '255,87,34';
-    case 17:
-      return '121,85,72';
-    case 18:
-      return '96,125,139';
-    default:
-      return '0,150,136';
-  }
-}
-function synchronizeScroll() {
+const synchronizeScroll = () => {
 
   const tableWrapper = document.querySelector('.v-data-table__wrapper');
   const wrapper2 = document.querySelector('#wrapper2');
@@ -552,9 +503,8 @@ function synchronizeScroll() {
   if (tableWrapper && wrapper2 && div2) {
     const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
     if (dataTableElement) {
-      // Set the width of div2 to match the total content width of the data table
       const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
-      
+
       div2.style.width = `${dataTableContentWidth}px`;
       tableWrapper.onscroll = function () {
         wrapper2.scrollLeft = tableWrapper.scrollLeft;
@@ -565,13 +515,11 @@ function synchronizeScroll() {
       };
     }
   }
-
   dataTableElement.addEventListener('resize', () => {
     const dataTableContentWidth = dataTableElement.scrollWidth;
     div2.style.width = `${dataTableContentWidth}px`;
-    console.log(dataTableContentWidth);
   });
-  
+
 };
 
 onMounted(async () => {
@@ -579,8 +527,8 @@ onMounted(async () => {
   selectableTags.value = tags;
 });
 </script>
-<style scoped lang="scss">
 
+<style scoped lang="scss">
 .custom-divider {
   border-right: 2px solid #ff0000;
 }
@@ -640,21 +588,20 @@ onMounted(async () => {
 #wrapper2 {
   width: 100%;
   overflow-x: scroll;
-  overflow-y: hidden!important;
+  overflow-y: hidden !important;
   scrollbar-width: thin;
   top: 60px;
-  position:sticky;
+  position: sticky;
   z-index: 4;
 }
 
 #div2 {
   height: 1px;
   overflow-x: scroll;
-  background-color:white;
+  background-color: white;
 }
 
 .width-scroll {
   width: auto;
 }
-
 </style>

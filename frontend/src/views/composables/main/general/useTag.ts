@@ -1,4 +1,4 @@
-import { ref, reactive } from 'vue';
+import { ref } from 'vue';
 
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
