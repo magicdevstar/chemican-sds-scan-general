@@ -815,6 +815,10 @@ const updateSupplierConfirmedAt = (e: string | null) => {
   emits('update:supplierConfirmedAt', e);
 };
 
+const updateAssessedAt = (e: string | null) => {
+  emits('update:assessedAt', e);
+};
+
 const showPrevSds = () => {
   emits('showPrevSds');
 };
@@ -952,10 +956,6 @@ const updatePublishedAt = (e: string | null) => {
 
 const updateRevisedAt = (e: string | null) => {
   emits('update:revisedAt', e);
-};
-
-const updateAssessedAt = (e: string | null) => {
-  emits('update:assessedAt', e);
 };
 
 const updateStatusId = (e: number) => {
