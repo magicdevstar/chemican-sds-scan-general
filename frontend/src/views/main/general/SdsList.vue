@@ -553,6 +553,7 @@
       :sds-section8-list.sync="activeSds.sds_section8_list"
       :un-number.sync="activeSds.sds_section14.un_number"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
+      :assessed-at.sync="activeSds.assessed_at"
       :has-prev-sds="hasPrevSds"
       :has-next-sds="hasNextSds"
       :product-form-items.sync="productFormItems"
@@ -780,7 +781,8 @@ export default defineComponent({
       updateCompanySds,
       deleteCompanySdses,
     } = useSdsComposable();
-    const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
+    const { getCompanyDepartments, companyDepartments } =
+      useDepartmentComposable();
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -892,7 +894,10 @@ export default defineComponent({
       page.value = 1;
     };
 
-    const showSdsDetail = async (item: SdsTable, index: number): Promise<void> => {
+    const showSdsDetail = async (
+      item: SdsTable,
+      index: number
+    ): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
 
@@ -1514,16 +1519,24 @@ export default defineComponent({
     };
 
     const statusLabel = computed(() => {
-      return tempfilterCriteria.value.statusGroupId.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.statusGroupId.length === 0
+        ? '選択してください'
+        : '';
     });
     const uploadUsersLabel = computed(() => {
-      return tempfilterCriteria.value.uploadUsers.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.uploadUsers.length === 0
+        ? '選択してください'
+        : '';
     });
     const tagsLabel = computed(() => {
-      return tempfilterCriteria.value.tags.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.tags.length === 0
+        ? '選択してください'
+        : '';
     });
     const departmentsLabel = computed(() => {
-      return tempfilterCriteria.value.departments.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.departments.length === 0
+        ? '選択してください'
+        : '';
     });
 
     const filteredUsers = computed(() => {
