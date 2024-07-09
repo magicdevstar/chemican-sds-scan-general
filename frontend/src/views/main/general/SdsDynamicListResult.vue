@@ -84,9 +84,9 @@
             <div class="d-flex flex-row align-end fill-height">
               <v-btn
                 :disabled="!hasPermission(P.CHECK_LIST_EXPORT)"
-                @click="exportDynamicListResults"
                 class="ml-5 custom-form-item"
                 outlined
+                @click="exportDynamicListResults"
               >
                 一括エクスポート
               </v-btn>
@@ -316,9 +316,9 @@
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">PDF名</span>
                       <v-text-field
+                        v-model="tempfilterCriteria.pdfName"
                         class="pt-2 pb-2"
                         type="plain"
-                        v-model="tempfilterCriteria.pdfName"
                         outlined
                         dense
                       ></v-text-field>
@@ -326,9 +326,9 @@
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">製品名</span>
                       <v-text-field
+                        v-model="tempfilterCriteria.productName"
                         class="pt-2 pb-2"
                         type="plain"
-                        v-model="tempfilterCriteria.productName"
                         outlined
                         dense
                       ></v-text-field>
@@ -336,9 +336,9 @@
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">メモ</span>
                       <v-text-field
+                        v-model="tempfilterCriteria.note"
                         class="pt-2 pb-2"
                         type="plain"
-                        v-model="tempfilterCriteria.note"
                         outlined
                         dense
                       ></v-text-field>
@@ -346,9 +346,9 @@
                     <v-col cols="3" class="p-2">
                       <span class="subtitle-2">要因</span>
                       <v-text-field
+                        v-model="tempfilterCriteria.cause"
                         class="pt-2 pb-2"
                         type="plain"
-                        v-model="tempfilterCriteria.cause"
                         outlined
                         dense
                       ></v-text-field>
@@ -364,18 +364,18 @@
                           v-model="isDialogVisibleRevisedAtStartDate"
                           width="290px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
+                          <template #activator="{ on, attrs }">
                             <v-text-field
-                              append-icon="mdi-calendar"
                               v-model="tempfilterCriteria.revisedAtStartDate"
+                              append-icon="mdi-calendar"
                               v-bind="attrs"
-                              v-on="on"
                               outlined
                               dense
                               clearable
                               readonly
-                              @change="saveDate(1)"
                               class="ml-2 h-10"
+                              v-on="on"
+                              @change="saveDate(1)"
                             ></v-text-field>
                           </template>
                           <v-date-picker
@@ -399,18 +399,18 @@
                           v-model="isDialogVisibleRevisedAtEndDate"
                           width="290px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
+                          <template #activator="{ on, attrs }">
                             <v-text-field
-                              append-icon="mdi-calendar"
                               v-model="tempfilterCriteria.revisedAtEndDate"
+                              append-icon="mdi-calendar"
                               v-bind="attrs"
-                              v-on="on"
                               outlined
                               dense
                               clearable
                               readonly
-                              @change="saveDate(2)"
                               class="ml-2 h-10"
+                              v-on="on"
+                              @change="saveDate(2)"
                             ></v-text-field>
                           </template>
                           <v-date-picker
@@ -437,18 +437,18 @@
                           v-model="isDialogVisibleCreatedAtStartDate"
                           width="290px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
+                          <template #activator="{ on, attrs }">
                             <v-text-field
-                              append-icon="mdi-calendar"
                               v-model="tempfilterCriteria.createdAtStartDate"
+                              append-icon="mdi-calendar"
                               v-bind="attrs"
-                              v-on="on"
                               outlined
                               dense
                               clearable
                               readonly
-                              @change="saveDate(3)"
                               class="ml-2 h-10"
+                              v-on="on"
+                              @change="saveDate(3)"
                             ></v-text-field>
                           </template>
                           <v-date-picker
@@ -472,18 +472,18 @@
                           v-model="isDialogVisibleCreatedAtEndDate"
                           width="290px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
+                          <template #activator="{ on, attrs }">
                             <v-text-field
-                              append-icon="mdi-calendar"
                               v-model="tempfilterCriteria.createdAtEndDate"
+                              append-icon="mdi-calendar"
                               v-bind="attrs"
-                              v-on="on"
                               outlined
                               dense
                               clearable
                               readonly
-                              @change="saveDate(4)"
                               class="ml-2 h-10"
+                              v-on="on"
+                              @change="saveDate(4)"
                             ></v-text-field>
                           </template>
                           <v-date-picker
@@ -510,18 +510,18 @@
                           v-model="isDialogVisibleUpdatedAtStartDate"
                           width="290px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
+                          <template #activator="{ on, attrs }">
                             <v-text-field
-                              append-icon="mdi-calendar"
                               v-model="tempfilterCriteria.updatedAtStartDate"
+                              append-icon="mdi-calendar"
                               v-bind="attrs"
-                              v-on="on"
                               outlined
                               dense
                               clearable
                               readonly
-                              @change="saveDate(5)"
                               class="ml-2 h-10"
+                              v-on="on"
+                              @change="saveDate(5)"
                             ></v-text-field>
                           </template>
                           <v-date-picker
@@ -545,18 +545,18 @@
                           v-model="isDialogVisibleUpdatedAtEndDate"
                           width="290px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
+                          <template #activator="{ on, attrs }">
                             <v-text-field
-                              append-icon="mdi-calendar"
                               v-model="tempfilterCriteria.updatedAtEndDate"
+                              append-icon="mdi-calendar"
                               v-bind="attrs"
-                              v-on="on"
                               outlined
                               dense
                               clearable
                               readonly
-                              @change="saveDate(6)"
                               class="ml-2 h-10"
+                              v-on="on"
+                              @change="saveDate(6)"
                             ></v-text-field>
                           </template>
                           <v-date-picker
@@ -673,50 +673,48 @@
           :sort-state="sortState"
           :on-click-product-name="onClickProductName"
           :toggle-sort="toggleSort"
-          :itemsPerPage.sync="limit"
+          :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
-          :safetyDataSheets.sync="companyFiles"
-          :isLoading="isLoadingSdses"
+          :safety-data-sheets.sync="companyFiles"
+          :is-loading="isLoadingSdses"
           :active-sds="activeSds"
           @showSdsDetail="showSdsDetail"
-          @fetchItems="fetchDynamicListResults"
         />
       </div>
     </v-main>
     <SdsTableDrawer
       v-if="showSdsDetailView"
-      :isEditing.sync="isEditing"
-      :isLoadingSds="isLoadingSds"
-      :statusList="statusList"
-      :showSdsDetailView.sync="showSdsDetailView"
+      :is-editing.sync="isEditing"
+      :is-loading-sds="isLoadingSds"
+      :status-list="statusList"
+      :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :uuid="sds.uuid"
-      :statusId.sync="sds.status_id"
-      :publishedAt.sync="sds.published_at"
-      :revisedAt.sync="sds.revised_at"
-      :createdAt="sds.created_at"
-      :updatedAt="sds.updated_at"
-      :supplierConfirmedAt.sync="sds.supplier_confirmed_at"
-      :assessedAt.sync="sds.assessed_at"
+      :status-id.sync="sds.status_id"
+      :published-at.sync="sds.published_at"
+      :revised-at.sync="sds.revised_at"
+      :created-at="sds.created_at"
+      :updated-at="sds.updated_at"
+      :supplier-confirmed-at.sync="sds.supplier_confirmed_at"
+      :assessed-at.sync="sds.assessed_at"
       :name.sync="sds.name"
-      :check="sds.check"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
-      :adminNote="sds.admin_note"
-      :sdsSection8List.sync="sds.sds_section8_list"
-      :unNumber.sync="sds.sds_section14.un_number"
-      :hasPrevSds="hasPrevSds"
-      :hasNextSds="hasNextSds"
-      :productFormItems.sync="productFormItems"
-      :materialFormItems.sync="materialFormItems"
-      :casFormItems.sync="casFormItems"
-      :canExportCreateSimpleCount.sync="canExportCreateSimpleCount"
-      :canExportCreateSimpleCountV3.sync="canExportCreateSimpleCountV3"
-      :dynamicLists="dynamicLists"
-      :dynamicListResult="sds.dynamic_list_result"
-      :assistantLogCrossChecks="sds.assistant_log_cross_checks"
-      :fileTags="sds.tags"
+      :admin-note="sds.admin_note"
+      :sds-section8-list.sync="sds.sds_section8_list"
+      :un-number.sync="sds.sds_section14.un_number"
+      :has-prev-sds="hasPrevSds"
+      :has-next-sds="hasNextSds"
+      :product-form-items.sync="productFormItems"
+      :material-form-items.sync="materialFormItems"
+      :cas-form-items.sync="casFormItems"
+      :can-export-create-simple-count.sync="canExportCreateSimpleCount"
+      :can-export-create-simple-count-v3.sync="canExportCreateSimpleCountV3"
+      :dynamic-lists="dynamicLists"
+      :dynamic-list-result="sds.dynamic_list_result"
+      :assistant-log-cross-checks="sds.assistant_log_cross_checks"
+      :file-tags="sds.tags"
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       @showPrevSds="showPrevSds"
@@ -734,7 +732,7 @@
       @deleteDynamicListResult="deleteDynamicListResult"
     />
     <DownloadProgress
-      :dialogShow="dialogShow"
+      :dialog-show="dialogShow"
       @cancelExportCreateSimple="cancelExportCreateSimple"
     />
     <v-dialog v-model="reanalysisSdsModalShow" width="500">
@@ -837,7 +835,7 @@ export default defineComponent({
       next();
     }
   },
-  setup(props) {
+  setup() {
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
     const nextUpdateDate = () => {
@@ -871,7 +869,6 @@ export default defineComponent({
     const casFormItems = ref<Array<FormItem>>([]);
     const page = ref<number>(1);
     const limit = ref<number>(50);
-    const allStatusIdList = StatusId.values();
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
@@ -987,7 +984,8 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
-    const { getCompanyDepartments, companyDepartments } = useDepartmentComposable();
+    const { getCompanyDepartments, companyDepartments } =
+      useDepartmentComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -1033,10 +1031,12 @@ export default defineComponent({
       await doFetchCompanySds(reanalysisSdsComment.value.sds_id);
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     watch(allSdsCheck, (next, prev) => {
       sdses.value.forEach((row) => (row.check = next));
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     watch(showSdsDetailView, (next, prev) => {
       if (next === false) {
         activeSds.value = undefined;
@@ -1076,7 +1076,7 @@ export default defineComponent({
       keywordList.value = [];
     };
 
-    const showSdsDetail = async (item: any, index: number): Promise<void> => {
+    const showSdsDetail = async (item: Sds, index: number): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
 
@@ -1137,7 +1137,7 @@ export default defineComponent({
     };
 
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
-      const res = await fetchCompanySds({
+      await fetchCompanySds({
         sdsId: sdsId,
         companyId: store.state.main.company.uuid,
       });
@@ -1145,7 +1145,7 @@ export default defineComponent({
 
     const doFetchCompanyUploadUsers = async (): Promise<void> => {
       //fetch users from the same company with the current user
-      const res = await fetchCompanyUploadUsers({
+      await fetchCompanyUploadUsers({
         companyId: store.state.main.company.uuid,
       });
     };
@@ -1153,7 +1153,7 @@ export default defineComponent({
     const doFetchCompanySdses = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
-      const res = await fetchCompanySdses({
+      await fetchCompanySdses({
         limit: limit.value,
         page: page.value - 1,
         keywordList: keywordList.value,
@@ -1179,7 +1179,7 @@ export default defineComponent({
     const doFetchCompanySdsesCountWithCondition = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
-      const res = await fetchCompanySdsesCountWithCondition({
+      await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         keywordList: keywordList.value,
         statusIdList: statusIdList.value,
@@ -1191,7 +1191,7 @@ export default defineComponent({
     const doFetchCompanySdsesCount = async (): Promise<void> => {
       isLoadingSdses.value = true;
 
-      const res = await fetchCompanySdsesCount({
+      await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
         keywordList: keywordList.value,
       });
@@ -1214,7 +1214,7 @@ export default defineComponent({
     const doDeleteCompanySdses = async (): Promise<void> => {
       const checkedFileList = sdses.value.filter((row) => row.check === true);
 
-      const res = await deleteCompanySdses({
+      await deleteCompanySdses({
         companyId: store.state.main.company.uuid,
         form: {
           sds_uuid_list: checkedFileList.map((x) => x.uuid),
@@ -1250,7 +1250,7 @@ export default defineComponent({
       const params = new URLSearchParams(location.href.split('?')[1]);
       const isExport = params.get('export');
 
-      if (!!isExport) {
+      if (isExport) {
         const link = document.createElement('a');
         const bucket = params.get('bucket');
         const companyId = params.get('companyId');
@@ -1266,7 +1266,7 @@ export default defineComponent({
         const urlSearchParam = new URLSearchParams(query).toString();
         const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}?${urlSearchParam}`;
         link.href = url;
-        link.download = `SDS一覧.xlsx`;
+        link.download = 'SDS一覧.xlsx';
         link.click();
       }
     };
@@ -1780,13 +1780,19 @@ export default defineComponent({
     });
 
     const uploadUsersLabel = computed(() => {
-      return tempfilterCriteria.value.uploadUsers.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.uploadUsers.length === 0
+        ? '選択してください'
+        : '';
     });
     const tagsLabel = computed(() => {
-      return tempfilterCriteria.value.tags.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.tags.length === 0
+        ? '選択してください'
+        : '';
     });
     const departmentsLabel = computed(() => {
-      return tempfilterCriteria.value.departments.length === 0 ? '選択してください' : '';
+      return tempfilterCriteria.value.departments.length === 0
+        ? '選択してください'
+        : '';
     });
 
     const filteredTags = computed(() => {

@@ -277,7 +277,7 @@
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, onMounted, ref, watch } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
@@ -355,7 +355,7 @@ const props = defineProps({
     default: false,
   },
   activeSds: {
-    type: Object as PropType<SdsTable>,
+    type: Object as PropType<Sds>,
     default: undefined,
   },
   sortState: {
