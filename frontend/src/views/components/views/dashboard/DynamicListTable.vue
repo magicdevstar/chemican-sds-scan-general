@@ -12,11 +12,28 @@
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
       :footer-props="footerProps"
     >
+      <template #[`header.check`]>
+        <v-simple-checkbox
+          :indeterminate="isIndeterminate"
+          :value="isAllChecked"
+          @input="handleClickAllCheck"
+        />
+      </template>
       <template v-slot:item="{ item }">
         <tr
           @click="item.total !== 0 ? navigate(item.id) : null"
           :class="{ 'pointer-cursor': item.total !== 0 }"
         >
+          <td
+            :style="{
+              padding: '20px 16px !important',
+            }"
+          >
+            <v-simple-checkbox
+              :value="checkedDynamicListIds.includes(item.id)"
+              @input="handleCheckDynamicLists(item.id, $event)"
+            />
+          </td>
           <td
             :style="{
               paddingTop: '20px !important',
@@ -62,7 +79,12 @@
               paddingBottom: '20px !important',
             }"
           >
-            {{ formatToDate(item.updated_at) }}
+            <div>{{ formatToDate(item.updated_at) }}</div>
+            <div>
+              <v-chip v-if="!item.is_query_ready" class="chip" outlined small>作成中</v-chip>
+              <v-chip v-else-if="item.suspended_at !== null" class="chip" color="error" small>更新中止</v-chip>
+              <v-chip v-else color="primary" class="chip" small>作成済み</v-chip>
+            </div>
           </td>
           <td
             :style="{
@@ -89,7 +111,7 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { DateTime } from 'luxon';
-import { PropType, computed } from 'vue';
+import { PropType, computed, ref } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
@@ -101,6 +123,8 @@ export interface DynamicList {
   created_user?: CreatedUser;
   total: number;
   updated_at: string;
+  suspended_at: string | null;
+  is_query_ready: boolean;
   id: number;
 }
 
@@ -133,6 +157,35 @@ const emits = defineEmits<{
   (e: 'fetchItems'): void;
 }>();
 
+const checkedDynamicListIds = ref<number[]>([]);
+
+const isAllChecked = computed(() => {
+  if (props.dynamicLists.length === 0) {
+    return false;
+  }
+  return checkedDynamicListIds.value.length === props.dynamicLists.length;
+});
+
+const isIndeterminate = computed(() => {
+  return checkedDynamicListIds.value.length > 0 && checkedDynamicListIds.value.length < props.dynamicLists.length;
+});
+
+const handleClickAllCheck = (checked: boolean) => {
+  checkedDynamicListIds.value = checked
+    ? props.dynamicLists.map((item: DynamicList) => item.id)
+    : [];
+};
+
+const handleCheckDynamicLists = (id: number, checked: boolean) => {
+  if (checked) {
+    checkedDynamicListIds.value.push(id);
+    return;
+  }
+  checkedDynamicListIds.value = checkedDynamicListIds.value.filter(
+    (item) => item !== id
+  );
+};
+
 const updatePage = (e: number) => {
   emits('update:page', e);
 };
@@ -146,6 +199,7 @@ const fetchItems = () => {
 };
 
 const headers = [
+  { text: '', value: 'check', sortable: false, width: '30px' },
   {
     text: 'リスト名',
     sortable: false,
@@ -243,5 +297,12 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 ::v-deep .v-data-table__wrapper tbody .pointer-cursor {
   cursor: pointer;
+}
+.chip {
+  width: 98px;
+  text-align: center;
+  ::v-deep(.v-chip__content) {
+    margin: 0 auto;
+  }
 }
 </style>
