@@ -209,32 +209,9 @@ import { casNumberPattern } from '@/lib/regex';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { Tag } from '@/interfaces/model/general/tag';
 
-export interface CompanySds extends Sds {
-  check: boolean;
-}
-
-export interface CompanySdsDetail {
-  title: string;
-  items?: Array<CompanySdsDetailItem>;
-}
-export interface CompanySdsDetailItem {
-  type: string;
-  title: string;
-  text: string;
-}
-
-export interface SelectSdsItems {
-  items: Array<CompanySds>;
-  value: boolean;
-}
-export interface SelectSdsItem {
-  item: CompanySds;
-  value: boolean;
-}
-
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanySds>>,
+    type: Array as PropType<Array<SdsTable>>,
     default: () => [
       {
         id: 1,
@@ -277,7 +254,7 @@ const props = defineProps({
     default: false,
   },
   activeSds: {
-    type: Object as PropType<SdsTable>,
+    type: Object as PropType<Sds>,
     default: undefined,
   },
   sortState: {
@@ -313,9 +290,8 @@ const isChange = ref(0);
 const selectableTags = ref<Tag[]>([]);
 
 const emits = defineEmits<{
-  (e: 'showSdsDetail', item: CompanySds, index: number): void;
-  (e: 'itemSelected', event: SelectSdsItem): void;
-  (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
+  (e: 'showSdsDetail', item: SdsTable, index: number): void;
+  (e: 'update:safetyDataSheets', event: Array<SdsTable>): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;

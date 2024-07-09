@@ -12,75 +12,75 @@
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
+      hide-default-footer
       @update:page="updatePage($event)"
       @update:items-per-page="updateItemsPerPage($event)"
-      hide-default-footer
       fixed-header
     >
-      <template v-slot:[`header.name`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.name`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.name === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.name === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.name === 'none'"
+          <v-icon v-if="sortState.name === 'asc'" small>mdi-arrow-up</v-icon>
+          <v-icon v-if="sortState.name === 'desc'" small>mdi-arrow-down</v-icon>
+          <v-icon v-if="sortState.name === 'none'" small
             >mdi-arrow-up-down</v-icon
           >
         </span>
       </template>
 
-      <template v-slot:[`header.revised_at`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.revised_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.revised_at === 'asc'"
+          <v-icon v-if="sortState.revised_at === 'asc'" small
             >mdi-arrow-up</v-icon
           >
-          <v-icon small v-if="sortState.revised_at === 'desc'"
+          <v-icon v-if="sortState.revised_at === 'desc'" small
             >mdi-arrow-down</v-icon
           >
-          <v-icon small v-if="sortState.revised_at === 'none'"
+          <v-icon v-if="sortState.revised_at === 'none'" small
             >mdi-arrow-up-down</v-icon
           >
         </span>
       </template>
 
-      <template v-slot:[`header.updated_at`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.updated_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.updated_at === 'asc'"
+          <v-icon v-if="sortState.updated_at === 'asc'" small
             >mdi-arrow-up</v-icon
           >
-          <v-icon small v-if="sortState.updated_at === 'desc'"
+          <v-icon v-if="sortState.updated_at === 'desc'" small
             >mdi-arrow-down</v-icon
           >
-          <v-icon small v-if="sortState.updated_at === 'none'"
+          <v-icon v-if="sortState.updated_at === 'none'" small
             >mdi-arrow-up-down</v-icon
           >
         </span>
       </template>
 
-      <template v-slot:[`header.created_at`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.created_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.created_at === 'asc'"
+          <v-icon v-if="sortState.created_at === 'asc'" small
             >mdi-arrow-up</v-icon
           >
-          <v-icon small v-if="sortState.created_at === 'desc'"
+          <v-icon v-if="sortState.created_at === 'desc'" small
             >mdi-arrow-down</v-icon
           >
-          <v-icon small v-if="sortState.created_at === 'none'"
+          <v-icon v-if="sortState.created_at === 'none'" small
             >mdi-arrow-up-down</v-icon
           >
         </span>
       </template>
 
-      <template v-slot:item.name="{ item, index }">
+      <template #[`item.name`]="{ item, index }">
         <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
           <div :class="newLabel(item.created_at) ? 'new-label' : 'fake-label'">
             NEW
           </div>
           <div
-            @click.stop="emits('showSdsDetail', item, index)"
             class="sds-list-pdf-name flex-grow-1"
+            @click.stop="emits('showSdsDetail', item, index)"
           >
             <v-icon
               :class="{ 'primary--text': isActiveSds(item.uuid) }"
@@ -98,8 +98,8 @@
             >
           </div>
         </div>
-        <v-tooltip top v-else>
-          <template v-slot:activator="{ on, attrs }">
+        <v-tooltip v-else top>
+          <template #activator="{ on, attrs }">
             <v-icon
               class="mr-3"
               color="error"
@@ -113,50 +113,50 @@
           <span>ユーザー側で削除済みのSDS</span>
         </v-tooltip>
       </template>
-      <template v-slot:item.uuid="{ item }">
+      <template #[`item.uuid`]="{ item }">
         <v-chip
-          label
-          class="date-orber-chip mx-1"
-          @click="onClickProductName(product.name)"
-          small
-          style="font-family: Roboto; display: flexbox;"
           v-for="(product, index) in item.sds_products.slice(0, 3)"
           :key="index"
+          label
+          class="date-orber-chip mx-1"
+          x-small
+          @click="onClickProductName(product.name)"
+          style="font-family: Roboto; display: flexbox;"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
         <v-chip
+          v-if="item.sds_products.length >= 4"
           label
           class="date-orber-chip mx-1"
           x-small
-          v-if="item.sds_products.length >= 4"
         >
           +{{ item.sds_products.length - 3 }}件
         </v-chip>
       </template>
-      <template v-slot:item.revised_at="{ item }">
+      <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
           <v-chip
+            v-if="!!overageWarning(item.revised_at)"
             label
             class="date-orber-chip"
-            v-if="!!overageWarning(item.revised_at)"
           >
             {{ overageWarning(item.revised_at) }}
           </v-chip>
         </div>
       </template>
-      <template v-slot:item.created_at="{ item }">
+      <template #[`item.created_at`]="{ item }">
         <div>
           {{ formatToDate(item.upload_at) }}
         </div>
       </template>
-      <template v-slot:item.updated_at="{ item }">
+      <template #[`item.updated_at`]="{ item }">
         <div>
           {{ formatToDate(item.updated_at) }}
         </div>
       </template>
-      <template v-slot:item.created_user="{ item }">
+      <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
           <div>
             {{ item.created_user.last_name }}
@@ -173,21 +173,21 @@
           </div>
         </div>
       </template>
-      <template v-slot:item.departments="{ item }">
+      <template #[`item.departments`]="{ item }">
         <div>
           {{ getJoinedDepartmentName(item.departments) }}
         </div>
       </template>
-      <template v-slot:item.tags="{ item }">
+      <template #[`item.tags`]="{ item }">
         <div>
           <v-chip
-            class="my-1 mx-1"
+            v-for="(tag, index) in item.tags"
+            :key="index"
             :style="{
               backgroundColor: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 0.24)`,
               color: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 1)`, borderRadius: '4px'
             }"
-            v-for="(tag, index) in item.tags"
-            :key="index"
+            class="my-1 mx-1"
             density="compact"
             size="x-small"
             small
@@ -197,17 +197,16 @@
           </v-chip>
         </div>
       </template>
-      <template v-slot:footer.page-text> </template>
+      <template #[`footer.page-text`]> </template>
     </v-data-table>
   </div>
 </template>
 
 <script setup lang="ts">
-import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
-import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, nextTick, onMounted, ref, watch } from 'vue';
+import { PropType, nextTick, onMounted, ref, watch } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
@@ -216,33 +215,10 @@ import { useTagComposable } from '@/views/composables/main/general/useTag';
 
 const { getCompanyTag, getJoinedTagColor, getJoinedTagName } = useTagComposable();
 
-export interface CompanySds extends Sds {
-  check: boolean;
-}
-
-export interface CompanySdsDetail {
-  title: string;
-  items?: Array<CompanySdsDetailItem>;
-}
-export interface CompanySdsDetailItem {
-  type: string;
-  title: string;
-  text: string;
-}
-
-export interface SelectSdsItems {
-  items: Array<CompanySds>;
-  value: boolean;
-}
-export interface SelectSdsItem {
-  item: CompanySds;
-  value: boolean;
-}
-
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanySds>>,
-    default: [
+    type: Array as PropType<Array<Sds>>,
+    default: () => [
       {
         id: 1,
         uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
@@ -253,7 +229,6 @@ const props = defineProps({
         status_id: 10000,
         company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
         user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
-        check: false,
         published_at: '2022-10-03',
         revised_at: '2022-10-03',
         created_at: '2022-10-03T06:40:48.580289',
@@ -270,9 +245,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  pdfBlob: {
-    default: null,
-  },
   page: {
     type: Number,
     default: 1,
@@ -286,17 +258,17 @@ const props = defineProps({
     default: false,
   },
   activeSds: {
-    type: Object as PropType<SdsTable>,
+    type: Object as PropType<Sds>,
     default: undefined,
   },
   sortState: {
     type: Object as PropType<SortState>,
-    default: {
+    default: () => ({
       name: 'none',
       revised_at: 'none',
       created_at: 'none',
       updated_at: 'none',
-    },
+    }),
   },
   toggleSort: {
     type: Function as PropType<(column: string) => void>,
@@ -309,21 +281,10 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'showSdsDetail', item: CompanySds, index: number): void;
-  (e: 'itemSelected', event: SelectSdsItem): void;
-  (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
-  (e: 'update:allSdsCheck', event: boolean): void;
+  (e: 'showSdsDetail', item: Sds, index: number): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
-  (e: 'fetchItems'): void;
 }>();
-
-const updatesafetyDataSheets = (index: number, e: boolean) => {
-  const data = [...props.safetyDataSheets];
-  data[index].check = e;
-
-  emits('update:safetyDataSheets', data);
-};
 
 const updatePage = (e: number) => {
   emits('update:page', e);
@@ -331,14 +292,6 @@ const updatePage = (e: number) => {
 
 const updateItemsPerPage = (e: number) => {
   emits('update:itemsPerPage', e);
-};
-
-const updateAllSdsCheck = (e: boolean) => {
-  emits('update:allSdsCheck', e);
-};
-
-const fetchItems = () => {
-  emits('fetchItems');
 };
 
 const headers = [
@@ -383,11 +336,6 @@ const headers = [
   { text: 'タグ', value: 'tags', sortable: false, width: '60px', divider: true, class: 'grey lighten-2 font-weight-bold'},
 ];
 
-const footerProps = {
-  'items-per-page-options': [50, 100, 200],
-  'items-per-page-text': '行/ページ:',
-};
-
 const overageWarning = (reviseDate: string | undefined): string => {
   if (!reviseDate) {
     return '';
@@ -403,23 +351,8 @@ const newLabel = (createdAt: string | undefined): boolean => {
     return false;
   }
 
-  return DateTime.fromISO(createdAt).diffNow('days').days <= 14
-    ? true
-    : false;
+  return DateTime.fromISO(createdAt).diffNow('days').days <= 14 ? true : false;
 };
-
-const pageSelectItems = computed((): Array<FormItem> => {
-  return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
-    (i) => {
-      return {
-        value: i + 1,
-        text: `${i + 1} / ${Math.ceil(
-          props.total / props.itemsPerPage
-        )} (全${props.total.toLocaleString()}件中)`,
-      };
-    }
-  );
-});
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
