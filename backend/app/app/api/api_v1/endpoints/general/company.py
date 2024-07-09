@@ -5,6 +5,7 @@ import re
 import traceback
 import uuid
 from typing import Any, List, Optional
+
 import requests
 from app import crud, schemas
 from app.api import deps
@@ -16,12 +17,9 @@ from app.models.company import Company
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (
-    api_search_contact_by_email,
-    api_update_contact_properties,
-    api_update_contact_status,
-    create_new_contact,
-)
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
+                                api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
@@ -34,23 +32,14 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.tag import TagCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Body,
-    Depends,
-    Form,
-    HTTPException,
-    Path,
-    Query,
-    status
-)
+from app.utils.permission import verify_permission
+from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
+                     HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pydantic.networks import EmailStr, IPvAnyAddress
 from sqlalchemy.orm import Session
-from app.utils.permission import verify_permission
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -1853,11 +1842,13 @@ def update_reconfirmation_sds(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_id: str = "",
+    supplier_confirmed_at: datetime.date = Body(default=None),
+    assessed_at: datetime.date = Body(default=None),
     department_id_list: list[str] = Body([]),
     tag_id_list: list[int] = Body([]),
     note: str = Body(default=""),
+    current_user: User = Depends(deps.get_current_active_user),
     _company=Depends(deps.is_company_user),
-    _current_user: User = Depends(deps.get_current_active_user),
     _client_ip=Depends(deps.is_whitelist_ip),
     _has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
@@ -1888,13 +1879,25 @@ def update_reconfirmation_sds(
                 content="Bad Request",
             )
 
-        department_in_list = [
-            SdsDepartmentCreate(
-                sds_id=sds_id,
-                department_id=d,
+        sds_department_id_list = [d.uuid for d in prev_sds.departments]
+        current_user_department_id_list = [d.uuid for d in current_user.departments]
+        # 元データとリクエストの部署変更の差分を取得
+        diff_list = (list(set(department_id_list) - set(sds_department_id_list)) if len(department_id_list) >= len(sds_department_id_list)
+                     else list(set(sds_department_id_list) - set(department_id_list)))
+        has_other_department = any(
+            [diff not in current_user_department_id_list for diff in diff_list]
+        )
+        user_permissions = [p.id for p in current_user.role.permissions]
+        if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not Authorized Role",
             )
-            for d in department_id_list
-        ]
+
+        department_in_list = [SdsDepartmentCreate(
+            sds_id=sds_id,
+            department_id=d,
+        ) for d in department_id_list]
         crud.sds_department.update(db, sds_id=sds_id, list_obj_in=department_in_list)
 
         tag_obj_in = [
@@ -1909,8 +1912,14 @@ def update_reconfirmation_sds(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
         )
 
-        crud.sds_section.update_note(db=db, sds_id=sds_id, note=note)
-
+        crud.sds_section.update_user_managed(
+            db=db,
+            sds_id=sds_id,
+            name=prev_sds.name,
+            note=note,
+            assessed_at=assessed_at,
+            supplier_confirmed_at=supplier_confirmed_at
+        )
         db.commit()
         return JSONResponse(
             status_code=200,
