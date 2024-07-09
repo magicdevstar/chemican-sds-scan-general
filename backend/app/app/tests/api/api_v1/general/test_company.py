@@ -1470,14 +1470,15 @@ def test_get_company_sdses_fail_with_request_from_other_company(
 
     assert r.status_code == 403
 
+
 def test_update_company_sdses_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_departments,
-    create_company_tags,
     create_user,
     create_sds_assort,
+    create_company_tags,
     normal_user_token_headers,
     db: Session,
     teardown,
