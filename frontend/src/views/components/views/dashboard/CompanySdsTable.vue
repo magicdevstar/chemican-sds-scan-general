@@ -3,10 +3,20 @@
     <div id="wrapper2">
       <div id="div2" class="width-scroll"></div>
     </div>
-    <v-data-table class="shades transparent custom-data-table" :headers="headers" :items="safetyDataSheets"
-      :items-per-page="itemsPerPage" dense ref="dataTable" :page="page" :server-items-length="total"
-      :loading="isLoading" @update:page="updatePage" @update:items-per-page="updateItemsPerPage"
-      :footer-props="footerProps" fixed-header>
+    <v-data-table
+      class="shades transparent custom-data-table"
+      :headers="headers"
+      :items="safetyDataSheets"
+      :items-per-page="itemsPerPage"
+      ref="dataTable"
+      :page="page"
+      :server-items-length="total"
+      :loading="isLoading"
+      @update:page="updatePage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      :footer-props="footerProps"
+      fixed-header
+    >
 
       <template v-slot:header.check>
         <v-simple-checkbox :indeterminate="allSdsCheck" :value="allSdsCheck" @input="updateAllSdsCheck" />
@@ -356,7 +366,7 @@ const exportCreateSimpleV3 = (sdsId: string) => {
 
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px', class: 'grey lighten-2 font-weight-bold' },
-  { text: 'SDS名', value: 'name', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold font-size-' },
+  { text: 'SDS名', value: 'name', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold' },
   { text: '製品名', value: 'uuid', sortable: false, width: '100px', divider: true, class: 'grey lighten-2 font-weight-bold' },
   { text: 'ステータス', value: 'status_id', sortable: false, width: '95px', divider: true, class: 'grey lighten-2 font-weight-bold' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px', divider: true, class: 'grey lighten-2 font-weight-bold' },
@@ -451,14 +461,6 @@ const getClassFromStatusId = (statusId: number): String => {
   return 'base-status-class warning';
 };
 
-const getClassFromTag = (index: number): String => {
-  if (index == 0)
-    return 'tag-style-class-0';
-  if (index == 1)
-    return 'tag-style-class-1';
-  return 'tag-style-class-2';
-};
-
 const dataTable = ref(null);
 
 watch(
@@ -529,10 +531,6 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="scss">
-.custom-divider {
-  border-right: 2px solid #ff0000;
-}
-
 .action-icon {
   cursor: pointer;
 }
