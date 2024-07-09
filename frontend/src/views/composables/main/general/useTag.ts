@@ -1,4 +1,4 @@
-import { ref, reactive } from 'vue';
+import { ref } from 'vue';
 
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
@@ -96,6 +96,11 @@ export const useTagComposable = (): any => {
     return tag ? tag.name : '';
   };
 
+  const getJoinedTagColor = (index: number) => {
+    const tag = tags.value.find((tag: Tag) => tag.id === index);
+    return tag ? tag.color : '';
+  };
+
   return {
     dialog,
     isValidForm,
@@ -108,5 +113,6 @@ export const useTagComposable = (): any => {
     deleteCompanyTag,
     updateCompanyTag,
     getJoinedTagName,
+    getJoinedTagColor
   };
 };

@@ -1,16 +1,21 @@
 <template>
   <div>
+    <div id="wrapper2">
+      <div id="div2" class="width-scroll"></div>
+    </div>
     <v-data-table
-      class="shades transparent"
+      class="shades transparent custom-data-table"
       :headers="headers"
       :items="safetyDataSheets"
       :items-per-page="itemsPerPage"
+      ref="dataTable"
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
       hide-default-footer
       @update:page="updatePage($event)"
       @update:items-per-page="updateItemsPerPage($event)"
+      fixed-header
     >
       <template #[`header.name`]="{ header }">
         <span class="action-icon" @click="toggleSort(header.value)">
@@ -116,6 +121,7 @@
           class="date-orber-chip mx-1"
           x-small
           @click="onClickProductName(product.name)"
+          style="font-family: Roboto; display: flexbox;"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -177,14 +183,17 @@
           <v-chip
             v-for="(tag, index) in item.tags"
             :key="index"
+            :style="{
+              backgroundColor: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 0.24)`,
+              color: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 1)`, borderRadius: '4px'
+            }"
             class="my-1 mx-1"
             density="compact"
             size="x-small"
             small
-            color="primary"
-            text-color="white"
+            rounded
           >
-            {{ tag.name }}
+            {{ getJoinedTagName(tag.id) }}
           </v-chip>
         </div>
       </template>
@@ -197,9 +206,14 @@
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType } from 'vue';
+import { PropType, nextTick, onMounted, ref, watch } from 'vue';
+
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
+import { getTagColor } from '@/lib/tag';
+import { useTagComposable } from '@/views/composables/main/general/useTag';
+
+const { getCompanyTag, getJoinedTagColor, getJoinedTagName } = useTagComposable();
 
 const props = defineProps({
   safetyDataSheets: {
@@ -281,37 +295,45 @@ const updateItemsPerPage = (e: number) => {
 };
 
 const headers = [
-  { text: '', value: 'check', sortable: false, width: '30px' },
-  { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
-  { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
-  { text: 'メモ', value: 'note', sortable: false, width: '100px' },
-  { text: '要因', value: 'cause', sortable: false, width: '200px' },
-  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
+  { text: '', value: 'check', sortable: false, width: '30px', class: 'grey lighten-2 font-weight-bold'  },
+  { text: 'PDF名', value: 'name', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: '製品名', value: 'uuid', sortable: false, width: '280px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: 'メモ', value: 'note', sortable: false, width: '100px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: '要因', value: 'cause', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px', divider: true, class: 'grey lighten-2 font-weight-bold' },
   {
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
     width: '160px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold'
   },
   {
     text: 'チェックリスト追加日',
     value: 'updated_at',
     sortable: false,
     width: '180px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold'
   },
   {
     text: 'アップロードユーザー',
     value: 'created_user',
     sortable: false,
     width: '155px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold'
   },
   {
     text: '担当部署',
     value: 'departments',
     sortable: false,
     width: '120px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold'
   },
-  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
+  { text: 'タグ', value: 'tags', sortable: false, width: '60px', divider: true, class: 'grey lighten-2 font-weight-bold'},
 ];
 
 const overageWarning = (reviseDate: string | undefined): string => {
@@ -335,6 +357,74 @@ const newLabel = (createdAt: string | undefined): boolean => {
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
 };
+
+const dataTable = ref(null);
+
+watch(
+  () => [props.isLoading],
+  ([newIsLoading]) => {
+    if (!newIsLoading) {
+      nextTick(() => {
+        synchronizeScroll();
+      });
+    }
+  },
+  { immediate: true, flush: 'sync' }
+);
+
+
+onMounted(() => {
+  nextTick(() => {
+    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+    document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
+    document.querySelector('thead').style.position = 'sticky';
+    document.querySelector('thead').style.zIndex = 5;
+
+    document.onscroll = function () {
+      const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
+      if (table_top < 72) {
+        document.querySelector('thead').style.top = (72 - table_top) + "px";
+      } else {
+        document.querySelector('thead').style.top = 0 + "px";
+      }
+    }
+
+    synchronizeScroll();
+  });
+});
+
+const synchronizeScroll = () => {
+
+  const tableWrapper = document.querySelector('.v-data-table__wrapper');
+  const wrapper2 = document.querySelector('#wrapper2');
+  const div2 = document.querySelector('#div2');
+
+  if (tableWrapper && wrapper2 && div2) {
+    const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
+    if (dataTableElement) {
+      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
+
+      div2.style.width = `${dataTableContentWidth}px`;
+      tableWrapper.onscroll = function () {
+        wrapper2.scrollLeft = tableWrapper.scrollLeft;
+      };
+
+      wrapper2.onscroll = function () {
+        tableWrapper.scrollLeft = wrapper2.scrollLeft;
+      };
+    }
+  }
+  dataTableElement.addEventListener('resize', () => {
+    const dataTableContentWidth = dataTableElement.scrollWidth;
+    div2.style.width = `${dataTableContentWidth}px`;
+  });
+
+};
+
+onMounted(async () => {
+  await getCompanyTag();
+});
+
 </script>
 <style scoped lang="scss">
 .new-label {
@@ -345,13 +435,39 @@ const isActiveSds = (uuid: string): boolean => {
   margin-right: 5px;
   border-radius: 5px;
 }
+
 ::v-deep .v-data-table__wrapper tbody tr td {
   padding: 10px !important;
 }
+
 .fake-label {
   color: transparent;
   background-color: transparent;
   padding: 1px 5px;
   border-radius: 5px;
+}
+
+.v-data-table__wrapper {
+  scrollbar-width: thin;
+}
+
+#wrapper2 {
+  width: 100%;
+  overflow-x: scroll;
+  overflow-y: hidden !important;
+  scrollbar-width: thin;
+  top: 60px;
+  position: sticky;
+  z-index: 4;
+}
+
+#div2 {
+  height: 1px;
+  overflow-x: scroll;
+  background-color: white;
+}
+
+.width-scroll {
+  width: auto;
 }
 </style>
