@@ -136,6 +136,7 @@ class Tag(BaseSchema):
     id: int
     name: str
     company_id: str
+    color: int
 
     class Config:
         orm_mode = True
