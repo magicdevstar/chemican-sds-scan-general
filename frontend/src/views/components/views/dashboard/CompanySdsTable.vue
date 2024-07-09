@@ -301,7 +301,6 @@ import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
-import { Tag } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   safetyDataSheets: {

@@ -373,7 +373,7 @@ watch(
 );
 
 
-onMounted(() => {
+onMounted(async () => {
   nextTick(() => {
     document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
     document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
@@ -391,6 +391,7 @@ onMounted(() => {
 
     synchronizeScroll();
   });
+  await getCompanyTag();
 });
 
 const synchronizeScroll = () => {
@@ -420,10 +421,6 @@ const synchronizeScroll = () => {
   });
 
 };
-
-onMounted(async () => {
-  await getCompanyTag();
-});
 
 </script>
 <style scoped lang="scss">
