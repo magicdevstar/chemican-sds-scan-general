@@ -73,7 +73,7 @@
                     readonly
                     clearable
                     v-bind="attrs"
-                    @click:clear="updateAssessdAt(null)"
+                    @click:clear="updateAssessedAt(null)"
                     v-on="on"
                   ></v-text-field>
                 </template>
@@ -81,7 +81,7 @@
                   :value="assessedAt"
                   locale="ja"
                   scrollable
-                  @input="updateAssessdAt"
+                  @input="updateAssessedAt"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="closeAssessedAtModal"
@@ -434,13 +434,8 @@ const props = defineProps({
     type: String,
     default: null,
   },
-  assessedAt: {
-    type: String as PropType<string | null>,
-    required: false,
-    default: null,
-  },
   lastCrossCheckEndedAt: {
-    type: DateTime,
+    type: String,
     default: null,
   },
   publishedAt: {
@@ -453,6 +448,11 @@ const props = defineProps({
   },
   supplierConfirmedAt: {
     type: String as PropType<string | null>,
+    default: null,
+  },
+  assessedAt: {
+    type: String as PropType<string | null>,
+    required: false,
     default: null,
   },
   note: {
@@ -547,7 +547,7 @@ const calcName = computed({
   get: (): string => {
     return props.name;
   },
-  set: (e : string): void => {
+  set: (e: string): void => {
     const fileNameWithoutExtension = e.replace(patternExtractFileExtension, '');
 
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
@@ -570,7 +570,7 @@ const updateNote = (e: string) => {
   emits('update:note', e);
 };
 
-const updateAssessdAt = (e: string | null) => {
+const updateAssessedAt = (e: string | null) => {
   emits('update:assessedAt', e);
 };
 

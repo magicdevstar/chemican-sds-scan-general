@@ -174,7 +174,8 @@ export interface CompanySdsIndexResponseUnitSds {
   updated_at: string;
 }
 
-export interface CompanySdsIndexResponseUnitAssistantLog extends AssistantLogCrossCheck {
+export interface CompanySdsIndexResponseUnitAssistantLog
+  extends AssistantLogCrossCheck {
   user: CompanySdsIndexResponseUnitAssistantLogUser;
 }
 
@@ -510,6 +511,8 @@ export interface UpdateReconfirmationSdsRequestBody {
   department_id_list: string[];
   tag_id_list: number[];
   note: string;
+  supplier_confirmed_at: string | null;
+  assessed_at: string | null;
 }
 
 export interface CompanySdsShowResponse {
