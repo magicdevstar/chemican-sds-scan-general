@@ -212,10 +212,6 @@ import { PropType, nextTick, onMounted, ref, watch } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
-
-const { getCompanyTag, getJoinedTagColor, getJoinedTagName } =
-  useTagComposable();
 
 const props = defineProps({
   safetyDataSheets: {
