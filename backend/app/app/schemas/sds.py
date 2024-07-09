@@ -133,6 +133,7 @@ class CreatedUser(BaseSchema):
         orm_mode = True
 
 class Tag(BaseSchema):
+    id: int
     name: str
     company_id: str
 
