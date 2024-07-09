@@ -582,16 +582,13 @@ watch(
 
 onMounted(async () => {
   nextTick(() => {
-    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth =
-      'thin';
+    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
     document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
     document.querySelector('thead').style.position = 'sticky';
     document.querySelector('thead').style.zIndex = 5;
 
     document.onscroll = function () {
-      const table_top = document
-        .querySelector('.v-data-table__wrapper > table')
-        ?.getBoundingClientRect().top;
+      const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
       if (table_top < 72) {
         document.querySelector('thead').style.top = 72 - table_top + 'px';
       } else {
@@ -609,12 +606,9 @@ const synchronizeScroll = () => {
   const div2 = document.querySelector('#div2');
 
   if (tableWrapper && wrapper2 && div2) {
-    const dataTableElement = dataTable.value?.$el.querySelector(
-      '.v-data-table__wrapper > table'
-    );
+    const dataTableElement = dataTable.value?.$el.querySelector('table');
     if (dataTableElement) {
-      const dataTableContentWidth =
-        dataTableElement.getBoundingClientRect().width;
+      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
 
       div2.style.width = `${dataTableContentWidth}px`;
       tableWrapper.onscroll = function () {
@@ -624,12 +618,16 @@ const synchronizeScroll = () => {
       wrapper2.onscroll = function () {
         tableWrapper.scrollLeft = wrapper2.scrollLeft;
       };
+
+      const updateWidth = () => {
+        const dataTableContentWidth = dataTableElement.scrollWidth;
+        div2.style.width = `${dataTableContentWidth}px`;
+      };
+
+      updateWidth();
+      window.addEventListener('resize', updateWidth);
     }
   }
-  dataTableElement.addEventListener('resize', () => {
-    const dataTableContentWidth = dataTableElement.scrollWidth;
-    div2.style.width = `${dataTableContentWidth}px`;
-  });
 };
 </script>
 
