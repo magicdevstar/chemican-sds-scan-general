@@ -121,7 +121,7 @@
           class="date-orber-chip mx-1"
           x-small
           @click="onClickProductName(product.name)"
-          style="font-family: Roboto; display: flexbox;"
+          style="font-family: Roboto; display: flexbox"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -184,8 +184,9 @@
             v-for="(tag, index) in item.tags"
             :key="index"
             :style="{
-              backgroundColor: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 0.24)`,
-              color: `rgba(${getTagColor(getJoinedTagColor(tag.id))}, 1)`, borderRadius: '4px'
+              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
+              color: `rgba(${getTagColor(tag.color)}, 1)`,
+              borderRadius: '4px',
             }"
             class="my-1 mx-1"
             density="compact"
@@ -193,7 +194,7 @@
             small
             rounded
           >
-            {{ getJoinedTagName(tag.id) }}
+            {{ tag.name }}
           </v-chip>
         </div>
       </template>
@@ -213,7 +214,8 @@ import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 
-const { getCompanyTag, getJoinedTagColor, getJoinedTagName } = useTagComposable();
+const { getCompanyTag, getJoinedTagColor, getJoinedTagName } =
+  useTagComposable();
 
 const props = defineProps({
   safetyDataSheets: {
@@ -295,19 +297,60 @@ const updateItemsPerPage = (e: number) => {
 };
 
 const headers = [
-  { text: '', value: 'check', sortable: false, width: '30px', class: 'grey lighten-2 font-weight-bold'  },
-  { text: 'PDF名', value: 'name', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold' },
-  { text: '製品名', value: 'uuid', sortable: false, width: '280px', divider: true, class: 'grey lighten-2 font-weight-bold' },
-  { text: 'メモ', value: 'note', sortable: false, width: '100px', divider: true, class: 'grey lighten-2 font-weight-bold' },
-  { text: '要因', value: 'cause', sortable: false, width: '200px', divider: true, class: 'grey lighten-2 font-weight-bold' },
-  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px', divider: true, class: 'grey lighten-2 font-weight-bold' },
+  {
+    text: '',
+    value: 'check',
+    sortable: false,
+    width: '30px',
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'PDF名',
+    value: 'name',
+    sortable: false,
+    width: '200px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: '製品名',
+    value: 'uuid',
+    sortable: false,
+    width: '280px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'メモ',
+    value: 'note',
+    sortable: false,
+    width: '100px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: '要因',
+    value: 'cause',
+    sortable: false,
+    width: '200px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'SDS改訂日',
+    value: 'revised_at',
+    sortable: false,
+    width: '140px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
   {
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
     width: '160px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold'
+    class: 'grey lighten-2 font-weight-bold',
   },
   {
     text: 'チェックリスト追加日',
@@ -315,7 +358,7 @@ const headers = [
     sortable: false,
     width: '180px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold'
+    class: 'grey lighten-2 font-weight-bold',
   },
   {
     text: 'アップロードユーザー',
@@ -323,7 +366,7 @@ const headers = [
     sortable: false,
     width: '155px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold'
+    class: 'grey lighten-2 font-weight-bold',
   },
   {
     text: '担当部署',
@@ -331,9 +374,16 @@ const headers = [
     sortable: false,
     width: '120px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold'
+    class: 'grey lighten-2 font-weight-bold',
   },
-  { text: 'タグ', value: 'tags', sortable: false, width: '60px', divider: true, class: 'grey lighten-2 font-weight-bold'},
+  {
+    text: 'タグ',
+    value: 'tags',
+    sortable: false,
+    width: '60px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
 ];
 
 const overageWarning = (reviseDate: string | undefined): string => {
@@ -372,38 +422,41 @@ watch(
   { immediate: true, flush: 'sync' }
 );
 
-
 onMounted(async () => {
   nextTick(() => {
-    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth =
+      'thin';
     document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
     document.querySelector('thead').style.position = 'sticky';
     document.querySelector('thead').style.zIndex = 5;
 
     document.onscroll = function () {
-      const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
+      const table_top = document
+        .querySelector('.v-data-table__wrapper > table')
+        ?.getBoundingClientRect().top;
       if (table_top < 72) {
-        document.querySelector('thead').style.top = (72 - table_top) + "px";
+        document.querySelector('thead').style.top = 72 - table_top + 'px';
       } else {
-        document.querySelector('thead').style.top = 0 + "px";
+        document.querySelector('thead').style.top = 0 + 'px';
       }
-    }
+    };
 
     synchronizeScroll();
   });
-  await getCompanyTag();
 });
 
 const synchronizeScroll = () => {
-
   const tableWrapper = document.querySelector('.v-data-table__wrapper');
   const wrapper2 = document.querySelector('#wrapper2');
   const div2 = document.querySelector('#div2');
 
   if (tableWrapper && wrapper2 && div2) {
-    const dataTableElement = dataTable.value?.$el.querySelector('.v-data-table__wrapper > table');
+    const dataTableElement = dataTable.value?.$el.querySelector(
+      '.v-data-table__wrapper > table'
+    );
     if (dataTableElement) {
-      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
+      const dataTableContentWidth =
+        dataTableElement.getBoundingClientRect().width;
 
       div2.style.width = `${dataTableContentWidth}px`;
       tableWrapper.onscroll = function () {
@@ -419,9 +472,7 @@ const synchronizeScroll = () => {
     const dataTableContentWidth = dataTableElement.scrollWidth;
     div2.style.width = `${dataTableContentWidth}px`;
   });
-
 };
-
 </script>
 <style scoped lang="scss">
 .new-label {
