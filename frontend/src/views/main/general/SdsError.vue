@@ -913,6 +913,8 @@ export default defineComponent({
           department_id_list: departments.map((v) => v.uuid),
           tag_id_list: tags.map((v) => v.id),
           note: data.note,
+          assessed_at: data.assessed_at,
+          supplier_confirmed_at: data.supplier_confirmed_at,
         },
       });
 
