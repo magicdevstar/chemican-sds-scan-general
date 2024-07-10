@@ -397,7 +397,8 @@ const newLabel = (createdAt: string | undefined): boolean => {
     return false;
   }
 
-  return DateTime.fromISO(createdAt).diffNow('days').days <= 14 ? true : false;
+  const daysDiff = DateTime.fromISO(createdAt).diffNow('days').days;
+  return daysDiff >= -14;
 };
 
 const isActiveSds = (uuid: string): boolean => {
