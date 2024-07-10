@@ -138,9 +138,9 @@
                   : 'action-icon'
                   }`" v-bind="attrs" v-on="on"
                   @click.stop="exportCreateSimpleV3(item.uuid)">mdi-file-document-check-outline</v-icon>
-                <span>v3.0.2</span>
+                <span>v3.0.3</span>
               </template>
-              <span>CREATE SIMPLE v3.0.2を出力{{
+              <span>CREATE SIMPLE v3.0.3を出力{{
                 !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
                   ? 'する権限がありません'
                   : ''
@@ -151,10 +151,10 @@
             <v-tooltip top>
               <template #activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on">mdi-file-document-minus-outline</v-icon>
-                <v-span>v3.0.2</v-span>
+                <v-span>v3.0.3</v-span>
               </template>
               <span>CREATE SIMPLE
-                v3.0.2：ファイルを生成できる対象成分がありません</span>
+                v3.0.3：ファイルを生成できる対象成分がありません</span>
             </v-tooltip>
           </div>
           <div v-if="disabledExportCreateSimple(item)">
