@@ -114,7 +114,7 @@
         </div>
       </div>
 
-      <BottomSheet
+      <SdsBottomSheet
         :selected-sdses="selectedSdses"
         :is-downloadable="false"
         @delete="deleteSelectedSds"
@@ -209,7 +209,7 @@ import {
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
-import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
+import SdsBottomSheet from '@/views/components/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableReconfirmation.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
@@ -270,7 +270,7 @@ const DefaultReconfirmationSds: ReconfirmationSds = {
 
 export default defineComponent({
   components: {
-    BottomSheet,
+    SdsBottomSheet,
     CompanySdsTable,
     SdsTableDrawer,
     PdfViewer,
