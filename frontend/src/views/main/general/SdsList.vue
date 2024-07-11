@@ -416,7 +416,29 @@
                         :items="statusTextList"
                         :label="statusLabel"
                         multiple
+                        chips
                       >
+                        <template v-slot:selection="{ item, index }">
+                          <v-chip text-color="blue" small>
+                            {{ item }}
+                          </v-chip>
+                        </template>
+                        <template v-slot:item="{ active, item, attrs, on }">
+                          <v-list-item v-bind="attrs" v-on="on">
+                            <v-list-item-action>
+                              <v-checkbox v-model="active"></v-checkbox>
+                            </v-list-item-action>
+                            <v-list-item-content>
+                              <v-list-item-title>
+                                <v-row no-gutters align="center">
+                                  <v-chip small>
+                                    {{ item }}
+                                  </v-chip>
+                                </v-row>
+                              </v-list-item-title>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </template>
                       </v-select>
                     </v-col>
                     <v-col cols="3">
@@ -893,6 +915,19 @@ export default defineComponent({
     const resetPagenation = (): void => {
       page.value = 1;
     };
+
+    const getClassFromStatusId = (statusId: number): String => {
+      if (statusId <= 20000)
+        return 'base-status-class status-pre-analysis-class'
+      if (statusId <= 50000)
+        return 'base-status-class status-analyzing-class';
+      if (statusId == 60000)
+        return 'base-status-class success';
+      if (statusId == 90000)
+        return 'base-status-class error';
+      return 'base-status-class warning';
+    };
+
 
     const showSdsDetail = async (
       item: SdsTable,
