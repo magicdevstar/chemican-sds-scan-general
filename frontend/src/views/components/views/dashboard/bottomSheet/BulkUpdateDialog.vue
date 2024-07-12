@@ -11,20 +11,21 @@
             <v-tab-item>
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
-                  <p class="mb-4">追加したい項目を入力し、「追加する」ボタンを押してください。</p>
+                  <p class="mb-0">追加したい項目を入力し、「追加する」ボタンを押してください。</p>
+                  <p class="mb-0">追加できるのは自分が所属している部署のみです。</p>
+                  <p class="mb-4">管理者はすべての部署が選択できます。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
                       <v-autocomplete
                         :rules="[]"
-                        :items="departments"
+                        :items="companyDepartments"
                         v-model="selectedDepartments"
                         background-color="#eee"
                         hide-data
-                        deletable-chips
-                        hide-selected
                         item-text="name"
                         item-value="uuid"
+                        :item-disabled="handleDepartmentItemDisabled"
                         outlined
                         dense
                         label="担当部署"
@@ -32,7 +33,6 @@
                         placeholder="部署を入力..."
                         prepend-inner-icon="mdi-account-multiple-outline"
                         return-object
-                        clearable
                       />
                       <div class="chip-area">
                         <v-chip
@@ -106,7 +106,9 @@
             <v-tab-item>
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
-                  <p class="mb-4">削除したい項目を選択し、「削除する」ボタンを押してください。</p>
+                  <p class="mb-0">削除したい項目を選択し、「削除する」ボタンを押してください。</p>
+                  <p class="mb-0">削除できるのは自分が所属している部署のみです。</p>
+                  <p class="mb-4">管理者はすべての部署が選択できます。</p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">担当部署</p>
@@ -119,6 +121,7 @@
                           small
                           label
                           @click="toggleDepartment(department)"
+                          :disabled="handleDepartmentItemDisabled(department)"
                         >
                           {{ department.name }}
                         </v-chip>
@@ -185,12 +188,10 @@
 </template>
 <script setup lang="ts">
 import { computed, onBeforeMount, ref } from 'vue';
-import store from '@/store';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { Sds } from '@/interfaces/model/general/sds';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { readDepartments } from '@/store/main/getters';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
@@ -198,7 +199,6 @@ import { usePermissionComposable } from '@/views/composables/main/general/usePer
 
 const { getCompanyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag } = useTagComposable();
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const props = defineProps<{
   value: boolean;
@@ -209,9 +209,9 @@ const emit = defineEmits<{
   (e: 'update', form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>): void
 }>();
 
-const departments = computed(() => {
-  return readDepartments(store);
-});
+const { companyDepartments, isOwnDepartment } = useDepartmentComposable();
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
 const selectedDepartments = ref<Department[]>([]);
 const selectedTags = ref<TagResponse[]>([]);
 
@@ -233,6 +233,9 @@ const existingDepartments = computed(() => {
   const hashMap = new Map<string, Department>();
   props.selectedSdses.forEach(sds => {
     sds.departments.forEach(d => {
+      if (!companyDepartments.value.find(cd => cd.uuid === d.uuid)) {
+        return;
+      }
       hashMap.set(d.uuid, d);
     });
   });
@@ -319,6 +322,10 @@ const dialogTitle = computed(() => {
   return `選択した項目を一括${isDeleteMode.value ? '削除' : '追加'}しますか？`;
 });
 
+const handleDepartmentItemDisabled = (item: Department) => {
+  return !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
+}
+
 onBeforeMount(async () => {
   await getCompanyDepartments();
   await getCompanyTag();
@@ -342,5 +349,11 @@ onBeforeMount(async () => {
 }
 ::v-deep(.v-chip) {
   max-width: none;
+}
+.v-select-list ::v-deep(.v-list-item--disabled) {
+  .v-icon, .v-list-item__title {
+    color: #757575 !important;
+  }
+  opacity: 0.3 !important;
 }
 </style>

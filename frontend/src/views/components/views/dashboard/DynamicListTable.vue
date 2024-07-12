@@ -176,9 +176,8 @@ const newJudge = (
     return false;
   }
 
-  return new Date().getTime() - DateTime.fromISO(updatedAt) <= 1209600000
-    ? true
-    : false;
+  const daysDiff = DateTime.fromISO(updatedAt).diffNow('days').days;
+  return daysDiff >= -14;
 };
 
 const navigate = (id) => {

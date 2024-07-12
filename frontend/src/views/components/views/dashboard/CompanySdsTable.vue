@@ -1,87 +1,157 @@
 <template>
   <div>
-    <v-data-table class="shades transparent" :headers="headers" :items="safetyDataSheets" :items-per-page="itemsPerPage"
-      :page="page" :server-items-length="total" :loading="isLoading" @update:page="updatePage($event), fetchItems()"
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()" :footer-props="footerProps">
+    <div id="wrapper2">
+      <div id="div2" class="width-scroll"></div>
+    </div>
+    <v-data-table
+      class="shades transparent custom-data-table"
+      :headers="headers"
+      :items="safetyDataSheets"
+      :items-per-page="itemsPerPage"
+      ref="dataTable"
+      :page="page"
+      :server-items-length="total"
+      :loading="isLoading"
+      @update:page="updatePage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      :footer-props="footerProps"
+      fixed-header
+    >
       <template v-slot:header.check>
-        <v-simple-checkbox :indeterminate="allSdsCheck" :value="allSdsCheck" @input="updateAllSdsCheck" />
+        <v-simple-checkbox
+          :indeterminate="allSdsCheck"
+          :value="allSdsCheck"
+          @input="updateAllSdsCheck"
+        />
       </template>
 
-      <template v-slot:[`header.name`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.name`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.name === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.name === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.name === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon v-if="sortState.name === 'asc'" small>mdi-arrow-up</v-icon>
+          <v-icon v-if="sortState.name === 'desc'" small>mdi-arrow-down</v-icon>
+          <v-icon v-if="sortState.name === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
 
-      <template v-slot:[`header.revised_at`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.revised_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.revised_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.revised_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.revised_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon v-if="sortState.revised_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.revised_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.revised_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
 
-      <template v-slot:[`header.created_at`]="{ header }">
-        <span @click="toggleSort(header.value)" class="action-icon">
+      <template #[`header.created_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon small v-if="sortState.created_at === 'asc'">mdi-arrow-up</v-icon>
-          <v-icon small v-if="sortState.created_at === 'desc'">mdi-arrow-down</v-icon>
-          <v-icon small v-if="sortState.created_at === 'none'">mdi-arrow-up-down</v-icon>
+          <v-icon v-if="sortState.created_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.created_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.created_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
         </span>
       </template>
-      <template v-slot:item.check="{ item, index }">
-        <v-simple-checkbox :value="item.check" @input="updatesafetyDataSheets(index, $event)" />
+      <template #[`item.check`]="{ item, index }">
+        <v-simple-checkbox
+          :value="item.check"
+          @input="updatesafetyDataSheets(index, $event)"
+        />
       </template>
-      <template v-slot:item.name="{ item, index }">
-        <div v-if="!item.deleted_at" class="sds-list-pdf-name" @click.stop="emits('showSdsDetail', item, index)">
-          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">mdi-file-pdf-box</v-icon>
-          <span :class="{ 'primary--text': isActiveSds(item.uuid) }" class="mr-1">
+      <template #[`item.name`]="{ item, index }">
+        <div
+          v-if="!item.deleted_at"
+          class="sds-list-pdf-name"
+          @click.stop="emits('showSdsDetail', item, index)"
+        >
+          <v-icon
+            :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            class="mr-1"
+            >mdi-file-pdf-box</v-icon
+          >
+          <span
+            :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            class="mr-1"
+          >
             {{ omitString(item.name, 30) }}
           </span>
-          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }">mdi-open-in-new</v-icon>
+          <v-icon :class="{ 'primary--text': isActiveSds(item.uuid) }"
+            >mdi-open-in-new</v-icon
+          >
         </div>
-        <v-tooltip top v-else>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon class="mr-3" color="error" v-bind="attrs" v-on="on"
-              @click.stop="emits('showSdsDetail', item, index)">
+        <v-tooltip v-else top>
+          <template #activator="{ on, attrs }">
+            <v-icon
+              class="mr-3"
+              color="error"
+              v-bind="attrs"
+              v-on="on"
+              @click.stop="emits('showSdsDetail', item, index)"
+            >
               mdi-file-document-remove-outline
             </v-icon>
           </template>
           <span>ユーザー側で削除済みのSDS</span>
         </v-tooltip>
       </template>
-      <template v-slot:item.uuid="{ item }">
-        <v-chip label class="date-orber-chip mx-1" x-small v-for="(product, index) in item.sds_products.slice(0, 3)"
-          :key="index">
+      <template #[`item.uuid`]="{ item }">
+        <v-chip
+          v-for="(product, index) in item.sds_products.slice(0, 3)"
+          :key="index"
+          label
+          class="date-orber-chip mx-1"
+          x-small
+          @click="onClickProductName(product.name)"
+        >
           {{ omitString(product.name, 10) }}
         </v-chip>
-        <v-chip label class="date-orber-chip mx-1" x-small v-if="item.sds_products.length >= 4">
+        <v-chip
+          v-if="item.sds_products.length >= 4"
+          label
+          class="date-orber-chip mx-1"
+          x-small
+        >
           +{{ item.sds_products.length - 3 }}件
         </v-chip>
       </template>
       <template v-slot:item.status_id="{ item }">
-        <div>
-          {{ StatusId.fromStatusId(item.status_id).text }}
+        <div class="d-flex justify-center align-center">
+          <span :class="getClassFromStatusId(item.status_id)">
+            {{ StatusId.fromStatusId(item.status_id).text }}
+          </span>
         </div>
       </template>
-      <template v-slot:item.revised_at="{ item }">
+      <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <v-chip label class="date-orber-chip" v-if="!!overageWarning(item.revised_at)">
+          <v-chip
+            v-if="!!overageWarning(item.revised_at)"
+            label
+            class="date-orber-chip"
+          >
             {{ overageWarning(item.revised_at) }}
           </v-chip>
         </div>
       </template>
-      <template v-slot:item.created_at="{ item }">
+      <template #[`item.created_at`]="{ item }">
         <div>
           {{ formatToDate(item.created_at) }}
         </div>
       </template>
-      <template v-slot:item.created_user="{ item }">
+      <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
           <div>
             {{ item.created_user.last_name }}
@@ -89,75 +159,130 @@
             {{ item.created_user.first_name }}
           </div>
           <div>
-            <span>部署:
+            <span
+              >部署:
               {{
-      getJoinedDepartmentName(item.created_user?.departments)
-    }}</span>
+                getJoinedDepartmentName(item.created_user?.departments)
+              }}</span
+            >
           </div>
         </div>
       </template>
-      <template v-slot:item.departments="{ item }">
+      <template #[`item.departments`]="{ item }">
         <div>
           {{ getJoinedDepartmentName(item.departments) }}
         </div>
       </template>
-      <template v-slot:item.tags="{ item }">
+      <template #[`item.tags`]="{ item }">
         <div>
-          <span style="display: none;">{{ isChange }}</span>
-          <v-chip class="my-1 mx-1" v-for="(tag, index) in item.tags" :key="index" density="compact" size="x-small"
-            small color="primary" text-color="white">
-            {{ getJoinedTagName(tag.id) }}
+          <span style="display: none">{{ isChange }}</span>
+          <v-chip
+            class="my-1 mx-1"
+            :style="{
+              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
+              color: `rgba(${getTagColor(tag.color)}, 1)`,
+              borderRadius: '4px',
+            }"
+            v-for="(tag, index) in item.tags"
+            :key="index"
+            density="compact"
+            size="x-small"
+            small
+            rounded
+          >
+            {{ tag.name }}
           </v-chip>
         </div>
       </template>
-      <template v-slot:item.actions="{ item }">
+      <template #[`item.actions`]="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
+              <template #activator="{ on, attrs }">
                 <v-icon
-                  :class="`mr-3 ${!hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'disabled-icon' : 'action-icon'}`"
+                  :class="`mr-3 ${
+                    !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
+                      ? 'disabled-icon'
+                      : 'action-icon'
+                  }`"
                   v-bind="attrs"
                   v-on="on"
-                  @click.stop="exportCreateSimpleV3(item.uuid)">mdi-file-document-check-outline</v-icon>
+                  @click.stop="exportCreateSimpleV3(item.uuid)"
+                  >mdi-file-document-check-outline</v-icon
+                >
+                <span>v3.0.3</span>
               </template>
-              <span>CREATE SIMPLE v3.0.2を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
+              <span
+                >CREATE SIMPLE v3.0.3を出力{{
+                  !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
+                    ? 'する権限がありません'
+                    : ''
+                }}</span
+              >
             </v-tooltip>
           </div>
           <div v-else>
             <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on">mdi-file-document-minus-outline</v-icon>
+              <template #activator="{ on, attrs }">
+                <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
+                  >mdi-file-document-minus-outline</v-icon
+                >
+                <v-span>v3.0.3</v-span>
               </template>
-              <span>CREATE SIMPLE
-                v3.0.2：ファイルを生成できる対象成分がありません</span>
+              <span
+                >CREATE SIMPLE
+                v3.0.3：ファイルを生成できる対象成分がありません</span
+              >
             </v-tooltip>
           </div>
           <div v-if="disabledExportCreateSimple(item)">
             <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
+              <template #activator="{ on, attrs }">
                 <v-icon
-                  :class="`mr-3 ${!hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'disabled-icon' : 'action-icon'}`"
+                  :class="`mr-3 ${
+                    !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
+                      ? 'disabled-icon'
+                      : 'action-icon'
+                  }`"
                   v-bind="attrs"
                   v-on="on"
-                  @click.stop="exportCreateSimple(item.uuid)">mdi-file-document-check-outline</v-icon>
+                  @click.stop="exportCreateSimple(item.uuid)"
+                  >mdi-file-document-check-outline</v-icon
+                >
+                <span>v2.5.1</span>
               </template>
-              <span>CREATE SIMPLE v2.5.1を出力{{ !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) ? 'する権限がありません' : '' }}</span>
+              <span
+                >CREATE SIMPLE v2.5.1を出力{{
+                  !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
+                    ? 'する権限がありません'
+                    : ''
+                }}</span
+              >
             </v-tooltip>
           </div>
           <div v-else>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on">mdi-file-document-minus-outline</v-icon>
+                <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
+                  >mdi-file-document-minus-outline</v-icon
+                >
+                <span>v2.5.1</span>
               </template>
-              <span>CREATE SIMPLE
-                v2.5.1：ファイルを生成できる対象成分がありません</span>
+              <span
+                >CREATE SIMPLE
+                v2.5.1：ファイルを生成できる対象成分がありません</span
+              >
             </v-tooltip>
           </div>
         </div>
       </template>
-      <template v-slot:footer.page-text>
-        <v-select label="ページ選択" :items="pageSelectItems" :value="page" @input="updatePage" />
+      <template #[`footer.page-text`]>
+        <v-select
+          label="ページ選択"
+          :items="pageSelectItems"
+          :value="page"
+          @input="updatePage"
+        />
       </template>
     </v-data-table>
   </div>
@@ -169,42 +294,18 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, ref, watch, } from 'vue';
+import { PropType, computed, ref, watch, nextTick, onMounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
+import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
-import { Tag } from '@/interfaces/model/general/tag';
-
-
-export interface CompanySds extends Sds {
-  check: boolean;
-}
-
-export interface CompanySdsDetail {
-  title: string;
-  items?: Array<CompanySdsDetailItem>;
-}
-export interface CompanySdsDetailItem {
-  type: string;
-  title: string;
-  text: string;
-}
-
-export interface SelectSdsItems {
-  items: Array<CompanySds>;
-  value: boolean;
-}
-export interface SelectSdsItem {
-  item: CompanySds;
-  value: boolean;
-}
 
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanySds>>,
-    default: [
+    type: Array as PropType<Array<SdsTable>>,
+    default: () => [
       {
         id: 1,
         uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
@@ -233,9 +334,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  pdfBlob: {
-    default: null,
-  },
   page: {
     type: Number,
     default: 1,
@@ -249,37 +347,36 @@ const props = defineProps({
     default: false,
   },
   activeSds: {
-    type: Object as PropType<SdsTable>,
+    type: Object as PropType<Sds>,
     default: undefined,
   },
   sortState: {
     type: Object as PropType<SortState>,
-    default: {
+    default: () => ({
       name: 'none',
       revised_at: 'none',
       created_at: 'none',
-    },
+    }),
   },
   toggleSort: {
     type: Function as PropType<(column: string) => void>,
     required: true,
   },
-
-  tags: {
-    type: Array as PropType<Array<Tag>>,
-    required: true
+  onClickProductName: {
+    type: Function as PropType<(name: string) => void>,
+    required: true,
   },
   isChange: {
     type: Number,
     default: 0,
-  }
+  },
 });
 
+const isChange = ref(0);
+
 const emits = defineEmits<{
-  (e: 'showSdsDetail', item: CompanySds, index: number): void;
-  (e: 'showPdf', item: CompanySds);
-  (e: 'itemSelected', event: SelectSdsItem): void;
-  (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
+  (e: 'showSdsDetail', item: SdsTable, index: number): void;
+  (e: 'update:safetyDataSheets', event: Array<SdsTable>): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
@@ -327,36 +424,84 @@ const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
 };
 
-const getJoinedTagName = (index: number) => {
-  const tag = props.tags.find((tag) => tag.id === index);
-  return tag ? tag.name : ''; // Return tag name if found, otherwise return an empty string
-};
-
 const headers = [
-  { text: '', value: 'check', sortable: false, width: '30px' },
-  { text: 'SDS名', value: 'name', sortable: false, width: '200px' },
-  { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
-  { text: 'ステータス', value: 'status_id', sortable: false, width: '95px' },
-  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
+  {
+    text: '',
+    value: 'check',
+    sortable: false,
+    width: '30px',
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'SDS名',
+    value: 'name',
+    sortable: false,
+    width: '200px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: '製品名',
+    value: 'uuid',
+    sortable: false,
+    width: '100px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'ステータス',
+    value: 'status_id',
+    sortable: false,
+    width: '95px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'SDS改訂日',
+    value: 'revised_at',
+    sortable: false,
+    width: '140px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
   {
     text: 'PDFアップロード日',
     value: 'created_at',
     sortable: false,
     width: '160px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
   },
   {
     text: 'アップロードユーザー',
     value: 'created_user',
     sortable: false,
     width: '155px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
   },
-  { text: '担当部署', value: 'departments', sortable: false, width: '120px' },
-  { text: 'タグ', value: 'tags', sortable: false, width: '60px' },
+  {
+    text: '担当部署',
+    value: 'departments',
+    sortable: false,
+    width: '120px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
+  {
+    text: 'タグ',
+    value: 'tags',
+    sortable: false,
+    width: '60px',
+    divider: true,
+    class: 'grey lighten-2 font-weight-bold',
+  },
   {
     text: 'CREATE SIMPLEを出力',
     value: 'actions',
     sortable: false,
     width: '160px',
+    class: 'grey lighten-2 font-weight-bold',
   },
 ];
 
@@ -376,7 +521,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return new Date().getTime() - DateTime.fromISO(reviseDate) > 157680000 * 1000
+  return DateTime.fromISO(reviseDate).diffNow('years').years <= -5
     ? '5年経過'
     : '';
 };
@@ -395,23 +540,6 @@ const disabledExportCreateSimple = (item: any): boolean => {
   return count > 0;
 };
 
-const privateMaterialCount = (item: any): number => {
-  let count = 0;
-  for (const product of item.sds_products) {
-    for (const material of product.sds_section3.material_list) {
-      // materialの中にcasNumberPatternにマッチするものが一つもない場合は、cannotExportCreateSimpleCountをインクリメントする
-      if (
-        material.cas_list.filter((cas) =>
-          cas.cas_number.match(casNumberPattern)
-        ).length === 0
-      ) {
-        count++;
-      }
-    }
-  }
-  return count;
-};
-
 const pageSelectItems = computed((): Array<FormItem> => {
   return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
     (i) => {
@@ -425,17 +553,84 @@ const pageSelectItems = computed((): Array<FormItem> => {
   );
 });
 
-const isActiveSds = (uuid: String): boolean => {
+const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
 };
 
-const isChange = ref(0)
+const getClassFromStatusId = (statusId: number): String => {
+  if (statusId <= 20000) return 'base-status-class status-pre-analysis-class';
+  if (statusId <= 50000) return 'base-status-class status-analyzing-class';
+  if (statusId == 60000) return 'base-status-class success';
+  if (statusId == 90000) return 'base-status-class error';
+  return 'base-status-class warning';
+};
 
-watch(() => props.isChange, (value) => {
-  isChange.value = value;
-}, { flush: 'sync' });
+const dataTable = ref(null);
 
+watch(
+  () => [props.isChange, props.isLoading],
+  ([newIsChange, newIsLoading]) => {
+    isChange.value = newIsChange;
+    if (!newIsLoading) {
+      nextTick(() => {
+        synchronizeScroll();
+      });
+    }
+  },
+  { immediate: true, flush: 'sync' }
+);
+
+onMounted(async () => {
+  nextTick(() => {
+    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+    document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
+    document.querySelector('thead').style.position = 'sticky';
+    document.querySelector('thead').style.zIndex = 5;
+
+    document.onscroll = function () {
+      const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
+      if (table_top < 72) {
+        document.querySelector('thead').style.top = 72 - table_top + 'px';
+      } else {
+        document.querySelector('thead').style.top = 0 + 'px';
+      }
+    };
+
+    synchronizeScroll();
+  });
+});
+
+const synchronizeScroll = () => {
+  const tableWrapper = document.querySelector('.v-data-table__wrapper');
+  const wrapper2 = document.querySelector('#wrapper2');
+  const div2 = document.querySelector('#div2');
+
+  if (tableWrapper && wrapper2 && div2) {
+    const dataTableElement = dataTable.value?.$el.querySelector('table');
+    if (dataTableElement) {
+      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
+
+      div2.style.width = `${dataTableContentWidth}px`;
+      tableWrapper.onscroll = function () {
+        wrapper2.scrollLeft = tableWrapper.scrollLeft;
+      };
+
+      wrapper2.onscroll = function () {
+        tableWrapper.scrollLeft = wrapper2.scrollLeft;
+      };
+
+      const updateWidth = () => {
+        const dataTableContentWidth = dataTableElement.scrollWidth;
+        div2.style.width = `${dataTableContentWidth}px`;
+      };
+
+      updateWidth();
+      window.addEventListener('resize', updateWidth);
+    }
+  }
+};
 </script>
+
 <style scoped lang="scss">
 .action-icon {
   cursor: pointer;
@@ -444,5 +639,68 @@ watch(() => props.isChange, (value) => {
 .disabled-icon {
   opacity: 0.5;
   cursor: default !important;
+}
+
+.base-status-class {
+  display: inline-block;
+  padding: var(--none, 0px) 12px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  color: #fff;
+  font-family: Roboto;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.status-else-class {
+  background-color: yellow;
+  color: white;
+}
+
+.status-analysis-impossible-class {
+  background-color: red;
+  color: white;
+}
+
+.status-analysis-complete-class {
+  background-color: green;
+  color: white;
+}
+
+.status-analyzing-class {
+  background-color: #1976d2;
+  color: white;
+}
+
+.status-pre-analysis-class {
+  background-color: #616161;
+  color: white;
+}
+
+.v-data-table__wrapper {
+  scrollbar-width: thin;
+}
+
+#wrapper2 {
+  width: 100%;
+  overflow-x: scroll;
+  overflow-y: hidden !important;
+  scrollbar-width: thin;
+  top: 60px;
+  position: sticky;
+  z-index: 4;
+}
+
+#div2 {
+  height: 1px;
+  overflow-x: scroll;
+  background-color: white;
+}
+
+.width-scroll {
+  width: auto;
 }
 </style>

@@ -2,12 +2,12 @@ import Vue, { VNode } from 'vue';
 
 declare global {
   namespace JSX {
-    // tslint:disable-next-line: no-empty-interface
+    // eslint-disable-next-line @typescript-eslint/no-empty-interface
     interface Element extends VNode {}
-    // tslint:disable-next-line: no-empty-interface
+    // eslint-disable-next-line @typescript-eslint/no-empty-interface
     interface ElementClass extends Vue {}
     interface IntrinsicElements {
-      [elem: string]: Array<string>;
+      [elem: string]: any; // Array<string>からanyに変更
     }
   }
 }

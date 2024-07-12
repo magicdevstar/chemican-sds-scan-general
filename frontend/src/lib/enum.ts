@@ -2,72 +2,100 @@ export class PlanId {
   private static readonly _values: PlanId[] = [];
 
   static readonly FREE = new PlanId(0, 'フリープラン', '無料', 10, '10件');
-  static readonly TRIAL_100 = new PlanId(
+  static readonly PAID_100 = new PlanId(
     100,
-    '特別プラン',
+    '100件',
     '15,000円',
     100,
     '100件'
   );
-  static readonly TRIAL_300 = new PlanId(
+  static readonly PAID_300 = new PlanId(
     300,
-    '特別プラン',
+    '300件',
     '20,000円',
     300,
     '300件'
   );
-  static readonly TRIAL_500 = new PlanId(
+  static readonly PAID_500 = new PlanId(
     500,
-    '特別プラン',
+    '500件',
     '25,000円',
     500,
     '500件'
   );
-  static readonly STARTER = new PlanId(
+  static readonly PAID_1000 = new PlanId(
     1000,
-    'スタータープラン',
+    '1,000件',
     '40,000円',
     1000,
     '1,000件'
   );
-  static readonly STARTER_2500 = new PlanId(
-    1500,
-    '特別プラン',
+  static readonly PAID_2500 = new PlanId(
+    2500,
+    '2,500件',
     '60,000円',
     2500,
     '2,500件'
   );
-  static readonly GROWTH = new PlanId(
-    2000,
-    '特別プラン',
+  static readonly PAID_4000 = new PlanId(
+    4000,
+    '4,000件',
     '40,000円',
     4000,
     '4,000件'
   );
-  static readonly GROWTH_5000 = new PlanId(
-    2500,
-    '特別プラン',
+  static readonly PAID_5000 = new PlanId(
+    5000,
+    '5,000件',
     '75,000円',
     5000,
     '5,000件'
   );
-  static readonly GROWTH_7500 = new PlanId(
-    2750,
-    '特別プラン',
+  static readonly PAID_7500 = new PlanId(
+    7500,
+    '7,500件',
     '90,000円',
     7500,
     '7,500件'
   );
-  static readonly BUSINESS = new PlanId(
-    3000,
-    'ビジネスプラン',
+  static readonly PAID_10000 = new PlanId(
+    10000,
+    '10,000件',
     '100,000円',
     10000,
     '10,000件'
   );
-  static readonly ENTERPRISE = new PlanId(
-    4000,
-    'エンタープライズプラン',
+  static readonly PAID_20000 = new PlanId(
+    20000,
+    '20,000件',
+    '-円',
+    20000,
+    '20,000件'
+  );
+  static readonly PAID_30000 = new PlanId(
+    30000,
+    '30,000件',
+    '-円',
+    30000,
+    '30,000件'
+  );
+  static readonly PAID_40000 = new PlanId(
+    40000,
+    '40,000件',
+    '-円',
+    40000,
+    '40,000件'
+  );
+  static readonly PAID_50000 = new PlanId(
+    50000,
+    '50,000件',
+    '-円',
+    50000,
+    '50,000件'
+  );
+  static readonly PAID_UNLIMITED = new PlanId(
+    1000000000,
+    '上限なし',
     'お問い合わせください',
     Infinity,
     '上限なし'
@@ -137,6 +165,7 @@ export class StatusId {
   static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中', '編集中');
   static readonly COMPLETED = new StatusId(80000, '完了', '完了', '完了');
   static readonly ERROR = new StatusId(90000, '分析不可', '分析不可', '分析不可');
+  static readonly ERROR_RECONFIRMATION = new StatusId(91000, '要確認', '要確認', '要確認');
 
   private constructor(
     readonly value: number,
@@ -172,6 +201,7 @@ export class StatusId {
       StatusId.PROCESSED.value,
       StatusId.COMPLETED.value,
       StatusId.ERROR.value,
+      StatusId.ERROR_RECONFIRMATION.value,
     ];
   }
 
@@ -792,7 +822,7 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ISHL_0021 = new RegulationId(200020021, 'リスクアセスメント対象物質 ; Substances requiring Risk Assessment', 'リスクアセスメント対象物質', 'Substances requiring Risk Assessment', 100020000);
   static readonly REGULATION1_LAW_ISHL_0022 = new RegulationId(200020022, '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', 100020000);
   static readonly REGULATION1_LAW_ISHL_0023 = new RegulationId(200020023, '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(200020024, '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances', '皮膚吸収性有害物質', 'Skin Absorbable Hazardous Substances', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(200020024, '皮膚等障害化学物質_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances', '皮膚等障害化学物質_皮膚吸収性有害物質', 'Skin Absorbable Hazardous Substances', 100020000);
   static readonly REGULATION1_LAW_ISHL_0025 = new RegulationId(200020025, 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity', 'がん原性物質（作業記録等の30年保存対象物質）', 'Carcinogenicity', 100020000);
   static readonly REGULATION1_LAW_ISHL_0026 = new RegulationId(200020026, '名称公表化学物質 ; Existing Chemical Substances', '名称公表化学物質', 'Existing Chemical Substances', 100020000);
   static readonly REGULATION1_LAW_ISHL_0027 = new RegulationId(200020027, 'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances', 'がん原性に係る指針対象物質（健康障害を防止するための指針）', 'Guidelines for Carcinogenic Substances', 100020000);
@@ -806,6 +836,11 @@ export class RegulationId {
   static readonly REGULATION1_LAW_ISHL_0035 = new RegulationId(200020035, '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc', '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)', 'Chemical Substances Requiring Labeling and Delivery of Documents, etc', 100020000);
   static readonly REGULATION1_LAW_ISHL_0036 = new RegulationId(200020036, 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 100020000);
   static readonly REGULATION1_LAW_ISHL_0037 = new RegulationId(200020037, '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0038 = new RegulationId(200020038, '労働基準局長通達基発第312号_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0039 = new RegulationId(200020039, '労働基準局長通達基発第348号_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0040 = new RegulationId(200020040, '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0041 = new RegulationId(200020041, '皮膚等障害化学物質_皮膚刺激性有害物質', '皮膚等障害化学物質_皮膚刺激性有害物質', '皮膚等障害化学物質_皮膚刺激性有害物質', 100020000);
+  static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(200020042, '変異原性が認められた新規化学物質（第57条の3第1項）', '変異原性が認められた新規化学物質（第57条の3第1項）', '変異原性が認められた新規化学物質（第57条の3第1項）', 100020000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 = new RegulationId(200030000, '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds', '有機シアン化合物から除かれるもの', 'Substances Excluded from Organic Cyanide Compounds', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0001 = new RegulationId(200030001, '毒物（法令） ; Poisonous Substances', '毒物（法令）', 'Poisonous Substances', 100030000);
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0002 = new RegulationId(200030002, '毒物（政令） ; Poisonous Substances', '毒物（政令）', 'Poisonous Substances', 100030000);

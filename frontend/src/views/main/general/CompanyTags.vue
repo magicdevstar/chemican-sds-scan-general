@@ -29,7 +29,7 @@
           </v-card-title>
           <v-card-text>
             <CompanyTagForm
-              :name.sync="newTagForm.name"
+              :formData.sync="newTagForm"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -60,8 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
-
+import { onMounted, ref } from 'vue';
 import CompanyTagForm from '@/views/components/views/company/CompanyTagForm.vue';
 import CompanyTagsTable from '@/views/components/views/company/CompanyTagsTable.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';

@@ -9,6 +9,7 @@ import {
   CompanyTagCreateRequestBody,
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
+  UpdateReconfirmationSdsRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -895,6 +896,12 @@ export const actionsMain = {
       userIdList: Array<string>;
       tagIdList: Array<number>;
       departmentIdList: Array<string>;
+      sdsName: string;
+      productName: string;
+      revisedAtStartDate: string;
+      revisedAtEndDate: string;
+      createdAtStartDate: string;
+      createdAtEndDate: string;
       hasProduct: boolean;
       hasSection1: boolean;
       hasSection2: boolean;
@@ -907,6 +914,7 @@ export const actionsMain = {
       hasSection14: boolean;
       hasSection15: boolean;
       hasAssistantLogCannotAnalysis: boolean;
+      hasAssistantLogReconfirmation: boolean;
     }
   ) {
     try {
@@ -921,6 +929,12 @@ export const actionsMain = {
         payload.userIdList,
         payload.tagIdList,
         payload.departmentIdList,
+        payload.sdsName,
+        payload.productName,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.hasProduct,
         payload.hasSection1,
         payload.hasSection2,
@@ -932,7 +946,8 @@ export const actionsMain = {
         payload.hasSection9,
         payload.hasSection14,
         payload.hasSection15,
-        payload.hasAssistantLogCannotAnalysis
+        payload.hasAssistantLogCannotAnalysis,
+        payload.hasAssistantLogReconfirmation
       );
 
       return response;
@@ -994,6 +1009,12 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      sdsName?: string;
+      productName?: string;
+      revisedAtStartDate?: string;
+      revisedAtEndDate?: string;
+      createdAtStartDate?: string;
+      createdAtEndDate?: string;
       statusIdList?: Array<number>;
       userIdList?: Array<string>;
       tagIdList?: Array<number>;
@@ -1005,6 +1026,12 @@ export const actionsMain = {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
+        payload.sdsName,
+        payload.productName,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
         payload.keywordList,
         payload.statusIdList,
         payload.userIdList,
@@ -1222,6 +1249,128 @@ export const actionsMain = {
   actionGetExportDynamicListResults,
   actionCreateDynamicList,
   actionRequestDynamicList,
+  
+  async actionUpdateReconfirmationSds(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      sdsId: string;
+      form: UpdateReconfirmationSdsRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateReconfirmationSds(
+        context.state.token,
+        payload.companyId,
+        payload.sdsId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content: '更新しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
+    }
+  },
+
+  async actionGetDynamicList(
+    context: MainContext,
+    payload: {
+      dynamicListId: number;
+    }
+  ) {
+    try {
+      return await generalApi.getDynamicList(
+        context.state.token,
+        payload.dynamicListId
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetDynamicLists(
+    context: MainContext,
+    payload: {
+      page: number;
+      limit: number;
+    }
+  ) {
+    try {
+      return await generalApi.getDynamicLists(
+        context.state.token,
+        payload.page,
+        payload.limit
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetDynamicListResults(
+    context: MainContext,
+    payload: {
+      dynamicListId: number;
+      keywordList?: Array<string>;
+      sortState?: SortState;
+      pdfName?: string;
+      productName?: string;
+      note?: string;
+      cause?: string;
+      revisedAtStartDate?: string;
+      revisedAtEndDate?: string;
+      createdAtStartDate?: string;
+      createdAtEndDate?: string;
+      updatedAtStartDate?: string;
+      updatedAtEndDate?: string;
+      userIdList?: Array<string>;
+      tagIdList?: Array<number>;
+      departmentIdList?: Array<string>;
+      isNew?: boolean;
+    }
+  ) {
+    try {
+      return await generalApi.getDynamicListResults(
+        context.state.token,
+        payload.dynamicListId,
+        payload.keywordList,
+        payload.sortState,
+        payload.pdfName,
+        payload.productName,
+        payload.note,
+        payload.cause,
+        payload.revisedAtStartDate,
+        payload.revisedAtEndDate,
+        payload.createdAtStartDate,
+        payload.createdAtEndDate,
+        payload.updatedAtStartDate,
+        payload.updatedAtEndDate,
+        payload.userIdList,
+        payload.tagIdList,
+        payload.departmentIdList,
+        payload.isNew,
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 
   async actionGetExportCreateSimple(
     context: MainContext,
@@ -1610,6 +1759,9 @@ export const dispatchUpdateCompanySds = dispatch(
 );
 export const dispatchUpdateCompanySdses = dispatch(
   actionsMain.actionUpdateCompanySdses
+);
+export const dispatchUpdateReconfirmationSds = dispatch(
+  actionsMain.actionUpdateReconfirmationSds
 );
 export const dispatchGetCompanyWhitelistIp = dispatch(
   actionsMain.actionGetCompanyWhitelistIp

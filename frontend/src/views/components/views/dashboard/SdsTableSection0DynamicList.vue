@@ -8,14 +8,14 @@
       no-data-text="データが登録されていません"
       class="pa-5"
     >
-      <template v-slot:item.name="{ item }">
+      <template #[`item.name`]="{ item }">
         <span class="dynamic-list-name">
           <a :href="`/#/dashboard/dynamic/list/${item.id}`" target="_blank">{{
             item.name
           }}</a>
         </span>
       </template>
-      <template v-slot:item.judgement="{ item }">
+      <template #[`item.judgement`]="{ item }">
         <div v-if="includesJudge(item)">
           <v-chip small color="#D9F2EA"
             ><span class="primary--text font-weight-bold">該当</span></v-chip
@@ -25,17 +25,17 @@
           <v-chip small class="font-weight-bold"><span>非該当</span></v-chip>
         </div>
       </template>
-      <template v-slot:item.cause="{ item }">
+      <template #[`item.cause`]="{ item }">
         <div>
           <span class="text-caption">{{ findCause(item) }}</span>
         </div>
       </template>
-      <template v-slot:item.note="{ item }">
+      <template #[`item.note`]="{ item }">
         <div>
           <span class="text-caption">{{ findNote(item) }}</span>
         </div>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #[`item.action`]="{ item, index }">
         <div style="cursor: pointer">
           <div
             v-if="includesJudge(item)"
@@ -106,7 +106,7 @@
         <v-card color="primary" dark>
           <v-card-text class="pt-5">
             <div>チェックリストへ追加しますか？</div>
-            <div>対象：{{ dynamicLists[dynamicListIndex].name }}</div>
+            <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
@@ -130,7 +130,7 @@
         <v-card color="red" dark>
           <v-card-text class="pt-5">
             <div>チェックリストから削除しますか？</div>
-            <div>対象：{{ dynamicLists[dynamicListIndex].name }}</div>
+            <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
@@ -148,12 +148,9 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
-import { reactive, onMounted, PropType, ref, onUpdated, computed } from 'vue';
-
+import { onMounted, PropType, ref, onUpdated, computed } from 'vue';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
-import { FormItem } from '@/interfaces/lib/model';
 import { SourceTypeId } from '@/lib/enum';
 
 const props = defineProps({
@@ -189,9 +186,6 @@ const headerSection0 = [
 const form = ref<any | null>(null);
 const dynamicListIndex = ref<number>(0);
 const dynamicListResult = ref<SdsDynamicListResult>({});
-
-const isValidEditDynamicList = ref<boolean>(false);
-const isValidAddDynamicList = ref<boolean>(false);
 const modalDynamicListResultNote = ref<boolean>(false);
 const modalAddDynamicList = ref<boolean>(false);
 const modalDeleteDynamicList = ref<boolean>(false);
@@ -292,7 +286,7 @@ const findCause = (dynamicList): string => {
   const result = props.dynamicListResult.find(
     (item) => item.dynamic_list_id === dynamicList.id
   );
-  if (result) {
+  if (result?.cause) {
     return result.cause;
   }
   return '-';
@@ -302,7 +296,7 @@ const findNote = (dynamicList): string => {
   const result = props.dynamicListResult.find(
     (item) => item.dynamic_list_id === dynamicList.id
   );
-  if (result) {
+  if (result?.note) {
     return result.note;
   }
   return '-';

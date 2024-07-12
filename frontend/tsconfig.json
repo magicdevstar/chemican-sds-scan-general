@@ -13,7 +13,7 @@
     "allowSyntheticDefaultImports": true,
     "sourceMap": true,
     "baseUrl": ".",
-    "types": ["webpack-env", "jest"],
+    "types": ["node", "jest"],
     "paths": {
       "@/*": ["src/*"]
     },
@@ -24,9 +24,7 @@
     "src/**/*.tsx",
     "src/**/*.vue",
     "tests/**/*.ts",
-    "tests/**/*.tsx",
-    "./.eslintrc.js",
-    "./vue.config.js"
+    "tests/**/*.tsx"
   ],
   "exclude": ["node_modules"]
 }
