@@ -268,6 +268,7 @@ const handlePrevStepClick = () => {
 const handleNextStepClick = () => {
   current.value.step += 1;
   if (current.value.mode === 'byLawsAndRegulations' && current.value.step === 3) {
+    form.value.byLawsAndRegulations.title = generateLawsAndRegulationsTitle();
     form.value.byLawsAndRegulations.description = generateLawsAndRegulationsDescription();
   }
 };
@@ -302,8 +303,22 @@ const handleSubmitByRequests = async () => {
   }
 };
 
+const generateLawsAndRegulationsTitle = () => {
+  const { lawRegulationIds, extractionTargets } = form.value.byLawsAndRegulations;
+  const lawSet: Set<string> = new Set();
+  const regulationSet: Set<string> = new Set();
+  lawRegulationIds.forEach(lawRegulationId => {
+    const [lawId, regulationId] = lawRegulationId.split('-');
+    lawSet.add(lawId);
+    regulationSet.add(regulationId);
+  });
+
+  const shortLaws = Array.from(lawSet).map(lawId => getLawText(lawId, 'short')).join('、');
+  return `${shortLaws}の規制対象物質を含む可能性のあるSDS`.trim();
+}
+
 const generateLawsAndRegulationsDescription = () => {
-  const { lawRegulationIds } = form.value.byLawsAndRegulations;
+  const { lawRegulationIds, extractionTargets } = form.value.byLawsAndRegulations;
   const lawSet: Set<string> = new Set();
   const regulationSet: Set<string> = new Set();
   lawRegulationIds.forEach(lawRegulationId => {
@@ -317,15 +332,29 @@ const generateLawsAndRegulationsDescription = () => {
   const fullLaws = Array.from(lawSet).map(lawId => getLawText(lawId, 'full')).join('、');
   const shortRegulations = Array.from(regulationSet).map(regulationId => getRegulationText(regulationId)).join('、');
 
+  let extractionConditions: string[] = [];
+  let conditionIndex = 1;
+
+  if (extractionTargets.includes('section15')) {
+    extractionConditions.push(`${conditionIndex}.　SDS15章（適用法令）に、${shortLaws}に該当すると考えられる内容の記載があるSDS`);
+    conditionIndex++;
+  }
+  if (extractionTargets.includes('section3Cas')) {
+    extractionConditions.push(`${conditionIndex}.　SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS`);
+    conditionIndex++;
+  }
+  if (extractionTargets.includes('section3Material')) {
+    extractionConditions.push(`${conditionIndex}.　SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS`);
+    conditionIndex++;
+  }
+
   return `
 リスト概要：　${longLaws}の規制対象物質を含む可能性のあるSDS
 該当法令：　${fullLaws}
 対象規則：　${shortRegulations}
-抽出条件：以下の①②③のいずれかに該当するSDSを抽出
-①　SDS15章（適用法令）に、${shortLaws}に該当すると考えられる内容の記載があるSDS
-②　SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS
-③　SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS
-注意事項：　抽出条件②について、CAS番号が指定されていない対象物質は抽出しておりません。抽出条件③について、SDS3章（組成及び成分情報）に、対象物質名と一部だけ同じというものは抽出しておりません。
+抽出条件：以下${extractionConditions.length > 1 ? 'いずれかに' : 'に'}該当するSDSを抽出
+${extractionConditions.join('\n')}
+注意事項：　
 出典：　NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）
  `.trim();
 }
