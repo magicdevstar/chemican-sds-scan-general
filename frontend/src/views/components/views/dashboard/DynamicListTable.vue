@@ -30,8 +30,8 @@
             }"
           >
             <v-simple-checkbox
-              :value="checkedDynamicListIds.includes(item.id)"
-              @input="handleCheckDynamicLists(item.id, $event)"
+              :value="!!selectedDynamicLists.find(list => list.id === item.id)"
+              @input="handleCheckDynamicLists(item, $event)"
             />
           </td>
           <td
@@ -111,7 +111,7 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { DateTime } from 'luxon';
-import { PropType, computed, ref } from 'vue';
+import { PropType, computed } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
@@ -149,41 +149,43 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  selectedDynamicLists: {
+    type: Array as PropType<DynamicList[]>,
+  },
 });
 
 const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
+  (e: 'updateSelectedDynamicLists', lists: DynamicList[]): void;
 }>();
 
-const checkedDynamicListIds = ref<number[]>([]);
-
 const isAllChecked = computed(() => {
-  if (props.dynamicLists.length === 0) {
+  if (!props.dynamicLists || props.dynamicLists.length === 0 || !props.selectedDynamicLists) {
     return false;
   }
-  return checkedDynamicListIds.value.length === props.dynamicLists.length;
+  return props.selectedDynamicLists.length === props.dynamicLists.length;
 });
 
 const isIndeterminate = computed(() => {
-  return checkedDynamicListIds.value.length > 0 && checkedDynamicListIds.value.length < props.dynamicLists.length;
+  if (!props.dynamicLists || !props.selectedDynamicLists) {
+    return false;
+  }
+  return props.selectedDynamicLists.length > 0 && props.selectedDynamicLists.length < props.dynamicLists.length;
 });
 
 const handleClickAllCheck = (checked: boolean) => {
-  checkedDynamicListIds.value = checked
-    ? props.dynamicLists.map((item: DynamicList) => item.id)
-    : [];
-};
-
-const handleCheckDynamicLists = (id: number, checked: boolean) => {
   if (checked) {
-    checkedDynamicListIds.value.push(id);
+    emits('updateSelectedDynamicLists', props.dynamicLists);
     return;
   }
-  checkedDynamicListIds.value = checkedDynamicListIds.value.filter(
-    (item) => item !== id
-  );
+  emits('updateSelectedDynamicLists', []);
+};
+
+const handleCheckDynamicLists = (item: DynamicList, checked: boolean) => {
+  const newValue = checked ? [...props.selectedDynamicLists, item] : props.selectedDynamicLists.filter(list => list.id !== item.id);
+  emits('updateSelectedDynamicLists', newValue);
 };
 
 const updatePage = (e: number) => {

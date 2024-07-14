@@ -45,10 +45,15 @@
               :dynamicLists.sync="dynamicLists"
               :isLoading="isLoadingSdses"
               @fetchItems="fetchDynamicLists()"
+              :selected-dynamic-lists="selectedDynamicLists"
+              @updateSelectedDynamicLists="updateSelectedDynamicLists"
             />
           </div>
         </div>
       </div>
+      <DynamicListBottomSheet
+        :selectedDynamicLists="selectedDynamicLists"
+      />
     </v-main>
     <ListCreateDialog v-model="isListCreateDialogVisible" :company="company" @created="fetchDynamicLists" />
   </div>
@@ -69,6 +74,7 @@ import {
 import { readCompany } from "@/store/main/getters";
 import DynamicListTable from "@/views/components/views/dashboard/DynamicListTable.vue";
 import ListCreateDialog from '@/views/components/views/dynamicList/ListCreateDialog.vue';
+import DynamicListBottomSheet from '@/views/components/views/dashboard/bottomSheet/DynamicListBottomSheet.vue';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
@@ -112,6 +118,12 @@ const uploadingToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.uploadingToCompletedValues(),
 ]);
 const isListCreateDialogVisible = ref(false);
+
+const selectedDynamicLists = ref<DynamicList[]>([]);
+
+const updateSelectedDynamicLists = (lists: DynamicList[]) => {
+  selectedDynamicLists.value = [...lists];
+};
 
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
