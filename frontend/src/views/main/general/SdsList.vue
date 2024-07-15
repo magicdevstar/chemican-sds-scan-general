@@ -414,25 +414,28 @@
                       <v-select
                         v-model="tempfilterCriteria.statusGroupId"
                         :items="statusTextList"
+                        item-value="groupId"
                         :label="statusLabel"
                         multiple
-                        chips
                       >
                         <template v-slot:selection="{ item, index }">
-                          <v-chip text-color="blue" small>
-                            {{ item }}
+                          <v-chip :class="item.state" text-color="white" small>
+                            {{ item.groupId }}
                           </v-chip>
                         </template>
                         <template v-slot:item="{ active, item, attrs, on }">
-                          <v-list-item v-bind="attrs" v-on="on">
+                          <v-list-item v-bind="attrs" v-on="on" #default="{ active }">
                             <v-list-item-action>
-                              <v-checkbox v-model="active"></v-checkbox>
+                              <v-checkbox
+                                :input-value="active"
+                              >
+                              </v-checkbox>
                             </v-list-item-action>
                             <v-list-item-content>
                               <v-list-item-title>
                                 <v-row no-gutters align="center">
-                                  <v-chip small>
-                                    {{ item }}
+                                  <v-chip :class="item.state" text-color="white" small>
+                                    {{ item.groupId }}
                                   </v-chip>
                                 </v-row>
                               </v-list-item-title>
@@ -646,7 +649,7 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
-import { FormItem } from '@/interfaces/lib/model';
+import { FormItem, Status } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { FilterCriteria } from '@/lib/filterCriteria';
@@ -773,10 +776,10 @@ export default defineComponent({
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<Sds>(NewSds);
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
-    const statusTextList: Array<string> = Array.from(
-      new Set(selectableStatusList.map((status) => status.groupId))
+    const statusTextList: Array<Status> = Array.from(
+      new Set(selectableStatusList.map((status) => ({ value: status.value, groupId: status.groupId, state: StatusId.getStatusFromStatusId(status.value)})))
     );
-
+    
     const isTagSelected = (item) => {
       return filterCriteria.value.tags.some((tag) => tag.id === item.id);
     };
@@ -917,17 +920,12 @@ export default defineComponent({
     };
 
     const getClassFromStatusId = (statusId: number): String => {
-      if (statusId <= 20000)
-        return 'base-status-class status-pre-analysis-class'
-      if (statusId <= 50000)
-        return 'base-status-class status-analyzing-class';
-      if (statusId == 60000)
-        return 'base-status-class success';
-      if (statusId == 90000)
-        return 'base-status-class error';
+      if (statusId <= 20000) return 'base-status-class status-pre-analysis-class';
+      if (statusId <= 50000) return 'base-status-class status-analyzing-class';
+      if (statusId == 60000) return 'base-status-class success';
+      if (statusId == 90000) return 'base-status-class error';
       return 'base-status-class warning';
     };
-
 
     const showSdsDetail = async (
       item: SdsTable,
@@ -1308,7 +1306,7 @@ export default defineComponent({
             .replace(/:/g, '');
 
           link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.3.zip`;
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.2.zip`;
           document.body.appendChild(link);
 
           link.click();
@@ -1774,3 +1772,21 @@ export default defineComponent({
   },
 });
 </script>
+
+<style scoped lang="scss">
+::v-deep .v-chip.before {
+  background: #616161 !important;
+}
+::v-deep .v-chip.analyzing {
+  background: #1976D2 !important;
+}
+::v-deep .v-chip.complete {
+  background: #4CAF50 !important;
+}
+::v-deep .v-chip.impossible {
+  background: #FF5252 !important;
+}
+::v-deep .v-chip.check {
+  background: #FB8C00 !important;
+}
+</style>

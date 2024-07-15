@@ -129,7 +129,7 @@
       </template>
       <template v-slot:item.status_id="{ item }">
         <div class="d-flex justify-center align-center">
-          <span :class="getClassFromStatusId(item.status_id)">
+          <span :class="StatusId.getClassFromStatusId(item.status_id)">
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
         </div>
@@ -208,7 +208,7 @@
                   v-bind="attrs"
                   v-on="on"
                   @click.stop="exportCreateSimpleV3(item.uuid)"
-                  >mdi-file-document-check-outline</v-icon
+                  >mdi-file-check-outline</v-icon
                 >
                 <span>v3.0.3</span>
               </template>
@@ -225,7 +225,7 @@
             <v-tooltip top>
               <template #activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
-                  >mdi-file-document-minus-outline</v-icon
+                  >mdi-file-check-outline</v-icon
                 >
                 <v-span>v3.0.3</v-span>
               </template>
@@ -247,7 +247,7 @@
                   v-bind="attrs"
                   v-on="on"
                   @click.stop="exportCreateSimple(item.uuid)"
-                  >mdi-file-document-check-outline</v-icon
+                  >mdi-file-check-outline</v-icon
                 >
                 <span>v2.5.1</span>
               </template>
@@ -264,7 +264,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
-                  >mdi-file-document-minus-outline</v-icon
+                  >mdi-file-check-outline</v-icon
                 >
                 <span>v2.5.1</span>
               </template>
@@ -555,14 +555,6 @@ const pageSelectItems = computed((): Array<FormItem> => {
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
-};
-
-const getClassFromStatusId = (statusId: number): String => {
-  if (statusId <= 20000) return 'base-status-class status-pre-analysis-class';
-  if (statusId <= 50000) return 'base-status-class status-analyzing-class';
-  if (statusId == 60000) return 'base-status-class success';
-  if (statusId == 90000) return 'base-status-class error';
-  return 'base-status-class warning';
 };
 
 const dataTable = ref(null);
