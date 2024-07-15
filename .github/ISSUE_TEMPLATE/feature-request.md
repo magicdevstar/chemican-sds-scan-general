@@ -2,8 +2,8 @@
 name: Feature request
 about: 新機能や改善案などのissueテンプレート
 title: ''
-labels: enhancement
-assignees: kerion546
+labels: frontend
+assignees: ''
 
 ---
 
