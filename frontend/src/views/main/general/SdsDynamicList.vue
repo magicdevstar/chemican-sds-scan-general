@@ -5,7 +5,7 @@
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
         <div class="d-flex flex-row align-center">
-          <div class="text-left my-1 text-subtitle-2">
+          <div class="text-left my-1 text-subtitle-1">
             <v-icon color="info">mdi-information</v-icon>
             リストチェック完了：{{ lastCount }}件/{{
               uploadedTotal

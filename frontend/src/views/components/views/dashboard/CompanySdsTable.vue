@@ -430,7 +430,7 @@ const headers = [
     value: 'check',
     sortable: false,
     width: '30px',
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'SDS名',
@@ -438,7 +438,7 @@ const headers = [
     sortable: false,
     width: '200px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: '製品名',
@@ -446,7 +446,7 @@ const headers = [
     sortable: false,
     width: '100px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'ステータス',
@@ -454,7 +454,7 @@ const headers = [
     sortable: false,
     width: '95px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'SDS改訂日',
@@ -462,7 +462,7 @@ const headers = [
     sortable: false,
     width: '140px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'PDFアップロード日',
@@ -470,7 +470,7 @@ const headers = [
     sortable: false,
     width: '160px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'アップロードユーザー',
@@ -478,7 +478,7 @@ const headers = [
     sortable: false,
     width: '155px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: '担当部署',
@@ -486,7 +486,7 @@ const headers = [
     sortable: false,
     width: '120px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'タグ',
@@ -494,14 +494,14 @@ const headers = [
     sortable: false,
     width: '60px',
     divider: true,
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
   {
     text: 'CREATE SIMPLEを出力',
     value: 'actions',
     sortable: false,
     width: '160px',
-    class: 'grey lighten-2 font-weight-bold',
+    class: 'grey lighten-3 font-weight-bold',
   },
 ];
 
@@ -695,4 +695,48 @@ const synchronizeScroll = () => {
 .width-scroll {
   width: auto;
 }
+
+.v-data-table {
+  ::v-deep {
+    tbody {
+      tr:hover:not(.v-data-table__expanded__content) {
+        background: #E4E5E5 !important;
+      }
+    }
+
+    table, td {
+      position: relative;
+      border: none; /* Remove default border */
+      border-collapse: separate;
+      border-spacing: 1px;
+    }
+    
+    table {
+      background-color: #D9DADB;
+    }
+    th, tr {
+      background-color: white;
+    }
+    td {
+      padding: 0; /* Remove padding to avoid interference */
+    }
+
+    td::before,
+    td::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+    }
+
+    /* Horizontal line (top) */
+    td::before {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1.5px; /* Adjust thickness */
+      background-color: #D9DADB; /* Horizontal line color */
+    }
+  }
+}
+
 </style>

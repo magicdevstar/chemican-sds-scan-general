@@ -42,7 +42,7 @@
           <div class="d-flex justify-content-end">
             <v-btn
               depressed
-              class="font-weight-bold"
+              class="export-btn"
               color="primary"
               :disabled="!hasPermission(P.SDS_EXPORT)"
               @click="openExportDialog"
@@ -1788,5 +1788,8 @@ export default defineComponent({
 }
 ::v-deep .v-chip.check {
   background: #FB8C00 !important;
+}
+.export-btn {
+  font-weight: 700;
 }
 </style>
