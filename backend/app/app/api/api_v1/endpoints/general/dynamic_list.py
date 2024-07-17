@@ -1,5 +1,6 @@
 import csv
 import os
+import re
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
@@ -12,15 +13,15 @@ from app.plugin.hubspot import api_search_contact_by_email
 from app.plugin.slack import sendSlackNotification
 from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
+from app.schemas.sds import CreatedUser
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-from app.schemas.sds import CreatedUser
 
 router = APIRouter()
 cloud_logger = CloudLogger()
-
+BIGQUERY_DATASET = os.getenv("BIGQUERY_DATASET")
 
 class ReadDynamicListsItem(BaseSchema):
     id: int
@@ -107,6 +108,12 @@ def read_dynamic_lists(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+def replace_special_characters(value):
+    # 特殊記号のパターン（英数字とスペース以外の全ての文字）
+    special_characters_pattern = re.compile(r"[^\w\s]", re.UNICODE)
+    return special_characters_pattern.sub(" ", value)
+
+
 @router.post("", response_model=CreateDynamicListResponse)
 def create_dynamic_list(
     *,
@@ -156,18 +163,29 @@ def create_dynamic_list(
                                 if t == "cas":
                                     cas_numbers.add(f"'{row[0]}'")
                                 elif t == "name":
-                                    material_names.add(f"'{row[0]}'")
+                                    material_name = replace_special_characters(row[0])
+                                    material_names.add(f"'{material_name}'")
                     except FileNotFoundError as e:
                         continue
+
+        regulation_conditions = []
+        for law_id, regulation_ids in law_regulation_map.items():
+            if "all" in regulation_ids:
+                regulation_conditions.append(f"law_id = {law_id}")
+            else:
+                for regulation_id in regulation_ids:
+                    regulation_conditions.append(f"(law_id = {law_id} AND regulation1_id = {regulation_id})")
+
+        regulation_condition_query = " OR ".join(regulation_conditions)
 
         query_regulation = f"""
         RegulationMatches AS (
             SELECT
                 sds_id
             FROM
-                prod_sds_scan.public_sds_section15
+                {BIGQUERY_DATASET}.public_sds_section15
             WHERE
-                (law_id IN ({ ",".join(law_id_set) }) OR regulation_id IN ({ ",".join(regulation_id_set) }))
+                ({regulation_condition_query})
                 AND applicable = True
                 AND deleted_at is NULL
             GROUP BY
@@ -180,8 +198,8 @@ def create_dynamic_list(
                 public_sds.uuid AS sds_id,
                 STRING_AGG (DISTINCT public_sds_section3_cas.cas_number, ', ') AS cas_numbers
             FROM
-                prod_sds_scan.public_sds
-                LEFT JOIN prod_sds_scan.public_sds_section3_cas ON public_sds.uuid = public_sds_section3_cas.sds_id
+                {BIGQUERY_DATASET}.public_sds
+                LEFT JOIN {BIGQUERY_DATASET}.public_sds_section3_cas ON public_sds.uuid = public_sds_section3_cas.sds_id
             WHERE
                 public_sds_section3_cas.cas_number IN ({ ",".join(cas_numbers) })
                 AND public_sds_section3_cas.deleted_at IS NULL
@@ -195,9 +213,9 @@ def create_dynamic_list(
                 sds_id,
                 STRING_AGG (material_name, ', ') AS material_names
             FROM
-                prod_sds_scan.public_sds_section3_material
+                {BIGQUERY_DATASET}.public_sds_section3_material
             WHERE
-                material_name IN ({ ",".join(material_names) })
+                material_name IN ({ ", ".join(material_names) })
                 AND deleted_at IS NULL
             GROUP BY
                 sds_id
@@ -205,15 +223,22 @@ def create_dynamic_list(
         """
         with_query = []
         concat_if_query = []
+        conditions = []
+
         if use_sds15:
             with_query.append(query_regulation)
             concat_if_query.append("IF (reg.sds_id IS NOT NULL, '15章記載あり', '')")
+            conditions.append("reg.sds_id IS NOT NULL")
         if use_sds3_cas:
             with_query.append(query_cas)
             concat_if_query.append("IF (cas.cas_numbers IS NOT NULL, CONCAT ('3章にCAS記載（', cas.cas_numbers, '）'), '')")
+            conditions.append("cas.cas_numbers IS NOT NULL")
         if use_sds3_material:
             with_query.append(query_material)
             concat_if_query.append("IF (material.material_names IS NOT NULL, CONCAT ('3章に材料記載（', material.material_names, '）'), '')")
+            conditions.append("material.material_names IS NOT NULL")
+
+        condition_query = " OR ".join(conditions)
 
         query = f"""
         WITH
@@ -226,7 +251,7 @@ def create_dynamic_list(
                 { ",".join(concat_if_query) }
             ) AS cause
         FROM
-            prod_sds_scan.public_sds s
+            {BIGQUERY_DATASET}.public_sds s
             { "LEFT JOIN RegulationMatches reg ON s.uuid = reg.sds_id" if use_sds15 else "" }
             { "LEFT JOIN CasMatches cas ON s.uuid = cas.sds_id" if use_sds3_cas else "" }
             { "LEFT JOIN MaterialMatches material ON s.uuid = material.sds_id" if use_sds3_material else "" }
@@ -234,7 +259,7 @@ def create_dynamic_list(
             s.company_id = '{current_user.company_id}'
             AND s.deleted_at IS NULL
             AND s.status_id IN (60000, 70000, 80000)
-            AND (reg.sds_id IS NOT NULL)
+            AND ({condition_query})
         """
 
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
