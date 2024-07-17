@@ -50,6 +50,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             .filter(DynamicList.company_id == company_id)
             .filter(DynamicList.deleted_at.is_(None))  # noqa
             .options(joinedload(DynamicList.company))
+            .options(joinedload(DynamicList.created_user))
             .offset(skip)
             .limit(limit)
             .all()

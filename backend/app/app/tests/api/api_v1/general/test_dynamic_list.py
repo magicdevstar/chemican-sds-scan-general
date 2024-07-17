@@ -1,16 +1,16 @@
-from datetime import datetime, timezone, timedelta
 import uuid
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 from app import crud, schemas
-from app.constant.enum import RoleId, PlanId
-from app.core.config import settings
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
+from app.constant.enum import PlanId, RoleId
+from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
-from fastapi.testclient import TestClient
 from fastapi import status
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -147,6 +147,7 @@ def test_request_dynamic_list(
     body = dict(
         company_name="株式会社ケミカン",
         description="作って欲しいです",
+        law_regulation_text=[]
     )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/dynamic_lists/request",  # noqa
