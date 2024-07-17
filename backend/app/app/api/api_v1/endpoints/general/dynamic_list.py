@@ -1,4 +1,6 @@
+import csv
 import os
+import re
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
@@ -9,7 +11,9 @@ from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import api_search_contact_by_email
 from app.plugin.slack import sendSlackNotification
+from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
+from app.schemas.sds import CreatedUser
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -17,13 +21,13 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
-
+BIGQUERY_DATASET = os.getenv("BIGQUERY_DATASET")
 
 class ReadDynamicListsItem(BaseSchema):
     id: int
     name: str
     description: Optional[str] = None
-    created_by: str
+    created_user: Optional[CreatedUser] = None
     total: int
     updated_at: Optional[datetime] = None
     last_count: int = 0
@@ -42,6 +46,13 @@ class ReadDynamicList(BaseSchema):
     total: int
     updated_at: Optional[datetime] = None
     last_count: int = 0
+
+class CreateDynamicListResponse(BaseSchema):
+    id: int
+    name: str
+    description: str
+    created_by: str
+    updated_at: Optional[datetime] = None
 
 
 class RequestDynamicList(BaseSchema):
@@ -89,13 +100,180 @@ def read_dynamic_lists(
             return (new_sort, -dl.updated_at.timestamp() or datetime.min.timestamp(), -dl.created_at.timestamp(), -dl.total)
 
         dynamic_lists.sort(key=custom_sort)
-        res = jsonable_encoder({
-            "total": total,
-            "items": dynamic_lists,
-        })
-        return JSONResponse(content=res)
+
+        return ReadDynamicLists(total=total, items=dynamic_lists)
 
     except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+def replace_special_characters(value):
+    # 特殊記号のパターン（英数字とスペース以外の全ての文字）
+    special_characters_pattern = re.compile(r"[^\w\s]", re.UNICODE)
+    return special_characters_pattern.sub(" ", value)
+
+
+@router.post("", response_model=CreateDynamicListResponse)
+def create_dynamic_list(
+    *,
+    db: Session = Depends(deps.get_db),
+    law_regulation_ids: list[str] = Body(default=[]),
+    extraction_targets: list[str] = Body(default=[]),
+    title: str = Body(default="", min_length=1),
+    description: str = Body(default="", min_length=1),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        law_id_set = set()
+        regulation_id_set = set()
+        law_regulation_map = {}
+        for law_regulation_id in law_regulation_ids:
+            law_id, regulation_id = law_regulation_id.split("-")
+            law_id_set.add(law_id)
+            if not regulation_id == "all":
+                regulation_id_set.add(regulation_id)
+
+            if law_id not in law_regulation_map:
+                law_regulation_map[law_id] = set()
+            law_regulation_map[law_id].add(regulation_id)
+
+        use_sds3_cas = "section3Cas" in extraction_targets
+        use_sds3_material = "section3Material" in extraction_targets
+        use_sds15 = "section15" in extraction_targets
+
+        cas_numbers = set()
+        material_names = set()
+
+        targets = []
+        if use_sds3_cas:
+            targets.append("cas")
+        if use_sds3_material:
+            targets.append("name")
+
+        for law_id in law_regulation_map.keys():
+            regulation_id_set = law_regulation_map[law_id]
+            for regulation_id in regulation_id_set:
+                for t in targets:
+                    try:
+                        file_path = f"./check_list_csv/{regulation_id}_{t}.csv" if regulation_id != "all" else f"./check_list_csv/{law_id}_{t}.csv"
+                        with open(file_path) as f:
+                            reader = csv.reader(f)
+                            for row in reader:
+                                if t == "cas":
+                                    cas_numbers.add(f"'{row[0]}'")
+                                elif t == "name":
+                                    material_name = replace_special_characters(row[0])
+                                    material_names.add(f"'{material_name}'")
+                    except FileNotFoundError as e:
+                        continue
+
+        regulation_conditions = []
+        for law_id, regulation_ids in law_regulation_map.items():
+            if "all" in regulation_ids:
+                regulation_conditions.append(f"law_id = {law_id}")
+            else:
+                for regulation_id in regulation_ids:
+                    regulation_conditions.append(f"(law_id = {law_id} AND regulation1_id = {regulation_id})")
+
+        regulation_condition_query = " OR ".join(regulation_conditions)
+
+        query_regulation = f"""
+        RegulationMatches AS (
+            SELECT
+                sds_id
+            FROM
+                {BIGQUERY_DATASET}.public_sds_section15
+            WHERE
+                ({regulation_condition_query})
+                AND applicable = True
+                AND deleted_at is NULL
+            GROUP BY
+                sds_id
+        )
+        """
+        query_cas = f"""
+        CasMatches AS (
+            SELECT
+                public_sds.uuid AS sds_id,
+                STRING_AGG (DISTINCT public_sds_section3_cas.cas_number, ', ') AS cas_numbers
+            FROM
+                {BIGQUERY_DATASET}.public_sds
+                LEFT JOIN {BIGQUERY_DATASET}.public_sds_section3_cas ON public_sds.uuid = public_sds_section3_cas.sds_id
+            WHERE
+                public_sds_section3_cas.cas_number IN ({ ",".join(cas_numbers) })
+                AND public_sds_section3_cas.deleted_at IS NULL
+            GROUP BY
+                public_sds.uuid
+        )
+        """
+        query_material = f"""
+        MaterialMatches AS (
+            SELECT
+                sds_id,
+                STRING_AGG (material_name, ', ') AS material_names
+            FROM
+                {BIGQUERY_DATASET}.public_sds_section3_material
+            WHERE
+                material_name IN ({ ", ".join(material_names) })
+                AND deleted_at IS NULL
+            GROUP BY
+                sds_id
+        )
+        """
+        with_query = []
+        concat_if_query = []
+        conditions = []
+
+        if use_sds15:
+            with_query.append(query_regulation)
+            concat_if_query.append("IF (reg.sds_id IS NOT NULL, '15章記載あり', '')")
+            conditions.append("reg.sds_id IS NOT NULL")
+        if use_sds3_cas:
+            with_query.append(query_cas)
+            concat_if_query.append("IF (cas.cas_numbers IS NOT NULL, CONCAT ('3章にCAS記載（', cas.cas_numbers, '）'), '')")
+            conditions.append("cas.cas_numbers IS NOT NULL")
+        if use_sds3_material:
+            with_query.append(query_material)
+            concat_if_query.append("IF (material.material_names IS NOT NULL, CONCAT ('3章に材料記載（', material.material_names, '）'), '')")
+            conditions.append("material.material_names IS NOT NULL")
+
+        condition_query = " OR ".join(conditions)
+
+        query = f"""
+        WITH
+            { ",".join(with_query) }
+        SELECT
+            s.uuid,
+            s.company_id,
+            CONCAT (
+                '条件に該当する: ',
+                { ",".join(concat_if_query) }
+            ) AS cause
+        FROM
+            {BIGQUERY_DATASET}.public_sds s
+            { "LEFT JOIN RegulationMatches reg ON s.uuid = reg.sds_id" if use_sds15 else "" }
+            { "LEFT JOIN CasMatches cas ON s.uuid = cas.sds_id" if use_sds3_cas else "" }
+            { "LEFT JOIN MaterialMatches material ON s.uuid = material.sds_id" if use_sds3_material else "" }
+        WHERE
+            s.company_id = '{current_user.company_id}'
+            AND s.deleted_at IS NULL
+            AND s.status_id IN (60000, 70000, 80000)
+            AND ({condition_query})
+        """
+
+        dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
+            company_id=current_user.company_id,
+            name=title,
+            description=description,
+            query=query,
+            created_by=current_user.uuid,
+        ))
+        db.commit()
+        return dynamic_list
+
+    except Exception as e:
+        db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -130,6 +308,7 @@ def read_dynamic_list(
 def request_dynamic_list(
     company_name: str = Body(...),
     description: str = Body(...),
+    law_regulation_text: list[str] = Body(default=[]),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_request_permission),
 ) -> Any:
@@ -152,9 +331,10 @@ def request_dynamic_list(
         department_names = []
         for d in current_user.departments:
             department_names.append(d.name)
+        law_regulation = "\n".join(law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {','.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         res = jsonable_encoder({"message": "success"})
