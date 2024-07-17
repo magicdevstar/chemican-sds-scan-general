@@ -28,6 +28,14 @@ import {
   actionGetCompanyDepartments,
   actionUpdateCompanyDepartment
 } from '@/store/main/actions/actionDepartment';
+import {
+  actionCreateDynamicList,
+  actionGetDynamicList,
+  actionGetDynamicListResults,
+  actionGetDynamicLists,
+  actionGetExportDynamicListResults,
+  actionRequestDynamicList
+} from '@/store/main/actions/actionDynamicList';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -1235,6 +1243,13 @@ export const actionsMain = {
     }
   },
 
+  actionGetDynamicList,
+  actionGetDynamicLists,
+  actionGetDynamicListResults,
+  actionGetExportDynamicListResults,
+  actionCreateDynamicList,
+  actionRequestDynamicList,
+  
   async actionUpdateReconfirmationSds(
     context: MainContext,
     payload: {
@@ -1272,134 +1287,6 @@ export const actionsMain = {
     }
   },
 
-  async actionGetDynamicList(
-    context: MainContext,
-    payload: {
-      dynamicListId: number;
-    }
-  ) {
-    try {
-      return await generalApi.getDynamicList(
-        context.state.token,
-        payload.dynamicListId
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetDynamicLists(
-    context: MainContext,
-    payload: {
-      page: number;
-      limit: number;
-    }
-  ) {
-    try {
-      return await generalApi.getDynamicLists(
-        context.state.token,
-        payload.page,
-        payload.limit
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetDynamicListResults(
-    context: MainContext,
-    payload: {
-      dynamicListId: number;
-      keywordList?: Array<string>;
-      sortState?: SortState;
-      pdfName?: string;
-      productName?: string;
-      note?: string;
-      cause?: string;
-      revisedAtStartDate?: string;
-      revisedAtEndDate?: string;
-      createdAtStartDate?: string;
-      createdAtEndDate?: string;
-      updatedAtStartDate?: string;
-      updatedAtEndDate?: string;
-      userIdList?: Array<string>;
-      tagIdList?: Array<number>;
-      departmentIdList?: Array<string>;
-      isNew?: boolean;
-    }
-  ) {
-    try {
-      return await generalApi.getDynamicListResults(
-        context.state.token,
-        payload.dynamicListId,
-        payload.keywordList,
-        payload.sortState,
-        payload.pdfName,
-        payload.productName,
-        payload.note,
-        payload.cause,
-        payload.revisedAtStartDate,
-        payload.revisedAtEndDate,
-        payload.createdAtStartDate,
-        payload.createdAtEndDate,
-        payload.updatedAtStartDate,
-        payload.updatedAtEndDate,
-        payload.userIdList,
-        payload.tagIdList,
-        payload.departmentIdList,
-        payload.isNew,
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetExportDynamicListResults(
-    context: MainContext,
-    payload: {
-      dynamicListId: number;
-    }
-  ) {
-    try {
-      return await generalApi.getExportDynamicListResults(
-        context.state.token,
-        payload.dynamicListId
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-  async actionRequestDynamicList(
-    context: MainContext,
-    payload: {
-      companyName: string;
-      description: string;
-    }
-  ) {
-    try {
-      const data = {
-        company_name: payload.companyName,
-        description: payload.description,
-      };
-      const response = await generalApi.requestDynamicList(
-        context.state.token,
-        data
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'リスト作成を依頼しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
   async actionGetExportCreateSimple(
     context: MainContext,
     payload: {
@@ -1815,6 +1702,9 @@ export const dispatchGetDynamicListResults = dispatch(
 );
 export const dispatchGetExportDynamicListResults = dispatch(
   actionsMain.actionGetExportDynamicListResults
+);
+export const dispatchCreateDynamicList = dispatch(
+  actionsMain.actionCreateDynamicList
 );
 export const dispatchRequestDynamicList = dispatch(
   actionsMain.actionRequestDynamicList

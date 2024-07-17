@@ -1,0 +1,152 @@
+import { generalApi } from '@/lib/api/general';
+import { dispatchCheckApiError, dispatchLogOut, MainContext } from '@/store/main/actionsMain';
+import { commitAddNotification } from '@/store/main/mutations';
+import { SortState } from '@/views/composables/main/general/useSds';
+
+export const actionGetDynamicList = async (
+  context: MainContext,
+  payload: {
+    dynamicListId: number;
+  }
+) => {
+  try {
+    return await generalApi.getDynamicList(
+      context.state.token,
+      payload.dynamicListId
+    );
+  } catch (error) {
+    // @ts-ignore
+    await dispatchCheckApiError(context, error);
+  }
+};
+
+export const actionGetDynamicLists = async (
+  context: MainContext,
+  payload: {
+    page: number;
+    limit: number;
+  }
+) => {
+  try {
+    return await generalApi.getDynamicLists(
+      context.state.token,
+      payload.page,
+      payload.limit
+    );
+  } catch (error) {
+    // @ts-ignore
+    await dispatchCheckApiError(context, error);
+  }
+};
+
+export const actionGetDynamicListResults = async (
+  context: MainContext,
+  payload: {
+  dynamicListId: number;
+  keywordList: Array<string>;
+  sortState: SortState | null;
+  pdfName?: string;
+  productName?: string;
+  note?: string;
+  cause?: string;
+  revisedAtStartDate?: string;
+  revisedAtEndDate?: string;
+  createdAtStartDate?: string;
+  createdAtEndDate?: string;
+  updatedAtStartDate?: string;
+  updatedAtEndDate?: string;
+  userIdList: Array<string>;
+  tagIdList: Array<number>;
+  departmentIdList: Array<string>;
+  isNew?: boolean;
+}
+) => {
+  try {
+    return await generalApi.getDynamicListResults(
+      context.state.token,
+      payload.dynamicListId
+    );
+  } catch (error) {
+    // @ts-ignore
+    await dispatchCheckApiError(context, error);
+  }
+};
+
+export const actionGetExportDynamicListResults = async (
+  context: MainContext,
+  payload: {
+  dynamicListId: number;
+}
+) => {
+  try {
+    return await generalApi.getExportDynamicListResults(
+      context.state.token,
+      payload.dynamicListId
+    );
+  } catch (error) {
+    // @ts-ignore
+    await dispatchCheckApiError(context, error);
+  }
+};
+
+export const actionRequestDynamicList = async (
+  context: MainContext,
+  payload: {
+    companyName: string;
+    description: string;
+    law_regulation_text: string[];
+  }) => {
+  try {
+    const data = {
+      company_name: payload.companyName,
+      description: payload.description,
+      law_regulation_text: payload.law_regulation_text,
+    };
+    const response = await generalApi.requestDynamicList(
+      context.state.token,
+      data
+    );
+    if (response) {
+      commitAddNotification(context, {
+        content: 'リスト作成を依頼しました',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    // @ts-ignore
+    await dispatchCheckApiError(context, error);
+  }
+};
+
+export const actionCreateDynamicList = async (
+  context: MainContext,
+  payload: {
+    lawRegulationIds: string[],
+    extractionTargets: string[],
+    title: string,
+    description: string;
+  }) => {
+  try {
+    const response = await generalApi.createDynamicList(
+      context.state.token,
+      {
+        law_regulation_ids: payload.lawRegulationIds,
+        extraction_targets: payload.extractionTargets,
+        title: payload.title,
+        description: payload.description
+      }
+    );
+    if (response) {
+      commitAddNotification(context, {
+        content: 'チェックリストを作成しました',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    await dispatchCheckApiError(context, error);
+    if (error?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw error;
+  }
+};
