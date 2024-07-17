@@ -1,7 +1,7 @@
 <template>
   <v-card outlined>
     <slot name="header">
-      <v-card-title class="justify-center" style="background-color: #eeeeee">
+      <v-card-title style="background-color: #eeeeee">
         {{ header }}
       </v-card-title>
     </slot>
