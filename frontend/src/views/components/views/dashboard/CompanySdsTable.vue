@@ -704,39 +704,38 @@ const synchronizeScroll = () => {
       }
     }
 
-    table, td {
-      position: relative;
-      border: none; /* Remove default border */
-      border-collapse: separate;
-      border-spacing: 1px;
-    }
-    
     table {
-      background-color: #D9DADB;
+      border-spacing: 1px 1px;
+      background-color: #E0E0E0;
+      // border-left-color: #D9DADB;
+      // border-right-color:#D9DADB;
+
+      // border-top-color: #EEEEEE;
+      // border-bottom-color: #EEEEEE;
+      thead {
+        th {
+          background-color: #1976d2;
+        }
+      }
     }
+
     th, tr {
-      background-color: white;
-    }
-    td {
-      padding: 0; /* Remove padding to avoid interference */
+      background-color: #F7F8F9;
     }
 
-    td::before,
-    td::after {
-      content: '';
-      position: absolute;
-      z-index: 1;
+    .v-data-table__divider {
+      border-right: none;
     }
 
-    /* Horizontal line (top) */
-    td::before {
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 1.5px; /* Adjust thickness */
-      background-color: #D9DADB; /* Horizontal line color */
+    .v-data-table__wrapper {
+      ::v-deep {
+        th {
+          border-bottom: thick solid #D9DADB;
+        }
+      }
     }
   }
 }
-
+// :horizontal#EEEEEE
+// :vertical#D9DADB
 </style>
