@@ -581,10 +581,10 @@ onMounted(async () => {
 
     document.onscroll = function () {
       const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
-      if (table_top < 72) {
-        document.querySelector('thead').style.top = 72 - table_top + 'px';
+      if (table_top < 77) {
+        document.querySelector('thead').style.top = 77 -  table_top + 'px';
       } else {
-        document.querySelector('thead').style.top = 0 + 'px';
+        document.querySelector('thead').style.top = 20 + 'px';
       }
     };
 
@@ -681,13 +681,13 @@ const synchronizeScroll = () => {
   overflow-x: scroll;
   overflow-y: hidden !important;
   scrollbar-width: thin;
-  top: 60px;
+  top: 64px;
   position: sticky;
   z-index: 4;
 }
 
 #div2 {
-  height: 1px;
+  height: 2px;
   overflow-x: scroll;
   background-color: white;
 }
@@ -707,16 +707,6 @@ const synchronizeScroll = () => {
     table {
       border-spacing: 1px 1px;
       background-color: #E0E0E0;
-      // border-left-color: #D9DADB;
-      // border-right-color:#D9DADB;
-
-      // border-top-color: #EEEEEE;
-      // border-bottom-color: #EEEEEE;
-      thead {
-        th {
-          background-color: #1976d2;
-        }
-      }
     }
 
     th, tr {
@@ -736,6 +726,5 @@ const synchronizeScroll = () => {
     }
   }
 }
-// :horizontal#EEEEEE
-// :vertical#D9DADB
+
 </style>
