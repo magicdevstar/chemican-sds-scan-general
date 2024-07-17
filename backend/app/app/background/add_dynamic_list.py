@@ -28,11 +28,11 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 
         obj_in_svhc = DynamicListCreate(
             company_id=company_id,
-            name="REACH規則 SVHC対象物質（第30次まで）を含む可能性のあるSDS",
-            description="""リスト概要：　REACH規則 SVHC対象物質（2024年1月確定 第30次まで）を含む可能性のあるSDSのリスト
+            name="REACH規則 SVHC対象物質（第31次まで）を含む可能性のあるSDS",
+            description="""リスト概要：　REACH規則 SVHC対象物質（2024年6月確定 第31次まで）を含む可能性のあるSDSのリスト
 
 該当法令：　REACH規則
-対象規則：　SVHC 2024年1月確定 第30次まで
+対象規則：　SVHC 2024年6月確定 第31次まで
 抽出条件：　SDS3章（組成及び成分情報）に、SVHCに指定されている物質のCAS番号が記載されているSDSを抽出
 注意事項：　CAS番号が指定されていないSVHC対象物質は抽出しておりません。SDS3章（組成及び成分情報）にCAS番号が記載されていない場合は抽出しておりません。
 出典：　ECHA（ https://echa.europa.eu/home ）""",
