@@ -30,8 +30,10 @@ import {
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
+  CreateDynamicListRequestBody,
   GetDynamicList,
   GetDynamicLists,
+  RequestDynamicListRequestBody,
 } from '@/interfaces/api/general/dynamicList';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -554,9 +556,16 @@ export const generalApi = {
       }
     );
   },
+  async createDynamicList(token: string, data: CreateDynamicListRequestBody) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_lists`,
+      data,
+      authHeaders(token)
+    );
+  },
   async requestDynamicList(
     token: string,
-    data: { company_name: string; description: string }
+    data: RequestDynamicListRequestBody
   ) {
     return axios.post(
       `${apiUrl}/api/v1/dynamic_lists/request`,
