@@ -584,7 +584,7 @@ onMounted(async () => {
       if (table_top < 77) {
         document.querySelector('thead').style.top = 77 -  table_top + 'px';
       } else {
-        document.querySelector('thead').style.top = 20 + 'px';
+        document.querySelector('thead').style.top = 0 + 'px';
       }
     };
 

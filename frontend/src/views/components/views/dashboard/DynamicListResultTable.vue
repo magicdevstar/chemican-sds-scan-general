@@ -428,8 +428,8 @@ onMounted(async () => {
 
     document.onscroll = function () {
       const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
-      if (table_top < 72) {
-        document.querySelector('thead').style.top = 72 - table_top + 'px';
+      if (table_top < 77) {
+        document.querySelector('thead').style.top = 77 - table_top + 'px';
       } else {
         document.querySelector('thead').style.top = 0 + 'px';
       }
@@ -500,13 +500,13 @@ const synchronizeScroll = () => {
   overflow-x: scroll;
   overflow-y: hidden !important;
   scrollbar-width: thin;
-  top: 60px;
+  top: 64px;
   position: sticky;
   z-index: 4;
 }
 
 #div2 {
-  height: 1px;
+  height: 2px;
   overflow-x: scroll;
   background-color: white;
 }
@@ -523,37 +523,25 @@ const synchronizeScroll = () => {
       }
     }
 
-    table, td {
-      position: relative;
-      border: none; /* Remove default border */
-      border-collapse: separate;
-      border-spacing: 1px;
-    }
-    
     table {
-      background-color: #D9DADB;
+      border-spacing: 1px 1px;
+      background-color: #E0E0E0;
     }
+
     th, tr {
-      background-color: white;
-    }
-    td {
-      padding: 0; /* Remove padding to avoid interference */
+      background-color: #F7F8F9;
     }
 
-    td::before,
-    td::after {
-      content: '';
-      position: absolute;
-      z-index: 1;
+    .v-data-table__divider {
+      border-right: none;
     }
 
-    /* Horizontal line (top) */
-    td::before {
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 1.5px; /* Adjust thickness */
-      background-color: #D9DADB; /* Horizontal line color */
+    .v-data-table__wrapper {
+      ::v-deep {
+        th {
+          border-bottom: thick solid #D9DADB;
+        }
+      }
     }
   }
 }
