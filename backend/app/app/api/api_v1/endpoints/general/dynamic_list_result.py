@@ -1,21 +1,21 @@
 import os
-from datetime import datetime
 import re
+from datetime import datetime
 from io import BytesIO
 from typing import Any, List, Union
 
+import xlsxwriter
 from app import crud
 from app.api import deps
 from app.constant.enum import SourceTypeId
+from app.models.dynamic_list_result import DynamicListResult
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,
                                              DynamicListResultResponse,
                                              DynamicListResultUpdate)
-from app.models.dynamic_list_result import DynamicListResult
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, StreamingResponse
-from openpyxl import load_workbook
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -38,37 +38,40 @@ def export_to_excel(
     dynamic_list_id: int,
     data: List[DynamicListResult],
 ) -> BytesIO:
-    template_path = "list_export.xlsx"
-    wb = load_workbook(template_path)
-    ws = wb.active
+    output = BytesIO()
+    
+    workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+    worksheet = workbook.add_worksheet()
 
-    # A2セルから順々にデータを書き出す
-    row_num = 2
+    headers = [
+        "チェックリスト名", "PDFのファイル名", "製品名", "メモ", "要因", 
+        "SDS改訂日", "PDFアップロード日", "チェックリスト追加日", 
+        "アップロードユーザー", "担当部署", "タグ", "URL"
+    ]
+    
+    for col_num, header in enumerate(headers):
+        worksheet.write(0, col_num, header)
+
+    row_num = 1
     for item in data:
-        # データのマッピング
-        ws[f"A{row_num}"] = dynamic_list_name
-        ws[f"B{row_num}"] = item.sds.name
-        ws[f"C{row_num}"] = " | ".join(
-            [product.name for product in item.sds.sds_products])
-        ws[f"D{row_num}"] = find_dynamic_list_result_note(
-            dynamic_list_id=dynamic_list_id, dynamic_list_results=item.sds.dynamic_list_result)
-        ws[f"E{row_num}"] = item.cause
-        ws[f"F{row_num}"] = item.sds.revised_at
-        ws[f"G{row_num}"] = item.sds.created_at
-        ws[f"H{row_num}"] = item.updated_at
-        ws[f"I{row_num}"] = f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name}  部署: {', '.join([department.name for department in item.sds.created_user.departments])}" if item.sds.created_user else ""
-        ws[f"J{row_num}"] = ", ".join([department.name for department in item.sds.departments]) if item.sds.departments else ""
-        ws[f"K{row_num}"] = " , ".join(
-            [tag.name for tag in item.sds.tags])
-        ws[f"L{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
-
+        worksheet.write(row_num, 0, dynamic_list_name)
+        worksheet.write(row_num, 1, item.sds.name)
+        worksheet.write(row_num, 2, " | ".join([product.name for product in item.sds.sds_products]))
+        worksheet.write(row_num, 3, find_dynamic_list_result_note(dynamic_list_id=dynamic_list_id, dynamic_list_results=item.sds.dynamic_list_result))
+        worksheet.write(row_num, 4, item.cause)
+        worksheet.write(row_num, 5, str(item.sds.revised_at))
+        worksheet.write(row_num, 6, str(item.sds.created_at))
+        worksheet.write(row_num, 7, str(item.updated_at))
+        worksheet.write(row_num, 8, f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name} 部署: {', '.join([department.name for department in item.sds.created_user.departments])}" if item.sds.created_user else "")
+        worksheet.write(row_num, 9, ", ".join([department.name for department in item.sds.departments]) if item.sds.departments else "")
+        worksheet.write(row_num, 10, " , ".join([tag.name for tag in item.sds.tags]))
+        worksheet.write(row_num, 11, f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}")
         row_num += 1
 
-    file_stream = BytesIO()
-    wb.save(file_stream)
-    file_stream.seek(0)
-    return file_stream
+    workbook.close()
+    output.seek(0)
 
+    return output
 
 @router.get(
     "/{dynamic_list_id}",
