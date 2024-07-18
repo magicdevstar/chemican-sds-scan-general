@@ -38,6 +38,7 @@ pypdf2 = "^3.0.1"
 google-cloud-tasks = "^2.14.1"
 protobuf = "^4.24.1"
 msal = "^1.27.0"
+xlsxwriter = "^3.2.0"
 
 [tool.poetry.dev-dependencies]
 python = "^3.9.7"

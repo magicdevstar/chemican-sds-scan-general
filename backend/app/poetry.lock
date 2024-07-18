@@ -3430,6 +3430,17 @@ dev = ["coverage", "pallets-sphinx-themes", "pytest", "pytest-timeout", "sphinx"
 watchdog = ["watchdog"]
 
 [[package]]
+name = "xlsxwriter"
+version = "3.2.0"
+description = "A Python module for creating Excel XLSX files."
+optional = false
+python-versions = ">=3.6"
+files = [
+    {file = "XlsxWriter-3.2.0-py3-none-any.whl", hash = "sha256:ecfd5405b3e0e228219bcaf24c2ca0915e012ca9464a14048021d21a995d490e"},
+    {file = "XlsxWriter-3.2.0.tar.gz", hash = "sha256:9977d0c661a72866a61f9f7a809e25ebbb0fb7036baa3b9fe74afcfca6b3cb8c"},
+]
+
+[[package]]
 name = "yarl"
 version = "1.9.4"
 description = "Yet another URL library"
@@ -3550,4 +3561,4 @@ testing = ["big-O", "jaraco.functools", "jaraco.itertools", "more-itertools", "p
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.9.7"
-content-hash = "d62698ae6cd6643ec5a87e36ab986033b729a43c7a18ea81cb5e864984f62b29"
+content-hash = "95ca808941758c5b8c03ce07ff059533d30e487b2d3fb05b0b8b71203e160601"
