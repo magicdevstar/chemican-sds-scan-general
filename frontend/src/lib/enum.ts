@@ -1830,6 +1830,13 @@ export class Section2GHSCategoryId {
     'Dissolved gas',
     Section2GHSItemId.GASES_UNDER_PRESSURE.value
   );
+  static readonly GASES_UNDER_PRESSURE_HIGH_PRESSURE = new Section2GHSCategoryId(
+    2004004,
+    '高圧ガス ; High Pressure gas',
+    '高圧ガス',
+    'High Pressure gas',
+    Section2GHSItemId.GASES_UNDER_PRESSURE.value
+  );
   static readonly FLAMMABLE_LIQUIDS_CATEGORY_1 = new Section2GHSCategoryId(
     2005000,
     '区分1 ; Category1',
