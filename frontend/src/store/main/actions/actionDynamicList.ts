@@ -42,29 +42,67 @@ export const actionGetDynamicLists = async (
 export const actionGetDynamicListResults = async (
   context: MainContext,
   payload: {
-  dynamicListId: number;
-  keywordList: Array<string>;
-  sortState: SortState | null;
-  pdfName?: string;
-  productName?: string;
-  note?: string;
-  cause?: string;
-  revisedAtStartDate?: string;
-  revisedAtEndDate?: string;
-  createdAtStartDate?: string;
-  createdAtEndDate?: string;
-  updatedAtStartDate?: string;
-  updatedAtEndDate?: string;
-  userIdList: Array<string>;
-  tagIdList: Array<number>;
-  departmentIdList: Array<string>;
-  isNew?: boolean;
-}
+    dynamicListId: number;
+    keywordList: Array<string>;
+    sortState: SortState | null;
+    pdfName?: string;
+    productName?: string;
+    note?: string;
+    cause?: string;
+    revisedAtStartDate?: string;
+    revisedAtEndDate?: string;
+    createdAtStartDate?: string;
+    createdAtEndDate?: string;
+    updatedAtStartDate?: string;
+    updatedAtEndDate?: string;
+    userIdList: Array<string>;
+    tagIdList: Array<number>;
+    departmentIdList: Array<string>;
+    isNew?: boolean;
+  }
 ) => {
+  const {
+    dynamicListId,
+    keywordList,
+    sortState,
+    pdfName,
+    productName,
+    note,
+    cause,
+    revisedAtStartDate,
+    revisedAtEndDate,
+    createdAtStartDate,
+    createdAtEndDate,
+    updatedAtStartDate,
+    updatedAtEndDate,
+    userIdList,
+    tagIdList,
+    departmentIdList,
+    isNew,
+  } = payload;
+
+  const safeSortState: SortState | undefined = sortState === null ? undefined : sortState;
+
   try {
     return await generalApi.getDynamicListResults(
       context.state.token,
-      payload.dynamicListId
+      dynamicListId,
+      keywordList,
+      safeSortState,
+      pdfName,
+      productName,
+      note,
+      cause,
+      revisedAtStartDate,
+      revisedAtEndDate,
+      createdAtStartDate,
+      createdAtEndDate,
+      updatedAtStartDate,
+      updatedAtEndDate,
+      userIdList,
+      tagIdList,
+      departmentIdList,
+      isNew,
     );
   } catch (error) {
     // @ts-ignore
