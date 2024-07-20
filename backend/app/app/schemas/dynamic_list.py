@@ -10,6 +10,8 @@ class DynamicList(BaseSchema):
     description: Optional[str] = None
     created_by: str
     query: str
+    is_query_ready: bool = False
+    suspended_at: Optional[datetime] = None
     highlight: Dict[str, Any] = {}
     company_id: str
     last_count: int = 0

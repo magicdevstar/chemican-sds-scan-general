@@ -2,7 +2,7 @@ import csv
 import os
 import re
 from datetime import datetime, timedelta
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 from app import crud
 from app.api import deps
@@ -29,7 +29,9 @@ class ReadDynamicListsItem(BaseSchema):
     description: Optional[str] = None
     created_user: Optional[CreatedUser] = None
     total: int
+    is_query_ready: bool
     updated_at: Optional[datetime] = None
+    suspended_at: Optional[datetime] = None
     last_count: int = 0
 
 
@@ -55,8 +57,12 @@ class CreateDynamicListResponse(BaseSchema):
     updated_at: Optional[datetime] = None
 
 
-class RequestDynamicList(BaseSchema):
-    message: str
+class RequestDynamicListResponse(BaseSchema):
+    id: int
+    name: str
+    description: str
+    created_by: str
+    updated_at: Optional[datetime] = None
 
 
 @router.get("", response_model=ReadDynamicLists)
@@ -267,6 +273,7 @@ def create_dynamic_list(
             name=title,
             description=description,
             query=query,
+            is_query_ready=True,
             created_by=current_user.uuid,
         ))
         db.commit()
@@ -304,8 +311,9 @@ def read_dynamic_list(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/request", response_model=RequestDynamicList, status_code=201)
+@router.post("/request", response_model=RequestDynamicListResponse, status_code=201)
 def request_dynamic_list(
+    db: Session = Depends(deps.get_db),
     company_name: str = Body(...),
     description: str = Body(...),
     law_regulation_text: list[str] = Body(default=[]),
@@ -317,6 +325,18 @@ def request_dynamic_list(
     """
 
     try:
+        now = datetime.today().strftime("%Y.%m.%d %H:%M:%S")
+        name = f"{now} ケミカンに依頼中"
+        dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
+            company_id=current_user.company_id,
+            name=name,
+            description=description,
+            query="",
+            is_query_ready=True,
+            created_by=current_user.uuid,
+        ))
+        db.commit()
+
         contact = api_search_contact_by_email(current_user.email)
         contact_exists = contact.total > 0
 
@@ -334,11 +354,10 @@ def request_dynamic_list(
         law_regulation = "\n".join(law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"チェックリストの作成リクエストがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n\nリスト名: {name}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
-        res = jsonable_encoder({"message": "success"})
-        return JSONResponse(content=res)
+        return dynamic_list
 
     except Exception as e:
         cloud_logger.log_exception(e)
@@ -346,3 +365,55 @@ def request_dynamic_list(
             status_code=400,
             content="Bad Request",
         )
+
+
+@router.put("/suspend", response_model=CreateDynamicListResponse)
+def suspend_dynamic_lists(
+    *,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    dynamic_list_ids: List[int] = Body(default=[], embed=True)
+) -> Any:
+    return update_dynamic_lists(db, current_user, dynamic_list_ids, "suspend")
+
+
+@router.put("/resume", response_model=CreateDynamicListResponse)
+def resume_dynamic_lists(
+    *,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    dynamic_list_ids: List[int] = Body(default=[], embed=True),
+) -> Any:
+    return update_dynamic_lists(db, current_user, dynamic_list_ids, "resume")
+
+
+def update_dynamic_lists(
+    db: Session,
+    current_user: User,
+    dynamic_list_ids: List[int],
+    action: str
+):
+    try:
+        if action not in ["suspend", "resume"]:
+            raise ValueError("不正なリクエストです。")
+
+        dynamic_lists = crud.dynamic_list.get_by_ids_and_company_id(
+            db=db, ids=dynamic_list_ids, company_id=current_user.company_id
+        )
+        if len(dynamic_list_ids) == 0 or len(dynamic_list_ids) != len(dynamic_lists):
+            raise ValueError("不正なリクエストです。")
+
+        crud.dynamic_list.bulk_update(
+            db=db,
+            list=[{
+                "id": dynamic_list.id,
+                "suspended_at": datetime.now() if action == "suspend" else None
+            } for dynamic_list in dynamic_lists]
+        )
+        db.commit()
+        return JSONResponse(status_code=200, content="successful", )
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request", )
