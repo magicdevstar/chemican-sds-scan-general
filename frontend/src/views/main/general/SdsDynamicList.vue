@@ -53,6 +53,8 @@
       </div>
       <DynamicListBottomSheet
         :selectedDynamicLists="selectedDynamicLists"
+        @resume="resumeDynamicLists"
+        @suspend="suspendDynamicLists"
       />
     </v-main>
     <ListCreateDialog v-model="isListCreateDialogVisible" :company="company" @created="fetchDynamicLists" />
@@ -70,6 +72,8 @@ import { store } from "@/store/index";
 import {
   dispatchGetCompanySdsesCount,
   dispatchGetDynamicLists,
+  dispatchResumeDynamicLists,
+  dispatchSuspendDynamicLists,
 } from "@/store/main/actionsMain";
 import { readCompany } from "@/store/main/getters";
 import DynamicListTable from "@/views/components/views/dashboard/DynamicListTable.vue";
@@ -153,6 +157,20 @@ const fetchDynamicLists = async () => {
 const showListCreateDialog = () => {
   isListCreateDialogVisible.value = true;
 };
+
+const resumeDynamicLists = async () => {
+  await dispatchResumeDynamicLists(store, {
+    dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
+  });
+  await fetchDynamicLists();
+}
+
+const suspendDynamicLists = async () => {
+  await dispatchSuspendDynamicLists(store, {
+    dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
+  });
+  await fetchDynamicLists();
+}
 
 onMounted(async (): Promise<void> => {
   await fetchDynamicLists();

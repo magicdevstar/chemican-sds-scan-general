@@ -573,6 +573,26 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async resumeDynamicLists(
+    token: string,
+    data: { dynamic_list_ids: number[]; }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_lists/resume`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async suspendDynamicLists(
+    token: string,
+    data: { dynamic_list_ids: number[]; }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_lists/suspend`,
+      data,
+      authHeaders(token)
+    );
+  },
 
   async getExportCreateSimple(token: string, sdsId: string) {
     cancelTokenSource = axios.CancelToken.source();

@@ -23,8 +23,16 @@
         </v-btn>
       </div>
     </BaseBottomSheet>
-    <BulkResumeDynamicListDialog v-model="isResumeDialogVisible" :selected-dynamic-lists="selectedDynamicLists" />
-    <BulkSuspendDynamicListDialog v-model="isSuspendDialogVisible" :selected-dynamic-lists="selectedDynamicLists" />
+    <BulkResumeDynamicListDialog
+      v-model="isResumeDialogVisible"
+      :selected-dynamic-lists="selectedDynamicLists"
+      @resume="emits('resume')"
+    />
+    <BulkSuspendDynamicListDialog
+      v-model="isSuspendDialogVisible"
+      :selected-dynamic-lists="selectedDynamicLists"
+      @suspend="emits('suspend')"
+    />
   </div>
 </template>
 

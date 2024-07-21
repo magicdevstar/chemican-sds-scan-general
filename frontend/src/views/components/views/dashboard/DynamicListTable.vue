@@ -22,7 +22,7 @@
       <template v-slot:item="{ item }">
         <tr
           @click="item.total !== 0 ? navigate(item.id) : null"
-          :class="{ 'pointer-cursor': item.total !== 0 }"
+          :class="{ 'pointer-cursor': item.total !== 0, 'disabled': !item.is_query_ready }"
         >
           <td
             :style="{
@@ -32,6 +32,7 @@
             <v-simple-checkbox
               :value="!!selectedDynamicLists.find(list => list.id === item.id)"
               @input="handleCheckDynamicLists(item, $event)"
+              v-if="item.is_query_ready"
             />
           </td>
           <td
@@ -177,7 +178,7 @@ const isIndeterminate = computed(() => {
 
 const handleClickAllCheck = (checked: boolean) => {
   if (checked) {
-    emits('updateSelectedDynamicLists', props.dynamicLists);
+    emits('updateSelectedDynamicLists', props.dynamicLists.filter(item => item.is_query_ready));
     return;
   }
   emits('updateSelectedDynamicLists', []);
@@ -306,5 +307,8 @@ const pageSelectItems = computed((): Array<FormItem> => {
   ::v-deep(.v-chip__content) {
     margin: 0 auto;
   }
+}
+.disabled {
+  background-color: rgb(0 0 0 / 0.04);
 }
 </style>

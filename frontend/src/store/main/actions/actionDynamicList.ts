@@ -188,3 +188,57 @@ export const actionCreateDynamicList = async (
     throw error;
   }
 };
+
+export const actionResumeDynamicLists = async (
+  context: MainContext,
+  payload: {
+    dynamicListIds: number[],
+  }) => {
+  try {
+    const response = await generalApi.resumeDynamicLists(
+      context.state.token,
+      {
+        dynamic_list_ids: payload.dynamicListIds,
+      }
+    );
+    if (response) {
+      commitAddNotification(context, {
+        content: 'チェックリストの更新を再開しました',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    await dispatchCheckApiError(context, error);
+    if (error?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw error;
+  }
+};
+
+export const actionSuspendDynamicLists = async (
+  context: MainContext,
+  payload: {
+    dynamicListIds: number[],
+  }) => {
+  try {
+    const response = await generalApi.suspendDynamicLists(
+      context.state.token,
+      {
+        dynamic_list_ids: payload.dynamicListIds,
+      }
+    );
+    if (response) {
+      commitAddNotification(context, {
+        content: 'チェックリストの更新を停止しました',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    await dispatchCheckApiError(context, error);
+    if (error?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw error;
+  }
+};
