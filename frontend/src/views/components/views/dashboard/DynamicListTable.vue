@@ -166,14 +166,14 @@ const isAllChecked = computed(() => {
   if (!props.dynamicLists || props.dynamicLists.length === 0 || !props.selectedDynamicLists) {
     return false;
   }
-  return props.selectedDynamicLists.length === props.dynamicLists.length;
+  return props.selectedDynamicLists.length === props.dynamicLists.filter(item => item.is_query_ready).length;
 });
 
 const isIndeterminate = computed(() => {
   if (!props.dynamicLists || !props.selectedDynamicLists) {
     return false;
   }
-  return props.selectedDynamicLists.length > 0 && props.selectedDynamicLists.length < props.dynamicLists.length;
+  return props.selectedDynamicLists.length > 0 && props.selectedDynamicLists.length < props.dynamicLists.filter(item => item.is_query_ready).length;
 });
 
 const handleClickAllCheck = (checked: boolean) => {
