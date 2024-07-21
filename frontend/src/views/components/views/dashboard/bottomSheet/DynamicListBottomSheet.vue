@@ -6,6 +6,7 @@
           elevation="0"
           class="ml-3"
           @click="isResumeDialogVisible = true"
+          :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
         >更新再開</v-btn
         >
         <div class="sds-selected-bottom-sheet-message">
@@ -18,6 +19,7 @@
           color="error"
           class="ml-3"
           @click="isSuspendDialogVisible = true"
+          :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
         >
           更新中止
         </v-btn>
@@ -43,6 +45,7 @@ import BulkResumeDynamicListDialog
   from '@/views/components/views/dashboard/bottomSheet/BulkResumeDynamicListDialog.vue';
 import BulkSuspendDynamicListDialog
   from '@/views/components/views/dashboard/bottomSheet/BulkSuspendDynamicListDialog.vue';
+import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { ref } from 'vue';
 
 defineProps<{
@@ -53,6 +56,8 @@ const emits = defineEmits<{
   (e: 'suspend'): void;
   (e: 'resume'): void;
 }>();
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const isSuspendDialogVisible = ref(false);
 const isResumeDialogVisible = ref(false);

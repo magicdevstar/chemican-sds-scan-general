@@ -73,7 +73,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: 'チェックリスト',
-      actions: ['閲覧', 'エクスポート', 'リクエスト']
+      actions: ['閲覧', '編集', 'エクスポート', 'リクエスト']
     },
     {
       feature: 'CREATE SIMPLE',
