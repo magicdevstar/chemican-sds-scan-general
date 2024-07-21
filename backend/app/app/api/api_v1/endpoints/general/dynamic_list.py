@@ -372,7 +372,8 @@ def suspend_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
-    dynamic_list_ids: List[int] = Body(default=[], embed=True)
+    dynamic_list_ids: List[int] = Body(default=[], embed=True),
+    has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
     return update_dynamic_lists(db, current_user, dynamic_list_ids, "suspend")
 
@@ -383,6 +384,7 @@ def resume_dynamic_lists(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     dynamic_list_ids: List[int] = Body(default=[], embed=True),
+    has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
     return update_dynamic_lists(db, current_user, dynamic_list_ids, "resume")
 
