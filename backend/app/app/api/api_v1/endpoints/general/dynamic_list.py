@@ -332,7 +332,7 @@ def request_dynamic_list(
             name=name,
             description=description,
             query="",
-            is_query_ready=True,
+            is_query_ready=False,
             created_by=current_user.uuid,
         ))
         db.commit()
