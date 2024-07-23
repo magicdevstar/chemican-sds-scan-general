@@ -53,9 +53,6 @@ export const statusList: Array<FormItem> = [
     text: StatusId.SECOND_CHECK_DONE.text,
     disabled: true,
   },
-  // 現状使われていないものなので、コメントアウト
-  // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
-  // { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
   {
     value: StatusId.ERROR_RECONFIRMATION.value,

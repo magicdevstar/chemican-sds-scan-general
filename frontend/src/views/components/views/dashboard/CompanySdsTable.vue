@@ -507,8 +507,6 @@ const headers = [
 
 const statusIdList = [
   StatusId.SECOND_CHECK_DONE.value,
-  StatusId.PROCESSED.value,
-  StatusId.COMPLETED.value,
 ];
 
 const footerProps = {
