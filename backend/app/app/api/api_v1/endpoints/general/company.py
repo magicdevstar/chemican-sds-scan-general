@@ -2154,8 +2154,8 @@ async def get_sds_export(
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    keyword: Optional[list[str]] = Query(default=[StatusId.PROCESSED]),
-    status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
+    keyword: Optional[list[str]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
     company: Company = Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -2172,8 +2172,6 @@ async def get_sds_export(
             for sds in sds_list:
                 if sds.status_id not in {
                     StatusId.SECOND_CHECK_DONE,
-                    StatusId.PROCESSED,
-                    StatusId.COMPLETED,
                 }:
                     denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
 
@@ -2187,7 +2185,7 @@ async def get_sds_export(
                 )
 
         if status_id_list is None:
-            status_id_list = [StatusId.PROCESSED]
+            status_id_list = [StatusId.SECOND_CHECK_DONE]
         if current_user.company_id != company_id:
             return JSONResponse(
                 status_code=400,

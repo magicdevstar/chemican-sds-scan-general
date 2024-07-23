@@ -48,8 +48,6 @@ def reanalysis(
 
         if (
             sds.status_id != StatusId.SECOND_CHECK_DONE and
-            sds.status_id != StatusId.PROCESSED and # MEMO: 現在使われていないステータス
-            sds.status_id != StatusId.COMPLETED and # MEMO: 現在使われていないステータス
             sds.status_id != StatusId.ERROR_RECONFIRMATION
         ):
             return JSONResponse(
