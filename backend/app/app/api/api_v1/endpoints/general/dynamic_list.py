@@ -71,13 +71,14 @@ def read_dynamic_lists(
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = 50,
     page: Optional[int] = 0,
+    show_all: Optional[bool] = True,
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
 ) -> Any:
     try:
         skip = page * limit
 
         dynamic_lists = crud.dynamic_list.get_multi_by_company_id(
-            db=db, company_id=current_user.company_id, limit=limit, skip=skip
+            db=db, company_id=current_user.company_id, limit=limit, skip=skip, show_all=show_all
         )
 
         for dl in dynamic_lists:

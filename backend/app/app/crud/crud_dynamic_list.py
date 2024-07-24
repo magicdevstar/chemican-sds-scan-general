@@ -62,18 +62,23 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         return data
 
     def get_multi_by_company_id(
-        self, db: Session, *, company_id: str, limit: int, skip: int
+        self, db: Session, *, company_id: str, limit: int, skip: int, show_all: bool = True
     ) -> list[DynamicList]:
-        data = (
+        query = (
             db.query(DynamicList)
             .filter(DynamicList.company_id == company_id)
             .filter(DynamicList.deleted_at.is_(None))  # noqa
             .options(joinedload(DynamicList.company))
             .options(joinedload(DynamicList.created_user))
-            .offset(skip)
-            .limit(limit)
-            .all()
         )
+
+        if not show_all:
+            query = query.filter(DynamicList.suspended_at.is_(None))
+            query = query.filter(DynamicList.is_query_ready.is_(True))
+
+        query = query.offset(skip).limit(limit)
+
+        data = query.all()
         return data
 
     # 動的リスト（親）は物理削除した方がいいかも
