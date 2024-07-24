@@ -258,7 +258,7 @@ def has_check_list_create_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "CHECK_LIST_CREATE"
+    permission = Permission.CHECK_LIST_CREATE.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -272,7 +272,7 @@ def has_check_list_delete_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "CHECK_LIST_DELETE"
+    permission = Permission.CHECK_LIST_DELETE.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -286,7 +286,7 @@ def has_check_list_edit_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "CHECK_LIST_EDIT"
+    permission = Permission.CHECK_LIST_EDIT.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -300,7 +300,7 @@ def has_check_list_export_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "CHECK_LIST_EXPORT"
+    permission = Permission.CHECK_LIST_EXPORT.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -314,7 +314,7 @@ def has_check_list_read_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "CHECK_LIST_READ"
+    permission = Permission.CHECK_LIST_READ.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
@@ -328,7 +328,7 @@ def has_check_list_request_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> bool:
-    permission = "CHECK_LIST_REQUEST"
+    permission = Permission.CHECK_LIST_REQUEST.value
     permissions = [p.id for p in current_user.role.permissions]
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(

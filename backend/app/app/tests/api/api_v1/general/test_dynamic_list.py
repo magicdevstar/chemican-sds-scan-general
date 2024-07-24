@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy.orm import Session
+
 from app import crud, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import PlanId, RoleId
@@ -11,6 +13,9 @@ from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
+
+from utils.company import create_company_v2, create_user_v2
+from utils.dynamic_list import create_dynamic_list_v2
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -156,3 +161,89 @@ def test_request_dynamic_list(
     )
 
     assert r.status_code == expected_status
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_resume_dynamic_list(
+    client: TestClient,
+    teardown_before_test,
+    role_id,
+    expected_status,
+    teardown,
+    db: Session,
+) -> None:
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id,
+    )
+    dynamic_list = create_dynamic_list_v2(db=db, company=company, created_user=user_info["user"], suspended_at=datetime.now())
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/dynamic_lists/resume",
+        headers=user_info["token_headers"],
+        json=dict(
+            dynamic_list_ids=[dynamic_list.id],
+        )
+    )
+    assert r.status_code == expected_status
+    if expected_status == status.HTTP_200_OK:
+        dynamic_list_after = crud.dynamic_list.get_by_id(db, id=dynamic_list.id)
+        assert dynamic_list_after.suspended_at is None
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_suspend_dynamic_list(
+    client: TestClient,
+    teardown_before_test,
+    role_id,
+    expected_status,
+    teardown,
+    db: Session,
+) -> None:
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id,
+    )
+    dynamic_list = create_dynamic_list_v2(db=db, company=company, created_user=user_info["user"], suspended_at=None)
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/dynamic_lists/suspend",
+        headers=user_info["token_headers"],
+        json=dict(
+            dynamic_list_ids=[dynamic_list.id],
+        )
+    )
+    assert r.status_code == expected_status
+    if expected_status == status.HTTP_200_OK:
+        dynamic_list_after = crud.dynamic_list.get_by_id(db, id=dynamic_list.id)
+        assert dynamic_list_after.suspended_at is not None
