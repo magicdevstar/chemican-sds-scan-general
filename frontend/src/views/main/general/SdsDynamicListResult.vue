@@ -32,7 +32,7 @@
         >
           {{ dynamicList.description }}
         </div>
-        <div class="text-left mt-5 text-subtitle-2">
+        <div class="text-left mt-5 text-subtitle-1">
           <v-icon color="info">mdi-information</v-icon>
           リストチェック完了：{{ lastCount }}/{{
             uploadedTotal

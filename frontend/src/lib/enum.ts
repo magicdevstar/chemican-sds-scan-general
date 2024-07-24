@@ -222,6 +222,22 @@ export class StatusId {
     }
     return this._valuesCopy;
   }
+
+  static getClassFromStatusId = (statusId: number): string => {
+    if (statusId <= 20000) return 'base-status-class status-pre-analysis-class';
+    if (statusId <= 50000) return 'base-status-class status-analyzing-class';
+    if (statusId == 60000) return 'base-status-class success';
+    if (statusId == 90000) return 'base-status-class error';
+    return 'base-status-class warning';
+  };
+
+  static getStatusFromStatusId = (statusId: number): string => {
+    if (statusId <= 20000) return 'before';
+    if (statusId <= 50000) return 'analyzing';
+    if (statusId == 60000) return 'complete';
+    if (statusId == 90000) return 'impossible';
+    return 'check';
+  };
 }
 
 export class RoleId {

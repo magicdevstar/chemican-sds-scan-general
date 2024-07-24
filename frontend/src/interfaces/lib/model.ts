@@ -5,3 +5,9 @@ export interface FormItem {
   header?: string;
   disabled?: boolean;
 }
+
+export interface Status {
+  value: number;
+  groupId: string;
+  state: string;
+}

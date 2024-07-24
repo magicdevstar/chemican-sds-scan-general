@@ -18,6 +18,20 @@
   margin-bottom: initial;
 }
 
+/* 2024-7-15 Add font matching to Figma in SDS list. */
+.v-application .subtitle-2 {
+  font-weight: 900;
+}
+
+.v-application .font-weight-bold {
+  color: var(--opacity-text--primary, var(--text-primary, rgba(0, 0, 0, 0.87))) !important;
+  font-weight: 900;
+  line-height: 18px;
+  font-size: 12px !important;
+  font-family: 'Roboto';
+  font-style: normal;
+}
+
 /* VuetifyのNext Prevボタンを非表示 */
 .v-slide-group__prev,
 .v-slide-group__next {
