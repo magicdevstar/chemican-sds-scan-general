@@ -25,13 +25,15 @@ export const actionGetDynamicLists = async (
   payload: {
     page: number;
     limit: number;
+    showAll: boolean;
   }
 ) => {
   try {
     return await generalApi.getDynamicLists(
       context.state.token,
       payload.page,
-      payload.limit
+      payload.limit,
+      payload.showAll,
     );
   } catch (error) {
     // @ts-ignore

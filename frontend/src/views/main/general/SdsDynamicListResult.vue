@@ -1520,6 +1520,7 @@ export default defineComponent({
       const res = await dispatchGetDynamicLists(store, {
         page: page.value - 1,
         limit: MAX_LIMIT,
+        showAll: false,
       });
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];

@@ -146,6 +146,7 @@ const fetchDynamicLists = async () => {
   const res = await dispatchGetDynamicLists(store, {
     page: page.value - 1,
     limit: limit.value,
+    showAll: true,
   });
   if (res && res.data) {
     total.value = res.data.total;
