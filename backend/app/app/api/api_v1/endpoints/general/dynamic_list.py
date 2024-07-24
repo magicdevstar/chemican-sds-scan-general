@@ -103,6 +103,25 @@ def read_dynamic_lists(
 
             new_sort = 1 if is_new else 2
 
+            if dl.suspended_at is not None:
+                suspended_sort = 3
+            else:
+                suspended_sort = 1
+
+            if not dl.is_query_ready:
+                query_ready_sort = 2
+            else:
+                query_ready_sort = 1
+
+            return (
+                suspended_sort,
+                query_ready_sort,
+                new_sort,
+                -dl.updated_at.timestamp() if dl.updated_at else datetime.min.timestamp(),
+                -dl.created_at.timestamp(),
+                -dl.total
+            )
+
             return (new_sort, -dl.updated_at.timestamp() or datetime.min.timestamp(), -dl.created_at.timestamp(), -dl.total)
 
         dynamic_lists.sort(key=custom_sort)
