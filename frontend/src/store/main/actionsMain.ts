@@ -34,7 +34,9 @@ import {
   actionGetDynamicListResults,
   actionGetDynamicLists,
   actionGetExportDynamicListResults,
-  actionRequestDynamicList
+  actionRequestDynamicList,
+  actionResumeDynamicLists,
+  actionSuspendDynamicLists
 } from '@/store/main/actions/actionDynamicList';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
@@ -1249,6 +1251,8 @@ export const actionsMain = {
   actionGetExportDynamicListResults,
   actionCreateDynamicList,
   actionRequestDynamicList,
+  actionResumeDynamicLists,
+  actionSuspendDynamicLists,
   
   async actionUpdateReconfirmationSds(
     context: MainContext,
@@ -1696,6 +1700,12 @@ export const dispatchGetDynamicList = dispatch(
 );
 export const dispatchGetDynamicLists = dispatch(
   actionsMain.actionGetDynamicLists
+);
+export const dispatchResumeDynamicLists = dispatch(
+  actionsMain.actionResumeDynamicLists
+);
+export const dispatchSuspendDynamicLists = dispatch(
+  actionsMain.actionSuspendDynamicLists
 );
 export const dispatchGetDynamicListResults = dispatch(
   actionsMain.actionGetDynamicListResults

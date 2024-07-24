@@ -297,6 +297,7 @@ const handleSubmitByRequests = async () => {
       law_regulation_text: form.value.byRequests.lawRegulationIds.map(lawRegulationId => `${getLawRegulationText(lawRegulationId)}(${lawRegulationId})`)
     };
     await dispatchRequestDynamicList(store, payload);
+    emit('created');
     closeDialog();
   } finally {
     isLoading.value = false;

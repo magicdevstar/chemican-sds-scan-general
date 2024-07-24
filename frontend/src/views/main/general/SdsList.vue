@@ -526,7 +526,7 @@
         />
       </div>
 
-      <BottomSheet
+      <SdsBottomSheet
         :is-editable="true"
         :selected-sdses="selectedSdses"
         @delete="doDeleteCompanySdses"
@@ -647,7 +647,7 @@ import {
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
 } from '@/store/main/actionsMain';
-import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
+import SdsBottomSheet from '@/views/components/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
@@ -667,7 +667,7 @@ import { NewSds } from '@/lib/constructor/model/general/sds';
 
 export default defineComponent({
   components: {
-    BottomSheet,
+    SdsBottomSheet,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -1100,6 +1100,7 @@ export default defineComponent({
       const res = await dispatchGetDynamicLists(store, {
         page: page.value - 1,
         limit: MAX_LIMIT,
+        showAll: false,
       });
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];

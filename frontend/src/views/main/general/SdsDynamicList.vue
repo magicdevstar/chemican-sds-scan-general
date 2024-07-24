@@ -45,10 +45,17 @@
               :dynamicLists.sync="dynamicLists"
               :isLoading="isLoadingSdses"
               @fetchItems="fetchDynamicLists()"
+              :selected-dynamic-lists="selectedDynamicLists"
+              @updateSelectedDynamicLists="updateSelectedDynamicLists"
             />
           </div>
         </div>
       </div>
+      <DynamicListBottomSheet
+        :selectedDynamicLists="selectedDynamicLists"
+        @resume="resumeDynamicLists"
+        @suspend="suspendDynamicLists"
+      />
     </v-main>
     <ListCreateDialog v-model="isListCreateDialogVisible" :company="company" @created="fetchDynamicLists" />
   </div>
@@ -65,10 +72,13 @@ import { store } from "@/store/index";
 import {
   dispatchGetCompanySdsesCount,
   dispatchGetDynamicLists,
+  dispatchResumeDynamicLists,
+  dispatchSuspendDynamicLists,
 } from "@/store/main/actionsMain";
 import { readCompany } from "@/store/main/getters";
 import DynamicListTable from "@/views/components/views/dashboard/DynamicListTable.vue";
 import ListCreateDialog from '@/views/components/views/dynamicList/ListCreateDialog.vue';
+import DynamicListBottomSheet from '@/views/components/views/dashboard/bottomSheet/DynamicListBottomSheet.vue';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
@@ -113,6 +123,12 @@ const uploadingToCompletedStatusIdList = ref<Array<number>>([
 ]);
 const isListCreateDialogVisible = ref(false);
 
+const selectedDynamicLists = ref<DynamicList[]>([]);
+
+const updateSelectedDynamicLists = (lists: DynamicList[]) => {
+  selectedDynamicLists.value = [...lists];
+};
+
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
@@ -130,6 +146,7 @@ const fetchDynamicLists = async () => {
   const res = await dispatchGetDynamicLists(store, {
     page: page.value - 1,
     limit: limit.value,
+    showAll: true,
   });
   if (res && res.data) {
     total.value = res.data.total;
@@ -141,6 +158,20 @@ const fetchDynamicLists = async () => {
 const showListCreateDialog = () => {
   isListCreateDialogVisible.value = true;
 };
+
+const resumeDynamicLists = async () => {
+  await dispatchResumeDynamicLists(store, {
+    dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
+  });
+  await fetchDynamicLists();
+}
+
+const suspendDynamicLists = async () => {
+  await dispatchSuspendDynamicLists(store, {
+    dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
+  });
+  await fetchDynamicLists();
+}
 
 onMounted(async (): Promise<void> => {
   await fetchDynamicLists();

@@ -485,10 +485,11 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  async getDynamicLists(token: string, page: number, limit: number) {
-    const queryParams: { page: number; limit: number } = {
+  async getDynamicLists(token: string, page: number, limit: number, showAll: boolean) {
+    const queryParams: { page: number; limit: number, show_all: boolean } = {
       page: page,
       limit: limit,
+      show_all: showAll,
     };
 
     const query = qs.stringify(queryParams, { indices: false });
@@ -569,6 +570,26 @@ export const generalApi = {
   ) {
     return axios.post(
       `${apiUrl}/api/v1/dynamic_lists/request`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async resumeDynamicLists(
+    token: string,
+    data: { dynamic_list_ids: number[]; }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_lists/resume`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async suspendDynamicLists(
+    token: string,
+    data: { dynamic_list_ids: number[]; }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_lists/suspend`,
       data,
       authHeaders(token)
     );
