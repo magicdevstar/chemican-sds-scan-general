@@ -22,7 +22,7 @@ def task_add_dynamic_list(company_id: str):
 注意事項：　CAS番号が指定されていないラベル表示・SDS交付義務対象物質は抽出しておりません。SDS3章（組成及び成分情報）にCAS番号が記載されていない場合は抽出しておりません。
 出典：
 労働安全衛生総合研究所（ https://www.jniosh.johas.go.jp/index.html ）
-NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）""",
+NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/sltLst ）""",
             created_by="ケミカン運営",
             query="-")
 
