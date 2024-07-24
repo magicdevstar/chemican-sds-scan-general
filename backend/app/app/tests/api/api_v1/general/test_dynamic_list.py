@@ -3,19 +3,17 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app import crud, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.core.security import generate_jwt_token
+from app.tests.utils.company import create_company_v2, create_user_v2
+from app.tests.utils.dynamic_list import create_dynamic_list_v2
 from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
-
-from utils.company import create_company_v2, create_user_v2
-from utils.dynamic_list import create_dynamic_list_v2
+from sqlalchemy.orm import Session
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))

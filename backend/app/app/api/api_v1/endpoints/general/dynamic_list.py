@@ -331,7 +331,7 @@ def read_dynamic_list(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/request", response_model=RequestDynamicListResponse, status_code=201)
+@router.post("/request", response_model=RequestDynamicListResponse)
 def request_dynamic_list(
     db: Session = Depends(deps.get_db),
     company_name: str = Body(...),
