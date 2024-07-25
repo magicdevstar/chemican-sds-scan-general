@@ -36,7 +36,7 @@ hubspot-api-client = "^7.5.0"
 google-cloud-logging = "^3.5.0"
 pypdf2 = "^3.0.1"
 google-cloud-tasks = "^2.14.1"
-protobuf = "^4.24.1"
+protobuf = "^4.25.4"
 msal = "^1.27.0"
 xlsxwriter = "^3.2.0"
 
