@@ -2087,7 +2087,7 @@ def get_company_sdses_count(
 
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
-        sdses = crud.sds.all_sdses_condition(
+        count = crud.sds.count_sdses(
             db,
             company_id=company_id,
             sds_name=sds_name,
@@ -2103,7 +2103,7 @@ def get_company_sdses_count(
             tag_id_list=tag_id_list,
         )
 
-        res = jsonable_encoder({"total": len(sdses) })
+        res = jsonable_encoder({"total": count })
 
         return JSONResponse(content=res)
 
