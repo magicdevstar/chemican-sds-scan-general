@@ -22,8 +22,9 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company,
                         SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import desc, func, or_
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
 from sqlalchemy.sql.expression import and_, case
+from sqlalchemy.sql import exists
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -271,15 +272,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
     ) -> List[Sds]:
-        # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list_by_keyword = set()
-        common_uuid_list_by_tag = set()
-        if keyword_list:
-            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
-        if tag_id_list:
-            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
-            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
-
         subquery = (
             db.query(Sds)
             .join(Sds.company)
@@ -293,9 +285,42 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
+
         if keyword_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
-        
+            for keyword in keyword_list:
+                law_id_row_list = db\
+                    .query(MLaw.id).\
+                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                    all()
+                law_ids = set(x.id for x in law_id_row_list)
+                if len(law_ids) == 0:
+                    law_ids = [999999999]
+                regulation_id_row_list = (db.query(MRegulation.id)
+                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                regulation_ids = set(x.id for x in regulation_id_row_list)
+                if len(regulation_ids) == 0:
+                    regulation_ids = [999999999]
+                inner_sds = aliased(Sds)
+
+                section15_list = db.query(SdsSection15).filter(
+                    or_(
+                        SdsSection15.law_id.in_(law_ids),
+                        SdsSection15.regulation1_id.in_(regulation_ids),
+                        SdsSection15.regulation2_id.in_(regulation_ids),
+                        SdsSection15.regulation3_id.in_(regulation_ids),
+                        SdsSection15.regulation4_id.in_(regulation_ids),
+                    ),
+                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
+                )
+                section15_id_list = [x.sds_id for x in section15_list]
+                subquery = subquery.filter(or_(
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
+                    Sds.uuid.in_(section15_id_list)
+                ))
+
         if sds_name:
             subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
         if product_name:
@@ -315,7 +340,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_at <= created_at_end_date)
 
         if tag_id_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
+            subquery = subquery.filter(exists().where(SdsTag.sds_id == Sds.uuid).where(SdsTag.tag_id.in_(tag_id_list)))
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -601,52 +626,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         status_id_list: list[int] = StatusId.to_list(),
         user_id_list: list[str] = [],
         company_id: str = "",
-        keyword_list: List[str] = [],
-        department_id_list: list[str] = [],
-        tag_id_list: list[int] = [],
-        show_deleted_sds: bool = False,
-    ) -> int:
-        # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list_by_keyword = set()
-        common_uuid_list_by_tag = set()
-        if keyword_list:
-            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
-        if tag_id_list:
-            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
-            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
-
-        subquery = (
-            db.query(Sds)
-            .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section14))
-            .filter(Sds.status_id.in_(status_id_list))
-        )
-
-        if len(user_id_list) > 0:
-            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
-
-        if keyword_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
-        if tag_id_list:
-            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list_by_tag))
-        if department_id_list:
-            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
-        if company_id != "":
-            subquery = subquery.filter(Sds.company_id == company_id)
-        if show_deleted_sds is False:
-            subquery = subquery.filter(Sds.deleted_at.is_(None))
-        return subquery.group_by(Sds).count()
-
-    def all_sdses_condition(
-        self,
-        db: Session,
-        *,
-        status_id_list: list[int] = StatusId.to_list(),
-        user_id_list: list[str] = [],
-        company_id: str = "",
         sds_name: str = "",
         product_name: str = "",
         revised_at_start_date: str = "",
@@ -658,17 +637,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
     ) -> List[Sds]:
-        # 検索条件に合致するSDSのUUIDを取得する
-        common_uuid_list_by_keyword = set()
-        common_uuid_list_by_tag = set()
-        if keyword_list:
-            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
-
-        if tag_id_list:
-            common_uuid_list_by_tag = db.query(SdsTag.sds_id).filter(SdsTag.tag_id.in_(tag_id_list)).all()
-            common_uuid_list_by_tag = set(x.sds_id for x in common_uuid_list_by_tag)
-            common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
-
         query = (
             db.query(Sds)
             .options(noload(Sds.assistant_log_cross_checks))
@@ -683,8 +651,40 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.filter(Sds.created_by.in_(user_id_list))
 
         if keyword_list:
-            query = query.filter(Sds.uuid.in_(common_uuid_list_by_keyword))
-        
+            for _, keyword in enumerate(keyword_list):
+                law_id_row_list = db\
+                    .query(MLaw.id).\
+                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                    all()
+                law_ids = set(x.id for x in law_id_row_list)
+                if len(law_ids) == 0:
+                    law_ids = [999999999]
+                regulation_id_row_list = (db.query(MRegulation.id)
+                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                regulation_ids = set(x.id for x in regulation_id_row_list)
+                if len(regulation_ids) == 0:
+                    regulation_ids = [999999999]
+
+                section15_list = db.query(SdsSection15).filter(
+                    or_(
+                        SdsSection15.law_id.in_(law_ids),
+                        SdsSection15.regulation1_id.in_(regulation_ids),
+                        SdsSection15.regulation2_id.in_(regulation_ids),
+                        SdsSection15.regulation3_id.in_(regulation_ids),
+                        SdsSection15.regulation4_id.in_(regulation_ids),
+                    ),
+                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
+                )
+                section15_id_list = [x.sds_id for x in section15_list]
+                inner_sds = aliased(Sds)
+                query = query.filter(or_(
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
+                    Sds.uuid.in_(section15_id_list),
+                ))
+
         if sds_name:
             query = query.filter(Sds.name.ilike(f"%{sds_name}%"))
         if product_name:
@@ -704,7 +704,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.filter(Sds.created_at <= created_at_end_date)
             
         if tag_id_list:
-            query = query.filter(Sds.uuid.in_(common_uuid_list_by_tag))
+            query = query.filter(exists().where(SdsTag.sds_id == Sds.uuid).where(SdsTag.tag_id.in_(tag_id_list)))
 
         if department_id_list:
             query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
@@ -715,9 +715,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if not show_deleted_sds:
             query = query.filter(Sds.deleted_at.is_(None))
 
-        # Finalize the query with .all() after applying all filters
-        sdses = query.all()
-        return sdses
+        return query.count()
 
     def create(self, db: Session, *, obj_in: SdsCreate) -> Sds:
         db_obj = Sds(
