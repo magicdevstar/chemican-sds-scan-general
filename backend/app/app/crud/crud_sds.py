@@ -175,61 +175,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds
 
-    def get_uuid_by_keywords(
-            self,
-            db: Session,
-            *,
-            keyword_list: List[str],
-    ):
-        common_uuid_list = set()
-        for i, keyword in enumerate(keyword_list):
-            sds_uuid_list = set()
-
-            sds_list_from_sds = db.query(Sds).filter(
-                (func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
-            for sds in sds_list_from_sds:
-                sds_uuid_list.add(sds.uuid)
-
-            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
-            for product in sds_list_from_sds_product:
-                sds_uuid_list.add(product.sds_id)
-
-            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
-            for material in sds_list_from_material:
-                sds_uuid_list.add(material.sds_id)
-
-            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
-            for cas in sds_list_cas:
-                sds_uuid_list.add(cas.sds_id)
-
-            law_id_row_list = db.query(MLaw.id).filter(func.lower(
-                MLaw.name).regexp_match(generateRegex(keyword))).all()
-            law_ids = set(x.id for x in law_id_row_list)
-            regulation_id_row_list = (db.query(MRegulation.id)
-                                        .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
-            regulation_ids = set(x.id for x in regulation_id_row_list)
-            sds_list_from_section15 = (db.query(SdsSection15.sds_id)
-                                        .filter(or_(SdsSection15.law_id.in_(law_ids),
-                                                    SdsSection15.regulation1_id.in_(
-                                                        regulation_ids),
-                                                    SdsSection15.regulation2_id.in_(
-                                                        regulation_ids),
-                                                    SdsSection15.regulation3_id.in_(
-                                                        regulation_ids),
-                                                    SdsSection15.regulation4_id.in_(
-                                                        regulation_ids),
-                                                    SdsSection15.regulation5_id.in_(regulation_ids)))
-                                        .all())
-            for item in sds_list_from_section15:
-                sds_uuid_list.add(item.sds_id)
-
-            if i == 0:
-                common_uuid_list |= sds_uuid_list
-            else:
-                common_uuid_list &= sds_uuid_list
-
-        return common_uuid_list
-
     def get_sdses(
         self,
         db: Session,
