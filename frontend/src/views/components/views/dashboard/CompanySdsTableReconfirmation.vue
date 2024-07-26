@@ -147,7 +147,7 @@ const headers = [
   { text: 'PDF名', value: 'name', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: 'PDFアップロード日', value: 'created_at', sortable: false },
-  { text: 'コメント', value: 'comment', sortable: false },
+  { text: 'ユーザーへの確認事項', value: 'comment', sortable: false },
   { text: 'コメント日', value: 'comment_created_at', sortable: false },
 ];
 
