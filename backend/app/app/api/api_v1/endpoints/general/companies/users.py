@@ -1,0 +1,346 @@
+import datetime
+import os
+import uuid
+from typing import Any, List
+
+from app import crud, schemas
+from app.api import deps
+from app.constant.enum import RoleId
+from app.core.config import settings
+from app.core.security import generate_jwt_token, get_random_password_string
+from app.models.user import User
+from app.plugin.aws import send_email
+from app.plugin.cloud_logger import CloudLogger
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
+                                api_update_contact_status, create_new_contact)
+from app.plugin.slack import sendSlackNotification
+from app.schemas.user import UserCreate
+from fastapi import (APIRouter, Body, Depends)
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
+
+router = APIRouter()
+cloud_logger = CloudLogger()
+
+
+@router.get(
+    "",
+    response_model=List[schemas.user.UserResponse],
+)
+def get_company_users(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        return crud.company.get_company_users(db=db, company_id=company_id)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request", )
+
+
+@router.post("", response_model=schemas.user.UserResponse)
+def create_company_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    first_name: str = Body(""),
+    last_name: str = Body(""),
+    middle_name: str = Body(""),
+    email: EmailStr = Body(None),
+    departments: List[str] = Body([]),
+    position: str = Body(""),
+    phone: str = Body(""),
+    role_id: int = Body(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_user_invite_permission),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        first_name(str): 招待したユーザーの姓
+        last_name(str): 招待したユーザーの名
+        middle_name(str): 招待したユーザーのミドルネーム
+        email(str): 招待したユーザーのemail
+        departments(List[str]): 招待したユーザーのdepartment uuid list
+        position(str): 招待したユーザーのposition
+        phone(str): 招待したユーザーのphone
+        role_id(int): 招待したユーザーのrole_id
+    Returns:
+        None
+    """
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user:
+            return JSONResponse(
+                status_code=400,
+                content="The user with this username already exists in the system.",
+            )
+
+        user_id = str(uuid.uuid4())
+        password = get_random_password_string(10)
+        user_in = UserCreate(
+            uuid=user_id,
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
+            email=email,
+            position=position,
+            phone=phone,
+            company_id=company_id,
+            password=password,
+            is_active=False,
+            role_id=role_id,
+        )
+        user = crud.user.create(db, obj_in=user_in)
+
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_department_id_set = {d.uuid for d in company_departments}
+        # 企業に紐づく部署が存在しない場合はエラー
+        for d_in in departments:
+            if d_in not in company_department_id_set:
+                return JSONResponse(
+                    status_code=400,
+                    content="Bad Request",
+                )
+        # Slack 通知用に所属する部署名を保持
+        join_department_names = []
+        for d in company_departments:
+            if d.uuid in departments:
+                join_department_names.append(d.name)
+
+        department_user_in_list = [schemas.department_user.DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in departments]
+        if department_user_in_list:
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
+
+        activation_token = generate_jwt_token(
+            uuid=user_id, delta=datetime.timedelta(hours=24))
+
+        send_email(
+            toList=[email],
+            subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
+            mime_type="plain",
+            content=f"""
+{last_name}様
+
+お世話になります。ケミカンです。
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+
+以下のURLをクリックして、登録の完了をお願いいたします。
+
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
+初期パスワード: {password}
+
+URLの有効期限は24時間です。
+
+ぜひご利用くださいませ。
+
+
+
+
+
+-----
+SDSのデータ化は簡単２ステップです。
+1. {settings.ORIGIN_URL}/#/login にログイン
+2. データ化したいSDSをアップロード（無料プランは上限10件）
+
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
+
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+（30min）
+https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
+（60min）
+https://timerex.net/s/n-mogi.r9i_465f/21a5a557
+
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
+
+===================================
+株式会社ケミカン
+〒104-0045
+東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://chemican.com/corporate
+ケミカンウェブサイト： https://chemican.com
+お問い合わせ： n-mogi.r9i@chemican.com
+===================================
+            """,
+        )
+
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hs_lead_status = contact.results[0].properties.get("hs_lead_status")
+            department = contact.results[0].properties.get("busyo")
+            jobtitle = contact.results[0].properties.get("jobtitle")
+            properties = {}
+
+            if hs_lead_status is None:
+                properties["hs_lead_status"] = "NEW"
+            if department is None or department == "":
+                properties["busyo"] = "/".join(join_department_names)
+            if jobtitle is None or jobtitle == "":
+                properties["jobtitle"] = position
+
+            if properties:
+                contact = api_update_contact_properties(contact_id=contact_id, properties=properties)
+
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            service_name = "無料プラン"
+            contact = create_new_contact(
+                mail=email,
+                company=company.name,
+                phone=phone,
+                firstname=first_name,
+                lastname=last_name,
+                department="/".join(join_department_names),
+                position=position,
+                service_name=service_name,
+            )
+
+            if contact is None:
+                hubspot_url = "Error：詳細を確認してください"
+            else:
+                contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="NEW"
+                    )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\n権限: {RoleId(role_id).to_name()}\nHubspot URL: {hubspot_url}",  # noqa
+        )
+
+        db.commit()
+
+        return user
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{user_id}", response_model=schemas.user.UserResponse)
+def update_company_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    user_id: str = "",
+    first_name: str = Body(..., min_length=1),
+    last_name: str = Body(..., min_length=1),
+    middle_name: str = Body(default=None),
+    position: str = Body(""),
+    phone: str = Body(""),
+    department_id_list: List[str] = Body(default=[]),
+    role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_user_edit_permission),
+) -> Any:
+    try:
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        user_in = schemas.UserUpdate(
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
+            position=position,
+            phone=phone,
+            role_id=role_id,
+            # 以下の項目は更新しない
+            company_id=user.company_id,
+            is_active=user.is_active,
+            email=user.email,
+        )
+
+        user = crud.user.update(db, db_obj=user, obj_in=user_in)
+
+        crud.department_user.update(db, user_id=user_id, list_obj_in=[schemas.department_user.DepartmentUserCreate(
+            department_id=d,
+            user_id=user_id
+        ) for d in department_id_list])
+
+        db.commit()
+        return user
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.delete("/{email}", response_model=schemas.user.UserResponse)
+def delete_company_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    email: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_user_delete_permission),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        email(str): 削除するユーザーのemail
+    Returns:
+        None
+    """
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        user = crud.user.delete(db, email=email)
+
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"ユーザーが削除されました企業名: {company.name}氏名: {user.last_name + user.middle_name + user.first_name}Email: {user.email}",  # noqa
+        )
+
+        db.commit()
+
+        return user
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
