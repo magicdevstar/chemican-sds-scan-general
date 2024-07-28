@@ -613,7 +613,7 @@ def test_post_sds(
         ),
     )
     mocker.patch(
-        "app.api.api_v1.endpoints.general.company.api_update_contact_properties",
+        "app.api.api_v1.endpoints.general.companies.users.api_update_contact_properties",
         return_value=SimpleNamespace(
             id="000000",
         ),

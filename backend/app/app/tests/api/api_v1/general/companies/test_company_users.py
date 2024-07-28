@@ -189,7 +189,7 @@ def test_create_company_user(
 ) -> None:
     # hubspotのmock
     mocker.patch(
-        "app.api.api_v1.endpoints.general.company.api_search_contact_by_email",
+        "app.api.api_v1.endpoints.general.companies.users.api_search_contact_by_email",
         return_value=SimpleNamespace(
             total=1,
             results=[SimpleNamespace(
@@ -201,19 +201,19 @@ def test_create_company_user(
         ),
     )
     mocker.patch(
-        "app.api.api_v1.endpoints.general.company.create_new_contact",
+        "app.api.api_v1.endpoints.general.companies.users.create_new_contact",
         return_value=SimpleNamespace(
             id="000000",
         ),
     )
     mocker.patch(
-        "app.api.api_v1.endpoints.general.company.api_update_contact_status",
+        "app.api.api_v1.endpoints.general.companies.users.api_update_contact_status",
         return_value=SimpleNamespace(
             id="000000",
         ),
     )
     mocker.patch(
-        "app.api.api_v1.endpoints.general.company.api_update_contact_properties",
+        "app.api.api_v1.endpoints.general.companies.users.api_update_contact_properties",
         return_value=SimpleNamespace(
             id="000000",
         ),
