@@ -5,7 +5,7 @@ from typing import List, Optional
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
-from app.models import (AssistantLog, AssistantLogCrossCheck, Company,
+from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company,
                         Department, MLaw, MRegulation, Sds, SdsDepartment,
                         SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
@@ -63,11 +63,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
-                        User.uuid,
-                        User.email,
-                        User.last_name,
-                        User.first_name,
-                        User.middle_name,
+                        AdminUser.uuid,
+                        AdminUser.email,
+                        AdminUser.last_name,
+                        AdminUser.first_name,
+                        AdminUser.middle_name,
                     )
                 )
             )
@@ -76,11 +76,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid,
-                        User.email,
-                        User.last_name,
-                        User.first_name,
-                        User.middle_name,
+                        AdminUser.uuid,
+                        AdminUser.email,
+                        AdminUser.last_name,
+                        AdminUser.first_name,
+                        AdminUser.middle_name,
                     )
                 )
             )
@@ -345,11 +345,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             getQuery = getQuery.options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
-                        User.uuid,
-                        User.email,
-                        User.last_name,
-                        User.first_name,
-                        User.middle_name,
+                        AdminUser.uuid,
+                        AdminUser.email,
+                        AdminUser.last_name,
+                        AdminUser.first_name,
+                        AdminUser.middle_name,
                     )
                 )
             )
@@ -358,11 +358,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             getQuery = getQuery.options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid,
-                        User.email,
-                        User.last_name,
-                        User.first_name,
-                        User.middle_name,
+                        AdminUser.uuid,
+                        AdminUser.email,
+                        AdminUser.last_name,
+                        AdminUser.first_name,
+                        AdminUser.middle_name,
                     )
                 )
             )

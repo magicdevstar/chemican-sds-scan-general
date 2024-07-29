@@ -17,6 +17,7 @@ from .crud_sds_section import sds_section  # noqa
 from .crud_sds_type import sds_type  # noqa
 from .crud_storage import storage  # noqa
 from .crud_tag import tag  #noqa
+from .crud_admin_user import admin_user  # noqa
 from .crud_user import user  # noqa
 from .crud_user_reanalysis_comment import user_reanalysis_comment  # noqa
 from .crud_whitelist_ip import whitelist_ip  # noqa
