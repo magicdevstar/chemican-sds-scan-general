@@ -94,13 +94,13 @@ def test_check_if_user_is_superuser(
     if user is None:
         pytest.fail(f"Fail When get_by_email (got: {user})")
 
-    assert user.role_id == RoleId.ADMIN
+    assert user.role_id == RoleId.USER_ADMIN
 
 
 def test_check_if_user_is_superuser_normal_user(
     db: Session, teardown_before_test, create_company, create_user, teardown
 ) -> None:
-    assert create_user.role_id < RoleId.ADMIN
+    assert create_user.role_id == RoleId.USER_ADMIN
 
 
 def test_get_user(

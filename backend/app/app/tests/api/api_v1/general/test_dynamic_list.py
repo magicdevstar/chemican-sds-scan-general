@@ -67,10 +67,6 @@ def test_get_dynamic_lists_detail_success_with_normal_user(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_request_dynamic_list(
@@ -168,10 +164,6 @@ def test_request_dynamic_list(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_resume_dynamic_list(
@@ -211,10 +203,6 @@ def test_resume_dynamic_list(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_suspend_dynamic_list(

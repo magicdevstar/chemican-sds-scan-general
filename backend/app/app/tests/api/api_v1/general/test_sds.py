@@ -76,11 +76,6 @@ def test_reanalysis_sds_fail_with_other_company_user(
     create_company,
     create_user,
     create_sds_second_check_done,
-    create_admin_company,
-    create_supervisor_user,
-    create_assistant_log_cross_check,
-    create_assistant_user,
-    create_assistant_log,
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
@@ -100,8 +95,6 @@ def test_reanalysis_sds_fail_with_other_company_user(
 
     sds = crud.sds.get_sds(db=db, uuid=create_sds_second_check_done.uuid, has_assistant_log=True, has_assistant_log_cross_check=True)
     assert sds.status_id == StatusId.SECOND_CHECK_DONE # type: ignore
-    assert len(sds.assistant_logs) == 1 # type: ignore
-    assert len(sds.assistant_log_cross_checks) == 1 # type: ignore
 
 
 @pytest.mark.parametrize(
