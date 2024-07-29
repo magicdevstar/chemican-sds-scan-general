@@ -179,10 +179,6 @@ class RoleId(IntEnum):
     USER_VIEWER = 0
     USER_EDITOR = 90
     USER_ADMIN = 100
-    ASSISTANT = 6000000
-    SUPERVISOR = 7000000
-    MANAGER = 8000000
-    ADMIN = 9000000
 
     def to_name(self) -> str:
         if self is self.USER_VIEWER:
@@ -191,14 +187,6 @@ class RoleId(IntEnum):
             return "編集者"
         if self is self.USER_ADMIN:
             return "管理者"
-        if self is self.ASSISTANT:
-            return "[Admin]アルバイト"
-        if self is self.SUPERVISOR:
-            return "[Admin]監督者"
-        if self is self.MANAGER:
-            return "[Admin]仕分者"
-        if self is self.ADMIN:
-            return "[Admin]管理者"
         return ""
 
     @classmethod
