@@ -18,19 +18,18 @@
       </div>
     </v-overlay>
     <v-toolbar class="header" elevation="0">
-      <v-btn icon @click="updatePdf(''), closeSdsDetail()">
+      <v-btn class="drawer-close-button" icon @click="updatePdf(''), closeSdsDetail()">
         <v-icon>mdi-close</v-icon>
       </v-btn>
       <v-toolbar-title class="content-title">
         <span>{{ name }}</span>
       </v-toolbar-title>
-      <v-btn icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
+      <v-btn class="sds-swich-button" icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
         <v-icon>mdi-chevron-left</v-icon>
       </v-btn>
-      <v-btn icon :disabled="!hasNextSds" @click="updatePdf(''), showNextSds()">
+      <v-btn class="sds-swich-button" icon :disabled="!hasNextSds" @click="updatePdf(''), showNextSds()">
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
-      <v-spacer></v-spacer>
       <template>
         <div v-if="isEditing">
           <v-btn
@@ -67,7 +66,6 @@
                 @click="copyText"
                 v-on="on"
               >
-                URLをコピー
                 <v-icon> mdi-content-copy </v-icon>
               </v-btn>
             </template>
@@ -1268,5 +1266,23 @@ onMounted(async () => {
 
 .action-button-wrapper {
   flex: 0 0 auto;
+}
+
+.drawer-close-button {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.content-title {
+  flex: 1 1 auto;
+  font-size: 20px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  padding-left: 0 !important;
+}
+
+.sds-swich-button {
+  width: 30px !important;
+  height: 30px !important;
 }
 </style>
