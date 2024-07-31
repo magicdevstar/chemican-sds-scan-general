@@ -12,10 +12,10 @@
         <v-card-text class="mt-2">
           <CompanyUserForm
             ref="formRef"
-            :user-form="userForm"
+            :userForm="userForm"
             is-edit
             :selectable-departments="selectableDepartments"
-            @update:userForm="userForm = $event"
+            @update:userForm="updateUserForm($event)"
             @update:isValidForm="isValidForm = $event"
           />
         </v-card-text>
@@ -132,6 +132,10 @@ const handleUpdateClick = async () => {
 
 const handleCancelClick = () => {
   closeDialog();
+};
+
+const updateUserForm = (updatedForm: CompanyUserFormData) => {
+  Object.assign(userForm, updatedForm);
 };
 
 watch(

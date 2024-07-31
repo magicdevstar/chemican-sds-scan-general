@@ -403,7 +403,6 @@ export const actionsMain = {
           role_id: payload.roleId,
         }
       );
-      console.log(response);
       if (response.data) {
         commitAddNotification(context, {
           content: 'ユーザー情報を更新しました。',
