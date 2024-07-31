@@ -37,16 +37,6 @@ class User(BaseModel):
     created_sdses = relationship("Sds", back_populates="created_user", foreign_keys=[Sds.created_by])
     updated_sdses = relationship("Sds", back_populates="updated_user", foreign_keys=[Sds.updated_by])
     created_dynamic_lists = relationship("DynamicList", back_populates="created_user", lazy="noload")
-    assistant_logs = relationship("AssistantLog", back_populates="user", uselist=True)
-    assistant_log_cross_checks = relationship(
-        "AssistantLogCrossCheck", back_populates="user", uselist=True
-    )
-    assistant_log_cross_check_comment = relationship(
-        "AssistantLogCrossCheckComment", back_populates="user", uselist=True
-    )
-    assistant_log_assort = relationship(
-        "AssistantLogAssort", back_populates="user", uselist=False
-    )
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )

@@ -30,10 +30,6 @@ from fastapi import status
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -395,10 +391,6 @@ def test_export_create_simple_files(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))

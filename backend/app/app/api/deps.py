@@ -69,42 +69,6 @@ def get_current_user_permissions(
     return permissions
 
 
-def is_assistant_and_more(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-) -> models.User:
-    if current_user.role_id < RoleId.ASSISTANT:
-        raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
-
-
-def is_supervisor_and_more(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-) -> models.User:
-    if current_user.role_id < RoleId.SUPERVISOR:
-        raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
-
-
-def is_manager_and_more(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-) -> models.User:
-    if current_user.role_id < RoleId.MANAGER:
-        raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
-
-
-def is_admin(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-) -> models.User:
-    if current_user.role_id < RoleId.ADMIN:
-        raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return current_user
-
-
 def is_company_user(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
@@ -212,7 +176,7 @@ def is_user_editor_or_more(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
-    if current_user.role_id not in RoleId.get_user_editer_or_more() and current_user.role_id != RoleId.ADMIN:
+    if current_user.role_id not in RoleId.get_user_editer_or_more():
         raise HTTPException(status_code=403, detail="Not Authorized Role")
     return current_user
 
@@ -221,7 +185,7 @@ def is_user_admin(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
-    if current_user.role_id not in RoleId.get_user_admin() and current_user.role_id != RoleId.ADMIN:
+    if current_user.role_id not in RoleId.get_user_admin():
         raise HTTPException(status_code=403, detail="Not Authorized Role")
     return current_user
 

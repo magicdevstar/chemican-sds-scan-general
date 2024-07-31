@@ -23,10 +23,6 @@ from sqlalchemy.orm import Session
       pytest.param(RoleId.USER_ADMIN, "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
       pytest.param(RoleId.USER_EDITOR, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, "品質保証部", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_department(
@@ -102,10 +98,6 @@ def test_create_company_department(
       pytest.param(RoleId.USER_ADMIN, "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
       pytest.param(RoleId.USER_EDITOR, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, "品質保証部", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, "品質保証部", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company_department(
@@ -194,10 +186,6 @@ def test_update_company_department(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_department(

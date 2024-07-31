@@ -151,9 +151,8 @@ def test_delete_expired_unactivated_users_success(
     db: Session,
     teardown_before_test,
     create_expired_unactivated_user,
-    create_manager_user,
     mock_send_email,
-    #teardown,
+    teardown,
 ) -> None:
     access_payload = {
         "token_type": "access_token",
@@ -172,7 +171,7 @@ def test_delete_expired_unactivated_users_success(
     assert response.json()["data"] == "1件のユーザーを削除しました"
 
     users = crud.user.get_all(db=db)
-    assert len(users) == 1
+    assert len(users) == 0
 
 
 def test_delete_expired_unactivated_users_fail_with_not_authrize(
@@ -180,7 +179,6 @@ def test_delete_expired_unactivated_users_fail_with_not_authrize(
     db: Session,
     teardown_before_test,
     create_expired_unactivated_user,
-    create_manager_user,
     mock_send_email,
     teardown,
 ) -> None:

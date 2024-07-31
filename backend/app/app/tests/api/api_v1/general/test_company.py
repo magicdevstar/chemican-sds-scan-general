@@ -301,10 +301,6 @@ def test_get_company_user_fail_request_from_other_company(
       pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
       pytest.param(RoleId.USER_EDITOR, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, "株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company(
@@ -419,10 +415,6 @@ def test_update_company_fail_when_other_company_user_request(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_user_success(
@@ -508,10 +500,6 @@ def test_delete_company_user_success(
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.ADMIN, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.MANAGER, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.SUPERVISOR, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.ASSISTANT, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
@@ -656,10 +644,6 @@ def test_create_company_user(
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.ADMIN, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.MANAGER, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.SUPERVISOR, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.ASSISTANT, status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
@@ -894,10 +878,6 @@ def test_post_sds_get_signed_url_fail_with_storage_api(
       pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_post_sds_get_signed_url(
@@ -1018,10 +998,6 @@ def test_post_sds_get_signed_url(
       pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_post_sds(
@@ -1573,10 +1549,6 @@ def test_update_company_sdses_with_other_department(
       pytest.param(RoleId.USER_ADMIN, StatusId.ERROR_RECONFIRMATION, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -3385,10 +3357,6 @@ def test_get_company_whitelist_ips_fail(
       pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_400_BAD_REQUEST, id="fail_with_duplication"),
       pytest.param(RoleId.USER_EDITOR, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_whitelist_ip(
@@ -3477,10 +3445,6 @@ def test_create_company_whitelist_ip(
       pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_whitelist_ip(
@@ -3563,10 +3527,6 @@ def test_delete_company_whitelist_ip(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_company_sds_export(
@@ -3635,10 +3595,6 @@ def test_get_company_sds_export(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_tag(
@@ -3722,10 +3678,6 @@ def test_get_company_tag(
     [
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_tag(
@@ -3797,10 +3749,6 @@ def test_delete_company_tag(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_put_company_tag(
@@ -3875,10 +3823,6 @@ def test_put_company_tag(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.MANAGER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.SUPERVISOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.ASSISTANT, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_company_sds_create_simple_export(
