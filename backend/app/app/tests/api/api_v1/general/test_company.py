@@ -1543,12 +1543,10 @@ def test_update_company_sdses_with_other_department(
       pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
       pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
       pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_DONE, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.PROCESSED, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, StatusId.ERROR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, StatusId.ERROR_RECONFIRMATION, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, StatusId.COMPLETED, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, StatusId.COMPLETED, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_EDITOR, StatusId.SECOND_CHECK_DONE, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_VIEWER, StatusId.SECOND_CHECK_DONE, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -2248,7 +2246,7 @@ def test_update_company_sds(
     data = {
         "name": "test.pdf",
         "note": "test",
-        "status_id": StatusId.PROCESSED,
+        "status_id": StatusId.SECOND_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.now().strftime("%Y-%m-%d"),
