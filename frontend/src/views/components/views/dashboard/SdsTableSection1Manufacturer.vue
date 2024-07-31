@@ -9,27 +9,35 @@
       data-cy="sds_table_section1_admin_section1__manufacturer_data-table"
       class="pa-5"
     >
-      <template v-slot:item.name="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.name="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.name }}
         </span>
       </template>
-      <template v-slot:item.address="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.address="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.address }}
         </span>
       </template>
-      <template v-slot:item.phone="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.phone="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.phone.replaceAll('|', ', ') }}
         </span>
       </template>
-      <template v-slot:item.email="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.email="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.email }}
         </span>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
           v-if="!item.deleted_at"
           :disabled="!isEditing || !!item.deleted_at"
@@ -49,36 +57,36 @@
         </v-btn>
         <v-btn
           v-if="!item.deleted_at"
-          @click="
-            openDeleteManufacturerModal();
-            manufacturerIndex = index;
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="error"
+          @click="
+            openDeleteManufacturerModal();
+            manufacturerIndex = index;
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
         <v-btn
           v-else
-          @click="
-            openRescueManufacturerModal();
-            manufacturerIndex = index;
-          "
           :disabled="!isEditing || !item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="primary"
+          @click="
+            openRescueManufacturerModal();
+            manufacturerIndex = index;
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
       </template>
-      <template v-slot:foot>
+      <template #foot>
         <tr>
           <td colspan="5">
             <v-btn
@@ -172,8 +180,8 @@
 
         <v-card-text>
           <SdsSection1ManufacturerForm
-            :isValid.sync="isValidAddManufacturer"
-            :isEditing="isEditing"
+            :is-valid.sync="isValidAddManufacturer"
+            :is-editing="isEditing"
             :name.sync="newManufacturer.name"
             :address.sync="newManufacturer.address"
             :phone.sync="newManufacturer.phone"
@@ -215,8 +223,8 @@
 
         <v-card-text>
           <SdsSection1ManufacturerForm
-            :isValid.sync="isValidEditManufacturer"
-            :isEditing="isEditing"
+            :is-valid.sync="isValidEditManufacturer"
+            :is-editing="isEditing"
             :name.sync="updatedManufacturer.name"
             :address.sync="updatedManufacturer.address"
             :phone.sync="updatedManufacturer.phone"
@@ -249,11 +257,9 @@
 import { DateTime } from 'luxon';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 
-import {
-  NewSdsSection1Manufacturer,
-} from '@/lib/constructor/model/general/sds';
+import { NewSdsSection1Manufacturer } from '@/lib/constructor/model/general/sds';
 import { SdsSection1Manufacturer } from '@/interfaces/model/general/sds';
-import { FormItem } from '@/interfaces/lib/model';
+import { VForm } from 'vuetify/lib/components';
 
 import SdsSection1ManufacturerForm from '@/views/components/views/sds/SdsSection1ManufacturerForm.vue';
 
@@ -277,7 +283,7 @@ const headerSection1 = [
   { text: '', value: 'action', sortable: false },
 ];
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const manufacturerIndex = ref<number>(0);
 const isValidEditManufacturer = ref<boolean>(false);
 const isValidAddManufacturer = ref<boolean>(false);
@@ -286,9 +292,12 @@ const modalEditManufacturer = ref<boolean>(false);
 const modalDeleteManufacturer = ref<boolean>(false);
 const modalRescueManufacturer = ref<boolean>(false);
 
-const updatedManufacturer = reactive<SdsSection1Manufacturer>(structuredClone(NewSdsSection1Manufacturer));
-const newManufacturer = reactive<SdsSection1Manufacturer>(structuredClone(NewSdsSection1Manufacturer));
-
+const updatedManufacturer = reactive<SdsSection1Manufacturer>(
+  structuredClone(NewSdsSection1Manufacturer)
+);
+const newManufacturer = reactive<SdsSection1Manufacturer>(
+  structuredClone(NewSdsSection1Manufacturer)
+);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -298,7 +307,8 @@ const emits = defineEmits<{
 const bindManufacturer = (index: number): void => {
   updatedManufacturer.id = props.manufacturers[index].id;
   updatedManufacturer.sds_id = props.manufacturers[index].sds_id;
-  updatedManufacturer.sds_product_id = props.manufacturers[index].sds_product_id;
+  updatedManufacturer.sds_product_id =
+    props.manufacturers[index].sds_product_id;
   updatedManufacturer.name = props.manufacturers[index].name;
   updatedManufacturer.address = props.manufacturers[index].address;
   updatedManufacturer.phone = props.manufacturers[index].phone;

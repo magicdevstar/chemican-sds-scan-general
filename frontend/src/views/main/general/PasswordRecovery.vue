@@ -4,7 +4,7 @@
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
           <BaseFormCard header="パスワード再発行">
-            <template v-slot:content>
+            <template #content>
               <v-card-text>
                 <PasswordRecoveryForm
                   :email.sync="email"
@@ -12,14 +12,14 @@
                 />
               </v-card-text>
             </template>
-            <template v-slot:action>
+            <template #action>
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2 mb-2"
                   text="パスワードを再発行"
-                  @click="submit"
                   :disabled="!isValidForm"
-                  :isLoading="isLoading"
+                  :is-loading="isLoading"
+                  @click="submit"
                 />
               </v-card-actions>
             </template>

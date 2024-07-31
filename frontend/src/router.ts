@@ -29,21 +29,6 @@ export default new Router({
   base: process.env.BASE_URL,
   routes: [
     {
-      path: '/sample',
-      name: 'sample',
-      component: () => import('./views/main/general/SampleDashboard.vue'),
-    },
-    {
-      path: '/sample2',
-      name: 'sample2',
-      component: () => import('./views/main/general/SampleDashboard2.vue'),
-    },
-    {
-      path: '/admin/sample',
-      name: 'adminSample',
-      component: () => import('./views/main/general/SampleAdminDashboard.vue'),
-    },
-    {
       path: '/',
       component: () => import('./views/layouts/LPLayout.vue'),
       beforeEnter: (to, from, next) => {
@@ -119,7 +104,7 @@ export default new Router({
           // which is lazy-loaded when the route is visited.
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/Login.vue'
+              /* webpackChunkName: "login" */ './views/main/general/LoginPageComponent.vue'
             ),
         },
         {
@@ -143,7 +128,7 @@ export default new Router({
           name: 'inquiry',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/Inquiry.vue'
+              /* webpackChunkName: "login" */ './views/main/general/InquiryPageComponent.vue'
             ),
         },
         {
@@ -303,7 +288,7 @@ export default new Router({
           name: 'company',
           component: () =>
             import(
-              /* webpackChunkName: "company" */ './views/main/general/Company.vue'
+              /* webpackChunkName: "company" */ './views/main/general/CompanyPageComponent.vue'
             ),
         },
         {
@@ -311,7 +296,7 @@ export default new Router({
           name: 'user',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/main/general/User.vue'
+              /* webpackChunkName: "user" */ './views/main/general/UserPageComponent.vue'
             ),
         },
       ],

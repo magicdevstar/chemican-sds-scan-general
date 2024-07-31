@@ -12,7 +12,8 @@
     small-chips
     deletable-chips
     :disabled="disabled"
-    @change="updateKeywordList($event), change()" />
+    @change="updateKeywordList($event), change()"
+  />
 </template>
 
 <script setup lang="ts">

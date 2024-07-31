@@ -10,7 +10,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(file, id) in files" :key="file.name">
+        <tr v-for="file in files" :key="file.name">
           <td>
             <v-icon @click.stop="$emit('showPdf', file)"
               >mdi-file-document-outline</v-icon
@@ -21,10 +21,8 @@
             {{ formatByteToMB(file.size) }} MB
           </td>
           <td>
-            <v-icon @click.stop="$emit('addTag', file)"
-              >mdi-server-plus</v-icon
-            >
-            <span style="display: none;">{{ isChange }}</span>
+            <v-icon @click.stop="$emit('addTag', file)">mdi-server-plus</v-icon>
+            <span style="display: none">{{ isChange }}</span>
             <v-chip
               v-for="tag in file.tags"
               :key="tag.id"
@@ -32,7 +30,7 @@
               class="ma-1"
               small
             >
-              {{tag.name}}
+              {{ tag.name }}
             </v-chip>
           </td>
         </tr>
@@ -42,18 +40,21 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, onMounted, ref, watch, reactive } from 'vue';
-
+import { PropType, onMounted, ref, watch } from 'vue';
 import { formatByteToMB } from '@/lib/formatter';
 import { TagResponse } from '@/interfaces/model/general/tag';
 
 export interface UploadFile {
   lastModified: number;
-  lastModifiedDate: Object;
+  lastModifiedDate: unknown;
   name: string;
   size: number;
   type: string;
   webkitRelativePath: string;
+}
+
+interface FileWithTag extends File {
+  tags: TagResponse[];
 }
 
 const props = defineProps({
@@ -64,31 +65,21 @@ const props = defineProps({
   isChange: {
     type: Number,
     default: 0,
-  }
+  },
 });
 
-interface FileWithTag extends File {
-  tags: TagResponse[];
-}
+const localFiles = ref<FileWithTag[]>([]);
+const localIsChange = ref(0);
 
-const files = ref<FileWithTag[]>([]);
-const isChange = ref(0)
+watch(
+  () => props.isChange,
+  (value) => {
+    localIsChange.value = value;
+  },
+  { flush: 'sync' }
+);
 
-const addTagCalc = (index: number) => {
-  const newTag = reactive({ id: 1, name: "New Tag" }); // Example tag
-  if (!Array.isArray(files.value[index].tags)) {
-    files.value[index].tags = reactive([]);
-  }
-  isChange.value += 1
-  files.value[index].tags.splice(files.value[index].tags.length, 0, newTag);
-};
-
-watch(() => props.isChange, (value) => {
-  isChange.value = value;
-}, { flush: 'sync' });
-
-onMounted(async() => {
-  files.value = [...props.files]
-})
-
+onMounted(async () => {
+  localFiles.value = [...props.files];
+});
 </script>

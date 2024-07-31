@@ -1,20 +1,20 @@
 <template>
   <v-form
-    class="sds-table-section2"
-    v-model="isValid"
-    @input="updateIsValid"
     ref="form"
+    class="sds-table-section2"
+    :value="isValid"
+    @input="updateIsValid"
   >
     <v-combobox
       :readonly="!isEditing"
       :items="signalWordsList"
       :value="signalWords"
       :rules="[hasNoNullTextArray, requiredSelection]"
-      @change="updateSignalWords($event)"
       name="signalWords"
       chips
       label="注意喚起語"
       hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+      @change="updateSignalWords($event)"
     />
   </v-form>
 </template>
@@ -25,6 +25,7 @@ import { onMounted, ref } from 'vue';
 import { FormItem } from '@/interfaces/lib/model';
 import { signalWordsList } from '@/lib/formItem';
 import { requiredSelection, hasNoNullTextArray } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
 defineProps({
   isEditing: {
@@ -41,7 +42,7 @@ defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;

@@ -1,103 +1,103 @@
 <template>
-	<div>
-		<v-expansion-panels readonly multiple flat v-model="expanded">
-			<v-expansion-panel>
-				<v-expansion-panel-content class="pt-3 primary-bg">
-					<v-data-table
-						:headers="headerSection9"
-						:items="boilingPointList"
-						:items-per-page="boilingPointList.length"
-						hide-default-footer
-						no-data-text="データが登録されていません"
-						data-cy="sds_table_section3_admin_section9_data-table"
-						class="primary-bg"
-					>
-						<template v-slot:item.boilingPoint="{ item }">
-							<div
-								:style="{
-									textDecoration: item.deleted_at ? 'line-through' : 'none',
-								}"
-							>
-								{{ parseBoilingPoint(item) }}
-							</div>
-						</template>
-						<template v-slot:item.boilingPointMeasurement="{ item }">
-							<div
-								:style="{
-									textDecoration: item.deleted_at ? 'line-through' : 'none',
-								}"
-							>
-								{{ item.measurement_method }}
-							</div>
-						</template>
-						<template v-slot:item.action="{ item, index }" v-if="isEditing">
-							<v-btn
-								@click="
-									boilingPointIndex = index;
-									openEditBoilingPointModal();
-									bindBoilingPoint();
-								"
-								:disabled="!isEditing || !!item.deleted_at"
-								x-small
-								fab
-								depressed
-								outlined
-								color="primary"
-								class="mr-2"
-							>
-								<v-icon>mdi-pencil</v-icon>
-							</v-btn>
-							<v-btn
-								v-if="!item.deleted_at"
-								@click="
-									openDeleteBoilingPointModal();
-									boilingPointIndex = index;
-								"
-								:disabled="!isEditing || !!item.deleted_at"
-								x-small
-								fab
-								depressed
-								outlined
-								color="error"
-							>
-								<v-icon>mdi-delete</v-icon>
-							</v-btn>
-							<v-btn
-								v-else
-								:disabled="!isEditing || !item.deleted_at"
-								@click="
-									boilingPointIndex = index;
-									openRescueBoilingPointModal();
-								"
-								x-small
-								fab
-								depressed
-								outlined
-								color="primary"
-							>
-								<v-icon>mdi-delete-clock-outline</v-icon>
-							</v-btn>
-						</template>
-						<template v-slot:foot>
-							<tr>
-								<td colspan="8">
-									<v-btn
-										v-if="isEditing"
-										block
-										outlined
-										color="primary"
-										width="100%"
-										@click="openNewBoilingPointModal"
-									>
-										<v-icon> mdi-plus </v-icon>沸点を追加
-									</v-btn>
-								</td>
-							</tr>
-						</template>
-					</v-data-table>
-				</v-expansion-panel-content>
-			</v-expansion-panel>
-		</v-expansion-panels>
+  <div>
+    <v-expansion-panels v-model="expanded" readonly multiple flat>
+      <v-expansion-panel>
+        <v-expansion-panel-content class="pt-3 primary-bg">
+          <v-data-table
+            :headers="headerSection9"
+            :items="boilingPointList"
+            :items-per-page="boilingPointList.length"
+            hide-default-footer
+            no-data-text="データが登録されていません"
+            data-cy="sds_table_section3_admin_section9_data-table"
+            class="primary-bg"
+          >
+            <template #item.boilingPoint="{ item }">
+              <div
+                :style="{
+                  textDecoration: item.deleted_at ? 'line-through' : 'none',
+                }"
+              >
+                {{ parseBoilingPoint(item) }}
+              </div>
+            </template>
+            <template #item.boilingPointMeasurement="{ item }">
+              <div
+                :style="{
+                  textDecoration: item.deleted_at ? 'line-through' : 'none',
+                }"
+              >
+                {{ item.measurement_method }}
+              </div>
+            </template>
+            <template v-if="isEditing" #item.action="{ item, index }">
+              <v-btn
+                :disabled="!isEditing || !!item.deleted_at"
+                x-small
+                fab
+                depressed
+                outlined
+                color="primary"
+                class="mr-2"
+                @click="
+                  boilingPointIndex = index;
+                  openEditBoilingPointModal();
+                  bindBoilingPoint();
+                "
+              >
+                <v-icon>mdi-pencil</v-icon>
+              </v-btn>
+              <v-btn
+                v-if="!item.deleted_at"
+                :disabled="!isEditing || !!item.deleted_at"
+                x-small
+                fab
+                depressed
+                outlined
+                color="error"
+                @click="
+                  openDeleteBoilingPointModal();
+                  boilingPointIndex = index;
+                "
+              >
+                <v-icon>mdi-delete</v-icon>
+              </v-btn>
+              <v-btn
+                v-else
+                :disabled="!isEditing || !item.deleted_at"
+                x-small
+                fab
+                depressed
+                outlined
+                color="primary"
+                @click="
+                  boilingPointIndex = index;
+                  openRescueBoilingPointModal();
+                "
+              >
+                <v-icon>mdi-delete-clock-outline</v-icon>
+              </v-btn>
+            </template>
+            <template #foot>
+              <tr>
+                <td colspan="8">
+                  <v-btn
+                    v-if="isEditing"
+                    block
+                    outlined
+                    color="primary"
+                    width="100%"
+                    @click="openNewBoilingPointModal"
+                  >
+                    <v-icon> mdi-plus </v-icon>沸点を追加
+                  </v-btn>
+                </td>
+              </tr>
+            </template>
+          </v-data-table>
+        </v-expansion-panel-content>
+      </v-expansion-panel>
+    </v-expansion-panels>
     <v-dialog v-if="isEditing" v-model="modalDeleteBoilingPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
@@ -167,15 +167,17 @@
         <v-divider></v-divider>
 
         <v-card-text>
-					<SdsSection9BoilingPointForm
-						:isEditing="isEditing"
-						:isValid.sync="isValidUpdatedBoilingPoint"
-						:unitId.sync="updatedBoilingPoint.unit_id"
-						:boilingPointMin.sync="updatedBoilingPoint.boiling_point_min"
-						:boilingPointMax.sync="updatedBoilingPoint.boiling_point_max"
-						:boilingPointInequalitySign.sync="updatedBoilingPoint.boiling_point_inequality_sign"
-						:measurementMethod.sync="updatedBoilingPoint.measurement_method"
-					/>
+          <SdsSection9BoilingPointForm
+            :is-editing="isEditing"
+            :is-valid.sync="isValidUpdatedBoilingPoint"
+            :unit-id.sync="updatedBoilingPoint.unit_id"
+            :boiling-point-min.sync="updatedBoilingPoint.boiling_point_min"
+            :boiling-point-max.sync="updatedBoilingPoint.boiling_point_max"
+            :boiling-point-inequality-sign.sync="
+              updatedBoilingPoint.boiling_point_inequality_sign
+            "
+            :measurement-method.sync="updatedBoilingPoint.measurement_method"
+          />
         </v-card-text>
 
         <v-card-actions>
@@ -206,15 +208,17 @@
         <v-divider></v-divider>
 
         <v-card-text>
-					<SdsSection9BoilingPointForm
-						:isEditing="isEditing"
-						:isValid.sync="isValidNewBoilingPoint"
-						:unitId.sync="newBoilingPoint.unit_id"
-						:boilingPointMin.sync="newBoilingPoint.boiling_point_min"
-						:boilingPointMax.sync="newBoilingPoint.boiling_point_max"
-						:boilingPointInequalitySign.sync="newBoilingPoint.boiling_point_inequality_sign"
-						:measurementMethod.sync="newBoilingPoint.measurement_method"
-					/>
+          <SdsSection9BoilingPointForm
+            :is-editing="isEditing"
+            :is-valid.sync="isValidNewBoilingPoint"
+            :unit-id.sync="newBoilingPoint.unit_id"
+            :boiling-point-min.sync="newBoilingPoint.boiling_point_min"
+            :boiling-point-max.sync="newBoilingPoint.boiling_point_max"
+            :boiling-point-inequality-sign.sync="
+              newBoilingPoint.boiling_point_inequality_sign
+            "
+            :measurement-method.sync="newBoilingPoint.measurement_method"
+          />
         </v-card-text>
 
         <v-card-actions>
@@ -228,7 +232,7 @@
             :disabled="!isValidNewBoilingPoint"
             @click="
               addBoilingPoint();
-							clearNewForm();
+              clearNewForm();
               closeNewBoilingPointModal();
             "
           >
@@ -237,20 +241,14 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-	</div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  PropType,
-  reactive,
-  ref,
-} from 'vue'
+import { PropType, reactive, ref } from 'vue';
 
-import {
-  SdsSection9BoilingPoint,
-} from '@/interfaces/model/general/sds';
+import { SdsSection9BoilingPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
@@ -271,15 +269,23 @@ const props = defineProps({
 
 const headerSection9 = [
   { text: '沸点', value: 'boilingPoint', sortable: false },
-  { text: '計測方法・測定方法・方法', value: 'boilingPointMeasurement', sortable: false },
+  {
+    text: '計測方法・測定方法・方法',
+    value: 'boilingPointMeasurement',
+    sortable: false,
+  },
   { text: '', value: 'action', sortable: false },
 ];
 const isValidNewBoilingPoint = ref<boolean>(false);
 const isValidUpdatedBoilingPoint = ref<boolean>(false);
 const expanded = ref<Array<number>>([0]);
 
-const newBoilingPoint = reactive<SdsSection9BoilingPoint>(structuredClone(NewSdsSection9BoilingPoint))
-const updatedBoilingPoint = reactive<SdsSection9BoilingPoint>(structuredClone(NewSdsSection9BoilingPoint))
+const newBoilingPoint = reactive<SdsSection9BoilingPoint>(
+  structuredClone(NewSdsSection9BoilingPoint)
+);
+const updatedBoilingPoint = reactive<SdsSection9BoilingPoint>(
+  structuredClone(NewSdsSection9BoilingPoint)
+);
 
 const boilingPointIndex = ref<number>(0);
 
@@ -326,15 +332,25 @@ const emits = defineEmits<{
 }>();
 
 const bindBoilingPoint = () => {
-	updatedBoilingPoint.id = props.boilingPointList[boilingPointIndex.value].id;
-	updatedBoilingPoint.sds_id = props.boilingPointList[boilingPointIndex.value].sds_id;
-	updatedBoilingPoint.sds_product_id = props.boilingPointList[boilingPointIndex.value].sds_product_id;
-	updatedBoilingPoint.boiling_point = props.boilingPointList[boilingPointIndex.value].boiling_point;
-	updatedBoilingPoint.boiling_point_min = props.boilingPointList[boilingPointIndex.value].boiling_point_min;
-	updatedBoilingPoint.boiling_point_max = props.boilingPointList[boilingPointIndex.value].boiling_point_max;
-	updatedBoilingPoint.boiling_point_inequality_sign = props.boilingPointList[boilingPointIndex.value].boiling_point_inequality_sign;
-	updatedBoilingPoint.unit_id = props.boilingPointList[boilingPointIndex.value].unit_id;
-	updatedBoilingPoint.measurement_method = props.boilingPointList[boilingPointIndex.value].measurement_method;
+  updatedBoilingPoint.id = props.boilingPointList[boilingPointIndex.value].id;
+  updatedBoilingPoint.sds_id =
+    props.boilingPointList[boilingPointIndex.value].sds_id;
+  updatedBoilingPoint.sds_product_id =
+    props.boilingPointList[boilingPointIndex.value].sds_product_id;
+  updatedBoilingPoint.boiling_point =
+    props.boilingPointList[boilingPointIndex.value].boiling_point;
+  updatedBoilingPoint.boiling_point_min =
+    props.boilingPointList[boilingPointIndex.value].boiling_point_min;
+  updatedBoilingPoint.boiling_point_max =
+    props.boilingPointList[boilingPointIndex.value].boiling_point_max;
+  updatedBoilingPoint.boiling_point_inequality_sign =
+    props.boilingPointList[
+      boilingPointIndex.value
+    ].boiling_point_inequality_sign;
+  updatedBoilingPoint.unit_id =
+    props.boilingPointList[boilingPointIndex.value].unit_id;
+  updatedBoilingPoint.measurement_method =
+    props.boilingPointList[boilingPointIndex.value].measurement_method;
 };
 
 const clearNewForm = () => {
@@ -347,37 +363,37 @@ const clearNewForm = () => {
 };
 
 const addBoilingPoint = () => {
-	switch (newBoilingPoint.boiling_point_inequality_sign) {
-		case 0:
-			newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			break;
-		case 1:
-			newBoilingPoint.boiling_point_max = newBoilingPoint.boiling_point_min;
-			break;
-		case 2:
-			newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			break;
-		case 3:
-			newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			break;
-		case 4:
-			newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			break;
-		case 5:
-			newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			break;
-		case 6:
-			break;
-		case 7:
-			break;
-		case 8:
-			break;
-		case 9:
-			break;
-		default:
-			break;
-	}
+  switch (newBoilingPoint.boiling_point_inequality_sign) {
+    case 0:
+      newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
+      newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
+      break;
+    case 1:
+      newBoilingPoint.boiling_point_max = newBoilingPoint.boiling_point_min;
+      break;
+    case 2:
+      newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
+      break;
+    case 3:
+      newBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
+      break;
+    case 4:
+      newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
+      break;
+    case 5:
+      newBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
+      break;
+    case 6:
+      break;
+    case 7:
+      break;
+    case 8:
+      break;
+    case 9:
+      break;
+    default:
+      break;
+  }
   const data: Array<SdsSection9BoilingPoint> = [...props.boilingPointList];
   data.push(structuredClone(newBoilingPoint));
 
@@ -385,33 +401,34 @@ const addBoilingPoint = () => {
 };
 
 const editBoilingPoint = () => {
-	switch (updatedBoilingPoint.boiling_point_inequality_sign) {
-		case 1:
-			updatedBoilingPoint.boiling_point_max = updatedBoilingPoint.boiling_point_min;
-			break;
-		case 2:
-			updatedBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			break;
-		case 3:
-			updatedBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
-			break;
-		case 4:
-			updatedBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			break;
-		case 5:
-			updatedBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
-			break;
-		case 6:
-			break;
-		case 7:
-			break;
-		case 8:
-			break;
-		case 9:
-			break;
-		default:
-			break;
-	}
+  switch (updatedBoilingPoint.boiling_point_inequality_sign) {
+    case 1:
+      updatedBoilingPoint.boiling_point_max =
+        updatedBoilingPoint.boiling_point_min;
+      break;
+    case 2:
+      updatedBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
+      break;
+    case 3:
+      updatedBoilingPoint.boiling_point_max = TEMPERATURE_MAXIMUM;
+      break;
+    case 4:
+      updatedBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
+      break;
+    case 5:
+      updatedBoilingPoint.boiling_point_min = TEMPERATURE_MINIMUM;
+      break;
+    case 6:
+      break;
+    case 7:
+      break;
+    case 8:
+      break;
+    case 9:
+      break;
+    default:
+      break;
+  }
   const data: Array<SdsSection9BoilingPoint> = [...props.boilingPointList];
   data[boilingPointIndex.value] = structuredClone(updatedBoilingPoint);
 
@@ -419,7 +436,7 @@ const editBoilingPoint = () => {
 };
 
 const deleteBoilingPoint = (): void => {
-	const data: Array<SdsSection9BoilingPoint> = [...props.boilingPointList];
+  const data: Array<SdsSection9BoilingPoint> = [...props.boilingPointList];
   data[boilingPointIndex.value].deleted_at = DateTime.utc().toString();
 
   emits('update:boilingPointList', data);
@@ -432,45 +449,44 @@ const rescueBoilingPoint = (): void => {
   emits('update:boilingPointList', data);
 };
 
-const parseBoilingPoint = (bp: SdsSection9BoilingPoint):string => {
+const parseBoilingPoint = (bp: SdsSection9BoilingPoint): string => {
   let parsedBoilingPoint = '';
   const unit = TemparatureUnitId.fromId(bp.unit_id).text;
 
-  switch(bp.boiling_point_inequality_sign) {
+  switch (bp.boiling_point_inequality_sign) {
     case 1:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}と等しい(=)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}と等しい(=)`;
+      break;
     case 2:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧)`;
+      break;
     case 3:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>)`;
+      break;
     case 4:
-			parsedBoilingPoint = `${bp.boiling_point_max}${unit}以下(≦)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_max}${unit}以下(≦)`;
+      break;
     case 5:
-			parsedBoilingPoint = `${bp.boiling_point_max}${unit}未満(<)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_max}${unit}未満(<)`;
+      break;
     case 6:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}以下(≦)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}以下(≦)`;
+      break;
     case 7:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}未満(<)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}未満(<)`;
+      break;
     case 8:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}以下(≦)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}以下(≦)`;
+      break;
     case 9:
-			parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}未満(<)`;
-      break
+      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}未満(<)`;
+      break;
     default:
-      break
+      break;
   }
 
   return parsedBoilingPoint;
 };
-
 </script>
 <style scoped>
 .text-field-input-right >>> input {

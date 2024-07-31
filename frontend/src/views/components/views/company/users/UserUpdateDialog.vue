@@ -1,32 +1,43 @@
 <template>
   <v-dialog
-    v-model="value"
+    v-model="localValue"
     width="500"
     :retain-focus="false"
+    :persistent="isLoading"
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
-    :persistent="isLoading"
   >
     <BaseFormCard header="ユーザー情報を変更">
-      <template v-slot:content>
+      <template #content>
         <v-card-text class="mt-2">
           <CompanyUserForm
             ref="formRef"
-            isEdit
-            :userForm.sync="userForm"
-            :selectableDepartments="selectableDepartments"
+            :user-form="userForm"
+            is-edit
+            :selectable-departments="selectableDepartments"
+            @update:userForm="userForm = $event"
             @update:isValidForm="isValidForm = $event"
           />
         </v-card-text>
       </template>
 
-      <template v-slot:action>
+      <template #action>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="cancel" text @click="handleCancelClick" :loading="isLoading">
+          <v-btn
+            color="cancel"
+            text
+            :loading="isLoading"
+            @click="handleCancelClick"
+          >
             キャンセル
           </v-btn>
-          <v-btn color="primary" text @click="handleUpdateClick" :loading="isLoading">
+          <v-btn
+            color="primary"
+            text
+            :loading="isLoading"
+            @click="handleUpdateClick"
+          >
             更新する
           </v-btn>
         </v-card-actions>
@@ -34,13 +45,17 @@
     </BaseFormCard>
   </v-dialog>
 </template>
+
 <script setup lang="ts">
 import { User } from '@/interfaces/vuex/user';
-import { computed, reactive, ref, watch } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
-import { CompanyUserFormData, useUserComposable } from '@/views/composables/main/general/useUser';
+import {
+  CompanyUserFormData,
+  useUserComposable,
+} from '@/views/composables/main/general/useUser';
 import { Department } from '@/interfaces/model/general/department';
 
 const { updateUser } = useUserComposable();
@@ -55,6 +70,7 @@ const emits = defineEmits<{
   (e: 'updated'): void;
 }>();
 
+const localValue = ref(props.value);
 const isValidForm = ref(false);
 const isLoading = ref(false);
 const formRef = ref();
@@ -66,13 +82,8 @@ const userForm = reactive<CompanyUserFormData>({
   departments: [],
   position: '',
   phone: '',
-  roleId: RoleId.USER_VIEWER.value
+  roleId: RoleId.USER_VIEWER.value,
 });
-
-const model = computed({
-  get: () => props.value,
-  set: value => emits('input', value),
-})
 
 const resetForm = () => {
   userForm.firstName = '';
@@ -91,7 +102,8 @@ const closeDialog = () => {
   }
   resetForm();
   formRef.value.resetValidation();
-  model.value = false;
+  localValue.value = false;
+  emits('input', false);
 };
 
 const handleUpdateClick = async () => {
@@ -100,7 +112,7 @@ const handleUpdateClick = async () => {
     return;
   }
   try {
-    isLoading.value =true;
+    isLoading.value = true;
     await updateUser(props.user?.uuid || '', {
       firstName: userForm.firstName,
       lastName: userForm.lastName,
@@ -108,7 +120,7 @@ const handleUpdateClick = async () => {
       position: userForm.position,
       phone: userForm.phone,
       departments: userForm.departments,
-      roleId: userForm.roleId
+      roleId: userForm.roleId,
     });
     isLoading.value = false;
     closeDialog();
@@ -117,24 +129,35 @@ const handleUpdateClick = async () => {
     isLoading.value = false;
   }
 };
+
 const handleCancelClick = () => {
   closeDialog();
 };
 
-watch(() => props.user, (newValue) => {
-  if (!newValue) {
-    resetForm();
-    return;
+watch(
+  () => props.user,
+  (newValue) => {
+    if (!newValue) {
+      resetForm();
+      return;
+    }
+    userForm.firstName = newValue.first_name;
+    userForm.lastName = newValue.last_name;
+    userForm.middleName = newValue.middle_name;
+    userForm.email = newValue.email;
+    userForm.departments = newValue.departments;
+    userForm.position = newValue.position;
+    userForm.phone = newValue.phone;
+    userForm.roleId = newValue.role_id;
   }
-  userForm.firstName = newValue.first_name;
-  userForm.lastName = newValue.last_name;
-  userForm.middleName = newValue.middle_name;
-  userForm.email = newValue.email;
-  userForm.departments = newValue.departments;
-  userForm.position = newValue.position;
-  userForm.phone = newValue.phone;
-  userForm.roleId = newValue.role_id;
-});
+);
+
+watch(
+  () => props.value,
+  (newValue) => {
+    localValue.value = newValue;
+  }
+);
 </script>
-<style scoped lang="scss">
-</style>
+
+<style scoped lang="scss"></style>

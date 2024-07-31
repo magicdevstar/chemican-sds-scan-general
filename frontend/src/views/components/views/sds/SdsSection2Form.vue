@@ -1,9 +1,9 @@
 <template>
   <v-form
+    ref="form"
     class="flex-table-container"
     :value="isValid"
     @input="updateIsValid"
-    ref="form"
   >
     <v-container class="px-5 mt-5">
       <v-row>
@@ -12,11 +12,11 @@
             :disabled="!isEditing"
             :value="itemId"
             :rules="[required]"
-            @input="updateItemId"
             label="物理化学的危険性 / Physical and Chemical Hazards"
             outlined
             :items="section2GHSItemList"
             data-cy="sds-table-section2-ghs__general__item"
+            @input="updateItemId"
           />
         </v-col>
       </v-row>
@@ -25,12 +25,12 @@
           <v-autocomplete
             :items="categoryList"
             :value="categoryId"
-            @input="updateCategoryId"
             class="sds-input"
             label="区分"
             single-line
             outlined
             data-cy="sds-table-section2-ghs__general__classification"
+            @input="updateCategoryId"
           />
         </v-col>
       </v-row>
@@ -39,7 +39,6 @@
           <v-autocomplete
             :items="hazardList"
             :value="parseSection2HazardList"
-            @change="updateHazard"
             class="sds-input"
             label="毒性情報"
             single-line
@@ -48,6 +47,7 @@
             chips
             deletable-chips
             data-cy="sds-table-section2-ghs__general__hazard"
+            @change="updateHazard"
           />
         </v-col>
       </v-row>
@@ -59,9 +59,7 @@
 import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
-import {
-  SdsSection2Hazard,
-} from '@/interfaces/model/general/sds';
+import { SdsSection2Hazard } from '@/interfaces/model/general/sds';
 import {
   section2GHSCategoryList,
   section2GHSItemList,
@@ -69,6 +67,7 @@ import {
 } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { Section2GHSItemId } from '@/lib/enum';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -100,7 +99,7 @@ const emits = defineEmits<{
   (e: 'update:sdsSection2HazardList', data: Array<SdsSection2Hazard>): void;
 }>();
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const categoryList = computed(() => {
   return section2GHSCategoryList.filter((x) => {
@@ -150,8 +149,8 @@ const updateHazard = (e: Array<number>) => {
       created_at: DateTime.local().toISO(),
       updated_at: DateTime.local().toISO(),
       deleted_at: null,
-    })
-  })
+    });
+  });
 
   emits('update:sdsSection2HazardList', data);
 };

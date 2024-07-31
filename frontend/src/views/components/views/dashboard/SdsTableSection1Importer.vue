@@ -9,27 +9,35 @@
       data-cy="sds_table_section1_admin_section1__importer_data-table"
       class="pa-5"
     >
-      <template v-slot:item.name="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.name="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.name }}
         </span>
       </template>
-      <template v-slot:item.address="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.address="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.address }}
         </span>
       </template>
-      <template v-slot:item.phone="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.phone="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.phone.replaceAll('|', ', ') }}
         </span>
       </template>
-      <template v-slot:item.email="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.email="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.email }}
         </span>
       </template>
-      <template v-if="isEditing" v-slot:item.action="{ item, index }">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
           v-if="!item.deleted_at"
           :disabled="!isEditing || !!item.deleted_at"
@@ -49,36 +57,36 @@
         </v-btn>
         <v-btn
           v-if="!item.deleted_at"
-          @click="
-            openDeleteImporterModal();
-            importerIndex = index;
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="error"
+          @click="
+            openDeleteImporterModal();
+            importerIndex = index;
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
         <v-btn
           v-else
-          @click="
-            openRescueImporterModal();
-            importerIndex = index;
-          "
           :disabled="!isEditing || !item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="primary"
+          @click="
+            openRescueImporterModal();
+            importerIndex = index;
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
       </template>
-      <template v-slot:foot>
+      <template #foot>
         <tr>
           <td colspan="5">
             <v-btn
@@ -158,11 +166,7 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog
-      v-if="modalAddImporter"
-      v-model="modalAddImporter"
-      width="1200"
-    >
+    <v-dialog v-if="modalAddImporter" v-model="modalAddImporter" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           第1章輸入者・販売者のデータを追加してください
@@ -172,8 +176,8 @@
 
         <v-card-text>
           <SdsSection1ImporterForm
-            :isValid.sync="isValidAddImporter"
-            :isEditing="isEditing"
+            :is-valid.sync="isValidAddImporter"
+            :is-editing="isEditing"
             :name.sync="newImporter.name"
             :address.sync="newImporter.address"
             :phone.sync="newImporter.phone"
@@ -201,11 +205,7 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog
-      v-if="modalEditImporter"
-      v-model="modalEditImporter"
-      width="1200"
-    >
+    <v-dialog v-if="modalEditImporter" v-model="modalEditImporter" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           第1章製造者のデータを編集してください
@@ -215,8 +215,8 @@
 
         <v-card-text>
           <SdsSection1ImporterForm
-            :isValid.sync="isValidEditImporter"
-            :isEditing="isEditing"
+            :is-valid.sync="isValidEditImporter"
+            :is-editing="isEditing"
             :name.sync="updatedImporter.name"
             :address.sync="updatedImporter.address"
             :phone.sync="updatedImporter.phone"
@@ -250,12 +250,10 @@
 import { DateTime } from 'luxon';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 
-import {
-  NewSdsSection1Importer,
-} from '@/lib/constructor/model/general/sds';
+import { NewSdsSection1Importer } from '@/lib/constructor/model/general/sds';
 import { SdsSection1Importer } from '@/interfaces/model/general/sds';
-import { FormItem } from '@/interfaces/lib/model';
 import SdsSection1ImporterForm from '@/views/components/views/sds/SdsSection1ImporterForm.vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -277,7 +275,7 @@ const headerSection1 = [
   { text: '', value: 'action', sortable: false },
 ];
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const importerIndex = ref<number>(0);
 const isValidAddImporter = ref<boolean>(false);
 const isValidEditImporter = ref<boolean>(false);
@@ -286,9 +284,12 @@ const modalEditImporter = ref<boolean>(false);
 const modalDeleteImporter = ref<boolean>(false);
 const modalRescueImporter = ref<boolean>(false);
 
-const newImporter = reactive<SdsSection1Importer>(structuredClone(NewSdsSection1Importer));
-const updatedImporter = reactive<SdsSection1Importer>(structuredClone(NewSdsSection1Importer));
-
+const newImporter = reactive<SdsSection1Importer>(
+  structuredClone(NewSdsSection1Importer)
+);
+const updatedImporter = reactive<SdsSection1Importer>(
+  structuredClone(NewSdsSection1Importer)
+);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;

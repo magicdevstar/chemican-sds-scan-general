@@ -24,14 +24,14 @@ export interface DynamicList {
 }
 
 export type CreateDynamicListRequestBody = {
-  law_regulation_ids: string[],
-  extraction_targets: string[],
-  title: string,
-  description: string
-}
+  law_regulation_ids: string[];
+  extraction_targets: string[];
+  title: string;
+  description: string;
+};
 
 export type RequestDynamicListRequestBody = {
-  company_name: string,
-  description: string
-  law_regulation_text: string[],
-}
+  company_name: string;
+  description: string;
+  law_regulation_text: string[];
+};

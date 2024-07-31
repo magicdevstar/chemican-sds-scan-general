@@ -1,16 +1,20 @@
 import { computed, ref } from 'vue';
 import {
   CompanyDepartmentCreateRequestBody,
-  CompanyDepartmentUpdateRequestBody
+  CompanyDepartmentUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import store from '@/store';
 import {
   dispatchCreateCompanyDepartment,
   dispatchDeleteCompanyDepartment,
   dispatchGetCompanyDepartments,
-  dispatchUpdateCompanyDepartment
+  dispatchUpdateCompanyDepartment,
 } from '@/store/main/actionsMain';
-import { readCompany, readDepartments, readUserProfile } from '@/store/main/getters';
+import {
+  readCompany,
+  readDepartments,
+  readUserProfile,
+} from '@/store/main/getters';
 
 export const useDepartmentComposable = () => {
   const isFetching = ref(false);
@@ -31,7 +35,9 @@ export const useDepartmentComposable = () => {
     }
   };
 
-  const createCompanyDepartment = async (data: CompanyDepartmentCreateRequestBody): Promise<void> => {
+  const createCompanyDepartment = async (
+    data: CompanyDepartmentCreateRequestBody
+  ): Promise<void> => {
     isCreating.value = true;
     try {
       await dispatchCreateCompanyDepartment(store, {
@@ -45,7 +51,10 @@ export const useDepartmentComposable = () => {
     }
   };
 
-  const updateCompanyDepartment = async (departmentId: string, data: CompanyDepartmentUpdateRequestBody): Promise<void> => {
+  const updateCompanyDepartment = async (
+    departmentId: string,
+    data: CompanyDepartmentUpdateRequestBody
+  ): Promise<void> => {
     isUpdating.value = true;
     try {
       await dispatchUpdateCompanyDepartment(store, {
@@ -60,7 +69,9 @@ export const useDepartmentComposable = () => {
     }
   };
 
-  const deleteCompanyDepartment = async (departmentId: string): Promise<void> => {
+  const deleteCompanyDepartment = async (
+    departmentId: string
+  ): Promise<void> => {
     isDeleting.value = true;
     try {
       await dispatchDeleteCompanyDepartment(store, {
@@ -88,7 +99,9 @@ export const useDepartmentComposable = () => {
 
   const isOwnDepartment = (departmentId: string): boolean => {
     const userDepartments = readUserProfile(store).departments;
-    return userDepartments.some((userDepartment) => userDepartment.uuid === departmentId);
+    return userDepartments.some(
+      (userDepartment) => userDepartment.uuid === departmentId
+    );
   };
 
   return {

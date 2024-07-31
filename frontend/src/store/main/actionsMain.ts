@@ -26,7 +26,7 @@ import {
   actionCreateCompanyDepartment,
   actionDeleteCompanyDepartment,
   actionGetCompanyDepartments,
-  actionUpdateCompanyDepartment
+  actionUpdateCompanyDepartment,
 } from '@/store/main/actions/actionDepartment';
 import {
   actionCreateDynamicList,
@@ -36,7 +36,7 @@ import {
   actionGetExportDynamicListResults,
   actionRequestDynamicList,
   actionResumeDynamicLists,
-  actionSuspendDynamicLists
+  actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
@@ -76,9 +76,9 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      throw error;
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      throw axiosError;
     }
   },
   async actionPostInquiryEn(
@@ -97,9 +97,9 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      throw error;
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      throw axiosError;
     }
   },
   async actionPostQuoation(
@@ -117,9 +117,9 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      throw error;
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      throw axiosError;
     }
   },
   async actionSignUp(
@@ -198,9 +198,9 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
+      const axiosError = err as AxiosError;
       commitAddNotification(context, {
-        // @ts-ignore
-        content: err?.response?.data?.detail,
+        content: axiosError?.response?.data?.detail,
         color: 'error',
       });
       commitSetLogInError(context, true);
@@ -228,13 +228,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -270,13 +269,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
   async actionDeleteCompany(
@@ -292,13 +290,12 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
   actionGetCompanyDepartments,
@@ -327,26 +324,25 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
-  async actionUpdateCurrentUser(context: MainContext, payload: UserUpdateRequestBody) {
+  async actionUpdateCurrentUser(
+    context: MainContext,
+    payload: UserUpdateRequestBody
+  ) {
     try {
       const loadingNotification = { content: 'saving', showProgress: true };
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
           generalApi.updateMe(context.state.token, payload),
-          await new Promise((resolve) =>
-            // @ts-ignore
-            setTimeout(() => resolve(), 500)
-          ),
+          new Promise((resolve) => setTimeout(resolve, 500)),
         ])
       )[0];
       commitSetCurrentUser(context, {
@@ -370,26 +366,28 @@ export const actionsMain = {
         color: 'success',
       });
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
-  async actionUpdateUser(context: MainContext, payload: {
-    companyId: string;
-    userId: string;
-    firstName: string;
-    lastName: string;
-    middleName: string;
-    position: string;
-    phone: string;
-    departments: Department[],
-    roleId: number
-  }) {
+  async actionUpdateUser(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      userId: string;
+      firstName: string;
+      lastName: string;
+      middleName: string;
+      position: string;
+      phone: string;
+      departments: Department[];
+      roleId: number;
+    }
+  ) {
     try {
       const response = await generalApi.updateCompanyUser(
         context.state.token,
@@ -401,10 +399,11 @@ export const actionsMain = {
           middle_name: payload.middleName,
           position: payload.position,
           phone: payload.phone,
-          department_id_list: payload.departments.map(d => d.uuid),
-          role_id: payload.roleId
+          department_id_list: payload.departments.map((d) => d.uuid),
+          role_id: payload.roleId,
         }
       );
+      console.log(response);
       if (response.data) {
         commitAddNotification(context, {
           content: 'ユーザー情報を更新しました。',
@@ -412,11 +411,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      await dispatchCheckApiError(context, error);
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
   async actionCheckLoggedIn(context: MainContext) {
@@ -572,11 +572,12 @@ export const actionsMain = {
 
       await dispatchLogOut(context);
     } catch (error) {
+      const axiosError = error as AxiosError;
       commitAddNotification(context, {
         color: 'error',
         content: 'メールアドレスが正しくありません。',
       });
-      throw error;
+      throw axiosError;
     }
   },
   async resetPassword(
@@ -589,15 +590,10 @@ export const actionsMain = {
     };
     try {
       commitAddNotification(context, loadingNotification);
-      (
-        await Promise.all([
-          generalApi.resetPassword(payload.password, payload.token),
-          await new Promise((resolve) =>
-            // @ts-ignore
-            setTimeout(() => resolve(), 500)
-          ),
-        ])
-      )[0];
+      await Promise.all([
+        generalApi.resetPassword(payload.password, payload.token),
+        new Promise((resolve) => setTimeout(resolve, 500)),
+      ]);
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         content: 'パスワードのリセット処理が完了しました',
@@ -675,13 +671,12 @@ export const actionsMain = {
         payload.companyId
       );
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -705,13 +700,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -735,13 +729,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -757,13 +750,12 @@ export const actionsMain = {
         payload.companyId
       );
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -771,9 +763,9 @@ export const actionsMain = {
     try {
       return await generalApi.getClientIp(context.state.token);
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      throw error;
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      throw axiosError;
     }
   },
 
@@ -797,13 +789,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -811,14 +802,14 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      ip_address: string;
+      ipAddress: string;
     }
   ) {
     try {
       const response = await generalApi.deleteCompanyWhitelistIp(
         context.state.token,
         payload.companyId,
-        payload.ip_address
+        payload.ipAddress
       );
       if (response) {
         commitAddNotification(context, {
@@ -827,13 +818,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -853,13 +843,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -876,13 +865,12 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -954,13 +942,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -981,30 +968,28 @@ export const actionsMain = {
         payload.exportType,
         payload.exportCharacterCode,
         payload.statusIdList,
-        payload.sdsUuidList,
+        payload.sdsUuidList
       );
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      if (error.response?.status !== 400) {
-        // @ts-ignore
-        await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      if (axiosError.response?.status !== 400) {
+        await dispatchCheckApiError(context, axiosError);
       } else {
-        // @ts-ignore
-        const { detail, denied_sds_list: deniedSdsList } = error.response.data;
+        const { detail, denied_sds_list: deniedSdsList } =
+          axiosError.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
-            .map((s) => s.name)
+            .map((s: { name: string }) => s.name)
             .join(', ')}`,
           color: 'error',
         });
       }
-      // @ts-ignore
-      if (error.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
   async actionGetCompanySdsesCount(
@@ -1043,13 +1028,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1069,13 +1053,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
   async actionGetGcsSignedUrl(
@@ -1094,13 +1077,12 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
   async actionCreateCompanySdses(
@@ -1118,25 +1100,24 @@ export const actionsMain = {
         companyId,
         {
           department_id_list: departmentIdList,
-          sds_list: sdsList
+          sds_list: sdsList,
         }
       );
 
       return response;
     } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      console.log(axiosError);
+      await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
           'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1152,17 +1133,18 @@ export const actionsMain = {
       const response = await generalApi.updateCompanySdses(
         context.state.token,
         companyId,
-        data,
+        data
       );
 
       return response;
     } catch (error) {
-      console.log(error);
-      await dispatchCheckApiError(context, error);
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      console.log(axiosError);
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1186,25 +1168,23 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      if (error.response?.status !== 400) {
-        // @ts-ignore
-        await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      if (axiosError.response?.status !== 400) {
+        await dispatchCheckApiError(context, axiosError);
       } else {
-        // @ts-ignore
-        const { detail, denied_sds_list: deniedSdsList } = error.response.data;
+        const { detail, denied_sds_list: deniedSdsList } =
+          axiosError.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
-            .map((s) => s.name)
+            .map((s: { name: string }) => s.name)
             .join(', ')}`,
           color: 'error',
         });
       }
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1230,18 +1210,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1253,7 +1232,7 @@ export const actionsMain = {
   actionRequestDynamicList,
   actionResumeDynamicLists,
   actionSuspendDynamicLists,
-  
+
   async actionUpdateReconfirmationSds(
     context: MainContext,
     payload: {
@@ -1276,18 +1255,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1304,13 +1282,12 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1327,13 +1304,12 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1342,8 +1318,8 @@ export const actionsMain = {
       const response = await generalApi.cancelCreateSimpleExportRequest();
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
     }
   },
 
@@ -1352,8 +1328,8 @@ export const actionsMain = {
       const response = await generalApi.cancelCreateSimpleV3ExportRequest();
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
     }
   },
 
@@ -1377,8 +1353,8 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
     }
   },
 
@@ -1404,18 +1380,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1439,18 +1414,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1474,18 +1448,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1514,16 +1487,15 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
+      const axiosError = error as AxiosError;
       commitAddNotification(context, {
         content: 'タグは既に存在します。',
         color: 'error',
       });
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
@@ -1536,29 +1508,28 @@ export const actionsMain = {
     try {
       return await generalApi.getCompanyTag(
         context.state.token,
-        payload.companyId,
+        payload.companyId
       );
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 
   async actionDeleteCompanyTag(
     context: MainContext,
     payload: {
-      id: number
+      id: number;
     }
   ) {
     try {
       const response = await generalApi.deleteCompanyTag(
         context.state.token,
-        payload.id,
+        payload.id
       );
       if (response) {
         commitAddNotification(context, {
@@ -1567,16 +1538,14 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
-
 
   async actionUpdateCompanyTag(
     context: MainContext,
@@ -1587,8 +1556,7 @@ export const actionsMain = {
     try {
       const response = await generalApi.updateCompanyTag(
         context.state.token,
-        payload.payload,
-
+        payload.payload
       );
       if (response) {
         commitAddNotification(context, {
@@ -1597,13 +1565,12 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      // @ts-ignore
-      if (error?.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
-      throw error;
+      throw axiosError;
     }
   },
 };
@@ -1616,13 +1583,23 @@ export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
-export const dispatchGetCompanyDepartments = dispatch(actionsMain.actionGetCompanyDepartments);
-export const dispatchCreateCompanyDepartment = dispatch(actionsMain.actionCreateCompanyDepartment);
-export const dispatchUpdateCompanyDepartment = dispatch(actionsMain.actionUpdateCompanyDepartment);
-export const dispatchDeleteCompanyDepartment = dispatch(actionsMain.actionDeleteCompanyDepartment);
+export const dispatchGetCompanyDepartments = dispatch(
+  actionsMain.actionGetCompanyDepartments
+);
+export const dispatchCreateCompanyDepartment = dispatch(
+  actionsMain.actionCreateCompanyDepartment
+);
+export const dispatchUpdateCompanyDepartment = dispatch(
+  actionsMain.actionUpdateCompanyDepartment
+);
+export const dispatchDeleteCompanyDepartment = dispatch(
+  actionsMain.actionDeleteCompanyDepartment
+);
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
-export const dispatchGetCurrentUser = dispatch(actionsMain.actionGetCurrentUser);
+export const dispatchGetCurrentUser = dispatch(
+  actionsMain.actionGetCurrentUser
+);
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
 export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
@@ -1633,7 +1610,9 @@ export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
 export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
-export const dispatchUpdateCurrentUser = dispatch(actionsMain.actionUpdateCurrentUser);
+export const dispatchUpdateCurrentUser = dispatch(
+  actionsMain.actionUpdateCurrentUser
+);
 export const dispatchUpdateUser = dispatch(actionsMain.actionUpdateUser);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
@@ -1745,10 +1724,16 @@ export const dispatchDeleteDynamicListResult = dispatch(
 );
 export const dispatchSetUserLocale = dispatch(actionsMain.actionSetUserLocale);
 
-export const dispatchCreateCompanyTag = dispatch(actionsMain.actionCreateCompanyTag);
+export const dispatchCreateCompanyTag = dispatch(
+  actionsMain.actionCreateCompanyTag
+);
 
 export const dispatchGetCompanyTag = dispatch(actionsMain.actionGetGompanyTag);
 
-export const dispatchDeleteCompanyTag = dispatch(actionsMain.actionDeleteCompanyTag);
+export const dispatchDeleteCompanyTag = dispatch(
+  actionsMain.actionDeleteCompanyTag
+);
 
-export const dispatchUpdateCompanyTag = dispatch(actionsMain.actionUpdateCompanyTag);
+export const dispatchUpdateCompanyTag = dispatch(
+  actionsMain.actionUpdateCompanyTag
+);

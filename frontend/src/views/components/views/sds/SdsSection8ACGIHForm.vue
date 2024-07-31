@@ -1,29 +1,25 @@
 <template>
-  <v-form :value="isValid" @input="updateIsValid" ref="form">
+  <v-form ref="form" :value="isValid" @input="updateIsValid">
     <v-container class="px-5 mt-5">
-      <v-row
-        v-for="(material, index) in materialList"
-        :key="index"
-        v-if="!material.deleted_at"
-      >
+      <v-row v-for="(material, index) in filteredMaterialList" :key="index">
         <v-col>
           <v-combobox
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            @change="updateMaterialName($event, index)"
             label="化学物質名 / Chemical Name"
             outlined
             hide-details
+            @change="updateMaterialName($event, index)"
           >
-            <template v-slot:prepend>
+            <template #prepend>
               <v-btn
-                @click="deleteMaterial(index)"
                 x-small
                 fab
                 depressed
                 outlined
                 color="error"
+                @click="deleteMaterial(index)"
               >
                 <v-icon>mdi-delete</v-icon>
               </v-btn>
@@ -36,7 +32,6 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            @change="updateCas($event, index)"
             label="CAS番号 / CAS Number・CAS RN"
             outlined
             multiple
@@ -45,6 +40,7 @@
             deletable-chips
             hide-details
             class="sds-input"
+            @change="updateCas($event, index)"
           />
         </v-col>
       </v-row>
@@ -67,12 +63,12 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryId"
-            @input="updateCategoryId"
             :items="section8ACGIHCateoryList"
             label="区分 / Category"
             outlined
             hide-details
             class="sds-input"
+            @input="updateCategoryId"
           />
         </v-col>
       </v-row>
@@ -80,7 +76,6 @@
         <v-col>
           <v-text-field
             :value="concentration"
-            @input="updateConcentration"
             :rules="[isFloatOrNull]"
             label="許容濃度(ppm)"
             outlined
@@ -88,19 +83,20 @@
             hide-details
             type="number"
             :suffix="concentrationUnit"
+            @input="updateConcentration"
           ></v-text-field>
         </v-col>
         <v-col>
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            @input="updateAmount"
             label="許容濃度(mg/m3)"
             outlined
             clearable
             hide-details
             type="number"
             :suffix="amountUnit"
+            @input="updateAmount"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -109,11 +105,11 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            @input="updateOther"
             label="その他"
             outlined
             hide-details
             class="sds-input"
+            @input="updateOther"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -123,29 +119,19 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  computed,
-  onMounted,
-  PropType,
-  ref,
-} from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
   SdsProduct,
   SdsSection3Material,
-SdsSection8ACGIHCas,
-SdsSection8ACGIHMaterial,
+  SdsSection8ACGIHCas,
+  SdsSection8ACGIHMaterial,
 } from '@/interfaces/model/general/sds';
 
-import {
-  section8ACGIHCateoryList,
-  materialNameList,
-} from '@/lib/formItem';
-import {
-  required,
-  isFloatOrNull,
-} from '@/lib/rule';
+import { section8ACGIHCateoryList, materialNameList } from '@/lib/formItem';
+import { isFloatOrNull } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -171,6 +157,7 @@ const props = defineProps({
   concentration: {
     type: Number,
     required: false,
+    default: null,
   },
   concentrationUnit: {
     type: String,
@@ -183,6 +170,7 @@ const props = defineProps({
   amount: {
     type: Number,
     required: false,
+    default: null,
   },
   amountUnit: {
     type: String,
@@ -206,7 +194,7 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -231,7 +219,7 @@ const updateCategoryId = (e: number): void => {
 
 const updateConcentration = (e: string | null): void => {
   let concentration: number | null = null;
-  if (!!e) {
+  if (e) {
     concentration = Number(e);
   }
   emits('update:concentration', concentration);
@@ -239,7 +227,7 @@ const updateConcentration = (e: string | null): void => {
 
 const updateAmount = (e: string | null): void => {
   let amount: number | null = null;
-  if (!!e) {
+  if (e) {
     amount = Number(e);
   }
   emits('update:amount', amount);
@@ -248,6 +236,10 @@ const updateAmount = (e: string | null): void => {
 const updateOther = (e: string): void => {
   emits('update:other', e);
 };
+
+const filteredMaterialList = computed((): Array<SdsSection8ACGIHMaterial> => {
+  return props.materialList.filter((m) => !m.deleted_at);
+});
 
 const materialFormItems = computed((): Array<FormItem> => {
   const material_names: Array<FormItem> = [...materialNameList];
@@ -299,7 +291,7 @@ const updateCas = (e: Array<string | FormItem>, index: number): void => {
     deleted_at: null,
   }));
 
-  emits('update:materialList', materialList);  
+  emits('update:materialList', materialList);
 };
 
 const parseCasList = (casList: Array<SdsSection8ACGIHCas>): Array<string> => {
@@ -315,16 +307,16 @@ const deleteMaterial = (index: number): void => {
   materialList[index].deleted_at = DateTime.now().toISO();
   materialList[index].cas_list.forEach((cas) => {
     cas.deleted_at = DateTime.now().toISO();
-  })
+  });
 
-  emits('update:materialList', materialList);  
-}
+  emits('update:materialList', materialList);
+};
 
 const updateMaterialName = (e: string | FormItem, index: number) => {
   const materialList = structuredClone(props.materialList);
   materialList[index].material_name = e?.value ?? e;
 
-  emits('update:materialList', materialList);  
+  emits('update:materialList', materialList);
 };
 
 const addMaterial = (): void => {
@@ -340,8 +332,8 @@ const addMaterial = (): void => {
     deleted_at: null,
   });
 
-  emits('update:materialList', materialList);  
-}
+  emits('update:materialList', materialList);
+};
 
 onMounted((): void => {
   if (form.value) {

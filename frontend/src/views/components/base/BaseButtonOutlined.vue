@@ -1,12 +1,12 @@
 <template>
   <v-btn
-    @click="$emit('click')"
     color="primary"
     outlined
     :loading="isLoading"
     :width="width"
     :disabled="disabled"
     :data-cy="dataCy"
+    @click="$emit('click')"
   >
     {{ text }}
   </v-btn>

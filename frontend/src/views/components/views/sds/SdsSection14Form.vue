@@ -1,18 +1,22 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form ref="form" v-model="isValid" @input="updateIsValid">
     <v-combobox
       :readonly="!isEditing"
-      :rules="[hasNoNullText, requiredSelection, isNumberAndAlphabetsAndHyphenArray]"
+      :rules="[
+        hasNoNullText,
+        requiredSelection,
+        isNumberAndAlphabetsAndHyphenArray,
+      ]"
       :items="textFormList"
       :value="unNumberValue"
-      @change="updateUnNumber"
       name="name"
       label="UN番号"
       type="text"
       :hint="hint"
       multiple
+      @change="updateUnNumber"
     >
-      <template v-slot:selection="{ attrs, item, parent, selected }">
+      <template #selection="{ attrs, item, parent, selected }">
         <v-chip
           v-bind="attrs"
           :input-value="selected"
@@ -40,6 +44,7 @@ import {
 } from '@/lib/rule';
 import { textFormList } from '@/lib/formItem';
 import { FormItem } from '@/interfaces/lib/model';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   unNumber: {
@@ -52,7 +57,7 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const isValid = ref<boolean>(false);
 const hint = '入力後にEnterキーを押すと複数の値を入力できます';
 

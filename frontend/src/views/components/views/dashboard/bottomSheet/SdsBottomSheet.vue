@@ -104,5 +104,4 @@ const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

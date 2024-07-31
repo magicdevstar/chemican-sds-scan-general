@@ -1,19 +1,34 @@
 <template>
   <v-form class="sds-table-section1 flex-table-container">
     <v-divider></v-divider>
-    <v-expansion-panels readonly multiple flat v-model="expanded">
+    <v-expansion-panels v-model="expanded" readonly multiple flat>
       <v-expansion-panel>
         <v-divider></v-divider>
         <v-expansion-panel-content class="pt-3 primary-bg">
-          <div class="detail-table" style="overflow-x: auto;">
+          <div class="detail-table" style="overflow-x: auto">
             <v-data-table
               outlined
               :headers="[
                 { text: '法令', value: 'law', width: '30%', sortable: false },
-                { text: '細則', value: 'regulations', width: '30%', sortable: false },
-                { text: 'フラグ (該当/非該当)', value: 'flag', width: '10%', sortable: false },
-                { text: '該当する記述', value: 'text', width: '20%', sortable: false },
-                { text: '', value: 'actions', width: '10%', sortable: false }
+                {
+                  text: '細則',
+                  value: 'regulations',
+                  width: '30%',
+                  sortable: false,
+                },
+                {
+                  text: 'フラグ (該当/非該当)',
+                  value: 'flag',
+                  width: '10%',
+                  sortable: false,
+                },
+                {
+                  text: '該当する記述',
+                  value: 'text',
+                  width: '20%',
+                  sortable: false,
+                },
+                { text: '', value: 'actions', width: '10%', sortable: false },
               ]"
               :items="section15"
               item-key="id"
@@ -22,30 +37,39 @@
               hide-default-footer
               no-data-text="データが登録されていません"
             >
-              <template v-slot:item.law="{ item }">
-                <div v-if="item.law_id">{{ LawId.fromId(item.law_id).textJp }}</div>
+              <template #item.law="{ item }">
+                <div v-if="item.law_id">
+                  {{ LawId.fromId(item.law_id).textJp }}
+                </div>
               </template>
-              <template v-slot:item.regulations="{ item }">
-                <div v-if="item.regulation1_id">{{ RegulationId.fromId(item.regulation1_id).textJp }}</div>
-                <div v-if="item.regulation2_id">{{ RegulationId.fromId(item.regulation2_id).textJp }}</div>
-                <div v-if="item.regulation3_id">{{ RegulationId.fromId(item.regulation3_id).textJp }}</div>
-                <div v-if="item.regulation4_id">{{ RegulationId.fromId(item.regulation4_id).textJp }}</div>
-                <div v-if="item.regulation5_id">{{ RegulationId.fromId(item.regulation5_id).textJp }}</div>
+              <template #item.regulations="{ item }">
+                <div v-if="item.regulation1_id">
+                  {{ RegulationId.fromId(item.regulation1_id).textJp }}
+                </div>
+                <div v-if="item.regulation2_id">
+                  {{ RegulationId.fromId(item.regulation2_id).textJp }}
+                </div>
+                <div v-if="item.regulation3_id">
+                  {{ RegulationId.fromId(item.regulation3_id).textJp }}
+                </div>
+                <div v-if="item.regulation4_id">
+                  {{ RegulationId.fromId(item.regulation4_id).textJp }}
+                </div>
+                <div v-if="item.regulation5_id">
+                  {{ RegulationId.fromId(item.regulation5_id).textJp }}
+                </div>
               </template>
-              <template v-slot:item.flag="{ item }">
-                <v-chip color="primary" v-if="item.applicable" label>該当</v-chip>
-                <v-chip color="error" v-else label>非該当</v-chip>
+              <template #item.flag="{ item }">
+                <v-chip v-if="item.applicable" color="primary" label
+                  >該当</v-chip
+                >
+                <v-chip v-else color="error" label>非該当</v-chip>
               </template>
-              <template v-slot:item.text="{ item }">
+              <template #item.text="{ item }">
                 {{ item.text }}
               </template>
-              <template v-slot:item.actions="{ item, index }">
+              <template #item.actions="{ item, index }">
                 <v-btn
-                  @click="
-                    openEditSection15Modal();
-                    section15Index = index;
-                    parseSection15(item);
-                  "
                   :disabled="!isEditing || !!item.deleted_at"
                   x-small
                   fab
@@ -53,44 +77,50 @@
                   depressed
                   color="primary"
                   class="mr-2"
+                  @click="
+                    openEditSection15Modal();
+                    section15Index = index;
+                    parseSection15(item);
+                  "
                 >
                   <v-icon>mdi-pencil</v-icon>
                 </v-btn>
                 <v-btn
                   v-if="!item.deleted_at"
-                  @click="
-                    openDeleteSection15Modal();
-                    section15Index = index;
-                  "
                   :disabled="!isEditing || !!item.deleted_at"
                   x-small
                   fab
                   depressed
                   outlined
                   color="error"
+                  @click="
+                    openDeleteSection15Modal();
+                    section15Index = index;
+                  "
                 >
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
                 <v-btn
                   v-else
                   :disabled="!isEditing || !item.deleted_at"
-                  @click="
-                    section15Index = index;
-                    openRescueSection15Modal();
-                  "
                   x-small
                   fab
                   outlined
                   depressed
                   color="primary"
+                  @click="
+                    section15Index = index;
+                    openRescueSection15Modal();
+                  "
                 >
                   <v-icon>mdi-delete-clock-outline</v-icon>
                 </v-btn>
               </template>
             </v-data-table>
           </div>
-          <v-btn v-if="isEditing"
-            style="background-color:#EEEEEE"
+          <v-btn
+            v-if="isEditing"
+            style="background-color: #eeeeee"
             block
             outlined
             color="primary"
@@ -104,7 +134,7 @@
         </v-expansion-panel-content>
       </v-expansion-panel>
     </v-expansion-panels>
-    
+
     <!-- Dialogs for editing, deleting, rescuing -->
     <v-dialog
       v-if="isEditing && modalDeleteSection15"
@@ -132,7 +162,9 @@
             削除する
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="cancel" text @click="closeDeleteSection15Modal()">戻る</v-btn>
+          <v-btn color="cancel" text @click="closeDeleteSection15Modal()"
+            >戻る</v-btn
+          >
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -150,7 +182,9 @@
           「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
         </v-card-text>
         <v-card-actions>
-          <v-btn color="cancel" text @click="closeRescueSection15Modal()">戻る</v-btn>
+          <v-btn color="cancel" text @click="closeRescueSection15Modal()"
+            >戻る</v-btn
+          >
           <v-spacer></v-spacer>
           <v-btn
             color="primary"
@@ -165,22 +199,26 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog v-if="isEditing && modalEditSection15" v-model="modalEditSection15" width="1200">
+    <v-dialog
+      v-if="isEditing && modalEditSection15"
+      v-model="modalEditSection15"
+      width="1200"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           編集を行なってください
         </v-card-title>
         <v-divider></v-divider>
         <SdsSection15Form
-          :isValid.sync="isValidUpdateForm"
-          :isEditing="isEditing"
+          :is-valid.sync="isValidUpdateForm"
+          :is-editing="isEditing"
           :applicable.sync="updatedSection15.applicable"
-          :lawId.sync="updatedSection15.law_id"
-          :regulation1Id.sync="updatedSection15.regulation1_id"
-          :regulation2Id.sync="updatedSection15.regulation2_id"
-          :regulation3Id.sync="updatedSection15.regulation3_id"
-          :regulation4Id.sync="updatedSection15.regulation4_id"
-          :regulation5Id.sync="updatedSection15.regulation5_id"
+          :law-id.sync="updatedSection15.law_id"
+          :regulation1-id.sync="updatedSection15.regulation1_id"
+          :regulation2-id.sync="updatedSection15.regulation2_id"
+          :regulation3-id.sync="updatedSection15.regulation3_id"
+          :regulation4-id.sync="updatedSection15.regulation4_id"
+          :regulation5-id.sync="updatedSection15.regulation5_id"
           :text.sync="updatedSection15.text"
         />
         <v-card-actions>
@@ -210,27 +248,22 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog
-      v-if="isEditing && modalAddSection15"
-      v-model="modalAddSection15"
-    >
+    <v-dialog v-if="isEditing && modalAddSection15" v-model="modalAddSection15">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-         
-
- 法令の入力を行なってください
+          法令の入力を行なってください
         </v-card-title>
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection15Form
-            :isValid.sync="isValidAddForm"
-            :isEditing="isEditing"
-            :lawId.sync="newSection15.law_id"
-            :regulation1Id.sync="newSection15.regulation1_id"
-            :regulation2Id.sync="newSection15.regulation2_id"
-            :regulation3Id.sync="newSection15.regulation3_id"
-            :regulation4Id.sync="newSection15.regulation4_id"
-            :regulation5Id.sync="newSection15.regulation5_id"
+            :is-valid.sync="isValidAddForm"
+            :is-editing="isEditing"
+            :law-id.sync="newSection15.law_id"
+            :regulation1-id.sync="newSection15.regulation1_id"
+            :regulation2-id.sync="newSection15.regulation2_id"
+            :regulation3-id.sync="newSection15.regulation3_id"
+            :regulation4-id.sync="newSection15.regulation4_id"
+            :regulation5-id.sync="newSection15.regulation5_id"
             :applicable.sync="newSection15.applicable"
           />
         </template>
@@ -249,7 +282,7 @@
           <v-btn
             color="primary"
             text
-            :disabled = "!isValidAddForm"
+            :disabled="!isValidAddForm"
             @click="
               closeAddSection15Modal();
               addSection15();
@@ -267,13 +300,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash';
 import { DateTime } from 'luxon';
-import {
-  onMounted,
-  onUpdated,
-  PropType,
-  reactive,
-  ref,
-} from 'vue';
+import { onMounted, onUpdated, PropType, reactive, ref } from 'vue';
 
 import {
   SdsProduct,
@@ -284,6 +311,7 @@ import {
 import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { LawId, RegulationId } from '@/lib/enum';
 import SdsSection15Form from '@/views/components/views/sds/SdsSection15Form.vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -305,10 +333,9 @@ const props = defineProps({
   },
 });
 
-const isValid = ref<boolean>(false);
 const isValidUpdateForm = ref<boolean>(false);
 const isValidAddForm = ref<boolean>(false);
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const newSdsSection15Form = ref();
 const expanded = ref<Array<number>>([0]);
 const modalDeleteSection15 = ref<boolean>(false);
@@ -316,10 +343,8 @@ const modalRescueSection15 = ref<boolean>(false);
 const modalEditSection15 = ref<boolean>(false);
 const modalAddSection15 = ref<boolean>(false);
 
-const newSdsSection15List = ref<Array<SdsSection15>>([]);
-
-const newSection15 = reactive({...NewSdsSection15})
-const updatedSection15 = reactive({...NewSdsSection15})
+const newSection15 = reactive({ ...NewSdsSection15 });
+const updatedSection15 = reactive({ ...NewSdsSection15 });
 
 const section15Index = ref<number>(0);
 
@@ -351,7 +376,9 @@ const editSection15 = () => {
   data[section15Index.value].regulation4_id = updatedSection15.regulation4_id;
   data[section15Index.value].regulation5_id = updatedSection15.regulation5_id;
   data[section15Index.value].text = updatedSection15.text;
-  data[section15Index.value].material_list = structuredClone(updatedSection15.material_list);
+  data[section15Index.value].material_list = structuredClone(
+    updatedSection15.material_list
+  );
 
   emits('update:section15', data);
 };
@@ -395,12 +422,14 @@ const clearNewSection15Form = () => {
 const deleteSection15Data = (): void => {
   const data = props.section15;
   data[section15Index.value].deleted_at = DateTime.utc().toString();
-  data[section15Index.value].material_list.forEach((material: SdsSection15Material) => {
-    material.deleted_at = DateTime.utc().toString();
-    material.cas_list.forEach((cas: SdsSection15Cas) => {
-      cas.deleted_at = DateTime.utc().toString();
-    });
-  });
+  data[section15Index.value].material_list.forEach(
+    (material: SdsSection15Material) => {
+      material.deleted_at = DateTime.utc().toString();
+      material.cas_list.forEach((cas: SdsSection15Cas) => {
+        cas.deleted_at = DateTime.utc().toString();
+      });
+    }
+  );
 
   emits('update:section15', data);
 };
@@ -408,12 +437,14 @@ const deleteSection15Data = (): void => {
 const rescueSection15Data = (): void => {
   const data = props.section15;
   data[section15Index.value].deleted_at = null;
-  data[section15Index.value].material_list.forEach((material: SdsSection15Material) => {
-    material.deleted_at = null;
-    material.cas_list.forEach((cas: SdsSection15Cas) => {
-      cas.deleted_at = null;
-    });
-  });
+  data[section15Index.value].material_list.forEach(
+    (material: SdsSection15Material) => {
+      material.deleted_at = null;
+      material.cas_list.forEach((cas: SdsSection15Cas) => {
+        cas.deleted_at = null;
+      });
+    }
+  );
 
   emits('update:section15', data);
 };
@@ -457,6 +488,6 @@ onMounted((): void => {
 });
 
 onUpdated((): void => {
-  newSdsSection15Form.value
+  newSdsSection15Form.value;
 });
 </script>

@@ -1,10 +1,10 @@
 <template>
   <div class="mx-2">
     <SdsSection2LabelForm
-      :isEditing="isEditing"
+      :is-editing="isEditing"
       :bomb="sdsSection2Label.bomb"
       :fire="sdsSection2Label.fire"
-      :fireCircle="sdsSection2Label.fire_circle"
+      :fire-circle="sdsSection2Label.fire_circle"
       :gas="sdsSection2Label.gas"
       :toxic="sdsSection2Label.toxic"
       :corrosion="sdsSection2Label.corrosion"
@@ -22,9 +22,9 @@
       @update:environment="updateEnvironment"
     />
     <SdsSection2LabelSignalWordsForm
-      :isValid="isValid"
-      :isEditing="isEditing"
-      :signalWords="sdsSection2Label.signal_words"
+      :is-valid="isValid"
+      :is-editing="isEditing"
+      :signal-words="sdsSection2Label.signal_words"
       @update:signalWords="updateSignalWords"
       @update:isValid="updateIsValid"
     />
@@ -37,6 +37,7 @@ import { onMounted, ref, PropType } from 'vue';
 import { SdsSection2Label } from '@/interfaces/model/general/sds';
 import SdsSection2LabelForm from '@/views/components/views/sds/SdsSection2LabelForm.vue';
 import SdsSection2LabelSignalWordsForm from '@/views/components/views/sds/SdsSection2LabelSignalWordsForm.vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -53,8 +54,7 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
-
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:sdsSection2Label', data: SdsSection2Label): void;

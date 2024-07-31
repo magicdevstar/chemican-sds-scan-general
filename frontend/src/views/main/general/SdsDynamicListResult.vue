@@ -61,7 +61,7 @@
           />
 
           <v-btn
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             outlined
             :disabled="isLoadingSdses"
             @click="resetPagenation(), fetchDynamicListResults()"
@@ -71,7 +71,7 @@
 
           <v-btn
             outlined
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             :disabled="isLoadingSdses"
             @click="toggleFilterPane"
           >
@@ -84,7 +84,7 @@
             <div class="d-flex flex-row align-end fill-height">
               <v-btn
                 :disabled="!hasPermission(P.CHECK_LIST_EXPORT)"
-                class="ml-5 custom-form-item"
+                class="ml-5 custom-form-item primary--text"
                 outlined
                 @click="exportDynamicListResults"
               >

@@ -24,7 +24,10 @@
 }
 
 .v-application .font-weight-bold {
-  color: var(--opacity-text--primary, var(--text-primary, rgba(0, 0, 0, 0.87))) !important;
+  color: var(
+    --opacity-text--primary,
+    var(--text-primary, rgba(0, 0, 0, 0.87))
+  ) !important;
   font-weight: 900;
   line-height: 18px;
   font-size: 12px !important;

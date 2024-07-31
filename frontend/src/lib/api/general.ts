@@ -465,10 +465,10 @@ export const generalApi = {
   async deleteCompanyWhitelistIp(
     token: string,
     companyId: string,
-    ip_address: string
+    ipAddress: string
   ) {
     return axios.delete(
-      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ip_address}`,
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ipAddress}`,
       authHeaders(token)
     );
   },
@@ -485,8 +485,13 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  async getDynamicLists(token: string, page: number, limit: number, showAll: boolean) {
-    const queryParams: { page: number; limit: number, show_all: boolean } = {
+  async getDynamicLists(
+    token: string,
+    page: number,
+    limit: number,
+    showAll: boolean
+  ) {
+    const queryParams: { page: number; limit: number; show_all: boolean } = {
       page: page,
       limit: limit,
       show_all: showAll,
@@ -564,10 +569,7 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  async requestDynamicList(
-    token: string,
-    data: RequestDynamicListRequestBody
-  ) {
+  async requestDynamicList(token: string, data: RequestDynamicListRequestBody) {
     return axios.post(
       `${apiUrl}/api/v1/dynamic_lists/request`,
       data,
@@ -576,7 +578,7 @@ export const generalApi = {
   },
   async resumeDynamicLists(
     token: string,
-    data: { dynamic_list_ids: number[]; }
+    data: { dynamic_list_ids: number[] }
   ) {
     return axios.put(
       `${apiUrl}/api/v1/dynamic_lists/resume`,
@@ -586,7 +588,7 @@ export const generalApi = {
   },
   async suspendDynamicLists(
     token: string,
-    data: { dynamic_list_ids: number[]; }
+    data: { dynamic_list_ids: number[] }
   ) {
     return axios.put(
       `${apiUrl}/api/v1/dynamic_lists/suspend`,
@@ -733,6 +735,5 @@ export const generalApi = {
       data,
       authHeaders(token)
     );
-  }
-  
+  },
 };

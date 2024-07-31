@@ -1,84 +1,82 @@
 <template>
   <div class="">
-    <template
-      ><v-alert
-        dense
-        type="error"
-        v-if="
-          !store.state.main.userProfile.is_active && timeRemaining !== null
-        ">
-        <div>
-          ご本人様確認メールに記載のURLをクリックして、本人確認手続きを完了させてください。<span
-            v-if="timeRemaining.unit === 'hours'"
-            >あと{{ timeRemaining.value }}時間</span
-          >
-          <span v-else>あと{{ timeRemaining.value }}日</span
-          >以内に完了しない場合、ログインができなくなります。
-        </div>
-        <div>
-          本人確認メールが届かない方は<a
-            @click="dialog = true"
-            class="resend-email"
-            >こちら</a
-          >
-        </div>
-      </v-alert></template
+    <v-alert
+      v-if="!store.state.main.userProfile.is_active && timeRemaining !== null"
+      dense
+      type="error"
     >
+      <div>
+        ご本人様確認メールに記載のURLをクリックして、本人確認手続きを完了させてください。<span
+          v-if="timeRemaining.unit === 'hours'"
+          >あと{{ timeRemaining.value }}時間</span
+        >
+        <span v-else>あと{{ timeRemaining.value }}日</span
+        >以内に完了しない場合、ログインができなくなります。
+      </div>
+      <div>
+        本人確認メールが届かない方は<a
+          class="resend-email"
+          @click="dialog = true"
+          >こちら</a
+        >
+      </div>
+    </v-alert>
+
     <div class="status-bar wrap-container d-flex align-center">
       <v-chip label class="status">
-        <div v-if="plan === PlanId.FREE"><span class="accent-font">{{ plan.text }}</span>を利用中</div>
-        <div v-else><span class="accent-font">{{ role }}</span>権限で利用中</div>
+        <div v-if="plan === PlanId.FREE">
+          <span class="accent-font">{{ plan.text }}</span
+          >を利用中
+        </div>
+        <div v-else>
+          <span class="accent-font">{{ role }}</span
+          >権限で利用中
+        </div>
       </v-chip>
       <v-spacer></v-spacer>
       <v-chip label class="status">
         登録SDS件数
         <span class="pl-3 accent-font">
-          {{ total }}件（データ化完了 {{ done }}件） /
-          {{ plan.maxUploadText }}
+          {{ total }}件（データ化完了 {{ done }}件） / {{ plan.maxUploadText }}
         </span>
       </v-chip>
     </div>
-    <template>
-      <v-row justify="center">
-        <v-dialog v-model="dialog" persistent max-width="600px">
-          <v-card>
-            <v-card-title>
-              <span class="text-h5">ご本人様確認メールの再送</span>
-            </v-card-title>
-            <v-card-text>
-              <v-container>
-                <div class="text-h5 mb-5">
-                  登録済みメールアドレス：<br />{{
-                    store.state.main.userProfile.email
-                  }}
-                </div>
-                <div class="red--text">
-                  <div>
-                    メールアドレスが違う場合、右上メニューから「ユーザーページ」に移動し、メールアドレスを変更してください。
-                  </div>
 
-                  <div>変更後は再ログインが必要です。</div>
+    <v-row justify="center">
+      <v-dialog v-model="dialog" persistent max-width="600px">
+        <v-card>
+          <v-card-title>
+            <span class="text-h5">ご本人様確認メールの再送</span>
+          </v-card-title>
+          <v-card-text>
+            <v-container>
+              <div class="text-h5 mb-5">
+                登録済みメールアドレス：<br />{{
+                  store.state.main.userProfile.email
+                }}
+              </div>
+              <div class="red--text">
+                <div>
+                  メールアドレスが違う場合、右上メニューから「ユーザーページ」に移動し、メールアドレスを変更してください。
                 </div>
-              </v-container>
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn class="ml-3" @click="dialog = false"> キャンセル </v-btn>
-              <v-btn
-                color="primary"
-                class="ml-3"
-                @click="regenerateActivationMail">
-                再送信
-              </v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-      </v-row>
-    </template>
-
-    <!-- <div class="global-message-container wrap-container d-flex align-center">
-      <div class="global-message">2022/6/5 システムメンテナンスのお知らせ</div>
-    </div> -->
+                <div>変更後は再ログインが必要です。</div>
+              </div>
+            </v-container>
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn class="ml-3" @click="dialog = false"> キャンセル </v-btn>
+            <v-btn
+              color="primary"
+              class="ml-3"
+              @click="regenerateActivationMail"
+            >
+              再送信
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+    </v-row>
   </div>
 </template>
 
@@ -103,7 +101,9 @@ const secondCheckDoneToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.secondCheckDoneToCompletedValues(),
 ]);
 
-const role = computed(() => RoleId.fromRoleId(readUserProfile(store).role.id).text);
+const role = computed(
+  () => RoleId.fromRoleId(readUserProfile(store).role.id).text
+);
 const plan = computed((): PlanId => {
   return PlanId.fromPlanId(store.state.main.company.plan_id);
 });
@@ -138,10 +138,6 @@ const regenerateActivationMail = async (): Promise<void> => {
   dialog.value = false;
 };
 
-const isLessThanOneDay = computed((): boolean => {
-  return timeRemaining.value !== null && timeRemaining.value < 24;
-});
-
 const timeRemaining = computed(
   (): { value: number; unit: 'hours' | 'days' } | null => {
     const createdAt = new Date(store.state.main.userProfile.created_at);
@@ -166,6 +162,7 @@ onMounted(() => {
   fetchCompanySdsesCountWithDone();
 });
 </script>
+
 <style lang="scss" scoped>
 a.resend-email {
   color: #0075c2;

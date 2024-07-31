@@ -35,76 +35,92 @@ const PERMISSIONS = {
   USER_INVITE: 'USER_INVITE',
   USER_DELETE: 'USER_DELETE',
 } as const;
-export type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS];
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
 const ROLE_PERMISSIONS_DESCRIPTION = {
   [RoleId.USER_VIEWER.value]: [
     {
       feature: 'SDS',
-      actions: ['閲覧']
+      actions: ['閲覧'],
     },
     {
       feature: 'チェックリスト',
-      actions: ['閲覧']
+      actions: ['閲覧'],
     },
   ],
   [RoleId.USER_EDITOR.value]: [
     {
       feature: 'SDS',
-      actions: ['閲覧', '編集(自部署)', '削除', 'アップロード', 'エクスポート', '再データ化依頼(自部署)']
+      actions: [
+        '閲覧',
+        '編集(自部署)',
+        '削除',
+        'アップロード',
+        'エクスポート',
+        '再データ化依頼(自部署)',
+      ],
     },
     {
       feature: 'チェックリスト',
-      actions: ['閲覧', 'エクスポート']
+      actions: ['閲覧', 'エクスポート'],
     },
     {
       feature: 'CREATE SIMPLE',
-      actions: ['ダウンロード']
+      actions: ['ダウンロード'],
     },
     {
       feature: 'タグ',
-      actions: ['作成', '編集', '削除']
+      actions: ['作成', '編集', '削除'],
     },
   ],
   [RoleId.USER_ADMIN.value]: [
     {
       feature: 'SDS',
-      actions: ['閲覧', '編集(自部署)', '編集(他部署)', '削除', 'アップロード', 'エクスポート', '再データ化依頼(自部署)', '再データ化依頼(他部署)']
+      actions: [
+        '閲覧',
+        '編集(自部署)',
+        '編集(他部署)',
+        '削除',
+        'アップロード',
+        'エクスポート',
+        '再データ化依頼(自部署)',
+        '再データ化依頼(他部署)',
+      ],
     },
     {
       feature: 'チェックリスト',
-      actions: ['閲覧', '編集', 'エクスポート', 'リクエスト']
+      actions: ['閲覧', '編集', 'エクスポート', 'リクエスト'],
     },
     {
       feature: 'CREATE SIMPLE',
-      actions: ['ダウンロード']
+      actions: ['ダウンロード'],
     },
     {
       feature: 'タグ',
-      actions: ['作成', '編集', '削除']
+      actions: ['作成', '編集', '削除'],
     },
     {
       feature: 'ホワイトリストIPアドレス',
-      actions: ['作成', '削除']
+      actions: ['作成', '削除'],
     },
     {
       feature: '部署',
-      actions: ['作成', '編集', '削除']
+      actions: ['作成', '編集', '削除'],
     },
     {
       feature: 'ユーザー',
-      actions: ['招待', '編集', '削除']
+      actions: ['招待', '編集', '削除'],
     },
     {
       feature: '会社',
-      actions: ['編集']
-    }
+      actions: ['編集'],
+    },
   ],
 } as const;
 
 export const usePermissionComposable = () => {
   const userPermissions = computed(() => {
-    return readUserProfile(store).role.permissions.map(p => p.id);
+    return readUserProfile(store).role.permissions.map((p) => p.id);
   });
 
   const hasPermission = (required: Permission | Permission[]) => {
@@ -120,17 +136,30 @@ export const usePermissionComposable = () => {
   };
 
   const hasSdsEditPermission = (sdsDepartments: Department[]) => {
-    const userDepartmentIds = readUserProfile(store).departments.map(d => d.uuid);
-    const sdsDepartmentIds = sdsDepartments.map(d => d.uuid);
-    const hasOwnDepartment = sdsDepartmentIds.some(d => userDepartmentIds.includes(d));
+    const userDepartmentIds = readUserProfile(store).departments.map(
+      (d) => d.uuid
+    );
+    const sdsDepartmentIds = sdsDepartments.map((d) => d.uuid);
+    const hasOwnDepartment = sdsDepartmentIds.some((d) =>
+      userDepartmentIds.includes(d)
+    );
 
-    if (!hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT) && !hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)) {
+    if (
+      !hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT) &&
+      !hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)
+    ) {
       return false;
     }
-    if (hasOwnDepartment && hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT)) {
+    if (
+      hasOwnDepartment &&
+      hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT)
+    ) {
       return true;
     }
-    if (!hasOwnDepartment && hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)) {
+    if (
+      !hasOwnDepartment &&
+      hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)
+    ) {
       return true;
     }
     if (sdsDepartments.length === 0) {
@@ -140,17 +169,30 @@ export const usePermissionComposable = () => {
   };
 
   const hasSdsRequestPermission = (sdsDepartments: Department[]) => {
-    const userDepartmentIds = readUserProfile(store).departments.map(d => d.uuid);
-    const sdsDepartmentIds = sdsDepartments.map(d => d.uuid);
-    const hasOwnDepartment = sdsDepartmentIds.some(d => userDepartmentIds.includes(d));
+    const userDepartmentIds = readUserProfile(store).departments.map(
+      (d) => d.uuid
+    );
+    const sdsDepartmentIds = sdsDepartments.map((d) => d.uuid);
+    const hasOwnDepartment = sdsDepartmentIds.some((d) =>
+      userDepartmentIds.includes(d)
+    );
 
-    if (!hasPermission(PERMISSIONS.SDS_REQUEST_OWN_DEPARTMENT) && !hasPermission(PERMISSIONS.SDS_REQUEST_OTHER_DEPARTMENT)) {
+    if (
+      !hasPermission(PERMISSIONS.SDS_REQUEST_OWN_DEPARTMENT) &&
+      !hasPermission(PERMISSIONS.SDS_REQUEST_OTHER_DEPARTMENT)
+    ) {
       return false;
     }
-    if (hasOwnDepartment && hasPermission(PERMISSIONS.SDS_REQUEST_OWN_DEPARTMENT)) {
+    if (
+      hasOwnDepartment &&
+      hasPermission(PERMISSIONS.SDS_REQUEST_OWN_DEPARTMENT)
+    ) {
       return true;
     }
-    if (!hasOwnDepartment && hasPermission(PERMISSIONS.SDS_REQUEST_OTHER_DEPARTMENT)) {
+    if (
+      !hasOwnDepartment &&
+      hasPermission(PERMISSIONS.SDS_REQUEST_OTHER_DEPARTMENT)
+    ) {
       return true;
     }
     if (sdsDepartments.length === 0) {

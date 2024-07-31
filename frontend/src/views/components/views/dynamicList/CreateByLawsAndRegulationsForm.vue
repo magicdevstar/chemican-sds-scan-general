@@ -1,12 +1,12 @@
 <template>
   <div>
-    <div class="d-flex" v-if="step === 2">
+    <div v-if="step === 2" class="d-flex">
       <div class="select-area">
         <div class="mb-6">対象法令 / 細則を選択してください</div>
         <v-autocomplete
+          v-model="lawRegulationIds"
           :rules="[requiredSelection]"
           :items="lawRegulationList"
-          v-model="form.lawRegulationIds"
           deletable-chips
           outlined
           dense
@@ -16,17 +16,46 @@
           clearable
         />
       </div>
-      <div class="arrow-area" v-if="form.lawRegulationIds.length > 0">
-        <svg width="12" height="24" viewBox="0 0 12 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 24L12 12L0 0V24Z" fill="#0F8277"/>
+      <div v-if="lawRegulationIds.length > 0" class="arrow-area">
+        <svg
+          width="12"
+          height="24"
+          viewBox="0 0 12 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M0 24L12 12L0 0V24Z" fill="#0F8277" />
         </svg>
       </div>
-      <div class="checkbox-area" v-if="form.lawRegulationIds.length > 0">
+      <div v-if="lawRegulationIds.length > 0" class="checkbox-area">
         <div class="mb-6">詳細条件を選択してください</div>
         <div>
-          <v-checkbox v-model="form.extractionTargets" value="section3Cas" multiple v-if="includesShowSection3Cas(form.lawRegulationIds)" :label="extractionTargetText['section3Cas']" dense hide-details />
-          <v-checkbox v-model="form.extractionTargets" value="section3Material" multiple v-if="includesShowSection3Material(form.lawRegulationIds)" :label="extractionTargetText['section3Material']" dense hide-details />
-          <v-checkbox v-model="form.extractionTargets" value="section15" multiple :label="extractionTargetText['section15']" dense hide-details />
+          <v-checkbox
+            v-if="includesShowSection3Cas(lawRegulationIds)"
+            v-model="extractionTargets"
+            value="section3Cas"
+            multiple
+            :label="extractionTargetText['section3Cas']"
+            dense
+            hide-details
+          />
+          <v-checkbox
+            v-if="includesShowSection3Material(lawRegulationIds)"
+            v-model="extractionTargets"
+            value="section3Material"
+            multiple
+            :label="extractionTargetText['section3Material']"
+            dense
+            hide-details
+          />
+          <v-checkbox
+            v-model="extractionTargets"
+            value="section15"
+            multiple
+            :label="extractionTargetText['section15']"
+            dense
+            hide-details
+          />
         </div>
       </div>
     </div>
@@ -34,67 +63,82 @@
       <div class="input-area">
         <div class="mb-6">タイトルと概要を記入してください</div>
         <div>
-          <div class="text-subtitle-1 black--text font-weight-bold">タイトル</div>
+          <div class="text-subtitle-1 black--text font-weight-bold">
+            タイトル
+          </div>
           <v-text-field
-            v-model="form.title"
+            v-model="title"
             :rules="[required]"
             outlined
             dense
             background-color="#F5F5F5"
-            placeholder="タイトルを入力...">
+            placeholder="タイトルを入力..."
+          >
           </v-text-field>
         </div>
         <div>
           <div class="text-subtitle-1 black--text font-weight-bold">概要</div>
           <v-textarea
-            v-model="form.description"
+            v-model="description"
             :rules="[required]"
             outlined
             dense
             background-color="#F5F5F5"
-            placeholder="概要を入力...">
+            placeholder="概要を入力..."
+          >
           </v-textarea>
         </div>
       </div>
     </div>
     <div v-if="step === 4">
-      <div class="mb-6">「実行する」をクリックすると、以下の項目でチェックリストを作成します。</div>
+      <div class="mb-6">
+        「実行する」をクリックすると、以下の項目でチェックリストを作成します。
+      </div>
       <div class="d-flex mb-6">
         <div class="law-regulation-area">
-          <div class="text-subtitle-1 black--text font-weight-bold">対象法令 / 細則</div>
+          <div class="text-subtitle-1 black--text font-weight-bold">
+            対象法令 / 細則
+          </div>
           <div class="law-regulation-list">
             <ul class="px-1">
-              <li v-for="lawRegulationId in form.lawRegulationIds" :key="lawRegulationId">
+              <li
+                v-for="lawRegulationId in lawRegulationIds"
+                :key="lawRegulationId"
+              >
                 {{ getLawRegulationText(lawRegulationId) }}
               </li>
             </ul>
           </div>
         </div>
         <div class="extraction-target-area">
-          <div class="text-subtitle-1 black--text font-weight-bold">詳細条件</div>
+          <div class="text-subtitle-1 black--text font-weight-bold">
+            詳細条件
+          </div>
           <div>
             <ul class="px-1">
-              <li v-for="target in form.extractionTargets" :key="target">{{ extractionTargetText[target] }}</li>
+              <li v-for="target in extractionTargets" :key="target">
+                {{ extractionTargetText[target] }}
+              </li>
             </ul>
           </div>
         </div>
       </div>
       <div class="mb-6">
         <div class="text-subtitle-1 black--text font-weight-bold">タイトル</div>
-        <div>{{ form.title }}</div>
+        <div>{{ title }}</div>
       </div>
       <div class="mb-6">
         <div class="text-subtitle-1 black--text font-weight-bold">概要</div>
-        <div class="description">{{ form.description }}</div>
+        <div class="description">{{ description }}</div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import { required, requiredSelection } from '@/lib/rule';
 import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
-import { watch } from 'vue';
 
 export type LawsAndRegulationsForm = {
   lawRegulationIds: string[];
@@ -105,28 +149,71 @@ export type LawsAndRegulationsForm = {
 
 const props = defineProps<{
   step: number;
-  form: LawsAndRegulationsForm
+  form: LawsAndRegulationsForm;
 }>();
 
-watch(() => props.form.lawRegulationIds, (newValue) => {
-  // 法令の選択状態が変化したら表示しないチェックボックスの選択状態を解除する
-  if (!includesShowSection3Cas(newValue)) {
-    props.form.extractionTargets = props.form.extractionTargets.filter((target) => target !== 'section3Cas');
-  }
-  if (!includesShowSection3Material(newValue)) {
-    props.form.extractionTargets = props.form.extractionTargets.filter((target) => target !== 'section3Material');
-  }
-  if (newValue.length === 0) {
-    props.form.extractionTargets = [];
-  }
-});
+const emit = defineEmits<{
+  (e: 'update:form', form: LawsAndRegulationsForm): void;
+}>();
 
-const { lawRegulationList, getLawRegulationText, includesShowSection3Cas, includesShowSection3Material } = useDynamicListComposable();
+const {
+  lawRegulationList,
+  getLawRegulationText,
+  includesShowSection3Cas,
+  includesShowSection3Material,
+} = useDynamicListComposable();
 const extractionTargetText = {
   section3Cas: '3章 CAS番号から抽出',
   section3Material: '3章 物質名称から抽出',
   section15: '15章 細則に該当するものを抽出',
 } as const;
+
+const lawRegulationIds = ref(props.form.lawRegulationIds);
+const extractionTargets = ref(props.form.extractionTargets);
+const title = ref(props.form.title);
+const description = ref(props.form.description);
+
+watch(
+  () => props.form,
+  (newForm) => {
+    lawRegulationIds.value = newForm.lawRegulationIds;
+    extractionTargets.value = newForm.extractionTargets;
+    title.value = newForm.title;
+    description.value = newForm.description;
+  },
+  { deep: true }
+);
+
+watch(lawRegulationIds, (newValue) => {
+  // 法令の選択状態が変化したら表示しないチェックボックスの選択状態を解除する
+  if (!includesShowSection3Cas(newValue)) {
+    extractionTargets.value = extractionTargets.value.filter(
+      (target) => target !== 'section3Cas'
+    );
+  }
+  if (!includesShowSection3Material(newValue)) {
+    extractionTargets.value = extractionTargets.value.filter(
+      (target) => target !== 'section3Material'
+    );
+  }
+  if (newValue.length === 0) {
+    extractionTargets.value = [];
+  }
+  emit('update:form', {
+    ...props.form,
+    lawRegulationIds: newValue,
+    extractionTargets: extractionTargets.value,
+  });
+});
+
+watch([extractionTargets, title, description], () => {
+  emit('update:form', {
+    ...props.form,
+    extractionTargets: extractionTargets.value,
+    title: title.value,
+    description: description.value,
+  });
+});
 </script>
 
 <style scoped lang="scss">
@@ -147,7 +234,8 @@ const extractionTargetText = {
   }
 }
 
-.law-regulation-area, .extraction-target-area {
+.law-regulation-area,
+.extraction-target-area {
   flex-basis: 50%;
 }
 

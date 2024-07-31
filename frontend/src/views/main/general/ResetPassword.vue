@@ -4,23 +4,23 @@
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
           <BaseFormCard header="パスワードを変更">
-            <template v-slot:content>
+            <template #content>
               <v-card-text>
                 <ResetPasswordForm
                   :password.sync="password"
-                  :passwordComfirmation.sync="passwordComfirmation"
+                  :password-comfirmation.sync="passwordComfirmation"
                   @update:isValidForm="isValidForm = $event"
                 />
               </v-card-text>
             </template>
-            <template v-slot:action>
+            <template #action>
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2 mb-2"
                   text="パスワードを変更"
-                  @click="submit"
                   :disabled="!isValidForm"
-                  :isLoading="isLoading"
+                  :is-loading="isLoading"
+                  @click="submit"
                 />
               </v-card-actions>
             </template>
@@ -46,17 +46,6 @@ const isLoading = ref<boolean>(false);
 const password = ref<string>('');
 const passwordComfirmation = ref<string>('');
 
-const reset = (): void => {
-  password.value = '';
-  passwordComfirmation.value = '';
-  // @ts-ignore
-  this.$validator.reset();
-};
-
-const cancel = (): void => {
-  router.push({ name: 'top' });
-};
-
 const checkToken = () => {
   const token = router.currentRoute.query.token as string;
   if (!token) {
@@ -73,7 +62,7 @@ const checkToken = () => {
 };
 
 const submit = async (): Promise<void> => {
-  if (isValidForm) {
+  if (isValidForm.value) {
     const token = checkToken();
     if (token) {
       await dispatchResetPassword(store, {

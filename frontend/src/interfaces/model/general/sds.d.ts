@@ -404,6 +404,6 @@ export type AssistantLogCrossCheck = {
   id: number;
   sds_id: string;
   started_at: string | null;
-  ended_at: string | null
+  ended_at: string | null;
   deleted_at: string | null;
-}
+};

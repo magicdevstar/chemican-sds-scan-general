@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import Vue, { VNode } from 'vue';
 
 declare global {
@@ -7,7 +9,8 @@ declare global {
     // eslint-disable-next-line @typescript-eslint/no-empty-interface
     interface ElementClass extends Vue {}
     interface IntrinsicElements {
-      [elem: string]: any; // Array<string>からanyに変更
+      // @ts-ignore
+      [elem: string]: any;
     }
   }
 }

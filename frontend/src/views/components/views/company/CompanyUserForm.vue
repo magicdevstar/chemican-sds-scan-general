@@ -2,7 +2,7 @@
   <v-form ref="form" v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
-      v-model="userForm.email"
+      v-model="localUserForm.email"
       :rules="[required]"
       name="email"
       label="メールアドレス"
@@ -16,7 +16,7 @@
     <v-row>
       <v-col cols="4">
         <v-text-field
-          v-model="userForm.lastName"
+          v-model="localUserForm.lastName"
           :rules="[required]"
           label="姓"
           name="lastName"
@@ -27,7 +27,7 @@
       </v-col>
       <v-col cols="4">
         <v-text-field
-          v-model="userForm.firstName"
+          v-model="localUserForm.firstName"
           :rules="[required]"
           label="名"
           name="firstName"
@@ -38,7 +38,7 @@
       </v-col>
       <v-col cols="4">
         <v-text-field
-          v-model="userForm.middleName"
+          v-model="localUserForm.middleName"
           label="ミドルネーム"
           name="middleName"
           type="text"
@@ -50,8 +50,8 @@
 
     <p class="mb-0">部署</p>
     <v-autocomplete
+      v-model="localUserForm.departments"
       :items="selectableDepartments"
-      v-model="userForm.departments"
       label="部署"
       dense
       outlined
@@ -63,7 +63,7 @@
 
     <p class="mb-0">役職</p>
     <v-text-field
-      v-model="userForm.position"
+      v-model="localUserForm.position"
       :rules="[isPositionName]"
       name="position"
       label="役職"
@@ -74,20 +74,20 @@
 
     <p class="mb-0">電話番号</p>
     <v-text-field
-      :value="parsePhone(userForm.phone, 'JP')"
-      @input="userForm.phone = formatPhoneNumber($event, 'JP')"
+      :value="parsePhone(localUserForm.phone, 'JP')"
       name="phone"
       label="電話番号"
       type="text"
       :rules="[phoneNumber]"
       outlined
       dense
+      @input="localUserForm.phone = formatPhoneNumber($event, 'JP')"
     />
 
     <div class="d-flex align-start">
       <v-select
+        v-model="localUserForm.roleId"
         class="role-select"
-        v-model="userForm.roleId"
         :items="roleList"
         :rules="[required]"
         name="roleId"
@@ -96,41 +96,58 @@
         dense
       />
       <v-tooltip top>
-        <template v-slot:activator="{ on, attrs }">
-          <span class="ml-2 mt-2 permission-detail d-flex align-center" v-bind="attrs" v-on="on">
-            <v-icon
-              class="mr-1"
-              color="primary"
-              dark
-              small
-            >
+        <template #activator="{ on, attrs }">
+          <span
+            class="ml-2 mt-2 permission-detail d-flex align-center"
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon class="mr-1" color="primary" dark small>
               mdi-information-outline
             </v-icon>
             選択中の権限詳細を確認
           </span>
         </template>
         <div>
-          <div v-if="userForm.roleId === RoleId.USER_VIEWER.value">
+          <div v-if="localUserForm.roleId === RoleId.USER_VIEWER.value">
             <span class="font-weight-bold">{{ RoleId.USER_VIEWER.text }}</span>
-            <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_VIEWER.value]" :key="permission.feature">
+            <ul
+              v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
+                RoleId.USER_VIEWER.value
+              ]"
+              :key="permission.feature"
+              class="permission"
+            >
               <li>
                 <div class="feature">{{ permission.feature }}</div>
                 <div class="action">{{ permission.actions.join(', ') }}</div>
               </li>
             </ul>
           </div>
-          <div v-if="userForm.roleId === RoleId.USER_EDITOR.value">
+          <div v-if="localUserForm.roleId === RoleId.USER_EDITOR.value">
             <span class="font-weight-bold">{{ RoleId.USER_EDITOR.text }}</span>
-            <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_EDITOR.value]" :key="permission.feature">
+            <ul
+              v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
+                RoleId.USER_EDITOR.value
+              ]"
+              :key="permission.feature"
+              class="permission"
+            >
               <li>
                 <div class="feature">{{ permission.feature }}</div>
                 <div class="action">{{ permission.actions.join(', ') }}</div>
               </li>
             </ul>
           </div>
-          <div v-if="userForm.roleId === RoleId.USER_ADMIN.value">
+          <div v-if="localUserForm.roleId === RoleId.USER_ADMIN.value">
             <span class="font-weight-bold">{{ RoleId.USER_ADMIN.text }}</span>
-            <ul class="permission" v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[RoleId.USER_ADMIN.value]" :key="permission.feature">
+            <ul
+              v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
+                RoleId.USER_ADMIN.value
+              ]"
+              :key="permission.feature"
+              class="permission"
+            >
               <li>
                 <div class="feature">{{ permission.feature }}</div>
                 <div class="action">{{ permission.actions.join(', ') }}</div>
@@ -144,46 +161,61 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { CompanyUserFormData } from '@/views/composables/main/general/useUser';
 import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { roleList } from '@/lib/formItem';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import {
-  required,
-  phoneNumber,
-  isPositionName,
-} from '@/lib/rule';
+import { required, phoneNumber, isPositionName } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
-defineProps<{
+const props = defineProps<{
   isEdit?: boolean;
   userForm: CompanyUserFormData;
   selectableDepartments: Department[];
 }>();
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:userForm', data: CompanyUserFormData): void;
 }>();
 
 const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const isValidForm = ref<boolean>(false);
+const localUserForm = ref<CompanyUserFormData>({ ...props.userForm });
 
 const validate = () => {
-  form.value.validate();
-}
+  form.value?.validate();
+};
 const resetValidation = () => {
-  form.value.resetValidation();
-}
+  form.value?.resetValidation();
+};
 const updateIsValidForm = (e: boolean) => {
   emits('update:isValidForm', e);
 };
 
+watch(
+  () => props.userForm,
+  (newVal) => {
+    localUserForm.value = { ...newVal };
+  },
+  { deep: true }
+);
+
+watch(
+  localUserForm,
+  (newVal) => {
+    emits('update:userForm', { ...newVal });
+  },
+  { deep: true }
+);
+
 defineExpose({
   validate,
-  resetValidation
+  resetValidation,
 });
 </script>
 
@@ -204,7 +236,7 @@ defineExpose({
   }
 
   .action {
-    font-size: .8rem;
+    font-size: 0.8rem;
     margin-left: 8px;
   }
 }

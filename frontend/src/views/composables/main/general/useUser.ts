@@ -67,14 +67,16 @@ export const useUserComposable = () => {
     await dispatchRegenerateActivationMail(store, data);
   };
 
-  const createCompanyUser = async (form: CompanyUserFormData): Promise<void> => {
+  const createCompanyUser = async (
+    form: CompanyUserFormData
+  ): Promise<void> => {
     await dispatchCreateCompanyUser(store, {
       payload: {
         first_name: form.firstName,
         last_name: form.lastName,
         middle_name: form.middleName,
         email: form.email,
-        departments: form.departments.map(d => d.uuid),
+        departments: form.departments.map((d) => d.uuid),
         position: form.position,
         phone: form.phone,
         role_id: form.roleId,
@@ -112,7 +114,10 @@ export const useUserComposable = () => {
     }
   };
 
-  const updateUser = async (userId: string, form: Omit<CompanyUserFormData, 'email'>) => {
+  const updateUser = async (
+    userId: string,
+    form: Omit<CompanyUserFormData, 'email'>
+  ) => {
     isLoading.value = true;
     try {
       await dispatchUpdateUser(store, {

@@ -4,20 +4,20 @@
       <div id="div2" class="width-scroll"></div>
     </div>
     <v-data-table
+      ref="dataTable"
       class="shades transparent custom-data-table"
       :headers="headers"
       :items="safetyDataSheets"
       :items-per-page="itemsPerPage"
-      ref="dataTable"
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
-      @update:page="updatePage($event), fetchItems()"
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
       :footer-props="footerProps"
       fixed-header
+      @update:page="updatePage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
-      <template v-slot:header.check>
+      <template #header.check>
         <v-simple-checkbox
           :indeterminate="allSdsCheck"
           :value="allSdsCheck"
@@ -127,7 +127,7 @@
           +{{ item.sds_products.length - 3 }}件
         </v-chip>
       </template>
-      <template v-slot:item.status_id="{ item }">
+      <template #item.status_id="{ item }">
         <div class="d-flex justify-center align-center">
           <span :class="StatusId.getClassFromStatusId(item.status_id)">
             {{ StatusId.fromStatusId(item.status_id).text }}
@@ -177,14 +177,14 @@
         <div>
           <span style="display: none">{{ isChange }}</span>
           <v-chip
+            v-for="(tag, index) in item.tags"
+            :key="index"
             class="my-1 mx-1"
             :style="{
               backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
               color: `rgba(${getTagColor(tag.color)}, 1)`,
               borderRadius: '4px',
             }"
-            v-for="(tag, index) in item.tags"
-            :key="index"
             density="compact"
             size="x-small"
             small
@@ -262,7 +262,7 @@
           </div>
           <div v-else>
             <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
+              <template #activator="{ on, attrs }">
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
                   >mdi-file-check-outline</v-icon
                 >
@@ -371,8 +371,6 @@ const props = defineProps({
     default: 0,
   },
 });
-
-const isChange = ref(0);
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: SdsTable, index: number): void;
@@ -524,7 +522,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     : '';
 };
 
-const disabledExportCreateSimple = (item: any): boolean => {
+const disabledExportCreateSimple = (item: SdsTable): boolean => {
   let count = 0;
   for (const product of item.sds_products) {
     for (const material of product.sds_section3.material_list) {
@@ -559,8 +557,7 @@ const dataTable = ref(null);
 
 watch(
   () => [props.isChange, props.isLoading],
-  ([newIsChange, newIsLoading]) => {
-    isChange.value = newIsChange;
+  ([newIsLoading]) => {
     if (!newIsLoading) {
       nextTick(() => {
         synchronizeScroll();
@@ -572,15 +569,18 @@ watch(
 
 onMounted(async () => {
   nextTick(() => {
-    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth =
+      'thin';
     document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
     document.querySelector('thead').style.position = 'sticky';
     document.querySelector('thead').style.zIndex = 5;
 
     document.onscroll = function () {
-      const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
+      const table_top = document
+        .querySelector('.v-data-table__wrapper > table')
+        ?.getBoundingClientRect().top;
       if (table_top < 77) {
-        document.querySelector('thead').style.top = 77 -  table_top + 'px';
+        document.querySelector('thead').style.top = 77 - table_top + 'px';
       } else {
         document.querySelector('thead').style.top = 0 + 'px';
       }
@@ -598,7 +598,8 @@ const synchronizeScroll = () => {
   if (tableWrapper && wrapper2 && div2) {
     const dataTableElement = dataTable.value?.$el.querySelector('table');
     if (dataTableElement) {
-      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
+      const dataTableContentWidth =
+        dataTableElement.getBoundingClientRect().width;
 
       div2.style.width = `${dataTableContentWidth}px`;
       tableWrapper.onscroll = function () {
@@ -698,17 +699,18 @@ const synchronizeScroll = () => {
   ::v-deep {
     tbody {
       tr:hover:not(.v-data-table__expanded__content) {
-        background: #E4E5E5 !important;
+        background: #e4e5e5 !important;
       }
     }
 
     table {
       border-spacing: 1px 1px;
-      background-color: #E0E0E0;
+      background-color: #e0e0e0;
     }
 
-    th, tr {
-      background-color: #F7F8F9;
+    th,
+    tr {
+      background-color: #f7f8f9;
     }
 
     .v-data-table__divider {
@@ -718,11 +720,10 @@ const synchronizeScroll = () => {
     .v-data-table__wrapper {
       ::v-deep {
         th {
-          border-bottom: thick solid #D9DADB;
+          border-bottom: thick solid #d9dadb;
         }
       }
     }
   }
 }
-
 </style>

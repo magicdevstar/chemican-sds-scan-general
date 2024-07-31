@@ -1,9 +1,9 @@
 <template>
   <v-form
-    class="sds-table-section1 flex-table-container"
-    v-model="isValid"
-    @input="updateIsValid"
     ref="form"
+    class="sds-table-section1 flex-table-container"
+    :value="isValid"
+    @input="updateIsValid"
   >
     <v-container class="px-5 mt-5">
       <v-row>
@@ -12,33 +12,32 @@
             :value="name"
             :readonly="!isEditing"
             :rules="[required]"
-            @input="updateName"
             label="社名 / Compnay Name・Company Identification"
             outlined
             class="sds-input"
+            @input="updateName"
           ></v-text-field>
           <v-text-field
             :readonly="!isEditing"
             :value="address"
-            @input="updateAddress"
             label="住所 / Address"
             outlined
             class="sds-input"
+            @input="updateAddress"
           ></v-text-field>
           <v-text-field
             :readonly="!isEditing"
             :value="email"
-            @input="updateEmail"
             label="メールアドレス / Email Address"
             outlined
             class="sds-input"
+            @input="updateEmail"
           ></v-text-field>
           <v-combobox
             :value="parsePhone(phone)"
             :readonly="!isEditing"
             :items="textFormList"
             :rules="[requiredSelection, isNumberAndHyphenArray]"
-            @change="updatePhone"
             style="min-height: 0px"
             name="phone"
             label="連絡先（電話）/ Phone・TEL・Emergency TEL(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
@@ -48,6 +47,7 @@
             multiple
             deletable-chips
             class="sds-input"
+            @change="updatePhone"
           />
         </v-col>
       </v-row>
@@ -61,12 +61,13 @@ import { onMounted, onUpdated, ref } from 'vue';
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
 import {
-isNumberAndHyphenArray,
-required,
-requiredSelection,
+  isNumberAndHyphenArray,
+  required,
+  requiredSelection,
 } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
-const props = defineProps({
+defineProps({
   isEditing: {
     type: Boolean,
     required: true,
@@ -93,8 +94,7 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
-const isValid = ref<boolean>(false);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -124,11 +124,11 @@ const updatePhone = (e: Array<string | FormItem>): void => {
   const phoneList: Array<string> = [];
   for (const item of e) {
     if (typeof item == 'string') {
-    phoneList.push(item);
+      phoneList.push(item);
     } else if (item?.text) {
-    phoneList.push(item.text);
+      phoneList.push(item.text);
     } else {
-    phoneList.push('');
+      phoneList.push('');
     }
   }
   emits('update:phone', phoneList.join('|'));
@@ -137,7 +137,6 @@ const updatePhone = (e: Array<string | FormItem>): void => {
 const updateEmail = (e: string): void => {
   emits('update:email', e);
 };
-
 
 onMounted((): void => {
   if (form.value) {

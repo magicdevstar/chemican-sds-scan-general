@@ -1,5 +1,11 @@
 import { Department } from '@/interfaces/model/general/department';
-import { Sds, SdsDynamicListResult, SdsProduct, SdsSection14, SdsSection8 } from '@/interfaces/model/general/sds';
+import {
+  Sds,
+  SdsDynamicListResult,
+  SdsProduct,
+  SdsSection14,
+  SdsSection8,
+} from '@/interfaces/model/general/sds';
 import { SdsType } from '@/interfaces/model/general/sds_type';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { CompanySdsIndexResponseUnitAssistantLog } from './company';

@@ -1,19 +1,39 @@
 <template>
-  <v-dialog v-model="model" width="500" @click:outside="closeDialog" keydown.esc="closeDialog">
-    <BaseFormCard :header="`選択した${selectedDynamicLists.length}件の更新を中止しますか?`">
-      <template v-slot:content>
+  <v-dialog
+    v-model="model"
+    width="500"
+    keydown.esc="closeDialog"
+    @click:outside="closeDialog"
+  >
+    <BaseFormCard
+      :header="`選択した${selectedDynamicLists.length}件の更新を中止しますか?`"
+    >
+      <template #content>
         <v-card-text class="mt-2">
-          「実行する」をクリックすると、選択された{{ selectedDynamicLists.length }}件のチェックリストの更新を停止します。
+          「実行する」をクリックすると、選択された{{
+            selectedDynamicLists.length
+          }}件のチェックリストの更新を停止します。
         </v-card-text>
       </template>
-      <template v-slot:action>
+      <template #action>
         <v-divider></v-divider>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn class="font-weight-bold" color="cancel" text @click="handleCancelClick">
+          <v-btn
+            class="font-weight-bold"
+            color="cancel"
+            text
+            @click="handleCancelClick"
+          >
             キャンセル
           </v-btn>
-          <v-btn class="font-weight-bold" color="primary" text @click="handleSuspendClick">実行する</v-btn>
+          <v-btn
+            class="font-weight-bold"
+            color="primary"
+            text
+            @click="handleSuspendClick"
+            >実行する</v-btn
+          >
         </v-card-actions>
       </template>
     </BaseFormCard>
@@ -35,8 +55,8 @@ const emit = defineEmits<{
 
 const model = computed({
   get: () => props.value,
-  set: value => emit('input', value),
-})
+  set: (value) => emit('input', value),
+});
 
 const closeDialog = () => {
   model.value = false;

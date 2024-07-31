@@ -17,28 +17,36 @@ import {
   sqlSelectRegex,
 } from '@/lib/regex';
 
-export const required = (value: string | number | boolean | undefined): boolean | string => {
+export const required = (
+  value: string | number | boolean | undefined
+): boolean | string => {
   const v = typeof value === 'number' ? value.toString(10) : value;
   return !!v || '必須';
 };
-export const requiredEn = (value: string | number | boolean | undefined): boolean | string => {
+export const requiredEn = (
+  value: string | number | boolean | undefined
+): boolean | string => {
   const v = typeof value === 'number' ? value.toString(10) : value;
   return !!v || 'Required';
 };
-export const requiredSelection = (value: Array<string | number | boolean | undefined>): boolean | string =>
-  value.length > 0 || '必須';
-export const selectBool = (value: string | number | boolean | undefined): boolean | string =>
-  value !== undefined || '必須';
+export const requiredSelection = (
+  value: Array<string | number | boolean | undefined>
+): boolean | string => value.length > 0 || '必須';
+export const selectBool = (
+  value: string | number | boolean | undefined
+): boolean | string => value !== undefined || '必須';
 export const fileSize = (file) =>
   !file ||
   !(file.size > MAX_FILE_SIZE) ||
   'File size should be less than 10 MB!';
 export const isRightLengthPassword = (value: string): boolean | string =>
   !!value.match(patternPassword) ||
-  '8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_\`{|}~)をそれぞれ最低1回以上使用してください';
-export const isRightLengthPasswordForLogin = (value: string): boolean | string =>
+  '8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)をそれぞれ最低1回以上使用してください';
+export const isRightLengthPasswordForLogin = (
+  value: string
+): boolean | string =>
   !!value.match(patternPasswordForLogin) ||
-  '8文字以上の大小半角英数字記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_\`{|}~)で入力してください';
+  '8文字以上の大小半角英数字記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)で入力してください';
 export const isComfirmed = (
   input: string,
   inputComfirmation: string,
@@ -91,26 +99,34 @@ export const isPositionName = (value: string): boolean | string => {
   if (!value) {
     return true;
   }
-  return !!value.match(positionNamePattern) ||
-    '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+  return (
+    !!value.match(positionNamePattern) ||
+    '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。'
+  );
 };
 
 export const isPositionNameEn = (value: string): boolean | string => {
   if (!value) {
     return true;
   }
-  return !!value.match(positionNamePattern) ||
-    'Position name is invalid. Please use alphabet number. for position name (special characters, etc. cannot be used at the beginning of the sentence).';
+  return (
+    !!value.match(positionNamePattern) ||
+    'Position name is invalid. Please use alphabet number. for position name (special characters, etc. cannot be used at the beginning of the sentence).'
+  );
 };
 
 export const isNumberAndHyphen = (value: string): boolean | string =>
   !!value.match(patternNumberAndHyphen) ||
   '半角英数字とハイフンのみ使用可能です';
 
-export const isNumberAndAlphabetsAndHyphen = (value: string): boolean | string =>
+export const isNumberAndAlphabetsAndHyphen = (
+  value: string
+): boolean | string =>
   !!value.match(patternNumberAndAlphabetsAndHyphen) ||
   '半角英数字とハイフンのみ使用可能です';
-export const isNumberAndHyphenArray = (value: Array<string>): boolean | string => {
+export const isNumberAndHyphenArray = (
+  value: Array<string>
+): boolean | string => {
   let valid = true;
 
   for (const v of value) {
@@ -172,7 +188,9 @@ export const hasNoNullTextItem = (value: FormItem): boolean | string => {
 export const isFloat = (value: string | number | undefined): boolean | string =>
   !!String(value).match(/^[-]?\d+(\.\d+)?$/) ||
   '半角数字(小数を含む)のみ使用可能です';
-export const isFloatOrNull = (value: string | number | undefined): boolean | string => {
+export const isFloatOrNull = (
+  value: string | number | undefined
+): boolean | string => {
   if (value == null) {
     return true;
   }

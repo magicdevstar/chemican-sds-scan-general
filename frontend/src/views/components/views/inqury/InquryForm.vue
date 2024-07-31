@@ -1,14 +1,14 @@
 <template>
-  <v-form :value="isValidForm" @input="updateIsValidForm" ref="formRef">
+  <v-form ref="formRef" :value="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      @input="updateEmail"
       :rules="[required]"
       name="email"
       type="text"
       outlined
       dense
+      @input="updateEmail"
     />
 
     <p class="mb-0">氏名</p>
@@ -16,36 +16,36 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          @input="updateLastName"
           :rules="[required]"
           label="姓"
           name="lastName"
           type="text"
           outlined
           dense
+          @input="updateLastName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          @input="updateFirstName"
           :rules="[required]"
           label="名"
           name="firstName"
           type="text"
           outlined
           dense
+          @input="updateFirstName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="middleName"
-          @input="updateMiddleName"
           label="ミドルネーム"
           name="middleName"
           type="text"
           outlined
           dense
+          @input="updateMiddleName"
         />
       </v-col>
     </v-row>
@@ -53,45 +53,45 @@
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      @input="updateCompanyName"
       :rules="[required, isCompanyName]"
       name="companyName"
       type="text"
       outlined
       dense
+      @input="updateCompanyName"
     />
 
     <p class="mb-0">部署名（部署がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="department"
-      @input="updateDepartment"
       :rules="[required, isDepartmentName]"
       name="department"
       type="text"
       outlined
       dense
+      @input="updateDepartment"
     />
 
     <p class="mb-0">役職・職位（役職がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="position"
-      @input="updatePosition"
       :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
       dense
+      @input="updatePosition"
     />
 
     <p class="mb-0">連絡先電話番号</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       name="phone"
       type="text"
       :rules="[required, phoneNumber]"
       outlined
       dense
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
   </v-form>
 </template>

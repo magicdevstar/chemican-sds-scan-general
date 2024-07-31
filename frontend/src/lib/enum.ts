@@ -2,27 +2,9 @@ export class PlanId {
   private static readonly _values: PlanId[] = [];
 
   static readonly FREE = new PlanId(0, 'フリープラン', '無料', 10, '10件');
-  static readonly PAID_100 = new PlanId(
-    100,
-    '100件',
-    '15,000円',
-    100,
-    '100件'
-  );
-  static readonly PAID_300 = new PlanId(
-    300,
-    '300件',
-    '20,000円',
-    300,
-    '300件'
-  );
-  static readonly PAID_500 = new PlanId(
-    500,
-    '500件',
-    '25,000円',
-    500,
-    '500件'
-  );
+  static readonly PAID_100 = new PlanId(100, '100件', '15,000円', 100, '100件');
+  static readonly PAID_300 = new PlanId(300, '300件', '20,000円', 300, '300件');
+  static readonly PAID_500 = new PlanId(500, '500件', '25,000円', 500, '500件');
   static readonly PAID_1000 = new PlanId(
     1000,
     '1,000件',
@@ -130,8 +112,18 @@ export class StatusId {
   private static _valuesCopy: StatusId[] | null = null;
 
   static readonly DEFAULT = new StatusId(0, '', '', 'Default');
-  static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中', '分析前');
-  static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中', '分析前');
+  static readonly UPLOADING = new StatusId(
+    10000,
+    '分析前',
+    'アップロード中',
+    '分析前'
+  );
+  static readonly ASSORT = new StatusId(
+    15000,
+    '分析前',
+    '再仕分け中',
+    '分析前'
+  );
   static readonly ASSORT_DONE = new StatusId(
     20000,
     '分析前',
@@ -169,7 +161,7 @@ export class StatusId {
     readonly value: number,
     readonly text: string,
     readonly adminText: string,
-    readonly groupId: string,
+    readonly groupId: string
   ) {
     StatusId._values.push(this);
   }
@@ -777,201 +769,1372 @@ export class RegulationId {
   private static readonly _values: RegulationId[] = [];
 
   static readonly DEFAULT = new RegulationId(0, '', '', '', 0);
-  static readonly REGULATION1_LAW_ENCS_0000 = new RegulationId(200000000, '第一種特定化学物質 ; Class I Specified Chemical Substances', '第一種特定化学物質', 'Class I Specified Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0001 = new RegulationId(200000001, '第二種特定化学物質 ; Class II Specified Chemical Substances', '第二種特定化学物質', 'Class II Specified Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0002 = new RegulationId(200000002, '監視化学物質 ; Monitoring Chemical Substances', '監視化学物質', 'Monitoring Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0003 = new RegulationId(200000003, '優先評価化学物質 ; Priority Assessment Chemical Substances', '優先評価化学物質', 'Priority Assessment Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0004 = new RegulationId(200000004, '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances', '（取消）優先評価化学物質', 'Canceled Priority Assessment Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0005 = new RegulationId(200000005, '新規公示化学物質 ; Newly Announced Chemical Substances', '新規公示化学物質', 'Newly Announced Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0006 = new RegulationId(200000006, '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)', '新規公示化学物質（2011年4月1日以降届出）', 'Newly Announced Chemical Substances (notified on and after April 1, 2011)', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0007 = new RegulationId(200000007, '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)', '新規公示化学物質（2011年3月31日以前届出）', 'Newly Announced Chemical Substances (notified by March 31, 2011)', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0008 = new RegulationId(200000008, '既存化学物質 ; Existing Chemical Substances', '既存化学物質', 'Existing Chemical Substances', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0009 = new RegulationId(200000009, '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)', '旧第二種監視化学物質', 'Type II Monitoring Chemical Substances (before amendment)', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0010 = new RegulationId(200000010, '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)', '旧第三種監視化学物質', 'Type III Monitoring Chemical Substances (before amendment)', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0011 = new RegulationId(200000011, '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount', '製造輸入量の届出を要しない物質（届出不要物質）', 'Chemical Substances exempted from notification of manufacturing or import amount', 100000000);
-  static readonly REGULATION1_LAW_ENCS_0012 = new RegulationId(200000012, '一般化学物質 ; ', '一般化学物質', '', 100000000);
-  static readonly REGULATION1_LAW_PRTR_0000 = new RegulationId(200010000, '指定化学物質', '指定化学物質', '', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0001 = new RegulationId(200010001, '第一種指定化学物質 ; Class I', '第一種指定化学物質', 'Class I', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0002 = new RegulationId(200010002, '第二種指定化学物質 ; Class II', '第二種指定化学物質', 'Class II', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0003 = new RegulationId(200010003, '特定第一種指定化学物質 ; Specified Class I', '特定第一種指定化学物質', 'Specified Class I', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0004 = new RegulationId(200010004, '2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)', '2023年3月31日まで　第一種指定化学物質', 'Class I (notified by March 31, 2023)', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0005 = new RegulationId(200010005, '2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)', '2023年3月31日まで　第二種指定化学物質', 'Class II (notified by March 31, 2023)', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0006 = new RegulationId(200010006, '2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)', '2023年3月31日まで　特定第一種指定化学物質', 'Specified Class I (notified by March 31, 2023)', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0007 = new RegulationId(200010007, '2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)', '2023年4月1日から　第一種指定化学物質', 'Class I (notified on and after April 1, 2023)', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0008 = new RegulationId(200010008, '2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)', '2023年4月1日から　第二種指定化学物質', 'Class II (notified on and after April 1, 2023)', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0009 = new RegulationId(200010009, '2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)', '2023年4月1日から　特定第一種指定化学物質', 'Specified Class I (notified on and after April 1, 2023)', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0010 = new RegulationId(200010010, '2023年3月31日まで', '2023年3月31日まで', '2023年3月31日まで', 100010000);
-  static readonly REGULATION1_LAW_PRTR_0011 = new RegulationId(200010011, '2023年4月1日から', '2023年4月1日から', '2023年4月1日から', 100010000);
-  static readonly REGULATION1_LAW_ISHL_0000 = new RegulationId(200020000, '既存化学物質（名称公表化学物質、新規名称公表化学物質） ; Existing Chemical Substances (including Newly Announced Chemical Substances)', '既存化学物質（名称公表化学物質、新規名称公表化学物質）', 'Existing Chemical Substances (including Newly Announced Chemical Substances)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0001 = new RegulationId(200020001, '新規名称公表化学物質 ; Newly Announced Chemical Substances', '新規名称公表化学物質', 'Newly Announced Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0002 = new RegulationId(200020002, '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc', '製造等が禁止される有害物等', 'Chemical Substances Prohibited to Manufacturing, etc', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0003 = new RegulationId(200020003, '製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc', '製造の許可を受けるべき有害物', 'Chemical Substances Requiring Permission for Manufacture, etc', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0004 = new RegulationId(200020004, '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.', '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)', 'Chemical Substances Requiring Labeling and Delivery of Documents, etc.', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0005 = new RegulationId(200020005, '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances', '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質）', 'Guidelines for Carcinogenic Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0006 = new RegulationId(200020006, '危険物 ; Dangerous', '危険物', '危険物 ; Dangerous', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0007 = new RegulationId(200020007, '特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances', '特定化学物質障害予防規則（特定化学物質等・特化則）', 'Specified Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0008 = new RegulationId(200020008, '有機溶剤中毒予防規則（有機溶剤等・有機則） ; Ordinance on Prevention of Organic Solvent Poisoning', '有機溶剤中毒予防規則（有機溶剤等・有機則）', 'Ordinance on Prevention of Organic Solvent Poisoning', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0009 = new RegulationId(200020009, '強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances', '強い変異原性が認められた化学物質（変異原性:57条の4）', 'Strong Mutagenic Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0010 = new RegulationId(200020010, '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances', '変異原性が認められた化学物質（変異原性:57条の5）', 'Mutagenic Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0011 = new RegulationId(200020011, '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances', '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質', 'Mutagenic Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0012 = new RegulationId(200020012, '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances', '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質', 'Mutagenic Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0013 = new RegulationId(200020013, '鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning', '鉛等（鉛中毒予防規則）', 'Ordinance on Prevention of Lead Poisoning', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0014 = new RegulationId(200020014, '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc', '四アルキル鉛等（四アルキル鉛中毒予防規則）', 'Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0015 = new RegulationId(200020015, '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards', '作業環境評価基準で定める管理濃度', 'Administrative Control Levels of Working Environment Evaluation Standards', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0016 = new RegulationId(200020016, '粉塵障害防止規則(粉塵則・粉じん障害防止規則・粉じん則) ; Ordinance on Prevention of Hazards due to Dust', '粉塵障害防止規則(粉塵則・粉じん障害防止規則・粉じん則)', 'Ordinance on Prevention of Hazards due to Dust', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0017 = new RegulationId(200020017, '腐食性液体 ; Corrosive Liquids', '腐食性液体', 'Corrosive Liquids', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0018 = new RegulationId(200020018, '健康診断対象物質 ; Substances Subject to Medical Examination', '健康診断対象物質', 'Substances Subject to Medical Examination', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0019 = new RegulationId(200020019, '酸素欠乏症防止規則 ; Ordinance on Prevention of Anoxia', '酸素欠乏症防止規則', 'Ordinance on Prevention of Anoxia', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0020 = new RegulationId(200020020, '事務所衛生基準規則 ; Ordinance on Health Standards in the Office', '事務所衛生基準規則', 'Ordinance on Health Standards in the Office', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0021 = new RegulationId(200020021, 'リスクアセスメント対象物質 ; Substances requiring Risk Assessment', 'リスクアセスメント対象物質', 'Substances requiring Risk Assessment', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0022 = new RegulationId(200020022, '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', '危険有害化学物質等(規則第24条の14)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0023 = new RegulationId(200020023, '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', '特定危険有害化学物質等(規則第24条の15)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(200020024, '皮膚等障害化学物質_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances', '皮膚等障害化学物質_皮膚吸収性有害物質', 'Skin Absorbable Hazardous Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0025 = new RegulationId(200020025, 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity', 'がん原性物質（作業記録等の30年保存対象物質）', 'Carcinogenicity', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0026 = new RegulationId(200020026, '名称公表化学物質 ; Existing Chemical Substances', '名称公表化学物質', 'Existing Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0027 = new RegulationId(200020027, 'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances', 'がん原性に係る指針対象物質（健康障害を防止するための指針）', 'Guidelines for Carcinogenic Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0028 = new RegulationId(200020028, '特定化学物質等（特化則） ; Specified Chemical Substances', '特定化学物質等（特化則）', 'Specified Chemical Substances', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0029 = new RegulationId(200020029, '第一類特定化学物質 ; Class I', '第一類特定化学物質', 'Class I', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0030 = new RegulationId(200020030, '第二類特定化学物質 ; Class II', '第二類特定化学物質', 'Class II', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0031 = new RegulationId(200020031, '第三類特定化学物質 ; Class III', '第三類特定化学物質', 'Class III', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0032 = new RegulationId(200020032, '皮膚等障害化学物質等(規則 第594条の2 第1項)', '皮膚等障害化学物質等(規則 第594条の2 第1項)', '皮膚等障害化学物質等(規則 第594条の2 第1項)', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0033 = new RegulationId(200020033, '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc', '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)', 'Chemical Substances Requiring Labeling and Delivery of Documents, etc', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0034 = new RegulationId(200020034, '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc', '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)', 'Chemical Substances Requiring Labeling and Delivery of Documents, etc', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0035 = new RegulationId(200020035, '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc', '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)', 'Chemical Substances Requiring Labeling and Delivery of Documents, etc', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0036 = new RegulationId(200020036, 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0037 = new RegulationId(200020037, '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0038 = new RegulationId(200020038, '労働基準局長通達基発第312号_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0039 = new RegulationId(200020039, '労働基準局長通達基発第348号_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', '労働基準局長通達基発第348号の2_変異原性化学物質', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0040 = new RegulationId(200020040, '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', '労働基準局長通達基発第341号_変異原性が認められた化学物質', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0041 = new RegulationId(200020041, '皮膚等障害化学物質_皮膚刺激性有害物質', '皮膚等障害化学物質_皮膚刺激性有害物質', '皮膚等障害化学物質_皮膚刺激性有害物質', 100020000);
-  static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(200020042, '変異原性が認められた新規化学物質（第57条の3第1項）', '変異原性が認められた新規化学物質（第57条の3第1項）', '変異原性が認められた新規化学物質（第57条の3第1項）', 100020000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 = new RegulationId(200030000, '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds', '有機シアン化合物から除かれるもの', 'Substances Excluded from Organic Cyanide Compounds', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0001 = new RegulationId(200030001, '毒物（法令） ; Poisonous Substances', '毒物（法令）', 'Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0002 = new RegulationId(200030002, '毒物（政令） ; Poisonous Substances', '毒物（政令）', 'Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0003 = new RegulationId(200030003, '劇物（法令） ; Deleterious Substances', '劇物（法令）', 'Deleterious Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0004 = new RegulationId(200030004, '劇物（政令） ; Deleterious Substances', '劇物（政令）', 'Deleterious Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0005 = new RegulationId(200030005, '特定毒物（法令） ; Specified Poisonous Substances', '特定毒物（法令）', 'Specified Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0006 = new RegulationId(200030006, '特定毒物（政令） ; Specified Poisonous Substances', '特定毒物（政令）', 'Specified Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0007 = new RegulationId(200030007, '法律・毒物／政令・毒物 ; Poisonous Substances', '法律・毒物／政令・毒物', 'Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0008 = new RegulationId(200030008, '法律・劇物／政令・劇物 ; Deleterious Substances', '法律・劇物／政令・劇物', 'Deleterious Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0009 = new RegulationId(200030009, '法律・特定毒物／政令・特定毒物 ; Specified Poisonous Substances', '法律・特定毒物／政令・特定毒物', 'Specified Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0010 = new RegulationId(200030010, '毒物 ; Poisonous Substances', '毒物', 'Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0011 = new RegulationId(200030011, '劇物 ; Deleterious Substances', '劇物', 'Deleterious Substances', 100030000);
-  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0012 = new RegulationId(200030012, '特定毒物 ; Specified Poisonous Substances', '特定毒物', 'Specified Poisonous Substances', 100030000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(200040000, '第1類 ; Category1', '第1類', 'Category1', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(200040001, '第2類 ; Category2', '第2類', 'Category2', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0002 = new RegulationId(200040002, '第3類 ; Category3', '第3類', 'Category3', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0003 = new RegulationId(200040003, '第4類 ; Category4', '第4類', 'Category4', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(200040004, '第5類 ; Category5', '第5類', 'Category5', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(200040005, '第6類 ; Category6', '第6類', 'Category6', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0007 = new RegulationId(200040007, '指定可燃物 ; Specified Combustibles', '指定可燃物', 'Specified Combustibles', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0008 = new RegulationId(200040008, '貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０） ; Article 9-3 Substances requiring notification of storage', '貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０）', 'Article 9-3 Substances requiring notification of storage', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0009 = new RegulationId(200040009, '火災予防条例 ; Fire Prevention Ordinance', '火災予防条例', 'Fire Prevention Ordinance', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0010 = new RegulationId(200040010, '危険等級 I ; Hazard Class 1', '危険等級 I', 'Hazard Class 1', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0011 = new RegulationId(200040011, '危険等級 II ; Hazard Class 2', '危険等級 II', 'Hazard Class 2', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0012 = new RegulationId(200040012, '危険等級 III ; Hazard Class 3', '危険等級 III', 'Hazard Class 3', 100040000);
-  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0014 = new RegulationId(200040014, '非危険物 ; Non-Hazardous Material', '非危険物', 'Non-Hazardous Material', 100040000);
-  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0000 = new RegulationId(200050000, '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)', '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制', 'Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)', 100050000);
-  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0001 = new RegulationId(200050001, '輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)', '輸出貿易管理令別表第二 輸出の承認', 'Export Trade Control Appended Table 2 (Export Approval)', 100050000);
-  static readonly REGULATION1_LAW_ACT_ON_THE_PROTECTION_OF_THE_OZONE_LAYER_0000 = new RegulationId(200060000, '特定物質 ; Specified substance', '特定物質', 'Specified substance', 100060000);
-  static readonly REGULATION1_LAW_ACT_ON_THE_PROTECTION_OF_THE_OZONE_LAYER_0001 = new RegulationId(200060001, '特定物質代替物質 ; Alternatives', '特定物質代替物質', 'Alternatives', 100060000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0000 = new RegulationId(200070000, 'ばい煙（有害物質） ; Soot and Smoke (Hazardous Substances)', 'ばい煙（有害物質）', 'Soot and Smoke (Hazardous Substances)', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0001 = new RegulationId(200070001, 'ばい煙 ; Soot and Smoke', 'ばい煙', 'Soot and Smoke', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0002 = new RegulationId(200070002, '揮発性有機化合物（VOC） ; Volatile Organic Compound (VOC)', '揮発性有機化合物（VOC）', 'Volatile Organic Compound (VOC)', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0003 = new RegulationId(200070003, 'VOCの除外物質 ; VOC Excluded Substances', 'VOCの除外物質', 'VOC Excluded Substances', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0004 = new RegulationId(200070004, '特定粉じん ; Specified Particulates', '特定粉じん', 'Specified Particulates', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0005 = new RegulationId(200070005, '水銀等 ; Mercury and Its Compounds', '水銀等', 'Mercury and Its Compounds', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0006 = new RegulationId(200070006, '有害大気汚染物質（優先取組） ; Hazardous Air Pollutant (Priority Chemicals)', '有害大気汚染物質（優先取組）', 'Hazardous Air Pollutant (Priority Chemicals)', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0007 = new RegulationId(200070007, '有害大気汚染物質（指定物質） ; Hazardous Air Pollutant (Designated Substance)', '有害大気汚染物質（指定物質）', 'Hazardous Air Pollutant (Designated Substance)', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0008 = new RegulationId(200070008, '有害大気汚染物質 ; Hazardous Air Pollutant', '有害大気汚染物質', 'Hazardous Air Pollutant', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0009 = new RegulationId(200070009, '自動車排出ガス ; Automobile Exhaust', '自動車排出ガス', 'Automobile Exhaust', 100070000);
-  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0010 = new RegulationId(200070010, '特定物質 ; Specified Substance', '特定物質', 'Specified Substance', 100070000);
-  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0000 = new RegulationId(200080000, '有害物質 ; Harmful Substances', '有害物質', 'Harmful Substances', 100080000);
-  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0001 = new RegulationId(200080001, '指定物質 ; Designated Substances', '指定物質', 'Designated Substances', 100080000);
-  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0002 = new RegulationId(200080002, '排出規制 ; Effluent Regulation', '排出規制', 'Effluent Regulation', 100080000);
-  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0003 = new RegulationId(200080003, '油分排出規制 ; Oil Effluent Regulation', '油分排出規制', 'Oil Effluent Regulation', 100080000);
-  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0004 = new RegulationId(200080004, '個別輸送（個品運送） ; Individual Transportation', '個別輸送（個品運送）', 'Individual Transportation', 100080000);
-  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0005 = new RegulationId(200080005, '個品運送P ; Individual Transportation P', '個品運送P', 'Individual Transportation P', 100080000);
-  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0000 = new RegulationId(200090000, '特定有害物質 ; Designated Hazardous Substances', '特定有害物質', 'Designated Hazardous Substances', 100090000);
-  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0001 = new RegulationId(200090001, '第一種特定有害物質 ; Class 1 Designated Hazardous Substances', '第一種特定有害物質', 'Class 1 Designated Hazardous Substances', 100090000);
-  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0002 = new RegulationId(200090002, '第二種特定有害物質 ; Class 2 Designated Hazardous Substances', '第二種特定有害物質', 'Class 2 Designated Hazardous Substances', 100090000);
-  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0003 = new RegulationId(200090003, '第三種特定有害物質 ; Class 3 Designated Hazardous Substances', '第三種特定有害物質', 'Class 3 Designated Hazardous Substances', 100090000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0000 = new RegulationId(200100000, '基ポリマー（プラスチック） ; Base polymers (Plastics)', '基ポリマー（プラスチック）', 'Base polymers (Plastics)', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0001 = new RegulationId(200100001, '基ポリマー（コーティング等） ;  Base polymers (Coatings)', '基ポリマー（コーティング等）', 'Base polymers (Coatings)', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0002 = new RegulationId(200100002, '基ポリマー（微量モノマー） ; Base polymers (Trace amount monomer)', '基ポリマー（微量モノマー）', 'Base polymers (Trace amount monomer)', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0003 = new RegulationId(200100003, '基ポリマー ; Base polymers', '基ポリマー', 'Base polymers', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0004 = new RegulationId(200100004, '添加剤 ; Additives', '添加剤', 'Additives', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0005 = new RegulationId(200100005, '指定添加物 ; Additives', '指定添加物', 'Additives', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0006 = new RegulationId(200100006, '人の健康を損なう恐れのない添加物 ; Additives', '人の健康を損なう恐れのない添加物', 'Additives', 100100000);
-  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0007 = new RegulationId(200100007, '食品包装として使用する場合', '食品包装として使用する場合', '食品包装として使用する場合', 100100000);
-  static readonly REGULATION1_LAW_ACT_ON_PREVENTION_OF_MARINE_POLLUTION_0000 = new RegulationId(200110000, '有害液体物質（Z類物質） ; Harmful Liquid Substances (Z)', '有害液体物質（Z類物質）', 'Harmful Liquid Substances (Z)', 100110000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0000 = new RegulationId(200120000, '火薬類 ; Explosives', '火薬類', 'Explosives', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0001 = new RegulationId(200120001, '高圧ガス ; High-pressure gases', '高圧ガス', 'High-pressure gases', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0002 = new RegulationId(200120002, '引火性液体類 ; Inflammable liquids', '引火性液体類', 'Inflammable liquids', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0003 = new RegulationId(200120003, '可燃性物質類 ; Flammable substances', '可燃性物質類', 'Flammable substances', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0004 = new RegulationId(200120004, '酸化性物質類 ; Oxidizing Substances', '酸化性物質類', 'Oxidizing Substances', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0005 = new RegulationId(200120005, '毒物類 ; Poisons', '毒物類', 'Poisons', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0006 = new RegulationId(200120006, '放射性物質等 ; Radioactive substances', '放射性物質等', 'Radioactive substances', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0007 = new RegulationId(200120007, '腐食性物質 ; Corrosive substances', '腐食性物質', 'Corrosive substances', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0008 = new RegulationId(200120008, '有害性物質 ; Toxic substances', '有害性物質', 'Toxic substances', 100120000);
-  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0009 = new RegulationId(200120009, '危険物船舶運送及び貯蔵規則（危規則）; Regulations for the Carriage and Storage of Dangerous Goods in Ship', '危険物船舶運送及び貯蔵規則（危規則）; Regulations for the Carriage and Storage of Dangerous Goods in Ship', 'Regulations for the Carriage and Storage of Dangerous Goods in Ship', 100120000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0000 = new RegulationId(200130000, '第１号　火薬類 ; Class. 1 Explosives', '第１号　火薬類', 'Class. 1 Explosives', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0001 = new RegulationId(200130001, '第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス） ; Class. 2 High pressure gases (flammable gases, toxic gases, other gases)', '第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス）', 'Class. 2 High pressure gases (flammable gases, toxic gases, other gases)', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0002 = new RegulationId(200130002, '第３号　引火性液体 ; Class. 3 Inflammable liquids', '第３号　引火性液体', 'Class. 3 Inflammable liquids', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0003 = new RegulationId(200130003, '第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質） ; Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)', '第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質）', 'Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0004 = new RegulationId(200130004, '第５号　酸化性物質類（酸化性物質、有機過酸化物） ; Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)', '第５号　酸化性物質類（酸化性物質、有機過酸化物）', 'Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0005 = new RegulationId(200130005, '第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)', '第６号　毒物類（毒物、病毒を移しやすい物質）', ' Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0006 = new RegulationId(200130006, '第７号　放射性物質等 ; Class. 7 Radioactive substances, etc.', '第７号　放射性物質等', 'Class. 7 Radioactive substances, etc.', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0007 = new RegulationId(200130007, '第８号　腐食性物質 ; Class. 8 Corrosive substances', '第８号　腐食性物質', 'Class. 8 Corrosive substances', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0008 = new RegulationId(200130008, '第９号　その他の有害物件 ; Class. 9 Other harmful substances', '第９号　その他の有害物件', 'Class. 9 Other harmful substances', 100130000);
-  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0009 = new RegulationId(200130009, '第１０号　凶器 ; Class. 10 Weapons', '第１０号　凶器', 'Class. 10 Weapons', 100130000);
-  static readonly REGULATION1_LAW_PORT_REGULATIONS_ACT_0000 = new RegulationId(200140000, 'その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances', 'その他の危険物・腐食性物質', 'Other Harmful or Corrosive Substances', 100140000);
-  static readonly REGULATION1_LAW_WASTE_MANAGEMENT_AND_PUBLIC_CLEANSING_ACT_0000 = new RegulationId(200150000, '特別管理産業廃棄物 ; Specially Controlled Industrial Waste', '特別管理産業廃棄物', 'Specially Controlled Industrial Waste', 100150000);
-  static readonly REGULATION1_LAW_WASTE_MANAGEMENT_AND_PUBLIC_CLEANSING_ACT_0001 = new RegulationId(200150001, '産業廃棄物 ; Industrial waste', '産業廃棄物', 'Industrial waste', 100150000);
-  static readonly REGULATION1_LAW_ACT_ON_THE_CONTROL_OF_HOUSEHOLD_PRODUCTS_CONTAINING_HARMFUL_SUBSTANCES_0000 = new RegulationId(200170000, '有害物質 ; Hazardous Substances', '有害物質', 'Hazardous Substances', 100170000);
-  static readonly REGULATION1_LAW_ACT_ON_THE_CONTROL_OF_HOUSEHOLD_PRODUCTS_CONTAINING_HARMFUL_SUBSTANCES_0001 = new RegulationId(200170001, '特定芳香族アミン ; Specific Aromatic Amine', '特定芳香族アミン', 'Specific Aromatic Amine', 100170000);
-  static readonly REGULATION1_LAW_WATER_SUPPLY_ACT_0000 = new RegulationId(200230000, '有害物質 ; Harmful Substances', '有害物質', 'Harmful Substances', 100230000);
-  static readonly REGULATION1_LAW_SEWERAGE_ACT_0000 = new RegulationId(200240000, '鉱油類排出規制 ; Mineral oil emission regulations', '鉱油類排出規制', 'Mineral oil emission regulations', 100240000);
-  static readonly REGULATION1_LAW_LABOR_STANDARDS_ACT_0000 = new RegulationId(200250000, 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 'エポキシ樹脂の硬化剤による健康障害防止', 100250000);
-  static readonly REGULATION2_LAW_ISHL_0000 = new RegulationId(300020000, '発火性 ; Ignitable', '発火性', 'Ignitable', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0001 = new RegulationId(300020001, '酸化性 ; Oxidizing', '酸化性', 'Oxidizing', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0002 = new RegulationId(300020002, '可燃性ガス ; Flammable Gas', '可燃性ガス', 'Flammable Gas', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0003 = new RegulationId(300020003, '引火性 ; Dangerous Substances_Flammable', '引火性', 'Dangerous Substances_Flammable', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0004 = new RegulationId(300020004, '第一類特定化学物質 ; Class I', '第一類特定化学物質', 'Class I', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0005 = new RegulationId(300020005, '第二類特定化学物質 ; Class II', '第二類特定化学物質', 'Class II', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0006 = new RegulationId(300020006, '第三類特定化学物質 ; Class III', '第三類特定化学物質', 'Class III', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0007 = new RegulationId(300020007, '第一種有機溶剤 ; Class I', '第一種有機溶剤', 'Class I', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0008 = new RegulationId(300020008, '第二種有機溶剤 ; Class II', '第二種有機溶剤', 'Class II', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0009 = new RegulationId(300020009, '第三種有機溶剤 ; Class III', '第三種有機溶剤', 'Class III', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0010 = new RegulationId(300020010, '既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances', '既存化学物質', 'Strong Mutagenic Chemical Substances_Existing Chemical Substances', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0011 = new RegulationId(300020011, '新規届出化学物質 ; Newly Announced Chemical Substances', '新規届出化学物質', 'Newly Announced Chemical Substances', 100020000);
-  static readonly REGULATION2_LAW_ISHL_0012 = new RegulationId(300020012, '爆発性 ; Explosive', '爆発性', 'Explosive', 100020000);
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(300040001, '自己反応性物質 ; Self-Reactive Substances', '自己反応性物質', 'Self-Reactive Substances', 100040000);
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0002 = new RegulationId(300040002, '酸化性固体 ; Oxidizing Solids', '酸化性固体', 'Oxidizing Solids', 100040000);
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0003 = new RegulationId(300040003, '酸化性液体 ; Oxidizing Liquids', '酸化性液体', 'Oxidizing Liquids', 100040000);
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(300040004, '可燃性固体 ; Flammable Solids', '可燃性固体', 'Flammable Solids', 100040000);
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(300040005, '引火性液体 ; Flammable Liquids', '引火性液体', 'Flammable Liquids', 100040000);
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(300040000, '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances', '自然発火性及び禁水性物質', 'Pyrophoric And Water-Prohibiting Substances', 100040000);
-  static readonly REGULATION2_LAW_CIVIL_AERONAUTICS_ACT_0000 = new RegulationId(300130000, '施行規則第194条危険物告示別表第1', '施行規則第194条危険物告示別表第1', '施行規則第194条危険物告示別表第1', 100130000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(400040000, '第1種 ; Class1', '第1種', 'Class1', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(400040001, '第2種 ; Class2', '第2種', 'Class2', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0002 = new RegulationId(400040002, '第3種 ; Class3', '第3種', 'Class3', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0003 = new RegulationId(400040003, '特殊引火物 ; Special Inflammable Materials', '特殊引火物', 'Special Inflammable Materials', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(400040004, 'アルコール類 ; Alcohols', 'アルコール類', 'Alcohols', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(400040005, '第1石油類 ; Class I Petroleums', '第1石油類', 'Class I Petroleums', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(400040006, '第2石油類 ; Class II Petroleums', '第2石油類', 'Class II Petroleums', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0007 = new RegulationId(400040007, '第3石油類 ; Class III Petroleums', '第3石油類', 'Class III Petroleums', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0008 = new RegulationId(400040008, '第4石油類 ; Class IV Petroleums', '第4石油類', 'Class IV Petroleums', 100040000);
-  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0009 = new RegulationId(400040009, '動植物油類 ; Oil Extracted From Plants And Animals', '動植物油類', 'Oil Extracted From Plants And Animals', 100040000);
-  static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(500040000, '非水溶性 ; Water-Insoluble', '非水溶性', 'Water-Insoluble', 100040000);
-  static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(500040001, '水溶性 ; Water-Soluble', '水溶性', 'Water-Soluble', 100040000);
+  static readonly REGULATION1_LAW_ENCS_0000 = new RegulationId(
+    200000000,
+    '第一種特定化学物質 ; Class I Specified Chemical Substances',
+    '第一種特定化学物質',
+    'Class I Specified Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0001 = new RegulationId(
+    200000001,
+    '第二種特定化学物質 ; Class II Specified Chemical Substances',
+    '第二種特定化学物質',
+    'Class II Specified Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0002 = new RegulationId(
+    200000002,
+    '監視化学物質 ; Monitoring Chemical Substances',
+    '監視化学物質',
+    'Monitoring Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0003 = new RegulationId(
+    200000003,
+    '優先評価化学物質 ; Priority Assessment Chemical Substances',
+    '優先評価化学物質',
+    'Priority Assessment Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0004 = new RegulationId(
+    200000004,
+    '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
+    '（取消）優先評価化学物質',
+    'Canceled Priority Assessment Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0005 = new RegulationId(
+    200000005,
+    '新規公示化学物質 ; Newly Announced Chemical Substances',
+    '新規公示化学物質',
+    'Newly Announced Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0006 = new RegulationId(
+    200000006,
+    '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
+    '新規公示化学物質（2011年4月1日以降届出）',
+    'Newly Announced Chemical Substances (notified on and after April 1, 2011)',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0007 = new RegulationId(
+    200000007,
+    '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
+    '新規公示化学物質（2011年3月31日以前届出）',
+    'Newly Announced Chemical Substances (notified by March 31, 2011)',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0008 = new RegulationId(
+    200000008,
+    '既存化学物質 ; Existing Chemical Substances',
+    '既存化学物質',
+    'Existing Chemical Substances',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0009 = new RegulationId(
+    200000009,
+    '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
+    '旧第二種監視化学物質',
+    'Type II Monitoring Chemical Substances (before amendment)',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0010 = new RegulationId(
+    200000010,
+    '旧第三種監視化学物質 ; Type III Monitoring Chemical Substances (before amendment)',
+    '旧第三種監視化学物質',
+    'Type III Monitoring Chemical Substances (before amendment)',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0011 = new RegulationId(
+    200000011,
+    '製造輸入量の届出を要しない物質（届出不要物質） ; Chemical Substances exempted from notification of manufacturing or import amount',
+    '製造輸入量の届出を要しない物質（届出不要物質）',
+    'Chemical Substances exempted from notification of manufacturing or import amount',
+    100000000
+  );
+  static readonly REGULATION1_LAW_ENCS_0012 = new RegulationId(
+    200000012,
+    '一般化学物質 ; ',
+    '一般化学物質',
+    '',
+    100000000
+  );
+  static readonly REGULATION1_LAW_PRTR_0000 = new RegulationId(
+    200010000,
+    '指定化学物質',
+    '指定化学物質',
+    '',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0001 = new RegulationId(
+    200010001,
+    '第一種指定化学物質 ; Class I',
+    '第一種指定化学物質',
+    'Class I',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0002 = new RegulationId(
+    200010002,
+    '第二種指定化学物質 ; Class II',
+    '第二種指定化学物質',
+    'Class II',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0003 = new RegulationId(
+    200010003,
+    '特定第一種指定化学物質 ; Specified Class I',
+    '特定第一種指定化学物質',
+    'Specified Class I',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0004 = new RegulationId(
+    200010004,
+    '2023年3月31日まで　第一種指定化学物質 ; Class I (notified by March 31, 2023)',
+    '2023年3月31日まで　第一種指定化学物質',
+    'Class I (notified by March 31, 2023)',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0005 = new RegulationId(
+    200010005,
+    '2023年3月31日まで　第二種指定化学物質 ; Class II (notified by March 31, 2023)',
+    '2023年3月31日まで　第二種指定化学物質',
+    'Class II (notified by March 31, 2023)',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0006 = new RegulationId(
+    200010006,
+    '2023年3月31日まで　特定第一種指定化学物質 ; Specified Class I (notified by March 31, 2023)',
+    '2023年3月31日まで　特定第一種指定化学物質',
+    'Specified Class I (notified by March 31, 2023)',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0007 = new RegulationId(
+    200010007,
+    '2023年4月1日から　第一種指定化学物質 ; Class I (notified on and after April 1, 2023)',
+    '2023年4月1日から　第一種指定化学物質',
+    'Class I (notified on and after April 1, 2023)',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0008 = new RegulationId(
+    200010008,
+    '2023年4月1日から　第二種指定化学物質 ; Class II (notified on and after April 1, 2023)',
+    '2023年4月1日から　第二種指定化学物質',
+    'Class II (notified on and after April 1, 2023)',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0009 = new RegulationId(
+    200010009,
+    '2023年4月1日から　特定第一種指定化学物質 ; Specified Class I (notified on and after April 1, 2023)',
+    '2023年4月1日から　特定第一種指定化学物質',
+    'Specified Class I (notified on and after April 1, 2023)',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0010 = new RegulationId(
+    200010010,
+    '2023年3月31日まで',
+    '2023年3月31日まで',
+    '2023年3月31日まで',
+    100010000
+  );
+  static readonly REGULATION1_LAW_PRTR_0011 = new RegulationId(
+    200010011,
+    '2023年4月1日から',
+    '2023年4月1日から',
+    '2023年4月1日から',
+    100010000
+  );
+  static readonly REGULATION1_LAW_ISHL_0000 = new RegulationId(
+    200020000,
+    '既存化学物質（名称公表化学物質、新規名称公表化学物質） ; Existing Chemical Substances (including Newly Announced Chemical Substances)',
+    '既存化学物質（名称公表化学物質、新規名称公表化学物質）',
+    'Existing Chemical Substances (including Newly Announced Chemical Substances)',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0001 = new RegulationId(
+    200020001,
+    '新規名称公表化学物質 ; Newly Announced Chemical Substances',
+    '新規名称公表化学物質',
+    'Newly Announced Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0002 = new RegulationId(
+    200020002,
+    '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
+    '製造等が禁止される有害物等',
+    'Chemical Substances Prohibited to Manufacturing, etc',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0003 = new RegulationId(
+    200020003,
+    '製造の許可を受けるべき有害物 ; Chemical Substances Requiring Permission for Manufacture, etc',
+    '製造の許可を受けるべき有害物',
+    'Chemical Substances Requiring Permission for Manufacture, etc',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0004 = new RegulationId(
+    200020004,
+    '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
+    '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
+    'Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0005 = new RegulationId(
+    200020005,
+    '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
+    '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質）',
+    'Guidelines for Carcinogenic Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0006 = new RegulationId(
+    200020006,
+    '危険物 ; Dangerous',
+    '危険物',
+    '危険物 ; Dangerous',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0007 = new RegulationId(
+    200020007,
+    '特定化学物質障害予防規則（特定化学物質等・特化則） ; Specified Chemical Substances',
+    '特定化学物質障害予防規則（特定化学物質等・特化則）',
+    'Specified Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0008 = new RegulationId(
+    200020008,
+    '有機溶剤中毒予防規則（有機溶剤等・有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
+    '有機溶剤中毒予防規則（有機溶剤等・有機則）',
+    'Ordinance on Prevention of Organic Solvent Poisoning',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0009 = new RegulationId(
+    200020009,
+    '強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
+    '強い変異原性が認められた化学物質（変異原性:57条の4）',
+    'Strong Mutagenic Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0010 = new RegulationId(
+    200020010,
+    '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
+    '変異原性が認められた化学物質（変異原性:57条の5）',
+    'Mutagenic Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0011 = new RegulationId(
+    200020011,
+    '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
+    '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質',
+    'Mutagenic Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0012 = new RegulationId(
+    200020012,
+    '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
+    '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質',
+    'Mutagenic Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0013 = new RegulationId(
+    200020013,
+    '鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
+    '鉛等（鉛中毒予防規則）',
+    'Ordinance on Prevention of Lead Poisoning',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0014 = new RegulationId(
+    200020014,
+    '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
+    '四アルキル鉛等（四アルキル鉛中毒予防規則）',
+    'Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0015 = new RegulationId(
+    200020015,
+    '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
+    '作業環境評価基準で定める管理濃度',
+    'Administrative Control Levels of Working Environment Evaluation Standards',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0016 = new RegulationId(
+    200020016,
+    '粉塵障害防止規則(粉塵則・粉じん障害防止規則・粉じん則) ; Ordinance on Prevention of Hazards due to Dust',
+    '粉塵障害防止規則(粉塵則・粉じん障害防止規則・粉じん則)',
+    'Ordinance on Prevention of Hazards due to Dust',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0017 = new RegulationId(
+    200020017,
+    '腐食性液体 ; Corrosive Liquids',
+    '腐食性液体',
+    'Corrosive Liquids',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0018 = new RegulationId(
+    200020018,
+    '健康診断対象物質 ; Substances Subject to Medical Examination',
+    '健康診断対象物質',
+    'Substances Subject to Medical Examination',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0019 = new RegulationId(
+    200020019,
+    '酸素欠乏症防止規則 ; Ordinance on Prevention of Anoxia',
+    '酸素欠乏症防止規則',
+    'Ordinance on Prevention of Anoxia',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0020 = new RegulationId(
+    200020020,
+    '事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
+    '事務所衛生基準規則',
+    'Ordinance on Health Standards in the Office',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0021 = new RegulationId(
+    200020021,
+    'リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
+    'リスクアセスメント対象物質',
+    'Substances requiring Risk Assessment',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0022 = new RegulationId(
+    200020022,
+    '危険有害化学物質等(規則第24条の14)',
+    '危険有害化学物質等(規則第24条の14)',
+    '危険有害化学物質等(規則第24条の14)',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0023 = new RegulationId(
+    200020023,
+    '特定危険有害化学物質等(規則第24条の15)',
+    '特定危険有害化学物質等(規則第24条の15)',
+    '特定危険有害化学物質等(規則第24条の15)',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(
+    200020024,
+    '皮膚等障害化学物質_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
+    '皮膚等障害化学物質_皮膚吸収性有害物質',
+    'Skin Absorbable Hazardous Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0025 = new RegulationId(
+    200020025,
+    'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+    'がん原性物質（作業記録等の30年保存対象物質）',
+    'Carcinogenicity',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0026 = new RegulationId(
+    200020026,
+    '名称公表化学物質 ; Existing Chemical Substances',
+    '名称公表化学物質',
+    'Existing Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0027 = new RegulationId(
+    200020027,
+    'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+    'がん原性に係る指針対象物質（健康障害を防止するための指針）',
+    'Guidelines for Carcinogenic Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0028 = new RegulationId(
+    200020028,
+    '特定化学物質等（特化則） ; Specified Chemical Substances',
+    '特定化学物質等（特化則）',
+    'Specified Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0029 = new RegulationId(
+    200020029,
+    '第一類特定化学物質 ; Class I',
+    '第一類特定化学物質',
+    'Class I',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0030 = new RegulationId(
+    200020030,
+    '第二類特定化学物質 ; Class II',
+    '第二類特定化学物質',
+    'Class II',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0031 = new RegulationId(
+    200020031,
+    '第三類特定化学物質 ; Class III',
+    '第三類特定化学物質',
+    'Class III',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0032 = new RegulationId(
+    200020032,
+    '皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    '皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    '皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0033 = new RegulationId(
+    200020033,
+    '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
+    'Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0034 = new RegulationId(
+    200020034,
+    '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
+    'Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0035 = new RegulationId(
+    200020035,
+    '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
+    'Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0036 = new RegulationId(
+    200020036,
+    'エポキシ樹脂の硬化剤による健康障害防止',
+    'エポキシ樹脂の硬化剤による健康障害防止',
+    'エポキシ樹脂の硬化剤による健康障害防止',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0037 = new RegulationId(
+    200020037,
+    '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）',
+    '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）',
+    '濃度基準値設定物質（化学物質による健康障害防止のための濃度の基準_労働安全衛生規則第577条の2）',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0038 = new RegulationId(
+    200020038,
+    '労働基準局長通達基発第312号_変異原性が認められた化学物質による健康障害を防止するための指針',
+    '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針',
+    '労働基準局長通達基発第312号3の別添1_変異原性が認められた化学物質による健康障害を防止するための指針',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0039 = new RegulationId(
+    200020039,
+    '労働基準局長通達基発第348号_変異原性化学物質',
+    '労働基準局長通達基発第348号の2_変異原性化学物質',
+    '労働基準局長通達基発第348号の2_変異原性化学物質',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0040 = new RegulationId(
+    200020040,
+    '労働基準局長通達基発第341号_変異原性が認められた化学物質',
+    '労働基準局長通達基発第341号_変異原性が認められた化学物質',
+    '労働基準局長通達基発第341号_変異原性が認められた化学物質',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0041 = new RegulationId(
+    200020041,
+    '皮膚等障害化学物質_皮膚刺激性有害物質',
+    '皮膚等障害化学物質_皮膚刺激性有害物質',
+    '皮膚等障害化学物質_皮膚刺激性有害物質',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(
+    200020042,
+    '変異原性が認められた新規化学物質（第57条の3第1項）',
+    '変異原性が認められた新規化学物質（第57条の3第1項）',
+    '変異原性が認められた新規化学物質（第57条の3第1項）',
+    100020000
+  );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 =
+    new RegulationId(
+      200030000,
+      '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
+      '有機シアン化合物から除かれるもの',
+      'Substances Excluded from Organic Cyanide Compounds',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0001 =
+    new RegulationId(
+      200030001,
+      '毒物（法令） ; Poisonous Substances',
+      '毒物（法令）',
+      'Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0002 =
+    new RegulationId(
+      200030002,
+      '毒物（政令） ; Poisonous Substances',
+      '毒物（政令）',
+      'Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0003 =
+    new RegulationId(
+      200030003,
+      '劇物（法令） ; Deleterious Substances',
+      '劇物（法令）',
+      'Deleterious Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0004 =
+    new RegulationId(
+      200030004,
+      '劇物（政令） ; Deleterious Substances',
+      '劇物（政令）',
+      'Deleterious Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0005 =
+    new RegulationId(
+      200030005,
+      '特定毒物（法令） ; Specified Poisonous Substances',
+      '特定毒物（法令）',
+      'Specified Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0006 =
+    new RegulationId(
+      200030006,
+      '特定毒物（政令） ; Specified Poisonous Substances',
+      '特定毒物（政令）',
+      'Specified Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0007 =
+    new RegulationId(
+      200030007,
+      '法律・毒物／政令・毒物 ; Poisonous Substances',
+      '法律・毒物／政令・毒物',
+      'Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0008 =
+    new RegulationId(
+      200030008,
+      '法律・劇物／政令・劇物 ; Deleterious Substances',
+      '法律・劇物／政令・劇物',
+      'Deleterious Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0009 =
+    new RegulationId(
+      200030009,
+      '法律・特定毒物／政令・特定毒物 ; Specified Poisonous Substances',
+      '法律・特定毒物／政令・特定毒物',
+      'Specified Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0010 =
+    new RegulationId(
+      200030010,
+      '毒物 ; Poisonous Substances',
+      '毒物',
+      'Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0011 =
+    new RegulationId(
+      200030011,
+      '劇物 ; Deleterious Substances',
+      '劇物',
+      'Deleterious Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0012 =
+    new RegulationId(
+      200030012,
+      '特定毒物 ; Specified Poisonous Substances',
+      '特定毒物',
+      'Specified Poisonous Substances',
+      100030000
+    );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
+    200040000,
+    '第1類 ; Category1',
+    '第1類',
+    'Category1',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
+    200040001,
+    '第2類 ; Category2',
+    '第2類',
+    'Category2',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0002 = new RegulationId(
+    200040002,
+    '第3類 ; Category3',
+    '第3類',
+    'Category3',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0003 = new RegulationId(
+    200040003,
+    '第4類 ; Category4',
+    '第4類',
+    'Category4',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(
+    200040004,
+    '第5類 ; Category5',
+    '第5類',
+    'Category5',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(
+    200040005,
+    '第6類 ; Category6',
+    '第6類',
+    'Category6',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0007 = new RegulationId(
+    200040007,
+    '指定可燃物 ; Specified Combustibles',
+    '指定可燃物',
+    'Specified Combustibles',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0008 = new RegulationId(
+    200040008,
+    '貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０） ; Article 9-3 Substances requiring notification of storage',
+    '貯蔵等の届出を要する物質（法第９条の３・危険物令第１条の１０）',
+    'Article 9-3 Substances requiring notification of storage',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0009 = new RegulationId(
+    200040009,
+    '火災予防条例 ; Fire Prevention Ordinance',
+    '火災予防条例',
+    'Fire Prevention Ordinance',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0010 = new RegulationId(
+    200040010,
+    '危険等級 I ; Hazard Class 1',
+    '危険等級 I',
+    'Hazard Class 1',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0011 = new RegulationId(
+    200040011,
+    '危険等級 II ; Hazard Class 2',
+    '危険等級 II',
+    'Hazard Class 2',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0012 = new RegulationId(
+    200040012,
+    '危険等級 III ; Hazard Class 3',
+    '危険等級 III',
+    'Hazard Class 3',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0014 = new RegulationId(
+    200040014,
+    '非危険物 ; Non-Hazardous Material',
+    '非危険物',
+    'Non-Hazardous Material',
+    100040000
+  );
+  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0000 =
+    new RegulationId(
+      200050000,
+      '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制 ; Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)',
+      '輸出貿易管理令別表第 1 の 16 の項 キャッチオール規制',
+      'Catch-All Controls (Export Trade Control Order Article 1 Appended table 1)',
+      100050000
+    );
+  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0001 =
+    new RegulationId(
+      200050001,
+      '輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
+      '輸出貿易管理令別表第二 輸出の承認',
+      'Export Trade Control Appended Table 2 (Export Approval)',
+      100050000
+    );
+  static readonly REGULATION1_LAW_ACT_ON_THE_PROTECTION_OF_THE_OZONE_LAYER_0000 =
+    new RegulationId(
+      200060000,
+      '特定物質 ; Specified substance',
+      '特定物質',
+      'Specified substance',
+      100060000
+    );
+  static readonly REGULATION1_LAW_ACT_ON_THE_PROTECTION_OF_THE_OZONE_LAYER_0001 =
+    new RegulationId(
+      200060001,
+      '特定物質代替物質 ; Alternatives',
+      '特定物質代替物質',
+      'Alternatives',
+      100060000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0000 =
+    new RegulationId(
+      200070000,
+      'ばい煙（有害物質） ; Soot and Smoke (Hazardous Substances)',
+      'ばい煙（有害物質）',
+      'Soot and Smoke (Hazardous Substances)',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0001 =
+    new RegulationId(
+      200070001,
+      'ばい煙 ; Soot and Smoke',
+      'ばい煙',
+      'Soot and Smoke',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0002 =
+    new RegulationId(
+      200070002,
+      '揮発性有機化合物（VOC） ; Volatile Organic Compound (VOC)',
+      '揮発性有機化合物（VOC）',
+      'Volatile Organic Compound (VOC)',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0003 =
+    new RegulationId(
+      200070003,
+      'VOCの除外物質 ; VOC Excluded Substances',
+      'VOCの除外物質',
+      'VOC Excluded Substances',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0004 =
+    new RegulationId(
+      200070004,
+      '特定粉じん ; Specified Particulates',
+      '特定粉じん',
+      'Specified Particulates',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0005 =
+    new RegulationId(
+      200070005,
+      '水銀等 ; Mercury and Its Compounds',
+      '水銀等',
+      'Mercury and Its Compounds',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0006 =
+    new RegulationId(
+      200070006,
+      '有害大気汚染物質（優先取組） ; Hazardous Air Pollutant (Priority Chemicals)',
+      '有害大気汚染物質（優先取組）',
+      'Hazardous Air Pollutant (Priority Chemicals)',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0007 =
+    new RegulationId(
+      200070007,
+      '有害大気汚染物質（指定物質） ; Hazardous Air Pollutant (Designated Substance)',
+      '有害大気汚染物質（指定物質）',
+      'Hazardous Air Pollutant (Designated Substance)',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0008 =
+    new RegulationId(
+      200070008,
+      '有害大気汚染物質 ; Hazardous Air Pollutant',
+      '有害大気汚染物質',
+      'Hazardous Air Pollutant',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0009 =
+    new RegulationId(
+      200070009,
+      '自動車排出ガス ; Automobile Exhaust',
+      '自動車排出ガス',
+      'Automobile Exhaust',
+      100070000
+    );
+  static readonly REGULATION1_LAW_AIR_POLLUTION_CONTROL_ACT_0010 =
+    new RegulationId(
+      200070010,
+      '特定物質 ; Specified Substance',
+      '特定物質',
+      'Specified Substance',
+      100070000
+    );
+  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0000 =
+    new RegulationId(
+      200080000,
+      '有害物質 ; Harmful Substances',
+      '有害物質',
+      'Harmful Substances',
+      100080000
+    );
+  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0001 =
+    new RegulationId(
+      200080001,
+      '指定物質 ; Designated Substances',
+      '指定物質',
+      'Designated Substances',
+      100080000
+    );
+  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0002 =
+    new RegulationId(
+      200080002,
+      '排出規制 ; Effluent Regulation',
+      '排出規制',
+      'Effluent Regulation',
+      100080000
+    );
+  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0003 =
+    new RegulationId(
+      200080003,
+      '油分排出規制 ; Oil Effluent Regulation',
+      '油分排出規制',
+      'Oil Effluent Regulation',
+      100080000
+    );
+  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0004 =
+    new RegulationId(
+      200080004,
+      '個別輸送（個品運送） ; Individual Transportation',
+      '個別輸送（個品運送）',
+      'Individual Transportation',
+      100080000
+    );
+  static readonly REGULATION1_LAW_WATER_POLLUTION_PREVENTION_ACT_0005 =
+    new RegulationId(
+      200080005,
+      '個品運送P ; Individual Transportation P',
+      '個品運送P',
+      'Individual Transportation P',
+      100080000
+    );
+  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0000 =
+    new RegulationId(
+      200090000,
+      '特定有害物質 ; Designated Hazardous Substances',
+      '特定有害物質',
+      'Designated Hazardous Substances',
+      100090000
+    );
+  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0001 =
+    new RegulationId(
+      200090001,
+      '第一種特定有害物質 ; Class 1 Designated Hazardous Substances',
+      '第一種特定有害物質',
+      'Class 1 Designated Hazardous Substances',
+      100090000
+    );
+  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0002 =
+    new RegulationId(
+      200090002,
+      '第二種特定有害物質 ; Class 2 Designated Hazardous Substances',
+      '第二種特定有害物質',
+      'Class 2 Designated Hazardous Substances',
+      100090000
+    );
+  static readonly REGULATION1_LAW_SOIL_CONTAMINATION_COUNTERMEASURES_ACT_0003 =
+    new RegulationId(
+      200090003,
+      '第三種特定有害物質 ; Class 3 Designated Hazardous Substances',
+      '第三種特定有害物質',
+      'Class 3 Designated Hazardous Substances',
+      100090000
+    );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0000 = new RegulationId(
+    200100000,
+    '基ポリマー（プラスチック） ; Base polymers (Plastics)',
+    '基ポリマー（プラスチック）',
+    'Base polymers (Plastics)',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0001 = new RegulationId(
+    200100001,
+    '基ポリマー（コーティング等） ;  Base polymers (Coatings)',
+    '基ポリマー（コーティング等）',
+    'Base polymers (Coatings)',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0002 = new RegulationId(
+    200100002,
+    '基ポリマー（微量モノマー） ; Base polymers (Trace amount monomer)',
+    '基ポリマー（微量モノマー）',
+    'Base polymers (Trace amount monomer)',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0003 = new RegulationId(
+    200100003,
+    '基ポリマー ; Base polymers',
+    '基ポリマー',
+    'Base polymers',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0004 = new RegulationId(
+    200100004,
+    '添加剤 ; Additives',
+    '添加剤',
+    'Additives',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0005 = new RegulationId(
+    200100005,
+    '指定添加物 ; Additives',
+    '指定添加物',
+    'Additives',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0006 = new RegulationId(
+    200100006,
+    '人の健康を損なう恐れのない添加物 ; Additives',
+    '人の健康を損なう恐れのない添加物',
+    'Additives',
+    100100000
+  );
+  static readonly REGULATION1_LAW_FOOD_SANITATION_ACT_0007 = new RegulationId(
+    200100007,
+    '食品包装として使用する場合',
+    '食品包装として使用する場合',
+    '食品包装として使用する場合',
+    100100000
+  );
+  static readonly REGULATION1_LAW_ACT_ON_PREVENTION_OF_MARINE_POLLUTION_0000 =
+    new RegulationId(
+      200110000,
+      '有害液体物質（Z類物質） ; Harmful Liquid Substances (Z)',
+      '有害液体物質（Z類物質）',
+      'Harmful Liquid Substances (Z)',
+      100110000
+    );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0000 = new RegulationId(
+    200120000,
+    '火薬類 ; Explosives',
+    '火薬類',
+    'Explosives',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0001 = new RegulationId(
+    200120001,
+    '高圧ガス ; High-pressure gases',
+    '高圧ガス',
+    'High-pressure gases',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0002 = new RegulationId(
+    200120002,
+    '引火性液体類 ; Inflammable liquids',
+    '引火性液体類',
+    'Inflammable liquids',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0003 = new RegulationId(
+    200120003,
+    '可燃性物質類 ; Flammable substances',
+    '可燃性物質類',
+    'Flammable substances',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0004 = new RegulationId(
+    200120004,
+    '酸化性物質類 ; Oxidizing Substances',
+    '酸化性物質類',
+    'Oxidizing Substances',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0005 = new RegulationId(
+    200120005,
+    '毒物類 ; Poisons',
+    '毒物類',
+    'Poisons',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0006 = new RegulationId(
+    200120006,
+    '放射性物質等 ; Radioactive substances',
+    '放射性物質等',
+    'Radioactive substances',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0007 = new RegulationId(
+    200120007,
+    '腐食性物質 ; Corrosive substances',
+    '腐食性物質',
+    'Corrosive substances',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0008 = new RegulationId(
+    200120008,
+    '有害性物質 ; Toxic substances',
+    '有害性物質',
+    'Toxic substances',
+    100120000
+  );
+  static readonly REGULATION1_LAW_SHIP_SAFETY_LAW_0009 = new RegulationId(
+    200120009,
+    '危険物船舶運送及び貯蔵規則（危規則）; Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+    '危険物船舶運送及び貯蔵規則（危規則）; Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+    'Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+    100120000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0000 = new RegulationId(
+    200130000,
+    '第１号　火薬類 ; Class. 1 Explosives',
+    '第１号　火薬類',
+    'Class. 1 Explosives',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0001 = new RegulationId(
+    200130001,
+    '第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス） ; Class. 2 High pressure gases (flammable gases, toxic gases, other gases)',
+    '第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス）',
+    'Class. 2 High pressure gases (flammable gases, toxic gases, other gases)',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0002 = new RegulationId(
+    200130002,
+    '第３号　引火性液体 ; Class. 3 Inflammable liquids',
+    '第３号　引火性液体',
+    'Class. 3 Inflammable liquids',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0003 = new RegulationId(
+    200130003,
+    '第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質） ; Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)',
+    '第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質）',
+    'Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0004 = new RegulationId(
+    200130004,
+    '第５号　酸化性物質類（酸化性物質、有機過酸化物） ; Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)',
+    '第５号　酸化性物質類（酸化性物質、有機過酸化物）',
+    'Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0005 = new RegulationId(
+    200130005,
+    '第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)',
+    '第６号　毒物類（毒物、病毒を移しやすい物質）',
+    ' Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0006 = new RegulationId(
+    200130006,
+    '第７号　放射性物質等 ; Class. 7 Radioactive substances, etc.',
+    '第７号　放射性物質等',
+    'Class. 7 Radioactive substances, etc.',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0007 = new RegulationId(
+    200130007,
+    '第８号　腐食性物質 ; Class. 8 Corrosive substances',
+    '第８号　腐食性物質',
+    'Class. 8 Corrosive substances',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0008 = new RegulationId(
+    200130008,
+    '第９号　その他の有害物件 ; Class. 9 Other harmful substances',
+    '第９号　その他の有害物件',
+    'Class. 9 Other harmful substances',
+    100130000
+  );
+  static readonly REGULATION1_LAW_CIVIL_AERONAUTICS_ACT_0009 = new RegulationId(
+    200130009,
+    '第１０号　凶器 ; Class. 10 Weapons',
+    '第１０号　凶器',
+    'Class. 10 Weapons',
+    100130000
+  );
+  static readonly REGULATION1_LAW_PORT_REGULATIONS_ACT_0000 = new RegulationId(
+    200140000,
+    'その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances',
+    'その他の危険物・腐食性物質',
+    'Other Harmful or Corrosive Substances',
+    100140000
+  );
+  static readonly REGULATION1_LAW_WASTE_MANAGEMENT_AND_PUBLIC_CLEANSING_ACT_0000 =
+    new RegulationId(
+      200150000,
+      '特別管理産業廃棄物 ; Specially Controlled Industrial Waste',
+      '特別管理産業廃棄物',
+      'Specially Controlled Industrial Waste',
+      100150000
+    );
+  static readonly REGULATION1_LAW_WASTE_MANAGEMENT_AND_PUBLIC_CLEANSING_ACT_0001 =
+    new RegulationId(
+      200150001,
+      '産業廃棄物 ; Industrial waste',
+      '産業廃棄物',
+      'Industrial waste',
+      100150000
+    );
+  static readonly REGULATION1_LAW_ACT_ON_THE_CONTROL_OF_HOUSEHOLD_PRODUCTS_CONTAINING_HARMFUL_SUBSTANCES_0000 =
+    new RegulationId(
+      200170000,
+      '有害物質 ; Hazardous Substances',
+      '有害物質',
+      'Hazardous Substances',
+      100170000
+    );
+  static readonly REGULATION1_LAW_ACT_ON_THE_CONTROL_OF_HOUSEHOLD_PRODUCTS_CONTAINING_HARMFUL_SUBSTANCES_0001 =
+    new RegulationId(
+      200170001,
+      '特定芳香族アミン ; Specific Aromatic Amine',
+      '特定芳香族アミン',
+      'Specific Aromatic Amine',
+      100170000
+    );
+  static readonly REGULATION1_LAW_WATER_SUPPLY_ACT_0000 = new RegulationId(
+    200230000,
+    '有害物質 ; Harmful Substances',
+    '有害物質',
+    'Harmful Substances',
+    100230000
+  );
+  static readonly REGULATION1_LAW_SEWERAGE_ACT_0000 = new RegulationId(
+    200240000,
+    '鉱油類排出規制 ; Mineral oil emission regulations',
+    '鉱油類排出規制',
+    'Mineral oil emission regulations',
+    100240000
+  );
+  static readonly REGULATION1_LAW_LABOR_STANDARDS_ACT_0000 = new RegulationId(
+    200250000,
+    'エポキシ樹脂の硬化剤による健康障害防止',
+    'エポキシ樹脂の硬化剤による健康障害防止',
+    'エポキシ樹脂の硬化剤による健康障害防止',
+    100250000
+  );
+  static readonly REGULATION2_LAW_ISHL_0000 = new RegulationId(
+    300020000,
+    '発火性 ; Ignitable',
+    '発火性',
+    'Ignitable',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0001 = new RegulationId(
+    300020001,
+    '酸化性 ; Oxidizing',
+    '酸化性',
+    'Oxidizing',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0002 = new RegulationId(
+    300020002,
+    '可燃性ガス ; Flammable Gas',
+    '可燃性ガス',
+    'Flammable Gas',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0003 = new RegulationId(
+    300020003,
+    '引火性 ; Dangerous Substances_Flammable',
+    '引火性',
+    'Dangerous Substances_Flammable',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0004 = new RegulationId(
+    300020004,
+    '第一類特定化学物質 ; Class I',
+    '第一類特定化学物質',
+    'Class I',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0005 = new RegulationId(
+    300020005,
+    '第二類特定化学物質 ; Class II',
+    '第二類特定化学物質',
+    'Class II',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0006 = new RegulationId(
+    300020006,
+    '第三類特定化学物質 ; Class III',
+    '第三類特定化学物質',
+    'Class III',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0007 = new RegulationId(
+    300020007,
+    '第一種有機溶剤 ; Class I',
+    '第一種有機溶剤',
+    'Class I',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0008 = new RegulationId(
+    300020008,
+    '第二種有機溶剤 ; Class II',
+    '第二種有機溶剤',
+    'Class II',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0009 = new RegulationId(
+    300020009,
+    '第三種有機溶剤 ; Class III',
+    '第三種有機溶剤',
+    'Class III',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0010 = new RegulationId(
+    300020010,
+    '既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
+    '既存化学物質',
+    'Strong Mutagenic Chemical Substances_Existing Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0011 = new RegulationId(
+    300020011,
+    '新規届出化学物質 ; Newly Announced Chemical Substances',
+    '新規届出化学物質',
+    'Newly Announced Chemical Substances',
+    100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0012 = new RegulationId(
+    300020012,
+    '爆発性 ; Explosive',
+    '爆発性',
+    'Explosive',
+    100020000
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
+    300040001,
+    '自己反応性物質 ; Self-Reactive Substances',
+    '自己反応性物質',
+    'Self-Reactive Substances',
+    100040000
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0002 = new RegulationId(
+    300040002,
+    '酸化性固体 ; Oxidizing Solids',
+    '酸化性固体',
+    'Oxidizing Solids',
+    100040000
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0003 = new RegulationId(
+    300040003,
+    '酸化性液体 ; Oxidizing Liquids',
+    '酸化性液体',
+    'Oxidizing Liquids',
+    100040000
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(
+    300040004,
+    '可燃性固体 ; Flammable Solids',
+    '可燃性固体',
+    'Flammable Solids',
+    100040000
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(
+    300040005,
+    '引火性液体 ; Flammable Liquids',
+    '引火性液体',
+    'Flammable Liquids',
+    100040000
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
+    300040000,
+    '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
+    '自然発火性及び禁水性物質',
+    'Pyrophoric And Water-Prohibiting Substances',
+    100040000
+  );
+  static readonly REGULATION2_LAW_CIVIL_AERONAUTICS_ACT_0000 = new RegulationId(
+    300130000,
+    '施行規則第194条危険物告示別表第1',
+    '施行規則第194条危険物告示別表第1',
+    '施行規則第194条危険物告示別表第1',
+    100130000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
+    400040000,
+    '第1種 ; Class1',
+    '第1種',
+    'Class1',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
+    400040001,
+    '第2種 ; Class2',
+    '第2種',
+    'Class2',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0002 = new RegulationId(
+    400040002,
+    '第3種 ; Class3',
+    '第3種',
+    'Class3',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0003 = new RegulationId(
+    400040003,
+    '特殊引火物 ; Special Inflammable Materials',
+    '特殊引火物',
+    'Special Inflammable Materials',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(
+    400040004,
+    'アルコール類 ; Alcohols',
+    'アルコール類',
+    'Alcohols',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(
+    400040005,
+    '第1石油類 ; Class I Petroleums',
+    '第1石油類',
+    'Class I Petroleums',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(
+    400040006,
+    '第2石油類 ; Class II Petroleums',
+    '第2石油類',
+    'Class II Petroleums',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0007 = new RegulationId(
+    400040007,
+    '第3石油類 ; Class III Petroleums',
+    '第3石油類',
+    'Class III Petroleums',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0008 = new RegulationId(
+    400040008,
+    '第4石油類 ; Class IV Petroleums',
+    '第4石油類',
+    'Class IV Petroleums',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0009 = new RegulationId(
+    400040009,
+    '動植物油類 ; Oil Extracted From Plants And Animals',
+    '動植物油類',
+    'Oil Extracted From Plants And Animals',
+    100040000
+  );
+  static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
+    500040000,
+    '非水溶性 ; Water-Insoluble',
+    '非水溶性',
+    'Water-Insoluble',
+    100040000
+  );
+  static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
+    500040001,
+    '水溶性 ; Water-Soluble',
+    '水溶性',
+    'Water-Soluble',
+    100040000
+  );
 
   private constructor(
     readonly value: number,
     readonly text: string,
     readonly textJp: string,
     readonly textEn: string,
-    readonly lawId: number,
+    readonly lawId: number
   ) {
     RegulationId._values.push(this);
   }
@@ -1047,12 +2210,11 @@ export class TemparatureUnitId {
   static readonly FAHRENHEIT = new TemparatureUnitId(101, '℉', '℉', '℉');
   static readonly KELVIN = new TemparatureUnitId(102, 'K', 'K', 'K');
 
-
   private constructor(
     readonly value: number,
     readonly text: string,
     readonly textJp: string,
-    readonly textEn: string,
+    readonly textEn: string
   ) {
     TemparatureUnitId._values.push(this);
   }
@@ -1834,13 +2996,14 @@ export class Section2GHSCategoryId {
     'Dissolved gas',
     Section2GHSItemId.GASES_UNDER_PRESSURE.value
   );
-  static readonly GASES_UNDER_PRESSURE_HIGH_PRESSURE = new Section2GHSCategoryId(
-    2004004,
-    '高圧ガス ; High Pressure gas',
-    '高圧ガス',
-    'High Pressure gas',
-    Section2GHSItemId.GASES_UNDER_PRESSURE.value
-  );
+  static readonly GASES_UNDER_PRESSURE_HIGH_PRESSURE =
+    new Section2GHSCategoryId(
+      2004004,
+      '高圧ガス ; High Pressure gas',
+      '高圧ガス',
+      'High Pressure gas',
+      Section2GHSItemId.GASES_UNDER_PRESSURE.value
+    );
   static readonly FLAMMABLE_LIQUIDS_CATEGORY_1 = new Section2GHSCategoryId(
     2005000,
     '区分1 ; Category1',
@@ -6348,221 +7511,1722 @@ export class Section2GHSCategoryId {
 export class Section2GHSHazardId {
   private static readonly _values: Section2GHSHazardId[] = [];
 
-  static readonly DEFAULT = new Section2GHSHazardId(0, '分類できない・該当データなし ; Classification not possible (No data)', '分類できない・該当データなし', 'Classification not possible (No data)', 0);
-  static readonly REPRODUCTIVE_TOXICITY_EFFECTS_ON_OR_THROUGH_LACTATION = new Section2GHSHazardId(3029000, '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or via lactation', '授乳に対するまたは授乳を介した影響 / 授乳影響', 'Effects on or via lactation', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_MALFORMATIONS = new Section2GHSHazardId(3029001, '奇形 ; Malformations', '奇形', 'Malformations', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_WEIGHT_LOSS = new Section2GHSHazardId(3029002, '体重減少 ; Weight Loss', '体重減少', 'Weight Loss', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_HYDROCEPHALUS = new Section2GHSHazardId(3029003, '水頭症 ; Hydrocephalus', '水頭症', 'Hydrocephalus', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_OSSIFICATION_DELAY = new Section2GHSHazardId(3029004, '骨化遅延 ; Delay of ossification', '骨化遅延', 'Delay of ossification', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_DEVELOPMENTAL_EFFECTS = new Section2GHSHazardId(3029005, '発生への影響 ; Developmental Effects', '発生への影響', 'Developmental Effects', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_ADVERSE_EFFECTS_ON_FERTILITY_OR_FETUS = new Section2GHSHazardId(3029006, '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus', '生殖能又は胎児への悪影響のおそれ', 'Adverse effects on fertility or fetus', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly REPRODUCTIVE_TOXICITY_SUSPECTED_ADVERSE_EFFECTS_ON_FERTILITY_OR_FETUS = new Section2GHSHazardId(3029007, '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus', '生殖能又は胎児への悪影響のおそれの疑い', 'Suspected adverse effects on fertility or fetus', Section2GHSItemId.REPRODUCTIVE_TOXICITY.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT_IRRITATION = new Section2GHSHazardId(3030000, '気道刺激性 ; Respiratory Tract Irritation', '気道刺激性', 'Respiratory Tract Irritation',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ANESTHETIC_PROPERTIES = new Section2GHSHazardId(3030001, '麻酔性 ; Anesthesia', '麻酔性', 'Anesthesia',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ANESTHETIC_EFFECTS = new Section2GHSHazardId(3030002, '麻酔作用 ; Anesthesia', '麻酔作用', 'Anesthesia',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ANESTHETIC_EFFECT = new Section2GHSHazardId(3030003, '麻酔効果 ; Anesthesia Effect', '麻酔効果', 'Anesthesia Effect',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MAY_CAUSE_DROWSINESS_OR_DIZZINESS = new Section2GHSHazardId(3030004, '眠気又はめまいのおそれ ; May Cause Drowsiness or Dizziness', '眠気又はめまいのおそれ', 'May Cause Drowsiness or Dizziness',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_SYSTEM = new Section2GHSHazardId(3030005, '呼吸器系 ; Respiratory System', '呼吸器系', 'Respiratory System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT = new Section2GHSHazardId(3030006, '呼吸器 ; Respiratory apparatus', '呼吸器', 'Respiratory apparatus',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BRONCHIAL = new Section2GHSHazardId(3030007, '気管支 ; Bronchi', '気管支', 'Bronchi',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AIRWAY = new Section2GHSHazardId(3030008, '気道 ; Respiratory tract', '気道', 'Respiratory tract',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_UPPER_AIRWAY = new Section2GHSHazardId(3030009, '上気道 ; Upper respiratory tract', '上気道', 'Upper respiratory tract',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASAL_CAVITY = new Section2GHSHazardId(3030010, '鼻腔 ; Nasal Cavity', '鼻腔', 'Nasal Cavity',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASAL_MUCOSA = new Section2GHSHazardId(3030011, '鼻粘膜 ; Nasal Mucosa', '鼻粘膜', 'Nasal Mucosa',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASOPHARYNX = new Section2GHSHazardId(3030012, '鼻咽頭 ; Nasopharynx', '鼻咽頭', 'Nasopharynx',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASAL_TISSUE = new Section2GHSHazardId(3030013, '鼻組織 ; Nasal Tissue', '鼻組織', 'Nasal Tissue',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LOWER_AIRWAY = new Section2GHSHazardId(3030014, '下気道 ; Lower Respiratory Tract', '下気道', 'Lower Respiratory Tract',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LARYNX = new Section2GHSHazardId(3030015, '喉頭 ; Larynx', '喉頭', 'Larynx',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_TRACHEA = new Section2GHSHazardId(3030016, '気管 ; Trachea', '気管', 'Trachea',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LUNG = new Section2GHSHazardId(3030017, '肺 ; Lung', '肺', 'Lung',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PNEUMOCONIOSIS = new Section2GHSHazardId(3030018, 'じん肺 ; Pneumoconiosis', 'じん肺', 'Pneumoconiosis',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BRAIN = new Section2GHSHazardId(3030019, '脳 ; Brain', '脳', 'Brain',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SPINAL_CORD = new Section2GHSHazardId(3030020, '脊髄 ; Spinal Cord', '脊髄', 'Spinal Cord',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NERVOUS = new Section2GHSHazardId(3030021, '神経 ; Nervous', '神経', 'Nervous',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NERVOUS_SYSTEM = new Section2GHSHazardId(3030022, '神経系 ; Nervous System', '神経系', 'Nervous System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CENTRAL_NERVOUS_SYSTEM = new Section2GHSHazardId(3030023, '中枢神経系 ; Central Nervous System', '中枢神経系', 'Central Nervous System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CRANIAL_NERVOUS_SYSTEM = new Section2GHSHazardId(3030024, '脳神経系 ; Cranial Nervous System', '脳神経系', 'Cranial Nervous System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OPTIC_NERVOUS_SYSTEM = new Section2GHSHazardId(3030025, '視神経系 ; Optic Nervous System', '視神経系', 'Optic Nervous System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PERIPHERAL_NERVOUS_SYSTEM = new Section2GHSHazardId(3030026, '末梢神経系 ; Peripheral Nervous System', '末梢神経系', 'Peripheral Nervous System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AUTONOMIC_NERVOUS_SYSTEM = new Section2GHSHazardId(3030027, '自律神経系 ; Autonomic Nervous System', '自律神経系', 'Autonomic Nervous System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MOTOR_NERVE = new Section2GHSHazardId(3030028, '運動神経系 ; Motor Nerve', '運動神経系', 'Motor Nerve',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SENSORY_ORGAN = new Section2GHSHazardId(3030029, '感覚器 ; Sensory Organ', '感覚器', 'Sensory Organ',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_VISUAL_SYSTEM = new Section2GHSHazardId(3030030, '視覚系 ; Visual System', '視覚系', 'Visual System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_EYE = new Section2GHSHazardId(3030031, '眼 ; Eyes', '眼', 'Eyes',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AMPHIBLESTRODE = new Section2GHSHazardId(3030032, '眼網膜 ; Retina', '眼網膜', 'Retina',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_EARING = new Section2GHSHazardId(3030033, '聴覚; Hearing', '聴覚', 'earing',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AUDITORY_SYSTEM = new Section2GHSHazardId(3030034, '聴覚器 ; Auditory Organ', '聴覚器', 'Auditory Organ',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLOOD_SYSTEM = new Section2GHSHazardId(3030035, '血液系 ; Blood System', '血液系', 'Blood System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLOOD_COAGULATION_SYSTEM = new Section2GHSHazardId(3030036, '血液凝固系 ; Blood Coagulation System', '血液凝固系', 'Blood Coagulation System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_HEMATOPOIETIC_SYSTEM = new Section2GHSHazardId(3030037, '造血系 ; Hematopoietic System', '造血系', 'Hematopoietic System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLOOD = new Section2GHSHazardId(3030038, '血液 ; Blood', '血液', 'Blood',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BONE_MARROW = new Section2GHSHazardId(3030039, '骨髄 ; Bone Marrow', '骨髄', 'Bone Marrow',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LYMPHATIC_SYSTEM = new Section2GHSHazardId(3030040, 'リンパ系 ; Lymphatic System', 'リンパ系', 'Lymphatic System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LYMPH_NODE = new Section2GHSHazardId(3030041, 'リンパ節 ; Lymph Node', 'リンパ節', 'Lymph Node',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MESENTERIC_LYMPH_NODES = new Section2GHSHazardId(3030042, '腸間膜リンパ節 ; Mesenteric Lymph Nodes', '腸間膜リンパ節', 'Mesenteric Lymph Nodes',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_THYMUS = new Section2GHSHazardId(3030043, '胸腺 ; Thymus', '胸腺', 'Thymus',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SPLEEN = new Section2GHSHazardId(3030044, '脾臓 ; Spleen', '脾臓', 'Spleen',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_IMMUNE_SYSTEM = new Section2GHSHazardId(3030045, '免疫系 ; Immune System', '免疫系', 'Immune System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CIRCULATORY_SYSTEM = new Section2GHSHazardId(3030046, '循環器系 ; Circulatory System', '循環器系', 'Circulatory System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_HEART = new Section2GHSHazardId(3030047, '心臓 ; Heart', '心臓', 'Heart',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CARDIOVASCULAR_SYSTEM = new Section2GHSHazardId(3030048, '心血管系 ; Cardiovascular System', '心血管系', 'Cardiovascular System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_VASCULAR_SYSTEM = new Section2GHSHazardId(3030049, '血管系 ; Blood Vascular System', '血管系', 'Blood Vascular System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CEREBRAL_BLOOD_VESSEL = new Section2GHSHazardId(3030050, '脳血管 ; Cerebral Vascula', '脳血管', 'Cerebral Vascula',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INTERNAL_ORGAN = new Section2GHSHazardId(3030051, '臓器 ; Internal Organ', '臓器', 'Internal Organ',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_DIGESTIVE_SYSTEM = new Section2GHSHazardId(3030052, '消化器系 ; Digestive System', '消化器系', 'Digestive System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_DIGESTIVE_TRACT = new Section2GHSHazardId(3030053, '消化管 ; Digestive Tract', '消化管', 'Digestive Tract',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ORAL_CAVITY = new Section2GHSHazardId(3030054, '口腔 ; Oral Cavity', '口腔', 'Oral Cavity',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ESOPHAGUS = new Section2GHSHazardId(3030055, '食道 ; Esophagus', '食道', 'Esophagus',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_STOMACH = new Section2GHSHazardId(3030056, '胃 ; Stomach', '胃', 'Stomach',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INTESTINE = new Section2GHSHazardId(3030057, '腸管 ; Intestinal Tract', '腸管', 'Intestinal Tract',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SMALL_INTESTINE = new Section2GHSHazardId(3030058, '小腸 ; Small Intestine', '小腸', 'Small Intestine',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_DUODENUM = new Section2GHSHazardId(3030059, '十二指腸 ; Duodenum', '十二指腸', 'Duodenum',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LARGE_INTESTINE = new Section2GHSHazardId(3030060, '大腸 ; Large Intestine', '大腸', 'Large Intestine',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SALIVARY_GLAND = new Section2GHSHazardId(3030061, '唾液腺 ; Salivary Gland', '唾液腺', 'Salivary Gland',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SUBMANDIBULAR_GLAND = new Section2GHSHazardId(3030062, '顎下腺 ; Submandibular Gland', '顎下腺', 'Submandibular Gland',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PANCREAS = new Section2GHSHazardId(3030063, '膵臓 ; Pancreas', '膵臓', 'Pancreas',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OOTH = new Section2GHSHazardId(3030064, '歯; Teeth', '歯', 'eeth',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_UMS = new Section2GHSHazardId(3030065, '歯肉; Gums', '歯肉', 'ums',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PERIODONTAL_TISSUE = new Section2GHSHazardId(3030066, '歯周組織 ; Periodontal Tissue', '歯周組織', 'Periodontal Tissue',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LIVER = new Section2GHSHazardId(3030067, '肝臓 ; Liver', '肝臓', 'Liver',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_GALLBLADDER = new Section2GHSHazardId(3030068, '胆嚢 ; Gallbladder', '胆嚢', 'Gallbladder',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_URINARY_SYSTEM = new Section2GHSHazardId(3030069, '泌尿器 ; Urinary Organs', '泌尿器', 'Urinary Organs',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_KIDNEY = new Section2GHSHazardId(3030070, '腎臓 ; Kidney', '腎臓', 'Kidney',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLADDER = new Section2GHSHazardId(3030071, '膀胱 ; Vesica', '膀胱', 'Vesica',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_REPRODUCTIVE_SYSTEM = new Section2GHSHazardId(3030072, '生殖器系 ; Reproductive System', '生殖器系', 'Reproductive System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ACCESSORY_REPRODUCTIVE_ORGAN = new Section2GHSHazardId(3030073, '副生殖器 ; Accessory Reproductive Organ', '副生殖器', 'Accessory Reproductive Organ',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MALE_REPRODUCTIVE_ORGAN = new Section2GHSHazardId(3030074, '男性生殖器 ; Male Reproductive Organ', '男性生殖器', 'Male Reproductive Organ',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_TESTIS = new Section2GHSHazardId(3030075, '精巣 ; Testis', '精巣', 'Testis',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_EPIDIDYMIS = new Section2GHSHazardId(3030076, '精巣上体 ; Epididymis', '精巣上体', 'Epididymis',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_TESTICULAR_APPENDAGE = new Section2GHSHazardId(3030077, '精巣付属器 ; Testicular Appendage', '精巣付属器', 'Testicular Appendage',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PROSTATE = new Section2GHSHazardId(3030078, '前立腺 ; Prostate', '前立腺', 'Prostate',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_FEMALE_REPRODUCTIVE_ORGAN = new Section2GHSHazardId(3030079, '女性生殖器 ; Female Reproductive Organ', '女性生殖器', 'Female Reproductive Organ',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OVARY = new Section2GHSHazardId(3030080, '卵巣 ; Ovary', '卵巣', 'Ovary',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_UTERUS = new Section2GHSHazardId(3030081, '子宮 ; Uterus', '子宮', 'Uterus',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ENDOCRINE_SYSTEM = new Section2GHSHazardId(3030082, '内分泌系 ; Endocrine System', '内分泌系', 'Endocrine System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PITUITARY_GLAND = new Section2GHSHazardId(3030083, '下垂体 ; Pituitary Gland', '下垂体', 'Pituitary Gland',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_THYROID_GLAND = new Section2GHSHazardId(3030084, '甲状腺 ; Glandula Thyreoidea', '甲状腺', 'Glandula Thyreoidea',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PARATHYROID_GLAND = new Section2GHSHazardId(3030085, '上皮小体 ; Parathyroid Gland', '上皮小体', 'Parathyroid Gland',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ADRENAL_GLAND = new Section2GHSHazardId(3030086, '副腎 ; Adrenal Gland', '副腎', 'Adrenal Gland',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKIN = new Section2GHSHazardId(3030087, '皮膚 ; Skin', '皮膚', 'Skin',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKIN_APPENDAGE = new Section2GHSHazardId(3030088, '皮膚付属器 ; Skin Appendages', '皮膚付属器', 'Skin Appendages',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BODY_HAIR = new Section2GHSHazardId(3030089, '体毛 ; Body Hair', '体毛', 'Body Hair',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MUSCLE_SYSTEM = new Section2GHSHazardId(3030090, '筋肉系 ; Musclar System', '筋肉系', 'Musclar System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CRURAL_MUSCLE = new Section2GHSHazardId(3030091, '下腿筋 ; Crural Muscle', '下腿筋', 'Crural Muscle',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKELETAL_MUSCLE = new Section2GHSHazardId(3030092, '骨格筋 ; Skeletal Muscle', '骨格筋', 'Skeletal Muscle',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKELETAL_SYSTEM = new Section2GHSHazardId(3030093, '骨格系 ; Skeletal System', '骨格系', 'Skeletal System',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OSSIFICATION_DELAY = new Section2GHSHazardId(3030094, '骨化遅延 ; Delay of Ossification', '骨化遅延', 'Delay of Ossification',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BONE = new Section2GHSHazardId(3030095, '骨 ; Bone', '骨', 'Bone',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_JOINT = new Section2GHSHazardId(3030096, '関節 ; Bone Joint', '関節', 'Bone Joint',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SYSTEMIC_TOXICITY = new Section2GHSHazardId(3030097, '全身毒性 ; Systemic Toxicity', '全身毒性', 'Systemic Toxicity',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_WHOLE_BODY = new Section2GHSHazardId(3030098, '全身 ; Whole Body', '全身', 'Whole Body',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INHALATION = new Section2GHSHazardId(3030099, '吸入 ; Inhalation', '吸入', 'Inhalation',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_WHOLE_BODY_INHALATION = new Section2GHSHazardId(3030100, '全身（吸入） ; Whole body (Inhalation)', '全身（吸入）', 'Whole body (Inhalation)',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT_INHALATION = new Section2GHSHazardId(3030101, '呼吸器（吸入） ; Respiratory Tract (Inhalation)', '呼吸器（吸入）', 'Respiratory Tract (Inhalation)',Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LUNG_INHALATION = new Section2GHSHazardId(3030102, '肺（吸入） ; Lung (Inhalation)', '肺（吸入）', 'Lung (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT_IRRITATION = new Section2GHSHazardId(3031000, '気道刺激性 ; Respiratory Tract Irritation', '気道刺激性', 'Respiratory Tract Irritation', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_PROPERTIES = new Section2GHSHazardId(3031001, '麻酔性 ; Anesthesia', '麻酔性', 'Anesthesia', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_EFFECTS = new Section2GHSHazardId(3031002, '麻酔作用 ; Anesthesia', '麻酔作用', 'Anesthesia', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_EFFECT = new Section2GHSHazardId(3031003, '麻酔効果 ; Anesthesia Effect', '麻酔効果', 'Anesthesia Effect', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MAY_CAUSE_DROWSINESS_OR_DIZZINESS = new Section2GHSHazardId(3031004, '眠気又はめまいのおそれ ; May Cause Drowsiness or Dizziness', '眠気又はめまいのおそれ', 'May Cause Drowsiness or Dizziness', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_SYSTEM = new Section2GHSHazardId(3031005, '呼吸器系 ; Respiratory System', '呼吸器系', 'Respiratory System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT = new Section2GHSHazardId(3031006, '呼吸器 ; Respiratory apparatus', '呼吸器', 'Respiratory apparatus', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BRONCHIAL = new Section2GHSHazardId(3031007, '気管支 ; Bronchi', '気管支', 'Bronchi', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AIRWAY = new Section2GHSHazardId(3031008, '気道 ; Respiratory tract', '気道', 'Respiratory tract', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_UPPER_AIRWAY = new Section2GHSHazardId(3031009, '上気道 ; Upper respiratory tract', '上気道', 'Upper respiratory tract', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASAL_CAVITY = new Section2GHSHazardId(3031010, '鼻腔 ; Nasal Cavity', '鼻腔', 'Nasal Cavity', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASAL_MUCOSA = new Section2GHSHazardId(3031011, '鼻粘膜 ; Nasal Mucosa', '鼻粘膜', 'Nasal Mucosa', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASOPHARYNX = new Section2GHSHazardId(3031012, '鼻咽頭 ; Nasopharynx', '鼻咽頭', 'Nasopharynx', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASAL_TISSUE = new Section2GHSHazardId(3031013, '鼻組織 ; Nasal Tissue', '鼻組織', 'Nasal Tissue', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LOWER_AIRWAY = new Section2GHSHazardId(3031014, '下気道 ; Lower Respiratory Tract', '下気道', 'Lower Respiratory Tract', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LARYNX = new Section2GHSHazardId(3031015, '喉頭 ; Larynx', '喉頭', 'Larynx', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_TRACHEA = new Section2GHSHazardId(3031016, '気管 ; Trachea', '気管', 'Trachea', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LUNG = new Section2GHSHazardId(3031017, '肺 ; Lung', '肺', 'Lung', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PNEUMOCONIOSIS = new Section2GHSHazardId(3031018, 'じん肺 ; Pneumoconiosis', 'じん肺', 'Pneumoconiosis', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BRAIN = new Section2GHSHazardId(3031019, '脳 ; Brain', '脳', 'Brain', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SPINAL_CORD = new Section2GHSHazardId(3031020, '脊髄 ; Spinal Cord', '脊髄', 'Spinal Cord', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NERVOUS = new Section2GHSHazardId(3031021, '神経 ; Nervous', '神経', 'Nervous', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NERVOUS_SYSTEM = new Section2GHSHazardId(3031022, '神経系 ; Nervous System', '神経系', 'Nervous System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CENTRAL_NERVOUS_SYSTEM = new Section2GHSHazardId(3031023, '中枢神経系 ; Central Nervous System', '中枢神経系', 'Central Nervous System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CRANIAL_NERVOUS_SYSTEM = new Section2GHSHazardId(3031024, '脳神経系 ; Cranial Nervous System', '脳神経系', 'Cranial Nervous System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OPTIC_NERVOUS_SYSTEM = new Section2GHSHazardId(3031025, '視神経系 ; Optic Nervous System', '視神経系', 'Optic Nervous System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PERIPHERAL_NERVOUS_SYSTEM = new Section2GHSHazardId(3031026, '末梢神経系 ; Peripheral Nervous System', '末梢神経系', 'Peripheral Nervous System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AUTONOMIC_NERVOUS_SYSTEM = new Section2GHSHazardId(3031027, '自律神経系 ; Autonomic Nervous System', '自律神経系', 'Autonomic Nervous System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MOTOR_NERVE = new Section2GHSHazardId(3031028, '運動神経系 ; Motor Nerve', '運動神経系', 'Motor Nerve', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SENSORY_ORGAN = new Section2GHSHazardId(3031029, '感覚器 ; Sensory Organ', '感覚器', 'Sensory Organ', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_VISUAL_SYSTEM = new Section2GHSHazardId(3031030, '視覚系 ; Visual System', '視覚系', 'Visual System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_EYE = new Section2GHSHazardId(3031031, '眼 ; Eyes', '眼', 'Eyes', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AMPHIBLESTRODE = new Section2GHSHazardId(3031032, '眼網膜 ; Retina', '眼網膜', 'Retina', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_EARING = new Section2GHSHazardId(3031033, '聴覚; Hearing', '聴覚', 'earing', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AUDITORY_SYSTEM = new Section2GHSHazardId(3031034, '聴覚器 ; Auditory Organ', '聴覚器', 'Auditory Organ', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLOOD_SYSTEM = new Section2GHSHazardId(3031035, '血液系 ; Blood System', '血液系', 'Blood System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLOOD_COAGULATION_SYSTEM = new Section2GHSHazardId(3031036, '血液凝固系 ; Blood Coagulation System', '血液凝固系', 'Blood Coagulation System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_HEMATOPOIETIC_SYSTEM = new Section2GHSHazardId(3031037, '造血系 ; Hematopoietic System', '造血系', 'Hematopoietic System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLOOD = new Section2GHSHazardId(3031038, '血液 ; Blood', '血液', 'Blood', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BONE_MARROW = new Section2GHSHazardId(3031039, '骨髄 ; Bone Marrow', '骨髄', 'Bone Marrow', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LYMPHATIC_SYSTEM = new Section2GHSHazardId(3031040, 'リンパ系 ; Lymphatic System', 'リンパ系', 'Lymphatic System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LYMPH_NODE = new Section2GHSHazardId(3031041, 'リンパ節 ; Lymph Node', 'リンパ節', 'Lymph Node', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MESENTERIC_LYMPH_NODES = new Section2GHSHazardId(3031042, '腸間膜リンパ節 ; Mesenteric Lymph Nodes', '腸間膜リンパ節', 'Mesenteric Lymph Nodes', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_THYMUS = new Section2GHSHazardId(3031043, '胸腺 ; Thymus', '胸腺', 'Thymus', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SPLEEN = new Section2GHSHazardId(3031044, '脾臓 ; Spleen', '脾臓', 'Spleen', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_IMMUNE_SYSTEM = new Section2GHSHazardId(3031045, '免疫系 ; Immune System', '免疫系', 'Immune System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CIRCULATORY_SYSTEM = new Section2GHSHazardId(3031046, '循環器系 ; Circulatory System', '循環器系', 'Circulatory System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_HEART = new Section2GHSHazardId(3031047, '心臓 ; Heart', '心臓', 'Heart', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CARDIOVASCULAR_SYSTEM = new Section2GHSHazardId(3031048, '心血管系 ; Cardiovascular System', '心血管系', 'Cardiovascular System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_VASCULAR_SYSTEM = new Section2GHSHazardId(3031049, '血管系 ; Blood Vascular System', '血管系', 'Blood Vascular System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CEREBRAL_BLOOD_VESSEL = new Section2GHSHazardId(3031050, '脳血管 ; Cerebral Vascula', '脳血管', 'Cerebral Vascula', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INTERNAL_ORGAN = new Section2GHSHazardId(3031051, '臓器 ; Internal Organ', '臓器', 'Internal Organ', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_DIGESTIVE_SYSTEM = new Section2GHSHazardId(3031052, '消化器系 ; Digestive System', '消化器系', 'Digestive System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_DIGESTIVE_TRACT = new Section2GHSHazardId(3031053, '消化管 ; Digestive Tract', '消化管', 'Digestive Tract', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ORAL_CAVITY = new Section2GHSHazardId(3031054, '口腔 ; Oral Cavity', '口腔', 'Oral Cavity', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ESOPHAGUS = new Section2GHSHazardId(3031055, '食道 ; Esophagus', '食道', 'Esophagus', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_STOMACH = new Section2GHSHazardId(3031056, '胃 ; Stomach', '胃', 'Stomach', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INTESTINE = new Section2GHSHazardId(3031057, '腸管 ; Intestinal Tract', '腸管', 'Intestinal Tract', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SMALL_INTESTINE = new Section2GHSHazardId(3031058, '小腸 ; Small Intestine', '小腸', 'Small Intestine', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_DUODENUM = new Section2GHSHazardId(3031059, '十二指腸 ; Duodenum', '十二指腸', 'Duodenum', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LARGE_INTESTINE = new Section2GHSHazardId(3031060, '大腸 ; Large Intestine', '大腸', 'Large Intestine', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SALIVARY_GLAND = new Section2GHSHazardId(3031061, '唾液腺 ; Salivary Gland', '唾液腺', 'Salivary Gland', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SUBMANDIBULAR_GLAND = new Section2GHSHazardId(3031062, '顎下腺 ; Submandibular Gland', '顎下腺', 'Submandibular Gland', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PANCREAS = new Section2GHSHazardId(3031063, '膵臓 ; Pancreas', '膵臓', 'Pancreas', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OOTH = new Section2GHSHazardId(3031064, '歯; Teeth', '歯', 'eeth', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_UMS = new Section2GHSHazardId(3031065, '歯肉; Gums', '歯肉', 'ums', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PERIODONTAL_TISSUE = new Section2GHSHazardId(3031066, '歯周組織 ; Periodontal Tissue', '歯周組織', 'Periodontal Tissue', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LIVER = new Section2GHSHazardId(3031067, '肝臓 ; Liver', '肝臓', 'Liver', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_GALLBLADDER = new Section2GHSHazardId(3031068, '胆嚢 ; Gallbladder', '胆嚢', 'Gallbladder', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_URINARY_SYSTEM = new Section2GHSHazardId(3031069, '泌尿器 ; Urinary Organs', '泌尿器', 'Urinary Organs', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_KIDNEY = new Section2GHSHazardId(3031070, '腎臓 ; Kidney', '腎臓', 'Kidney', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLADDER = new Section2GHSHazardId(3031071, '膀胱 ; Vesica', '膀胱', 'Vesica', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_REPRODUCTIVE_SYSTEM = new Section2GHSHazardId(3031072, '生殖器系 ; Reproductive System', '生殖器系', 'Reproductive System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ACCESSORY_REPRODUCTIVE_ORGAN = new Section2GHSHazardId(3031073, '副生殖器 ; Accessory Reproductive Organ', '副生殖器', 'Accessory Reproductive Organ', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MALE_REPRODUCTIVE_ORGAN = new Section2GHSHazardId(3031074, '男性生殖器 ; Male Reproductive Organ', '男性生殖器', 'Male Reproductive Organ', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_TESTIS = new Section2GHSHazardId(3031075, '精巣 ; Testis', '精巣', 'Testis', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_EPIDIDYMIS = new Section2GHSHazardId(3031076, '精巣上体 ; Epididymis', '精巣上体', 'Epididymis', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_TESTICULAR_APPENDAGE = new Section2GHSHazardId(3031077, '精巣付属器 ; Testicular Appendage', '精巣付属器', 'Testicular Appendage', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PROSTATE = new Section2GHSHazardId(3031078, '前立腺 ; Prostate', '前立腺', 'Prostate', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_FEMALE_REPRODUCTIVE_ORGAN = new Section2GHSHazardId(3031079, '女性生殖器 ; Female Reproductive Organ', '女性生殖器', 'Female Reproductive Organ', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OVARY = new Section2GHSHazardId(3031080, '卵巣 ; Ovary', '卵巣', 'Ovary', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_UTERUS = new Section2GHSHazardId(3031081, '子宮 ; Uterus', '子宮', 'Uterus', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ENDOCRINE_SYSTEM = new Section2GHSHazardId(3031082, '内分泌系 ; Endocrine System', '内分泌系', 'Endocrine System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PITUITARY_GLAND = new Section2GHSHazardId(3031083, '下垂体 ; Pituitary Gland', '下垂体', 'Pituitary Gland', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_THYROID_GLAND = new Section2GHSHazardId(3031084, '甲状腺 ; Glandula Thyreoidea', '甲状腺', 'Glandula Thyreoidea', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PARATHYROID_GLAND = new Section2GHSHazardId(3031085, '上皮小体 ; Parathyroid Gland', '上皮小体', 'Parathyroid Gland', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ADRENAL_GLAND = new Section2GHSHazardId(3031086, '副腎 ; Adrenal Gland', '副腎', 'Adrenal Gland', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKIN = new Section2GHSHazardId(3031087, '皮膚 ; Skin', '皮膚', 'Skin', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKIN_APPENDAGE = new Section2GHSHazardId(3031088, '皮膚付属器 ; Skin Appendages', '皮膚付属器', 'Skin Appendages', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BODY_HAIR = new Section2GHSHazardId(3031089, '体毛 ; Body Hair', '体毛', 'Body Hair', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MUSCLE_SYSTEM = new Section2GHSHazardId(3031090, '筋肉系 ; Musclar System', '筋肉系', 'Musclar System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CRURAL_MUSCLE = new Section2GHSHazardId(3031091, '下腿筋 ; Crural Muscle', '下腿筋', 'Crural Muscle', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKELETAL_MUSCLE = new Section2GHSHazardId(3031092, '骨格筋 ; Skeletal Muscle', '骨格筋', 'Skeletal Muscle', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKELETAL_SYSTEM = new Section2GHSHazardId(3031093, '骨格系 ; Skeletal System', '骨格系', 'Skeletal System', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OSSIFICATION_DELAY = new Section2GHSHazardId(3031094, '骨化遅延 ; Delay of Ossification', '骨化遅延', 'Delay of Ossification', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BONE = new Section2GHSHazardId(3031095, '骨 ; Bone', '骨', 'Bone', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_JOINT = new Section2GHSHazardId(3031096, '関節 ; Bone Joint', '関節', 'Bone Joint', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SYSTEMIC_TOXICITY = new Section2GHSHazardId(3031097, '全身毒性 ; Systemic Toxicity', '全身毒性', 'Systemic Toxicity', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_WHOLE_BODY = new Section2GHSHazardId(3031098, '全身 ; Whole Body', '全身', 'Whole Body', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INHALATION = new Section2GHSHazardId(3031099, '吸入 ; Inhalation', '吸入', 'Inhalation', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_WHOLE_BODY_INHALATION = new Section2GHSHazardId(3031100, '全身（吸入） ; Whole body (Inhalation)', '全身（吸入）', 'Whole body (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT_INHALATION = new Section2GHSHazardId(3031101, '呼吸器（吸入） ; Respiratory Tract (Inhalation)', '呼吸器（吸入）', 'Respiratory Tract (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
-  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LUNG_INHALATION = new Section2GHSHazardId(3031102, '肺（吸入） ; Lung (Inhalation)', '肺（吸入）', 'Lung (Inhalation)', Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value);
+  static readonly DEFAULT = new Section2GHSHazardId(
+    0,
+    '分類できない・該当データなし ; Classification not possible (No data)',
+    '分類できない・該当データなし',
+    'Classification not possible (No data)',
+    0
+  );
+  static readonly REPRODUCTIVE_TOXICITY_EFFECTS_ON_OR_THROUGH_LACTATION =
+    new Section2GHSHazardId(
+      3029000,
+      '授乳に対するまたは授乳を介した影響 / 授乳影響 ; Effects on or via lactation',
+      '授乳に対するまたは授乳を介した影響 / 授乳影響',
+      'Effects on or via lactation',
+      Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+    );
+  static readonly REPRODUCTIVE_TOXICITY_MALFORMATIONS = new Section2GHSHazardId(
+    3029001,
+    '奇形 ; Malformations',
+    '奇形',
+    'Malformations',
+    Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+  );
+  static readonly REPRODUCTIVE_TOXICITY_WEIGHT_LOSS = new Section2GHSHazardId(
+    3029002,
+    '体重減少 ; Weight Loss',
+    '体重減少',
+    'Weight Loss',
+    Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+  );
+  static readonly REPRODUCTIVE_TOXICITY_HYDROCEPHALUS = new Section2GHSHazardId(
+    3029003,
+    '水頭症 ; Hydrocephalus',
+    '水頭症',
+    'Hydrocephalus',
+    Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+  );
+  static readonly REPRODUCTIVE_TOXICITY_OSSIFICATION_DELAY =
+    new Section2GHSHazardId(
+      3029004,
+      '骨化遅延 ; Delay of ossification',
+      '骨化遅延',
+      'Delay of ossification',
+      Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+    );
+  static readonly REPRODUCTIVE_TOXICITY_DEVELOPMENTAL_EFFECTS =
+    new Section2GHSHazardId(
+      3029005,
+      '発生への影響 ; Developmental Effects',
+      '発生への影響',
+      'Developmental Effects',
+      Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+    );
+  static readonly REPRODUCTIVE_TOXICITY_ADVERSE_EFFECTS_ON_FERTILITY_OR_FETUS =
+    new Section2GHSHazardId(
+      3029006,
+      '生殖能又は胎児への悪影響のおそれ ; Adverse effects on fertility or fetus',
+      '生殖能又は胎児への悪影響のおそれ',
+      'Adverse effects on fertility or fetus',
+      Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+    );
+  static readonly REPRODUCTIVE_TOXICITY_SUSPECTED_ADVERSE_EFFECTS_ON_FERTILITY_OR_FETUS =
+    new Section2GHSHazardId(
+      3029007,
+      '生殖能又は胎児への悪影響のおそれの疑い ; Suspected adverse effects on fertility or fetus',
+      '生殖能又は胎児への悪影響のおそれの疑い',
+      'Suspected adverse effects on fertility or fetus',
+      Section2GHSItemId.REPRODUCTIVE_TOXICITY.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT_IRRITATION =
+    new Section2GHSHazardId(
+      3030000,
+      '気道刺激性 ; Respiratory Tract Irritation',
+      '気道刺激性',
+      'Respiratory Tract Irritation',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ANESTHETIC_PROPERTIES =
+    new Section2GHSHazardId(
+      3030001,
+      '麻酔性 ; Anesthesia',
+      '麻酔性',
+      'Anesthesia',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ANESTHETIC_EFFECTS =
+    new Section2GHSHazardId(
+      3030002,
+      '麻酔作用 ; Anesthesia',
+      '麻酔作用',
+      'Anesthesia',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ANESTHETIC_EFFECT =
+    new Section2GHSHazardId(
+      3030003,
+      '麻酔効果 ; Anesthesia Effect',
+      '麻酔効果',
+      'Anesthesia Effect',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MAY_CAUSE_DROWSINESS_OR_DIZZINESS =
+    new Section2GHSHazardId(
+      3030004,
+      '眠気又はめまいのおそれ ; May Cause Drowsiness or Dizziness',
+      '眠気又はめまいのおそれ',
+      'May Cause Drowsiness or Dizziness',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_SYSTEM =
+    new Section2GHSHazardId(
+      3030005,
+      '呼吸器系 ; Respiratory System',
+      '呼吸器系',
+      'Respiratory System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT =
+    new Section2GHSHazardId(
+      3030006,
+      '呼吸器 ; Respiratory apparatus',
+      '呼吸器',
+      'Respiratory apparatus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BRONCHIAL =
+    new Section2GHSHazardId(
+      3030007,
+      '気管支 ; Bronchi',
+      '気管支',
+      'Bronchi',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AIRWAY =
+    new Section2GHSHazardId(
+      3030008,
+      '気道 ; Respiratory tract',
+      '気道',
+      'Respiratory tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_UPPER_AIRWAY =
+    new Section2GHSHazardId(
+      3030009,
+      '上気道 ; Upper respiratory tract',
+      '上気道',
+      'Upper respiratory tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASAL_CAVITY =
+    new Section2GHSHazardId(
+      3030010,
+      '鼻腔 ; Nasal Cavity',
+      '鼻腔',
+      'Nasal Cavity',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASAL_MUCOSA =
+    new Section2GHSHazardId(
+      3030011,
+      '鼻粘膜 ; Nasal Mucosa',
+      '鼻粘膜',
+      'Nasal Mucosa',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASOPHARYNX =
+    new Section2GHSHazardId(
+      3030012,
+      '鼻咽頭 ; Nasopharynx',
+      '鼻咽頭',
+      'Nasopharynx',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NASAL_TISSUE =
+    new Section2GHSHazardId(
+      3030013,
+      '鼻組織 ; Nasal Tissue',
+      '鼻組織',
+      'Nasal Tissue',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LOWER_AIRWAY =
+    new Section2GHSHazardId(
+      3030014,
+      '下気道 ; Lower Respiratory Tract',
+      '下気道',
+      'Lower Respiratory Tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LARYNX =
+    new Section2GHSHazardId(
+      3030015,
+      '喉頭 ; Larynx',
+      '喉頭',
+      'Larynx',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_TRACHEA =
+    new Section2GHSHazardId(
+      3030016,
+      '気管 ; Trachea',
+      '気管',
+      'Trachea',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LUNG =
+    new Section2GHSHazardId(
+      3030017,
+      '肺 ; Lung',
+      '肺',
+      'Lung',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PNEUMOCONIOSIS =
+    new Section2GHSHazardId(
+      3030018,
+      'じん肺 ; Pneumoconiosis',
+      'じん肺',
+      'Pneumoconiosis',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BRAIN =
+    new Section2GHSHazardId(
+      3030019,
+      '脳 ; Brain',
+      '脳',
+      'Brain',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SPINAL_CORD =
+    new Section2GHSHazardId(
+      3030020,
+      '脊髄 ; Spinal Cord',
+      '脊髄',
+      'Spinal Cord',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NERVOUS =
+    new Section2GHSHazardId(
+      3030021,
+      '神経 ; Nervous',
+      '神経',
+      'Nervous',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3030022,
+      '神経系 ; Nervous System',
+      '神経系',
+      'Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CENTRAL_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3030023,
+      '中枢神経系 ; Central Nervous System',
+      '中枢神経系',
+      'Central Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CRANIAL_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3030024,
+      '脳神経系 ; Cranial Nervous System',
+      '脳神経系',
+      'Cranial Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OPTIC_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3030025,
+      '視神経系 ; Optic Nervous System',
+      '視神経系',
+      'Optic Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PERIPHERAL_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3030026,
+      '末梢神経系 ; Peripheral Nervous System',
+      '末梢神経系',
+      'Peripheral Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AUTONOMIC_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3030027,
+      '自律神経系 ; Autonomic Nervous System',
+      '自律神経系',
+      'Autonomic Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MOTOR_NERVE =
+    new Section2GHSHazardId(
+      3030028,
+      '運動神経系 ; Motor Nerve',
+      '運動神経系',
+      'Motor Nerve',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SENSORY_ORGAN =
+    new Section2GHSHazardId(
+      3030029,
+      '感覚器 ; Sensory Organ',
+      '感覚器',
+      'Sensory Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_VISUAL_SYSTEM =
+    new Section2GHSHazardId(
+      3030030,
+      '視覚系 ; Visual System',
+      '視覚系',
+      'Visual System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_EYE =
+    new Section2GHSHazardId(
+      3030031,
+      '眼 ; Eyes',
+      '眼',
+      'Eyes',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AMPHIBLESTRODE =
+    new Section2GHSHazardId(
+      3030032,
+      '眼網膜 ; Retina',
+      '眼網膜',
+      'Retina',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_EARING =
+    new Section2GHSHazardId(
+      3030033,
+      '聴覚; Hearing',
+      '聴覚',
+      'earing',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_AUDITORY_SYSTEM =
+    new Section2GHSHazardId(
+      3030034,
+      '聴覚器 ; Auditory Organ',
+      '聴覚器',
+      'Auditory Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLOOD_SYSTEM =
+    new Section2GHSHazardId(
+      3030035,
+      '血液系 ; Blood System',
+      '血液系',
+      'Blood System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLOOD_COAGULATION_SYSTEM =
+    new Section2GHSHazardId(
+      3030036,
+      '血液凝固系 ; Blood Coagulation System',
+      '血液凝固系',
+      'Blood Coagulation System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_HEMATOPOIETIC_SYSTEM =
+    new Section2GHSHazardId(
+      3030037,
+      '造血系 ; Hematopoietic System',
+      '造血系',
+      'Hematopoietic System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLOOD =
+    new Section2GHSHazardId(
+      3030038,
+      '血液 ; Blood',
+      '血液',
+      'Blood',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BONE_MARROW =
+    new Section2GHSHazardId(
+      3030039,
+      '骨髄 ; Bone Marrow',
+      '骨髄',
+      'Bone Marrow',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LYMPHATIC_SYSTEM =
+    new Section2GHSHazardId(
+      3030040,
+      'リンパ系 ; Lymphatic System',
+      'リンパ系',
+      'Lymphatic System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LYMPH_NODE =
+    new Section2GHSHazardId(
+      3030041,
+      'リンパ節 ; Lymph Node',
+      'リンパ節',
+      'Lymph Node',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MESENTERIC_LYMPH_NODES =
+    new Section2GHSHazardId(
+      3030042,
+      '腸間膜リンパ節 ; Mesenteric Lymph Nodes',
+      '腸間膜リンパ節',
+      'Mesenteric Lymph Nodes',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_THYMUS =
+    new Section2GHSHazardId(
+      3030043,
+      '胸腺 ; Thymus',
+      '胸腺',
+      'Thymus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SPLEEN =
+    new Section2GHSHazardId(
+      3030044,
+      '脾臓 ; Spleen',
+      '脾臓',
+      'Spleen',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_IMMUNE_SYSTEM =
+    new Section2GHSHazardId(
+      3030045,
+      '免疫系 ; Immune System',
+      '免疫系',
+      'Immune System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CIRCULATORY_SYSTEM =
+    new Section2GHSHazardId(
+      3030046,
+      '循環器系 ; Circulatory System',
+      '循環器系',
+      'Circulatory System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_HEART =
+    new Section2GHSHazardId(
+      3030047,
+      '心臓 ; Heart',
+      '心臓',
+      'Heart',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CARDIOVASCULAR_SYSTEM =
+    new Section2GHSHazardId(
+      3030048,
+      '心血管系 ; Cardiovascular System',
+      '心血管系',
+      'Cardiovascular System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_VASCULAR_SYSTEM =
+    new Section2GHSHazardId(
+      3030049,
+      '血管系 ; Blood Vascular System',
+      '血管系',
+      'Blood Vascular System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CEREBRAL_BLOOD_VESSEL =
+    new Section2GHSHazardId(
+      3030050,
+      '脳血管 ; Cerebral Vascula',
+      '脳血管',
+      'Cerebral Vascula',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INTERNAL_ORGAN =
+    new Section2GHSHazardId(
+      3030051,
+      '臓器 ; Internal Organ',
+      '臓器',
+      'Internal Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_DIGESTIVE_SYSTEM =
+    new Section2GHSHazardId(
+      3030052,
+      '消化器系 ; Digestive System',
+      '消化器系',
+      'Digestive System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_DIGESTIVE_TRACT =
+    new Section2GHSHazardId(
+      3030053,
+      '消化管 ; Digestive Tract',
+      '消化管',
+      'Digestive Tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ORAL_CAVITY =
+    new Section2GHSHazardId(
+      3030054,
+      '口腔 ; Oral Cavity',
+      '口腔',
+      'Oral Cavity',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ESOPHAGUS =
+    new Section2GHSHazardId(
+      3030055,
+      '食道 ; Esophagus',
+      '食道',
+      'Esophagus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_STOMACH =
+    new Section2GHSHazardId(
+      3030056,
+      '胃 ; Stomach',
+      '胃',
+      'Stomach',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INTESTINE =
+    new Section2GHSHazardId(
+      3030057,
+      '腸管 ; Intestinal Tract',
+      '腸管',
+      'Intestinal Tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SMALL_INTESTINE =
+    new Section2GHSHazardId(
+      3030058,
+      '小腸 ; Small Intestine',
+      '小腸',
+      'Small Intestine',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_DUODENUM =
+    new Section2GHSHazardId(
+      3030059,
+      '十二指腸 ; Duodenum',
+      '十二指腸',
+      'Duodenum',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LARGE_INTESTINE =
+    new Section2GHSHazardId(
+      3030060,
+      '大腸 ; Large Intestine',
+      '大腸',
+      'Large Intestine',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SALIVARY_GLAND =
+    new Section2GHSHazardId(
+      3030061,
+      '唾液腺 ; Salivary Gland',
+      '唾液腺',
+      'Salivary Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SUBMANDIBULAR_GLAND =
+    new Section2GHSHazardId(
+      3030062,
+      '顎下腺 ; Submandibular Gland',
+      '顎下腺',
+      'Submandibular Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PANCREAS =
+    new Section2GHSHazardId(
+      3030063,
+      '膵臓 ; Pancreas',
+      '膵臓',
+      'Pancreas',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OOTH =
+    new Section2GHSHazardId(
+      3030064,
+      '歯; Teeth',
+      '歯',
+      'eeth',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_UMS =
+    new Section2GHSHazardId(
+      3030065,
+      '歯肉; Gums',
+      '歯肉',
+      'ums',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PERIODONTAL_TISSUE =
+    new Section2GHSHazardId(
+      3030066,
+      '歯周組織 ; Periodontal Tissue',
+      '歯周組織',
+      'Periodontal Tissue',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LIVER =
+    new Section2GHSHazardId(
+      3030067,
+      '肝臓 ; Liver',
+      '肝臓',
+      'Liver',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_GALLBLADDER =
+    new Section2GHSHazardId(
+      3030068,
+      '胆嚢 ; Gallbladder',
+      '胆嚢',
+      'Gallbladder',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_URINARY_SYSTEM =
+    new Section2GHSHazardId(
+      3030069,
+      '泌尿器 ; Urinary Organs',
+      '泌尿器',
+      'Urinary Organs',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_KIDNEY =
+    new Section2GHSHazardId(
+      3030070,
+      '腎臓 ; Kidney',
+      '腎臓',
+      'Kidney',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BLADDER =
+    new Section2GHSHazardId(
+      3030071,
+      '膀胱 ; Vesica',
+      '膀胱',
+      'Vesica',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_REPRODUCTIVE_SYSTEM =
+    new Section2GHSHazardId(
+      3030072,
+      '生殖器系 ; Reproductive System',
+      '生殖器系',
+      'Reproductive System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ACCESSORY_REPRODUCTIVE_ORGAN =
+    new Section2GHSHazardId(
+      3030073,
+      '副生殖器 ; Accessory Reproductive Organ',
+      '副生殖器',
+      'Accessory Reproductive Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MALE_REPRODUCTIVE_ORGAN =
+    new Section2GHSHazardId(
+      3030074,
+      '男性生殖器 ; Male Reproductive Organ',
+      '男性生殖器',
+      'Male Reproductive Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_TESTIS =
+    new Section2GHSHazardId(
+      3030075,
+      '精巣 ; Testis',
+      '精巣',
+      'Testis',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_EPIDIDYMIS =
+    new Section2GHSHazardId(
+      3030076,
+      '精巣上体 ; Epididymis',
+      '精巣上体',
+      'Epididymis',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_TESTICULAR_APPENDAGE =
+    new Section2GHSHazardId(
+      3030077,
+      '精巣付属器 ; Testicular Appendage',
+      '精巣付属器',
+      'Testicular Appendage',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PROSTATE =
+    new Section2GHSHazardId(
+      3030078,
+      '前立腺 ; Prostate',
+      '前立腺',
+      'Prostate',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_FEMALE_REPRODUCTIVE_ORGAN =
+    new Section2GHSHazardId(
+      3030079,
+      '女性生殖器 ; Female Reproductive Organ',
+      '女性生殖器',
+      'Female Reproductive Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OVARY =
+    new Section2GHSHazardId(
+      3030080,
+      '卵巣 ; Ovary',
+      '卵巣',
+      'Ovary',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_UTERUS =
+    new Section2GHSHazardId(
+      3030081,
+      '子宮 ; Uterus',
+      '子宮',
+      'Uterus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ENDOCRINE_SYSTEM =
+    new Section2GHSHazardId(
+      3030082,
+      '内分泌系 ; Endocrine System',
+      '内分泌系',
+      'Endocrine System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PITUITARY_GLAND =
+    new Section2GHSHazardId(
+      3030083,
+      '下垂体 ; Pituitary Gland',
+      '下垂体',
+      'Pituitary Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_THYROID_GLAND =
+    new Section2GHSHazardId(
+      3030084,
+      '甲状腺 ; Glandula Thyreoidea',
+      '甲状腺',
+      'Glandula Thyreoidea',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_PARATHYROID_GLAND =
+    new Section2GHSHazardId(
+      3030085,
+      '上皮小体 ; Parathyroid Gland',
+      '上皮小体',
+      'Parathyroid Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_ADRENAL_GLAND =
+    new Section2GHSHazardId(
+      3030086,
+      '副腎 ; Adrenal Gland',
+      '副腎',
+      'Adrenal Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKIN =
+    new Section2GHSHazardId(
+      3030087,
+      '皮膚 ; Skin',
+      '皮膚',
+      'Skin',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKIN_APPENDAGE =
+    new Section2GHSHazardId(
+      3030088,
+      '皮膚付属器 ; Skin Appendages',
+      '皮膚付属器',
+      'Skin Appendages',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BODY_HAIR =
+    new Section2GHSHazardId(
+      3030089,
+      '体毛 ; Body Hair',
+      '体毛',
+      'Body Hair',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_MUSCLE_SYSTEM =
+    new Section2GHSHazardId(
+      3030090,
+      '筋肉系 ; Musclar System',
+      '筋肉系',
+      'Musclar System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CRURAL_MUSCLE =
+    new Section2GHSHazardId(
+      3030091,
+      '下腿筋 ; Crural Muscle',
+      '下腿筋',
+      'Crural Muscle',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKELETAL_MUSCLE =
+    new Section2GHSHazardId(
+      3030092,
+      '骨格筋 ; Skeletal Muscle',
+      '骨格筋',
+      'Skeletal Muscle',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SKELETAL_SYSTEM =
+    new Section2GHSHazardId(
+      3030093,
+      '骨格系 ; Skeletal System',
+      '骨格系',
+      'Skeletal System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_OSSIFICATION_DELAY =
+    new Section2GHSHazardId(
+      3030094,
+      '骨化遅延 ; Delay of Ossification',
+      '骨化遅延',
+      'Delay of Ossification',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_BONE =
+    new Section2GHSHazardId(
+      3030095,
+      '骨 ; Bone',
+      '骨',
+      'Bone',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_JOINT =
+    new Section2GHSHazardId(
+      3030096,
+      '関節 ; Bone Joint',
+      '関節',
+      'Bone Joint',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_SYSTEMIC_TOXICITY =
+    new Section2GHSHazardId(
+      3030097,
+      '全身毒性 ; Systemic Toxicity',
+      '全身毒性',
+      'Systemic Toxicity',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_WHOLE_BODY =
+    new Section2GHSHazardId(
+      3030098,
+      '全身 ; Whole Body',
+      '全身',
+      'Whole Body',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_INHALATION =
+    new Section2GHSHazardId(
+      3030099,
+      '吸入 ; Inhalation',
+      '吸入',
+      'Inhalation',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_WHOLE_BODY_INHALATION =
+    new Section2GHSHazardId(
+      3030100,
+      '全身（吸入） ; Whole body (Inhalation)',
+      '全身（吸入）',
+      'Whole body (Inhalation)',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_RESPIRATORY_TRACT_INHALATION =
+    new Section2GHSHazardId(
+      3030101,
+      '呼吸器（吸入） ; Respiratory Tract (Inhalation)',
+      '呼吸器（吸入）',
+      'Respiratory Tract (Inhalation)',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_LUNG_INHALATION =
+    new Section2GHSHazardId(
+      3030102,
+      '肺（吸入） ; Lung (Inhalation)',
+      '肺（吸入）',
+      'Lung (Inhalation)',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT_IRRITATION =
+    new Section2GHSHazardId(
+      3031000,
+      '気道刺激性 ; Respiratory Tract Irritation',
+      '気道刺激性',
+      'Respiratory Tract Irritation',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_PROPERTIES =
+    new Section2GHSHazardId(
+      3031001,
+      '麻酔性 ; Anesthesia',
+      '麻酔性',
+      'Anesthesia',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_EFFECTS =
+    new Section2GHSHazardId(
+      3031002,
+      '麻酔作用 ; Anesthesia',
+      '麻酔作用',
+      'Anesthesia',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ANESTHETIC_EFFECT =
+    new Section2GHSHazardId(
+      3031003,
+      '麻酔効果 ; Anesthesia Effect',
+      '麻酔効果',
+      'Anesthesia Effect',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MAY_CAUSE_DROWSINESS_OR_DIZZINESS =
+    new Section2GHSHazardId(
+      3031004,
+      '眠気又はめまいのおそれ ; May Cause Drowsiness or Dizziness',
+      '眠気又はめまいのおそれ',
+      'May Cause Drowsiness or Dizziness',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_SYSTEM =
+    new Section2GHSHazardId(
+      3031005,
+      '呼吸器系 ; Respiratory System',
+      '呼吸器系',
+      'Respiratory System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT =
+    new Section2GHSHazardId(
+      3031006,
+      '呼吸器 ; Respiratory apparatus',
+      '呼吸器',
+      'Respiratory apparatus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BRONCHIAL =
+    new Section2GHSHazardId(
+      3031007,
+      '気管支 ; Bronchi',
+      '気管支',
+      'Bronchi',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AIRWAY =
+    new Section2GHSHazardId(
+      3031008,
+      '気道 ; Respiratory tract',
+      '気道',
+      'Respiratory tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_UPPER_AIRWAY =
+    new Section2GHSHazardId(
+      3031009,
+      '上気道 ; Upper respiratory tract',
+      '上気道',
+      'Upper respiratory tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASAL_CAVITY =
+    new Section2GHSHazardId(
+      3031010,
+      '鼻腔 ; Nasal Cavity',
+      '鼻腔',
+      'Nasal Cavity',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASAL_MUCOSA =
+    new Section2GHSHazardId(
+      3031011,
+      '鼻粘膜 ; Nasal Mucosa',
+      '鼻粘膜',
+      'Nasal Mucosa',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASOPHARYNX =
+    new Section2GHSHazardId(
+      3031012,
+      '鼻咽頭 ; Nasopharynx',
+      '鼻咽頭',
+      'Nasopharynx',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NASAL_TISSUE =
+    new Section2GHSHazardId(
+      3031013,
+      '鼻組織 ; Nasal Tissue',
+      '鼻組織',
+      'Nasal Tissue',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LOWER_AIRWAY =
+    new Section2GHSHazardId(
+      3031014,
+      '下気道 ; Lower Respiratory Tract',
+      '下気道',
+      'Lower Respiratory Tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LARYNX =
+    new Section2GHSHazardId(
+      3031015,
+      '喉頭 ; Larynx',
+      '喉頭',
+      'Larynx',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_TRACHEA =
+    new Section2GHSHazardId(
+      3031016,
+      '気管 ; Trachea',
+      '気管',
+      'Trachea',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LUNG =
+    new Section2GHSHazardId(
+      3031017,
+      '肺 ; Lung',
+      '肺',
+      'Lung',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PNEUMOCONIOSIS =
+    new Section2GHSHazardId(
+      3031018,
+      'じん肺 ; Pneumoconiosis',
+      'じん肺',
+      'Pneumoconiosis',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BRAIN =
+    new Section2GHSHazardId(
+      3031019,
+      '脳 ; Brain',
+      '脳',
+      'Brain',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SPINAL_CORD =
+    new Section2GHSHazardId(
+      3031020,
+      '脊髄 ; Spinal Cord',
+      '脊髄',
+      'Spinal Cord',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NERVOUS =
+    new Section2GHSHazardId(
+      3031021,
+      '神経 ; Nervous',
+      '神経',
+      'Nervous',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3031022,
+      '神経系 ; Nervous System',
+      '神経系',
+      'Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CENTRAL_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3031023,
+      '中枢神経系 ; Central Nervous System',
+      '中枢神経系',
+      'Central Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CRANIAL_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3031024,
+      '脳神経系 ; Cranial Nervous System',
+      '脳神経系',
+      'Cranial Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OPTIC_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3031025,
+      '視神経系 ; Optic Nervous System',
+      '視神経系',
+      'Optic Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PERIPHERAL_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3031026,
+      '末梢神経系 ; Peripheral Nervous System',
+      '末梢神経系',
+      'Peripheral Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AUTONOMIC_NERVOUS_SYSTEM =
+    new Section2GHSHazardId(
+      3031027,
+      '自律神経系 ; Autonomic Nervous System',
+      '自律神経系',
+      'Autonomic Nervous System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MOTOR_NERVE =
+    new Section2GHSHazardId(
+      3031028,
+      '運動神経系 ; Motor Nerve',
+      '運動神経系',
+      'Motor Nerve',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SENSORY_ORGAN =
+    new Section2GHSHazardId(
+      3031029,
+      '感覚器 ; Sensory Organ',
+      '感覚器',
+      'Sensory Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_VISUAL_SYSTEM =
+    new Section2GHSHazardId(
+      3031030,
+      '視覚系 ; Visual System',
+      '視覚系',
+      'Visual System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_EYE =
+    new Section2GHSHazardId(
+      3031031,
+      '眼 ; Eyes',
+      '眼',
+      'Eyes',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AMPHIBLESTRODE =
+    new Section2GHSHazardId(
+      3031032,
+      '眼網膜 ; Retina',
+      '眼網膜',
+      'Retina',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_EARING =
+    new Section2GHSHazardId(
+      3031033,
+      '聴覚; Hearing',
+      '聴覚',
+      'earing',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_AUDITORY_SYSTEM =
+    new Section2GHSHazardId(
+      3031034,
+      '聴覚器 ; Auditory Organ',
+      '聴覚器',
+      'Auditory Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLOOD_SYSTEM =
+    new Section2GHSHazardId(
+      3031035,
+      '血液系 ; Blood System',
+      '血液系',
+      'Blood System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLOOD_COAGULATION_SYSTEM =
+    new Section2GHSHazardId(
+      3031036,
+      '血液凝固系 ; Blood Coagulation System',
+      '血液凝固系',
+      'Blood Coagulation System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_HEMATOPOIETIC_SYSTEM =
+    new Section2GHSHazardId(
+      3031037,
+      '造血系 ; Hematopoietic System',
+      '造血系',
+      'Hematopoietic System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLOOD =
+    new Section2GHSHazardId(
+      3031038,
+      '血液 ; Blood',
+      '血液',
+      'Blood',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BONE_MARROW =
+    new Section2GHSHazardId(
+      3031039,
+      '骨髄 ; Bone Marrow',
+      '骨髄',
+      'Bone Marrow',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LYMPHATIC_SYSTEM =
+    new Section2GHSHazardId(
+      3031040,
+      'リンパ系 ; Lymphatic System',
+      'リンパ系',
+      'Lymphatic System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LYMPH_NODE =
+    new Section2GHSHazardId(
+      3031041,
+      'リンパ節 ; Lymph Node',
+      'リンパ節',
+      'Lymph Node',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MESENTERIC_LYMPH_NODES =
+    new Section2GHSHazardId(
+      3031042,
+      '腸間膜リンパ節 ; Mesenteric Lymph Nodes',
+      '腸間膜リンパ節',
+      'Mesenteric Lymph Nodes',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_THYMUS =
+    new Section2GHSHazardId(
+      3031043,
+      '胸腺 ; Thymus',
+      '胸腺',
+      'Thymus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SPLEEN =
+    new Section2GHSHazardId(
+      3031044,
+      '脾臓 ; Spleen',
+      '脾臓',
+      'Spleen',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_IMMUNE_SYSTEM =
+    new Section2GHSHazardId(
+      3031045,
+      '免疫系 ; Immune System',
+      '免疫系',
+      'Immune System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CIRCULATORY_SYSTEM =
+    new Section2GHSHazardId(
+      3031046,
+      '循環器系 ; Circulatory System',
+      '循環器系',
+      'Circulatory System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_HEART =
+    new Section2GHSHazardId(
+      3031047,
+      '心臓 ; Heart',
+      '心臓',
+      'Heart',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CARDIOVASCULAR_SYSTEM =
+    new Section2GHSHazardId(
+      3031048,
+      '心血管系 ; Cardiovascular System',
+      '心血管系',
+      'Cardiovascular System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_VASCULAR_SYSTEM =
+    new Section2GHSHazardId(
+      3031049,
+      '血管系 ; Blood Vascular System',
+      '血管系',
+      'Blood Vascular System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CEREBRAL_BLOOD_VESSEL =
+    new Section2GHSHazardId(
+      3031050,
+      '脳血管 ; Cerebral Vascula',
+      '脳血管',
+      'Cerebral Vascula',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INTERNAL_ORGAN =
+    new Section2GHSHazardId(
+      3031051,
+      '臓器 ; Internal Organ',
+      '臓器',
+      'Internal Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_DIGESTIVE_SYSTEM =
+    new Section2GHSHazardId(
+      3031052,
+      '消化器系 ; Digestive System',
+      '消化器系',
+      'Digestive System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_DIGESTIVE_TRACT =
+    new Section2GHSHazardId(
+      3031053,
+      '消化管 ; Digestive Tract',
+      '消化管',
+      'Digestive Tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ORAL_CAVITY =
+    new Section2GHSHazardId(
+      3031054,
+      '口腔 ; Oral Cavity',
+      '口腔',
+      'Oral Cavity',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ESOPHAGUS =
+    new Section2GHSHazardId(
+      3031055,
+      '食道 ; Esophagus',
+      '食道',
+      'Esophagus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_STOMACH =
+    new Section2GHSHazardId(
+      3031056,
+      '胃 ; Stomach',
+      '胃',
+      'Stomach',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INTESTINE =
+    new Section2GHSHazardId(
+      3031057,
+      '腸管 ; Intestinal Tract',
+      '腸管',
+      'Intestinal Tract',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SMALL_INTESTINE =
+    new Section2GHSHazardId(
+      3031058,
+      '小腸 ; Small Intestine',
+      '小腸',
+      'Small Intestine',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_DUODENUM =
+    new Section2GHSHazardId(
+      3031059,
+      '十二指腸 ; Duodenum',
+      '十二指腸',
+      'Duodenum',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LARGE_INTESTINE =
+    new Section2GHSHazardId(
+      3031060,
+      '大腸 ; Large Intestine',
+      '大腸',
+      'Large Intestine',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SALIVARY_GLAND =
+    new Section2GHSHazardId(
+      3031061,
+      '唾液腺 ; Salivary Gland',
+      '唾液腺',
+      'Salivary Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SUBMANDIBULAR_GLAND =
+    new Section2GHSHazardId(
+      3031062,
+      '顎下腺 ; Submandibular Gland',
+      '顎下腺',
+      'Submandibular Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PANCREAS =
+    new Section2GHSHazardId(
+      3031063,
+      '膵臓 ; Pancreas',
+      '膵臓',
+      'Pancreas',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OOTH =
+    new Section2GHSHazardId(
+      3031064,
+      '歯; Teeth',
+      '歯',
+      'eeth',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_UMS =
+    new Section2GHSHazardId(
+      3031065,
+      '歯肉; Gums',
+      '歯肉',
+      'ums',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PERIODONTAL_TISSUE =
+    new Section2GHSHazardId(
+      3031066,
+      '歯周組織 ; Periodontal Tissue',
+      '歯周組織',
+      'Periodontal Tissue',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LIVER =
+    new Section2GHSHazardId(
+      3031067,
+      '肝臓 ; Liver',
+      '肝臓',
+      'Liver',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_GALLBLADDER =
+    new Section2GHSHazardId(
+      3031068,
+      '胆嚢 ; Gallbladder',
+      '胆嚢',
+      'Gallbladder',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_URINARY_SYSTEM =
+    new Section2GHSHazardId(
+      3031069,
+      '泌尿器 ; Urinary Organs',
+      '泌尿器',
+      'Urinary Organs',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_KIDNEY =
+    new Section2GHSHazardId(
+      3031070,
+      '腎臓 ; Kidney',
+      '腎臓',
+      'Kidney',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BLADDER =
+    new Section2GHSHazardId(
+      3031071,
+      '膀胱 ; Vesica',
+      '膀胱',
+      'Vesica',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_REPRODUCTIVE_SYSTEM =
+    new Section2GHSHazardId(
+      3031072,
+      '生殖器系 ; Reproductive System',
+      '生殖器系',
+      'Reproductive System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ACCESSORY_REPRODUCTIVE_ORGAN =
+    new Section2GHSHazardId(
+      3031073,
+      '副生殖器 ; Accessory Reproductive Organ',
+      '副生殖器',
+      'Accessory Reproductive Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MALE_REPRODUCTIVE_ORGAN =
+    new Section2GHSHazardId(
+      3031074,
+      '男性生殖器 ; Male Reproductive Organ',
+      '男性生殖器',
+      'Male Reproductive Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_TESTIS =
+    new Section2GHSHazardId(
+      3031075,
+      '精巣 ; Testis',
+      '精巣',
+      'Testis',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_EPIDIDYMIS =
+    new Section2GHSHazardId(
+      3031076,
+      '精巣上体 ; Epididymis',
+      '精巣上体',
+      'Epididymis',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_TESTICULAR_APPENDAGE =
+    new Section2GHSHazardId(
+      3031077,
+      '精巣付属器 ; Testicular Appendage',
+      '精巣付属器',
+      'Testicular Appendage',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PROSTATE =
+    new Section2GHSHazardId(
+      3031078,
+      '前立腺 ; Prostate',
+      '前立腺',
+      'Prostate',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_FEMALE_REPRODUCTIVE_ORGAN =
+    new Section2GHSHazardId(
+      3031079,
+      '女性生殖器 ; Female Reproductive Organ',
+      '女性生殖器',
+      'Female Reproductive Organ',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OVARY =
+    new Section2GHSHazardId(
+      3031080,
+      '卵巣 ; Ovary',
+      '卵巣',
+      'Ovary',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_UTERUS =
+    new Section2GHSHazardId(
+      3031081,
+      '子宮 ; Uterus',
+      '子宮',
+      'Uterus',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ENDOCRINE_SYSTEM =
+    new Section2GHSHazardId(
+      3031082,
+      '内分泌系 ; Endocrine System',
+      '内分泌系',
+      'Endocrine System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PITUITARY_GLAND =
+    new Section2GHSHazardId(
+      3031083,
+      '下垂体 ; Pituitary Gland',
+      '下垂体',
+      'Pituitary Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_THYROID_GLAND =
+    new Section2GHSHazardId(
+      3031084,
+      '甲状腺 ; Glandula Thyreoidea',
+      '甲状腺',
+      'Glandula Thyreoidea',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_PARATHYROID_GLAND =
+    new Section2GHSHazardId(
+      3031085,
+      '上皮小体 ; Parathyroid Gland',
+      '上皮小体',
+      'Parathyroid Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_ADRENAL_GLAND =
+    new Section2GHSHazardId(
+      3031086,
+      '副腎 ; Adrenal Gland',
+      '副腎',
+      'Adrenal Gland',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKIN =
+    new Section2GHSHazardId(
+      3031087,
+      '皮膚 ; Skin',
+      '皮膚',
+      'Skin',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKIN_APPENDAGE =
+    new Section2GHSHazardId(
+      3031088,
+      '皮膚付属器 ; Skin Appendages',
+      '皮膚付属器',
+      'Skin Appendages',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BODY_HAIR =
+    new Section2GHSHazardId(
+      3031089,
+      '体毛 ; Body Hair',
+      '体毛',
+      'Body Hair',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_MUSCLE_SYSTEM =
+    new Section2GHSHazardId(
+      3031090,
+      '筋肉系 ; Musclar System',
+      '筋肉系',
+      'Musclar System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_CRURAL_MUSCLE =
+    new Section2GHSHazardId(
+      3031091,
+      '下腿筋 ; Crural Muscle',
+      '下腿筋',
+      'Crural Muscle',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKELETAL_MUSCLE =
+    new Section2GHSHazardId(
+      3031092,
+      '骨格筋 ; Skeletal Muscle',
+      '骨格筋',
+      'Skeletal Muscle',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SKELETAL_SYSTEM =
+    new Section2GHSHazardId(
+      3031093,
+      '骨格系 ; Skeletal System',
+      '骨格系',
+      'Skeletal System',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_OSSIFICATION_DELAY =
+    new Section2GHSHazardId(
+      3031094,
+      '骨化遅延 ; Delay of Ossification',
+      '骨化遅延',
+      'Delay of Ossification',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_BONE =
+    new Section2GHSHazardId(
+      3031095,
+      '骨 ; Bone',
+      '骨',
+      'Bone',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_JOINT =
+    new Section2GHSHazardId(
+      3031096,
+      '関節 ; Bone Joint',
+      '関節',
+      'Bone Joint',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_SYSTEMIC_TOXICITY =
+    new Section2GHSHazardId(
+      3031097,
+      '全身毒性 ; Systemic Toxicity',
+      '全身毒性',
+      'Systemic Toxicity',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_WHOLE_BODY =
+    new Section2GHSHazardId(
+      3031098,
+      '全身 ; Whole Body',
+      '全身',
+      'Whole Body',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_INHALATION =
+    new Section2GHSHazardId(
+      3031099,
+      '吸入 ; Inhalation',
+      '吸入',
+      'Inhalation',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_WHOLE_BODY_INHALATION =
+    new Section2GHSHazardId(
+      3031100,
+      '全身（吸入） ; Whole body (Inhalation)',
+      '全身（吸入）',
+      'Whole body (Inhalation)',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_RESPIRATORY_TRACT_INHALATION =
+    new Section2GHSHazardId(
+      3031101,
+      '呼吸器（吸入） ; Respiratory Tract (Inhalation)',
+      '呼吸器（吸入）',
+      'Respiratory Tract (Inhalation)',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
+  static readonly SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE_LUNG_INHALATION =
+    new Section2GHSHazardId(
+      3031102,
+      '肺（吸入） ; Lung (Inhalation)',
+      '肺（吸入）',
+      'Lung (Inhalation)',
+      Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value
+    );
 
   private constructor(
     readonly value: number,

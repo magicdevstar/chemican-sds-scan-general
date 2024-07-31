@@ -5,9 +5,9 @@
         <td class="content-item-title col-4">UN番号</td>
         <td>
           <SdsSection14Form
-            :isValid.sync="isValid"
-            :isEditing="isEditing"
-            :unNumber="unNumber"
+            :is-valid.sync="isValid"
+            :is-editing="isEditing"
+            :un-number="unNumber"
             @update:unNumber="updateUnNumber"
           />
         </td>
@@ -20,8 +20,9 @@
 import { ref, onMounted } from 'vue';
 
 import SdsSection14Form from '@/views/components/views/sds/SdsSection14Form.vue';
+import { VForm } from 'vuetify/lib/components';
 
-const props = defineProps({
+defineProps({
   unNumber: {
     type: String,
     required: true,
@@ -32,7 +33,7 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const isValid = ref<boolean>(false);
 
 const emits = defineEmits<{

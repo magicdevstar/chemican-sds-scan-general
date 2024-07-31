@@ -38,5 +38,5 @@ export const getTagColor = (colorCode: number) => {
       return '96,125,139';
     default:
       return '0,150,136';
-  };
+  }
 };

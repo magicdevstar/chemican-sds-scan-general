@@ -1,7 +1,12 @@
 import { generalApi } from '@/lib/api/general';
-import { dispatchCheckApiError, dispatchLogOut, MainContext } from '@/store/main/actionsMain';
+import {
+  dispatchCheckApiError,
+  dispatchLogOut,
+  MainContext,
+} from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { SortState } from '@/views/composables/main/general/useSds';
+import { AxiosError } from 'axios';
 
 export const actionGetDynamicList = async (
   context: MainContext,
@@ -15,8 +20,8 @@ export const actionGetDynamicList = async (
       payload.dynamicListId
     );
   } catch (error) {
-    // @ts-ignore
-    await dispatchCheckApiError(context, error);
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
   }
 };
 
@@ -33,11 +38,11 @@ export const actionGetDynamicLists = async (
       context.state.token,
       payload.page,
       payload.limit,
-      payload.showAll,
+      payload.showAll
     );
   } catch (error) {
-    // @ts-ignore
-    await dispatchCheckApiError(context, error);
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
   }
 };
 
@@ -83,7 +88,8 @@ export const actionGetDynamicListResults = async (
     isNew,
   } = payload;
 
-  const safeSortState: SortState | undefined = sortState === null ? undefined : sortState;
+  const safeSortState: SortState | undefined =
+    sortState === null ? undefined : sortState;
 
   try {
     return await generalApi.getDynamicListResults(
@@ -104,19 +110,19 @@ export const actionGetDynamicListResults = async (
       userIdList,
       tagIdList,
       departmentIdList,
-      isNew,
+      isNew
     );
   } catch (error) {
-    // @ts-ignore
-    await dispatchCheckApiError(context, error);
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
   }
 };
 
 export const actionGetExportDynamicListResults = async (
   context: MainContext,
   payload: {
-  dynamicListId: number;
-}
+    dynamicListId: number;
+  }
 ) => {
   try {
     return await generalApi.getExportDynamicListResults(
@@ -124,8 +130,8 @@ export const actionGetExportDynamicListResults = async (
       payload.dynamicListId
     );
   } catch (error) {
-    // @ts-ignore
-    await dispatchCheckApiError(context, error);
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
   }
 };
 
@@ -135,7 +141,8 @@ export const actionRequestDynamicList = async (
     companyName: string;
     description: string;
     law_regulation_text: string[];
-  }) => {
+  }
+) => {
   try {
     const data = {
       company_name: payload.companyName,
@@ -153,29 +160,27 @@ export const actionRequestDynamicList = async (
       });
     }
   } catch (error) {
-    // @ts-ignore
-    await dispatchCheckApiError(context, error);
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
   }
 };
 
 export const actionCreateDynamicList = async (
   context: MainContext,
   payload: {
-    lawRegulationIds: string[],
-    extractionTargets: string[],
-    title: string,
+    lawRegulationIds: string[];
+    extractionTargets: string[];
+    title: string;
     description: string;
-  }) => {
+  }
+) => {
   try {
-    const response = await generalApi.createDynamicList(
-      context.state.token,
-      {
-        law_regulation_ids: payload.lawRegulationIds,
-        extraction_targets: payload.extractionTargets,
-        title: payload.title,
-        description: payload.description
-      }
-    );
+    const response = await generalApi.createDynamicList(context.state.token, {
+      law_regulation_ids: payload.lawRegulationIds,
+      extraction_targets: payload.extractionTargets,
+      title: payload.title,
+      description: payload.description,
+    });
     if (response) {
       commitAddNotification(context, {
         content: 'チェックリストを作成しました',
@@ -183,26 +188,25 @@ export const actionCreateDynamicList = async (
       });
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };
 
 export const actionResumeDynamicLists = async (
   context: MainContext,
   payload: {
-    dynamicListIds: number[],
-  }) => {
+    dynamicListIds: number[];
+  }
+) => {
   try {
-    const response = await generalApi.resumeDynamicLists(
-      context.state.token,
-      {
-        dynamic_list_ids: payload.dynamicListIds,
-      }
-    );
+    const response = await generalApi.resumeDynamicLists(context.state.token, {
+      dynamic_list_ids: payload.dynamicListIds,
+    });
     if (response) {
       commitAddNotification(context, {
         content: 'チェックリストの更新を再開しました',
@@ -210,26 +214,25 @@ export const actionResumeDynamicLists = async (
       });
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };
 
 export const actionSuspendDynamicLists = async (
   context: MainContext,
   payload: {
-    dynamicListIds: number[],
-  }) => {
+    dynamicListIds: number[];
+  }
+) => {
   try {
-    const response = await generalApi.suspendDynamicLists(
-      context.state.token,
-      {
-        dynamic_list_ids: payload.dynamicListIds,
-      }
-    );
+    const response = await generalApi.suspendDynamicLists(context.state.token, {
+      dynamic_list_ids: payload.dynamicListIds,
+    });
     if (response) {
       commitAddNotification(context, {
         content: 'チェックリストの更新を停止しました',
@@ -237,10 +240,11 @@ export const actionSuspendDynamicLists = async (
       });
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };

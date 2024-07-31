@@ -1,14 +1,14 @@
 <template>
-  <v-form :value="isValidForm" @input="updateIsValidForm" ref="formRef">
+  <v-form ref="formRef" :value="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">Email</p>
     <v-text-field
       :value="email"
-      @input="updateEmail"
       :rules="[requiredEn]"
       name="email"
       type="text"
       outlined
       dense
+      @input="updateEmail"
     />
 
     <p class="mb-0">Name</p>
@@ -16,36 +16,36 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          @input="updateLastName"
           :rules="[requiredEn]"
           label="Last Name"
           name="lastName"
           type="text"
           outlined
           dense
+          @input="updateLastName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          @input="updateFirstName"
           :rules="[requiredEn]"
           label="First Name"
           name="firstName"
           type="text"
           outlined
           dense
+          @input="updateFirstName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="middleName"
-          @input="updateMiddleName"
           label="Middle Name"
           name="middleName"
           type="text"
           outlined
           dense
+          @input="updateMiddleName"
         />
       </v-col>
     </v-row>
@@ -53,12 +53,12 @@
     <p class="mb-0">Company Name</p>
     <v-text-field
       :value="companyName"
-      @input="updateCompanyName"
       :rules="[requiredEn, isCompanyNameEn]"
       name="companyName"
       type="text"
       outlined
       dense
+      @input="updateCompanyName"
     />
 
     <p class="mb-0">
@@ -66,12 +66,12 @@
     </p>
     <v-text-field
       :value="department"
-      @input="updateDepartment"
       :rules="[requiredEn, isDepartmentNameEn]"
       name="department"
       type="text"
       outlined
       dense
+      @input="updateDepartment"
     />
 
     <p class="mb-0">
@@ -79,23 +79,23 @@
     </p>
     <v-text-field
       :value="position"
-      @input="updatePosition"
       :rules="[requiredEn, isPositionNameEn]"
       name="position"
       type="text"
       outlined
       dense
+      @input="updatePosition"
     />
 
     <p class="mb-0">Phone</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       name="phone"
       type="text"
       :rules="[requiredEn, phoneNumberEn]"
       outlined
       dense
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
   </v-form>
 </template>
