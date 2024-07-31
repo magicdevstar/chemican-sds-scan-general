@@ -337,7 +337,7 @@
                 :value="statusId"
                 :items="statusList"
                 label="ステータス"
-                :disabled="!readHasAdminAccess(store)"
+                disabled
                 @input="updateStatusId"
               />
             </div>
@@ -395,8 +395,6 @@ import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { formatToDate, formatToDateTime } from '@/lib/formatter';
-import store from '@/store';
-import { readHasAdminAccess } from '@/store/main/getters';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
