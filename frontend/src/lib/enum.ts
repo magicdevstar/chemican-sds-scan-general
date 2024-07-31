@@ -154,8 +154,18 @@ export class StatusId {
     '2次入力完了',
     '分析完了'
   );
-  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可', '分析不可');
-  static readonly ERROR_RECONFIRMATION = new StatusId(91000, '要確認', '要確認', '要確認');
+  static readonly ERROR = new StatusId(
+    90000,
+    '分析不可',
+    '分析不可',
+    '分析不可'
+  );
+  static readonly ERROR_RECONFIRMATION = new StatusId(
+    91000,
+    '要確認',
+    '要確認',
+    '要確認'
+  );
 
   private constructor(
     readonly value: number,
@@ -194,17 +204,22 @@ export class StatusId {
   }
 
   static secondCheckDoneToCompletedValues(): Array<number> {
-    return [
-      StatusId.SECOND_CHECK_DONE.value,
-    ];
+    return [StatusId.SECOND_CHECK_DONE.value];
   }
 
   static getDropdownOptions(): Array<StatusId> {
     if (this._valuesCopy === null) {
       this._valuesCopy = StatusId._values
-      .filter(
-        (status) => status.value !== StatusId.DEFAULT.value) // DEFAULT を除外
-        .map(status => new StatusId(status.value, status.text, status.adminText, status.groupId));
+        .filter((status) => status.value !== StatusId.DEFAULT.value) // DEFAULT を除外
+        .map(
+          (status) =>
+            new StatusId(
+              status.value,
+              status.text,
+              status.adminText,
+              status.groupId
+            )
+        );
     }
     return this._valuesCopy;
   }

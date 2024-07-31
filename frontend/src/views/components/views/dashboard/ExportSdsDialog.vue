@@ -159,9 +159,7 @@ const exportSelectedSds = async (
     companyId: store.state.main.company.uuid,
     exportType: exportType,
     exportCharacterCode: exportCharacterCode,
-    statusIdList: [
-      StatusId.SECOND_CHECK_DONE.value,
-    ],
+    statusIdList: [StatusId.SECOND_CHECK_DONE.value],
     sdsUuidList,
   });
   if (res && res.data) {

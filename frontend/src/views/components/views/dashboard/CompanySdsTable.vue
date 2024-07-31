@@ -503,9 +503,7 @@ const headers = [
   },
 ];
 
-const statusIdList = [
-  StatusId.SECOND_CHECK_DONE.value,
-];
+const statusIdList = [StatusId.SECOND_CHECK_DONE.value];
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],

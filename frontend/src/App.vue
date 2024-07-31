@@ -57,9 +57,7 @@ const exportToExcel = async (): Promise<void> => {
   isExporting.value = true;
   const res = await dispatchGetCompanySdsesAsExcel(store, {
     companyId: store.state.main.company.uuid,
-    statusIdList: [
-      StatusId.SECOND_CHECK_DONE.value,
-    ],
+    statusIdList: [StatusId.SECOND_CHECK_DONE.value],
     exportType: 'normal',
   });
   if (res && res.data) {
