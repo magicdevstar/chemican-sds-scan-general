@@ -59,8 +59,6 @@ const exportToExcel = async (): Promise<void> => {
     companyId: store.state.main.company.uuid,
     statusIdList: [
       StatusId.SECOND_CHECK_DONE.value,
-      StatusId.PROCESSED.value,
-      StatusId.COMPLETED.value,
     ],
     exportType: 'normal',
   });

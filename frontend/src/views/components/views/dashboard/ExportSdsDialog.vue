@@ -164,8 +164,6 @@ const exportSelectedSds = async (
     exportCharacterCode: exportCharacterCode,
     statusIdList: [
       StatusId.SECOND_CHECK_DONE.value,
-      StatusId.PROCESSED.value,
-      StatusId.COMPLETED.value,
     ],
     sdsUuidList,
   });
