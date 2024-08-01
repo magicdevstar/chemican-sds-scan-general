@@ -113,7 +113,7 @@
                     v-if="filterCriteria.pdfName"
                     close
                     small
-                    class="mr-2
+                    class="mr-2"
                     @click:close="removePdfName()"
                   >
                     SDS名:

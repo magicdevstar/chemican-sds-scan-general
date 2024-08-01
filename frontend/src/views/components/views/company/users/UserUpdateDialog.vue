@@ -12,7 +12,7 @@
         <v-card-text class="mt-2">
           <CompanyUserForm
             ref="formRef"
-            :userForm="userForm"
+            :user-form="userForm"
             is-edit
             :selectable-departments="selectableDepartments"
             @update:userForm="updateUserForm($event)"

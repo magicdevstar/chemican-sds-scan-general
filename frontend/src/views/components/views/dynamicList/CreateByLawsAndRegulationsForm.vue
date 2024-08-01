@@ -63,9 +63,7 @@
       <div class="input-area">
         <div class="mb-6">タイトルと概要を記入してください</div>
         <div>
-          <div class="black--text font-weight-bold font-size-12">
-            タイトル
-          </div>
+          <div class="black--text font-weight-bold font-size-12">タイトル</div>
           <v-text-field
             v-model="title"
             :rules="[required]"
@@ -111,9 +109,7 @@
           </div>
         </div>
         <div class="extraction-target-area">
-          <div class="black--text font-weight-bold font-size-12">
-            詳細条件
-          </div>
+          <div class="black--text font-weight-bold font-size-12">詳細条件</div>
           <div>
             <ul class="px-1">
               <li v-for="target in extractionTargets" :key="target">
@@ -128,7 +124,9 @@
         <div>{{ title }}</div>
       </div>
       <div class="mb-6">
-        <div class="text-subtitle-1 black--text font-weight-bold font-size-12">概要</div>
+        <div class="text-subtitle-1 black--text font-weight-bold font-size-12">
+          概要
+        </div>
         <div class="description">{{ description }}</div>
       </div>
     </div>
