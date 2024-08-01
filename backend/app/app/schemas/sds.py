@@ -20,7 +20,7 @@ from .tag import TagBase, TagWithSds
 # Shared properties
 class SdsBase(BaseSchema):
     name: str
-    updated_by: str
+    updated_by: Optional[str] = None
     note: str
     admin_note: str
     status_id: int
@@ -165,7 +165,7 @@ class SdsForUser(BaseSchema):
     tags: Optional[List[Tag]] = None
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
-    updated_by: str
+    updated_by: Optional[str] = None
     note: str
     status_id: int
     sds_products: List[SdsProductForUser]
