@@ -52,7 +52,7 @@
               ></v-radio>
             </v-radio-group>
           </div>
-          <div v-if="exportType==='simple'">
+          <div v-if="exportType === 'simple'">
             <p class="mb-0 font-weight-bold">エクスポート文字コード</p>
             <v-radio-group
               row
@@ -61,10 +61,7 @@
               @change="updateExportCharacterCode"
             >
               <v-radio value="utf-8" label="UTF-8"></v-radio>
-              <v-radio
-                value="shift-jis"
-                label="Shift-JIS"
-              ></v-radio>
+              <v-radio value="shift-jis" label="Shift-JIS"></v-radio>
             </v-radio-group>
           </div>
         </v-form>
@@ -162,9 +159,7 @@ const exportSelectedSds = async (
     companyId: store.state.main.company.uuid,
     exportType: exportType,
     exportCharacterCode: exportCharacterCode,
-    statusIdList: [
-      StatusId.SECOND_CHECK_DONE.value,
-    ],
+    statusIdList: [StatusId.SECOND_CHECK_DONE.value],
     sdsUuidList,
   });
   if (res && res.data) {
@@ -199,7 +194,11 @@ const handleExportAction = () => {
     });
     return;
   }
-  exportSelectedSds(exportTarget.value, exportType.value, exportCharacterCode.value);
+  exportSelectedSds(
+    exportTarget.value,
+    exportType.value,
+    exportCharacterCode.value
+  );
   emits('closeDialog');
   exportTarget.value = undefined;
   exportType.value = undefined;

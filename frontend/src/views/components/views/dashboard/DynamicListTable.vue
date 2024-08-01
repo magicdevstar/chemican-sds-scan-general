@@ -8,9 +8,9 @@
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
+      :footer-props="footerProps"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
-      :footer-props="footerProps"
     >
       <template #[`header.check`]>
         <v-simple-checkbox
@@ -19,10 +19,13 @@
           @input="handleClickAllCheck"
         />
       </template>
-      <template v-slot:item="{ item }">
+      <template #item="{ item }">
         <tr
+          :class="{
+            'pointer-cursor': item.total !== 0,
+            disabled: !item.is_query_ready,
+          }"
           @click="item.total !== 0 ? navigate(item.id) : null"
-          :class="{ 'pointer-cursor': item.total !== 0, 'disabled': !item.is_query_ready }"
         >
           <td
             :style="{
@@ -30,9 +33,11 @@
             }"
           >
             <v-simple-checkbox
-              :value="!!selectedDynamicLists.find(list => list.id === item.id)"
-              @input="handleCheckDynamicLists(item, $event)"
               v-if="item.is_query_ready"
+              :value="
+                !!selectedDynamicLists.find((list) => list.id === item.id)
+              "
+              @input="handleCheckDynamicLists(item, $event)"
             />
           </td>
           <td
@@ -82,9 +87,19 @@
           >
             <div>{{ formatToDate(item.updated_at) }}</div>
             <div>
-              <v-chip v-if="!item.is_query_ready" class="chip" outlined small>作成中</v-chip>
-              <v-chip v-else-if="item.suspended_at !== null" class="chip" color="error" small>更新中止</v-chip>
-              <v-chip v-else color="primary" class="chip" small>作成済み</v-chip>
+              <v-chip v-if="!item.is_query_ready" class="chip" outlined small
+                >作成中</v-chip
+              >
+              <v-chip
+                v-else-if="item.suspended_at !== null"
+                class="chip"
+                color="error"
+                small
+                >更新中止</v-chip
+              >
+              <v-chip v-else color="primary" class="chip" small
+                >作成済み</v-chip
+              >
             </div>
           </td>
           <td
@@ -97,7 +112,7 @@
           </td>
         </tr>
       </template>
-      <template v-slot:footer.page-text>
+      <template #footer.page-text>
         <v-select
           label="ページ選択"
           :items="pageSelectItems"
@@ -132,7 +147,7 @@ export interface DynamicList {
 const props = defineProps({
   dynamicLists: {
     type: Array as PropType<Array<DynamicList>>,
-    default: [],
+    default: () => [],
   },
   total: {
     type: Number,
@@ -152,6 +167,7 @@ const props = defineProps({
   },
   selectedDynamicLists: {
     type: Array as PropType<DynamicList[]>,
+    default: () => [],
   },
 });
 
@@ -163,29 +179,45 @@ const emits = defineEmits<{
 }>();
 
 const isAllChecked = computed(() => {
-  if (!props.dynamicLists || props.dynamicLists.length === 0 || !props.selectedDynamicLists) {
+  if (
+    !props.dynamicLists ||
+    props.dynamicLists.length === 0 ||
+    !props.selectedDynamicLists
+  ) {
     return false;
   }
-  return props.selectedDynamicLists.length === props.dynamicLists.filter(item => item.is_query_ready).length;
+  return (
+    props.selectedDynamicLists.length ===
+    props.dynamicLists.filter((item) => item.is_query_ready).length
+  );
 });
 
 const isIndeterminate = computed(() => {
   if (!props.dynamicLists || !props.selectedDynamicLists) {
     return false;
   }
-  return props.selectedDynamicLists.length > 0 && props.selectedDynamicLists.length < props.dynamicLists.filter(item => item.is_query_ready).length;
+  return (
+    props.selectedDynamicLists.length > 0 &&
+    props.selectedDynamicLists.length <
+      props.dynamicLists.filter((item) => item.is_query_ready).length
+  );
 });
 
 const handleClickAllCheck = (checked: boolean) => {
   if (checked) {
-    emits('updateSelectedDynamicLists', props.dynamicLists.filter(item => item.is_query_ready));
+    emits(
+      'updateSelectedDynamicLists',
+      props.dynamicLists.filter((item) => item.is_query_ready)
+    );
     return;
   }
   emits('updateSelectedDynamicLists', []);
 };
 
 const handleCheckDynamicLists = (item: DynamicList, checked: boolean) => {
-  const newValue = checked ? [...props.selectedDynamicLists, item] : props.selectedDynamicLists.filter(list => list.id !== item.id);
+  const newValue = checked
+    ? [...props.selectedDynamicLists, item]
+    : props.selectedDynamicLists.filter((list) => list.id !== item.id);
   emits('updateSelectedDynamicLists', newValue);
 };
 
@@ -257,6 +289,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
   );
 });
 </script>
+
 <style lang="scss" scoped>
 .transparent-table {
   background: transparent !important;

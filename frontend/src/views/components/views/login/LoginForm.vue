@@ -2,27 +2,27 @@
   <v-form v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
-      @input="updateEmail"
       :rules="[required]"
       name="login"
       type="text"
       data-cy="email-input"
       outlined
       dense
+      @input="updateEmail"
     />
     <p class="mb-0">パスワード</p>
     <v-text-field
-      @input="updatePassword"
+      id="password"
       :rules="[required, isRightLengthPasswordForLogin]"
       name="password"
-      id="password"
       data-cy="password-input"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-      @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
       :hint="passwordHintForLogin"
       outlined
       dense
+      @input="updatePassword"
+      @click:append="showPassword = !showPassword"
     />
   </v-form>
 </template>
@@ -38,7 +38,7 @@ export interface LoginFormData {
   password: string;
 }
 
-const props = defineProps({
+defineProps({
   email: {
     type: String,
     required: true,

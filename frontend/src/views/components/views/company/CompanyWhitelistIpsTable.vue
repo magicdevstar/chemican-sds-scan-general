@@ -9,30 +9,26 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="whitelist_ip in whitelist_ips" :key="whitelist_ip.ip_address">
-        <td>{{ whitelist_ip.ip_address }}</td>
-        <td>{{ whitelist_ip.name }}</td>
-        <td>{{ formatDate(whitelist_ip.created_at) }}</td>
+      <tr v-for="whitelistIp in whitelistIps" :key="whitelistIp.ipAddress">
+        <td>{{ whitelistIp.ipAddress }}</td>
+        <td>{{ whitelistIp.name }}</td>
+        <td>{{ formatDate(whitelistIp.created_at) }}</td>
         <td>
-          <v-dialog
-            v-model="dialog"
-            width="500"
-            :retain-focus="false"
-          >
-            <template v-slot:activator="dialogActivator">
+          <v-dialog v-model="dialog" width="500" :retain-focus="false">
+            <template #activator="dialogActivator">
               <v-tooltip bottom>
-                <template v-slot:activator="tooltipActivator">
+                <template #activator="tooltipActivator">
                   <v-btn
                     :disabled="!hasPermission(P.ALLOWED_IP_ADDRESS_DELETE)"
                     class="ma-2"
                     icon
                     x-small
                     color="error"
-                    v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
                     v-bind="{
                       ...tooltipActivator.attrs,
                       ...dialogActivator.attrs,
                     }"
+                    v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
                   >
                     <v-icon>mdi-delete</v-icon>
                   </v-btn>
@@ -54,7 +50,7 @@
                 <v-btn
                   color="error"
                   text
-                  @click="deleteCompanyWhitelistIp(whitelist_ip.ip_address)"
+                  @click="deleteCompanyWhitelistIp(whitelistIp.ipAddress)"
                 >
                   削除する
                 </v-btn>
@@ -76,15 +72,14 @@ import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
-
 export interface WhitelistIp {
-  ip_address: string;
+  ipAddress: string;
   name: string;
   created_at: string;
 }
 
 defineProps({
-  whitelist_ips: {
+  whitelistIps: {
     type: Array as PropType<Array<WhitelistIp>>,
     default: () => [],
     required: true,
@@ -93,9 +88,8 @@ defineProps({
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-
 const emits = defineEmits<{
-  (e: 'deleteCompanyWhitelistIp', ip_address: string): void;
+  (e: 'deleteCompanyWhitelistIp', ipAddress: string): void;
 }>();
 
 const formatDate = (dateTime: string): string => {
@@ -103,8 +97,8 @@ const formatDate = (dateTime: string): string => {
 };
 
 const dialog = ref<boolean>(false);
-const deleteCompanyWhitelistIp = (ip_address: string): void => {
+const deleteCompanyWhitelistIp = (ipAddress: string): void => {
   dialog.value = false;
-  emits('deleteCompanyWhitelistIp', ip_address);
+  emits('deleteCompanyWhitelistIp', ipAddress);
 };
 </script>

@@ -22,15 +22,10 @@
             {{ formatByteToMB(file.size) }} MB
           </td>
           <td>
-            <v-icon @click.stop="$emit('addTag', file)"
-              >mdi-server-plus</v-icon
-            >
+            <v-icon @click.stop="$emit('addTag', file)">mdi-server-plus</v-icon>
           </td>
           <td>
-            <v-chip
-              v-for="tag in file.tags"
-              :key="tag.id"
-            >
+            <v-chip v-for="tag in file.tags" :key="tag.id">
               {{ tag.name }}
             </v-chip>
           </td>
@@ -42,13 +37,12 @@
 
 <script setup lang="ts">
 import { PropType } from 'vue';
-
 import { formatByteToMB } from '@/lib/formatter';
 import { TagResponse } from '@/interfaces/model/general/tag';
 
 export interface UploadFile {
   lastModified: number;
-  lastModifiedDate: Object;
+  lastModifiedDate: unknown;
   name: string;
   size: number;
   type: string;
@@ -59,10 +53,10 @@ interface FileWithTag extends File {
   tags: TagResponse[];
 }
 
-const props = defineProps({
+defineProps({
   files: {
     type: Array as PropType<Array<FileWithTag>>,
-    default: [],
+    default: () => [],
   },
 });
 </script>

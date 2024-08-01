@@ -1,7 +1,7 @@
 <template>
   <v-form
-    v-model="isValidForm"
     ref="form"
+    v-model="isValidForm"
     lazy-validation
     @input="updateIsValidForm"
   >
@@ -9,55 +9,54 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          @input="updateLastName"
           :rules="[required]"
           label="姓"
           name="lastName"
           type="text"
           outlined
           dense
+          @input="updateLastName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          @input="updateFirstName"
           :rules="[required]"
           label="名"
           name="firstName"
           type="text"
           outlined
           dense
+          @input="updateFirstName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="middleName"
-          @input="updateMiddleName"
           label="ミドルネーム"
           name="middleName"
           type="text"
           outlined
           dense
+          @input="updateMiddleName"
         />
       </v-col>
     </v-row>
 
     <v-text-field
       :value="email"
-      @input="updateEmail"
       :rules="[required]"
       name="email"
       label="メールアドレス"
       type="text"
       outlined
       dense
+      @input="updateEmail"
     />
 
     <v-autocomplete
       :items="selectableDepartments"
       :value="departments"
-      @input="updateDepartments"
       label="部署"
       dense
       outlined
@@ -65,28 +64,29 @@
       item-value="uuid"
       multiple
       return-object
+      @input="updateDepartments"
     ></v-autocomplete>
 
     <v-text-field
       :value="position"
-      @input="updatePosition"
       :rules="[isPositionName]"
       name="position"
       label="役職"
       type="text"
       outlined
       dense
+      @input="updatePosition"
     />
 
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       name="phone"
       label="電話番号"
       type="text"
       :rules="[phoneNumber]"
       outlined
       dense
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
     <v-text-field
@@ -108,14 +108,9 @@ import { Department } from '@/interfaces/model/general/department';
 import { Role } from '@/interfaces/api/general/user';
 import { RoleId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import {
-  required,
-  phoneNumber,
-  isCompanyName,
-  isPositionName,
-} from '@/lib/rule';
+import { required, phoneNumber, isPositionName } from '@/lib/rule';
 
-const props = defineProps<{
+defineProps<{
   firstName: string;
   lastName: string;
   middleName: string;

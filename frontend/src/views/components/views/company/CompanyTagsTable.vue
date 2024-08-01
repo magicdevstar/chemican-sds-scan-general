@@ -9,14 +9,15 @@
     <tbody class="align-center">
       <tr v-for="(tag, index) in tags" :key="index">
         <td>
-            <template>
-              <v-icon color="primary" small>
-                mdi-tag
-              </v-icon>
-            </template>
-            <v-chip :style="{ backgroundColor: `rgba(${chipColor(tag.color)}, 0.24)`, color: `rgba(${chipColor(tag.color)}, 1)` }">
-              {{ tag.name }}
-            </v-chip>
+          <v-icon color="primary" small> mdi-tag </v-icon>
+          <v-chip
+            :style="{
+              backgroundColor: `rgba(${chipColor(tag.color)}, 0.24)`,
+              color: `rgba(${chipColor(tag.color)}, 1)`,
+            }"
+          >
+            {{ tag.name }}
+          </v-chip>
         </td>
         <td>
           <div class="d-flex align-center justify-end">
@@ -25,21 +26,21 @@
               width="500"
               :retain-focus="false"
             >
-            <template v-slot:activator="dialogEditor">
+              <template #activator="dialogEditor">
                 <v-tooltip bottom>
-                  <template v-slot:activator="tooltipEditor">
+                  <template #activator="tooltipEditor">
                     <v-btn
                       :disabled="!hasPermission(P.TAG_EDIT)"
                       class="ma-2"
                       icon
                       x-small
                       color="primary"
-                      v-on="{ ...tooltipEditor.on, ...dialogEditor.on }"
-                      @click="openUpdateDialog(index)"
                       v-bind="{
                         ...tooltipEditor.attrs,
                         ...dialogEditor.attrs,
                       }"
+                      v-on="{ ...tooltipEditor.on, ...dialogEditor.on }"
+                      @click="openUpdateDialog(index)"
                     >
                       <v-icon>mdi-square-edit-outline</v-icon>
                     </v-btn>
@@ -54,7 +55,14 @@
                 <v-divider></v-divider>
                 <v-card-text>
                   <div class="tag-display">
-                    <v-chip :style="{ backgroundColor: `rgba(${chipColor(selectedColor)}, 0.24)`, color: `rgba(${chipColor(selectedColor)}, 1)` }">
+                    <v-chip
+                      :style="{
+                        backgroundColor: `rgba(${chipColor(
+                          selectedColor
+                        )}, 0.24)`,
+                        color: `rgba(${chipColor(selectedColor)}, 1)`,
+                      }"
+                    >
                       {{ editTagName }}
                     </v-chip>
                   </div>
@@ -68,14 +76,14 @@
                     <span>カラー</span>
                     <v-row>
                       <v-col
-                        v-for="(color, index) in colors"
+                        v-for="(color, cIndex) in colors"
                         :key="color"
                         class="d-flex justify-center"
                       >
                         <v-btn
                           :style="{ backgroundColor: color }"
                           class="color-btn"
-                          @click="selectColor(index+1)"
+                          @click="selectColor(cIndex + 1)"
                         ></v-btn>
                       </v-col>
                     </v-row>
@@ -83,11 +91,7 @@
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <v-btn
-                    color="cancel"
-                    text
-                    @click="closeUpdateDialog(index)"
-                  >
+                  <v-btn color="cancel" text @click="closeUpdateDialog(index)">
                     キャンセル
                   </v-btn>
                   <v-btn
@@ -99,28 +103,27 @@
                   </v-btn>
                 </v-card-actions>
               </v-card>
-
             </v-dialog>
             <v-dialog
               :value="tag.deleteDialog"
               width="500"
               :retain-focus="false"
             >
-              <template v-slot:activator="dialogActivator">
+              <template #activator="dialogActivator">
                 <v-tooltip bottom>
-                  <template v-slot:activator="tooltipActivator">
+                  <template #activator="tooltipActivator">
                     <v-btn
                       :disabled="!hasPermission(P.TAG_DELETE)"
                       class="ma-2"
                       icon
                       x-small
                       color="error"
-                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
-                      @click="openDelteDialog(index)"
                       v-bind="{
                         ...tooltipActivator.attrs,
                         ...dialogActivator.attrs,
                       }"
+                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
+                      @click="openDelteDialog(index)"
                     >
                       <v-icon>mdi-delete</v-icon>
                     </v-btn>
@@ -156,24 +159,6 @@
   </v-simple-table>
 </template>
 
-<style scoped>
-  .color-btn {
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    border-radius: 4px !important; /* Remove border radius to make them square */
-    margin: 0px !important;
-    padding: 0px !important;
-    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2) !important; /* Add shadow for better appearance */
-  }
-
-  .tag-display {
-    display: flex;
-    margin: 16px;
-  }
-
-</style>
-
 <script setup lang="ts">
 import { PropType, ref } from 'vue';
 import { required } from '@/lib/rule';
@@ -194,13 +179,30 @@ const props = defineProps({
 const editTagName = ref('');
 const selectedColor = ref(0);
 
-const selectColor = (index : number): void => {
+const selectColor = (index: number): void => {
   selectedColor.value = index;
 };
 
-const colors = [ '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#1976D2', 
-        '#0288D1', '#00838F', '#00796B', '#2E7D32', '#689F38', '#AFB42B',
-        '#FDD835', '#FFB300', '#F57C00', '#FF5722', '#795548', '#607D8B'];
+const colors = [
+  '#F44336',
+  '#E91E63',
+  '#9C27B0',
+  '#673AB7',
+  '#3F51B5',
+  '#1976D2',
+  '#0288D1',
+  '#00838F',
+  '#00796B',
+  '#2E7D32',
+  '#689F38',
+  '#AFB42B',
+  '#FDD835',
+  '#FFB300',
+  '#F57C00',
+  '#FF5722',
+  '#795548',
+  '#607D8B',
+];
 
 const emits = defineEmits<{
   (e: 'updateCompanyTag', id: number, name: string, color: number): void;
@@ -248,7 +250,7 @@ const deleteCompanyTag = (id: number): void => {
 const submitUpdate = (id, index) => {
   emits('updateCompanyTag', id, editTagName.value, selectedColor.value);
   closeUpdateDialog(index);
-}
+};
 
 const chipColor = (colorCode: number): string => {
   switch (colorCode) {
@@ -292,5 +294,21 @@ const chipColor = (colorCode: number): string => {
       return '0,150,136';
   }
 };
-
 </script>
+
+<style scoped>
+.color-btn {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  border-radius: 4px !important; /* Remove border radius to make them square */
+  margin: 0px !important;
+  padding: 0px !important;
+  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2) !important; /* Add shadow for better appearance */
+}
+
+.tag-display {
+  display: flex;
+  margin: 16px;
+}
+</style>

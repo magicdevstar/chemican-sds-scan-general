@@ -1,9 +1,5 @@
 <template>
-  <v-form
-    :value="isValid"
-    @input="updateIsValid"
-    ref="form"
-  >
+  <v-form ref="form" :value="isValid" @input="updateIsValid">
     <v-container class="px-5 mt-5">
       <v-row>
         <v-col>
@@ -11,10 +7,10 @@
             :readonly="!isEditing"
             :rules="[required]"
             :value="materialName"
-            @input="updateMaterialName"
             label="化学物質名 / Chemical Name"
             outlined
             hide-details
+            @input="updateMaterialName"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -26,7 +22,6 @@
             :rules="[isNumberAndAlphabetsAndHyphenArray]"
             :items="textFormList"
             :disabled="!materialName"
-            @change="updateCas"
             item-text="text"
             item-value="value"
             hide-details
@@ -36,6 +31,7 @@
             chips
             small-chips
             deletable-chips
+            @change="updateCas"
           />
         </v-col>
       </v-row>
@@ -46,7 +42,6 @@
             :rules="[requiredSelection]"
             :items="textFormList"
             :value="encsNumberValue(encsNumber)"
-            @change="updateEncsNumber"
             item-text="text"
             item-value="value"
             outlined
@@ -56,6 +51,7 @@
             deletable-chips
             label="官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number"
             hide-details
+            @change="updateEncsNumber"
           />
         </v-col>
       </v-row>
@@ -66,7 +62,6 @@
             :rules="[requiredSelection]"
             :items="textFormList"
             :value="ishlNumberValue(ishlNumber)"
-            @change="updateIshlNumber"
             item-text="text"
             item-value="value"
             outlined
@@ -76,6 +71,7 @@
             deletable-chips
             label="官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number"
             hide-details
+            @change="updateIshlNumber"
           />
         </v-col>
       </v-row>
@@ -83,20 +79,20 @@
         <v-col>
           <v-checkbox
             v-model="isMaterialConcentrationSecret"
-            @change="updateConcentrationSecret"
             label="含有量が非公開または不明の場合はチェック"
             color="primary"
+            @change="updateConcentrationSecret"
           />
         </v-col>
       </v-row>
-      <v-row style="margin-top: 0px;">
-        <v-col style="padding-top: 0px;">
+      <v-row style="margin-top: 0px">
+        <v-col style="padding-top: 0px">
           <v-checkbox
-            style="margin-top: 0px"
             v-model="isNotStated"
-            @change="updateisStated"
+            style="margin-top: 0px"
             label="SDS記載なし"
             color="primary"
+            @change="updateisStated"
           />
         </v-col>
       </v-row>
@@ -107,11 +103,11 @@
             :rules="[required]"
             :items="concentrationInequalityList"
             :value="concentrationInequalitySign"
-            @input="updateConcentrationInequalitySign"
             name="concentrationInequality"
             label="重量%・含有割合・含有量・濃度 / Concentration・Content %"
             outlined
             hide-details
+            @input="updateConcentrationInequalitySign"
           />
         </v-col>
         <v-col v-if="showInequalityMin(concentrationInequalitySign)">
@@ -119,12 +115,16 @@
             :readonly="!isEditing"
             :rules="[isFloat]"
             :value="concentrationMin"
-            @input="updateConcentrationMin"
             outlined
             type="number"
             hide-details
             :label="concentrationInequalitySign == 1 ? '値' : '最小値'"
-            :suffix="concentrationUnit + ' ' + inequalityMin(concentrationInequalitySign)"
+            :suffix="
+              concentrationUnit +
+              ' ' +
+              inequalityMin(concentrationInequalitySign)
+            "
+            @input="updateConcentrationMin"
           ></v-text-field>
         </v-col>
         <v-col v-if="showInequalityMax(concentrationInequalitySign)">
@@ -132,12 +132,16 @@
             :readonly="!isEditing"
             :rules="[isFloat]"
             :value="concentrationMax"
-            @input="updateConcentrationMax"
             outlined
             type="number"
             hide-details
             label="最大値"
-            :suffix="concentrationUnit + ' ' + inequalityMax(concentrationInequalitySign)"
+            :suffix="
+              concentrationUnit +
+              ' ' +
+              inequalityMax(concentrationInequalitySign)
+            "
+            @input="updateConcentrationMax"
           ></v-text-field>
         </v-col>
         <v-col>
@@ -146,10 +150,10 @@
             :items="concentrationUnitList"
             :rules="[required]"
             :value="concentrationUnit"
-            @change="updateConcentrationUnit"
             label="単位"
             outlined
             hide-details
+            @change="updateConcentrationUnit"
           />
         </v-col>
       </v-row>
@@ -158,26 +162,23 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, onMounted, reactive, ref, watch } from 'vue';
+import { PropType, onMounted, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { SdsSection3Cas } from '@/interfaces/model/general/sds';
 import {
-SdsSection3Cas,
-SdsSection3Material,
-} from '@/interfaces/model/general/sds';
-import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
-import {
-concentrationInequalityList,
-concentrationUnitList,
-textFormList,
+  concentrationInequalityList,
+  concentrationUnitList,
+  textFormList,
 } from '@/lib/formItem';
 
 import {
-isFloat,
-isNumberAndAlphabetsAndHyphenArray,
-required,
-requiredSelection,
+  isFloat,
+  isNumberAndAlphabetsAndHyphenArray,
+  required,
+  requiredSelection,
 } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -223,10 +224,12 @@ const props = defineProps({
   concentrationMin: {
     type: Number,
     required: false,
+    default: null,
   },
   concentrationMax: {
     type: Number,
     required: false,
+    default: null,
   },
   concentrationInequalitySign: {
     type: Number,
@@ -239,8 +242,8 @@ const props = defineProps({
 });
 
 const isMaterialConcentrationSecret = ref<boolean>(false);
-const isNotStated = ref<boolean>(!props.isStated)
-const form = ref<any | null>(null);
+const isNotStated = ref<boolean>(!props.isStated);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -390,7 +393,7 @@ const updateEncsNumber = (e: Array<string | FormItem>): void => {
     }
   });
 
-  emits('update:encsNumber' ,encsList.join('|'));
+  emits('update:encsNumber', encsList.join('|'));
 };
 
 const updateIshlNumber = (e: Array<string | FormItem>): void => {
@@ -402,12 +405,12 @@ const updateIshlNumber = (e: Array<string | FormItem>): void => {
     }
   });
 
-  emits('update:ishlNumber' ,ishlList.join('|'));
+  emits('update:ishlNumber', ishlList.join('|'));
 };
 
 const updateConcentrationMin = (e: string | null): void => {
   let concentrationMin: number | null = null;
-  if (!!e) {
+  if (e) {
     concentrationMin = Number(e);
   }
   emits('update:concentrationMin', concentrationMin);
@@ -415,18 +418,18 @@ const updateConcentrationMin = (e: string | null): void => {
 
 const updateConcentrationMax = (e: string | null): void => {
   let concentrationMax: number | null = null;
-  if (!!e) {
+  if (e) {
     concentrationMax = Number(e);
   }
-  emits('update:concentrationMax' ,concentrationMax);
+  emits('update:concentrationMax', concentrationMax);
 };
 
 const updateConcentrationUnit = (e: null | string | FormItem): void => {
-  emits('update:concentrationUnit' ,e?.value ?? e ?? '');
+  emits('update:concentrationUnit', e?.value ?? e ?? '');
 };
 
 const updateConcentrationInequalitySign = (e: number): void => {
-  emits('update:concentrationInequalitySign' ,e);
+  emits('update:concentrationInequalitySign', e);
 };
 
 const updateCas = (e: Array<string | FormItem>) => {
@@ -441,7 +444,7 @@ const updateCas = (e: Array<string | FormItem>) => {
       deleted_at: null,
     };
   });
-  
+
   emits('update:casList', casList);
 };
 
@@ -457,7 +460,7 @@ const updateConcentrationSecret = (e: boolean): void => {
     updateConcentrationUnit('%');
     updateConcentrationInequalitySign(1);
   }
-}
+};
 
 onMounted((): void => {
   if (form.value) {

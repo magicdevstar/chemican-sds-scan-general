@@ -18,83 +18,95 @@
       </div>
     </v-overlay>
     <v-toolbar class="header" elevation="0">
-      <v-btn class="drawer-close-button" icon @click="updatePdf(''), closeSdsDetail()">
+      <v-btn
+        class="drawer-close-button"
+        icon
+        @click="updatePdf(''), closeSdsDetail()"
+      >
         <v-icon>mdi-close</v-icon>
       </v-btn>
       <v-toolbar-title class="content-title">
         <span>{{ name }}</span>
       </v-toolbar-title>
-      <v-btn class="sds-swich-button" icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
+      <v-btn
+        class="sds-swich-button"
+        icon
+        :disabled="!hasPrevSds"
+        @click="updatePdf(''), showPrevSds()"
+      >
         <v-icon>mdi-chevron-left</v-icon>
       </v-btn>
-      <v-btn class="sds-swich-button" icon :disabled="!hasNextSds" @click="updatePdf(''), showNextSds()">
+      <v-btn
+        class="sds-swich-button"
+        icon
+        :disabled="!hasNextSds"
+        @click="updatePdf(''), showNextSds()"
+      >
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
-      <template>
-        <div v-if="isEditing">
-          <v-btn
-            elevation="0"
-            color="primary"
-            class="ml-3"
-            outlined
-            @click="cancelEdit"
-          >
-            キャンセル
-          </v-btn>
-          <v-btn
-            elevation="0"
-            color="primary"
-            class="ml-3"
-            @click="
-              resetProductIndex(),
-                updatePdf(''),
-                updateCompanySds(fileTags, departments),
-                endEdit()
-            "
-            >保存</v-btn
-          >
-        </div>
-        <div v-else class="action-button-wrapper">
-          <v-tooltip bottom>
-            <span>{{ tooltipMessage }}</span>
-            <template #activator="{ on, attrs }">
-              <v-btn
-                class="ml-3"
-                color="primary"
-                outlined
-                v-bind="attrs"
-                @click="copyText"
-                v-on="on"
-              >
-                <v-icon> mdi-content-copy </v-icon>
-              </v-btn>
-            </template>
-          </v-tooltip>
-          <v-btn
-            v-if="
-              props.statusId === StatusId.SECOND_CHECK_DONE.value ||
-              props.statusId === StatusId.ERROR_RECONFIRMATION.value
-            "
-            :disabled="!hasSdsRequestPermission(departments)"
-            elevation="0"
-            color="primary"
-            class="ml-3"
-            outlined
-            @click="openReanalysisSdsModal(uuid)"
-          >
-            再データ化依頼
-          </v-btn>
-          <v-btn
-            elevation="0"
-            color="primary"
-            class="ml-3"
-            :disabled="!hasSdsEditPermission(departments)"
-            @click="startEdit"
-          >
-            編集
-          </v-btn>
-        </div>
-      </template>
+      <div v-if="isEditing">
+        <v-btn
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          outlined
+          @click="cancelEdit"
+        >
+          キャンセル
+        </v-btn>
+        <v-btn
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          @click="
+            resetProductIndex(),
+              updatePdf(''),
+              updateCompanySds(fileTags, departments),
+              endEdit()
+          "
+          >保存</v-btn
+        >
+      </div>
+      <div v-else class="action-button-wrapper">
+        <v-tooltip bottom>
+          <span>{{ tooltipMessage }}</span>
+          <template #activator="{ on, attrs }">
+            <v-btn
+              class="ml-3"
+              color="primary"
+              outlined
+              v-bind="attrs"
+              @click="copyText"
+              v-on="on"
+            >
+              <v-icon> mdi-content-copy </v-icon>
+            </v-btn>
+          </template>
+        </v-tooltip>
+        <v-btn
+          v-if="
+            props.statusId === StatusId.SECOND_CHECK_DONE.value ||
+            props.statusId === StatusId.ERROR_RECONFIRMATION.value
+          "
+          :disabled="!hasSdsRequestPermission(departments)"
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          outlined
+          @click="openReanalysisSdsModal(uuid)"
+        >
+          再データ化依頼
+        </v-btn>
+        <v-btn
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          :disabled="!hasSdsEditPermission(departments)"
+          @click="startEdit"
+        >
+          編集
+        </v-btn>
+      </div>
     </v-toolbar>
     <v-divider></v-divider>
 

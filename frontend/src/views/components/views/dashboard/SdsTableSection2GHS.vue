@@ -9,19 +9,19 @@
       data-cy="sds_table_section2_admin_section2_data-table"
       class="primary-bg"
     >
-      <template v-slot:header.action>
+      <template #header.action>
         <v-menu v-if="isEditing" min-width="400">
-          <template v-slot:activator="menuActivator">
+          <template #activator="menuActivator">
             <v-tooltip bottom>
-              <template v-slot:activator="tooltipActivator">
+              <template #activator="tooltipActivator">
                 <v-btn
                   x-small
                   fab
                   outlined
                   depressed
                   color="primary"
-                  v-bind="{...tooltipActivator.attrs, ...menuActivator.attrs}"
-                  v-on="{...tooltipActivator.on, ...menuActivator.on}"
+                  v-bind="{ ...tooltipActivator.attrs, ...menuActivator.attrs }"
+                  v-on="{ ...tooltipActivator.on, ...menuActivator.on }"
                 >
                   <v-icon>mdi-menu</v-icon>
                 </v-btn>
@@ -32,11 +32,14 @@
 
           <v-list subheader>
             <v-list-item-group color="primary">
-              <v-subheader class="text-right">物理化学的危険性
+              <v-subheader class="text-right"
+                >物理化学的危険性
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
-                <v-list-item-title @click="addGHSPhysicochemicalHazardAsNonClassified">
+                <v-list-item-title
+                  @click="addGHSPhysicochemicalHazardAsNonClassified"
+                >
                   区分外にする
                 </v-list-item-title>
               </v-list-item>
@@ -45,7 +48,8 @@
                   ハイフンに戻す
                 </v-list-item-title>
               </v-list-item>
-              <v-subheader class="text-right">健康に対する有害性
+              <v-subheader class="text-right"
+                >健康に対する有害性
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
@@ -58,11 +62,14 @@
                   ハイフンに戻す
                 </v-list-item-title>
               </v-list-item>
-              <v-subheader class="text-right">環境に対する有害性
+              <v-subheader class="text-right"
+                >環境に対する有害性
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
-                <v-list-item-title @click="addGHSEnvironmentalHazardAsNonClassified">
+                <v-list-item-title
+                  @click="addGHSEnvironmentalHazardAsNonClassified"
+                >
                   区分外にする
                 </v-list-item-title>
               </v-list-item>
@@ -71,9 +78,10 @@
                   ハイフンに戻す
                 </v-list-item-title>
               </v-list-item>
-              <v-subheader class="text-right">全ての項目
+              <v-subheader class="text-right"
+                >全ての項目
                 <v-divider inset />
-              </v-subheader>                            
+              </v-subheader>
               <v-list-item>
                 <v-list-item-title @click="addGHSAsNonClassified">
                   区分外にする
@@ -88,7 +96,7 @@
           </v-list>
         </v-menu>
       </template>
-      <template v-slot:item.itemId="{ item }">
+      <template #item.itemId="{ item }">
         <div
           :style="{
             textDecoration: item.deleted_at ? 'line-through' : 'none',
@@ -97,7 +105,7 @@
           {{ parseSection2Item(item) }}
         </div>
       </template>
-      <template v-slot:item.categoryId="{ item }">
+      <template #item.categoryId="{ item }">
         <div
           :style="{
             textDecoration: item.deleted_at ? 'line-through' : 'none',
@@ -106,23 +114,19 @@
           {{ parseSection2Category(item) }}
         </div>
       </template>
-      <template v-slot:item.hazardId="{ item }">
+      <template #item.hazardId="{ item }">
         <div
+          v-for="(hazard, index) in item.sds_section2_hazard_list"
+          :key="index"
           :style="{
             textDecoration: hazard.deleted_at ? 'line-through' : 'none',
           }"
-          v-for="(hazard, index) in item.sds_section2_hazard_list"
         >
           {{ parseSection2Hazard(hazard) }}
         </div>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
-          @click="
-            section2Index = index;
-            openEditSection2Modal();
-            bindSection2(index);
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
@@ -130,40 +134,45 @@
           outlined
           color="primary"
           class="mr-2"
+          @click="
+            section2Index = index;
+            openEditSection2Modal();
+            bindSection2(index);
+          "
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
         <v-btn
           v-if="!item.deleted_at"
-          @click="
-            section2Index = index;
-            openDeleteSection2Modal();
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
           depressed
           color="error"
           outlined
+          @click="
+            section2Index = index;
+            openDeleteSection2Modal();
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
         <v-btn
           v-else
           :disabled="!isEditing || !item.deleted_at"
-          @click="
-            section2Index = index;
-            openRescueSection2Modal();
-          "
           x-small
           fab
           depressed
           color="primary"
+          @click="
+            section2Index = index;
+            openRescueSection2Modal();
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
       </template>
-      <template v-slot:foot v-if="isEditing">
+      <template v-if="isEditing" #foot>
         <tr>
           <td colspan="7">
             <v-btn
@@ -186,11 +195,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{
-            parseSection2Item(
-              sdsSection2List[section2Index]
-            )
-          }}を削除しますか
+          {{ parseSection2Item(sdsSection2List[section2Index]) }}を削除しますか
         </v-card-title>
 
         <v-divider></v-divider>
@@ -198,11 +203,7 @@
         <v-card-text>
           「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
           <p>削除するデータ</p>
-          項目:{{
-            parseSection2Item(
-              sdsSection2List[section2Index]
-            )
-          }}
+          項目:{{ parseSection2Item(sdsSection2List[section2Index]) }}
           <br />
         </v-card-text>
 
@@ -232,9 +233,7 @@
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{
-            parseSection2Item(
-              sdsSection2List[section2Index]
-            )
+            parseSection2Item(sdsSection2List[section2Index])
           }}の削除フラグを取り消しますか
         </v-card-title>
 
@@ -243,11 +242,7 @@
         <v-card-text>
           「削除フラグを取り消す」をクリックすると、データの削除フラグが取り消されます。<br />
           <p>削除フラグを取り消しするデータ</p>
-          項目:{{
-            parseSection2Item(
-              sdsSection2List[section2Index]
-            )
-          }}
+          項目:{{ parseSection2Item(sdsSection2List[section2Index]) }}
           <br />
         </v-card-text>
 
@@ -269,7 +264,11 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog v-if="isEditing && editSection2Modal" v-model="editSection2Modal" width="800">
+    <v-dialog
+      v-if="isEditing && editSection2Modal"
+      v-model="editSection2Modal"
+      width="800"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           編集を行なってください
@@ -277,11 +276,13 @@
 
         <v-divider></v-divider>
         <SdsSection2Form
-          :isEditing="isEditing"
-          :isValid.sync="isValidUpdatedSection2"
-          :categoryId.sync="updatedSection2.category_id"
-          :itemId.sync="updatedSection2.item_id"
-          :sdsSection2HazardList.sync="updatedSection2.sds_section2_hazard_list" 
+          :is-editing="isEditing"
+          :is-valid.sync="isValidUpdatedSection2"
+          :category-id.sync="updatedSection2.category_id"
+          :item-id.sync="updatedSection2.item_id"
+          :sds-section2-hazard-list.sync="
+            updatedSection2.sds_section2_hazard_list
+          "
         />
 
         <v-card-actions>
@@ -297,21 +298,25 @@
           </v-btn>
           <v-spacer />
           <v-btn
+            color="primary"
+            text
+            :disabled="!isValidUpdatedSection2"
             @click="
               updateSection2();
               clearForm();
               closeEditSection2Modal();
             "
-            color="primary"
-            text
-            :disabled="!isValidUpdatedSection2"
           >
             変更する
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog v-if="isEditing && addSection2Modal" v-model="addSection2Modal" width="800">
+    <v-dialog
+      v-if="isEditing && addSection2Modal"
+      v-model="addSection2Modal"
+      width="800"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           危険有害性の要約情報の追加
@@ -319,17 +324,15 @@
 
         <v-divider></v-divider>
         <SdsSection2Form
-          :isEditing="isEditing"
-          :isValid.sync="isValid"
-          :categoryId.sync="newSection2.category_id"
-          :itemId.sync="newSection2.item_id"
-          :sdsSection2HazardList.sync="newSection2.sds_section2_hazard_list" 
+          :is-editing="isEditing"
+          :is-valid.sync="isValid"
+          :category-id.sync="newSection2.category_id"
+          :item-id.sync="newSection2.item_id"
+          :sds-section2-hazard-list.sync="newSection2.sds_section2_hazard_list"
         />
         <v-container>
           <v-row>
-            <v-col aria-controls="2" class="add-button-position">
-              
-            </v-col>
+            <v-col aria-controls="2" class="add-button-position"> </v-col>
           </v-row>
         </v-container>
         <v-card-actions>
@@ -345,15 +348,15 @@
           </v-btn>
           <v-spacer />
           <v-btn
+            :disabled="!isValid"
+            text
+            color="primary"
+            data-cy="sds-table-section2-ghs__admin__add-button"
             @click="
               addSection2();
               closeAddSection2Modal();
               clearForm();
             "
-            :disabled="!isValid"
-            text
-            color="primary"
-            data-cy="sds-table-section2-ghs__admin__add-button"
           >
             追加する
           </v-btn>
@@ -367,10 +370,7 @@
 import { DateTime } from 'luxon';
 import { onMounted, PropType, ref, reactive, onUpdated } from 'vue';
 
-import {
-  SdsSection2,
-  SdsSection2Hazard,
-} from '@/interfaces/model/general/sds';
+import { SdsSection2, SdsSection2Hazard } from '@/interfaces/model/general/sds';
 import { NewSdsSection2 } from '@/lib/constructor/model/general/sds';
 import {
   Section2GHSItemId,
@@ -378,6 +378,7 @@ import {
   Section2GHSHazardId,
 } from '@/lib/enum';
 import SdsSection2Form from '@/views/components/views/sds/SdsSection2Form.vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   sdsSection2List: {
@@ -396,8 +397,7 @@ const emits = defineEmits<{
   (e: 'update:sdsSection2List', data: Array<SdsSection2>): void;
 }>();
 
-const form = ref<any | null>(null);
-
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const headerSection2 = [
   { text: '項目', value: 'itemId', sortable: false },
   { text: '区分', value: 'categoryId', sortable: false },
@@ -418,9 +418,15 @@ const addSection2 = (): void => {
   const data = structuredClone(props.sdsSection2List);
   props.sdsSection2List.some((section2: SdsSection2, index: number) => {
     if (section2.item_id == newSection2.item_id) {
-      if ([Section2GHSCategoryId.DEFAULT.value, Section2GHSCategoryId.NOT_CATEGORIZABLE.value].includes(section2.category_id)) {
+      if (
+        [
+          Section2GHSCategoryId.DEFAULT.value,
+          Section2GHSCategoryId.NOT_CATEGORIZABLE.value,
+        ].includes(section2.category_id)
+      ) {
         data[index].category_id = newSection2.category_id;
-        data[index].sds_section2_hazard_list = newSection2.sds_section2_hazard_list;
+        data[index].sds_section2_hazard_list =
+          newSection2.sds_section2_hazard_list;
       } else {
         data.push(structuredClone(newSection2));
       }
@@ -437,7 +443,7 @@ const addSection2 = (): void => {
 };
 
 const parseSection2Item = (section2: SdsSection2): string => {
-  return Section2GHSItemId.fromId(section2.item_id).text
+  return Section2GHSItemId.fromId(section2.item_id).text;
 };
 
 const parseSection2Category = (section2: SdsSection2): string => {
@@ -487,7 +493,9 @@ const bindSection2 = (index: number): void => {
   updatedSection2.sds_id = props.sdsSection2List[index].sds_id;
   updatedSection2.item_id = props.sdsSection2List[index].item_id;
   updatedSection2.category_id = props.sdsSection2List[index].category_id;
-  updatedSection2.sds_section2_hazard_list = structuredClone(props.sdsSection2List[index].sds_section2_hazard_list);
+  updatedSection2.sds_section2_hazard_list = structuredClone(
+    props.sdsSection2List[index].sds_section2_hazard_list
+  );
   updatedSection2.created_at = props.sdsSection2List[index].created_at;
   updatedSection2.updated_at = props.sdsSection2List[index].updated_at;
   updatedSection2.deleted_at = props.sdsSection2List[index].deleted_at;
@@ -497,24 +505,25 @@ const updateSection2 = (): void => {
   const data = props.sdsSection2List;
   data[section2Index.value].item_id = updatedSection2.item_id;
   data[section2Index.value].category_id = updatedSection2.category_id;
-  data[section2Index.value].sds_section2_hazard_list = updatedSection2.sds_section2_hazard_list;
+  data[section2Index.value].sds_section2_hazard_list =
+    updatedSection2.sds_section2_hazard_list;
 
   emits('update:sdsSection2List', structuredClone(data));
-}
+};
 
 const rescueSection2 = (): void => {
   const data = props.sdsSection2List;
   data[section2Index.value].deleted_at = null;
 
   emits('update:sdsSection2List', structuredClone(data));
-}
+};
 
 const deleteSection2 = (): void => {
   const data = props.sdsSection2List;
   data[section2Index.value].deleted_at = DateTime.now().toISO();
 
   emits('update:sdsSection2List', structuredClone(data));
-}
+};
 
 const clearForm = (): void => {
   newSection2.item_id = 0;
@@ -522,7 +531,7 @@ const clearForm = (): void => {
   newSection2.sds_section2_hazard_list = [];
 };
 
-const addGHSAsHyphen =(): void => {
+const addGHSAsHyphen = (): void => {
   const data = props.sdsSection2List;
   for (const section2 of data) {
     section2.category_id = Section2GHSCategoryId.DEFAULT.value;
@@ -557,10 +566,12 @@ const addGHSPhysicochemicalHazardAsNonClassified = (): void => {
       section2.item_id == Section2GHSItemId.GASES_UNDER_PRESSURE.value ||
       section2.item_id == Section2GHSItemId.FLAMMABLE_LIQUIDS.value ||
       section2.item_id == Section2GHSItemId.FLAMMABLE_SOLIDS.value ||
-      section2.item_id == Section2GHSItemId.SELF_REACTIVE_SUBSTANCES_AND_MIXTURES.value ||
+      section2.item_id ==
+        Section2GHSItemId.SELF_REACTIVE_SUBSTANCES_AND_MIXTURES.value ||
       section2.item_id == Section2GHSItemId.PYROPHORIC_LIQUIDS.value ||
       section2.item_id == Section2GHSItemId.PYROPHORIC_SOLIDS.value ||
-      section2.item_id == Section2GHSItemId.SELF_HEATING_SUBSTANCES_AND_MIXTURES.value ||
+      section2.item_id ==
+        Section2GHSItemId.SELF_HEATING_SUBSTANCES_AND_MIXTURES.value ||
       section2.item_id == Section2GHSItemId.SUBSTANCES_AND_MIXTURES.value ||
       section2.item_id == Section2GHSItemId.OXIDIZING_LIQUIDS.value ||
       section2.item_id == Section2GHSItemId.OXIDIZING_SOLIDS.value ||
@@ -584,10 +595,14 @@ const addGHSHealthHazardAsNonClassified = (): void => {
     if (
       section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_ORAL.value ||
       section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_DERMAL.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
       section2.item_id == Section2GHSItemId.SKIN_CORROSION_IRRITATION.value ||
       section2.item_id == Section2GHSItemId.SERIOUS_EYE_DAMAGE.value ||
       section2.item_id == Section2GHSItemId.RESPIRATORY_SENSITIZATION.value ||
@@ -595,8 +610,12 @@ const addGHSHealthHazardAsNonClassified = (): void => {
       section2.item_id == Section2GHSItemId.GERM_CELL_MUTAGENICITY.value ||
       section2.item_id == Section2GHSItemId.CARCINOGENICITY.value ||
       section2.item_id == Section2GHSItemId.REPRODUCTIVE_TOXICITY.value ||
-      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value ||
-      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value ||
+      section2.item_id ==
+        Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE
+          .value ||
+      section2.item_id ==
+        Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE
+          .value ||
       section2.item_id == Section2GHSItemId.ASPIRATION_HAZARD.value
     ) {
       section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
@@ -613,8 +632,11 @@ const addGHSEnvironmentalHazardAsNonClassified = (): void => {
   const section2List = structuredClone(props.sdsSection2List);
   section2List.forEach((section2: SdsSection2) => {
     if (
-      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_ACUTE.value ||
-      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_LONG_TERM.value ||
+      section2.item_id ==
+        Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_ACUTE.value ||
+      section2.item_id ==
+        Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_LONG_TERM
+          .value ||
       section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER.value
     ) {
       section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
@@ -633,10 +655,14 @@ const addGHSPhysicochemicalHazardAsHyphen = (): void => {
     if (
       section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_ORAL.value ||
       section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_DERMAL.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
       section2.item_id == Section2GHSItemId.SKIN_CORROSION_IRRITATION.value ||
       section2.item_id == Section2GHSItemId.SERIOUS_EYE_DAMAGE.value ||
       section2.item_id == Section2GHSItemId.RESPIRATORY_SENSITIZATION.value ||
@@ -644,8 +670,12 @@ const addGHSPhysicochemicalHazardAsHyphen = (): void => {
       section2.item_id == Section2GHSItemId.GERM_CELL_MUTAGENICITY.value ||
       section2.item_id == Section2GHSItemId.CARCINOGENICITY.value ||
       section2.item_id == Section2GHSItemId.REPRODUCTIVE_TOXICITY.value ||
-      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value ||
-      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value ||
+      section2.item_id ==
+        Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE
+          .value ||
+      section2.item_id ==
+        Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE
+          .value ||
       section2.item_id == Section2GHSItemId.ASPIRATION_HAZARD.value
     ) {
       section2.category_id = Section2GHSCategoryId.DEFAULT.value;
@@ -664,10 +694,14 @@ const addGHSHealthHazardAsHyphen = (): void => {
     if (
       section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_ORAL.value ||
       section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_DERMAL.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
-      section2.item_id == Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_GASES.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_VAPOURS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_DUSTS.value ||
+      section2.item_id ==
+        Section2GHSItemId.ACUTE_TOXICITY_INHALATION_MISTS.value ||
       section2.item_id == Section2GHSItemId.SKIN_CORROSION_IRRITATION.value ||
       section2.item_id == Section2GHSItemId.SERIOUS_EYE_DAMAGE.value ||
       section2.item_id == Section2GHSItemId.RESPIRATORY_SENSITIZATION.value ||
@@ -675,8 +709,12 @@ const addGHSHealthHazardAsHyphen = (): void => {
       section2.item_id == Section2GHSItemId.GERM_CELL_MUTAGENICITY.value ||
       section2.item_id == Section2GHSItemId.CARCINOGENICITY.value ||
       section2.item_id == Section2GHSItemId.REPRODUCTIVE_TOXICITY.value ||
-      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE.value ||
-      section2.item_id == Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE.value ||
+      section2.item_id ==
+        Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE
+          .value ||
+      section2.item_id ==
+        Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE
+          .value ||
       section2.item_id == Section2GHSItemId.ASPIRATION_HAZARD.value
     ) {
       section2.category_id = Section2GHSCategoryId.DEFAULT.value;
@@ -693,8 +731,11 @@ const addGHSEnvironmentalHazardAsHyphen = (): void => {
   const section2List = structuredClone(props.sdsSection2List);
   section2List.forEach((section2: SdsSection2) => {
     if (
-      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_ACUTE.value ||
-      section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_LONG_TERM.value ||
+      section2.item_id ==
+        Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_ACUTE.value ||
+      section2.item_id ==
+        Section2GHSItemId.HAZARDOUS_TO_THE_AQUATIC_ENVIRONMENT_LONG_TERM
+          .value ||
       section2.item_id == Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER.value
     ) {
       section2.category_id = Section2GHSCategoryId.DEFAULT.value;

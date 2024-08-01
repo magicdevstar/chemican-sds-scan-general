@@ -1,29 +1,25 @@
 <template>
-  <v-form :value="isValid" @input="updateIsValid" ref="form">
+  <v-form ref="form" :value="isValid" @input="updateIsValid">
     <v-container class="px-5 mt-5">
-      <v-row
-        v-for="(material, index) in materialList"
-        v-if="!material.deleted_at"
-        :key="index"
-      >
+      <v-row v-for="(material, index) in filteredMaterialList" :key="index">
         <v-col>
           <v-combobox
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            @change="updateMaterialName($event, index)"
             label="化学物質名 / Chemical Name"
             outlined
             hide-details
+            @change="updateMaterialName($event, index)"
           >
-            <template v-slot:prepend>
+            <template #prepend>
               <v-btn
-                @click="deleteMaterial(index)"
                 x-small
                 fab
                 depressed
                 outlined
                 color="error"
+                @click="deleteMaterial(index)"
               >
                 <v-icon>mdi-delete</v-icon>
               </v-btn>
@@ -36,7 +32,6 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            @change="updateCas($event, index)"
             label="CAS番号 / CAS Number・CAS RN"
             outlined
             multiple
@@ -44,6 +39,7 @@
             small-chips
             deletable-chips
             hide-details
+            @change="updateCas($event, index)"
           />
         </v-col>
       </v-row>
@@ -67,10 +63,10 @@
             :readonly="!isEditing"
             :value="categoryUserId"
             :items="section8DNELDMELCateoryUserList"
-            @input="updateCategoryUserId"
             label="対象者 / DNEL/DMEL Concerned"
             outlined
             hide-details
+            @input="updateCategoryUserId"
           />
         </v-col>
       </v-row>
@@ -80,10 +76,10 @@
             :readonly="!isEditing"
             :value="categoryTermId"
             :items="section8DNELDMELCateoryTermList"
-            @input="updateCategoryTermId"
             label="期間 / DNEL/DMEL Term"
             outlined
             hide-details
+            @input="updateCategoryTermId"
           />
         </v-col>
       </v-row>
@@ -93,10 +89,10 @@
             :readonly="!isEditing"
             :value="categoryDustRouteId"
             :items="section8DNELDMELCateoryDustRouteList"
-            @input="updateCategoryDustRouteId"
             label="経路 / DNEL/DMEL Path"
             outlined
             hide-details
+            @input="updateCategoryDustRouteId"
           />
         </v-col>
       </v-row>
@@ -106,13 +102,13 @@
             :items="section8DNELDMELCateoryMeasurementList"
             :value="categoryMeasurementId"
             :readonly="!isEditing"
-            @input="updateCategoryMeasurementId"
             name="categoryMeasurement"
             label="計測区分 / DNEL/DMEL Measurement"
             type="text"
             hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
             outlined
             hide-details
+            @input="updateCategoryMeasurementId"
           />
         </v-col>
       </v-row>
@@ -121,26 +117,26 @@
           <v-text-field
             :value="concentration"
             :rules="[isFloatOrNull]"
-            @input="updateConcentration"
             label="ppm"
             outlined
             clearable
             type="number"
             :suffix="concentrationUnit"
             hide-details
+            @input="updateConcentration"
           ></v-text-field>
         </v-col>
         <v-col>
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            @input="updateAmount"
             label="mg/m3"
             clearable
             outlined
             type="number"
             :suffix="amountUnit"
             hide-details
+            @input="updateAmount"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -149,10 +145,10 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            @input="updateOther"
             label="その他"
             outlined
             class="sds-input"
+            @input="updateOther"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -162,12 +158,7 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  computed,
-  onMounted,
-  PropType,
-  ref,
-} from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -184,9 +175,8 @@ import {
   section8DNELDMELCateoryMeasurementList,
   materialNameList,
 } from '@/lib/formItem';
-import {
-  isFloatOrNull,
-} from '@/lib/rule';
+import { isFloatOrNull } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -224,6 +214,7 @@ const props = defineProps({
   concentration: {
     type: Number,
     required: false,
+    default: null,
   },
   concentrationUnit: {
     type: String,
@@ -236,6 +227,7 @@ const props = defineProps({
   amount: {
     type: Number,
     required: false,
+    default: null,
   },
   amountUnit: {
     type: String,
@@ -259,7 +251,7 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -299,7 +291,7 @@ const updateCategoryMeasurementId = (e: number): void => {
 
 const updateConcentration = (e: string | null): void => {
   let concentration: number | null = null;
-  if (!!e) {
+  if (e) {
     concentration = Number(e);
   }
   emits('update:concentration', concentration);
@@ -307,7 +299,7 @@ const updateConcentration = (e: string | null): void => {
 
 const updateAmount = (e: string | null): void => {
   let amount: number | null = null;
-  if (!!e) {
+  if (e) {
     amount = Number(e);
   }
   emits('update:amount', amount);
@@ -316,6 +308,12 @@ const updateAmount = (e: string | null): void => {
 const updateOther = (e: string): void => {
   emits('update:other', e);
 };
+
+const filteredMaterialList = computed(
+  (): Array<SdsSection8DNELDMELMaterial> => {
+    return props.materialList.filter((m) => !m.deleted_at);
+  }
+);
 
 const materialFormItems = computed((): Array<FormItem> => {
   const material_names: Array<FormItem> = [...materialNameList];
@@ -367,10 +365,12 @@ const updateCas = (e: Array<string | FormItem>, index: number): void => {
     deleted_at: null,
   }));
 
-  emits('update:materialList', materialList);  
+  emits('update:materialList', materialList);
 };
 
-const parseCasList = (casList: Array<SdsSection8DNELDMELCas>): Array<string> => {
+const parseCasList = (
+  casList: Array<SdsSection8DNELDMELCas>
+): Array<string> => {
   const cas: Array<string> = [];
   for (const c of casList) {
     cas.push(c.cas_number);
@@ -383,16 +383,16 @@ const deleteMaterial = (index: number): void => {
   materialList[index].deleted_at = DateTime.now().toISO();
   materialList[index].cas_list.forEach((cas) => {
     cas.deleted_at = DateTime.now().toISO();
-  })
+  });
 
-  emits('update:materialList', materialList);  
-}
+  emits('update:materialList', materialList);
+};
 
 const updateMaterialName = (e: string | FormItem, index: number) => {
   const materialList = structuredClone(props.materialList);
   materialList[index].material_name = e?.value ?? e;
 
-  emits('update:materialList', materialList);  
+  emits('update:materialList', materialList);
 };
 
 const addMaterial = (): void => {
@@ -408,8 +408,8 @@ const addMaterial = (): void => {
     deleted_at: null,
   });
 
-  emits('update:materialList', materialList);  
-}
+  emits('update:materialList', materialList);
+};
 
 onMounted((): void => {
   if (form.value) {

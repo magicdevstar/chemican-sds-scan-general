@@ -61,103 +61,93 @@
         </div>
       </template>
     </v-data-table>
-    <template>
-      <v-dialog
-        v-model="modalDynamicListResultNote"
-        hide-overlay
-        persistent
-        width="550"
-      >
-        <v-card color="primary" dark>
-          <v-card-text class="pt-5">
-            <div>チェックリストのメモを更新します。</div>
-            <v-textarea
-              v-model="dynamicListResult.note"
-              rows="2"
-              label="メモ"
-            />
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text color="white" @click="editDynamicListResult"
-              >変更する</v-btn
-            >
-            <v-btn
-              text
-              color="white"
-              @click="
-                closeEditDynamicListResultNoteModal();
-                resetDynamicListResult();
-              "
-            >
-              キャンセルする</v-btn
-            >
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-    </template>
-    <template>
-      <v-dialog
-        v-model="modalAddDynamicList"
-        hide-overlay
-        persistent
-        width="550"
-      >
-        <v-card color="primary" dark>
-          <v-card-text class="pt-5">
-            <div>チェックリストへ追加しますか？</div>
-            <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text color="white" @click="addDynamicListResult"
-              >追加する</v-btn
-            >
-            <v-btn text color="white" @click="closeAddDynamicListModal">
-              キャンセルする</v-btn
-            >
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-    </template>
-    <template>
-      <v-dialog
-        v-model="modalDeleteDynamicList"
-        hide-overlay
-        persistent
-        width="550"
-      >
-        <v-card color="red" dark>
-          <v-card-text class="pt-5">
-            <div>チェックリストから削除しますか？</div>
-            <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text color="white" @click="deleteDynamicListResult"
-              >削除する</v-btn
-            >
-            <v-btn text color="white" @click="closeDeleteDynamicListModal">
-              キャンセルする</v-btn
-            >
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-    </template>
+    <v-dialog
+      v-model="modalDynamicListResultNote"
+      hide-overlay
+      persistent
+      width="550"
+    >
+      <v-card color="primary" dark>
+        <v-card-text class="pt-5">
+          <div>チェックリストのメモを更新します。</div>
+          <v-textarea
+            v-model="dynamicListResultNote.note"
+            rows="2"
+            label="メモ"
+          />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text color="white" @click="editDynamicListResultNote"
+            >変更する</v-btn
+          >
+          <v-btn
+            text
+            color="white"
+            @click="
+              closeEditDynamicListResultNoteModal();
+              resetDynamicListResult();
+            "
+          >
+            キャンセルする</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog v-model="modalAddDynamicList" hide-overlay persistent width="550">
+      <v-card color="primary" dark>
+        <v-card-text class="pt-5">
+          <div>チェックリストへ追加しますか？</div>
+          <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text color="white" @click="addDynamicListResult"
+            >追加する</v-btn
+          >
+          <v-btn text color="white" @click="closeAddDynamicListModal">
+            キャンセルする</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-model="modalDeleteDynamicList"
+      hide-overlay
+      persistent
+      width="550"
+    >
+      <v-card color="red" dark>
+        <v-card-text class="pt-5">
+          <div>チェックリストから削除しますか？</div>
+          <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text color="white" @click="deleteDynamicListResult"
+            >削除する</v-btn
+          >
+          <v-btn text color="white" @click="closeDeleteDynamicListModal">
+            キャンセルする</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, PropType, ref, onUpdated, computed } from 'vue';
+import { onMounted, ref, onUpdated, computed, PropType } from 'vue';
 import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { SourceTypeId } from '@/lib/enum';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   sdsId: {
     type: String,
     required: true,
-    defalt: '',
+    default: '',
   },
   isEditing: {
     type: Boolean,
@@ -183,9 +173,9 @@ const headerSection0 = [
   { text: '', value: 'action', sortable: false, width: '5%' },
 ];
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const dynamicListIndex = ref<number>(0);
-const dynamicListResult = ref<SdsDynamicListResult>({});
+const dynamicListResultNote = ref<SdsDynamicListResult>({});
 const modalDynamicListResultNote = ref<boolean>(false);
 const modalAddDynamicList = ref<boolean>(false);
 const modalDeleteDynamicList = ref<boolean>(false);
@@ -214,12 +204,12 @@ const setDynamicListResult = (index): void => {
     (item) => item.dynamic_list_id === props.dynamicLists[index].id
   );
   if (result) {
-    dynamicListResult.value = structuredClone(result);
+    dynamicListResultNote.value = structuredClone(result);
   }
 };
 
 const resetDynamicListResult = (): void => {
-  dynamicListResult.value = {};
+  dynamicListResultNote.value = {};
 };
 
 const openAddDynamicListModal = (index): void => {
@@ -249,12 +239,12 @@ const closeDeleteDynamicListModal = (): void => {
   modalDeleteDynamicList.value = false;
 };
 
-const editDynamicListResult = (): void => {
+const editDynamicListResultNote = (): void => {
   emits(
     'editDynamicListResult',
     props.sdsId,
     dynamicListId.value,
-    dynamicListResult.value
+    dynamicListResultNote.value
   );
   closeEditDynamicListResultNoteModal();
 };

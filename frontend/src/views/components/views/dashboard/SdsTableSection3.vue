@@ -8,22 +8,22 @@
       data-cy="sds_table_section3_admin_section3_data-table"
       class="pa-5"
     >
-      <template v-slot:item.composition="{ item, index }">
+      <template #item.composition="{ item }">
         <td
           data-cy="sds_table_section3_admin_section3_data-table__section3-composition"
         >
-          <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+          <span
+            :style="{
+              textDecoration: item.deleted_at ? 'line-through' : 'none',
+            }"
+          >
             {{ CompositionId.fromId(section3.composition_id).text }}
           </span>
         </td>
       </template>
-      <template v-slot:item.action="{ item, index }">
+      <template #item.action="{ item }">
         <v-btn
           v-if="isEditing"
-          @click="
-            openEditSection3Modal();
-            bindUpdatedComposition(section3);
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
@@ -31,12 +31,20 @@
           outlined
           color="primary"
           class="mr-2"
+          @click="
+            openEditSection3Modal();
+            bindUpdatedComposition(section3);
+          "
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
       </template>
     </v-data-table>
-    <v-dialog v-if="isEditing && modalEditSection3" v-model="modalEditSection3" width="800">
+    <v-dialog
+      v-if="isEditing && modalEditSection3"
+      v-model="modalEditSection3"
+      width="800"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           編集を行なってください
@@ -45,28 +53,24 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection3Form
-            :isEditing="isEditing"
-            :isValid.sync="isValidSection3EditForm"
-            :compositionId.sync="updatedCompositionId"
+            :is-editing="isEditing"
+            :is-valid.sync="isValidSection3EditForm"
+            :composition-id.sync="updatedCompositionId"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="closeEditSection3Modal"
-          >
+          <v-btn color="cancel" text @click="closeEditSection3Modal">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             :disabled="!isValidSection3EditForm"
+            color="primary"
+            text
             @click="
               updateComposition();
               closeEditSection3Modal();
             "
-            color="primary"
-            text
           >
             変更する
           </v-btn>
@@ -80,12 +84,10 @@
 import { PropType, ref, onMounted } from 'vue';
 
 import { CompositionId } from '@/lib/enum';
-import {
-  SdsProduct,
-  SdsSection3,
-} from '@/interfaces/model/general/sds';
+import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 
 import SdsSection3Form from '@/views/components/views/sds/SdsSection3Form.vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -112,7 +114,7 @@ const headerSection3 = [
 ];
 
 const isValidSection3EditForm = ref<boolean>(false);
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const modalEditSection3 = ref<boolean>(false);
 const updatedCompositionId = ref<number>(0);
 

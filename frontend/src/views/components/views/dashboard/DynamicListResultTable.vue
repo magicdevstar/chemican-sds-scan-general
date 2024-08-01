@@ -4,18 +4,18 @@
       <div id="div2" class="width-scroll"></div>
     </div>
     <v-data-table
+      ref="dataTable"
       class="shades transparent custom-data-table"
       :headers="headers"
       :items="safetyDataSheets"
       :items-per-page="itemsPerPage"
-      ref="dataTable"
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
       hide-default-footer
+      fixed-header
       @update:page="updatePage($event)"
       @update:items-per-page="updateItemsPerPage($event)"
-      fixed-header
     >
       <template #[`header.name`]="{ header }">
         <span class="action-icon" @click="toggleSort(header.value)">
@@ -120,8 +120,8 @@
           label
           class="date-orber-chip mx-1"
           x-small
-          @click="onClickProductName(product.name)"
           style="font-family: Roboto; display: flexbox"
+          @click="onClickProductName(product.name)"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -421,13 +421,16 @@ watch(
 
 onMounted(async () => {
   nextTick(() => {
-    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth = 'thin';
+    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth =
+      'thin';
     document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
     document.querySelector('thead').style.position = 'sticky';
     document.querySelector('thead').style.zIndex = 5;
 
     document.onscroll = function () {
-      const table_top = document.querySelector('.v-data-table__wrapper > table')?.getBoundingClientRect().top;
+      const table_top = document
+        .querySelector('.v-data-table__wrapper > table')
+        ?.getBoundingClientRect().top;
       if (table_top < 77) {
         document.querySelector('thead').style.top = 77 - table_top + 'px';
       } else {
@@ -447,7 +450,8 @@ const synchronizeScroll = () => {
   if (tableWrapper && wrapper2 && div2) {
     const dataTableElement = dataTable.value?.$el.querySelector('table');
     if (dataTableElement) {
-      const dataTableContentWidth = dataTableElement.getBoundingClientRect().width;
+      const dataTableContentWidth =
+        dataTableElement.getBoundingClientRect().width;
 
       div2.style.width = `${dataTableContentWidth}px`;
       tableWrapper.onscroll = function () {
@@ -468,7 +472,6 @@ const synchronizeScroll = () => {
     }
   }
 };
-
 </script>
 <style scoped lang="scss">
 .new-label {
@@ -519,17 +522,18 @@ const synchronizeScroll = () => {
   ::v-deep {
     tbody {
       tr:hover:not(.v-data-table__expanded__content) {
-        background: #E4E5E5 !important;
+        background: #e4e5e5 !important;
       }
     }
 
     table {
       border-spacing: 1px 1px;
-      background-color: #E0E0E0;
+      background-color: #e0e0e0;
     }
 
-    th, tr {
-      background-color: #F7F8F9;
+    th,
+    tr {
+      background-color: #f7f8f9;
     }
 
     .v-data-table__divider {
@@ -539,7 +543,7 @@ const synchronizeScroll = () => {
     .v-data-table__wrapper {
       ::v-deep {
         th {
-          border-bottom: thick solid #D9DADB;
+          border-bottom: thick solid #d9dadb;
         }
       }
     }

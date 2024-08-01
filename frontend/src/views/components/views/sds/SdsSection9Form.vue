@@ -1,9 +1,9 @@
 <template>
   <v-form
+    ref="formSection9"
     class="flex-table-container"
     :value="isValid"
     @input="updateIsValid"
-    ref="formSection9"
   >
     <v-container class="px-5 mt-5">
       <v-row>
@@ -13,7 +13,6 @@
             :items="textFormList"
             :value="condition"
             :readonly="!isEditing"
-            @change="updateCondition"
             name="condition"
             hide-selected
             label="外観 / Appearance"
@@ -21,28 +20,29 @@
             outlined
             hint="Enterで入力項目を確定"
             class="sds-input"
+            @change="updateCondition"
           />
           <v-combobox
             :rules="[required]"
             :items="textFormList"
             :value="physicalCondition"
             :readonly="!isEditing"
-            @change="updatePhysicalCondition"
             outlined
             name="physicalState"
             label="物理的状態 / Physical State"
             hint="Enterで入力項目を確定"
             type="text"
+            @change="updatePhysicalCondition"
           />
           <v-combobox
             :rules="[required]"
             :readonly="!isEditing"
             :items="textFormList"
             :value="form"
-            @change="updateForm"
             outlined
             hint="Enterで入力項目を確定"
             label="形状・性状 / Form"
+            @change="updateForm"
           />
         </v-col>
       </v-row>
@@ -51,30 +51,13 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
-import {
-  onMounted,
-  PropType,
-  ref,
-} from 'vue'
+import { onMounted, ref } from 'vue';
 
-import {
-  SdsProduct,
-  SdsSection9FlashPoint,
-  SdsSection9BoilingPoint,
-} from '@/interfaces/model/general/sds';
-import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
-import {
-  textFormList,
-} from '@/lib/formItem';
-import {
-  requiredSelection,
-  required,
-  isFloat,
-} from '@/lib/rule';
+import { textFormList } from '@/lib/formItem';
+import { required } from '@/lib/rule';
 import { FormItem } from '@/interfaces/lib/model';
 
-const props = defineProps({
+defineProps({
   isEditing: {
     type: Boolean,
     default: false,
@@ -101,9 +84,9 @@ const formSection9 = ref<string>('');
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:condition', data: string):void;
-  (e: 'update:physicalCondition', data: string):void;
-  (e: 'update:form', data: string):void;
+  (e: 'update:condition', data: string): void;
+  (e: 'update:physicalCondition', data: string): void;
+  (e: 'update:form', data: string): void;
 }>();
 
 const updateIsValid = (e: boolean): void => {

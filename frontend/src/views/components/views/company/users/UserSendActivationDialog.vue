@@ -1,30 +1,27 @@
 <template>
   <v-dialog
-    v-model="value"
+    v-model="localValue"
     width="500"
     :retain-focus="false"
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
     <BaseFormCard header="アカウント登録完了用メールを再送信しますか？">
-      <template v-slot:content>
+      <template #content>
         <v-card-text class="mt-4">
           「送信する」をクリックすると、以下のメールアドレスにアカウント登録完了用のメールが送信されます。<br />
           <br />
           氏名:
-          {{ `${user.last_name} ${user.middle_name} ${user.first_name}`
-          }}<br />
+          {{ `${user.last_name} ${user.middle_name} ${user.first_name}` }}<br />
           Email: {{ user.email }}<br />
           <br />
           ※ 送信後は24時間以内にアカウント登録完了を完了してください。<br />
         </v-card-text>
       </template>
-      <template v-slot:action>
+      <template #action>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="cancel" text @click="closeDialog">
-            キャンセル
-          </v-btn>
+          <v-btn color="cancel" text @click="closeDialog"> キャンセル </v-btn>
           <v-btn color="primary" text @click="handleSendActivationClick">
             送信する
           </v-btn>
@@ -35,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, watch } from 'vue';
 import { User } from '@/interfaces/vuex/user';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 
@@ -48,13 +45,17 @@ const emits = defineEmits<{
   (e: 'send', value: string): void;
 }>();
 
-const model = computed({
-  get: () => props.value,
-  set: value => emits('input', value),
-})
+const localValue = ref(props.value);
+
+watch(
+  () => props.value,
+  (newValue) => {
+    localValue.value = newValue;
+  }
+);
 
 const closeDialog = () => {
-  model.value = false;
+  emits('input', false);
 };
 
 const handleSendActivationClick = async () => {
@@ -66,5 +67,4 @@ const handleSendActivationClick = async () => {
 };
 </script>
 
-<style scoped lang="scss">
-</style>
+<style scoped lang="scss"></style>

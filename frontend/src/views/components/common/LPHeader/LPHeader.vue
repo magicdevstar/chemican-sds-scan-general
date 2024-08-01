@@ -23,7 +23,7 @@
       </template>
     </router-link>
     <LPHeaderMenuSp
-      :drawerOpened="drawerOpened"
+      :drawer-opened="drawerOpened"
       @toggleDrawer="handleToggleDrawer"
     />
     <LPHeaderMenuPc />

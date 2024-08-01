@@ -140,6 +140,7 @@ import { hasNoNullTextItem } from '@/lib/rule';
 import { formatToDate } from '@/lib/formatter';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   productFormItems: {
@@ -160,11 +161,11 @@ const props = defineProps({
     default: null,
   },
   publishedAt: {
-   type: String as PropType<string | null>,
+    type: String as PropType<string | null>,
     default: null,
   },
   revisedAt: {
-   type: String as PropType<string | null>,
+    type: String as PropType<string | null>,
     default: null,
   },
   note: {
@@ -197,7 +198,7 @@ const selectedItem = computed((): FormItem => {
   return props.productFormItems[props.productIndex];
 });
 const isValid = ref<boolean>(false);
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const modalPublishedAt = ref<boolean>(false);
 const modalRevisedAt = ref<boolean>(false);
 const modalDeleteProduct = ref<boolean>(false);
@@ -250,15 +251,16 @@ const deleteProduct = (): void => {
     .sds_section1_importers) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section2_list) {
+  for (const x of updatedData[selectedProductIndex.value].sds_section2_list) {
     x.deleted_at = DateTime.local().toString();
     for (const y of x.sds_section2_hazard_list) {
       y.deleted_at = DateTime.local().toString();
     }
   }
-  updatedData[selectedProductIndex.value].sds_section3.deleted_at = DateTime.local().toString();
-  for (const x of updatedData[selectedProductIndex.value].sds_section3.material_list) {
+  updatedData[selectedProductIndex.value].sds_section3.deleted_at =
+    DateTime.local().toString();
+  for (const x of updatedData[selectedProductIndex.value].sds_section3
+    .material_list) {
     x.deleted_at = DateTime.local().toString();
     for (const y of x.cas_list) {
       y.deleted_at = DateTime.local().toString();
@@ -297,10 +299,12 @@ const deleteProduct = (): void => {
   for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section9_flash_point_list) {
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section9_flash_point_list) {
     x.deleted_at = DateTime.local().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section9_boiling_point_list) {
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section9_boiling_point_list) {
     x.deleted_at = DateTime.local().toString();
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {

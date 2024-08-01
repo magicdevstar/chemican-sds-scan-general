@@ -26,7 +26,7 @@
           />
 
           <v-btn
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             outlined
             :disabled="isLoadingSdses"
             @click="
@@ -38,7 +38,7 @@
             検索する
           </v-btn>
           <v-btn
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             outlined
             :disabled="isLoadingSdses"
             @click="

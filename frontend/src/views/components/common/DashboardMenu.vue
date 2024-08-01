@@ -8,8 +8,8 @@
     >
     <div class="right-menu">
       <v-menu offset-y absolute>
-        <template v-slot:activator="{ attrs, on }">
-          <v-btn icon v-on="on" v-bind="attrs">
+        <template #activator="{ attrs, on }">
+          <v-btn icon v-bind="attrs" v-on="on">
             <v-icon>mdi-cog-outline</v-icon>
           </v-btn>
         </template>

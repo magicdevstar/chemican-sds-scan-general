@@ -8,21 +8,28 @@
       no-data-text="データが登録されていません"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
-      <template v-slot:item.materialName="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.materialName="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{
-            item.material_list.filter((x) => !x.deleted_at)
+            item.material_list
+              .filter((x) => !x.deleted_at)
               .map((x) => x.material_name)
               .join(', ')
           }}
         </span>
       </template>
-      <template v-slot:item.casNumber="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.casNumber="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{
-            item.material_list.filter((x) => !x.deleted_at)
+            item.material_list
+              .filter((x) => !x.deleted_at)
               .map((x) =>
-                x.cas_list.filter((y) => !y.deleted_at)
+                x.cas_list
+                  .filter((y) => !y.deleted_at)
                   .map((cas) => cas.cas_number)
                   .join(', ')
               )
@@ -30,48 +37,73 @@
           }}
         </span>
       </template>
-      <template v-slot:item.categoryUser="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryUserList.find((x) => x.value === item.category_user_id)?.text }}
+      <template #item.categoryUser="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8DNELDMELCateoryUserList.find(
+              (x) => x.value === item.category_user_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.categoryTerm="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryTermList.find((x) => x.value === item.category_term_id)?.text }}
+      <template #item.categoryTerm="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8DNELDMELCateoryTermList.find(
+              (x) => x.value === item.category_term_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.categoryDustRoute="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryDustRouteList.find((x) => x.value === item.category_dust_route_id)?.text }}
+      <template #item.categoryDustRoute="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8DNELDMELCateoryDustRouteList.find(
+              (x) => x.value === item.category_dust_route_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.categoryMeasurement="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8DNELDMELCateoryMeasurementList.find((x) => x.value === item.category_measurement_id)?.text }}
+      <template #item.categoryMeasurement="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8DNELDMELCateoryMeasurementList.find(
+              (x) => x.value === item.category_measurement_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.concentration="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.concentration="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ parseConcentration(item) }}
         </span>
       </template>
-      <template v-slot:item.amount="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.amount="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ parseAmount(item) }}
         </span>
       </template>
-      <template v-slot:item.other="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.other="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.other }}
         </span>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
-          @click="
-            openEditDNELDMELModal();
-            section8DNELDMELIndex = index;
-            parseSection8DNELDMEL(item);
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
@@ -79,41 +111,46 @@
           outlined
           color="primary"
           class="mr-2"
+          @click="
+            openEditDNELDMELModal();
+            section8DNELDMELIndex = index;
+            parseSection8DNELDMEL(item);
+          "
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
         <v-btn
           v-if="!item.deleted_at"
-          @click="
-            openDeleteDNELDMELModal();
-            section8DNELDMELIndex = index;
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="error"
+          @click="
+            openDeleteDNELDMELModal();
+            section8DNELDMELIndex = index;
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
         <v-btn
           v-else
           :disabled="!isEditing || !item.deleted_at"
-          @click="
-            section8DNELDMELIndex = index;
-            openRescueDNELDMELModal();
-          "
           x-small
           fab
           depressed
           outlined
           color="primary"
+          @click="
+            section8DNELDMELIndex = index;
+            openRescueDNELDMELModal();
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
       </template>
-      <template v-slot:foot v-if="isEditing">
+      <template v-if="isEditing" #foot>
         <tr>
           <td colspan="10">
             <v-btn
@@ -202,33 +239,31 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection8DNELDMELForm
-            :isValid.sync="isValidAddForm"
-            :isEditing="isEditing"
-            :sdsId="newSection8DNELDMEL.sds_id"
-            :sdsSection8DNELDMELId="newSection8DNELDMEL.id"
-            :categoryUserId.sync="newSection8DNELDMEL.category_user_id"
-            :categoryTermId.sync="newSection8DNELDMEL.category_term_id"
-            :categoryMeasurementId.sync="newSection8DNELDMEL.category_measurement_id"
-            :categoryDustRouteId.sync="newSection8DNELDMEL.category_dust_route_id"
+            :is-valid.sync="isValidAddForm"
+            :is-editing="isEditing"
+            :sds-id="newSection8DNELDMEL.sds_id"
+            :sds-section8-d-n-e-l-d-m-e-l-id="newSection8DNELDMEL.id"
+            :category-user-id.sync="newSection8DNELDMEL.category_user_id"
+            :category-term-id.sync="newSection8DNELDMEL.category_term_id"
+            :category-measurement-id.sync="
+              newSection8DNELDMEL.category_measurement_id
+            "
+            :category-dust-route-id.sync="
+              newSection8DNELDMEL.category_dust_route_id
+            "
             :concentration.sync="newSection8DNELDMEL.concentration"
-            :concentrationUnit.sync="newSection8DNELDMEL.concentration_unit"
-            :concentrationNote.sync="newSection8DNELDMEL.concentration_note"
+            :concentration-unit.sync="newSection8DNELDMEL.concentration_unit"
+            :concentration-note.sync="newSection8DNELDMEL.concentration_note"
             :amount.sync="newSection8DNELDMEL.amount"
-            :amountUnit.sync="newSection8DNELDMEL.amount_unit"
-            :amountNote.sync="newSection8DNELDMEL.amount_note"
+            :amount-unit.sync="newSection8DNELDMEL.amount_unit"
+            :amount-note.sync="newSection8DNELDMEL.amount_note"
             :other.sync="newSection8DNELDMEL.other"
             :products="products"
-            :materialList.sync="newSection8DNELDMEL.material_list"
+            :material-list.sync="newSection8DNELDMEL.material_list"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="
-              closeAddDNELDMELModal();
-            "
-          >
+          <v-btn color="cancel" text @click="closeAddDNELDMELModal()">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
@@ -256,33 +291,35 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection8DNELDMELForm
-            :isValid.sync="isValidEditForm"
-            :isEditing="isEditing"
-            :sdsId="updatedSection8DNELDMEL.sds_id"
-            :sdsSection8DNELDMELId="updatedSection8DNELDMEL.id"
-            :categoryUserId.sync="updatedSection8DNELDMEL.category_user_id"
-            :categoryTermId.sync="updatedSection8DNELDMEL.category_term_id"
-            :categoryMeasurementId.sync="updatedSection8DNELDMEL.category_measurement_id"
-            :categoryDustRouteId.sync="updatedSection8DNELDMEL.category_dust_route_id"
+            :is-valid.sync="isValidEditForm"
+            :is-editing="isEditing"
+            :sds-id="updatedSection8DNELDMEL.sds_id"
+            :sds-section8-d-n-e-l-d-m-e-l-id="updatedSection8DNELDMEL.id"
+            :category-user-id.sync="updatedSection8DNELDMEL.category_user_id"
+            :category-term-id.sync="updatedSection8DNELDMEL.category_term_id"
+            :category-measurement-id.sync="
+              updatedSection8DNELDMEL.category_measurement_id
+            "
+            :category-dust-route-id.sync="
+              updatedSection8DNELDMEL.category_dust_route_id
+            "
             :concentration.sync="updatedSection8DNELDMEL.concentration"
-            :concentrationUnit.sync="updatedSection8DNELDMEL.concentration_unit"
-            :concentrationNote.sync="updatedSection8DNELDMEL.concentration_note"
+            :concentration-unit.sync="
+              updatedSection8DNELDMEL.concentration_unit
+            "
+            :concentration-note.sync="
+              updatedSection8DNELDMEL.concentration_note
+            "
             :amount.sync="updatedSection8DNELDMEL.amount"
-            :amountUnit.sync="updatedSection8DNELDMEL.amount_unit"
-            :amountNote.sync="updatedSection8DNELDMEL.amount_note"
+            :amount-unit.sync="updatedSection8DNELDMEL.amount_unit"
+            :amount-note.sync="updatedSection8DNELDMEL.amount_note"
             :other.sync="updatedSection8DNELDMEL.other"
             :products="products"
-            :materialList.sync="updatedSection8DNELDMEL.material_list"
+            :material-list.sync="updatedSection8DNELDMEL.material_list"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="
-              closeEditDNELDMELModal();
-            "
-          >
+          <v-btn color="cancel" text @click="closeEditDNELDMELModal()">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
@@ -305,25 +342,23 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  computed,
-  onMounted,
-  PropType,
-  ref,
-  reactive,
-} from 'vue';
+import { onMounted, PropType, ref, reactive } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
   SdsProduct,
   SdsSection8DNELDMEL,
 } from '@/interfaces/model/general/sds';
-import {
-  NewSdsSection8DNELDMEL,
-} from '@/lib/constructor/model/general/sds'
+import { NewSdsSection8DNELDMEL } from '@/lib/constructor/model/general/sds';
 
 import SdsSection8DNELDMELForm from '../sds/SdsSection8DNELDMELForm.vue';
-import { section8DNELDMELCateoryDustRouteList, section8DNELDMELCateoryMeasurementList, section8DNELDMELCateoryTermList, section8DNELDMELCateoryUserList } from '@/lib/formItem';
+import {
+  section8DNELDMELCateoryDustRouteList,
+  section8DNELDMELCateoryMeasurementList,
+  section8DNELDMELCateoryTermList,
+  section8DNELDMELCateoryUserList,
+} from '@/lib/formItem';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -355,7 +390,7 @@ const headerSection8 = [
   { text: '', value: 'action', sortable: false },
 ];
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const modalAddDNELDMEL = ref<boolean>(false);
 const modalDeleteDNELDMEL = ref<boolean>(false);
 const modalEditDNELDMEL = ref<boolean>(false);
@@ -363,12 +398,16 @@ const modalRescueDNELDMEL = ref<boolean>(false);
 const isValidEditForm = ref<boolean>(false);
 const isValidAddForm = ref<boolean>(false);
 
-const newSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(structuredClone({
-  ...NewSdsSection8DNELDMEL,
-  concentration_unit: 'ppm',
-  amount_unit: 'mg/m3',
-}));
-const updatedSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(structuredClone(NewSdsSection8DNELDMEL));
+const newSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(
+  structuredClone({
+    ...NewSdsSection8DNELDMEL,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
+  })
+);
+const updatedSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(
+  structuredClone(NewSdsSection8DNELDMEL)
+);
 const materialName = ref<string | FormItem>('');
 const cas = ref<Array<string>>([]);
 
@@ -381,7 +420,7 @@ const emits = defineEmits<{
 
 const parseConcentration = (section8: SdsSection8DNELDMEL): string => {
   let text = '';
-  if (!!section8.concentration) {
+  if (section8.concentration) {
     text += section8.concentration ?? '';
     text += section8.concentration_unit ?? '';
   }
@@ -390,7 +429,7 @@ const parseConcentration = (section8: SdsSection8DNELDMEL): string => {
 
 const parseAmount = (section8: SdsSection8DNELDMEL): string => {
   let text = '';
-  if (!!section8.amount) {
+  if (section8.amount) {
     text += section8.amount ?? '';
     text += section8.amount_unit ?? '';
   }
@@ -398,17 +437,18 @@ const parseAmount = (section8: SdsSection8DNELDMEL): string => {
 };
 
 const parseSection8DNELDMEL = (item: SdsSection8DNELDMEL): void => {
-  if (!!item.material_list.length) {
-    materialName.value = item.material_list[0].material_name
-    if (!!item.material_list[0].cas_list.length) {
-      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number)
+  if (item.material_list.length) {
+    materialName.value = item.material_list[0].material_name;
+    if (item.material_list[0].cas_list.length) {
+      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number);
     }
   }
 
   updatedSection8DNELDMEL.category_user_id = item.category_user_id;
   updatedSection8DNELDMEL.category_term_id = item.category_term_id;
   updatedSection8DNELDMEL.category_dust_route_id = item.category_dust_route_id;
-  updatedSection8DNELDMEL.category_measurement_id = item.category_measurement_id;
+  updatedSection8DNELDMEL.category_measurement_id =
+    item.category_measurement_id;
   updatedSection8DNELDMEL.concentration = item.concentration;
   updatedSection8DNELDMEL.concentration_unit = item.concentration_unit;
   updatedSection8DNELDMEL.concentration_note = item.concentration_note;
@@ -421,19 +461,29 @@ const parseSection8DNELDMEL = (item: SdsSection8DNELDMEL): void => {
 
 const editDNELDMEL = () => {
   const data = structuredClone(props.dnelDmels);
-  
-  data[section8DNELDMELIndex.value].category_user_id =  updatedSection8DNELDMEL.category_user_id;
-  data[section8DNELDMELIndex.value].category_term_id =  updatedSection8DNELDMEL.category_term_id;
-  data[section8DNELDMELIndex.value].category_dust_route_id =  updatedSection8DNELDMEL.category_dust_route_id;
-  data[section8DNELDMELIndex.value].category_measurement_id =  updatedSection8DNELDMEL.category_measurement_id;
-  data[section8DNELDMELIndex.value].concentration =  updatedSection8DNELDMEL.concentration;
-  data[section8DNELDMELIndex.value].concentration_unit =  updatedSection8DNELDMEL.concentration_unit;
-  data[section8DNELDMELIndex.value].concentration_note =  updatedSection8DNELDMEL.concentration_note;
-  data[section8DNELDMELIndex.value].amount =  updatedSection8DNELDMEL.amount;
-  data[section8DNELDMELIndex.value].amount_unit =  updatedSection8DNELDMEL.amount_unit;
-  data[section8DNELDMELIndex.value].amount_note =  updatedSection8DNELDMEL.amount_note;
-  data[section8DNELDMELIndex.value].other =  updatedSection8DNELDMEL.other;
-  data[section8DNELDMELIndex.value].material_list =  updatedSection8DNELDMEL.material_list;
+
+  data[section8DNELDMELIndex.value].category_user_id =
+    updatedSection8DNELDMEL.category_user_id;
+  data[section8DNELDMELIndex.value].category_term_id =
+    updatedSection8DNELDMEL.category_term_id;
+  data[section8DNELDMELIndex.value].category_dust_route_id =
+    updatedSection8DNELDMEL.category_dust_route_id;
+  data[section8DNELDMELIndex.value].category_measurement_id =
+    updatedSection8DNELDMEL.category_measurement_id;
+  data[section8DNELDMELIndex.value].concentration =
+    updatedSection8DNELDMEL.concentration;
+  data[section8DNELDMELIndex.value].concentration_unit =
+    updatedSection8DNELDMEL.concentration_unit;
+  data[section8DNELDMELIndex.value].concentration_note =
+    updatedSection8DNELDMEL.concentration_note;
+  data[section8DNELDMELIndex.value].amount = updatedSection8DNELDMEL.amount;
+  data[section8DNELDMELIndex.value].amount_unit =
+    updatedSection8DNELDMEL.amount_unit;
+  data[section8DNELDMELIndex.value].amount_note =
+    updatedSection8DNELDMEL.amount_note;
+  data[section8DNELDMELIndex.value].other = updatedSection8DNELDMEL.other;
+  data[section8DNELDMELIndex.value].material_list =
+    updatedSection8DNELDMEL.material_list;
 
   emits('update:dnelDmel', data);
 };
@@ -515,7 +565,7 @@ const clearNewDNELDMEL = (): void => {
 const addDNELDMEL = (): void => {
   const data: Array<SdsSection8DNELDMEL> = structuredClone(props.dnelDmels);
   data.push(structuredClone(newSection8DNELDMEL));
-  
+
   emits('update:dnelDmel', data);
 };
 

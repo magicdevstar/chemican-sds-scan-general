@@ -2,13 +2,13 @@
   <div class="d-flex flex-column pt-5 col-12">
     <div class="d-flex flex-row align-center">
       <v-tooltip bottom>
-        <template v-slot:activator="tooltipActivator">
+        <template #activator="tooltipActivator">
           <v-btn
             :disabled="!hasPermission(P.USER_INVITE)"
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             outlined
+            v-bind="{ ...tooltipActivator.attrs }"
             v-on="{ ...tooltipActivator.on }"
-            v-bind="{...tooltipActivator.attrs}"
             @click="isUserInviteDialogVisible = true"
           >
             <v-icon left>mdi-plus</v-icon>
@@ -21,15 +21,15 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         :users.sync="users"
-        :selectableDepartments="selectableDepartments"
+        :selectable-departments="selectableDepartments"
         @deleted="fetchUsers"
         @updated="fetchUsers"
       />
     </div>
     <UserInviteDialog
       v-model="isUserInviteDialogVisible"
+      :selectable-departments="selectableDepartments"
       @invited="fetchUsers"
-      :selectableDepartments="selectableDepartments"
     />
   </div>
 </template>
@@ -44,10 +44,7 @@ import { usePermissionComposable } from '@/views/composables/main/general/usePer
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 import UserInviteDialog from '@/views/components/views/company/users/UserInviteDialog.vue';
 
-const {
-  users,
-  getCompanyUser,
-} = useUserComposable();
+const { users, getCompanyUser } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const isUserInviteDialogVisible = ref(false);
@@ -60,7 +57,7 @@ const fetchUsers = async () => {
 
 onMounted(async () => {
   await fetchUsers();
-  await dispatchGetCompanyDepartments(store,  {
+  await dispatchGetCompanyDepartments(store, {
     companyId: readCompany(store)['uuid'],
   });
 });

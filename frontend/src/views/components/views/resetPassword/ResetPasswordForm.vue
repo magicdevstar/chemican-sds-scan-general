@@ -1,35 +1,35 @@
 <template>
-  <v-form v-model="isValidForm" ref="form" @input="updateIsValidForm">
+  <v-form ref="form" v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">パスワード</p>
     <v-text-field
-      name="password"
       id="password"
+      name="password"
       :type="showPassword ? 'text' : 'password'"
       :value="password"
-      @input="updatePassword"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-      @click:append="showPassword = !showPassword"
       :error-messages="errors.first('password')"
       :rules="[required, isRightLengthPassword]"
       :hint="passwordHint"
       outlined
       dense
+      @input="updatePassword"
+      @click:append="showPassword = !showPassword"
     />
     <p class="mb-0">パスワード(確認用)</p>
     <v-text-field
+      id="passwordComfirmation"
       :type="showPasswordConfirmation ? 'text' : 'password'"
       name="passwordComfirmation"
       :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
-      @click:append="showPasswordConfirmation = !showPasswordConfirmation"
-      id="passwordComfirmation"
       :value="passwordComfirmation"
-      @input="updatePasswordComfirmation"
       :rules="[
         isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
       ]"
       :hint="passwordHint"
       outlined
       dense
+      @click:append="showPasswordConfirmation = !showPasswordConfirmation"
+      @input="updatePasswordComfirmation"
     />
   </v-form>
 </template>

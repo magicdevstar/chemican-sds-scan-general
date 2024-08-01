@@ -16,15 +16,15 @@
                 以下のフォームを入力してください。
               </div>
               <BaseFormCard header="登録後、すぐにお使いいただけます">
-                <template v-slot:content>
+                <template #content>
                   <v-card-text>
                     <SignUpForm
-                      :isValidForm.sync="isValidForm"
+                      :is-valid-form.sync="isValidForm"
                       :email.sync="email"
-                      :firstName.sync="firstName"
-                      :lastName.sync="lastName"
-                      :middleName.sync="middleName"
-                      :companyName.sync="companyName"
+                      :first-name.sync="firstName"
+                      :last-name.sync="lastName"
+                      :middle-name.sync="middleName"
+                      :company-name.sync="companyName"
                       :phone.sync="phone"
                       :department.sync="department"
                       :position.sync="position"
@@ -33,9 +33,9 @@
                     />
                     <div class="terms-wrapper">
                       <input
+                        v-model="checkedTerm"
                         class="term-checkbox"
                         type="checkbox"
-                        v-model="checkedTerm"
                       />
                       <div class="text-body-1 text-center">
                         <router-link to="/privacypolicy" target="_blank">
@@ -53,15 +53,15 @@
                     </div>
                   </v-card-text>
                 </template>
-                <template v-slot:action>
+                <template #action>
                   <v-card-actions>
                     <BaseButtonSubmit
                       class="px-2"
                       text="ケミカンを無料で使う"
-                      @click="submit"
                       :disabled="!(isValidForm && checkedTerm)"
-                      :isLoading="isLoading"
-                      dataCy="signup-button"
+                      :is-loading="isLoading"
+                      data-cy="signup-button"
+                      @click="submit"
                     />
                   </v-card-actions>
                 </template>

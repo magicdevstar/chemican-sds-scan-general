@@ -13,7 +13,10 @@ import WebViewer from '@pdftron/pdfjs-express-viewer';
 import { onMounted, ref, watch } from 'vue';
 // https://pdfjs.express/
 const props = defineProps({
-  pdf: String,
+  pdf: {
+    type: String,
+    default: '',
+  },
   fileName: {
     type: String,
     default: 'document.pdf',
@@ -23,7 +26,7 @@ const pdfview = ref('');
 let instance: WebViewer | null = null;
 const loading = ref(true);
 
-const base64ToBlob = (base64): any => {
+const base64ToBlob = (base64: string): Blob | null => {
   const bin = atob(base64.replace(/^.*,/, ''));
   const buffer = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) {

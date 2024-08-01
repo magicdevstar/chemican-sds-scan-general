@@ -1,24 +1,24 @@
 <template>
   <v-dialog
-    v-model="value"
+    v-model="localValue"
     width="500"
     :retain-focus="false"
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
     <BaseFormCard header="ユーザーを削除しますか？">
-      <template v-slot:content>
-        <v-card-text class="mt-4"> この操作は取り消すことができません </v-card-text>
+      <template #content>
+        <v-card-text class="mt-4">
+          この操作は取り消すことができません
+        </v-card-text>
       </template>
-      <template v-slot:action>
+      <template #action>
         <v-card-actions>
           <v-btn color="error" text @click="handleDeleteClick">
             削除する
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="primary" text @click="closeDialog">
-            キャンセル
-          </v-btn>
+          <v-btn color="primary" text @click="closeDialog"> キャンセル </v-btn>
         </v-card-actions>
       </template>
     </BaseFormCard>
@@ -26,26 +26,31 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { User } from '@/interfaces/vuex/user';
+import { ref, watch } from 'vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 
 const props = defineProps<{
   value: boolean;
   user?: User;
 }>();
+
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'delete', email: string): void;
 }>();
 
-const model = computed({
-  get: () => props.value,
-  set: value => emit('input', value),
-})
+const localValue = ref(props.value);
+
+watch(
+  () => props.value,
+  (newValue) => {
+    localValue.value = newValue;
+  }
+);
 
 const closeDialog = () => {
-  model.value = false;
+  emit('input', false);
 };
 
 const handleDeleteClick = async () => {
@@ -57,6 +62,4 @@ const handleDeleteClick = async () => {
 };
 </script>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

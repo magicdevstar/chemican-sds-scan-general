@@ -1,7 +1,12 @@
 <template>
   <div>
     <div v-if="formData.name" class="tag-display">
-      <v-chip :style="{ backgroundColor: `rgba(${chipColor(formData.color)}, 0.24)`, color: `rgba(${chipColor(formData.color)}, 1)` }">
+      <v-chip
+        :style="{
+          backgroundColor: `rgba(${chipColor(formData.color)}, 0.24)`,
+          color: `rgba(${chipColor(formData.color)}, 1)`,
+        }"
+      >
         {{ formData.name }}
       </v-chip>
     </div>
@@ -10,13 +15,13 @@
       <p class="mb-0">タグ名</p>
       <v-text-field
         :value="formData.name"
-        @input="updateName"
         :rules="[required]"
         name="name"
         label="タグ名"
         type="text"
         outlined
         dense
+        @input="updateName"
       />
       <div>
         <span>カラー</span>
@@ -29,7 +34,7 @@
             <v-btn
               :style="{ backgroundColor: color }"
               class="color-btn"
-              @click="updateColor(index+1)"
+              @click="updateColor(index + 1)"
             ></v-btn>
           </v-col>
         </v-row>
@@ -38,46 +43,45 @@
   </div>
 </template>
 
-
-<style scoped>
-  .color-btn {
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    border-radius: 4px !important; /* Remove border radius to make them square */
-    margin: 0px !important;
-    padding: 0px !important;
-    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2) !important; /* Add shadow for better appearance */
-  }
-
-  .tag-display {
-    display: flex;
-    margin: 16px;
-  }
-
-</style>
-
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
 import { required } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   formData: {
     type: Object,
     required: true,
-  }
+  },
 });
 
-const colors = [ '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#1976D2', 
-        '#0288D1', '#00838F', '#00796B', '#2E7D32', '#689F38', '#AFB42B',
-        '#FDD835', '#FFB300', '#F57C00', '#FF5722', '#795548', '#607D8B'];
+const colors = [
+  '#F44336',
+  '#E91E63',
+  '#9C27B0',
+  '#673AB7',
+  '#3F51B5',
+  '#1976D2',
+  '#0288D1',
+  '#00838F',
+  '#00796B',
+  '#2E7D32',
+  '#689F38',
+  '#AFB42B',
+  '#FDD835',
+  '#FFB300',
+  '#F57C00',
+  '#FF5722',
+  '#795548',
+  '#607D8B',
+];
 
 const isValidForm = ref<boolean>(false);
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:addTagForm', data: boolean): void;
-  (e: 'update:formData', data: { name: string, color: number }): void;
+  (e: 'update:formData', data: { name: string; color: number }): void;
 }>();
 
 const tagAddForm = (e: boolean) => {
@@ -94,9 +98,13 @@ const updateColor = (e: number) => {
   emits('update:formData', updatedFormData);
 };
 
-watch(props.formData, (newVal) => {
-  // Sync the updated formData from parent if necessary
-}, { deep: true });
+watch(
+  props.formData,
+  () => {
+    // Sync the updated formData from parent if necessary
+  },
+  { deep: true }
+);
 
 onMounted((): void => {
   if (form.value) {
@@ -148,5 +156,19 @@ const chipColor = (colorCode: number): string => {
 };
 </script>
 
+<style scoped>
+.color-btn {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  border-radius: 4px !important; /* Remove border radius to make them square */
+  margin: 0px !important;
+  padding: 0px !important;
+  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2) !important; /* Add shadow for better appearance */
+}
 
-
+.tag-display {
+  display: flex;
+  margin: 16px;
+}
+</style>

@@ -401,6 +401,7 @@ import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   productFormItems: {
@@ -501,7 +502,7 @@ const props = defineProps({
 const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const modalDeleteProduct = ref<boolean>(false);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);

@@ -2,16 +2,16 @@
   <div class="d-flex flex-column pt-5 col-12">
     <div class="d-flex flex-column">
       <UserProfileEditForm
-        :isValidForm.sync="isValidForm"
+        :is-valid-form.sync="isValidForm"
         :email.sync="user.email"
-        :firstName.sync="user.first_name"
-        :lastName.sync="user.last_name"
-        :middleName.sync="user.middle_name"
+        :first-name.sync="user.first_name"
+        :last-name.sync="user.last_name"
+        :middle-name.sync="user.middle_name"
         :phone.sync="user.phone"
         :departments.sync="user.departments"
         :position.sync="user.position"
         :role="user.role"
-        :selectableDepartments="selectableDepartments"
+        :selectable-departments="selectableDepartments"
         @update:isValidForm="isValidForm = $event"
       />
     </div>
@@ -20,9 +20,9 @@
         <v-row>
           <BaseButtonSubmit
             text="更新する"
-            @click="updateCurrentUser"
             :disabled="!isValidForm"
-            :isLoading="isLoading"
+            :is-loading="isLoading"
+            @click="updateCurrentUser"
           />
         </v-row>
       </v-col>
@@ -34,7 +34,10 @@
 import { computed, onMounted, ref } from 'vue';
 import { store } from '@/store/index';
 import { readCompany, readDepartments } from '@/store/main/getters';
-import { dispatchGetCompanyDepartments, dispatchGetCurrentUser } from '@/store/main/actionsMain';
+import {
+  dispatchGetCompanyDepartments,
+  dispatchGetCurrentUser,
+} from '@/store/main/actionsMain';
 import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
@@ -45,7 +48,7 @@ const selectableDepartments = computed(() => readDepartments(store));
 const { isLoading, user, updateCurrentUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
   await dispatchGetCurrentUser(store);
-  await dispatchGetCompanyDepartments(store,  {
+  await dispatchGetCompanyDepartments(store, {
     companyId: readCompany(store)['uuid'],
   });
 });

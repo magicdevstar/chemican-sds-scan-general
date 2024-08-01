@@ -7,7 +7,10 @@ import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 
-import { UpdateCompanySdsesRequestBody, UpdateCompanySdsRequestBody } from '@/interfaces/api/general/company';
+import {
+  UpdateCompanySdsesRequestBody,
+  UpdateCompanySdsRequestBody,
+} from '@/interfaces/api/general/company';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
@@ -35,7 +38,14 @@ type UseSdsComposable = {
   total: Ref<number>;
   pdfBlob: Ref<string>;
   companyUploadUsers: Ref<Array<User>>;
-  updateCompanySds: (companyId: string, fileId: string, sds: Sds, department: DepartmentsState, tags: TagResponse[],userProfile: User) => Promise<void>,
+  updateCompanySds: (
+    companyId: string,
+    fileId: string,
+    sds: Sds,
+    department: DepartmentsState,
+    tags: TagResponse[],
+    userProfile: User
+  ) => Promise<void>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 };
@@ -595,7 +605,12 @@ export const useSdsComposable = (): UseSdsComposable => {
   };
 };
 
-const convertSdsToSdsRequestBody = (sds: Sds, departments: DepartmentsState, tags: TagResponse[], userProfile: User): UpdateCompanySdsRequestBody => ({
+const convertSdsToSdsRequestBody = (
+  sds: Sds,
+  departments: DepartmentsState,
+  tags: TagResponse[],
+  userProfile: User
+): UpdateCompanySdsRequestBody => ({
   name: sds.name,
   department_id_list: departments.map((d) => d.uuid),
   tag_id_list: tags.map((t) => t.id.toString()),
@@ -645,19 +660,19 @@ const convertSdsToSdsRequestBody = (sds: Sds, departments: DepartmentsState, tag
       deleted_at: im.deleted_at,
     })),
     sds_section2_list: x.sds_section2_list.map((x) => ({
-        id: x.id,
-        sds_id: x.sds_id,
-        sds_product_id: x.sds_product_id,
-        item_id: x.item_id,
-        category_id: x.category_id,
-        deleted_at: x.deleted_at,
-        sds_section2_hazard_list: x.sds_section2_hazard_list.map((y) => ({
-          id: y.id,
-          sds_id: y.sds_id,
-          sds_section2_id: y.sds_section2_id,
-          hazard_id: y.hazard_id,
-          deleted_at: y.deleted_at,
-        })),
+      id: x.id,
+      sds_id: x.sds_id,
+      sds_product_id: x.sds_product_id,
+      item_id: x.item_id,
+      category_id: x.category_id,
+      deleted_at: x.deleted_at,
+      sds_section2_hazard_list: x.sds_section2_hazard_list.map((y) => ({
+        id: y.id,
+        sds_id: y.sds_id,
+        sds_section2_id: y.sds_section2_id,
+        hazard_id: y.hazard_id,
+        deleted_at: y.deleted_at,
+      })),
     })),
     sds_section2_label: {
       id: x.sds_section2_label.id,
@@ -762,48 +777,50 @@ const convertSdsToSdsRequestBody = (sds: Sds, departments: DepartmentsState, tag
         })),
       })),
     })),
-    sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map((section8) => ({
-      id: section8.id,
-      sds_id: section8.sds_id,
-      sds_product_id: section8.sds_product_id,
-      category_user_id: section8.category_user_id,
-      category_term_id: section8.category_term_id,
-      category_dust_route_id: section8.category_dust_route_id,
-      category_measurement_id: section8.category_measurement_id,
-      concentration: section8.concentration,
-      concentration_unit: section8.concentration_unit,
-      concentration_note: section8.concentration_note,
-      amount: section8.amount,
-      amount_unit: section8.amount_unit,
-      amount_note: section8.amount_note,
-      other: section8.other,
-      deleted_at: section8.deleted_at,
-      material_list: section8.material_list.map((material) => ({
-        id: material.id,
-        sds_id: material.sds_id,
-        sds_section8_dnel_dmel_id:
-          material.sds_section8_dnel_dmel_id,
-        material_name: material.material_name,
-        deleted_at: material.deleted_at,
-        cas_list: material.cas_list.map((cas) => ({
-          id: cas.id,
-          sds_id: cas.sds_id,
-          sds_section8_dnel_dmel_material_id: cas.sds_section8_dnel_dmel_material_id,
-          cas_number: cas.cas_number,
-          deleted_at: cas.deleted_at,
+    sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
+      (section8) => ({
+        id: section8.id,
+        sds_id: section8.sds_id,
+        sds_product_id: section8.sds_product_id,
+        category_user_id: section8.category_user_id,
+        category_term_id: section8.category_term_id,
+        category_dust_route_id: section8.category_dust_route_id,
+        category_measurement_id: section8.category_measurement_id,
+        concentration: section8.concentration,
+        concentration_unit: section8.concentration_unit,
+        concentration_note: section8.concentration_note,
+        amount: section8.amount,
+        amount_unit: section8.amount_unit,
+        amount_note: section8.amount_note,
+        other: section8.other,
+        deleted_at: section8.deleted_at,
+        material_list: section8.material_list.map((material) => ({
+          id: material.id,
+          sds_id: material.sds_id,
+          sds_section8_dnel_dmel_id: material.sds_section8_dnel_dmel_id,
+          material_name: material.material_name,
+          deleted_at: material.deleted_at,
+          cas_list: material.cas_list.map((cas) => ({
+            id: cas.id,
+            sds_id: cas.sds_id,
+            sds_section8_dnel_dmel_material_id:
+              cas.sds_section8_dnel_dmel_material_id,
+            cas_number: cas.cas_number,
+            deleted_at: cas.deleted_at,
+          })),
         })),
-      })),
-    })),
+      })
+    ),
     sds_section9_list: x.sds_section9_list.map((s9) => ({
-       id: s9.id,
-       sds_id: x.sds_id,
-       sds_product_id: s9.sds_product_id,
-       condition: s9.condition,
-       flash_point: s9.flash_point,
-       physical_condition: s9.physical_condition,
-       form: s9.form,
-       measurement_method: s9.measurement_method,
-       deleted_at: s9.deleted_at,
+      id: s9.id,
+      sds_id: x.sds_id,
+      sds_product_id: s9.sds_product_id,
+      condition: s9.condition,
+      flash_point: s9.flash_point,
+      physical_condition: s9.physical_condition,
+      form: s9.form,
+      measurement_method: s9.measurement_method,
+      deleted_at: s9.deleted_at,
     })),
     sds_section9_flash_point_list: x.sds_section9_flash_point_list.map((f) => ({
       id: f.id,
@@ -820,21 +837,23 @@ const convertSdsToSdsRequestBody = (sds: Sds, departments: DepartmentsState, tag
       updated_at: f.updated_at,
       deleted_at: f.deleted_at,
     })),
-    sds_section9_boiling_point_list: x.sds_section9_boiling_point_list.map((f) => ({
-      id: f.id,
-      sds_id: f.sds_id,
-      sds_product_id: f.sds_product_id,
-      boiling_point_min: f.boiling_point_min,
-      boiling_point_max: f.boiling_point_max,
-      boiling_point_inequality_sign: f.boiling_point_inequality_sign,
-      unit_id: f.unit_id,
-      boiling_point: f.boiling_point,
-      measurement_method: f.measurement_method,
-      note: f.note,
-      created_at: f.created_at,
-      updated_at: f.updated_at,
-      deleted_at: f.deleted_at,
-    })),
+    sds_section9_boiling_point_list: x.sds_section9_boiling_point_list.map(
+      (f) => ({
+        id: f.id,
+        sds_id: f.sds_id,
+        sds_product_id: f.sds_product_id,
+        boiling_point_min: f.boiling_point_min,
+        boiling_point_max: f.boiling_point_max,
+        boiling_point_inequality_sign: f.boiling_point_inequality_sign,
+        unit_id: f.unit_id,
+        boiling_point: f.boiling_point,
+        measurement_method: f.measurement_method,
+        note: f.note,
+        created_at: f.created_at,
+        updated_at: f.updated_at,
+        deleted_at: f.deleted_at,
+      })
+    ),
     sds_section15_list: x.sds_section15_list.map((section15) => ({
       id: section15.id,
       sds_id: section15.sds_id,

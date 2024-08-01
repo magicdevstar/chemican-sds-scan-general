@@ -16,7 +16,7 @@
           />
 
           <v-btn
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             outlined
             :disabled="isLoadingSdses"
             @click="
@@ -30,7 +30,7 @@
 
           <v-btn
             outlined
-            class="ml-5 custom-form-item"
+            class="ml-5 custom-form-item primary--text"
             :disabled="isLoadingSdses"
             @click="toggleFilterPane"
           >
@@ -418,23 +418,28 @@
                         :label="statusLabel"
                         multiple
                       >
-                        <template v-slot:selection="{ item, index }">
+                        <template #selection="{ item }">
                           <v-chip :class="item.state" text-color="white" small>
                             {{ item.groupId }}
                           </v-chip>
                         </template>
-                        <template v-slot:item="{ active, item, attrs, on }">
-                          <v-list-item v-bind="attrs" v-on="on" #default="{ active }">
+                        <template #item="{ item, attrs, on }">
+                          <v-list-item
+                            v-slot="{ active }"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
                             <v-list-item-action>
-                              <v-checkbox
-                                :input-value="active"
-                              >
-                              </v-checkbox>
+                              <v-checkbox :input-value="active"> </v-checkbox>
                             </v-list-item-action>
                             <v-list-item-content>
                               <v-list-item-title>
                                 <v-row no-gutters align="center">
-                                  <v-chip :class="item.state" text-color="white" small>
+                                  <v-chip
+                                    :class="item.state"
+                                    text-color="white"
+                                    small
+                                  >
                                     {{ item.groupId }}
                                   </v-chip>
                                 </v-row>
@@ -777,9 +782,15 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
     const statusTextList: Array<Status> = Array.from(
-      new Set(selectableStatusList.map((status) => ({ value: status.value, groupId: status.groupId, state: StatusId.getStatusFromStatusId(status.value)})))
+      new Set(
+        selectableStatusList.map((status) => ({
+          value: status.value,
+          groupId: status.groupId,
+          state: StatusId.getStatusFromStatusId(status.value),
+        }))
+      )
     );
-    
+
     const isTagSelected = (item) => {
       return filterCriteria.value.tags.some((tag) => tag.id === item.id);
     };
@@ -917,14 +928,6 @@ export default defineComponent({
 
     const resetPagenation = (): void => {
       page.value = 1;
-    };
-
-    const getClassFromStatusId = (statusId: number): String => {
-      if (statusId <= 20000) return 'base-status-class status-pre-analysis-class';
-      if (statusId <= 50000) return 'base-status-class status-analyzing-class';
-      if (statusId == 60000) return 'base-status-class success';
-      if (statusId == 90000) return 'base-status-class error';
-      return 'base-status-class warning';
     };
 
     const showSdsDetail = async (
@@ -1779,16 +1782,16 @@ export default defineComponent({
   background: #616161 !important;
 }
 ::v-deep .v-chip.analyzing {
-  background: #1976D2 !important;
+  background: #1976d2 !important;
 }
 ::v-deep .v-chip.complete {
-  background: #4CAF50 !important;
+  background: #4caf50 !important;
 }
 ::v-deep .v-chip.impossible {
-  background: #FF5252 !important;
+  background: #ff5252 !important;
 }
 ::v-deep .v-chip.check {
-  background: #FB8C00 !important;
+  background: #fb8c00 !important;
 }
 .export-btn {
   font-weight: 700;

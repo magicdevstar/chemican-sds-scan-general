@@ -1,100 +1,92 @@
 <template>
-  <v-form
-    :value="isValid"
-    @input="updateIsValid"
-    ref="formSection9"
-  >
-		<v-container class="px-5 mt-5">
-			<v-row>
-				<v-col>
-					<v-select
-						:rules="[required]"
-						:readonly="!isEditing"
-						:items="temparatureUnitList"
-						:value="unitId"
-						@input="updateUnitId"
-						outlined
-						label="単位"
-					>
-					</v-select>
-				</v-col>
-				<v-col>
-					<v-text-field
-						:readonly="!isEditing"
-						:value="measurementMethod"
-						@input="updateMeasurementMethod"
-						outlined
-						label="計測方法・測定方法・方法"
-					></v-text-field>
-				</v-col>
-				<v-col>
-					<v-select
-						:readonly="!isEditing"
-						:value="boilingPointInequalitySign"
-						:rules="[required]"
-						:items="section9InequalityList"
-						@input="updateBoilingPointInequalitySign"
-						name="section9InequalityList"
-						label="沸点不等号"
-						outlined
-					/>
-				</v-col>      
-			</v-row>
-			<v-row>
-				<v-col
-					v-if="boilingPointInequalitySign <= 3 || boilingPointInequalitySign >= 6"
-				>
-					<v-text-field
-						:readonly="!isEditing"
-						:value="boilingPointMin"
-						:rules="[isFloat]"
-						@input="updateBoilingPointMin"
-						hide-details
-						outlined
-						type="text"
-						width="100px"
-						:suffix="TemparatureUnitId.fromId(unitId).text + inequalityMin(boilingPointInequalitySign)"
-					></v-text-field>
-				</v-col>
-				<v-col
-					v-if="boilingPointInequalitySign >= 4"
-				>
-					<v-text-field
-						:readonly="!isEditing"
-						:value="boilingPointMax"
-						:rules="[isFloat]"
-						@input="updateBoilingPointMax"
-						hide-details
-						single-line
-						outlined
-						type="text"
-						width="100px"
-						:suffix="TemparatureUnitId.fromId(unitId).text + inequalityMax(boilingPointInequalitySign)"
-					></v-text-field>
-				</v-col>
-			</v-row>
-		</v-container>
+  <v-form ref="formSection9" :value="isValid" @input="updateIsValid">
+    <v-container class="px-5 mt-5">
+      <v-row>
+        <v-col>
+          <v-select
+            :rules="[required]"
+            :readonly="!isEditing"
+            :items="temparatureUnitList"
+            :value="unitId"
+            outlined
+            label="単位"
+            @input="updateUnitId"
+          >
+          </v-select>
+        </v-col>
+        <v-col>
+          <v-text-field
+            :readonly="!isEditing"
+            :value="measurementMethod"
+            outlined
+            label="計測方法・測定方法・方法"
+            @input="updateMeasurementMethod"
+          ></v-text-field>
+        </v-col>
+        <v-col>
+          <v-select
+            :readonly="!isEditing"
+            :value="boilingPointInequalitySign"
+            :rules="[required]"
+            :items="section9InequalityList"
+            name="section9InequalityList"
+            label="沸点不等号"
+            outlined
+            @input="updateBoilingPointInequalitySign"
+          />
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-col
+          v-if="
+            boilingPointInequalitySign <= 3 || boilingPointInequalitySign >= 6
+          "
+        >
+          <v-text-field
+            :readonly="!isEditing"
+            :value="boilingPointMin"
+            :rules="[isFloat]"
+            hide-details
+            outlined
+            type="text"
+            width="100px"
+            :suffix="
+              TemparatureUnitId.fromId(unitId).text +
+              inequalityMin(boilingPointInequalitySign)
+            "
+            @input="updateBoilingPointMin"
+          ></v-text-field>
+        </v-col>
+        <v-col v-if="boilingPointInequalitySign >= 4">
+          <v-text-field
+            :readonly="!isEditing"
+            :value="boilingPointMax"
+            :rules="[isFloat]"
+            hide-details
+            single-line
+            outlined
+            type="text"
+            width="100px"
+            :suffix="
+              TemparatureUnitId.fromId(unitId).text +
+              inequalityMax(boilingPointInequalitySign)
+            "
+            @input="updateBoilingPointMax"
+          ></v-text-field>
+        </v-col>
+      </v-row>
+    </v-container>
   </v-form>
 </template>
 
 <script setup lang="ts">
-import {
-onMounted,
-ref,
-} from 'vue';
+import { onMounted, ref } from 'vue';
 
-import {
-	temparatureUnitList,
-	section9InequalityList,
-} from '@/lib/formItem';
-import {
-isFloat,
-required,
-} from '@/lib/rule'
+import { temparatureUnitList, section9InequalityList } from '@/lib/formItem';
+import { isFloat, required } from '@/lib/rule';
 import { TemparatureUnitId } from '@/lib/enum';
 
-
-const props = defineProps({
+defineProps({
   isEditing: {
     type: Boolean,
     default: false,
@@ -129,11 +121,11 @@ const form = ref<string>('');
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:unitId', data: number):void;
-  (e: 'update:boilingPointMin', data: number):void;
-  (e: 'update:boilingPointMax', data: number):void;
-  (e: 'update:measurementMethod', data: string):void;
-  (e: 'update:boilingPointInequalitySign', data: number):void;
+  (e: 'update:unitId', data: number): void;
+  (e: 'update:boilingPointMin', data: number): void;
+  (e: 'update:boilingPointMax', data: number): void;
+  (e: 'update:measurementMethod', data: string): void;
+  (e: 'update:boilingPointInequalitySign', data: number): void;
 }>();
 
 const updateIsValid = (e: boolean): void => {
@@ -141,32 +133,32 @@ const updateIsValid = (e: boolean): void => {
 };
 
 const updateUnitId = (e: number): void => {
-	emits('update:unitId', e);
-}
+  emits('update:unitId', e);
+};
 
 const updateBoilingPointMin = (e: string): void => {
   if (isNaN(Number(e))) {
     return;
   }
 
-	emits('update:boilingPointMin', Number(e));
-}
+  emits('update:boilingPointMin', Number(e));
+};
 
 const updateBoilingPointMax = (e: string): void => {
   if (isNaN(Number(e))) {
     return;
   }
 
-	emits('update:boilingPointMax', Number(e));
-}
+  emits('update:boilingPointMax', Number(e));
+};
 
 const updateBoilingPointInequalitySign = (e: number): void => {
-	emits('update:boilingPointInequalitySign', e);
-}
+  emits('update:boilingPointInequalitySign', e);
+};
 
 const updateMeasurementMethod = (e: string): void => {
-	emits('update:measurementMethod', e);
-}
+  emits('update:measurementMethod', e);
+};
 
 const inequalityMin = (inequalityMin: number): string => {
   switch (inequalityMin) {
@@ -220,7 +212,7 @@ const inequalityMax = (inequalityMax: number): string => {
 
 onMounted((): void => {
   if (form.value) {
-		// @ts-ignore
+    // @ts-expect-error: validate method is missing type definition
     form.value.validate();
   }
 });

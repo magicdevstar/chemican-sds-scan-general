@@ -1,109 +1,119 @@
 <template>
   <div>
-    <template>
-      <v-expansion-panels readonly multiple flat v-model="expanded">
-        <v-expansion-panel>
-          <v-expansion-panel-header>
-            <span class="font-weight-bold"
-              >{{ products[productIndex]?.name }}の物理的及び化学的性質</span
+    <v-expansion-panels v-model="expanded" readonly multiple flat>
+      <v-expansion-panel>
+        <v-expansion-panel-header>
+          <span class="font-weight-bold"
+            >{{ products[productIndex]?.name }}の物理的及び化学的性質</span
+          >
+        </v-expansion-panel-header>
+        <v-divider></v-divider>
+        <v-expansion-panel-content class="pt-3 primary-bg">
+          <div class="detail-table">
+            <v-data-table
+              :headers="headerSection9"
+              :items="section9"
+              :items-per-page="section9.length"
+              hide-default-footer
+              no-data-text="データが登録されていません"
+              data-cy="sds_table_section3_admin_section9_data-table"
             >
-          </v-expansion-panel-header>
-          <v-divider></v-divider>
-          <v-expansion-panel-content class="pt-3 primary-bg">
-            <div class="detail-table">
-              <v-data-table
-                :headers="headerSection9"
-                :items="section9"
-                :items-per-page="section9.length"
-                hide-default-footer
-                no-data-text="データが登録されていません"
-                data-cy="sds_table_section3_admin_section9_data-table"
-              >
-                <template v-slot:item.condition="{ item }">
-                  <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-                    {{ item.condition }}
-                  </span>
-                </template>
-                <template v-slot:item.physicalCondition="{ item }">
-                  <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-                    {{ item.physical_condition }}
-                  </span>
-                </template>
-                <template v-slot:item.form="{ item }">
-                  <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-                    {{ item.form }}
-                  </span>
-                </template>
-                <template v-slot:item.action="{ item, index }" v-if="isEditing">
-                  <v-btn
-                    @click="
-                      section9Index = index;
-                      openEditSection9Modal();
-                      bindSection9();
-                    "
-                    :disabled="!isEditing || !!item.deleted_at"
-                    x-small
-                    fab
-                    depressed
-                    outlined
-                    color="primary"
-                    class="mr-2"
-                  >
-                    <v-icon>mdi-pencil</v-icon>
-                  </v-btn>
-                  <v-btn
-                    v-if="!item.deleted_at"
-                    @click="
-                      openDeleteSection9Modal();
-                      section9Index = index;
-                    "
-                    :disabled="!isEditing || !!item.deleted_at"
-                    x-small
-                    fab
-                    depressed
-                    outlined
-                    color="error"
-                  >
-                    <v-icon>mdi-delete</v-icon>
-                  </v-btn>
-                  <v-btn
-                    v-else
-                    :disabled="!isEditing || !item.deleted_at"
-                    @click="
-                      section9Index = index;
-                      openRescueSection9Modal();
-                    "
-                    x-small
-                    fab
-                    depressed
-                    outlined
-                    color="primary"
-                  >
-                    <v-icon>mdi-delete-clock-outline</v-icon>
-                  </v-btn>
-                </template>
-                <template v-slot:foot>
-                  <tr>
-                    <td colspan="8">
-                      <v-btn
-                        v-if="isEditing"
-                        block
-                        outlined
-                        color="primary"
-                        width="100%"
-                        @click="openAddSection9Modal"
-                      >
-                        <v-icon> mdi-plus </v-icon>物理的・化学的性質を追加
-                      </v-btn>
-                    </td>
-                  </tr>
-                </template>
-              </v-data-table>
-            </div>
-          </v-expansion-panel-content>
-        </v-expansion-panel>
-      </v-expansion-panels>
-    </template>
+              <template #item.condition="{ item }">
+                <span
+                  :style="{
+                    textDecoration: item.deleted_at ? 'line-through' : 'none',
+                  }"
+                >
+                  {{ item.condition }}
+                </span>
+              </template>
+              <template #item.physicalCondition="{ item }">
+                <span
+                  :style="{
+                    textDecoration: item.deleted_at ? 'line-through' : 'none',
+                  }"
+                >
+                  {{ item.physical_condition }}
+                </span>
+              </template>
+              <template #item.form="{ item }">
+                <span
+                  :style="{
+                    textDecoration: item.deleted_at ? 'line-through' : 'none',
+                  }"
+                >
+                  {{ item.form }}
+                </span>
+              </template>
+              <template v-if="isEditing" #item.action="{ item, index }">
+                <v-btn
+                  :disabled="!isEditing || !!item.deleted_at"
+                  x-small
+                  fab
+                  depressed
+                  outlined
+                  color="primary"
+                  class="mr-2"
+                  @click="
+                    section9Index = index;
+                    openEditSection9Modal();
+                    bindSection9();
+                  "
+                >
+                  <v-icon>mdi-pencil</v-icon>
+                </v-btn>
+                <v-btn
+                  v-if="!item.deleted_at"
+                  :disabled="!isEditing || !!item.deleted_at"
+                  x-small
+                  fab
+                  depressed
+                  outlined
+                  color="error"
+                  @click="
+                    openDeleteSection9Modal();
+                    section9Index = index;
+                  "
+                >
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+                <v-btn
+                  v-else
+                  :disabled="!isEditing || !item.deleted_at"
+                  x-small
+                  fab
+                  depressed
+                  outlined
+                  color="primary"
+                  @click="
+                    section9Index = index;
+                    openRescueSection9Modal();
+                  "
+                >
+                  <v-icon>mdi-delete-clock-outline</v-icon>
+                </v-btn>
+              </template>
+              <template #foot>
+                <tr>
+                  <td colspan="8">
+                    <v-btn
+                      v-if="isEditing"
+                      block
+                      outlined
+                      color="primary"
+                      width="100%"
+                      @click="openAddSection9Modal"
+                    >
+                      <v-icon> mdi-plus </v-icon>物理的・化学的性質を追加
+                    </v-btn>
+                  </td>
+                </tr>
+              </template>
+            </v-data-table>
+          </div>
+        </v-expansion-panel-content>
+      </v-expansion-panel>
+    </v-expansion-panels>
     <v-dialog v-if="isEditing" v-model="modalDeleteSection9" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
@@ -174,10 +184,10 @@
 
         <v-card-text>
           <SdsSection9Form
-            :isValid.sync="isValidNewSection9"
-            :isEditing="isEditing"
+            :is-valid.sync="isValidNewSection9"
+            :is-editing="isEditing"
             :condition.sync="newSection9.condition"
-            :physicalCondition.sync="newSection9.physical_condition"
+            :physical-condition.sync="newSection9.physical_condition"
             :form.sync="newSection9.form"
           />
         </v-card-text>
@@ -212,10 +222,10 @@
 
         <v-card-text>
           <SdsSection9Form
-            :isValid.sync="isValidUpdatedSection9"
-            :isEditing="isEditing"
+            :is-valid.sync="isValidUpdatedSection9"
+            :is-editing="isEditing"
             :condition.sync="updatedSection9.condition"
-            :physicalCondition.sync="updatedSection9.physical_condition"
+            :physical-condition.sync="updatedSection9.physical_condition"
             :form.sync="updatedSection9.form"
           />
         </v-card-text>
@@ -244,16 +254,9 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  PropType,
-  reactive,
-  ref,
-} from 'vue'
+import { PropType, reactive, ref } from 'vue';
 
-import {
-  SdsProduct,
-  SdsSection9,
-} from '@/interfaces/model/general/sds';
+import { SdsProduct, SdsSection9 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9 } from '@/lib/constructor/model/general/sds';
 import SdsSection9Form from '@/views/components/views/sds/SdsSection9Form.vue';
 
@@ -288,8 +291,8 @@ const isValidUpdatedSection9 = ref<boolean>(false);
 const isValidNewSection9 = ref<boolean>(false);
 const expanded = ref<Array<number>>([0]);
 
-const newSection9 = reactive<SdsSection9>(structuredClone(NewSdsSection9))
-const updatedSection9 = reactive<SdsSection9>(structuredClone(NewSdsSection9))
+const newSection9 = reactive<SdsSection9>(structuredClone(NewSdsSection9));
+const updatedSection9 = reactive<SdsSection9>(structuredClone(NewSdsSection9));
 
 const section9Index = ref<number>(0);
 
@@ -339,9 +342,11 @@ const bindSection9 = () => {
   updatedSection9.id = props.section9[section9Index.value].id;
   updatedSection9.sds_id = props.section9[section9Index.value].sds_id;
   updatedSection9.condition = props.section9[section9Index.value].condition;
-  updatedSection9.physical_condition = props.section9[section9Index.value].physical_condition;
+  updatedSection9.physical_condition =
+    props.section9[section9Index.value].physical_condition;
   updatedSection9.form = props.section9[section9Index.value].form;
-  updatedSection9.measurement_method = props.section9[section9Index.value].measurement_method;
+  updatedSection9.measurement_method =
+    props.section9[section9Index.value].measurement_method;
   updatedSection9.created_at = props.section9[section9Index.value].created_at;
   updatedSection9.updated_at = props.section9[section9Index.value].updated_at;
   updatedSection9.deleted_at = props.section9[section9Index.value].deleted_at;
@@ -368,10 +373,12 @@ const addSection9 = () => {
 const editSection9 = () => {
   const data: Array<SdsSection9> = [...props.section9];
   data[section9Index.value].condition = updatedSection9.condition;
-  data[section9Index.value].physical_condition = updatedSection9.physical_condition;
+  data[section9Index.value].physical_condition =
+    updatedSection9.physical_condition;
   data[section9Index.value].form = updatedSection9.form;
-  data[section9Index.value].measurement_method = updatedSection9.measurement_method;
-  
+  data[section9Index.value].measurement_method =
+    updatedSection9.measurement_method;
+
   emits('update:section9', data);
 };
 
@@ -388,7 +395,6 @@ const rescueSection9 = (): void => {
 
   emits('update:section9', data);
 };
-
 </script>
 <style scoped>
 .text-field-input-right >>> input {
