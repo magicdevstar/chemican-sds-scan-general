@@ -4,7 +4,7 @@
     <div class="mb-6 red--text text--accent-2">
       ※ケミカンへ依頼する場合、5営業日〜15営業日のお時間いただく場合がございます
     </div>
-    <div class="mb-2 text-subtitle-1 black--text font-weight-bold">
+    <div class="mb-2 black--text font-weight-bold font-size-12">
       企業名：{{ company.name }}
     </div>
     <div>
@@ -21,7 +21,7 @@
           clearable
         />
       </div>
-      <div class="text-subtitle-1 black--text font-weight-bold">
+      <div class="black--text font-weight-bold font-size-12">
         説明（作成したいリストの詳細を記載してください）
       </div>
       <div>
@@ -42,11 +42,11 @@
       「実行する」をクリックすると、以下の項目でケミカンにチェクリストの依頼をします。
     </div>
     <div class="mb-6">
-      <div class="text-subtitle-1 black--text font-weight-bold">会社名</div>
+      <div class="black--text font-weight-bold font-weight-12">会社名</div>
       <div class="description">{{ company.name }}</div>
     </div>
     <div class="mb-6">
-      <div class="text-subtitle-1 black--text font-weight-bold">
+      <div class="black--text font-weight-bold font-weight-12">
         対象法令 / 細則
       </div>
       <div class="law-regulation-list">
@@ -61,7 +61,7 @@
       </div>
     </div>
     <div class="mb-6">
-      <div class="text-subtitle-1 black--text font-weight-bold">説明</div>
+      <div class="black--text font-weight-bold font-weight-12">説明</div>
       <div class="description">{{ description }}</div>
     </div>
   </div>
@@ -113,12 +113,13 @@ watch(lawRegulationIds, (newValue) => {
 });
 
 const generateRequestsDescription = (newLawRegulationIds: string[]) => {
+  console.log('newLawRegulationIds', newLawRegulationIds);
   const lawSet: Set<string> = new Set();
   const regulationSet: Set<string> = new Set();
   newLawRegulationIds.forEach((lawRegulationId) => {
     const [lawId, regulationId] = lawRegulationId.split('-');
     lawSet.add(lawId);
-    regulationSet.add(regulationId);
+    regulationId !== 'all' ? regulationSet.add(regulationId) : null;
   });
 
   const longLaws = Array.from(lawSet)

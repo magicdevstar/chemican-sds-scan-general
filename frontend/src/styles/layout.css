@@ -20,7 +20,7 @@
 
 /* 2024-7-15 Add font matching to Figma in SDS list. */
 .v-application .subtitle-2 {
-  font-weight: 900;
+  font-weight: 900 !important;
 }
 
 .v-application .font-weight-bold {

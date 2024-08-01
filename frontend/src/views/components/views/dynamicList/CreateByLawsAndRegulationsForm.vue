@@ -63,7 +63,7 @@
       <div class="input-area">
         <div class="mb-6">タイトルと概要を記入してください</div>
         <div>
-          <div class="text-subtitle-1 black--text font-weight-bold">
+          <div class="black--text font-weight-bold font-size-12">
             タイトル
           </div>
           <v-text-field
@@ -77,7 +77,7 @@
           </v-text-field>
         </div>
         <div>
-          <div class="text-subtitle-1 black--text font-weight-bold">概要</div>
+          <div class="black--text font-weight-bold font-size-12">概要</div>
           <v-textarea
             v-model="description"
             :rules="[required]"
@@ -96,7 +96,7 @@
       </div>
       <div class="d-flex mb-6">
         <div class="law-regulation-area">
-          <div class="text-subtitle-1 black--text font-weight-bold">
+          <div class="black--text font-weight-bold font-size-12">
             対象法令 / 細則
           </div>
           <div class="law-regulation-list">
@@ -111,7 +111,7 @@
           </div>
         </div>
         <div class="extraction-target-area">
-          <div class="text-subtitle-1 black--text font-weight-bold">
+          <div class="black--text font-weight-bold font-size-12">
             詳細条件
           </div>
           <div>
@@ -124,11 +124,11 @@
         </div>
       </div>
       <div class="mb-6">
-        <div class="text-subtitle-1 black--text font-weight-bold">タイトル</div>
+        <div class="black--text font-weight-bold font-size-12">タイトル</div>
         <div>{{ title }}</div>
       </div>
       <div class="mb-6">
-        <div class="text-subtitle-1 black--text font-weight-bold">概要</div>
+        <div class="text-subtitle-1 black--text font-weight-bold font-size-12">概要</div>
         <div class="description">{{ description }}</div>
       </div>
     </div>
