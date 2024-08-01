@@ -57,6 +57,7 @@
         </div>
       </template>
       <template #[`item.comment`]="{ item }">
+        <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-if="item.comment" v-html="formatToHtml(item.comment)"></div>
         <div v-else></div>
       </template>

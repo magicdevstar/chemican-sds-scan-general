@@ -8,21 +8,28 @@
       no-data-text="データが登録されていません"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
-      <template v-slot:item.materialName="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.materialName="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{
-            item.material_list.filter((x) => !x.deleted_at)
+            item.material_list
+              .filter((x) => !x.deleted_at)
               .map((x) => x.material_name)
               .join(', ')
           }}
         </span>
       </template>
-      <template v-slot:item.casNumber="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.casNumber="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{
-            item.material_list.filter((x) => !x.deleted_at)
+            item.material_list
+              .filter((x) => !x.deleted_at)
               .map((x) =>
-                x.cas_list.filter((y) => !y.deleted_at)
+                x.cas_list
+                  .filter((y) => !y.deleted_at)
                   .map((cas) => cas.cas_number)
                   .join(', ')
               )
@@ -30,33 +37,39 @@
           }}
         </span>
       </template>
-      <template v-slot:item.category="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8ACGIHCateoryList.find((x) => x.value === item.category_id)?.text }}
+      <template #item.category="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8ACGIHCateoryList.find((x) => x.value === item.category_id)
+              ?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.concentration="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.concentration="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ parseConcentration(item) }}
         </span>
       </template>
-      <template v-slot:item.amount="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.amount="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ parseAmount(item) }}
         </span>
       </template>
-      <template v-slot:item.other="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.other="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.other }}
         </span>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
-          @click="
-            openEditACGIHModal();
-            section8ACGIHIndex = index;
-            parseSection8ACGIH(item);
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
@@ -64,41 +77,46 @@
           outlined
           color="primary"
           class="mr-2"
+          @click="
+            openEditACGIHModal();
+            section8ACGIHIndex = index;
+            parseSection8ACGIH(item);
+          "
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
         <v-btn
           v-if="!item.deleted_at"
-          @click="
-            openDeleteACGIHModal();
-            section8ACGIHIndex = index;
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="error"
+          @click="
+            openDeleteACGIHModal();
+            section8ACGIHIndex = index;
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
         <v-btn
           v-else
           :disabled="!isEditing || !item.deleted_at"
-          @click="
-            section8ACGIHIndex = index;
-            openRescueACGIHModal();
-          "
           x-small
           fab
           depressed
           outlined
           color="primary"
+          @click="
+            section8ACGIHIndex = index;
+            openRescueACGIHModal();
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
       </template>
-      <template v-slot:foot v-if="isEditing">
+      <template v-if="isEditing" #foot>
         <tr>
           <td colspan="7">
             <v-btn
@@ -144,11 +162,7 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog
-      v-if="modalRescueACGIH"
-      v-model="modalRescueACGIH"
-      width="500"
-    >
+    <v-dialog v-if="modalRescueACGIH" v-model="modalRescueACGIH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           第8章のデータの削除フラグを外しますか
@@ -187,42 +201,36 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection8ACGIHForm
-            :isValid.sync="isValidAddForm"
-            :isEditing="isEditing"
-            :sdsId="newSection8ACGIH.sds_id"
-            :sdsSection8ACGIHId="newSection8ACGIH.id"
-            :categoryId.sync="newSection8ACGIH.category_id"
+            :is-valid.sync="isValidAddForm"
+            :is-editing="isEditing"
+            :sds-id="newSection8ACGIH.sds_id"
+            :sds-section8-a-c-g-i-h-id="newSection8ACGIH.id"
+            :category-id.sync="newSection8ACGIH.category_id"
             :concentration.sync="newSection8ACGIH.concentration"
-            :concentrationUnit.sync="newSection8ACGIH.concentration_unit"
-            :concentrationNote.sync="newSection8ACGIH.concentration_note"
+            :concentration-unit.sync="newSection8ACGIH.concentration_unit"
+            :concentration-note.sync="newSection8ACGIH.concentration_note"
             :amount.sync="newSection8ACGIH.amount"
-            :amountUnit.sync="newSection8ACGIH.amount_unit"
-            :amountNote.sync="newSection8ACGIH.amount_note"
+            :amount-unit.sync="newSection8ACGIH.amount_unit"
+            :amount-note.sync="newSection8ACGIH.amount_note"
             :other.sync="newSection8ACGIH.other"
             :products="products"
-            :materialList.sync="newSection8ACGIH.material_list"
+            :material-list.sync="newSection8ACGIH.material_list"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="
-              closeAddACGIHModal();
-            "
-          >
+          <v-btn color="cancel" text @click="closeAddACGIHModal()">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             text
             :disabled="!isValidAddForm"
+            color="primary"
             @click="
               addNewACGIH();
               clearNewACGIH();
               closeAddACGIHModal();
             "
-            color="primary"
           >
             追加する
           </v-btn>
@@ -238,41 +246,35 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection8ACGIHForm
-            :isValid.sync="isValidEditForm"
-            :isEditing="isEditing"
-            :sdsId="updatedSection8ACGIH.sds_id"
-            :sdsSection8ACGIHId="updatedSection8ACGIH.id"
-            :categoryId.sync="updatedSection8ACGIH.category_id"
+            :is-valid.sync="isValidEditForm"
+            :is-editing="isEditing"
+            :sds-id="updatedSection8ACGIH.sds_id"
+            :sds-section8-a-c-g-i-h-id="updatedSection8ACGIH.id"
+            :category-id.sync="updatedSection8ACGIH.category_id"
             :concentration.sync="updatedSection8ACGIH.concentration"
-            :concentrationUnit.sync="updatedSection8ACGIH.concentration_unit"
-            :concentrationNote.sync="updatedSection8ACGIH.concentration_note"
+            :concentration-unit.sync="updatedSection8ACGIH.concentration_unit"
+            :concentration-note.sync="updatedSection8ACGIH.concentration_note"
             :amount.sync="updatedSection8ACGIH.amount"
-            :amountUnit.sync="updatedSection8ACGIH.amount_unit"
-            :amountNote.sync="updatedSection8ACGIH.amount_note"
+            :amount-unit.sync="updatedSection8ACGIH.amount_unit"
+            :amount-note.sync="updatedSection8ACGIH.amount_note"
             :other.sync="updatedSection8ACGIH.other"
             :products="products"
-            :materialList.sync="updatedSection8ACGIH.material_list"
+            :material-list.sync="updatedSection8ACGIH.material_list"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="
-              closeEditACGIHModal();
-            "
-          >
+          <v-btn color="cancel" text @click="closeEditACGIHModal()">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             text
             :disabled="!isValidEditForm"
+            color="primary"
             @click="
               closeEditACGIHModal();
               editACGIH();
             "
-            color="primary"
           >
             変更する
           </v-btn>
@@ -284,24 +286,15 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  onMounted,
-  PropType,
-  ref,
-  reactive,
-} from 'vue';
+import { onMounted, PropType, ref, reactive } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
-import {
-  SdsProduct,
-  SdsSection8ACGIH,
-} from '@/interfaces/model/general/sds';
-import {
-  NewSdsSection8ACGIH,
-} from '@/lib/constructor/model/general/sds'
+import { SdsProduct, SdsSection8ACGIH } from '@/interfaces/model/general/sds';
+import { NewSdsSection8ACGIH } from '@/lib/constructor/model/general/sds';
 
 import SdsSection8ACGIHForm from '@/views/components/views/sds/SdsSection8ACGIHForm.vue';
 import { section8ACGIHCateoryList } from '@/lib/formItem';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -330,7 +323,7 @@ const headerSection8 = [
   { text: '', value: 'action', sortable: false },
 ];
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const modalAddACGIH = ref<boolean>(false);
 const modalDeleteACGIH = ref<boolean>(false);
 const modalEditACGIH = ref<boolean>(false);
@@ -338,12 +331,16 @@ const modalRescueACGIH = ref<boolean>(false);
 const isValidAddForm = ref<boolean>(false);
 const isValidEditForm = ref<boolean>(false);
 
-const newSection8ACGIH = reactive<SdsSection8ACGIH>(structuredClone({
+const newSection8ACGIH = reactive<SdsSection8ACGIH>(
+  structuredClone({
+    ...NewSdsSection8ACGIH,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
+  })
+);
+const updatedSection8ACGIH = reactive<SdsSection8ACGIH>({
   ...NewSdsSection8ACGIH,
-  concentration_unit: 'ppm',
-  amount_unit: 'mg/m3',
-}));
-const updatedSection8ACGIH = reactive<SdsSection8ACGIH>({...NewSdsSection8ACGIH});
+});
 
 const materialName = ref<string | FormItem>('');
 const cas = ref<Array<string>>([]);
@@ -357,7 +354,7 @@ const emits = defineEmits<{
 
 const parseConcentration = (section8: SdsSection8ACGIH): string => {
   let text = '';
-  if (!!section8.concentration) {
+  if (section8.concentration) {
     text += section8.concentration ?? '';
     text += section8.concentration_unit ?? '';
   }
@@ -366,7 +363,7 @@ const parseConcentration = (section8: SdsSection8ACGIH): string => {
 
 const parseAmount = (section8: SdsSection8ACGIH): string => {
   let text = '';
-  if (!!section8.amount) {
+  if (section8.amount) {
     text += section8.amount ?? '';
     text += section8.amount_unit ?? '';
   }
@@ -374,10 +371,10 @@ const parseAmount = (section8: SdsSection8ACGIH): string => {
 };
 
 const parseSection8ACGIH = (item: SdsSection8ACGIH): void => {
-  if (!!item.material_list.length) {
-    materialName.value = item.material_list[0].material_name
-    if (!!item.material_list[0].cas_list.length) {
-      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number)
+  if (item.material_list.length) {
+    materialName.value = item.material_list[0].material_name;
+    if (item.material_list[0].cas_list.length) {
+      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number);
     }
   }
 
@@ -394,16 +391,20 @@ const parseSection8ACGIH = (item: SdsSection8ACGIH): void => {
 
 const editACGIH = () => {
   const data = structuredClone(props.acgihs);
-  
-  data[section8ACGIHIndex.value].category_id =  updatedSection8ACGIH.category_id;
-  data[section8ACGIHIndex.value].concentration =  updatedSection8ACGIH.concentration;
-  data[section8ACGIHIndex.value].concentration_unit =  updatedSection8ACGIH.concentration_unit;
-  data[section8ACGIHIndex.value].concentration_note =  updatedSection8ACGIH.concentration_note;
-  data[section8ACGIHIndex.value].amount =  updatedSection8ACGIH.amount;
-  data[section8ACGIHIndex.value].amount_unit =  updatedSection8ACGIH.amount_unit;
-  data[section8ACGIHIndex.value].amount_note =  updatedSection8ACGIH.amount_note;
-  data[section8ACGIHIndex.value].other =  updatedSection8ACGIH.other;
-  data[section8ACGIHIndex.value].material_list =  updatedSection8ACGIH.material_list;
+
+  data[section8ACGIHIndex.value].category_id = updatedSection8ACGIH.category_id;
+  data[section8ACGIHIndex.value].concentration =
+    updatedSection8ACGIH.concentration;
+  data[section8ACGIHIndex.value].concentration_unit =
+    updatedSection8ACGIH.concentration_unit;
+  data[section8ACGIHIndex.value].concentration_note =
+    updatedSection8ACGIH.concentration_note;
+  data[section8ACGIHIndex.value].amount = updatedSection8ACGIH.amount;
+  data[section8ACGIHIndex.value].amount_unit = updatedSection8ACGIH.amount_unit;
+  data[section8ACGIHIndex.value].amount_note = updatedSection8ACGIH.amount_note;
+  data[section8ACGIHIndex.value].other = updatedSection8ACGIH.other;
+  data[section8ACGIHIndex.value].material_list =
+    updatedSection8ACGIH.material_list;
 
   emits('update:acgih', data);
 };
@@ -482,7 +483,7 @@ const clearNewACGIH = (): void => {
 const addNewACGIH = (): void => {
   const data: Array<SdsSection8ACGIH> = structuredClone(props.acgihs);
   data.push(structuredClone(newSection8ACGIH));
-  
+
   emits('update:acgih', data);
 };
 

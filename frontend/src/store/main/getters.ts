@@ -1,4 +1,3 @@
-import { RoleId } from '@/lib/enum';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
 import { MainState } from './state';

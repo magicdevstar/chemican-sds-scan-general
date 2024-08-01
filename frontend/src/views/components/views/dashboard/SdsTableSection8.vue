@@ -5,14 +5,13 @@
     >
     <tbody>
       <tr>
-        <td class="col-1" v-if="isEditing">
-        </td>
+        <td v-if="isEditing" class="col-1"></td>
         <td class="content-item-title col-4">皮膚の保護具</td>
         <td>
           <SdsSection8SkinProtectionForm
-            :isEditing="isEditing"
-            :isValid="isValid"
-            :skinProtection="section8.skin_protection"
+            :is-editing="isEditing"
+            :is-valid="isValid"
+            :skin-protection="section8.skin_protection"
             @update:isValid="updateIsValid"
             @update:skinProtection="updateSkinProtection"
           />
@@ -27,12 +26,13 @@ import { PropType, ref, onMounted } from 'vue';
 
 import SdsSection8SkinProtectionForm from '@/views/components/views/sds/SdsSection8SkinProtectionForm.vue';
 import { SdsSection8 } from '@/interfaces/model/general/sds';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   section8: {
     type: Object as PropType<SdsSection8>,
     required: true,
-    default: () => {},
+    default: () => ({}),
   },
   isValid: {
     type: Boolean,
@@ -49,7 +49,7 @@ const emits = defineEmits<{
   (e: 'update:section8', data: SdsSection8): void;
 }>();
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);

@@ -1,7 +1,7 @@
 <template>
   <v-form
-    v-model="isValidForm"
     ref="form"
+    v-model="isValidForm"
     lazy-validation
     @input="updateIsValidForm"
   >
@@ -10,10 +10,10 @@
       type="text"
       name="email"
       :value="email"
-      @input="updateEmail"
       :rules="[required]"
       outlined
       dense
+      @input="updateEmail"
     />
   </v-form>
 </template>

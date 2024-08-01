@@ -5,11 +5,21 @@
         <div class="about-company">
           <router-link to="/" class="logo">
             <template v-if="$i18n.locale === 'ja'">
-              <img src="/img/top/logo_white.min.svg" alt="ケミカン - SDSを正確にデータ化" width="177" height="52" />
+              <img
+                src="/img/top/logo_white.min.svg"
+                alt="ケミカン - SDSを正確にデータ化"
+                width="177"
+                height="52"
+              />
             </template>
 
             <template v-else>
-              <img src="/img/top/logo_white.en.png" alt="Chemical - Accurate SDS Data" width="177" height="52" />
+              <img
+                src="/img/top/logo_white.en.png"
+                alt="Chemical - Accurate SDS Data"
+                width="177"
+                height="52"
+              />
             </template>
           </router-link>
           <p class="description">
@@ -60,7 +70,10 @@
               </router-link>
             </li>
             <li v-if="$i18n.locale === 'ja'" class="link">
-              <a href="https://goodmoneyger.zendesk.com/hc/ja/requests/new" target="_blank">
+              <a
+                href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
+                target="_blank"
+              >
                 {{ $t('footer.contact') }}
               </a>
             </li>
@@ -137,7 +150,6 @@ export default {
 }
 
 .about-company {
-
   .logo {
     width: 177px;
     height: 53px;

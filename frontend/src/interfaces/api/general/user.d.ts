@@ -54,4 +54,4 @@ export type CreatedUser = {
   last_name: string;
   middle_name: string;
   departments: Department[];
-}
+};

@@ -4,7 +4,7 @@
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
           <BaseFormCard header="ログイン">
-            <template v-slot:content>
+            <template #content>
               <v-card-text>
                 <LoginForm
                   :email.sync="email"
@@ -13,15 +13,15 @@
                 />
               </v-card-text>
             </template>
-            <template v-slot:action>
+            <template #action>
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2"
                   text="ログイン"
-                  @click="submit"
                   :disabled="!isValidForm"
-                  :isLoading="isLoading"
-                  dataCy="login-button"
+                  :is-loading="isLoading"
+                  data-cy="login-button"
+                  @click="submit"
                 />
               </v-card-actions>
               <v-card-actions>

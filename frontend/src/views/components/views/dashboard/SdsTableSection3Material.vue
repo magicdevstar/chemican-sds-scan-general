@@ -9,47 +9,50 @@
       data-cy="sds_table_section3_admin_section3_data-table"
       class="pa-5"
     >
-      <template v-slot:item.materialName="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.materialName="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.material_name }}
         </span>
       </template>
-      <template v-slot:item.casNumber="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{
-            item.cas_list
-              .map((x) => x.cas_number)
-              .join(', ')
-          }}
+      <template #item.casNumber="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.cas_list.map((x) => x.cas_number).join(', ') }}
         </span>
       </template>
-      <template v-slot:item.encsNumber="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ item.encs_number.replace("|", ", ") }}
+      <template #item.encsNumber="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.encs_number.replace('|', ', ') }}
         </span>
       </template>
-      <template v-slot:item.ishlNumber="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ item.ishl_number.replace("|", ", ") }}
+      <template #item.ishlNumber="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.ishl_number.replace('|', ', ') }}
         </span>
       </template>
-      <template v-slot:item.concentration="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.concentration="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ concentrationText(item) }}
         </span>
       </template>
-      <template v-slot:item.is_stated="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ item.is_stated ? "あり" : "なし" }}
+      <template #item.is_stated="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.is_stated ? 'あり' : 'なし' }}
         </span>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
-          @click="
-            section3Index = index;
-            openEditSection3MaterialModal();
-            bindUpdatedMaterial(item);
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
@@ -57,41 +60,46 @@
           outlined
           color="primary"
           class="mr-2"
+          @click="
+            section3Index = index;
+            openEditSection3MaterialModal();
+            bindUpdatedMaterial(item);
+          "
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
         <v-btn
           v-if="!!item.deleted_at"
-          @click="
-            openRescueSection3Modal();
-            section3Index = index;
-          "
           :disabled="!isEditing"
           x-small
           fab
           depressed
           outlined
           color="primary"
+          @click="
+            openRescueSection3Modal();
+            section3Index = index;
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
         </v-btn>
         <v-btn
           v-else
-          @click="
-            openDeleteSection3Modal();
-            section3Index = index;
-          "
           :disabled="!isEditing"
           x-small
           fab
           depressed
           outlined
           color="error"
+          @click="
+            openDeleteSection3Modal();
+            section3Index = index;
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
       </template>
-      <template v-slot:foot v-if="isEditing">
+      <template v-if="isEditing" #foot>
         <tr>
           <td colspan="7">
             <v-btn
@@ -107,7 +115,11 @@
         </tr>
       </template>
     </v-data-table>
-    <v-dialog v-if="isEditing && modalDeleteSection3" v-model="modalDeleteSection3" width="800">
+    <v-dialog
+      v-if="isEditing && modalDeleteSection3"
+      v-model="modalDeleteSection3"
+      width="800"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           本当に削除しますか
@@ -138,7 +150,11 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog v-if="isEditing && modalRescueSection3" v-model="modalRescueSection3" width="800">
+    <v-dialog
+      v-if="isEditing && modalRescueSection3"
+      v-model="modalRescueSection3"
+      width="800"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           削除フラグを取り消しますか
@@ -169,7 +185,11 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog v-if="isEditing && modalAddSection3Material" v-model="modalAddSection3Material" width="1200">
+    <v-dialog
+      v-if="isEditing && modalAddSection3Material"
+      v-model="modalAddSection3Material"
+      width="1200"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           データを入力してください
@@ -178,47 +198,49 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection3MaterialForm
-            :isEditing="isEditing"
-            :isValid.sync="isValidAddForm"
-            :sdsId="newMaterial.sds_id"
-            :sdsSection3Id="newMaterial.sds_section3_id"
-            :materialName.sync="newMaterial.material_name"
-            :casList.sync="newMaterial.cas_list"
-            :encsNumber.sync="newMaterial.encs_number"
-            :ishlNumber.sync="newMaterial.ishl_number"
-            :isStated.sync="newMaterial.is_stated"
+            :is-editing="isEditing"
+            :is-valid.sync="isValidAddForm"
+            :sds-id="newMaterial.sds_id"
+            :sds-section3-id="newMaterial.sds_section3_id"
+            :material-name.sync="newMaterial.material_name"
+            :cas-list.sync="newMaterial.cas_list"
+            :encs-number.sync="newMaterial.encs_number"
+            :ishl-number.sync="newMaterial.ishl_number"
+            :is-stated.sync="newMaterial.is_stated"
             :concentration.sync="newMaterial.concentration"
-            :concentrationMin.sync="newMaterial.concentration_min"
-            :concentrationMax.sync="newMaterial.concentration_max"
-            :concentrationInequalitySign.sync="newMaterial.concentration_inequality_sign"
-            :concentrationUnit.sync="newMaterial.concentration_unit"
+            :concentration-min.sync="newMaterial.concentration_min"
+            :concentration-max.sync="newMaterial.concentration_max"
+            :concentration-inequality-sign.sync="
+              newMaterial.concentration_inequality_sign
+            "
+            :concentration-unit.sync="newMaterial.concentration_unit"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="closeAddSection3MaterialModal"
-          >
+          <v-btn color="cancel" text @click="closeAddSection3MaterialModal">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             :disabled="!isValidAddForm"
+            color="primary"
+            text
             @click="
               addMaterial();
               closeAddSection3MaterialModal();
               clearNewMaterial();
             "
-            color="primary"
-            text
           >
             追加する
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
-    <v-dialog v-if="isEditing && modalEditSection3Material" v-model="modalEditSection3Material" width="1200">
+    <v-dialog
+      v-if="isEditing && modalEditSection3Material"
+      v-model="modalEditSection3Material"
+      width="1200"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           編集を行なってください
@@ -227,39 +249,37 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection3MaterialForm
-            :isEditing="isEditing"
-            :isValid.sync="isValidUpdateForm"
-            :sdsId="updatedMaterial.sds_id"
-            :sdsSection3Id="updatedMaterial.sds_section3_id"
-            :materialName.sync="updatedMaterial.material_name"
-            :casList.sync="updatedMaterial.cas_list"
-            :encsNumber.sync="updatedMaterial.encs_number"
-            :ishlNumber.sync="updatedMaterial.ishl_number"
-            :isStated.sync="updatedMaterial.is_stated"
+            :is-editing="isEditing"
+            :is-valid.sync="isValidUpdateForm"
+            :sds-id="updatedMaterial.sds_id"
+            :sds-section3-id="updatedMaterial.sds_section3_id"
+            :material-name.sync="updatedMaterial.material_name"
+            :cas-list.sync="updatedMaterial.cas_list"
+            :encs-number.sync="updatedMaterial.encs_number"
+            :ishl-number.sync="updatedMaterial.ishl_number"
+            :is-stated.sync="updatedMaterial.is_stated"
             :concentration.sync="updatedMaterial.concentration"
-            :concentrationMin.sync="updatedMaterial.concentration_min"
-            :concentrationMax.sync="updatedMaterial.concentration_max"
-            :concentrationInequalitySign.sync="updatedMaterial.concentration_inequality_sign"
-            :concentrationUnit.sync="updatedMaterial.concentration_unit"
+            :concentration-min.sync="updatedMaterial.concentration_min"
+            :concentration-max.sync="updatedMaterial.concentration_max"
+            :concentration-inequality-sign.sync="
+              updatedMaterial.concentration_inequality_sign
+            "
+            :concentration-unit.sync="updatedMaterial.concentration_unit"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="closeEditSection3MaterialModal"
-          >
+          <v-btn color="cancel" text @click="closeEditSection3MaterialModal">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             :disabled="!isValidUpdateForm"
+            color="primary"
+            text
             @click="
               updateMaterial(updatedMaterial, section3Index);
               closeEditSection3MaterialModal();
             "
-            color="primary"
-            text
           >
             変更する
           </v-btn>
@@ -280,8 +300,8 @@ import {
   SdsSection3Material,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
-
 import SdsSection3MaterialForm from '@/views/components/views/sds/SdsSection3MaterialForm.vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -315,7 +335,7 @@ const headerSection3 = [
 const isMaterialConcentrationSecret = ref<boolean>(false);
 const isValidUpdateForm = ref<boolean>(false);
 const isValidAddForm = ref<boolean>(false);
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const section3Index = ref<number>(0);
 const modalAddSection3Material = ref<boolean>(false);
 const modalRescueSection3 = ref<boolean>(false);
@@ -327,7 +347,9 @@ const newMaterial = reactive<SdsSection3Material>({
   sds_section3_id: props.section3.id,
   concentration_unit: '%',
 });
-const updatedMaterial = reactive<SdsSection3Material>({...NewSdsSection3Material});
+const updatedMaterial = reactive<SdsSection3Material>({
+  ...NewSdsSection3Material,
+});
 
 const openAddSection3MaterialModal = (): void => {
   modalAddSection3Material.value = true;
@@ -372,7 +394,8 @@ const bindUpdatedMaterial = (material: SdsSection3Material): void => {
   updatedMaterial.sds_section3_id = material.sds_section3_id;
   updatedMaterial.material_name = material.material_name;
   updatedMaterial.concentration = material.concentration;
-  updatedMaterial.concentration_inequality_sign = material.concentration_inequality_sign;
+  updatedMaterial.concentration_inequality_sign =
+    material.concentration_inequality_sign;
   updatedMaterial.concentration_min = material.concentration_min;
   updatedMaterial.concentration_max = material.concentration_max;
   updatedMaterial.concentration_unit = material.concentration_unit;
@@ -382,46 +405,80 @@ const bindUpdatedMaterial = (material: SdsSection3Material): void => {
   updatedMaterial.cas_list = material.cas_list;
   updatedMaterial.deleted_at = material.deleted_at;
 
-  isMaterialConcentrationSecret.value = material.concentration_min == null && material.concentration_max == null;
+  isMaterialConcentrationSecret.value =
+    material.concentration_min == null && material.concentration_max == null;
 };
 
 const concentrationText = (material: SdsSection3Material): string => {
   let text = '';
 
-  switch(material.concentration_inequality_sign) {
+  switch (material.concentration_inequality_sign) {
     case 0:
       text = '非公開';
-      break
+      break;
     case 1:
-      text = material.concentration_min + material.concentration_unit + 'と等しい(=)';
-      break
+      text =
+        material.concentration_min +
+        material.concentration_unit +
+        'と等しい(=)';
+      break;
     case 2:
-      text = material.concentration_min + material.concentration_unit + '以上(≧)';
-      break
+      text =
+        material.concentration_min + material.concentration_unit + '以上(≧)';
+      break;
     case 3:
-      text = material.concentration_min + material.concentration_unit + 'より大きい(>)';
-      break
+      text =
+        material.concentration_min +
+        material.concentration_unit +
+        'より大きい(>)';
+      break;
     case 4:
-      text = material.concentration_max + material.concentration_unit + '以下(≦)';
-      break
+      text =
+        material.concentration_max + material.concentration_unit + '以下(≦)';
+      break;
     case 5:
-      text = material.concentration_max + material.concentration_unit + '未満(<)';
-      break
+      text =
+        material.concentration_max + material.concentration_unit + '未満(<)';
+      break;
     case 6:
-      text = material.concentration_min + material.concentration_unit + '以上(≧)' + material.concentration_max + material.concentration_unit + '以下(≦)';
-      break
+      text =
+        material.concentration_min +
+        material.concentration_unit +
+        '以上(≧)' +
+        material.concentration_max +
+        material.concentration_unit +
+        '以下(≦)';
+      break;
     case 7:
-      text = material.concentration_min + material.concentration_unit + '以上(≧)' + material.concentration_max + material.concentration_unit + '未満(<)';
-      break
+      text =
+        material.concentration_min +
+        material.concentration_unit +
+        '以上(≧)' +
+        material.concentration_max +
+        material.concentration_unit +
+        '未満(<)';
+      break;
     case 8:
-      text = material.concentration_min + material.concentration_unit + 'より大きい(>)' + material.concentration_max + material.concentration_unit + '以下(≦)';
-      break
+      text =
+        material.concentration_min +
+        material.concentration_unit +
+        'より大きい(>)' +
+        material.concentration_max +
+        material.concentration_unit +
+        '以下(≦)';
+      break;
     case 9:
-      text = material.concentration_min + material.concentration_unit + 'より大きい(>)' + material.concentration_max + material.concentration_unit + '未満(<)';
-      break
+      text =
+        material.concentration_min +
+        material.concentration_unit +
+        'より大きい(>)' +
+        material.concentration_max +
+        material.concentration_unit +
+        '未満(<)';
+      break;
     default:
       text = '非公開';
-      break
+      break;
   }
 
   return text;
@@ -439,7 +496,6 @@ const clearNewMaterial = (): void => {
   newMaterial.is_stated = false;
   newMaterial.cas_list = [];
   newMaterial.deleted_at = null;
-  newConcentrationInequarity.value = 1;
 };
 
 const updateMaterial = (material: SdsSection3Material, index: number): void => {
@@ -449,10 +505,12 @@ const updateMaterial = (material: SdsSection3Material, index: number): void => {
   section3.material_list[index].sds_section3_id = material.sds_section3_id;
   section3.material_list[index].material_name = material.material_name;
   section3.material_list[index].concentration = material.concentration;
-  section3.material_list[index].concentration_inequality_sign = material.concentration_inequality_sign;
+  section3.material_list[index].concentration_inequality_sign =
+    material.concentration_inequality_sign;
   section3.material_list[index].concentration_min = material.concentration_min;
   section3.material_list[index].concentration_max = material.concentration_max;
-  section3.material_list[index].concentration_unit = material.concentration_unit;
+  section3.material_list[index].concentration_unit =
+    material.concentration_unit;
   section3.material_list[index].encs_number = material.encs_number;
   section3.material_list[index].ishl_number = material.ishl_number;
   section3.material_list[index].cas_list = material.cas_list;
@@ -474,7 +532,8 @@ const rescueSection3 = (): void => {
 
 const deleteSection3 = (): void => {
   const data = props.section3;
-  data.material_list[section3Index.value].deleted_at = DateTime.utc().toString();
+  data.material_list[section3Index.value].deleted_at =
+    DateTime.utc().toString();
   for (const cas of data.material_list[section3Index.value].cas_list) {
     cas.deleted_at = DateTime.utc().toString();
   }
@@ -488,32 +547,32 @@ const addMaterial = (): void => {
     case 0:
       newMaterial.concentration_min = null;
       newMaterial.concentration_max = null;
-      break
+      break;
     case 1:
       newMaterial.concentration_max = newMaterial.concentration_min;
-      break
+      break;
     case 2:
       newMaterial.concentration_max = 100;
-      break
+      break;
     case 3:
       newMaterial.concentration_max = 100;
-      break
+      break;
     case 4:
       newMaterial.concentration_min = 0;
-      break
+      break;
     case 5:
       newMaterial.concentration_min = 0;
-      break
+      break;
     case 6:
-      break
+      break;
     case 7:
-      break
+      break;
     case 8:
-      break
+      break;
     case 9:
-      break
+      break;
     default:
-      break
+      break;
   }
 
   updatedData.material_list.push(structuredClone(newMaterial));

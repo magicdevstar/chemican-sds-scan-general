@@ -11,8 +11,8 @@ import {
 import { Tag } from '@/interfaces/model/general/tag';
 
 export interface CompanyTagFormData {
-  name: string
-  color: number
+  name: string;
+  color: number;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -74,15 +74,18 @@ export const useTagComposable = (): any => {
     await getCompanyTag();
   };
 
-  const updateCompanyTag = async (id: number, name: string, color: number): Promise<void> => {
-    
+  const updateCompanyTag = async (
+    id: number,
+    name: string,
+    color: number
+  ): Promise<void> => {
     try {
       await dispatchUpdateCompanyTag(store, {
         payload: {
           id: id,
           name: name,
           color: color,
-        }
+        },
       });
     } catch (e) {
       console.log(e);
@@ -113,6 +116,6 @@ export const useTagComposable = (): any => {
     deleteCompanyTag,
     updateCompanyTag,
     getJoinedTagName,
-    getJoinedTagColor
+    getJoinedTagColor,
   };
 };

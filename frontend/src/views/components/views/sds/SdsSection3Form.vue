@@ -6,11 +6,11 @@
           <v-select
             :value="compositionId"
             :items="compositionList"
-            @input="updateCompositionId"
             name="compositionId"
             label="単一 or 混合物（Substance or mixture）"
             class="sds-input"
             data-cy="sds_table_admin_section3__new--composition"
+            @input="updateCompositionId"
           />
         </v-col>
       </v-row>
@@ -20,9 +20,8 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import {
-compositionList,
-} from '@/lib/formItem';
+import { compositionList } from '@/lib/formItem';
+import { VForm } from 'vuetify/lib/components';
 
 defineProps({
   isEditing: {
@@ -39,7 +38,7 @@ defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;

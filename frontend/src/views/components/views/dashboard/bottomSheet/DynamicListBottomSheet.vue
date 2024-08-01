@@ -5,9 +5,9 @@
         <v-btn
           elevation="0"
           class="ml-3"
-          @click="isResumeDialogVisible = true"
           :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
-        >更新再開</v-btn
+          @click="isResumeDialogVisible = true"
+          >更新再開</v-btn
         >
         <div class="sds-selected-bottom-sheet-message">
           {{ selectedDynamicLists.length }}件選択中
@@ -18,8 +18,8 @@
           elevation="0"
           color="error"
           class="ml-3"
-          @click="isSuspendDialogVisible = true"
           :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
+          @click="isSuspendDialogVisible = true"
         >
           更新中止
         </v-btn>
@@ -41,10 +41,8 @@
 <script setup lang="ts">
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import BaseBottomSheet from '@/views/components/base/BaseBottomSheet.vue';
-import BulkResumeDynamicListDialog
-  from '@/views/components/views/dashboard/bottomSheet/BulkResumeDynamicListDialog.vue';
-import BulkSuspendDynamicListDialog
-  from '@/views/components/views/dashboard/bottomSheet/BulkSuspendDynamicListDialog.vue';
+import BulkResumeDynamicListDialog from '@/views/components/views/dashboard/bottomSheet/BulkResumeDynamicListDialog.vue';
+import BulkSuspendDynamicListDialog from '@/views/components/views/dashboard/bottomSheet/BulkSuspendDynamicListDialog.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { ref } from 'vue';
 
@@ -63,5 +61,4 @@ const isSuspendDialogVisible = ref(false);
 const isResumeDialogVisible = ref(false);
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

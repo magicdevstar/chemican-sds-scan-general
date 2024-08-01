@@ -5,10 +5,10 @@
         :disabled="!hasPermission(P.COMPANY_EDIT)"
         :name.sync="company.name"
         :phone.sync="company.phone"
-        :planId="company.plan_id"
-        :subscribedAt="company.subscribed_at"
-        :renewedAt="company.renewed_at"
-        :isValidForm.sync="isValidForm"
+        :plan-id="company.plan_id"
+        :subscribed-at="company.subscribed_at"
+        :renewed-at="company.renewed_at"
+        :is-valid-form.sync="isValidForm"
         @update:isValidForm="isValidForm = $event"
       />
     </div>
@@ -17,8 +17,8 @@
         <v-row>
           <BaseButtonSubmit
             text="更新する"
-            @click="updateCompany"
             :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
+            @click="updateCompany"
           />
         </v-row>
       </v-col>

@@ -1,14 +1,14 @@
 <template>
-  <v-form :value="isValid" @input="updateIsValid" ref="form">
+  <v-form ref="form" :value="isValid" @input="updateIsValid">
     <v-combobox
       :items="skinProtectionList"
       :value="skinProtection"
       :rules="[hasNoNullText, required]"
       :readonly="!isEditing"
-      @change="updateSkinProtection"
       name="skinProtection"
       label="皮膚の保護具"
       hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+      @change="updateSkinProtection"
     />
   </v-form>
 </template>
@@ -19,8 +19,9 @@ import { ref, onMounted } from 'vue';
 import { skinProtectionList } from '@/lib/formItem';
 import { required, hasNoNullText } from '@/lib/rule';
 import { FormItem } from '@/interfaces/lib/model';
+import { VForm } from 'vuetify/lib/components';
 
-const props = defineProps({
+defineProps({
   skinProtection: {
     type: String,
     required: true,
@@ -40,14 +41,14 @@ const emits = defineEmits<{
   (e: 'update:skinProtection', data: string): void;
 }>();
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
 };
 
 const updateSkinProtection = (e: string | FormItem) => {
-  let data = ''
+  let data = '';
   if (e == null) {
     data = '-';
   } else if (typeof e == 'string') {

@@ -2,18 +2,18 @@
   <div class="d-flex flex-column pt-5 col-12">
     <div class="d-flex flex-row align-center">
       <v-dialog v-model="dialog" width="500" :retain-focus="false">
-        <template v-slot:activator="dialogActivator">
+        <template #activator="dialogActivator">
           <v-tooltip bottom>
-            <template v-slot:activator="tooltipActivator">
+            <template #activator="tooltipActivator">
               <v-btn
                 :disabled="!hasPermission(P.TAG_CREATE)"
-                class="ml-5 custom-form-item"
+                class="ml-5 custom-form-item primary--text"
                 outlined
-                v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
                 v-bind="{
                   ...tooltipActivator.attrs,
                   ...dialogActivator.attrs,
                 }"
+                v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
               >
                 <v-icon left>mdi-plus</v-icon>
                 タグを追加する
@@ -24,12 +24,10 @@
         </template>
 
         <v-card>
-          <v-card-title class="text-h5 lighten-2">
-            タグ名の追加
-          </v-card-title>
+          <v-card-title class="text-h5 lighten-2"> タグ名の追加 </v-card-title>
           <v-card-text>
             <CompanyTagForm
-              :formData.sync="newTagForm"
+              :form-data.sync="newTagForm"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -50,17 +48,17 @@
     </div>
     <div class="d-flex flex-column">
       <CompanyTagsTable
+        :tags.sync="tags"
+        :is-loading="isLoading"
         @deleteCompanyTag="deleteCompanyTag"
         @updateCompanyTag="updateCompanyTag"
-        :tags.sync="tags"
-        :isLoading="isLoading"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted } from 'vue';
 import CompanyTagForm from '@/views/components/views/company/CompanyTagForm.vue';
 import CompanyTagsTable from '@/views/components/views/company/CompanyTagsTable.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';

@@ -18,65 +18,69 @@
             </ul>
           </div>
           <v-spacer></v-spacer>
-              <v-tooltip bottom>
-                <template v-slot:activator="tooltipActivator">
-                  <v-btn
-                    :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
-                    class="ml-5 custom-form-item"
-                    outlined
-                    v-on="{ ...tooltipActivator.on }"
-                    v-bind="{ ...tooltipActivator.attrs }"
-                    @click="showListCreateDialog"
-                  >
-                    <v-icon left>mdi-plus</v-icon>
-                    リスト作成
-                  </v-btn>
-                </template>
-                <span>チェックリストを作成する</span>
-              </v-tooltip>
+          <v-tooltip bottom>
+            <template #activator="tooltipActivator">
+              <v-btn
+                :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
+                class="ml-5 custom-form-item primary--text"
+                outlined
+                v-bind="{ ...tooltipActivator.attrs }"
+                v-on="{ ...tooltipActivator.on }"
+                @click="showListCreateDialog"
+              >
+                <v-icon left>mdi-plus</v-icon>
+                リスト作成
+              </v-btn>
+            </template>
+            <span>チェックリストを作成する</span>
+          </v-tooltip>
         </div>
         <div class="d-flex flex-row fill-height">
           <div class="sds-list-table mr-2 col-12">
             <DynamicListTable
               class="mt-2"
-              :itemsPerPage.sync="limit"
+              :items-per-page.sync="limit"
               :page.sync="page"
               :total="total"
-              :dynamicLists.sync="dynamicLists"
-              :isLoading="isLoadingSdses"
-              @fetchItems="fetchDynamicLists()"
+              :dynamic-lists.sync="dynamicLists"
+              :is-loading="isLoadingSdses"
               :selected-dynamic-lists="selectedDynamicLists"
+              @fetchItems="fetchDynamicLists()"
               @updateSelectedDynamicLists="updateSelectedDynamicLists"
             />
           </div>
         </div>
       </div>
       <DynamicListBottomSheet
-        :selectedDynamicLists="selectedDynamicLists"
+        :selected-dynamic-lists="selectedDynamicLists"
         @resume="resumeDynamicLists"
         @suspend="suspendDynamicLists"
       />
     </v-main>
-    <ListCreateDialog v-model="isListCreateDialogVisible" :company="company" @created="fetchDynamicLists" />
+    <ListCreateDialog
+      v-model="isListCreateDialogVisible"
+      :company="company"
+      @created="fetchDynamicLists"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref } from 'vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 import { Company } from '@/interfaces/vuex/company';
-import { DynamicList } from "@/interfaces/model/general/dynamicList";
-import { PlanId, StatusId } from "@/lib/enum";
-import { store } from "@/store/index";
+import { DynamicList } from '@/interfaces/model/general/dynamicList';
+import { StatusId } from '@/lib/enum';
+import { store } from '@/store/index';
 import {
   dispatchGetCompanySdsesCount,
   dispatchGetDynamicLists,
   dispatchResumeDynamicLists,
   dispatchSuspendDynamicLists,
-} from "@/store/main/actionsMain";
-import { readCompany } from "@/store/main/getters";
-import DynamicListTable from "@/views/components/views/dashboard/DynamicListTable.vue";
+} from '@/store/main/actionsMain';
+import { readCompany } from '@/store/main/getters';
+import DynamicListTable from '@/views/components/views/dashboard/DynamicListTable.vue';
 import ListCreateDialog from '@/views/components/views/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/components/views/dashboard/bottomSheet/DynamicListBottomSheet.vue';
 
@@ -84,14 +88,14 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const nextUpdateDate = () => {
   const japanNow = new Date(
-    new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
+    new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' })
   );
 
   japanNow.setDate(japanNow.getDate() + 1);
   japanNow.setHours(0, 30, 0, 0);
 
   const nextUpdateTime = new Date(
-    japanNow.toLocaleString("en-US", {
+    japanNow.toLocaleString('en-US', {
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     })
   );
@@ -111,12 +115,8 @@ const uploadedTotal = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
-const isLoadingSds = ref<boolean>(false);
-const isEditing = ref<boolean>(false);
 
 const dynamicLists = ref<Array<DynamicList>>([]);
-const dialog = ref(false);
-const description = ref("");
 const company = ref<Company>({ ...readCompany(store) });
 const uploadingToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.uploadingToCompletedValues(),
@@ -164,14 +164,14 @@ const resumeDynamicLists = async () => {
     dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
   });
   await fetchDynamicLists();
-}
+};
 
 const suspendDynamicLists = async () => {
   await dispatchSuspendDynamicLists(store, {
     dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
   });
   await fetchDynamicLists();
-}
+};
 
 onMounted(async (): Promise<void> => {
   await fetchDynamicLists();

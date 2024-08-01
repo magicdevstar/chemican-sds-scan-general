@@ -1,10 +1,10 @@
 <template>
   <v-btn
     text
-    @click="$emit('click')"
     :color="color"
     :loading="isLoading"
     width="100%"
+    @click="$emit('click')"
   >
     {{ text }}
   </v-btn>

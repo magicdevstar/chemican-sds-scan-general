@@ -1,25 +1,25 @@
 <template>
-  <v-form :value="isValidForm" @input="updateIsValidForm" ref="form">
+  <v-form ref="form" :value="isValidForm" @input="updateIsValidForm">
     <v-text-field
       :disabled="disabled"
       :value="name"
-      @input="updateName"
       :rules="[required]"
       prepend-icon="domain"
       name="name"
       label="企業名"
       type="text"
+      @input="updateName"
     />
 
     <v-text-field
       :disabled="disabled"
       :value="parsePhone(phone, 'JP')"
-      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       prepend-icon="call"
       name="phone"
       label="連絡先"
       type="text"
       :rules="[phoneNumber]"
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
     <v-text-field

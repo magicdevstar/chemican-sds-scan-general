@@ -1,31 +1,42 @@
 <template>
   <v-dialog
-    v-model="value"
+    v-model="localValue"
     width="500"
     :retain-focus="false"
+    :persistent="isLoading"
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
-    :persistent="isLoading"
   >
     <BaseFormCard header="ユーザーを招待">
-      <template v-slot:content>
+      <template #content>
         <v-card-text class="mt-2">
           <CompanyUserForm
             ref="formRef"
-            :userForm.sync="userForm"
-            :selectableDepartments="selectableDepartments"
+            :user-form="userForm"
+            :selectable-departments="selectableDepartments"
+            @update:userForm="updateUserForm($event)"
             @update:isValidForm="isValidForm = $event"
           />
         </v-card-text>
       </template>
 
-      <template v-slot:action>
+      <template #action>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="cancel" text @click="handleCancelClick" :loading="isLoading">
+          <v-btn
+            color="cancel"
+            text
+            :loading="isLoading"
+            @click="handleCancelClick"
+          >
             キャンセル
           </v-btn>
-          <v-btn color="primary" text @click="handleInviteClick" :loading="isLoading">
+          <v-btn
+            color="primary"
+            text
+            :loading="isLoading"
+            @click="handleInviteClick"
+          >
             作成する
           </v-btn>
         </v-card-actions>
@@ -34,16 +45,17 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
-import { CompanyUserFormData, useUserComposable } from '@/views/composables/main/general/useUser';
+import {
+  CompanyUserFormData,
+  useUserComposable,
+} from '@/views/composables/main/general/useUser';
 import { Department } from '@/interfaces/model/general/department';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 
 const { createCompanyUser } = useUserComposable();
-const { getCompanyDepartments } = useDepartmentComposable();
 
 const props = defineProps<{
   value: boolean;
@@ -53,6 +65,15 @@ const emits = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'invited'): void;
 }>();
+
+const localValue = ref(props.value);
+
+watch(
+  () => props.value,
+  (newValue) => {
+    localValue.value = newValue;
+  }
+);
 
 const isValidForm = ref(false);
 const isLoading = ref(false);
@@ -65,13 +86,8 @@ const userForm = reactive<CompanyUserFormData>({
   departments: [],
   position: '',
   phone: '',
-  roleId: RoleId.USER_VIEWER.value
+  roleId: RoleId.USER_VIEWER.value,
 });
-
-const model = computed({
-  get: () => props.value,
-  set: value => emits('input', value),
-})
 
 const resetForm = () => {
   userForm.firstName = '';
@@ -90,7 +106,8 @@ const closeDialog = () => {
   }
   resetForm();
   formRef.value.resetValidation();
-  model.value = false;
+  localValue.value = false;
+  emits('input', false);
 };
 
 const handleInviteClick = async () => {
@@ -98,7 +115,7 @@ const handleInviteClick = async () => {
   if (!isValidForm.value) {
     return;
   }
-  isLoading.value =true;
+  isLoading.value = true;
   try {
     await createCompanyUser(userForm);
     isLoading.value = false;
@@ -108,9 +125,13 @@ const handleInviteClick = async () => {
     isLoading.value = false;
   }
 };
+
 const handleCancelClick = () => {
   closeDialog();
 };
+
+const updateUserForm = (updatedForm: CompanyUserFormData) => {
+  Object.assign(userForm, updatedForm);
+};
 </script>
-<style scoped lang="scss">
-</style>
+<style scoped lang="scss"></style>

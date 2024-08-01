@@ -8,21 +8,28 @@
       no-data-text="データが登録されていません"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
-      <template v-slot:item.materialName="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.materialName="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{
-            item.material_list.filter((x) => !x.deleted_at)
+            item.material_list
+              .filter((x) => !x.deleted_at)
               .map((x) => x.material_name)
               .join(', ')
           }}
         </span>
       </template>
-      <template v-slot:item.casNumber="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.casNumber="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{
-            item.material_list.filter((x) => !x.deleted_at)
+            item.material_list
+              .filter((x) => !x.deleted_at)
               .map((x) =>
-                x.cas_list.filter((y) => !y.deleted_at)
+                x.cas_list
+                  .filter((y) => !y.deleted_at)
                   .map((cas) => cas.cas_number)
                   .join(', ')
               )
@@ -30,43 +37,62 @@
           }}
         </span>
       </template>
-      <template v-slot:item.categoryConcentration="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8JSOHCategoryConcentrationList.find((x) => x.value === item.category_concentration_id)?.text }}
+      <template #item.categoryConcentration="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8JSOHCategoryConcentrationList.find(
+              (x) => x.value === item.category_concentration_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.categoryDust="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8JSOHCategoryDustList.find((x) => x.value === item.category_dust_id)?.text }}
+      <template #item.categoryDust="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8JSOHCategoryDustList.find(
+              (x) => x.value === item.category_dust_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.categoryDustRespirable="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
-          {{ section8JSOHCategoryDustRespirableList.find((x) => x.value === item.category_dust_respirable_id)?.text }}
+      <template #item.categoryDustRespirable="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{
+            section8JSOHCategoryDustRespirableList.find(
+              (x) => x.value === item.category_dust_respirable_id
+            )?.text
+          }}
         </span>
       </template>
-      <template v-slot:item.concentration="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.concentration="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ parseConcentration(item) }}
         </span>
       </template>
-      <template v-slot:item.amount="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.amount="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ parseAmount(item) }}
         </span>
       </template>
-      <template v-slot:item.other="{ item }">
-        <span :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }">
+      <template #item.other="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
           {{ item.other }}
         </span>
       </template>
-      <template v-slot:item.action="{ item, index }" v-if="isEditing">
+      <template v-if="isEditing" #item.action="{ item, index }">
         <v-btn
-          @click="
-            openEditJSOHModal();
-            section8JSOHIndex = index;
-            parseSection8JSOH(item);
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
@@ -74,41 +100,46 @@
           outlined
           color="primary"
           class="mr-2"
+          @click="
+            openEditJSOHModal();
+            section8JSOHIndex = index;
+            parseSection8JSOH(item);
+          "
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
         <v-btn
           v-if="!item.deleted_at"
-          @click="
-            openDeleteJSOHModal();
-            section8JSOHIndex = index;
-          "
           :disabled="!isEditing || !!item.deleted_at"
           x-small
           fab
           depressed
           outlined
           color="error"
+          @click="
+            openDeleteJSOHModal();
+            section8JSOHIndex = index;
+          "
         >
           <v-icon>mdi-delete</v-icon>
         </v-btn>
         <v-btn
           v-else
           :disabled="!isEditing || !item.deleted_at"
-          @click="
-            section8JSOHIndex = index;
-            openRescueJSOHModal();
-          "
           x-small
           fab
           depressed
           outlined
           color="primary"
+          @click="
+            section8JSOHIndex = index;
+            openRescueJSOHModal();
+          "
         >
           <v-icon>mdi-delete-clock-outline</v-icon>
-        </v-btn>   
+        </v-btn>
       </template>
-      <template v-slot:foot v-if="isEditing">
+      <template v-if="isEditing" #foot>
         <tr>
           <td colspan="9">
             <v-btn
@@ -119,7 +150,8 @@
               @click="openAddJSOHModal"
             >
               <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
-            </v-btn>          </td>
+            </v-btn>
+          </td>
         </tr>
       </template>
     </v-data-table>
@@ -154,11 +186,7 @@
       </v-card>
     </v-dialog>
 
-    <v-dialog
-      v-if="modalRescueJSOH"
-      v-model="modalRescueJSOH"
-      width="500"
-    >
+    <v-dialog v-if="modalRescueJSOH" v-model="modalRescueJSOH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           第8章のデータの削除フラグを外しますか
@@ -196,36 +224,30 @@
         </v-card-title>
 
         <v-divider></v-divider>
-        <template>
-          <SdsSection8JSOHForm
-            :isValid.sync="isValidAddForm"
-            :isEditing="isEditing"
-            :sdsId="newSection8JSOH.sds_id"
-            :sdsSection8JSOHId="newSection8JSOH.id"
-            :categoryConcentrationId.sync="newSection8JSOH.category_concentration_id"
-            :categoryDustId.sync="newSection8JSOH.category_dust_id"
-            :categoryDustRespirableId.sync="newSection8JSOH.category_dust_respirable_id"
-            :concentration.sync="newSection8JSOH.concentration"
-            :concentrationUnit.sync="newSection8JSOH.concentration_unit"
-            :concentrationNote.sync="newSection8JSOH.concentration_note"
-            :amount.sync="newSection8JSOH.amount"
-            :amountUnit.sync="newSection8JSOH.amount_unit"
-            :amountNote.sync="newSection8JSOH.amount_note"
-            :other.sync="newSection8JSOH.other"
-            :products="products"
-            :materialList.sync="newSection8JSOH.material_list"
-          />
-        </template>
+        <SdsSection8JSOHForm
+          :is-valid.sync="isValidAddForm"
+          :is-editing="isEditing"
+          :sds-id="newSection8JSOH.sds_id"
+          :sds-section8-j-s-o-h-id="newSection8JSOH.id"
+          :category-concentration-id.sync="
+            newSection8JSOH.category_concentration_id
+          "
+          :category-dust-id.sync="newSection8JSOH.category_dust_id"
+          :category-dust-respirable-id.sync="
+            newSection8JSOH.category_dust_respirable_id
+          "
+          :concentration.sync="newSection8JSOH.concentration"
+          :concentration-unit.sync="newSection8JSOH.concentration_unit"
+          :concentration-note.sync="newSection8JSOH.concentration_note"
+          :amount.sync="newSection8JSOH.amount"
+          :amount-unit.sync="newSection8JSOH.amount_unit"
+          :amount-note.sync="newSection8JSOH.amount_note"
+          :other.sync="newSection8JSOH.other"
+          :products="products"
+          :material-list.sync="newSection8JSOH.material_list"
+        />
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="
-              closeAddJSOHModal();
-            "
-          >
-            戻る
-          </v-btn>
+          <v-btn color="cancel" text @click="closeAddJSOHModal()"> 戻る </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             color="primary"
@@ -252,32 +274,30 @@
         <v-divider></v-divider>
         <template v-if="isEditing">
           <SdsSection8JSOHForm
-            :isValid.sync="isValidEditForm"
-            :isEditing="isEditing"
-            :sdsId="updatedSection8JSOH.sds_id"
-            :sdsSection8JSOHId="updatedSection8JSOH.id"
-            :categoryConcentrationId.sync="updatedSection8JSOH.category_concentration_id"
-            :categoryDustId.sync="updatedSection8JSOH.category_dust_id"
-            :categoryDustRespirableId.sync="updatedSection8JSOH.category_dust_respirable_id"
+            :is-valid.sync="isValidEditForm"
+            :is-editing="isEditing"
+            :sds-id="updatedSection8JSOH.sds_id"
+            :sds-section8-j-s-o-h-id="updatedSection8JSOH.id"
+            :category-concentration-id.sync="
+              updatedSection8JSOH.category_concentration_id
+            "
+            :category-dust-id.sync="updatedSection8JSOH.category_dust_id"
+            :category-dust-respirable-id.sync="
+              updatedSection8JSOH.category_dust_respirable_id
+            "
             :concentration.sync="updatedSection8JSOH.concentration"
-            :concentrationUnit.sync="updatedSection8JSOH.concentration_unit"
-            :concentrationNote.sync="updatedSection8JSOH.concentration_note"
+            :concentration-unit.sync="updatedSection8JSOH.concentration_unit"
+            :concentration-note.sync="updatedSection8JSOH.concentration_note"
             :amount.sync="updatedSection8JSOH.amount"
-            :amountUnit.sync="updatedSection8JSOH.amount_unit"
-            :amountNote.sync="updatedSection8JSOH.amount_note"
+            :amount-unit.sync="updatedSection8JSOH.amount_unit"
+            :amount-note.sync="updatedSection8JSOH.amount_note"
             :other.sync="updatedSection8JSOH.other"
             :products="products"
-            :materialList.sync="updatedSection8JSOH.material_list"
+            :material-list.sync="updatedSection8JSOH.material_list"
           />
         </template>
         <v-card-actions>
-          <v-btn
-            color="cancel"
-            text
-            @click="
-              closeEditJSOHModal();
-            "
-          >
+          <v-btn color="cancel" text @click="closeEditJSOHModal()">
             戻る
           </v-btn>
           <v-spacer></v-spacer>
@@ -300,24 +320,18 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import {
-  computed,
-  onMounted,
-  PropType,
-  ref,
-  reactive,
-} from 'vue';
+import { onMounted, PropType, ref, reactive } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
-import {
-  SdsProduct,
-  SdsSection8JSOH,
-} from '@/interfaces/model/general/sds';
-import {
-  NewSdsSection8JSOH,
-} from '@/lib/constructor/model/general/sds'
+import { SdsProduct, SdsSection8JSOH } from '@/interfaces/model/general/sds';
+import { NewSdsSection8JSOH } from '@/lib/constructor/model/general/sds';
 import SdsSection8JSOHForm from '@/views/components/views/sds/SdsSection8JSOHForm.vue';
-import { section8JSOHCategoryConcentrationList, section8JSOHCategoryDustList, section8JSOHCategoryDustRespirableList } from '@/lib/formItem';
+import {
+  section8JSOHCategoryConcentrationList,
+  section8JSOHCategoryDustList,
+  section8JSOHCategoryDustRespirableList,
+} from '@/lib/formItem';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -352,20 +366,24 @@ const headerSection8 = [
   { text: '', value: 'action', sortable: false },
 ];
 
-const form = ref<any | null>(null);
-const isValidAddForm = ref<any | null>(null);
-const isValidEditForm = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
+const isValidAddForm = ref<InstanceType<typeof VForm> | null>(null);
+const isValidEditForm = ref<InstanceType<typeof VForm> | null>(null);
 const modalAddJSOH = ref<boolean>(false);
 const modalDeleteJSOH = ref<boolean>(false);
 const modalEditJSOH = ref<boolean>(false);
 const modalRescueJSOH = ref<boolean>(false);
 
-const newSection8JSOH = reactive<SdsSection8JSOH>(structuredClone({
+const newSection8JSOH = reactive<SdsSection8JSOH>(
+  structuredClone({
+    ...NewSdsSection8JSOH,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
+  })
+);
+const updatedSection8JSOH = reactive<SdsSection8JSOH>({
   ...NewSdsSection8JSOH,
-  concentration_unit: 'ppm',
-  amount_unit: 'mg/m3',
-}));
-const updatedSection8JSOH = reactive<SdsSection8JSOH>({...NewSdsSection8JSOH});
+});
 
 const materialName = ref<string | FormItem>('');
 const cas = ref<Array<string>>([]);
@@ -379,7 +397,7 @@ const emits = defineEmits<{
 
 const parseConcentration = (section8: SdsSection8JSOH): string => {
   let text = '';
-  if (!!section8.concentration) {
+  if (section8.concentration) {
     text += section8.concentration ?? '';
     text += section8.concentration_unit ?? '';
   }
@@ -389,7 +407,7 @@ const parseConcentration = (section8: SdsSection8JSOH): string => {
 
 const parseAmount = (section8: SdsSection8JSOH): string => {
   let text = '';
-  if (!!section8.amount) {
+  if (section8.amount) {
     text += section8.amount ?? '';
     text += section8.amount_unit ?? '';
   }
@@ -398,16 +416,18 @@ const parseAmount = (section8: SdsSection8JSOH): string => {
 };
 
 const parseSection8JSOH = (item: SdsSection8JSOH): void => {
-  if (!!item.material_list.length) {
-    materialName.value = item.material_list[0].material_name
-    if (!!item.material_list[0].cas_list.length) {
-      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number)
+  if (item.material_list.length) {
+    materialName.value = item.material_list[0].material_name;
+    if (item.material_list[0].cas_list.length) {
+      cas.value = item.material_list[0].cas_list.map((x) => x.cas_number);
     }
   }
 
-  updatedSection8JSOH.category_concentration_id = item.category_concentration_id;
+  updatedSection8JSOH.category_concentration_id =
+    item.category_concentration_id;
   updatedSection8JSOH.category_dust_id = item.category_dust_id;
-  updatedSection8JSOH.category_dust_respirable_id = item.category_dust_respirable_id;
+  updatedSection8JSOH.category_dust_respirable_id =
+    item.category_dust_respirable_id;
   updatedSection8JSOH.concentration = item.concentration;
   updatedSection8JSOH.concentration_unit = item.concentration_unit;
   updatedSection8JSOH.concentration_note = item.concentration_note;
@@ -420,19 +440,26 @@ const parseSection8JSOH = (item: SdsSection8JSOH): void => {
 
 const editJSOH = () => {
   const data = structuredClone(props.jsohs);
-  
-  data[section8JSOHIndex.value].category_concentration_id =  updatedSection8JSOH.category_concentration_id;
-  data[section8JSOHIndex.value].category_dust_id =  updatedSection8JSOH.category_dust_id;
-  data[section8JSOHIndex.value].category_dust_respirable_id =  updatedSection8JSOH.category_dust_respirable_id;
-  data[section8JSOHIndex.value].concentration =  updatedSection8JSOH.concentration;
-  data[section8JSOHIndex.value].concentration_unit =  updatedSection8JSOH.concentration_unit;
-  data[section8JSOHIndex.value].concentration_note =  updatedSection8JSOH.concentration_note;
-  data[section8JSOHIndex.value].amount =  updatedSection8JSOH.amount;
-  data[section8JSOHIndex.value].amount_unit =  updatedSection8JSOH.amount_unit;
-  data[section8JSOHIndex.value].amount_note =  updatedSection8JSOH.amount_note;
-  data[section8JSOHIndex.value].other =  updatedSection8JSOH.other;
-  data[section8JSOHIndex.value].material_list =  updatedSection8JSOH.material_list;
-  
+
+  data[section8JSOHIndex.value].category_concentration_id =
+    updatedSection8JSOH.category_concentration_id;
+  data[section8JSOHIndex.value].category_dust_id =
+    updatedSection8JSOH.category_dust_id;
+  data[section8JSOHIndex.value].category_dust_respirable_id =
+    updatedSection8JSOH.category_dust_respirable_id;
+  data[section8JSOHIndex.value].concentration =
+    updatedSection8JSOH.concentration;
+  data[section8JSOHIndex.value].concentration_unit =
+    updatedSection8JSOH.concentration_unit;
+  data[section8JSOHIndex.value].concentration_note =
+    updatedSection8JSOH.concentration_note;
+  data[section8JSOHIndex.value].amount = updatedSection8JSOH.amount;
+  data[section8JSOHIndex.value].amount_unit = updatedSection8JSOH.amount_unit;
+  data[section8JSOHIndex.value].amount_note = updatedSection8JSOH.amount_note;
+  data[section8JSOHIndex.value].other = updatedSection8JSOH.other;
+  data[section8JSOHIndex.value].material_list =
+    updatedSection8JSOH.material_list;
+
   emits('update:jsoh', data);
 };
 
@@ -512,7 +539,7 @@ const clearNewJSOH = (): void => {
 const addJSOH = (): void => {
   const data: Array<SdsSection8JSOH> = structuredClone(props.jsohs);
   data.push(structuredClone(newSection8JSOH));
-  
+
   emits('update:jsoh', data);
 };
 

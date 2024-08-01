@@ -2,18 +2,18 @@
   <div class="d-flex flex-column pt-5 col-12">
     <div class="d-flex flex-row align-center">
       <v-dialog v-model="dialog" width="500" :retain-focus="false">
-        <template v-slot:activator="dialogActivator">
+        <template #activator="dialogActivator">
           <v-tooltip bottom>
-            <template v-slot:activator="tooltipActivator">
+            <template #activator="tooltipActivator">
               <v-btn
                 :disabled="!hasPermission(P.ALLOWED_IP_ADDRESS_CREATE)"
-                class="ml-5 custom-form-item"
+                class="ml-5 custom-form-item primary--text"
                 outlined
-                v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
                 v-bind="{
                   ...tooltipActivator.attrs,
                   ...dialogActivator.attrs,
                 }"
+                v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
               >
                 <v-icon left>mdi-plus</v-icon>
                 ホワイトリストIPアドレスを追加する
@@ -29,9 +29,9 @@
           </v-card-title>
           <v-card-text>
             <CompanyWhitelistIpForm
-              :ip_address.sync="ip_address"
+              :ip-address.sync="ipAddress"
               :name.sync="name"
-              :client_ip="client_ip"
+              :client-ip="clientIp"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -76,8 +76,8 @@
     </div>
     <div class="d-flex flex-column">
       <CompanyWhitelistIpsTable
+        :whitelist-ips="whitelistIps"
         @deleteCompanyWhitelistIp="deleteCompanyWhitelistIp"
-        :whitelist_ips="whitelist_ips"
       />
     </div>
   </div>
@@ -89,42 +89,42 @@ import { onMounted, ref } from 'vue';
 import { CompanyWhitelistIpCreateRequestBody } from '@/interfaces/api/general/company';
 import { store } from '@/store/index';
 import {
-dispatchCreateCompanyWhitelistIp,
-dispatchDeleteCompanyWhitelistIp,
-dispatchGetClientIp,
-dispatchGetCompanyWhitelistIp,
+  dispatchCreateCompanyWhitelistIp,
+  dispatchDeleteCompanyWhitelistIp,
+  dispatchGetClientIp,
+  dispatchGetCompanyWhitelistIp,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import CompanyWhitelistIpForm from '@/views/components/views/company/CompanyWhitelistIpForm.vue';
 import CompanyWhitelistIpsTable, {
-WhitelistIp,
+  WhitelistIp,
 } from '@/views/components/views/company/CompanyWhitelistIpsTable.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const dialog = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
-const ip_address = ref<string>('');
+const ipAddress = ref<string>('');
 const name = ref<string>('');
-const whitelist_ips = ref<Array<WhitelistIp>>([]);
-const client_ip = ref<string>('IPアドレスを取得中です...');
+const whitelistIps = ref<Array<WhitelistIp>>([]);
+const clientIp = ref<string>('IPアドレスを取得中です...');
 
 const resetForm = (): void => {
-  ip_address.value = '';
+  ipAddress.value = '';
   name.value = '';
 };
 
 const getCompanyWhitelistIp = async (): Promise<void> => {
-  whitelist_ips.value.splice(0);
+  whitelistIps.value.splice(0);
 
   const response = await dispatchGetCompanyWhitelistIp(store, {
     companyId: readCompany(store)['uuid'],
   });
   if (response) {
-    whitelist_ips.value.push(
+    whitelistIps.value.push(
       ...response.data.map((x) => {
         return {
-          ip_address: x.ip_address,
+          ipAddress: x.ip_address,
           name: x.name,
           created_at: x.created_at,
         };
@@ -137,7 +137,7 @@ const createCompanyWhitelistIp = async (): Promise<void> => {
   dialog.value = false;
 
   const form: CompanyWhitelistIpCreateRequestBody = {
-    ip_address: ip_address.value,
+    ip_address: ipAddress.value,
     name: name.value,
   };
 
@@ -149,21 +149,20 @@ const createCompanyWhitelistIp = async (): Promise<void> => {
   resetForm();
 };
 
-const deleteCompanyWhitelistIp = async (ip_address: string): Promise<void> => {
+const deleteCompanyWhitelistIp = async (ipAddress: string): Promise<void> => {
   dialog.value = false;
 
   await dispatchDeleteCompanyWhitelistIp(store, {
     companyId: readCompany(store)['uuid'],
-    ip_address: ip_address,
+    ipAddress: ipAddress,
   });
   await getCompanyWhitelistIp();
 };
 
 const getClientIp = async (): Promise<void> => {
-
   const response = await dispatchGetClientIp(store);
   if (response) {
-    client_ip.value = response.data['ip_address'];
+    clientIp.value = response.data['ip_address'];
   }
 };
 

@@ -14,20 +14,24 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="user in users" :key="user.email" :class="{ 'table-row': hasPermission(P.USER_EDIT) }"
-          @click.stop="showUserUpdateDialog(user)">
+        <tr
+          v-for="user in users"
+          :key="user.email"
+          :class="{ 'table-row': hasPermission(P.USER_EDIT) }"
+          @click.stop="showUserUpdateDialog(user)"
+        >
           <td>
             <v-tooltip v-if="user.is_active" bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon color="primary" v-bind="attrs" v-on="on" small>
+              <template #activator="{ on, attrs }">
+                <v-icon color="primary" v-bind="attrs" small v-on="on">
                   mdi-account-check
                 </v-icon>
               </template>
               <span>アクティベート済みのユーザー</span>
             </v-tooltip>
             <v-tooltip v-else bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon color="error" v-bind="attrs" v-on="on" small>
+              <template #activator="{ on, attrs }">
+                <v-icon color="error" v-bind="attrs" small v-on="on">
                   mdi-alert
                 </v-icon>
               </template>
@@ -45,17 +49,17 @@
           <td>
             <div class="d-flex align-center justify-end">
               <v-tooltip bottom>
-                <template v-slot:activator="tooltipActivator">
+                <template #activator="tooltipActivator">
                   <v-btn
+                    v-if="!isMyAccount(user.email) && !user.is_active"
                     :disabled="!hasPermission(P.USER_INVITE)"
                     class="ma-2"
                     icon
                     x-small
                     color="primary"
+                    v-bind="{ ...tooltipActivator.attrs }"
                     v-on="{ ...tooltipActivator.on }"
                     @click.stop="showSendActivationDialog(user)"
-                    v-bind="{ ...tooltipActivator.attrs }"
-                    v-if="!isMyAccount(user.email) && !user.is_active"
                   >
                     <v-icon>mdi-account-sync</v-icon>
                   </v-btn>
@@ -63,17 +67,17 @@
                 <span>このユーザーにアカウント登録完了メールを再送信する</span>
               </v-tooltip>
               <v-tooltip bottom>
-                <template v-slot:activator="tooltipActivator">
+                <template #activator="tooltipActivator">
                   <v-btn
+                    v-if="!isMyAccount(user.email)"
                     :disabled="!hasPermission(P.USER_DELETE)"
                     class="ma-2"
                     icon
                     x-small
                     color="error"
+                    v-bind="{ ...tooltipActivator.attrs }"
                     v-on="{ ...tooltipActivator.on }"
                     @click.stop="showDeleteDialog(user)"
-                    v-bind="{ ...tooltipActivator.attrs }"
-                    v-if="!isMyAccount(user.email)"
                   >
                     <v-icon>mdi-delete</v-icon>
                   </v-btn>
@@ -88,11 +92,19 @@
     <UserUpdateDialog
       v-model="isUserUpdateDialogVisible"
       :user="targetUser"
-      :selectableDepartments="selectableDepartments"
+      :selectable-departments="selectableDepartments"
       @updated="emits('updated')"
     />
-    <UserDeleteDialog v-model="isUserDeleteDialogVisible" :user="targetUser" @delete="deleteUser"/>
-    <UserSendActivationDialog v-model="isUserSendActivationDialogVisible" :user="targetUser" @send="sendActivationMail"/>
+    <UserDeleteDialog
+      v-model="isUserDeleteDialogVisible"
+      :user="targetUser"
+      @delete="deleteUser"
+    />
+    <UserSendActivationDialog
+      v-model="isUserSendActivationDialogVisible"
+      :user="targetUser"
+      @send="sendActivationMail"
+    />
   </div>
 </template>
 
@@ -112,7 +124,7 @@ import UserDeleteDialog from '@/views/components/views/company/users/UserDeleteD
 import UserSendActivationDialog from '@/views/components/views/company/users/UserSendActivationDialog.vue';
 import { useUserComposable } from '@/views/composables/main/general/useUser';
 
-const props = defineProps({
+defineProps({
   users: {
     type: Array as PropType<User[]>,
     default: () => [],
@@ -126,7 +138,10 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'updateUser', data: { userId: string, departments: Department[], roleId: number }): void;
+  (
+    e: 'updateUser',
+    data: { userId: string; departments: Department[]; roleId: number }
+  ): void;
   (e: 'deleted'): void;
   (e: 'updated'): void;
 }>();
@@ -163,7 +178,7 @@ const showSendActivationDialog = (user: User) => {
   }
   isUserSendActivationDialogVisible.value = true;
   targetUser.value = { ...user };
-}
+};
 
 const showDeleteDialog = (user: User) => {
   if (!hasPermission(P.USER_DELETE)) {
@@ -171,7 +186,7 @@ const showDeleteDialog = (user: User) => {
   }
   isUserDeleteDialogVisible.value = true;
   targetUser.value = { ...user };
-}
+};
 
 const showUserUpdateDialog = (user: User) => {
   if (!hasPermission(P.USER_EDIT)) {
@@ -179,8 +194,7 @@ const showUserUpdateDialog = (user: User) => {
   }
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
-}
-
+};
 </script>
 <style scoped lang="scss">
 .table-row {

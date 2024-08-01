@@ -1,12 +1,23 @@
 import {
   CompanyDepartmentCreateRequestBody,
-  CompanyDepartmentUpdateRequestBody
+  CompanyDepartmentUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import { generalApi } from '@/lib/api/general';
-import { dispatchCheckApiError, dispatchLogOut, MainContext } from '@/store/main/actionsMain';
-import { commitAddNotification, commitSetDepartments } from '@/store/main/mutations';
+import {
+  dispatchCheckApiError,
+  dispatchLogOut,
+  MainContext,
+} from '@/store/main/actionsMain';
+import {
+  commitAddNotification,
+  commitSetDepartments,
+} from '@/store/main/mutations';
+import { AxiosError } from 'axios';
 
-export const actionGetCompanyDepartments = async (context: MainContext, payload: { companyId: string }) => {
+export const actionGetCompanyDepartments = async (
+  context: MainContext,
+  payload: { companyId: string }
+) => {
   try {
     const response = await generalApi.getCompanyDepartments(
       context.state.token,
@@ -16,11 +27,12 @@ export const actionGetCompanyDepartments = async (context: MainContext, payload:
       commitSetDepartments(context, [...response.data]);
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };
 
@@ -44,11 +56,12 @@ export const actionCreateCompanyDepartment = async (
       });
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };
 
@@ -74,20 +87,22 @@ export const actionUpdateCompanyDepartment = async (
       });
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };
 
 export const actionDeleteCompanyDepartment = async (
   context: MainContext,
   payload: {
-  companyId: string;
-  departmentId: string;
-}) =>  {
+    companyId: string;
+    departmentId: string;
+  }
+) => {
   try {
     const response = await generalApi.deleteCompanyDepartment(
       context.state.token,
@@ -101,10 +116,11 @@ export const actionDeleteCompanyDepartment = async (
       });
     }
   } catch (error) {
-    await dispatchCheckApiError(context, error);
-    if (error?.response?.status === 403) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
-    throw error;
+    throw axiosError;
   }
 };

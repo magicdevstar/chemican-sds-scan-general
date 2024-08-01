@@ -2,9 +2,7 @@
   <nav class="navigation">
     <ul class="link-list">
       <li class="link">
-        <router-link :to="{ name: 'top', hash: '' }">
-          トップ
-        </router-link>
+        <router-link :to="{ name: 'top', hash: '' }"> トップ </router-link>
       </li>
       <li class="link">
         <router-link :to="{ name: 'top', hash: '#s03' }">{{
@@ -22,8 +20,10 @@
         }}</router-link>
       </li>
       <ul class="button-wrapper">
-        <li class="link" v-if="$i18n.locale === 'ja'">
-          <router-link to="/login" class="button button_line">{{ $t('header.login') }}</router-link>
+        <li v-if="$i18n.locale === 'ja'" class="link">
+          <router-link to="/login" class="button button_line">{{
+            $t('header.login')
+          }}</router-link>
         </li>
         <!-- 2024/02/17コメントアウト ICCのため -->
         <!-- <li>
@@ -53,15 +53,15 @@
 
           <template v-if="$i18n.locale === 'ja'">
             <router-link to="signup" class="button">{{
-          $t('header.register')
-        }}</router-link>
+              $t('header.register')
+            }}</router-link>
           </template>
           <!-- その他の言語で表示 -->
 
           <template v-else>
             <router-link to="/en/contact" class="button">{{
-            $t('header.contact')
-              }}</router-link>
+              $t('header.contact')
+            }}</router-link>
           </template>
         </li>
       </ul>

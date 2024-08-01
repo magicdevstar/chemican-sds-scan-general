@@ -1,22 +1,46 @@
 <template>
   <v-main class="d-flex flex-row fill-height">
-    <v-alert v-for="message in alertMessages" :key="message" type="error" dismissible data-cy="sds-upload-alert">
+    <v-alert
+      v-for="message in alertMessages"
+      :key="message"
+      type="error"
+      dismissible
+      data-cy="sds-upload-alert"
+    >
       {{ message }}
     </v-alert>
-    <div class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container">
-      <div class="d-flex flex-row align-center" v-if="pdfBlob">
+    <div
+      class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
+    >
+      <div v-if="pdfBlob" class="d-flex flex-row align-center">
         <v-spacer></v-spacer>
-        <div class="d-flex flex-row align-center text-center pdf-display-selector">
+        <div
+          class="d-flex flex-row align-center text-center pdf-display-selector"
+        >
           <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-          <v-select class="custom-form-item overflow-visible" :items="pdfDisplayOptions" item-text="name"
-            item-value="value" v-model="selectedPdfDisplayOption" hide-details dense outlined>
+          <v-select
+            v-model="selectedPdfDisplayOption"
+            class="custom-form-item overflow-visible"
+            :items="pdfDisplayOptions"
+            item-text="name"
+            item-value="value"
+            hide-details
+            dense
+            outlined
+          >
           </v-select>
         </div>
       </div>
 
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <v-card class="mt-2" color="secondary" outlined width="100%" v-if="!files.length">
+          <v-card
+            v-if="!files.length"
+            class="mt-2"
+            color="secondary"
+            outlined
+            width="100%"
+          >
             <v-card-text>
               <div class="text-body1 text-left my-2">
                 <v-icon large color="black">mdi-information</v-icon>
@@ -37,22 +61,41 @@
                 <li>PDFは複数件まとめて(上限50件まで)アップロードできます。</li>
               </ul>
               <div class="text-h5 text-left my-5">
-                詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a>をご確認ください。
+                詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a
+                >をご確認ください。
               </div>
             </v-card-text>
           </v-card>
 
-          <div class="text-body1 text-left font-weight-bold mt-4" v-if="!files.length">
+          <div
+            v-if="!files.length"
+            class="text-body1 text-left font-weight-bold mt-4"
+          >
             PDFをアップロード
           </div>
-          <div class="text-body1 text-left my-2" v-if="!files.length">
+          <div v-if="!files.length" class="text-body1 text-left my-2">
             <v-icon color="black">mdi-alert</v-icon>
             PDFは複数件まとめてアップロードできます。
           </div>
-          <v-card class="my-4" outlined width="100%" style="border: dashed #057857; cursor: pointer" @dragover.prevent
-            @drop.prevent="selectFile" @click.stop="clickForm" v-if="!files.length">
-            <input ref="input" type="file" style="display: none" multiple accept="application/pdf" @change="selectFile"
-              data-cy="file-input" />
+          <v-card
+            v-if="!files.length"
+            class="my-4"
+            outlined
+            width="100%"
+            style="border: dashed #057857; cursor: pointer"
+            @dragover.prevent
+            @drop.prevent="selectFile"
+            @click.stop="clickForm"
+          >
+            <input
+              ref="input"
+              type="file"
+              style="display: none"
+              multiple
+              accept="application/pdf"
+              data-cy="file-input"
+              @change="selectFile"
+            />
             <v-card-text>
               <div class="text-body1 text-center my-2">
                 <v-icon large color="primary">mdi-file-document-outline</v-icon>
@@ -62,26 +105,49 @@
               <div class="text-body1 text-center my-2">または</div>
 
               <div class="text-body1 text-center my-2">
-                <v-icon large color="primary">mdi-arrow-up-circle-outline</v-icon>
+                <v-icon large color="primary"
+                  >mdi-arrow-up-circle-outline</v-icon
+                >
                 ファイルを選択してアップロード
               </div>
             </v-card-text>
           </v-card>
-          <div class="text-body1 text-left font-weight-bold mt-4" v-if="files.length">
+          <div
+            v-if="files.length"
+            class="text-body1 text-left font-weight-bold mt-4"
+          >
             登録するSDS
           </div>
-          <div class="text-body1 text-left my-2" v-if="files.length">
+          <div v-if="files.length" class="text-body1 text-left my-2">
             下記ファイルをアップロードしてよろしいですか？
           </div>
-          <UploadFileTable v-if="files.length" :files="files" :isChange="isChange"
-            @update:files="(val) => (files = val)" @showPdf="showPdf" @addTag="addTag" />
+          <UploadFileTable
+            v-if="files.length"
+            :files="files"
+            :is-change="isChange"
+            @update:files="(val) => (files = val)"
+            @showPdf="showPdf"
+            @addTag="addTag"
+          />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
             <div class="form my-4">
               <v-form ref="form" v-model="isValidForm">
-                <v-autocomplete style="width: 308px" :rules="[]" :items="selectableDepartments" :value="selectedDepartments"
-                  @input="selectedDepartments = $event" label="担当部署" dense outlined item-text="name" item-value="uuid"
-                  multiple return-object clearable></v-autocomplete>
+                <v-autocomplete
+                  style="width: 308px"
+                  :rules="[]"
+                  :items="selectableDepartments"
+                  :value="selectedDepartments"
+                  label="担当部署"
+                  dense
+                  outlined
+                  item-text="name"
+                  item-value="uuid"
+                  multiple
+                  return-object
+                  clearable
+                  @input="selectedDepartments = $event"
+                ></v-autocomplete>
               </v-form>
               <div class="caution">
                 <p>SDSに登録できるのは、自分が所属している部署のみです。</p>
@@ -91,11 +157,24 @@
               </div>
             </div>
             <div class="d-flex flex-row mb-2">
-              <BaseButtonOutlined style="width: 150px" class="mr-2" text="キャンセル" @click="reset" :isLoading="isUploading"
-                dataCy="upload-button-cancel" />
+              <BaseButtonOutlined
+                style="width: 150px"
+                class="mr-2"
+                text="キャンセル"
+                :is-loading="isUploading"
+                data-cy="upload-button-cancel"
+                @click="reset"
+              />
 
-              <BaseButtonSubmit style="width: 150px" class="" text="登録" @click="createFiles" :isLoading="isUploading"
-                dataCy="upload-button" :disabled="!isValidForm" />
+              <BaseButtonSubmit
+                style="width: 150px"
+                class=""
+                text="登録"
+                :is-loading="isUploading"
+                data-cy="upload-button"
+                :disabled="!isValidForm"
+                @click="createFiles"
+              />
             </div>
           </div>
           <div v-if="isUploading" class="text-body1 text-left my-2">
@@ -103,20 +182,35 @@
           </div>
         </div>
 
-        <div v-bind:class="{
-      'd-none': selectedPdfDisplayOption === 'none',
-      'col-6': selectedPdfDisplayOption === 'default',
-      'col-4': selectedPdfDisplayOption === 'min',
-      'col-8': selectedPdfDisplayOption === 'max',
-    }">
-          <PdfViewer v-if="selectedPdfDisplayOption != 'none'" :pdf="pdfBlob" :fileName="pdfFile.name"
-            :pdpageScalefApp="pdpageScalefApp">
+        <div
+          :class="{
+            'd-none': selectedPdfDisplayOption === 'none',
+            'col-6': selectedPdfDisplayOption === 'default',
+            'col-4': selectedPdfDisplayOption === 'min',
+            'col-8': selectedPdfDisplayOption === 'max',
+          }"
+        >
+          <PdfViewer
+            v-if="selectedPdfDisplayOption != 'none'"
+            :pdf="pdfBlob"
+            :file-name="pdfFile.name"
+            :pdpage-scalef-app="pdpageScalefApp"
+          >
           </PdfViewer>
         </div>
 
-        <div v-bind:class="{ 'd-none': !openTagEditDialog, 'col-4': openTagEditDialog && files.length, }">
-          <TagOption v-if="openTagEditDialog && files.length" @closebutton="closeTagEdit" @submitTag="submitTag"
-            :file="fileMetas[idSelect]" />
+        <div
+          :class="{
+            'd-none': !openTagEditDialog,
+            'col-4': openTagEditDialog && files.length,
+          }"
+        >
+          <TagOption
+            v-if="openTagEditDialog && files.length"
+            :file="fileMetas[idSelect]"
+            @closebutton="closeTagEdit"
+            @submitTag="updateTags"
+          />
         </div>
       </div>
       <v-dialog :value="uploadDialog" width="550">
@@ -159,11 +253,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import {
-  readCompany,
-  readDepartments,
-  readUserProfile,
-} from '@/store/main/getters';
+import { readCompany } from '@/store/main/getters';
 import {
   commitAddNotification,
   commitSetCompany,
@@ -177,17 +267,16 @@ import UploadFileTable, {
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
+import PdfjsWorker from 'worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js';
 
-const { getCompanyTag } = useTagComposable();
-const PdfjsWorker = require('worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js');
-pdfjs.GlobalWorkerOptions.workerPort = new PdfjsWorker();
+pdfjsLib.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
-const { companyDepartments, getCompanyDepartments, ownDepartments } = useDepartmentComposable();
+const { companyDepartments, getCompanyDepartments, ownDepartments } =
+  useDepartmentComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 interface FileWithTag extends File {
@@ -220,7 +309,9 @@ const alertMessages = ref<Array<string>>([]);
 const alertVisible = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
 const selectableDepartments = computed(() => {
-  return hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT) ? companyDepartments.value : ownDepartments.value;
+  return hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
+    ? companyDepartments.value
+    : ownDepartments.value;
 });
 
 const selectedDepartments = ref<Department[]>([...ownDepartments.value]);
@@ -247,42 +338,31 @@ const addTag = async (file): Promise<void> => {
     idSelect.value = index;
     fileMetas.value[index].tags.map((tag) => {
       prevTagTemp.push(tag);
-    })
+    });
   }
   openTagEditDialog.value = true;
 };
 
 const closeTagEdit = async (): Promise<void> => {
   openTagEditDialog.value = false;
-  fileMetas.value[idSelect.value].tags.splice(0)
+  fileMetas.value[idSelect.value].tags.splice(0);
   prevTagTemp.map((tag) => {
-    fileMetas.value[idSelect.value].tags.push(tag)
-  })
+    fileMetas.value[idSelect.value].tags.push(tag);
+  });
 };
 
-const submitTag = async (): Promise<void> => {
-  openTagEditDialog.value = false;
+const updateTags = (tags: TagResponse[]): void => {
+  fileMetas.value[idSelect.value].tags = tags;
 
-  for (const fileMeta of fileMetas.value) {
-    const index = files.value.findIndex(
-      (file) => file.name === fileMeta.filename
-    );
-    if (index !== -1) {
-      const file = files.value[index];
-      if (fileMeta.tags.length > 0) {
-        file.tags = [];
-        fileMeta.tags.forEach((tag) => {
-          if (!file.tags.some((existingTag) => existingTag.id === tag.id)) {
-            file.tags.push(tag);
-          }
-        });
-      } else {
-        file.tags = [];
-      }
-      files.value[index] = file;
-    }
+  const index = files.value.findIndex(
+    (file) => file.name === fileMetas.value[idSelect.value].filename
+  );
+  if (index !== -1) {
+    files.value[index].tags = tags;
   }
+
   isChange.value += 1;
+  openTagEditDialog.value = false;
 };
 
 const pdpageScalefApp = computed((): string => {
@@ -315,12 +395,12 @@ const isPDFEncrypted = (file: File): Promise<boolean> => {
       // pdf.jsにPDFデータをセット
       const loadingTask = pdfjsLib.getDocument({ data: pdfData });
 
-      loadingTask.onPassword = (updatePassword, reason) => {
+      loadingTask.onPassword = () => {
         resolve(true); // PDF is password protected
       };
 
       loadingTask.promise
-        .then((pdf) => {
+        .then(() => {
           resolve(false); // PDF is not password protected
         })
         .catch((error) => {
@@ -336,19 +416,49 @@ const isPDFEncrypted = (file: File): Promise<boolean> => {
   });
 };
 
-const selectFile = async (e): Promise<void> => {
-  let targetFiles: Array<any> = [];
-  if (!e?.dataTransfer?.files?.length && !e?.target?.files?.length) {
+const showUploadDialog = () => {
+  uploadDialog.value = true;
+};
+
+const closeUploadDialog = () => {
+  uploadDialog.value = false;
+};
+
+const reset = (): void => {
+  files.value.splice(0);
+  pdfBlob.value = '';
+  selectedPdfDisplayOption.value = 'none';
+  selectedDepartments.value = [...ownDepartments.value];
+};
+
+const selectFile = async (e: Event): Promise<void> => {
+  let targetFiles: Array<File> = [];
+  if (
+    !(
+      e instanceof DragEvent &&
+      e.dataTransfer &&
+      e.dataTransfer.files.length
+    ) &&
+    !(
+      e.target &&
+      (e.target as HTMLInputElement).files &&
+      (e.target as HTMLInputElement).files.length
+    )
+  ) {
     return;
   }
   // ドラッグ&ドロップの処理
-  if (e?.dataTransfer?.files?.length) {
-    targetFiles = [...e?.dataTransfer?.files] as Array<any>;
+  if (e instanceof DragEvent && e.dataTransfer && e.dataTransfer.files.length) {
+    targetFiles = Array.from(e.dataTransfer.files);
   }
 
   // クリックしてアップロードする処理
-  if (e?.target?.files?.length) {
-    targetFiles = [...e?.target?.files] as Array<any>;
+  if (
+    e.target &&
+    (e.target as HTMLInputElement).files &&
+    (e.target as HTMLInputElement).files.length
+  ) {
+    targetFiles = Array.from((e.target as HTMLInputElement).files);
   }
 
   let res = targetFiles.filter((file: FileWithTag) => {
@@ -407,20 +517,10 @@ const selectFile = async (e): Promise<void> => {
   fileMetas.value.push(...metas);
 };
 
-const showUploadDialog = () => {
-  uploadDialog.value = true;
-};
-
-const closeUploadDialog = () => {
-  uploadDialog.value = false;
-};
-
-const reset = (): void => {
-  files.value.splice(0);
-  pdfBlob.value = '';
-  selectedPdfDisplayOption.value = 'none';
-  selectedDepartments.value = [...ownDepartments.value];
-};
+interface Metadata {
+  sds_uuid: string;
+  timestamp: number;
+}
 
 const createFiles = async () => {
   if (!files.value.length) {
@@ -428,38 +528,44 @@ const createFiles = async () => {
   }
   isUploading.value = true;
   try {
-    const res: any = await dispatchGetGcsSignedUrl(store, {
+    const res = await dispatchGetGcsSignedUrl(store, {
       companyId: store.state.main.company.uuid,
       sdsList: fileMetas.value,
     });
-    const gcsPromises = files.value.map((file, index) => {
-      return new Promise(async (resolve) => {
-        const body = files.value[index];
-        const url: any = res.data[index].gcs_signed_url;
-        const metadata = res.data[index];
-        await fetch(url, {
-          headers: {
-            'x-goog-meta-sds_uuid': metadata.sds_uuid,
-            'x-goog-meta-timestamp': metadata.timestamp,
-            'x-goog-meta-company_id': store.state.main.company.uuid,
-          },
-          method: 'PUT',
-          body: body,
-        });
-        resolve(uploaded.value++);
+
+    const uploadFile = async (file: File, url: string, metadata: Metadata) => {
+      await fetch(url, {
+        headers: {
+          'x-goog-meta-sds_uuid': metadata.sds_uuid,
+          'x-goog-meta-timestamp': metadata.timestamp,
+          'x-goog-meta-company_id': store.state.main.company.uuid,
+        },
+        method: 'PUT',
+        body: file,
       });
+      uploaded.value++;
+    };
+
+    const gcsPromises = files.value.map((file, index) => {
+      const url = res.data[index].gcs_signed_url;
+      const metadata = res.data[index];
+      return uploadFile(file, url, metadata);
     });
+
     await Promise.all(gcsPromises);
+
     await dispatchCreateCompanySdses(store, {
       companyId: store.state.main.company.uuid,
       departmentIdList: selectedDepartments.value.map((d) => d.uuid),
       sdsList: fileMetas.value,
     });
+
     commitAddNotification(store, {
       content:
         'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
       color: 'success',
     });
+
     router.push({ name: 'sdsList' });
   } catch (e) {
     console.log(e);
@@ -502,4 +608,3 @@ onMounted((): void => {
   }
 }
 </style>
-```

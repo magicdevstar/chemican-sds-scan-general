@@ -1,9 +1,9 @@
 <template>
   <v-form
+    ref="formSection9"
     class="flex-table-container"
     :value="isValid"
     @input="updateIsValid"
-    ref="formSection9"
   >
     <v-container>
       <v-row>
@@ -13,9 +13,9 @@
             :readonly="!isEditing"
             :items="temparatureUnitList"
             :value="unitId"
-            @input="updateUnitId"
             outlined
             label="単位"
+            @input="updateUnitId"
           >
           </v-select>
         </v-col>
@@ -23,9 +23,9 @@
           <v-text-field
             :readonly="!isEditing"
             :value="measurementMethod"
-            @input="updateMeasurementMethod"
             outlined
             label="計測方法・測定方法・方法"
+            @input="updateMeasurementMethod"
           ></v-text-field>
         </v-col>
         <v-col>
@@ -34,12 +34,12 @@
             :value="flashPointInequalitySign"
             :rules="[required]"
             :items="section9InequalityList"
-            @input="updateFlashPointInequalitySign"
             name="section9InequalityList"
             label="引火点不等号"
             outlined
+            @input="updateFlashPointInequalitySign"
           />
-        </v-col>      
+        </v-col>
       </v-row>
       <v-row>
         <v-col
@@ -49,28 +49,32 @@
             :readonly="!isEditing"
             :value="flashPointMin"
             :rules="[isFloat]"
-            @input="updateFlashPointMin"
             hide-details
             outlined
             type="text"
             width="100px"
-            :suffix="TemparatureUnitId.fromId(unitId).text + inequalityMin(flashPointInequalitySign)"
+            :suffix="
+              TemparatureUnitId.fromId(unitId).text +
+              inequalityMin(flashPointInequalitySign)
+            "
+            @input="updateFlashPointMin"
           ></v-text-field>
         </v-col>
-        <v-col
-          v-if="flashPointInequalitySign >= 4"
-        >
+        <v-col v-if="flashPointInequalitySign >= 4">
           <v-text-field
             :readonly="!isEditing"
             :value="flashPointMax"
             :rules="[isFloat]"
-            @input="updateFlashPointMax"
             hide-details
             single-line
             outlined
             type="text"
             width="100px"
-            :suffix="TemparatureUnitId.fromId(unitId).text + inequalityMax(flashPointInequalitySign)"
+            :suffix="
+              TemparatureUnitId.fromId(unitId).text +
+              inequalityMax(flashPointInequalitySign)
+            "
+            @input="updateFlashPointMax"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -79,23 +83,13 @@
 </template>
 
 <script setup lang="ts">
-import {
-onMounted,
-ref,
-} from 'vue';
+import { onMounted, ref } from 'vue';
 
-import {
-	temparatureUnitList,
-	section9InequalityList,
-} from '@/lib/formItem';
-import {
-	isFloat,
-	required,
-} from '@/lib/rule';
+import { temparatureUnitList, section9InequalityList } from '@/lib/formItem';
+import { isFloat, required } from '@/lib/rule';
 import { TemparatureUnitId } from '@/lib/enum';
 
-
-const props = defineProps({
+defineProps({
   isEditing: {
     type: Boolean,
     default: false,
@@ -130,11 +124,11 @@ const form = ref<string>('');
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:unitId', data: number):void;
-  (e: 'update:flashPointMin', data: number):void;
-  (e: 'update:flashPointMax', data: number):void;
-  (e: 'update:measurementMethod', data: string):void;
-  (e: 'update:flashPointInequalitySign', data: number):void;
+  (e: 'update:unitId', data: number): void;
+  (e: 'update:flashPointMin', data: number): void;
+  (e: 'update:flashPointMax', data: number): void;
+  (e: 'update:measurementMethod', data: string): void;
+  (e: 'update:flashPointInequalitySign', data: number): void;
 }>();
 
 const updateIsValid = (e: boolean): void => {
@@ -142,32 +136,32 @@ const updateIsValid = (e: boolean): void => {
 };
 
 const updateUnitId = (e: number): void => {
-	emits('update:unitId', e);
-}
+  emits('update:unitId', e);
+};
 
 const updateFlashPointMin = (e: string): void => {
   if (isNaN(Number(e))) {
     return;
   }
 
-	emits('update:flashPointMin', Number(e));
-}
+  emits('update:flashPointMin', Number(e));
+};
 
 const updateFlashPointMax = (e: string): void => {
   if (isNaN(Number(e))) {
     return;
   }
 
-	emits('update:flashPointMax', Number(e));
-}
+  emits('update:flashPointMax', Number(e));
+};
 
 const updateFlashPointInequalitySign = (e: number): void => {
-	emits('update:flashPointInequalitySign', e);
-}
+  emits('update:flashPointInequalitySign', e);
+};
 
 const updateMeasurementMethod = (e: string): void => {
-	emits('update:measurementMethod', e);
-}
+  emits('update:measurementMethod', e);
+};
 
 const inequalityMin = (inequalityMin: number): string => {
   switch (inequalityMin) {
@@ -221,7 +215,7 @@ const inequalityMax = (inequalityMax: number): string => {
 
 onMounted((): void => {
   if (form.value) {
-    // @ts-ignore
+    // @ts-expect-error: validate method is missing type definition
     form.value.validate();
   }
 });

@@ -1,15 +1,15 @@
 <template>
-  <v-form :value="isValidForm" @input="updateIsValidForm" ref="formRef">
+  <v-form ref="formRef" :value="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      @input="updateEmail"
       :rules="[required]"
       name="email"
       type="text"
       data-cy="email-input"
       outlined
       dense
+      @input="updateEmail"
     />
 
     <p class="mb-0">氏名</p>
@@ -17,7 +17,6 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          @input="updateLastName"
           :rules="[required]"
           label="姓"
           name="lastName"
@@ -25,12 +24,12 @@
           outlined
           dense
           data-cy="last-name-input"
+          @input="updateLastName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          @input="updateFirstName"
           :rules="[required]"
           label="名"
           name="firstName"
@@ -38,18 +37,19 @@
           outlined
           dense
           data-cy="first-name-input"
+          @input="updateFirstName"
         />
       </v-col>
       <v-col cols="4">
         <v-text-field
           :value="middleName"
-          @input="updateMiddleName"
           label="ミドルネーム"
           name="middleName"
           type="text"
           outlined
           dense
           data-cy="middle-name-input"
+          @input="updateMiddleName"
         />
       </v-col>
     </v-row>
@@ -57,82 +57,82 @@
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      @input="updateCompanyName"
       :rules="[required, isCompanyName]"
       name="companyName"
       type="text"
       outlined
       dense
       data-cy="company-name-input"
+      @input="updateCompanyName"
     />
 
     <p class="mb-0">部署名</p>
     <v-text-field
       :value="department"
-      @input="updateDepartment"
       :rules="[isDepartmentName]"
       name="department"
       type="text"
       outlined
       dense
       data-cy="department-input"
+      @input="updateDepartment"
     />
 
     <p class="mb-0">役職・職位（役職がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="position"
-      @input="updatePosition"
       :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
       dense
       data-cy="position-input"
+      @input="updatePosition"
     />
 
     <p class="mb-0">連絡先電話番号</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       name="phone"
       type="text"
       :rules="[required, phoneNumber]"
       outlined
       dense
       data-cy="phone-input"
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
     <p class="mb-0">パスワード</p>
     <v-text-field
+      id="password"
       :value="password"
-      @input="updatePassword"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-      @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
       :rules="[required, isRightLengthPassword]"
       name="password"
-      id="password"
       :hint="passwordHint"
       outlined
       dense
       data-cy="password-input"
+      @input="updatePassword"
+      @click:append="showPassword = !showPassword"
     />
 
     <p class="mb-0">パスワード(確認用)</p>
     <v-text-field
+      id="passwordComfirmation"
       v-model="passwordComfirmation"
       :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
-      @click:append="showPasswordConfirmation = !showPasswordConfirmation"
       :type="showPasswordConfirmation ? 'text' : 'password'"
       :rules="[
         isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
       ]"
       name="passwordComfirmation"
-      id="passwordComfirmation"
       :hint="passwordHint"
       outlined
       dense
       data-cy="password-comfirmation-input"
+      @click:append="showPasswordConfirmation = !showPasswordConfirmation"
     />
   </v-form>
 </template>
@@ -252,10 +252,6 @@ const updateEmail = (e: string) => {
 
 const updatePassword = (e: string) => {
   emits('update:password', e);
-};
-
-const updatePasswordComfirmation = (e: string) => {
-  emits('update:passwordComfirmation', e);
 };
 
 const updatePhone = (e: string) => {

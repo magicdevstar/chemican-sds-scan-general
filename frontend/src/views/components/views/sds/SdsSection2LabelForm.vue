@@ -1,9 +1,9 @@
 <template>
   <v-form
-    class="sds-table-section2"
-    v-model="isValid"
-    @input="updateIsValid"
     ref="form"
+    class="sds-table-section2"
+    :value="isValid"
+    @input="updateIsValid"
   >
     <v-container class="pl-5 pr-5 pb-5" :class="isEditing ? 'editable' : ''">
       <v-row no-gutters>
@@ -113,6 +113,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({
   isEditing: {
@@ -157,12 +158,12 @@ const props = defineProps({
   },
 });
 
-const form = ref<any | null>(null);
+const form = ref<InstanceType<typeof VForm> | null>(null);
 const isValid = ref<boolean>(false);
 
 const aspectRatio: number = 1 / 1;
-const height: number = 100;
-const width: number = 100;
+const height = 100;
+const width = 100;
 const opacity = (value: boolean): number => {
   return value ? 1 : 0.1;
 };

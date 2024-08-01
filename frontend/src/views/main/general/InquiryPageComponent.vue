@@ -16,15 +16,15 @@
               <BaseFormCard
                 header="「3分でわかるケミカン」の資料をダウンロード"
               >
-                <template v-slot:content>
+                <template #content>
                   <v-card-text>
                     <InquryForm
-                      :isValidForm.sync="isValidForm"
+                      :is-valid-form.sync="isValidForm"
                       :email.sync="email"
-                      :firstName.sync="firstName"
-                      :lastName.sync="lastName"
-                      :middleName.sync="middleName"
-                      :companyName.sync="companyName"
+                      :first-name.sync="firstName"
+                      :last-name.sync="lastName"
+                      :middle-name.sync="middleName"
+                      :company-name.sync="companyName"
                       :phone.sync="phone"
                       :department.sync="department"
                       :position.sync="position"
@@ -39,14 +39,14 @@
                     </div>
                   </v-card-text>
                 </template>
-                <template v-slot:action>
+                <template #action>
                   <v-card-actions>
                     <BaseButtonSubmit
                       class="px-2"
                       text="資料請求"
-                      @click="submit"
                       :disabled="!isValidForm"
-                      :isLoading="isLoading"
+                      :is-loading="isLoading"
+                      @click="submit"
                     />
                   </v-card-actions>
                 </template>
