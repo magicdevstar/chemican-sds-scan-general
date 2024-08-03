@@ -11,7 +11,7 @@ import {
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
   dispatchRegenerateActivationMail,
-  dispatchUpdateUser,
+  dispatchUpdateCompanyUser,
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -123,7 +123,7 @@ export const useUserComposable = () => {
   ) => {
     isLoading.value = true;
     try {
-      await dispatchUpdateUser(store, {
+      await dispatchUpdateCompanyUser(store, {
         companyId: readCompany(store)['uuid'],
         userId: userId,
         firstName: form.firstName,
