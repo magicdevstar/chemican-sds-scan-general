@@ -170,6 +170,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import Encoding from 'encoding-japanese';
 import store from '@/store';
 import {
   dispatchGetCompanyDepartments,
@@ -303,9 +304,15 @@ const handleCsvDownload = async () => {
     companyId: readCompany(store)['uuid'],
   });
   if (res) {
-    const blob = new Blob([res.data], {
-      type: 'text/csv',
+    const unicodeArray = Encoding.stringToCode(res.data);
+    const sjisArray = Encoding.convert(unicodeArray,
+      'SJIS',
+      'UNICODE',
+    );
+    const blob = new Blob([new Uint8Array(sjisArray)], {
+      type: 'text/csv;charset=shift-jis;',
     });
+
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = 'users.csv';
