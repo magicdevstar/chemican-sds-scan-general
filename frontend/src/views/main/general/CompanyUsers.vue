@@ -316,11 +316,8 @@ const handleCsvDownload = async () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = 'users.csv';
-    document.body.appendChild(link);
-
     link.click();
-
-    document.body.removeChild(link);
+    URL.revokeObjectURL(link.href);
   }
 };
 

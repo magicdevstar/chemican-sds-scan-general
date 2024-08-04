@@ -1260,11 +1260,8 @@ export default defineComponent({
 
           link.href = URL.createObjectURL(blob);
           link.download = `${fileName}_${timestampString}_CREATE SIMPLE v2.5.1.zip`;
-          document.body.appendChild(link);
-
           link.click();
-
-          document.body.removeChild(link);
+          URL.revokeObjectURL(link.href);
         }
       } catch (error) {
         console.log(error);
@@ -1314,11 +1311,8 @@ export default defineComponent({
 
           link.href = URL.createObjectURL(blob);
           link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.2.zip`;
-          document.body.appendChild(link);
-
           link.click();
-
-          document.body.removeChild(link);
+          URL.revokeObjectURL(link.href);
         }
       } catch (error) {
         console.log(error);
