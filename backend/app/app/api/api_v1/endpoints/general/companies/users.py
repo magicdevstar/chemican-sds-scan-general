@@ -1,5 +1,6 @@
 import datetime
 import os
+import pandas
 import uuid
 
 from typing import Any, List
@@ -20,7 +21,7 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendSlackNotification
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -360,3 +361,42 @@ def delete_company_user(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.get("/csv/download")
+def get_company_users_csv(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        # TODO: 権限管理。管理者ユーザーのみ可
+        # TODO: テスト
+        users = crud.company.get_company_users(db=db, company_id=company_id)
+        data = [{
+            "メールアドレス": user.email,
+            "姓": user.last_name,
+            "名": user.first_name,
+            "ミドルネーム": user.middle_name,
+            "部署": ",".join([d.name for d in user.departments]),
+            "役職": user.position,
+            "電話番号": user.phone,
+            "権限": RoleId(user.role_id).to_name(),
+            "ID(変更禁止、新規登録時は空欄)": user.uuid,
+        } for user in users]
+        content = pandas.DataFrame(data).to_csv(index=False, encoding="shift_jis")
+        return Response(
+            content=content.encode("shift_jis"),
+            headers={
+                "Content-Type": "text/csv; charset=Shift_JIS",
+                "Content-Disposition": 'attachment; filename="users.csv"'},
+            media_type="text/csv",
+        )
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
