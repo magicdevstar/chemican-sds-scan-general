@@ -1,7 +1,11 @@
 import { CompanyUserCreateRequestBody } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { generalApi } from '@/lib/api/general';
-import { dispatchCheckApiError, dispatchLogOut, MainContext } from '@/store/main/actionsMain';
+import {
+  dispatchCheckApiError,
+  dispatchLogOut,
+  MainContext,
+} from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { AxiosError } from 'axios';
 
@@ -10,7 +14,7 @@ export const actionGetCompanyUser = async (
   payload: {
     companyId: string;
   }
-)=> {
+) => {
   try {
     return await generalApi.getCompanyUser(
       context.state.token,
@@ -29,9 +33,9 @@ export const actionGetCompanyUser = async (
 export const actionCreateCompanyUser = async (
   context: MainContext,
   payload: {
-  payload: CompanyUserCreateRequestBody;
-  companyId: string;
-}
+    payload: CompanyUserCreateRequestBody;
+    companyId: string;
+  }
 ) => {
   try {
     const response = await generalApi.createCompanyUser(
@@ -58,18 +62,18 @@ export const actionCreateCompanyUser = async (
 export const actionUpdateCompanyUser = async (
   context: MainContext,
   payload: {
-  companyId: string;
-  userId: string;
-  firstName: string;
-  lastName: string;
-  middleName: string;
-  position: string;
-  phone: string;
-  departments: Department[];
-  roleId: number;
-  is_subscribe: boolean;
-}
-)=> {
+    companyId: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+    middleName: string;
+    position: string;
+    phone: string;
+    departments: Department[];
+    roleId: number;
+    is_subscribe: boolean;
+  }
+) => {
   try {
     const response = await generalApi.updateCompanyUser(
       context.state.token,
@@ -105,9 +109,9 @@ export const actionUpdateCompanyUser = async (
 export const actionDeleteCompanyUser = async (
   context: MainContext,
   payload: {
-  companyId: string;
-  email: string;
-}
+    companyId: string;
+    email: string;
+  }
 ) => {
   try {
     const response = await generalApi.deleteCompanyUser(
@@ -121,6 +125,27 @@ export const actionDeleteCompanyUser = async (
         color: 'success',
       });
     }
+  } catch (error) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw axiosError;
+  }
+};
+
+export const actionGetCompanyUserCsv = async (
+  context: MainContext,
+  payload: {
+    companyId: string;
+  }
+) => {
+  try {
+    return await generalApi.getCompanyUserCsv(
+      context.state.token,
+      payload.companyId
+    );
   } catch (error) {
     const axiosError = error as AxiosError;
     await dispatchCheckApiError(context, axiosError);

@@ -26,6 +26,23 @@
         <v-icon left>mdi-filter</v-icon>
         フィルター
       </v-btn>
+      <v-spacer />
+      <v-tooltip bottom>
+        <template #activator="tooltipActivator">
+          <v-btn
+            :disabled="!hasPermission(P.USER_INVITE)"
+            class="ml-5 custom-form-item"
+            outlined
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+            @click="handleCsvDownload"
+          >
+            <v-icon left>mdi-download</v-icon>
+            CSVダウンロード
+          </v-btn>
+        </template>
+        <span>同じ企業のユーザー一覧をCSVファイルでダウンロードします</span>
+      </v-tooltip>
     </div>
     <div
       v-if="hasFilterCriteria"
@@ -154,7 +171,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import store from '@/store';
-import { dispatchGetCompanyDepartments } from '@/store/main/actionsMain';
+import {
+  dispatchGetCompanyDepartments,
+  dispatchGetCompanyUserCsv,
+} from '@/store/main/actionsMain';
 import { readCompany, readDepartments } from '@/store/main/getters';
 import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
@@ -277,6 +297,25 @@ const hasFilterCriteria = computed(() => {
     filterCriteria.value.departments.length > 0
   );
 });
+
+const handleCsvDownload = async () => {
+  const res = await dispatchGetCompanyUserCsv(store, {
+    companyId: readCompany(store)['uuid'],
+  });
+  if (res) {
+    const blob = new Blob([res.data], {
+      type: 'text/csv',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'users.csv';
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+  }
+};
 
 onMounted(async () => {
   await fetchUsers();

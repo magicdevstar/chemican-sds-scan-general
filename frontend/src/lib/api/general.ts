@@ -190,6 +190,12 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async getCompanyUserCsv(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/download`,
+      authHeaders(token)
+    );
+  },
 
   async createCompanyUser(
     token: string,

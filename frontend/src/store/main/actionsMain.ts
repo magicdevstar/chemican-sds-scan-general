@@ -24,7 +24,8 @@ import {
   actionCreateCompanyUser,
   actionDeleteCompanyUser,
   actionGetCompanyUser,
-  actionUpdateCompanyUser
+  actionGetCompanyUserCsv,
+  actionUpdateCompanyUser,
 } from '@/store/main/actions/actionCompanyUser';
 import {
   actionCreateCompanyDepartment,
@@ -311,6 +312,7 @@ export const actionsMain = {
   actionCreateCompanyUser,
   actionUpdateCompanyUser,
   actionDeleteCompanyUser,
+  actionGetCompanyUserCsv,
 
   async actionGetCurrentUser(context: MainContext) {
     try {
@@ -1503,7 +1505,9 @@ export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
-export const dispatchUpdateCompanyUser = dispatch(actionsMain.actionUpdateCompanyUser);
+export const dispatchUpdateCompanyUser = dispatch(
+  actionsMain.actionUpdateCompanyUser
+);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
 );
@@ -1518,6 +1522,9 @@ export const dispatchCreateCompanyUser = dispatch(
 );
 export const dispatchDeleteCompanyUser = dispatch(
   actionsMain.actionDeleteCompanyUser
+);
+export const dispatchGetCompanyUserCsv = dispatch(
+  actionsMain.actionGetCompanyUserCsv
 );
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
 export const dispatchGetCompanyUploadUsers = dispatch(
