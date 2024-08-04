@@ -71,8 +71,7 @@ export const actionUpdateCompanyUser = async (
     phone: string;
     departments: Department[];
     roleId: number;
-    is_subscribe: boolean;
-  }
+  is_subscribe: boolean;}
 ) => {
   try {
     const response = await generalApi.updateCompanyUser(
