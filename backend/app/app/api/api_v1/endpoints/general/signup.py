@@ -12,10 +12,14 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_properties,
-                                api_update_contact_status, create_new_contact)
-from app.plugin.slack import sendSlackNotification
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_properties,
+    api_update_contact_status,
+    create_new_contact,
+    update_contact_due_to_plan_change,
+)
+from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
@@ -118,9 +122,7 @@ def create_company_with_user(
                     contact_id=contact_id,
                     properties=properties,
                 )
-            hubspot_url = (
-                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-            )
+            hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
         else:
             service_name = "無料プラン"
             contact = create_new_contact(
@@ -144,9 +146,7 @@ def create_company_with_user(
                     contact = api_update_contact_status(
                         contact_id=contact_id, status="NEW"
                     )
-                hubspot_url = (
-                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-                )
+                hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -217,7 +217,10 @@ def activate_user(
         uuid = decrypted_token["sub"]
         expired_at = datetime.fromtimestamp(decrypted_token["exp"], timezone.utc)
         if expired_at < datetime.now(timezone.utc):
-            return JSONResponse(status_code=400, content="トークンの有効期限が切れています。再度アカウント登録完了メールを送信してください。")
+            return JSONResponse(
+                status_code=400,
+                content="トークンの有効期限が切れています。再度アカウント登録完了メールを送信してください。",
+            )
 
         user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
@@ -303,6 +306,29 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
         )
 
         db.commit()
+
+        # 有償プランの企業へ参加した場合、HubSpotコンタクトを更新する
+        if user.company.plan_id > 0:
+            contact = api_search_contact_by_email(user.email)
+            contact_exists = contact.total > 0
+
+            result = None
+            if contact_exists:
+                contact_id = contact.results[0].id
+                result = update_contact_due_to_plan_change(
+                    contact_id, user.company_id, "customer"
+                )
+            if not contact_exists or result is None:
+                sendError(
+                    url=settings.SLACK_WEBHOOK_URL_PLAN,
+                    text=(
+                        f"HubSpotコンタクトの更新に失敗しました"
+                        + f"\n企業名: {user.company.name}"
+                        + f"\nUUID: {user.company.uuid}"
+                        + f"\nユーザーID: {user.uuid}"
+                        + f"\nメールアドレス: {user.email}"
+                    ),
+                )
 
         return JSONResponse(content={})
 
