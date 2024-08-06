@@ -384,13 +384,14 @@ def get_company_users_csv(
             "役職": user.position,
             "電話番号": user.phone,
             "権限": RoleId(user.role_id).to_name(),
-            "ID(変更禁止、新規登録時は空欄)": user.uuid,
+            "新規登録時は「新規」と入力": "",
         } for user in users]
-        content = pandas.DataFrame(data).to_csv(index=False, encoding="shift_jis")
+        # NOTES: 文字コードの変換はフロントエンドで行う
+        content = pandas.DataFrame(data).to_csv(index=False)
         return Response(
-            content=content.encode("shift_jis"),
+            content=content,
             headers={
-                "Content-Type": "text/csv; charset=Shift_JIS",
+                "Content-Type": "text/csv",
                 "Content-Disposition": 'attachment; filename="users.csv"'},
             media_type="text/csv",
         )
