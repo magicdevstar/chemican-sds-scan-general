@@ -1,8 +1,7 @@
 import os
 
 from hubspot import HubSpot
-from hubspot.crm.contacts import (PublicObjectSearchRequest,
-                                  SimplePublicObjectInput)
+from hubspot.crm.contacts import PublicObjectSearchRequest, SimplePublicObjectInput
 
 HUBSPOT_TOKEN = os.getenv("HUBSPOT_TOKEN")
 api_client = HubSpot(access_token=HUBSPOT_TOKEN)
@@ -17,7 +16,9 @@ def api_search_contact_by_email(mail):
     )
 
 
-def create_new_contact(mail, company, phone, firstname, lastname, department, position, service_name):
+def create_new_contact(
+    mail, company, phone, firstname, lastname, department, position, service_name
+):
     new_contact_properties = {
         "email": mail,
         "company": company,
@@ -56,8 +57,24 @@ def api_update_contact_status(contact_id, status):
 
 
 def api_update_contact_properties(contact_id, properties):
+    simple_public_object_input = SimplePublicObjectInput(properties=properties)
+    try:
+        return api_client.crm.contacts.basic_api.update(
+            contact_id=contact_id,
+            simple_public_object_input=simple_public_object_input,
+        )
+    except Exception as e:
+        print(f"Error updating contact properties: {e}")
+        return None
+
+
+# プラン変更時に指定のHubSpotのコンタクトプロパティを更新する
+def update_contact_due_to_plan_change(contact_id, tenant_id, life_cycle_stage):
     simple_public_object_input = SimplePublicObjectInput(
-        properties=properties
+        properties={
+            "lifecyclestage": life_cycle_stage,
+            "tenant_id": tenant_id,
+        }
     )
     try:
         return api_client.crm.contacts.basic_api.update(
