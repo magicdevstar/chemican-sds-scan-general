@@ -22,6 +22,8 @@ from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
+from app.utils.regex import disallow_characters
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -51,9 +53,9 @@ def create_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    first_name: str = Body(""),
-    last_name: str = Body(""),
-    middle_name: str = Body(""),
+    first_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    last_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    middle_name: str = Body(default="", regex=disallow_characters([","])),
     email: EmailStr = Body(None),
     departments: List[str] = Body([]),
     position: str = Body(""),
@@ -271,9 +273,9 @@ def update_company_user(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
-    first_name: str = Body(..., min_length=1),
-    last_name: str = Body(..., min_length=1),
-    middle_name: str = Body(default=None),
+    first_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    last_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    middle_name: str = Body(default="", regex=disallow_characters([","])),
     position: str = Body(""),
     phone: str = Body(""),
     department_id_list: List[str] = Body(default=[]),
