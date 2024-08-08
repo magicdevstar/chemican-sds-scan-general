@@ -16,7 +16,7 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
 from app.schemas.user import UserCreate
-from fastapi import (APIRouter, Body, Depends)
+from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
@@ -197,7 +197,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
             hs_lead_status = contact.results[0].properties.get("hs_lead_status")
             department = contact.results[0].properties.get("busyo")
             jobtitle = contact.results[0].properties.get("jobtitle")
-            properties = {}
+            properties = {"tenant_id": company_id}
 
             if hs_lead_status is None:
                 properties["hs_lead_status"] = "NEW"
@@ -229,6 +229,10 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
                 hubspot_url = "Error：詳細を確認してください"
             else:
                 contact_id = contact.id
+                # tenant_idを追加
+                properties = {"tenant_id": company_id}
+                api_update_contact_properties(contact_id=contact_id, properties=properties)
+
                 hs_lead_status = contact.properties.get("hs_lead_status")
                 # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
                 if hs_lead_status is None:

@@ -12,13 +12,10 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (
-    api_search_contact_by_email,
-    api_update_contact_properties,
-    api_update_contact_status,
-    create_new_contact,
-    update_contact_due_to_plan_change,
-)
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
+                                api_update_contact_status, create_new_contact,
+                                update_contact_due_to_plan_change)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
@@ -108,7 +105,7 @@ def create_company_with_user(
 
         if contact_exists:
             contact_id = contact.results[0].id
-            properties = {}
+            properties = {"tenant_id": company_id}
             hs_department = contact.results[0].properties.get("busyo")
             hs_position = contact.results[0].properties.get("jobtitle")
 
@@ -140,6 +137,13 @@ def create_company_with_user(
                 hubspot_url = "Error：詳細を確認してください"
             else:
                 contact_id = contact.id
+                # tenant_idを登録
+                properties = {"tenant_id": company_id}
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties,
+                )
+
                 hs_lead_status = contact.properties.get("hs_lead_status")
                 # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
                 if hs_lead_status is None:
