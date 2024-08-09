@@ -13,7 +13,8 @@ from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
-                                api_update_contact_status, create_new_contact)
+                                api_update_contact_status, create_new_contact,
+                                update_contact_due_to_plan_change)
 from app.plugin.slack import sendSlackNotification
 from app.schemas.user import UserCreate
 from fastapi import APIRouter, Body, Depends
@@ -249,6 +250,12 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557
         )
 
         db.commit()
+
+        # 有償プランの場合、Hubspotのステータスを変更する
+        if company.plan_id > 0:
+            result = update_contact_due_to_plan_change(
+                contact_id, user.company_id, "customer"
+            )
 
         return user
 
