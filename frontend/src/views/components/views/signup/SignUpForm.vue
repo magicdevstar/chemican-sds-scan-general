@@ -69,7 +69,7 @@
     <p class="mb-0">部署名</p>
     <v-text-field
       :value="department"
-      :rules="[isDepartmentName]"
+      :rules="[isDepartmentName, hasNoComma]"
       name="department"
       type="text"
       outlined
@@ -154,6 +154,7 @@ import {
   isPositionName,
   isRightEmailAddress,
   isNotFreeEmailDomain,
+  hasNoComma,
 } from '@/lib/rule';
 
 export interface SignUpFormData {
