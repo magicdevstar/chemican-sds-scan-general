@@ -1,10 +1,7 @@
 <template>
   <div>
-    <div id="wrapper2">
-      <div id="div2" class="width-scroll"></div>
-    </div>
+    <SdsTablePseudoScrollBar />
     <v-data-table
-      ref="dataTable"
       class="shades transparent custom-data-table"
       :headers="headers"
       :items="safetyDataSheets"
@@ -294,13 +291,14 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType, computed, ref, watch, nextTick, onMounted } from 'vue';
+import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
+import SdsTablePseudoScrollBar from './SdsTablePseudoScrollBar.vue';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -551,73 +549,34 @@ const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
 };
 
-const dataTable = ref(null);
-
-watch(
-  () => [props.isChange, props.isLoading],
-  ([newIsLoading]) => {
-    if (!newIsLoading) {
-      nextTick(() => {
-        synchronizeScroll();
-      });
-    }
-  },
-  { immediate: true, flush: 'sync' }
-);
-
 onMounted(async () => {
   nextTick(() => {
-    document.querySelector('.v-data-table__wrapper').style.scrollbarWidth =
-      'thin';
-    document.querySelector('.v-data-table__wrapper').style.overflowY = 'hidden';
-    document.querySelector('thead').style.position = 'sticky';
-    document.querySelector('thead').style.zIndex = 5;
+    document.onscroll = () => {
+      const TOP_THRESHOLD = 77;
+      const tableElement = document.querySelector(
+        '.v-data-table__wrapper > table'
+      );
+      const headerElement = document.querySelector<HTMLElement>(
+        '.v-data-table-header'
+      );
+      if (!tableElement || !headerElement) {
+        return;
+      }
 
-    document.onscroll = function () {
-      const table_top = document
-        .querySelector('.v-data-table__wrapper > table')
-        ?.getBoundingClientRect().top;
-      if (table_top < 77) {
-        document.querySelector('thead').style.top = 77 - table_top + 'px';
+      const tableTopPx = tableElement.getBoundingClientRect().top;
+
+      if (tableTopPx < TOP_THRESHOLD) {
+        headerElement.style.top = TOP_THRESHOLD - tableTopPx + 'px';
       } else {
-        document.querySelector('thead').style.top = 0 + 'px';
+        headerElement.style.top = 0 + 'px';
       }
     };
-
-    synchronizeScroll();
   });
 });
 
-const synchronizeScroll = () => {
-  const tableWrapper = document.querySelector('.v-data-table__wrapper');
-  const wrapper2 = document.querySelector('#wrapper2');
-  const div2 = document.querySelector('#div2');
-
-  if (tableWrapper && wrapper2 && div2) {
-    const dataTableElement = dataTable.value?.$el.querySelector('table');
-    if (dataTableElement) {
-      const dataTableContentWidth =
-        dataTableElement.getBoundingClientRect().width;
-
-      div2.style.width = `${dataTableContentWidth}px`;
-      tableWrapper.onscroll = function () {
-        wrapper2.scrollLeft = tableWrapper.scrollLeft;
-      };
-
-      wrapper2.onscroll = function () {
-        tableWrapper.scrollLeft = wrapper2.scrollLeft;
-      };
-
-      const updateWidth = () => {
-        const dataTableContentWidth = dataTableElement.scrollWidth;
-        div2.style.width = `${dataTableContentWidth}px`;
-      };
-
-      updateWidth();
-      window.addEventListener('resize', updateWidth);
-    }
-  }
-};
+onUnmounted(() => {
+  document.onscroll = null;
+});
 </script>
 
 <style scoped lang="scss">
@@ -669,30 +628,6 @@ const synchronizeScroll = () => {
   color: white;
 }
 
-.v-data-table__wrapper {
-  scrollbar-width: thin;
-}
-
-#wrapper2 {
-  width: 100%;
-  overflow-x: scroll;
-  overflow-y: hidden !important;
-  scrollbar-width: thin;
-  top: 64px;
-  position: sticky;
-  z-index: 4;
-}
-
-#div2 {
-  height: 2px;
-  overflow-x: scroll;
-  background-color: white;
-}
-
-.width-scroll {
-  width: auto;
-}
-
 .v-data-table {
   ::v-deep {
     tbody {
@@ -709,6 +644,11 @@ const synchronizeScroll = () => {
     th,
     tr {
       background-color: #f7f8f9;
+    }
+
+    .v-data-table-header {
+      position: sticky;
+      z-index: 5;
     }
 
     .v-data-table__divider {
