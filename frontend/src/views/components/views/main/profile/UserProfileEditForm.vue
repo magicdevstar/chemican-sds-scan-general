@@ -9,7 +9,7 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          :rules="[required]"
+          :rules="[required, hasNoComma]"
           label="姓"
           name="lastName"
           type="text"
@@ -21,7 +21,7 @@
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          :rules="[required]"
+          :rules="[required, hasNoComma]"
           label="名"
           name="firstName"
           type="text"
@@ -33,6 +33,7 @@
       <v-col cols="4">
         <v-text-field
           :value="middleName"
+          :rules="[hasNoComma]"
           label="ミドルネーム"
           name="middleName"
           type="text"
@@ -119,7 +120,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { Role } from '@/interfaces/api/general/user';
 import { RoleId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import { required, phoneNumber, isPositionName } from '@/lib/rule';
+import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 
 defineProps<{
   firstName: string;
