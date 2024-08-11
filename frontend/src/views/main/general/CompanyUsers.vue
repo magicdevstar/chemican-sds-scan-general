@@ -305,10 +305,7 @@ const handleCsvDownload = async () => {
   });
   if (res) {
     const unicodeArray = Encoding.stringToCode(res.data);
-    const sjisArray = Encoding.convert(unicodeArray,
-      'SJIS',
-      'UNICODE',
-    );
+    const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
     const blob = new Blob([new Uint8Array(sjisArray)], {
       type: 'text/csv;charset=shift-jis;',
     });
