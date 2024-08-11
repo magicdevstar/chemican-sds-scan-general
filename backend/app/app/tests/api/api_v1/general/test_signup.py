@@ -300,3 +300,42 @@ def test_activation_fail_token_is_expired(
 
     user = crud.user.get_by_email(db, email=create_deactivate_user.email)
     assert user.is_active is False
+
+@pytest.mark.parametrize(
+    ["email", "first_name", "last_name", "middle_name", "department_name"],
+    [
+      pytest.param("example@example.com", "", "last", "middle", "department"),
+      pytest.param("example", "fir,st", "last", "middle", "department"),
+      pytest.param("example@example.com", "first", "", "middle", "department"),
+      pytest.param("example@example.com", "first", "la,st", "middle", "department"),
+      pytest.param("example@example.com", "first", "last", "mid,dle", "department"),
+      pytest.param("example@example.com", "first", "last", "middle", ""),
+      pytest.param("example@example.com", "first", "last", "middle", "depar,tment"),
+    ],
+)
+def test_signup_validation_error(
+    client: TestClient,
+    teardown_before_test,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+    email,
+    first_name,
+    last_name,
+    middle_name,
+    department_name,
+):
+    data = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "middle_name": middle_name,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": "company",
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": department_name,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+    assert 422 == r.status_code
