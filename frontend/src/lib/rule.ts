@@ -226,8 +226,5 @@ export const hasNoComma = (value: string): boolean | string => {
   if (!value) {
     return true;
   }
-  return (
-    !!value.match(patternNoComma) ||
-    'カンマ（,）は使用できません。'
-  );
+  return !!value.match(patternNoComma) || 'カンマ（,）は使用できません。';
 };
