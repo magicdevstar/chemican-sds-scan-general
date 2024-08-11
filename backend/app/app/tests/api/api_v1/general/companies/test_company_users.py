@@ -112,8 +112,8 @@ def test_delete_company_user_success(
     user1_uuid = str(uuid.uuid4())
     user1_in = schemas.UserCreate(
         uuid=user1_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user1_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -129,8 +129,8 @@ def test_delete_company_user_success(
     user2_uuid = str(uuid.uuid4())
     user2_in = schemas.UserCreate(
         uuid=user2_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user2_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -237,8 +237,8 @@ def test_create_company_user(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -386,8 +386,8 @@ def test_update_company_user(
     user1_uuid = str(uuid.uuid4())
     user1_in = schemas.UserCreate(
         uuid=user1_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user1_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -403,8 +403,8 @@ def test_update_company_user(
     user2_uuid = str(uuid.uuid4())
     user2_in = schemas.UserCreate(
         uuid=user2_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user2_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,

@@ -110,8 +110,8 @@ def test_request_dynamic_list(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
