@@ -1,6 +1,6 @@
 <template>
   <div class="d-flex flex-column pt-5 col-12">
-    <div class="d-flex flex-row align-center">
+    <div class="d-flex flex-row align-center mb-12">
       <v-tooltip bottom>
         <template #activator="tooltipActivator">
           <v-btn
@@ -17,10 +17,128 @@
         </template>
         <span>同じ企業のメンバーを招待します</span>
       </v-tooltip>
+      <v-btn
+        outlined
+        class="ml-5 custom-form-item primary--text"
+        @click="toggleFilterPane"
+      >
+        <v-icon left>mdi-filter</v-icon>
+        フィルター
+      </v-btn>
     </div>
+    <div
+      v-if="hasFilterCriteria"
+      style="display: flex; justify-content: space-between"
+    >
+      <div class="py-2 pl-4">
+        <div class="d-flex flex-column justify-content-start">
+          <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
+            >現在の検索条件 :</span
+          >
+          <div class="d-flex align-center justify-content-start">
+            <v-chip
+              v-if="filterCriteria.name"
+              close
+              small
+              class="mr-2"
+              @click:close="removeNameFilter"
+            >
+              氏名: {{ filterCriteria.name }}
+            </v-chip>
+
+            <v-chip
+              v-if="filterCriteria.email"
+              close
+              small
+              class="mr-2"
+              @click:close="removeEmailFilter"
+            >
+              Email: {{ filterCriteria.email }}
+            </v-chip>
+
+            <v-chip
+              v-for="department in filterCriteria.departments"
+              :key="department.uuid"
+              close
+              small
+              class="mr-2"
+              @click:close="removeDepartmentFilter(department.uuid)"
+            >
+              部署: {{ department.name }}
+            </v-chip>
+          </div>
+        </div>
+      </div>
+      <v-btn class="text-decoration-underline" text @click="resetFilters"
+        >フィルターをクリアする</v-btn
+      >
+    </div>
+
+    <v-expand-transition>
+      <div v-if="isFilterPanelVisible" class="filter-pane">
+        <v-sheet class="pa-5" rounded="lg">
+          <v-card-title class="d-flex justify-start">
+            <span class="py-1 rounded accent-font">
+              <v-icon>mdi-filter</v-icon> フィルター
+            </span>
+          </v-card-title>
+          <v-card-text>
+            <v-row>
+              <v-col cols="3" class="p-2">
+                <span class="subtitle-2">氏名</span>
+                <v-text-field
+                  v-model="filterCriteriaTemp.name"
+                  class="pt-2 pb-2"
+                  type="plain"
+                  outlined
+                  dense
+                ></v-text-field>
+              </v-col>
+              <v-col cols="3" class="p-2">
+                <span class="subtitle-2">Email</span>
+                <v-text-field
+                  v-model="filterCriteriaTemp.email"
+                  class="pt-2 pb-2"
+                  type="plain"
+                  outlined
+                  dense
+                ></v-text-field>
+              </v-col>
+              <v-col cols="3" class="p-2">
+                <span class="subtitle-2">部署</span>
+                <v-select
+                  v-model="filterCriteriaTemp.departments"
+                  :items="filteredDepartments"
+                  item-value="uuid"
+                  item-text="name"
+                  multiple
+                  return-object
+                >
+                  <template #prepend-item>
+                    <v-text-field
+                      v-model="searchDepartmentText"
+                      prepend-inner-icon="mdi-magnify"
+                      outlined
+                      hide-details
+                      class="mr-2 ml-2"
+                      dense
+                    ></v-text-field>
+                  </template>
+                </v-select>
+              </v-col>
+            </v-row>
+          </v-card-text>
+          <v-card-actions class="justify-end">
+            <v-btn color="cancel" text @click="cancelFilters">閉じる</v-btn>
+            <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
+          </v-card-actions>
+        </v-sheet>
+      </div>
+    </v-expand-transition>
+
     <div class="d-flex flex-column">
       <CompanyUsersTable
-        :users.sync="users"
+        :users.sync="filteredUsers"
         :selectable-departments="selectableDepartments"
         @deleted="fetchUsers"
         @updated="fetchUsers"
@@ -47,13 +165,119 @@ import UserInviteDialog from '@/views/components/views/company/users/UserInviteD
 const { users, getCompanyUser } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
+interface Department {
+  uuid: string;
+  name: string;
+  companyId: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string;
+}
+
 const isUserInviteDialogVisible = ref(false);
+const isFilterPanelVisible = ref(false);
+const filterCriteria = ref({
+  name: '',
+  email: '',
+  departments: [] as Department[],
+});
+
+// 一時的なフィルター設定オブジェクト
+const filterCriteriaTemp = ref({
+  name: '',
+  email: '',
+  departments: [] as Department[],
+});
 
 const selectableDepartments = computed(() => readDepartments(store));
+const searchDepartmentText = ref<string>('');
+
+const removeNameFilter = () => {
+  filterCriteria.value.name = '';
+  filterCriteriaTemp.value.name = '';
+  applyFilters();
+};
+
+const removeEmailFilter = () => {
+  filterCriteria.value.email = '';
+  filterCriteriaTemp.value.email = '';
+  applyFilters();
+};
+
+const removeDepartmentFilter = (uuid: string) => {
+  filterCriteria.value.departments = filterCriteria.value.departments.filter(
+    (department) => department.uuid !== uuid
+  );
+  filterCriteriaTemp.value.departments =
+    filterCriteriaTemp.value.departments.filter(
+      (department) => department.uuid !== uuid
+    );
+  applyFilters();
+};
 
 const fetchUsers = async () => {
   await getCompanyUser();
 };
+
+const toggleFilterPane = () => {
+  isFilterPanelVisible.value = !isFilterPanelVisible.value;
+};
+
+const cancelFilters = () => {
+  isFilterPanelVisible.value = false;
+};
+
+const applyFilters = () => {
+  filterCriteria.value = { ...filterCriteriaTemp.value };
+  fetchUsers();
+};
+
+const resetFilters = () => {
+  filterCriteria.value = {
+    name: '',
+    email: '',
+    departments: [],
+  };
+  filterCriteriaTemp.value = { ...filterCriteria.value };
+  applyFilters();
+};
+
+const filteredDepartments = computed(() => {
+  if (searchDepartmentText.value === '') {
+    return selectableDepartments.value;
+  }
+  return selectableDepartments.value.filter((item) => {
+    const departmentName = `${item.name}`.toLowerCase();
+    return departmentName.includes(searchDepartmentText.value.toLowerCase());
+  });
+});
+
+const filteredUsers = computed(() => {
+  return users.value.filter((user) => {
+    const matchesName = filterCriteria.value.name
+      ? `${user.last_name}${user.middle_name}${user.first_name}`.includes(
+          filterCriteria.value.name
+        )
+      : true;
+    const matchesEmail = filterCriteria.value.email
+      ? user.email.includes(filterCriteria.value.email)
+      : true;
+    const matchesDepartment = filterCriteria.value.departments.length
+      ? filterCriteria.value.departments.some((selectedDept) =>
+          user.departments.some((dept) => dept.uuid === selectedDept.uuid)
+        )
+      : true;
+    return matchesName && matchesEmail && matchesDepartment;
+  });
+});
+
+const hasFilterCriteria = computed(() => {
+  return (
+    filterCriteria.value.name ||
+    filterCriteria.value.email ||
+    filterCriteria.value.departments.length > 0
+  );
+});
 
 onMounted(async () => {
   await fetchUsers();
