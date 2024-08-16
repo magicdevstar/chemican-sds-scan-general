@@ -103,6 +103,7 @@ export type UpdateCompanyUserRequestBody = {
   middle_name: string;
   position: string;
   phone: string;
+  is_subscribe: boolean;
   role_id: number;
   department_id_list: string[];
 };

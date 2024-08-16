@@ -16,6 +16,7 @@ export const NewUser: User = {
   },
   is_active: false,
   phone: '',
+  is_subscribe: true,
   departments: [],
   position: '',
   created_at: '',

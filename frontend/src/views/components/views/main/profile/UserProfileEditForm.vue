@@ -89,6 +89,17 @@
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
+    <p class="mb-1 text-caption">分析結果メールの配信希望</p>
+    <v-radio-group
+      class="mt-0 mb-2"
+      row
+      :value="isSubscribe ? 'subscribe' : 'unsubscribe'"
+      @change="updateIsSubscribe"
+    >
+      <v-radio label="配信する" value="subscribe"></v-radio>
+      <v-radio label="配信しない" value="unsubscribe"></v-radio>
+    </v-radio-group>
+
     <v-text-field
       :value="RoleId.fromRoleId(role.id).text"
       name="role"
@@ -116,6 +127,7 @@ defineProps<{
   middleName: string;
   email: string;
   phone: string;
+  isSubscribe: boolean;
   departments: Department[];
   position: string;
   role: Role;
@@ -131,6 +143,7 @@ const emits = defineEmits<{
   (e: 'update:lastName', data: string): void;
   (e: 'update:middleName', data: string): void;
   (e: 'update:phone', data: string): void;
+  (e: 'update:isSubscribe', data: boolean): void;
   (e: 'update:departments', data: Department[]): void;
   (e: 'update:position', data: string): void;
 }>();
@@ -157,6 +170,10 @@ const updateMiddleName = (e: string) => {
 
 const updatePhone = (e: string) => {
   emits('update:phone', e);
+};
+
+const updateIsSubscribe = (e: string) => {
+  emits('update:isSubscribe', e === 'subscribe');
 };
 
 const updateDepartments = (e: Department[]) => {

@@ -25,6 +25,7 @@ export type UserResponse = {
   position: string;
   company_id: string;
   is_active: boolean;
+  is_subscribe: boolean;
   role_id: number;
   role: Role;
   created_at: string | null;
@@ -41,6 +42,7 @@ export interface UserUpdateRequestBody {
   middle_name: string;
   email: string;
   phone: string;
+  is_subscribe: boolean;
   departments: string[];
   position: string;
 }
