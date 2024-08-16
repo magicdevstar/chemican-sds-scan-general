@@ -22,6 +22,7 @@ class User(BaseModel):
     phone = Column(String, nullable=False)
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean(), default=True)
+    is_subscribe = Column(Boolean(), default=True)
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
     role = relationship("MRole", back_populates="users", lazy="noload")

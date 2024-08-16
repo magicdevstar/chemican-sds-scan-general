@@ -27,6 +27,7 @@ def update_user_me(
     departments: List[str] = Body([]),
     position: str = Body(""),
     phone: str = Body(""),
+    is_subscribe: bool = Body(None),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
@@ -49,6 +50,8 @@ def update_user_me(
             user_in.position = position
         if phone is not None:
             user_in.phone = phone
+        if is_subscribe is not None:
+            user_in.is_subscribe = is_subscribe
 
         company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
