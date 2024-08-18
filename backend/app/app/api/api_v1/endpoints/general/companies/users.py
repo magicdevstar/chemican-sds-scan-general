@@ -3,7 +3,7 @@ import os
 import pandas
 import uuid
 
-from typing import Any, List
+from typing import Any, List, TypedDict
 
 from app import crud, schemas
 from app.api import deps
@@ -19,8 +19,9 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact,
                                 update_contact_due_to_plan_change)
 from app.plugin.slack import sendSlackNotification
-from app.schemas.user import UserCreate
-from fastapi import APIRouter, Body, Depends
+from app.schemas import DepartmentUserCreate
+from app.schemas.user import UserCreate, UserUpdate
+from fastapi import APIRouter, Body, Depends, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
@@ -401,3 +402,163 @@ def get_company_users_csv(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
+
+class CsvUserCreateInfo(TypedDict):
+    user: UserCreate
+    departments: List[DepartmentUserCreate]
+
+
+class CsvUserUpdateInfo(TypedDict):
+    user: UserUpdate
+    departments: List[DepartmentUserCreate]
+
+@router.post("/csv/upload")
+async def post_company_users_csv(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    file: UploadFile = File(...),
+) -> Any:
+    try:
+        if file.content_type != 'text/csv':
+            raise Exception("Invalid document type")
+
+        warnings = []
+        errors = []
+        df = pandas.read_csv(file.file, encoding='shift_jis', header=0, names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"])
+
+        emails = df["email"].to_list()
+        company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
+        company_users_dict = {user.email: user for user in company_users}
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_departments_dict = {d.name: d for d in company_departments}
+
+        new_users_in: List[CsvUserCreateInfo] = []
+        update_users_in: List[CsvUserUpdateInfo] = []
+
+        for index, row in df.iterrows():
+            is_new = row["is_new"] == "新規"
+            email = row["email"]
+            user = company_users_dict.get(email)
+
+            if is_new and user is not None:
+                errors.append(f"{index + 1}行目: 既に登録されているユーザーです。")
+                continue
+            if not is_new and user is None:
+                errors.append(f"{index + 1}行目: 更新対象のユーザーが存在しません。")
+                continue
+
+            try:
+                user_uuid = user.uuid if not is_new else str(uuid.uuid4())
+                role_id = RoleId.from_name(row["role"])
+
+                departments = row["departments"].split(",")
+                department_in_list = []
+                has_department_error = False
+                for department_name in departments:
+                    department = company_departments_dict.get(department_name)
+                    if department is None:
+                        errors.append(f"{index + 1}行目: 存在しない部署名が含まれています。")
+                        has_department_error = True
+                        break
+                    department_in_list.append(DepartmentUserCreate(
+                        department_id=department.uuid,
+                        user_id=user.uuid
+                    ))
+                if has_department_error:
+                    continue
+
+                if is_new:
+                    user_in = UserCreate(
+                        uuid=user_uuid,
+                        first_name=row["first_name"],
+                        last_name=row["last_name"],
+                        middle_name=row["middle_name"],
+                        email=row["email"],
+                        position=row["position"],
+                        phone=row["phone"],
+                        company_id=company_id,
+                        password=get_random_password_string(10),
+                        is_active=False,
+                        role_id=role_id,
+                    )
+                    new_users_in.append({"user": user_in, "departments": department_in_list})
+                else:
+                    if not is_changed_user(
+                        user=user,
+                        first_name=row["first_name"],
+                        last_name=row["last_name"],
+                        middle_name=row["middle_name"],
+                        position=row["position"],
+                        phone=row["phone"],
+                        role_id=role_id,
+                        departments_in=departments,
+                    ):
+                        warnings.append(f"{index + 1}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
+                        continue
+
+                    user_in = UserUpdate(
+                        first_name=row["first_name"],
+                        last_name=row["last_name"],
+                        middle_name=row["middle_name"],
+                        position=row["position"],
+                        phone=row["phone"],
+                        role_id=role_id,
+                        # 以下の項目は更新しない
+                        uuid=user.uuid,
+                        email=user.email,
+                        company_id=user.company_id,
+                        is_active=user.is_active,
+                    )
+                    update_users_in.append({"user": user_in, "departments": department_in_list})
+            except ValueError:
+                errors.append(f"{index + 1}行目: 不正な権限名です。")
+            except Exception as e:
+                errors.append(f"{index + 1}行目: {str(e)}")
+
+        if errors:
+            return JSONResponse(status_code=400, content=errors)
+
+        # TODO: 登録, 更新処理
+        # 件数が多いことを見越して 100件単位くらいでやる
+        if new_users_in:
+            # bulk insert したい
+            for user_in in new_users_in:
+                user = crud.user.create(db, obj_in=user_in["user"])
+                crud.department_user.create_bulk(db, list_obj_in=user_in["departments"])
+
+        if update_users_in:
+            for user_in in update_users_in:
+                crud.user.update(db, db_obj=user_in["user"], obj_in=user_in["user"])
+                crud.department_user.update(db, user_id=user_in["user"].uuid, list_obj_in=user_in["departments"])
+
+        return JSONResponse(status_code=200, content="successful")
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+def is_changed_user(
+    user: User,
+    first_name: str,
+    last_name: str,
+    middle_name: str,
+    position: str,
+    phone: str,
+    role_id: int,
+    departments_in: List[str]
+) -> bool:
+    user_departments = ",".join([d.name for d in user.departments])
+    new_user_departments = ",".join(departments_in)
+    if user_departments != new_user_departments:
+        return True
+
+    return (user.first_name != first_name
+            or user.last_name != last_name
+            or user.middle_name != middle_name
+            or user.position != position
+            or user.phone != phone
+            or user.role_id != role_id)
