@@ -311,6 +311,14 @@ export default new Router({
       ],
     },
     {
+      path: '/two-factor-setup',
+      name: 'twoFactorSetup',
+      component: () =>
+        import(
+          /* webpackChunkName: "two-factor-setup" */ './views/main/general/TwoFactorSetup.vue'
+        ),
+    },
+    {
       path: '/*',
       redirect: '/',
     },

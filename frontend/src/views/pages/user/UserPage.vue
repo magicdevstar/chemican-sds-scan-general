@@ -28,6 +28,10 @@
         </v-row>
       </v-col>
     </div>
+
+    <div class="d-flex flex-column">
+      <TwoFactorSettings />
+    </div>
   </div>
 </template>
 
@@ -42,6 +46,7 @@ import {
 import UserProfileEditForm from '@/views/pages/user/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/composables/useUser';
+import TwoFactorSettings from '@/views/components/views/twoFactorAuth/TwoFactorSettings.vue';
 
 const isValidForm = ref(false);
 const selectableDepartments = computed(() => readDepartments(store));
