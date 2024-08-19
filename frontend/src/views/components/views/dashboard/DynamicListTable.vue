@@ -160,121 +160,152 @@
 
               <v-col cols="3" class="p-2">
                 <span class="subtitle-2">最終更新日</span>
-                <!-- 最終更新日 - 開始 -->
-                <v-menu
-                  v-model="menuUpdatedStartDate"
-                  :close-on-content-click="false"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      v-model="filterCriteriaTemp.updatedStartDate"
-                      label="開始"
-                      prepend-icon="mdi-calendar"
-                      readonly
-                      outlined
-                      dense
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    v-model="filterCriteriaTemp.updatedStartDate"
-                    scrollable
-                    no-title
-                    @input="menuUpdatedStartDate = false"
-                  ></v-date-picker>
-                </v-menu>
 
-                <!-- 最終更新日 - 終了 -->
-                <v-menu
-                  v-model="menuUpdatedEndDate"
-                  :close-on-content-click="false"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      v-model="filterCriteriaTemp.updatedEndDate"
-                      label="終了"
-                      prepend-icon="mdi-calendar"
-                      readonly
-                      outlined
-                      dense
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    v-model="filterCriteriaTemp.updatedEndDate"
-                    scrollable
-                    no-title
-                    @input="menuUpdatedEndDate = false"
-                  ></v-date-picker>
-                </v-menu>
+                <v-row class="d-flex align-center pt-2 pl-3">
+                  <div class="pr-1 d-flex align-center label-bold">
+                    <span>開始</span>
+                  </div>
+                  <v-col cols="10.9" class="pl-0 input-height">
+                    <v-menu
+                      v-model="menuUpdatedStartDate"
+                      :close-on-content-click="false"
+                      transition="scale-transition"
+                      offset-y
+                      min-width="auto"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                          v-model="filterCriteriaTemp.updatedStartDate"
+                          append-icon="mdi-calendar"
+                          @click:append="menuUpdatedStartDate = true"
+                          readonly
+                          outlined
+                          dense
+                          class="mt-0"
+                          v-bind="attrs"
+                          v-on="on"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        v-model="filterCriteriaTemp.updatedStartDate"
+                        scrollable
+                        no-title
+                        @input="menuUpdatedStartDate = false"
+                      ></v-date-picker>
+                    </v-menu>
+                  </v-col>
+                </v-row>
+
+                <v-row class="d-flex align-center pl-3">
+                  <div class="pr-1 d-flex align-center label-bold">
+                    <span>終了</span>
+                  </div>
+                  <v-col cols="10.9" class="pl-0 input-height">
+                    <v-menu
+                      v-model="menuUpdatedEndDate"
+                      :close-on-content-click="false"
+                      transition="scale-transition"
+                      offset-y
+                      min-width="auto"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                          v-model="filterCriteriaTemp.updatedEndDate"
+                          append-icon="mdi-calendar"
+                          @click:append="menuUpdatedEndDate = true"
+                          readonly
+                          outlined
+                          dense
+                          class="mt-0"
+                          v-bind="attrs"
+                          v-on="on"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        v-model="filterCriteriaTemp.updatedEndDate"
+                        scrollable
+                        no-title
+                        @input="menuUpdatedEndDate = false"
+                      ></v-date-picker>
+                    </v-menu>
+                  </v-col>
+                </v-row>
               </v-col>
 
               <v-col cols="3" class="p-2">
                 <span class="subtitle-2">作成日</span>
-                <!-- 作成日 - 開始 -->
-                <v-menu
-                  v-model="menuCreatedStartDate"
-                  :close-on-content-click="false"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      v-model="filterCriteriaTemp.createdStartDate"
-                      label="開始"
-                      prepend-icon="mdi-calendar"
-                      readonly
-                      outlined
-                      dense
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    v-model="filterCriteriaTemp.createdStartDate"
-                    scrollable
-                    no-title
-                    @input="menuCreatedStartDate = false"
-                  ></v-date-picker>
-                </v-menu>
 
-                <!-- 作成日 - 終了 -->
-                <v-menu
-                  v-model="menuCreatedEndDate"
-                  :close-on-content-click="false"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      v-model="filterCriteriaTemp.createdEndDate"
-                      label="終了"
-                      prepend-icon="mdi-calendar"
-                      readonly
-                      outlined
-                      dense
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    v-model="filterCriteriaTemp.createdEndDate"
-                    scrollable
-                    no-title
-                    @input="menuCreatedEndDate = false"
-                  ></v-date-picker>
-                </v-menu>
+                <v-row class="d-flex align-center pt-2 pl-3">
+                  <div class="pr-1 d-flex align-center label-bold">
+                    <span>開始</span>
+                  </div>
+                  <v-col cols="10.9" class="pl-0 input-height">
+                    <v-menu
+                      v-model="menuCreatedStartDate"
+                      :close-on-content-click="false"
+                      transition="scale-transition"
+                      offset-y
+                      min-width="auto"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                          v-model="filterCriteriaTemp.createdStartDate"
+                          append-icon="mdi-calendar"
+                          @click:append="menuCreatedStartDate = true"
+                          readonly
+                          outlined
+                          dense
+                          class="mt-0"
+                          v-bind="attrs"
+                          v-on="on"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        v-model="filterCriteriaTemp.createdStartDate"
+                        scrollable
+                        no-title
+                        @input="menuCreatedStartDate = false"
+                      ></v-date-picker>
+                    </v-menu>
+                  </v-col>
+                </v-row>
+
+                <v-row class="d-flex align-center pl-3">
+                  <div class="pr-1 d-flex align-center label-bold">
+                    <span>終了</span>
+                  </div>
+                  <v-col cols="10.9" class="pl-0 input-height">
+                    <v-menu
+                      v-model="menuCreatedEndDate"
+                      :close-on-content-click="false"
+                      transition="scale-transition"
+                      offset-y
+                      min-width="auto"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                          v-model="filterCriteriaTemp.createdEndDate"
+                          append-icon="mdi-calendar"
+                          @click:append="menuCreatedEndDate = true"
+                          readonly
+                          outlined
+                          dense
+                          class="mt-0"
+                          v-bind="attrs"
+                          v-on="on"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        v-model="filterCriteriaTemp.createdEndDate"
+                        scrollable
+                        no-title
+                        @input="menuCreatedEndDate = false"
+                      ></v-date-picker>
+                    </v-menu>
+                  </v-col>
+                </v-row>
               </v-col>
+              <!-- </v-row> -->
 
               <!-- <v-col cols="3" class="p-2">
                 <span class="subtitle-2">ステータス</span>
@@ -854,5 +885,26 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 .disabled {
   background-color: rgb(0 0 0 / 0.04);
+}
+
+.pt-2 {
+  padding-top: 6px;
+}
+
+.pl-3 {
+  padding-left: 12px;
+}
+
+.pr-1 {
+  padding-right: 4px;
+}
+
+.input-height {
+  height: 45px;
+}
+
+.label-bold span {
+  font-size: 14px;
+  font-weight: bold;
 }
 </style>
