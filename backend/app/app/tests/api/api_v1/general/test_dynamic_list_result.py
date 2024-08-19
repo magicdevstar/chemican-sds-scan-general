@@ -199,7 +199,7 @@ def test_export_dynamic_list_result(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

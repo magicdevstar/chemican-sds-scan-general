@@ -290,7 +290,7 @@ def test_update_company(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -502,7 +502,7 @@ def test_post_sds_get_signed_url(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -645,7 +645,7 @@ def test_post_sds(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1159,7 +1159,7 @@ def test_delete_company_sdses(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1508,7 +1508,7 @@ def test_update_company_sds(
         company_id=company_uuid,
         role_id=RoleId.USER_ADMIN,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -2968,7 +2968,7 @@ def test_create_company_whitelist_ip(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3056,7 +3056,7 @@ def test_delete_company_whitelist_ip(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3141,7 +3141,7 @@ def test_get_company_sds_export(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3190,7 +3190,7 @@ def test_create_company_tag(
         company_id=create_company.uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3287,7 +3287,7 @@ def test_delete_company_tag(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3360,7 +3360,7 @@ def test_put_company_tag(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3437,7 +3437,7 @@ def test_get_company_sds_create_simple_export(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

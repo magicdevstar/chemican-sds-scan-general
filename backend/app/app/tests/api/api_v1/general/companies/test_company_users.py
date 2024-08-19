@@ -120,7 +120,7 @@ def test_delete_company_user_success(
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user1_in)  # noqa: F841
@@ -137,7 +137,7 @@ def test_delete_company_user_success(
         company_id=company_uuid,
         role_id=RoleId.USER_VIEWER,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user2_in)  # noqa: F841
@@ -244,8 +244,8 @@ def test_create_company_user(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=creator_role_id,
-        phone="03-1111-1111",
-        position="-",
+        phone="+81311111111",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -365,7 +365,7 @@ def test_update_company_user(
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
         customer_id="",
-        phone="03-1111-1111",
+        phone="+81311111111",
         uuid=company_uuid,
         next_paid_at=None,
         plan_id=PlanId.PAID_UNLIMITED,
@@ -393,8 +393,8 @@ def test_update_company_user(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=updater_role_id,
-        phone="03-1111-1111",
-        position="-",
+        phone="+81311111111",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user1_in)  # noqa: F841
@@ -410,8 +410,8 @@ def test_update_company_user(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_VIEWER,
-        phone="03-1111-1111",
-        position="-",
+        phone="+81311111111",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user2_in)  # noqa: F841
@@ -427,7 +427,7 @@ def test_update_company_user(
         last_name="テスト",
         middle_name="ミドル",
         position="ポジション",
-        phone="090-0000-0000",
+        phone="+819012345678",
         role_id=updated_user_role_id,
         department_id_list=[department_uuid]
     )
