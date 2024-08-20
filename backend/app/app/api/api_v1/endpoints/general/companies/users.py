@@ -297,6 +297,7 @@ def update_company_user(
             # 以下の項目は更新しない
             company_id=user.company_id,
             is_active=user.is_active,
+            is_subscribe=user.is_subscribe,
             email=user.email,
         )
 
