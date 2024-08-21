@@ -8,6 +8,7 @@
         :last-name.sync="user.last_name"
         :middle-name.sync="user.middle_name"
         :phone.sync="user.phone"
+        :is-subscribe.sync="user.is_subscribe"
         :departments.sync="user.departments"
         :position.sync="user.position"
         :role="user.role"
