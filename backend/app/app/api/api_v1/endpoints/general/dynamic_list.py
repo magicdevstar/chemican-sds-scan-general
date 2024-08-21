@@ -33,6 +33,7 @@ class ReadDynamicListsItem(BaseSchema):
     updated_at: Optional[datetime] = None
     suspended_at: Optional[datetime] = None
     last_count: int = 0
+    created_at: Optional[datetime] = None
 
 
 class ReadDynamicLists(BaseSchema):
