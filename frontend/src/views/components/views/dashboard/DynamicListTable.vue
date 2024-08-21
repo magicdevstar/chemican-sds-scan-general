@@ -9,87 +9,102 @@
           <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
             >現在の検索条件 :</span
           >
-          <div class="d-flex align-center justify-content-start">
-            <v-chip
-              v-if="filterCriteria.listName"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('listName')"
-            >
-              リスト名: {{ filterCriteria.listName }}
-            </v-chip>
+          <div class="d-flex align-left justify-content-start chip-container">
+            <div v-if="filterCriteria.listName">
+              リスト名:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('listName')"
+              >
+                {{ filterCriteria.listName }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.summary"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('summary')"
-            >
-              概要: {{ filterCriteria.summary }}
-            </v-chip>
+            <div v-if="filterCriteria.summary">
+              概要:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('summary')"
+              >
+                {{ filterCriteria.summary }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.updatedStartDate"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('updatedStartDate')"
-            >
+            <div v-if="filterCriteria.updatedStartDate">
               最終更新日開始:
-              {{ formatToDate(filterCriteria.updatedStartDate) }}
-            </v-chip>
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('updatedStartDate')"
+              >
+                {{ formatToDate(filterCriteria.updatedStartDate) }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.updatedEndDate"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('updatedEndDate')"
-            >
-              最終更新日終了: {{ formatToDate(filterCriteria.updatedEndDate) }}
-            </v-chip>
+            <div v-if="filterCriteria.updatedEndDate">
+              最終更新日終了:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('updatedEndDate')"
+              >
+                {{ formatToDate(filterCriteria.updatedEndDate) }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.createdStartDate"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('createdStartDate')"
-            >
-              作成日開始: {{ formatToDate(filterCriteria.createdStartDate) }}
-            </v-chip>
+            <div v-if="filterCriteria.createdStartDate">
+              作成日開始:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('createdStartDate')"
+              >
+                {{ formatToDate(filterCriteria.createdStartDate) }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.createdEndDate"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('createdEndDate')"
-            >
-              作成日終了: {{ formatToDate(filterCriteria.createdEndDate) }}
-            </v-chip>
+            <div v-if="filterCriteria.createdEndDate">
+              作成日終了:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('createdEndDate')"
+              >
+                {{ formatToDate(filterCriteria.createdEndDate) }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.status && filterCriteria.status.length"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('status')"
-            >
-              ステータス: {{ filterCriteria.status }}
-            </v-chip>
+            <div v-if="filterCriteria.status && filterCriteria.status.length">
+              ステータス:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('status')"
+              >
+                {{ filterCriteria.status }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.creator && filterCriteria.creator.length"
-              close
-              small
-              class="mr-2"
-              @click:close="removeFilter('creator')"
-            >
-              作成者: {{ filterCriteria.creator }}
-            </v-chip>
+            <div v-if="filterCriteria.creator && filterCriteria.creator.length">
+              作成者:
+              <v-chip
+                close
+                small
+                class="mr-2"
+                @click:close="removeFilter('creator')"
+              >
+                {{ filterCriteria.creator }}
+              </v-chip>
+            </div>
           </div>
         </div>
       </div>
@@ -291,7 +306,7 @@
                   ]"
                   item-text="text"
                   item-value="value"
-                  label="選択してください"
+                  placeholder="選択してください"
                   multiple
                   class="underline-only-select"
                 ></v-select>
@@ -309,7 +324,7 @@
                   "
                   item-text="text"
                   item-value="value"
-                  label="選択してください"
+                  placeholder="選択してください"
                   multiple
                   class="underline-only-select"
                 ></v-select>
@@ -333,6 +348,7 @@
       :server-items-length="total"
       :loading="isLoading"
       :footer-props="footerProps"
+      no-data-text="該当するデータがありません"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
@@ -830,5 +846,10 @@ const pageSelectItems = computed((): Array<FormItem> => {
 .label-bold span {
   font-size: 14px;
   font-weight: bold;
+}
+
+.chip-container {
+  display: flex;
+  flex-direction: column;
 }
 </style>
