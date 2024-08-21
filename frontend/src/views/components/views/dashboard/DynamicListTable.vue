@@ -299,35 +299,48 @@
                 <span class="subtitle-2">ステータス</span>
                 <v-select
                   v-model="filterCriteriaTemp.status"
-                  :items="[
-                    { text: '作成中', value: '作成中' },
-                    { text: '更新中止', value: '更新中止' },
-                    { text: '作成済み', value: '作成済み' },
-                  ]"
-                  item-text="text"
-                  item-value="value"
+                  :items="filteredStatusOptions"
                   placeholder="選択してください"
                   multiple
                   class="underline-only-select"
-                ></v-select>
+                  :search-input.sync="searchStatusText"
+                >
+                  <template #prepend-item>
+                    <v-text-field
+                      v-model="searchStatusText"
+                      prepend-inner-icon="mdi-magnify"
+                      outlined
+                      hide-details
+                      class="mr-2 ml-2"
+                      dense
+                      placeholder="ステータスを検索"
+                    ></v-text-field>
+                  </template>
+                </v-select>
               </v-col>
 
               <v-col cols="3" class="p-2">
                 <span class="subtitle-2">作成者</span>
                 <v-select
                   v-model="filterCriteriaTemp.creator"
-                  :items="
-                    dynamicLists.map((list) => ({
-                      text: getFullName(list.created_user),
-                      value: getFullName(list.created_user),
-                    }))
-                  "
-                  item-text="text"
-                  item-value="value"
+                  :items="filteredCreatorOptions"
                   placeholder="選択してください"
                   multiple
                   class="underline-only-select"
-                ></v-select>
+                  :search-input.sync="searchCreatorText"
+                >
+                  <template #prepend-item>
+                    <v-text-field
+                      v-model="searchCreatorText"
+                      prepend-inner-icon="mdi-magnify"
+                      outlined
+                      hide-details
+                      class="mr-2 ml-2"
+                      dense
+                      placeholder="作成者を検索"
+                    ></v-text-field>
+                  </template>
+                </v-select>
               </v-col>
             </v-row>
           </v-card-text>
@@ -558,6 +571,8 @@ const menuUpdatedStartDate = ref(false);
 const menuUpdatedEndDate = ref(false);
 const menuCreatedStartDate = ref(false);
 const menuCreatedEndDate = ref(false);
+const searchStatusText = ref('');
+const searchCreatorText = ref('');
 
 const removeFilter = (key) => {
   filterCriteria.value[key] = key.includes('Date') ? null : '';
@@ -769,6 +784,25 @@ const pageSelectItems = computed((): Array<FormItem> => {
       };
     }
   );
+});
+
+const statusOptions = ['作成中', '更新中止', '作成済み'];
+
+const filteredStatusOptions = computed(() => {
+  return statusOptions.filter((option) =>
+    option.toLowerCase().includes(searchStatusText.value.toLowerCase())
+  );
+});
+
+const filteredCreatorOptions = computed(() => {
+  return props.dynamicLists
+    .map((list) => ({
+      text: getFullName(list.created_user),
+      value: getFullName(list.created_user),
+    }))
+    .filter((option) =>
+      option.text.toLowerCase().includes(searchCreatorText.value.toLowerCase())
+    );
 });
 </script>
 
