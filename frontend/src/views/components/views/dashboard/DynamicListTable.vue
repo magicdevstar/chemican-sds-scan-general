@@ -93,7 +93,11 @@
           </div>
         </div>
       </div>
-      <v-btn class="text-decoration-underline" text @click="resetFilters"
+      <v-btn
+        v-if="hasFilterCriteria"
+        class="text-decoration-underline"
+        text
+        @click="resetFilters"
         >フィルターをクリアする</v-btn
       >
     </div>
@@ -629,8 +633,8 @@ const hasFilterCriteria = computed(() => {
     filterCriteria.value.updatedEndDate ||
     filterCriteria.value.createdStartDate ||
     filterCriteria.value.createdEndDate ||
-    filterCriteria.value.creator ||
-    filterCriteria.value.status
+    filterCriteria.value.creator.length > 0 ||
+    filterCriteria.value.status.length > 0
   );
 });
 
