@@ -27,13 +27,17 @@ def test_get_users_normal_user_me(
 
 
 @pytest.mark.parametrize(
-    ["email", "first_name", "last_name", "middle_name"],
+    ["first_name", "last_name", "middle_name", "email", "phone", "position"],
     [
-      pytest.param("example@example.com", "", "last", "middle"),
-      pytest.param("example", "fir,st", "last", "middle"),
-      pytest.param("example@example.com", "first", "", "middle"),
-      pytest.param("example@example.com", "first", "la,st", "middle"),
-      pytest.param("example@example.com", "first", "last", "mid,dle"),
+        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", id="email is empty"),
+        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", id="email is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", id="position is invalid"),
     ],
 )
 def test_update_user_me_validation_error(
@@ -45,6 +49,8 @@ def test_update_user_me_validation_error(
     first_name,
     last_name,
     middle_name,
+    phone,
+    position,
 ):
     company = create_company_v2(db=db)
     user_info = create_user_v2(db=db, client=client, company_id=company.uuid)
@@ -55,8 +61,8 @@ def test_update_user_me_validation_error(
         "middle_name": middle_name,
         "email": email,
         "password": "11AAaa!!",
-        "phone": user_info["user"].phone,
-        "position": user_info["user"].position,
+        "phone": phone,
+        "position": position,
         "departments": [],
     }
     r = client.put(

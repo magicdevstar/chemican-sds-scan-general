@@ -1,16 +1,12 @@
-import base64
 import re
-import time
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
-from app import crud, models, schemas
+from app import crud, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import (LanguageId, PlanId, RoleId,
-                               Section2GHSCategoryId, Section2GHSItemId,
-                               StatusId)
+from app.constant.enum import (PlanId, RoleId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
@@ -22,6 +18,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
 from app.tests.utils.utils import random_email
+from app.tests.utils.company import create_company_v2, create_user_v2
 
 
 def test_get_company_user_success(
@@ -304,6 +301,59 @@ def test_create_company_user(
             assert department["name"] == "開発部門"
 
 
+@pytest.mark.parametrize(
+    ["first_name", "last_name", "middle_name", "email", "phone", "position"],
+    [
+        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", id="email is empty"),
+        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", id="email is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", id="position is invalid"),
+    ],
+)
+def test_create_company_user_validation_fail(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    first_name,
+    last_name,
+    middle_name,
+    email,
+    phone,
+    position,
+):
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+
+    data = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "middle_name": middle_name,
+        "email": email,
+        "phone": phone,
+        "position": position,
+        "departments": [],
+        "role_id": RoleId.USER_VIEWER,
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users",  # noqa
+        headers=user_info["token_headers"],
+        json=data,
+    )
+    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
 def test_create_company_user_fail_when_other_company_user_try(
     client: TestClient,
     teardown_before_test,
@@ -448,3 +498,58 @@ def test_update_company_user(
         assert user["position"] == data["position"]
         assert user["role_id"] == updated_user_role_id
         assert user["departments"][0]["name"] == "test部"
+
+
+@pytest.mark.parametrize(
+    ["first_name", "last_name", "middle_name", "phone", "position"],
+    [
+        pytest.param("", "last_name", "middle_name", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "+819012345678", "~aaa", id="position is invalid"),
+    ],
+)
+def test_update_company_user_validation_fail(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    first_name,
+    last_name,
+    middle_name,
+    phone,
+    position,
+):
+    company = create_company_v2(db=db)
+    user_admin = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    user_viewer = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_VIEWER,
+    )
+
+    data = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "middle_name": middle_name,
+        "phone": phone,
+        "position": position,
+        "departments": [],
+        "role_id": RoleId.USER_VIEWER,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_viewer['user'].uuid}",  # noqa
+        headers=user_admin["token_headers"],
+        json=data,
+    )
+    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY

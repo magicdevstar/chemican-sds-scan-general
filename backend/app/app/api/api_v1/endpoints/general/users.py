@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
+from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 
@@ -26,8 +27,8 @@ def update_user_me(
     middle_name: str = Body(None, regex=disallow_characters([","])),
     email: EmailStr = Body(None),
     departments: List[str] = Body([]),
-    position: str = Body(""),
-    phone: str = Body(""),
+    position: str = Body(default="", regex=POSITION_PATTERN),
+    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
     is_subscribe: bool = Body(None),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
