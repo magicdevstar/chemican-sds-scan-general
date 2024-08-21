@@ -585,20 +585,26 @@ const filteredDynamicLists = computed(() => {
           .toLowerCase()
           .includes(filterCriteria.value.summary.toLowerCase())
       : true;
+
     const matchesUpdatedDate =
       (!filterCriteria.value.updatedStartDate ||
-        DateTime.fromISO(item.updated_at) >=
-          DateTime.fromISO(filterCriteria.value.updatedStartDate)) &&
+        DateTime.fromISO(item.updated_at).startOf('day') >=
+          DateTime.fromISO(filterCriteria.value.updatedStartDate).startOf(
+            'day'
+          )) &&
       (!filterCriteria.value.updatedEndDate ||
-        DateTime.fromISO(item.updated_at) <=
-          DateTime.fromISO(filterCriteria.value.updatedEndDate));
+        DateTime.fromISO(item.updated_at).startOf('day') <=
+          DateTime.fromISO(filterCriteria.value.updatedEndDate).startOf('day'));
+
     const matchesCreatedDate =
       (!filterCriteria.value.createdStartDate ||
-        DateTime.fromISO(item.created_at) >=
-          DateTime.fromISO(filterCriteria.value.createdStartDate)) &&
+        DateTime.fromISO(item.created_at).startOf('day') >=
+          DateTime.fromISO(filterCriteria.value.createdStartDate).startOf(
+            'day'
+          )) &&
       (!filterCriteria.value.createdEndDate ||
-        DateTime.fromISO(item.created_at) <=
-          DateTime.fromISO(filterCriteria.value.createdEndDate));
+        DateTime.fromISO(item.created_at).startOf('day') <=
+          DateTime.fromISO(filterCriteria.value.createdEndDate).startOf('day'));
 
     const matchesCreator = filterCriteria.value.creator.length
       ? filterCriteria.value.creator.includes(getFullName(item.created_user))
