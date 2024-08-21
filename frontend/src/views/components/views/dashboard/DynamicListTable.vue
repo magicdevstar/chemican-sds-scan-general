@@ -298,14 +298,21 @@
                 </v-row>
               </v-col>
               <v-col cols="3" class="p-2">
+                <span class="subtitle-2">ステータス</span>
+                <v-select
+                  v-model="filterCriteriaTemp.status"
+                  :items="['作成中', '更新中止', '作成済み']"
+                  label="選択してください"
+                  class="underline-only-select"
+                ></v-select>
+              </v-col>
+              <v-col cols="3" class="p-2">
                 <span class="subtitle-2">作成者</span>
                 <v-select
                   v-model="filterCriteriaTemp.creator"
                   :items="
                     dynamicLists.map((list) => getFullName(list.created_user))
                   "
-                  item-text="name"
-                  item-value="id"
                   label="選択してください"
                   class="underline-only-select"
                 ></v-select>
@@ -632,12 +639,24 @@ const filteredDynamicLists = computed(() => {
       ? createdUserFullName.includes(filterCreatorName)
       : true;
 
+    const status = filterCriteria.value.status;
+    let matchesStatus = true;
+
+    if (status === '作成中') {
+      matchesStatus = !item.is_query_ready;
+    } else if (status === '更新中止') {
+      matchesStatus = item.suspended_at !== null;
+    } else if (status === '作成済み') {
+      matchesStatus = item.is_query_ready && item.suspended_at === null;
+    }
+
     return (
       matchesListName &&
       matchesSummary &&
       matchesUpdatedDate &&
       matchesCreatedDate &&
-      matchesCreator
+      matchesCreator &&
+      matchesStatus
     );
   });
 });
