@@ -72,7 +72,7 @@
             </v-chip>
 
             <v-chip
-              v-if="filterCriteria.status"
+              v-if="filterCriteria.status && filterCriteria.status.length"
               close
               small
               class="mr-2"
@@ -82,34 +82,13 @@
             </v-chip>
 
             <v-chip
-              v-if="filterCriteria.creator"
+              v-if="filterCriteria.creator && filterCriteria.creator.length"
               close
               small
               class="mr-2"
               @click:close="removeFilter('creator')"
             >
               作成者: {{ filterCriteria.creator }}
-            </v-chip>
-
-            <v-chip
-              v-for="department in filterCriteria.departments"
-              :key="department.uuid"
-              close
-              small
-              class="mr-2"
-              @click:close="removeDepartmentFilter(department.uuid)"
-            >
-              部署: {{ department.name }}
-            </v-chip>
-            <v-chip
-              v-for="department in filterCriteria.departments"
-              :key="department.uuid"
-              close
-              small
-              class="mr-2"
-              @click:close="removeDepartmentFilter(department.uuid)"
-            >
-              部署: {{ department.name }}
             </v-chip>
           </div>
         </div>
@@ -301,19 +280,33 @@
                 <span class="subtitle-2">ステータス</span>
                 <v-select
                   v-model="filterCriteriaTemp.status"
-                  :items="['作成中', '更新中止', '作成済み']"
+                  :items="[
+                    { text: '作成中', value: '作成中' },
+                    { text: '更新中止', value: '更新中止' },
+                    { text: '作成済み', value: '作成済み' },
+                  ]"
+                  item-text="text"
+                  item-value="value"
                   label="選択してください"
+                  multiple
                   class="underline-only-select"
                 ></v-select>
               </v-col>
+
               <v-col cols="3" class="p-2">
                 <span class="subtitle-2">作成者</span>
                 <v-select
                   v-model="filterCriteriaTemp.creator"
                   :items="
-                    dynamicLists.map((list) => getFullName(list.created_user))
+                    dynamicLists.map((list) => ({
+                      text: getFullName(list.created_user),
+                      value: getFullName(list.created_user),
+                    }))
                   "
+                  item-text="text"
+                  item-value="value"
                   label="選択してください"
+                  multiple
                   class="underline-only-select"
                 ></v-select>
               </v-col>
@@ -480,15 +473,6 @@ export interface DynamicList {
   created_at: string;
 }
 
-interface Department {
-  uuid: string;
-  name: string;
-  companyId: string;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: string;
-}
-
 const props = defineProps({
   dynamicLists: {
     type: Array as PropType<Array<DynamicList>>,
@@ -535,10 +519,8 @@ const filterCriteria = ref({
   updatedEndDate: null,
   createdStartDate: null,
   createdEndDate: null,
-  status: '',
-  creator: '',
-  tags: [],
-  departments: [] as Department[],
+  status: [] as string[],
+  creator: [] as string[],
 });
 
 const filterCriteriaTemp = ref({
@@ -548,10 +530,8 @@ const filterCriteriaTemp = ref({
   updatedEndDate: null,
   createdStartDate: null,
   createdEndDate: null,
-  status: '',
-  creator: '',
-  tags: [],
-  departments: [] as Department[],
+  status: [] as string[],
+  creator: [] as string[],
 });
 
 const menuUpdatedStartDate = ref(false);
@@ -562,17 +542,6 @@ const menuCreatedEndDate = ref(false);
 const removeFilter = (key) => {
   filterCriteria.value[key] = key.includes('Date') ? null : '';
   filterCriteriaTemp.value[key] = key.includes('Date') ? null : '';
-  applyFilters();
-};
-
-const removeDepartmentFilter = (uuid: string) => {
-  filterCriteria.value.departments = filterCriteria.value.departments.filter(
-    (department) => department.uuid !== uuid
-  );
-  filterCriteriaTemp.value.departments =
-    filterCriteriaTemp.value.departments.filter(
-      (department) => department.uuid !== uuid
-    );
   applyFilters();
 };
 
@@ -593,10 +562,8 @@ const resetFilters = () => {
     updatedEndDate: null,
     createdStartDate: null,
     createdEndDate: null,
-    status: '',
-    creator: '',
-    tags: [],
-    departments: [],
+    status: [],
+    creator: [],
   };
   filterCriteriaTemp.value = { ...filterCriteria.value };
   applyFilters();
@@ -629,26 +596,19 @@ const filteredDynamicLists = computed(() => {
         DateTime.fromISO(item.created_at) <=
           DateTime.fromISO(filterCriteria.value.createdEndDate));
 
-    const createdUserFullName = `${item.created_user?.last_name} ${
-      item.created_user?.middle_name || ''
-    } ${item.created_user?.first_name || ''}`
-      .toLowerCase()
-      .trim();
-    const filterCreatorName = filterCriteria.value.creator.toLowerCase().trim();
-    const matchesCreator = filterCriteria.value.creator
-      ? createdUserFullName.includes(filterCreatorName)
+    const matchesCreator = filterCriteria.value.creator.length
+      ? filterCriteria.value.creator.includes(getFullName(item.created_user))
       : true;
 
-    const status = filterCriteria.value.status;
-    let matchesStatus = true;
-
-    if (status === '作成中') {
-      matchesStatus = !item.is_query_ready;
-    } else if (status === '更新中止') {
-      matchesStatus = item.suspended_at !== null;
-    } else if (status === '作成済み') {
-      matchesStatus = item.is_query_ready && item.suspended_at === null;
-    }
+    const matchesStatus = filterCriteria.value.status.length
+      ? filterCriteria.value.status.includes(
+          !item.is_query_ready
+            ? '作成中'
+            : item.suspended_at !== null
+            ? '更新中止'
+            : '作成済み'
+        )
+      : true;
 
     return (
       matchesListName &&
@@ -670,7 +630,7 @@ const hasFilterCriteria = computed(() => {
     filterCriteria.value.createdStartDate ||
     filterCriteria.value.createdEndDate ||
     filterCriteria.value.creator ||
-    filterCriteria.value.departments.length > 0
+    filterCriteria.value.status
   );
 });
 
