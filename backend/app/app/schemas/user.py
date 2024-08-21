@@ -41,6 +41,7 @@ class UserResponse(UserBase):
     role_id: int
     role: Optional[RoleResponse] = None
     is_active: bool
+    is_subscribe: bool
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
@@ -60,6 +61,7 @@ class UserUpdate(UserBase):
     company_id: str
     role_id: int
     is_active: bool
+    is_subscribe: bool
     deleted_at: Optional[datetime] = None
 
 
