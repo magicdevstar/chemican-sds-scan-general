@@ -23,6 +23,7 @@ export interface CompanyUserFormData {
   departments: Department[];
   position: string;
   phone: string;
+  isSubscribe: boolean;
   roleId: number;
 }
 
@@ -55,6 +56,7 @@ export const useUserComposable = () => {
             role: x.role,
             created_at: x.created_at,
             is_active: x.is_active,
+            is_subscribe: x.is_subscribe,
           };
         })
       );
@@ -68,7 +70,7 @@ export const useUserComposable = () => {
   };
 
   const createCompanyUser = async (
-    form: CompanyUserFormData
+    form: Omit<CompanyUserFormData, 'isSubscribe'>
   ): Promise<void> => {
     await dispatchCreateCompanyUser(store, {
       payload: {
@@ -104,6 +106,7 @@ export const useUserComposable = () => {
         email: user.email,
         phone: user.phone,
         position: user.position,
+        is_subscribe: user.is_subscribe,
         departments: user.departments.map((x) => x.uuid),
       });
       await dispatchGetCurrentUser(store);
@@ -128,6 +131,7 @@ export const useUserComposable = () => {
         middleName: form.middleName,
         position: form.position,
         phone: form.phone,
+        is_subscribe: form.isSubscribe,
         departments: form.departments,
         roleId: form.roleId,
       });
