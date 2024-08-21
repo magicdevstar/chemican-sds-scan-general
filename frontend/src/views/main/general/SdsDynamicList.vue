@@ -31,6 +31,14 @@
                 <v-icon left>mdi-plus</v-icon>
                 リスト作成
               </v-btn>
+              <v-btn
+                outlined
+                class="ml-5 custom-form-item primary--text"
+                @click="toggleFilterPane"
+              >
+                <v-icon left>mdi-filter</v-icon>
+                フィルター
+              </v-btn>
             </template>
             <span>チェックリストを作成する</span>
           </v-tooltip>
@@ -45,8 +53,10 @@
               :dynamic-lists.sync="dynamicLists"
               :is-loading="isLoadingSdses"
               :selected-dynamic-lists="selectedDynamicLists"
+              :is-filter-panel-visible="isFilterPanelVisible"
               @fetchItems="fetchDynamicLists()"
               @updateSelectedDynamicLists="updateSelectedDynamicLists"
+              @cancelFilters="handleCancelFilters"
             />
           </div>
         </div>
@@ -124,6 +134,7 @@ const uploadingToCompletedStatusIdList = ref<Array<number>>([
 const isListCreateDialogVisible = ref(false);
 
 const selectedDynamicLists = ref<DynamicList[]>([]);
+const isFilterPanelVisible = ref(false);
 
 const updateSelectedDynamicLists = (lists: DynamicList[]) => {
   selectedDynamicLists.value = [...lists];
@@ -171,6 +182,14 @@ const suspendDynamicLists = async () => {
     dynamicListIds: selectedDynamicLists.value.map((list) => list.id),
   });
   await fetchDynamicLists();
+};
+
+const toggleFilterPane = () => {
+  isFilterPanelVisible.value = !isFilterPanelVisible.value;
+};
+
+const handleCancelFilters = () => {
+  isFilterPanelVisible.value = false;
 };
 
 onMounted(async (): Promise<void> => {

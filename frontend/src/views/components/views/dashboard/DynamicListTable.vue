@@ -1,13 +1,5 @@
 <template>
   <div>
-    <v-btn
-      outlined
-      class="ml-5 custom-form-item primary--text"
-      @click="toggleFilterPane"
-    >
-      <v-icon left>mdi-filter</v-icon>
-      フィルター
-    </v-btn>
     <div
       v-if="hasFilterCriteria"
       style="display: flex; justify-content: space-between"
@@ -173,16 +165,16 @@
                       offset-y
                       min-width="auto"
                     >
-                      <template v-slot:activator="{ on, attrs }">
+                      <template #activator="{ on, attrs }">
                         <v-text-field
                           v-model="filterCriteriaTemp.updatedStartDate"
                           append-icon="mdi-calendar"
-                          @click:append="menuUpdatedStartDate = true"
                           readonly
                           outlined
                           dense
                           class="mt-0"
                           v-bind="attrs"
+                          @click:append="menuUpdatedStartDate = true"
                           v-on="on"
                         ></v-text-field>
                       </template>
@@ -208,16 +200,16 @@
                       offset-y
                       min-width="auto"
                     >
-                      <template v-slot:activator="{ on, attrs }">
+                      <template #activator="{ on, attrs }">
                         <v-text-field
                           v-model="filterCriteriaTemp.updatedEndDate"
                           append-icon="mdi-calendar"
-                          @click:append="menuUpdatedEndDate = true"
                           readonly
                           outlined
                           dense
                           class="mt-0"
                           v-bind="attrs"
+                          @click:append="menuUpdatedEndDate = true"
                           v-on="on"
                         ></v-text-field>
                       </template>
@@ -247,16 +239,16 @@
                       offset-y
                       min-width="auto"
                     >
-                      <template v-slot:activator="{ on, attrs }">
+                      <template #activator="{ on, attrs }">
                         <v-text-field
                           v-model="filterCriteriaTemp.createdStartDate"
                           append-icon="mdi-calendar"
-                          @click:append="menuCreatedStartDate = true"
                           readonly
                           outlined
                           dense
                           class="mt-0"
                           v-bind="attrs"
+                          @click:append="menuCreatedStartDate = true"
                           v-on="on"
                         ></v-text-field>
                       </template>
@@ -282,16 +274,16 @@
                       offset-y
                       min-width="auto"
                     >
-                      <template v-slot:activator="{ on, attrs }">
+                      <template #activator="{ on, attrs }">
                         <v-text-field
                           v-model="filterCriteriaTemp.createdEndDate"
                           append-icon="mdi-calendar"
-                          @click:append="menuCreatedEndDate = true"
                           readonly
                           outlined
                           dense
                           class="mt-0"
                           v-bind="attrs"
+                          @click:append="menuCreatedEndDate = true"
                           v-on="on"
                         ></v-text-field>
                       </template>
@@ -305,59 +297,19 @@
                   </v-col>
                 </v-row>
               </v-col>
-              <!-- </v-row> -->
-
-              <!-- <v-col cols="3" class="p-2">
-                <span class="subtitle-2">ステータス</span>
-                <v-select
-                  v-model="filterCriteriaTemp.status"
-                  :items="statusOptions"
-                  outlined
-                  dense
-                ></v-select>
-              </v-col> -->
               <v-col cols="3" class="p-2">
                 <span class="subtitle-2">作成者</span>
-                <v-text-field
+                <v-select
                   v-model="filterCriteriaTemp.creator"
-                  class="pt-2 pb-2"
-                  type="plain"
-                  outlined
-                  dense
-                ></v-text-field>
-              </v-col>
-              <!-- <v-col cols="3" class="p-2">
-                <span class="subtitle-2">タグ</span>
-                <v-select
-                  v-model="filterCriteriaTemp.tags"
-                  :items="availableTags"
-                  outlined
-                  dense
-                  multiple
-                ></v-select>
-              </v-col> -->
-              <!-- <v-col cols="3" class="p-2">
-                <span class="subtitle-2">部署</span>
-                <v-select
-                  v-model="filterCriteriaTemp.departments"
-                  :items="filteredDepartments"
-                  item-value="uuid"
+                  :items="
+                    dynamicLists.map((list) => getFullName(list.created_user))
+                  "
                   item-text="name"
-                  multiple
-                  return-object
-                >
-                  <template #prepend-item>
-                    <v-text-field
-                      v-model="searchDepartmentText"
-                      prepend-inner-icon="mdi-magnify"
-                      outlined
-                      hide-details
-                      class="mr-2 ml-2"
-                      dense
-                    ></v-text-field>
-                  </template>
-                </v-select>
-              </v-col> -->
+                  item-value="id"
+                  label="選択してください"
+                  class="underline-only-select"
+                ></v-select>
+              </v-col>
             </v-row>
           </v-card-text>
           <v-card-actions class="justify-end">
@@ -555,6 +507,10 @@ const props = defineProps({
     type: Array as PropType<DynamicList[]>,
     default: () => [],
   },
+  isFilterPanelVisible: {
+    type: Boolean,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
@@ -562,6 +518,7 @@ const emits = defineEmits<{
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
   (e: 'updateSelectedDynamicLists', lists: DynamicList[]): void;
+  (e: 'cancelFilters'): void;
 }>();
 
 const filterCriteria = ref({
@@ -590,9 +547,6 @@ const filterCriteriaTemp = ref({
   departments: [] as Department[],
 });
 
-// const searchDepartmentText = ref<string>('');
-const isFilterPanelVisible = ref(false);
-
 const menuUpdatedStartDate = ref(false);
 const menuUpdatedEndDate = ref(false);
 const menuCreatedStartDate = ref(false);
@@ -615,12 +569,8 @@ const removeDepartmentFilter = (uuid: string) => {
   applyFilters();
 };
 
-const toggleFilterPane = () => {
-  isFilterPanelVisible.value = !isFilterPanelVisible.value;
-};
-
 const cancelFilters = () => {
-  isFilterPanelVisible.value = false;
+  emits('cancelFilters');
 };
 
 const applyFilters = () => {
@@ -644,16 +594,6 @@ const resetFilters = () => {
   filterCriteriaTemp.value = { ...filterCriteria.value };
   applyFilters();
 };
-
-// const filteredDepartments = computed(() => {
-//   if (searchDepartmentText.value === '') {
-//     return selectableDepartments.value;
-//   }
-//   return selectableDepartments.value.filter((item) => {
-//     const departmentName = `${item.name}`.toLowerCase();
-//     return departmentName.includes(searchDepartmentText.value.toLowerCase());
-//   });
-// });
 
 const filteredDynamicLists = computed(() => {
   return props.dynamicLists.filter((item) => {
@@ -681,25 +621,22 @@ const filteredDynamicLists = computed(() => {
       (!filterCriteria.value.createdEndDate ||
         DateTime.fromISO(item.created_at) <=
           DateTime.fromISO(filterCriteria.value.createdEndDate));
-    // const matchesStatus = filterCriteria.value.status
-    //   ? item.status === filterCriteria.value.status
-    //   : true;
+
+    const createdUserFullName = `${item.created_user?.last_name} ${
+      item.created_user?.middle_name || ''
+    } ${item.created_user?.first_name || ''}`
+      .toLowerCase()
+      .trim();
+    const filterCreatorName = filterCriteria.value.creator.toLowerCase().trim();
     const matchesCreator = filterCriteria.value.creator
-      ? `${item.created_user?.first_name} ${item.created_user?.middle_name} ${item.created_user?.last_name}`
-          .toLowerCase()
-          .includes(filterCriteria.value.creator.toLowerCase())
+      ? createdUserFullName.includes(filterCreatorName)
       : true;
-    // const matchesTags = filterCriteria.value.tags.length
-    //   ? filterCriteria.value.tags.some((tag) => item.tags.includes(tag))
-    //   : true;
 
     return (
       matchesListName &&
       matchesSummary &&
       matchesUpdatedDate &&
       matchesCreatedDate &&
-      // matchesStatus &&
-      // matchesTags &&
       matchesCreator
     );
   });
@@ -713,9 +650,7 @@ const hasFilterCriteria = computed(() => {
     filterCriteria.value.updatedEndDate ||
     filterCriteria.value.createdStartDate ||
     filterCriteria.value.createdEndDate ||
-    // filterCriteria.value.status ||
     filterCriteria.value.creator ||
-    // filterCriteria.value.tags.length > 0 ||
     filterCriteria.value.departments.length > 0
   );
 });
@@ -844,7 +779,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 .transparent-table td,
 .transparent-table th {
-  padding: 10px !important; // 上下のpaddingを調整
+  padding: 10px !important;
 }
 .font-bold {
   font-weight: 900;
@@ -870,7 +805,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
   white-space: pre-line !important;
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
-  vertical-align: top; // 上詰めに設定
+  vertical-align: top;
   margin: 20px !important;
 }
 ::v-deep .v-data-table__wrapper tbody .pointer-cursor {
