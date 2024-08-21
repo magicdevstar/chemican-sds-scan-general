@@ -108,6 +108,14 @@
               paddingBottom: '20px !important',
             }"
           >
+            {{ formatToDate(item.created_at) }}
+          </td>
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
             {{ getFullName(item.created_user, 'ケミカン運営') }}
           </td>
         </tr>
@@ -142,6 +150,7 @@ export interface DynamicList {
   suspended_at: string | null;
   is_query_ready: boolean;
   id: number;
+  created_at: string;
 }
 
 const props = defineProps({
@@ -244,6 +253,7 @@ const headers = [
   { text: '対象SDS', value: 'total', width: '65px' },
   { text: '概要', value: 'description', width: '400px' },
   { text: '最終更新日', value: 'updated_at', width: '100px' },
+  { text: '作成日', value: 'created_at', width: '100px' },
   { text: '作成者', value: 'created_user', width: '90px' },
 ];
 
@@ -261,11 +271,14 @@ const newJudge = (
     return false;
   }
 
-  if (!updatedAt) {
+  const referenceDate = updatedAt || createdAt;
+
+  if (!referenceDate) {
     return false;
   }
 
-  const daysDiff = DateTime.fromISO(updatedAt).diffNow('days').days;
+  const daysDiff = DateTime.fromISO(referenceDate).diffNow('days').days;
+
   return daysDiff >= -14;
 };
 

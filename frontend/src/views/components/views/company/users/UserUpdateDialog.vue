@@ -82,6 +82,7 @@ const userForm = reactive<CompanyUserFormData>({
   departments: [],
   position: '',
   phone: '',
+  isSubscribe: true,
   roleId: RoleId.USER_VIEWER.value,
 });
 
@@ -93,6 +94,7 @@ const resetForm = () => {
   userForm.departments = [];
   userForm.position = '';
   userForm.phone = '';
+  userForm.isSubscribe = true;
   userForm.roleId = RoleId.USER_VIEWER.value;
 };
 
@@ -119,6 +121,7 @@ const handleUpdateClick = async () => {
       middleName: userForm.middleName,
       position: userForm.position,
       phone: userForm.phone,
+      isSubscribe: userForm.isSubscribe,
       departments: userForm.departments,
       roleId: userForm.roleId,
     });

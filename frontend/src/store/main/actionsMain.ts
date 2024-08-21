@@ -318,6 +318,7 @@ export const actionsMain = {
           position: response.data.position,
           company_id: response.data.company_id,
           is_active: response.data.is_active,
+          is_subscribe: response.data.is_subscribe,
           role_id: response.data.role_id,
           role: response.data.role,
           created_at: response.data.created_at,
@@ -356,6 +357,7 @@ export const actionsMain = {
         position: response.data.position,
         company_id: response.data.company_id,
         is_active: response.data.is_active,
+        is_subscribe: response.data.is_subscribe,
         role_id: response.data.role_id,
         role: response.data.role,
         created_at: response.data.created_at,
@@ -384,6 +386,7 @@ export const actionsMain = {
       middleName: string;
       position: string;
       phone: string;
+      is_subscribe: boolean;
       departments: Department[];
       roleId: number;
     }
@@ -399,6 +402,7 @@ export const actionsMain = {
           middle_name: payload.middleName,
           position: payload.position,
           phone: payload.phone,
+          is_subscribe: payload.is_subscribe,
           department_id_list: payload.departments.map((d) => d.uuid),
           role_id: payload.roleId,
         }
@@ -443,6 +447,7 @@ export const actionsMain = {
             position: response.data.position,
             company_id: response.data.company_id,
             is_active: response.data.is_active,
+            is_subscribe: response.data.is_subscribe,
             role_id: response.data.role_id,
             role: response.data.role,
             created_at: response.data.created_at,

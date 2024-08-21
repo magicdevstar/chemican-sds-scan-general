@@ -220,13 +220,16 @@ const fetchUsers = async () => {
 const toggleFilterPane = () => {
   isFilterPanelVisible.value = !isFilterPanelVisible.value;
 };
+
 const cancelFilters = () => {
   isFilterPanelVisible.value = false;
 };
+
 const applyFilters = () => {
   filterCriteria.value = { ...filterCriteriaTemp.value };
   fetchUsers();
 };
+
 const resetFilters = () => {
   filterCriteria.value = {
     name: '',
@@ -236,6 +239,7 @@ const resetFilters = () => {
   filterCriteriaTemp.value = { ...filterCriteria.value };
   applyFilters();
 };
+
 const filteredDepartments = computed(() => {
   if (searchDepartmentText.value === '') {
     return selectableDepartments.value;
@@ -245,6 +249,7 @@ const filteredDepartments = computed(() => {
     return departmentName.includes(searchDepartmentText.value.toLowerCase());
   });
 });
+
 const filteredUsers = computed(() => {
   return users.value.filter((user) => {
     const matchesName = filterCriteria.value.name
@@ -263,6 +268,7 @@ const filteredUsers = computed(() => {
     return matchesName && matchesEmail && matchesDepartment;
   });
 });
+
 const hasFilterCriteria = computed(() => {
   return (
     filterCriteria.value.name ||
