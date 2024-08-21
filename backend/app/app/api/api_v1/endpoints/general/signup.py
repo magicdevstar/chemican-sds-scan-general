@@ -244,6 +244,7 @@ def activate_user(
             role_id=user.role_id,
             position=user.position,
             phone=user.phone,
+            is_subscribe=user.is_subscribe,
         )
         user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
 
