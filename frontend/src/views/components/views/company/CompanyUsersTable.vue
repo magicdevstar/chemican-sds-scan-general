@@ -14,6 +14,9 @@
         </tr>
       </thead>
       <tbody>
+        <tr v-if="users.length === 0">
+          <td colspan="8" class="text-center">該当するデータがありません</td>
+        </tr>
         <tr
           v-for="user in users"
           :key="user.email"

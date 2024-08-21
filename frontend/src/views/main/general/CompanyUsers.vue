@@ -35,37 +35,34 @@
           <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
             >現在の検索条件 :</span
           >
-          <div class="d-flex align-center justify-content-start">
-            <v-chip
-              v-if="filterCriteria.name"
-              close
-              small
-              class="mr-2"
-              @click:close="removeNameFilter"
-            >
-              氏名: {{ filterCriteria.name }}
-            </v-chip>
+          <div class="d-flex align-left justify-content-start chip-container">
+            <div v-if="filterCriteria.name">
+              氏名:
+              <v-chip close small class="mr-2" @click:close="removeNameFilter">
+                {{ filterCriteria.name }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-if="filterCriteria.email"
-              close
-              small
-              class="mr-2"
-              @click:close="removeEmailFilter"
-            >
-              Email: {{ filterCriteria.email }}
-            </v-chip>
+            <div v-if="filterCriteria.email">
+              Email:
+              <v-chip close small class="mr-2" @click:close="removeEmailFilter">
+                {{ filterCriteria.email }}
+              </v-chip>
+            </div>
 
-            <v-chip
-              v-for="department in filterCriteria.departments"
-              :key="department.uuid"
-              close
-              small
-              class="mr-2"
-              @click:close="removeDepartmentFilter(department.uuid)"
-            >
-              部署: {{ department.name }}
-            </v-chip>
+            <div v-if="filterCriteria.departments.length">
+              部署:
+              <v-chip
+                v-for="department in filterCriteria.departments"
+                :key="department.uuid"
+                close
+                small
+                class="mr-2"
+                @click:close="removeDepartmentFilter(department.uuid)"
+              >
+                {{ department.name }}
+              </v-chip>
+            </div>
           </div>
         </div>
       </div>
@@ -112,6 +109,7 @@
                   item-value="uuid"
                   item-text="name"
                   multiple
+                  placeholder="選択してください"
                   return-object
                 >
                   <template #prepend-item>
@@ -286,3 +284,10 @@ onMounted(async () => {
   });
 });
 </script>
+
+<style scoped lang="scss">
+.chip-container {
+  display: flex;
+  flex-direction: column;
+}
+</style>
