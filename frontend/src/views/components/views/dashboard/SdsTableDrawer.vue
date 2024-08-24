@@ -44,7 +44,7 @@
       >
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
-      <div v-if="isEditing">
+      <div v-if="isEditing" class="action-button-wrapper">
         <v-btn
           elevation="0"
           color="primary"

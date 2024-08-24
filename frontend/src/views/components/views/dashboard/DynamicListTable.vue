@@ -758,11 +758,15 @@ const newJudge = (
   if (total === 0) {
     return false;
   }
+
   const referenceDate = updatedAt || createdAt;
+
   if (!referenceDate) {
     return false;
   }
+
   const daysDiff = DateTime.fromISO(referenceDate).diffNow('days').days;
+
   return daysDiff >= -14;
 };
 
