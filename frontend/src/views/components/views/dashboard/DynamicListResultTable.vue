@@ -426,10 +426,6 @@ const dataTable = ref(null);
   border-radius: 5px;
 }
 
-.v-data-table__wrapper {
-  scrollbar-width: thin;
-}
-
 .v-data-table {
   ::v-deep {
     tbody {
