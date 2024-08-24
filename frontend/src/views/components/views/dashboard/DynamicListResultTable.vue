@@ -203,9 +203,8 @@
 <script setup lang="ts">
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/views/composables/main/general/useSds';
-import SdsTablePseudoScrollBar from '@/views/components/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { DateTime } from 'luxon';
-import { PropType, nextTick, onMounted, ref, watch } from 'vue';
+import { PropType,ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
