@@ -1,5 +1,6 @@
 <template>
   <div>
+    <SdsTablePseudoScrollBar />
     <v-data-table
       class="shades transparent"
       :headers="headers"
@@ -132,6 +133,7 @@ import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
 import router from '@/router';
+import SdsTablePseudoScrollBar from './SdsTablePseudoScrollBar.vue';
 
 export interface DynamicList {
   name: string;
