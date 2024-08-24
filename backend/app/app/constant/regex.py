@@ -4,4 +4,4 @@ PASSWORD_PATTERN = r"^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!\"#$%&'()*+,-./:;<
 PASSWORD_PATTERN_FOR_LOGIN = r"[A-Za-z0-9!\"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$"
 
 POSITION_PATTERN = rf"^([^{SYMBOL_PATTERN}.*)?$"  # 先頭に記号を含まない任意の文字列または空文字列
-PHONE_NUMBER_PATTERN = r"^(\+?\d+)?$"    # 国際電話番号または空文字列
+PHONE_NUMBER_PATTERN = r"^(\+\d{10,15})?$"    # 国際電話番号または空文字列

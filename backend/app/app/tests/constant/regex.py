@@ -92,13 +92,13 @@ def test_position_pattern():
 
 
 def test_phone_pattern():
-    assert re.search(PHONE_NUMBER_PATTERN, "+819012345678") is not None
-    assert re.search(PHONE_NUMBER_PATTERN, "+81312345678") is not None
-    assert re.search(PHONE_NUMBER_PATTERN, "+9") is not None
+    assert re.search(PHONE_NUMBER_PATTERN, "+810123456") is None  # 9桁
+    assert re.search(PHONE_NUMBER_PATTERN, "+8101234567") is not None  # 10桁
+    assert re.search(PHONE_NUMBER_PATTERN, "+810123456789012") is not None  # 15桁
+    assert re.search(PHONE_NUMBER_PATTERN, "+8101234567890123") is None  # 16桁
+    assert re.search(PHONE_NUMBER_PATTERN, "810123456789") is None
+    assert re.search(PHONE_NUMBER_PATTERN, "+9") is None
     assert re.search(PHONE_NUMBER_PATTERN, "+") is None
     assert re.search(PHONE_NUMBER_PATTERN, "") is not None
     assert re.search(PHONE_NUMBER_PATTERN, "090-1234-5678") is None
     assert re.search(PHONE_NUMBER_PATTERN, "03-1234-5678") is None
-
-
-
