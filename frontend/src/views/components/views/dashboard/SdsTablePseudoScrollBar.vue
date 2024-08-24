@@ -61,7 +61,7 @@ onMounted(() => {
 }
 
 .pseudo-content {
-  height: 5px;
+  height: 10px;
   background-color: white;
 }
 </style>
