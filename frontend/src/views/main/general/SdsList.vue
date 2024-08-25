@@ -9,9 +9,10 @@
             :keyword-list.sync="keywordList"
             :disabled="isLoadingSdses"
             @change="
+              resetSelectedSds(),
               resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
+              doFetchCompanySdses(),
+              doFetchCompanySdsesCountWithCondition()
             "
           />
 
@@ -20,9 +21,10 @@
             outlined
             :disabled="isLoadingSdses"
             @click="
+              resetSelectedSds(),
               resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
+              doFetchCompanySdses(),
+              doFetchCompanySdsesCountWithCondition()
             "
           >
             検索する
@@ -544,9 +546,11 @@
           :total="total"
           :safety-data-sheets.sync="sdses"
           :is-change="isChange"
-          :all-sds-check.sync="allSdsCheck"
           :is-loading="isLoadingSdses"
           :active-sds="activeSds"
+          :selected-sdses="selectedSdses"
+          :toggle-selected-sds="toggleSelectedSds"
+          :toggle-all-selected-sds="toggleAllSelectedSds"
           @showSdsDetail="showSdsDetail"
           @fetchItems="
             doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
@@ -651,7 +655,7 @@
 
 <script lang="ts">
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch, Ref, onUnmounted } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem, Status } from '@/interfaces/lib/model';
@@ -683,7 +687,6 @@ import DownloadProgress from '@/views/components/views/dashboard/DownloadProgres
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
-  SdsTable,
   useSdsComposable,
   SortState,
 } from '@/views/composables/main/general/useSds';
@@ -691,6 +694,7 @@ import ExportSdsDialog from '@/views/components/views/dashboard/ExportSdsDialog.
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { useSelectedItemsComposable } from '@/views/composables/main/general/useSelectedItems';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { NewSds } from '@/lib/constructor/model/general/sds';
@@ -720,7 +724,6 @@ export default defineComponent({
     isExporting: Boolean,
   },
   setup() {
-    const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const pdfName = ref<string>('');
     const keywordList = ref<Array<string>>([]);
@@ -819,6 +822,12 @@ export default defineComponent({
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
+    const [
+      selectedSdses,
+      toggleSelectedSds,
+      toggleAllSelectedSds,
+      resetSelectedSds,
+    ] = useSelectedItemsComposable<Sds>((sds1, sds2) => sds1.uuid === sds2.uuid);
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -891,18 +900,10 @@ export default defineComponent({
       await doFetchCompanySds(reanalysisSdsComment.value.sds_id);
     };
 
-    watch(allSdsCheck, (next) => {
-      sdses.value.forEach((row) => (row.check = next));
-    });
-
     watch(showSdsDetailView, (next) => {
       if (next === false) {
         activeSds.value = NewSds;
       }
-    });
-
-    const selectedSdses = computed(() => {
-      return sdses.value.filter((row) => row.check === true);
     });
 
     const currentIndex = ref(0);
@@ -931,7 +932,7 @@ export default defineComponent({
     };
 
     const showSdsDetail = async (
-      item: SdsTable,
+      item: Sds,
       index: number
     ): Promise<void> => {
       await doFetchCompanySds(item.uuid);
@@ -1097,12 +1098,11 @@ export default defineComponent({
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
-      const checkedFileList = sdses.value.filter((row) => row.check === true);
 
       await deleteCompanySdses({
         companyId: store.state.main.company.uuid,
         form: {
-          sds_uuid_list: checkedFileList.map((x) => x.uuid),
+          sds_uuid_list: selectedSdses.value.map(sds => sds.uuid),
         },
       });
       await doFetchCompanySdses();
@@ -1497,6 +1497,7 @@ export default defineComponent({
     };
 
     const applyFilters = async (): Promise<void> => {
+      resetSelectedSds();
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
@@ -1543,7 +1544,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         data: {
           ...form,
-          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+          sds_uuid_list: selectedSdses.value.map(sds => sds.uuid),
         },
       });
       if (res && res.data) {
@@ -1678,10 +1679,13 @@ export default defineComponent({
       checkLocalStorageAvailable,
       page,
       statusList,
-      allSdsCheck,
       pdfDisplayOptions,
       sds,
       sdses,
+      selectedSdses,
+      toggleSelectedSds,
+      toggleAllSelectedSds,
+      resetSelectedSds,
       isLoadingSdses,
       isLoadingSds,
       isEditing,
@@ -1749,7 +1753,6 @@ export default defineComponent({
       hasFilterCriteria,
       isChange,
       updateSelectedSdses,
-      selectedSdses,
       hasPermission,
       P,
       isOpenExportDialog,

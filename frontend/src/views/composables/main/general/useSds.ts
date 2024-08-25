@@ -1,5 +1,5 @@
 import { store } from '@/store/index';
-import { ref, Ref } from 'vue';
+import { onUnmounted, ref, Ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
@@ -28,13 +28,9 @@ export interface SortState {
   [key: string]: 'asc' | 'desc' | 'none';
 }
 
-export interface SdsTable extends Sds {
-  check: boolean;
-}
-
 type UseSdsComposable = {
-  sds: Ref<SdsTable>;
-  sdses: Ref<Array<SdsTable>>;
+  sds: Ref<Sds>;
+  sdses: Ref<Sds[]>;
   total: Ref<number>;
   pdfBlob: Ref<string>;
   companyUploadUsers: Ref<Array<User>>;
@@ -51,8 +47,8 @@ type UseSdsComposable = {
 };
 
 export const useSdsComposable = (): UseSdsComposable => {
-  const sds = ref<SdsTable>({ ...NewSds, check: false });
-  const sdses = ref<Array<SdsTable>>([]);
+  const sds = ref<Sds>({ ...NewSds });
+  const sdses = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const companyUploadUsers = ref<Array<User>>([]);
@@ -109,13 +105,12 @@ export const useSdsComposable = (): UseSdsComposable => {
     companyUploadUsers.value.splice(0);
 
     const res = await dispatchGetCompanyUploadUsers(store, data);
-    if (res) {
-      companyUploadUsers.value.push(
-        ...res.data.map((x) => {
-          return { ...x, check: false };
-        })
-      );
+
+    if (!res) {
+      return;
     }
+    
+    companyUploadUsers.value.push(...res.data);
   };
 
   const fetchCompanySdses = async (data: {
@@ -184,7 +179,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     if (res) {
       sdses.value.push(
         ...res.data.sdses.map((x) => {
-          return { ...x, check: false };
+          return { ...x};
         })
       );
     }

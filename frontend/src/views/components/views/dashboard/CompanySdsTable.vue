@@ -19,9 +19,9 @@
     >
       <template #header.check>
         <v-simple-checkbox
-          :indeterminate="allSdsCheck"
-          :value="allSdsCheck"
-          @input="updateAllSdsCheck"
+          :indeterminate=selectedIndeterminateSdsInPage
+          :value="selectedAllSdsInPage"
+          @input="toggleAllSelected"
         />
       </template>
 
@@ -65,10 +65,10 @@
           >
         </span>
       </template>
-      <template #[`item.check`]="{ item, index }">
+      <template #[`item.check`]="{ item }">
         <v-simple-checkbox
-          :value="item.check"
-          @input="updatesafetyDataSheets(index, $event)"
+          :value="isSelectedSds(item.uuid)"
+          @input="toggleSelectedSds(item)"
         />
       </template>
       <template #[`item.name`]="{ item, index }">
@@ -292,7 +292,7 @@
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { SdsTable, SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, ref, watch, nextTick, onMounted } from 'vue';
 
@@ -304,7 +304,7 @@ import { casNumberPattern } from '@/lib/regex';
 
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<SdsTable>>,
+    type: Array as PropType<Array<Sds>>,
     default: () => [
       {
         id: 1,
@@ -316,7 +316,6 @@ const props = defineProps({
         status_id: 10000,
         company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
         user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
-        check: false,
         published_at: '2022-10-03',
         revised_at: '2022-10-03',
         created_at: '2022-10-03T06:40:48.580289',
@@ -329,10 +328,6 @@ const props = defineProps({
   total: {
     type: Number,
     default: 1,
-  },
-  allSdsCheck: {
-    type: Boolean,
-    default: false,
   },
   page: {
     type: Number,
@@ -358,6 +353,18 @@ const props = defineProps({
       created_at: 'none',
     }),
   },
+  selectedSdses: {
+    type: Array as PropType<Sds[]>,
+    default: () => ([]),
+  },
+  toggleSelectedSds: {
+    type: Function as PropType<(sds: Sds) => void>,
+    required: true,
+  },
+  toggleAllSelectedSds: {
+    type: Function as PropType<(check: boolean, sdses: Sds[]) => void>,
+    required: true,
+  },
   toggleSort: {
     type: Function as PropType<(column: string) => void>,
     required: true,
@@ -373,8 +380,7 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'showSdsDetail', item: SdsTable, index: number): void;
-  (e: 'update:safetyDataSheets', event: Array<SdsTable>): void;
+  (e: 'showSdsDetail', item: Sds, index: number): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
@@ -385,23 +391,12 @@ const emits = defineEmits<{
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-const updatesafetyDataSheets = (index: number, e: boolean) => {
-  const data = [...props.safetyDataSheets];
-  data[index].check = e;
-
-  emits('update:safetyDataSheets', data);
-};
-
 const updatePage = (e: number) => {
   emits('update:page', e);
 };
 
 const updateItemsPerPage = (e: number) => {
   emits('update:itemsPerPage', e);
-};
-
-const updateAllSdsCheck = (e: boolean) => {
-  emits('update:allSdsCheck', e);
 };
 
 const fetchItems = () => {
@@ -520,7 +515,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     : '';
 };
 
-const disabledExportCreateSimple = (item: SdsTable): boolean => {
+const disabledExportCreateSimple = (item: Sds): boolean => {
   let count = 0;
   for (const product of item.sds_products) {
     for (const material of product.sds_section3.material_list) {
@@ -546,6 +541,22 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const selectedAllSdsInPage = computed((): boolean => (
+  props.safetyDataSheets.length > 0 && props.safetyDataSheets.every(targetSds => props.selectedSdses.some(sds => sds.uuid === targetSds.uuid))
+));
+
+const selectedIndeterminateSdsInPage = computed((): boolean => (
+  props.safetyDataSheets.length > 0 && !selectedAllSdsInPage.value && props.safetyDataSheets.some(targetSds => props.selectedSdses.some(sds => sds.uuid === targetSds.uuid))
+));
+
+const toggleAllSelected = (check :boolean) => {
+  props.toggleAllSelectedSds(check, props.safetyDataSheets);
+}
+
+const isSelectedSds = (targetUuid: Sds['uuid']) => (
+  props.selectedSdses.some(sds => sds.uuid === targetUuid)
+);
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;
