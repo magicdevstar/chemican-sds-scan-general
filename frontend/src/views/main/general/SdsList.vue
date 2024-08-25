@@ -10,9 +10,9 @@
             :disabled="isLoadingSdses"
             @change="
               resetSelectedSds(),
-              resetPagenation(),
-              doFetchCompanySdses(),
-              doFetchCompanySdsesCountWithCondition()
+                resetPagenation(),
+                doFetchCompanySdses(),
+                doFetchCompanySdsesCountWithCondition()
             "
           />
 
@@ -22,9 +22,9 @@
             :disabled="isLoadingSdses"
             @click="
               resetSelectedSds(),
-              resetPagenation(),
-              doFetchCompanySdses(),
-              doFetchCompanySdsesCountWithCondition()
+                resetPagenation(),
+                doFetchCompanySdses(),
+                doFetchCompanySdsesCountWithCondition()
             "
           >
             検索する
@@ -657,7 +657,7 @@
 
 <script lang="ts">
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch, Ref, onUnmounted } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem, Status } from '@/interfaces/lib/model';
@@ -831,7 +831,10 @@ export default defineComponent({
       toggleSelectedSds,
       toggleAllSelectedSdses,
       resetSelectedSdses,
-    ] = useSelectedItemsComposable<Sds>(sdses.value, (sds1, sds2) => sds1.uuid === sds2.uuid);
+    ] = useSelectedItemsComposable<Sds>(
+      sdses.value,
+      (sds1, sds2) => sds1.uuid === sds2.uuid
+    );
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -935,10 +938,7 @@ export default defineComponent({
       page.value = 1;
     };
 
-    const showSdsDetail = async (
-      item: Sds,
-      index: number
-    ): Promise<void> => {
+    const showSdsDetail = async (item: Sds, index: number): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
 
@@ -1102,11 +1102,10 @@ export default defineComponent({
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
-
       await deleteCompanySdses({
         companyId: store.state.main.company.uuid,
         form: {
-          sds_uuid_list: selectedSdses.value.map(sds => sds.uuid),
+          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
         },
       });
       await doFetchCompanySdses();
@@ -1548,7 +1547,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         data: {
           ...form,
-          sds_uuid_list: selectedSdses.value.map(sds => sds.uuid),
+          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
         },
       });
       if (res && res.data) {

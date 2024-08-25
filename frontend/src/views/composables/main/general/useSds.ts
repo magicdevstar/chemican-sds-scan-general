@@ -1,5 +1,5 @@
 import { store } from '@/store/index';
-import { onUnmounted, ref, Ref } from 'vue';
+import { ref, Ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
@@ -109,7 +109,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     if (!res) {
       return;
     }
-    
+
     companyUploadUsers.value.push(...res.data);
   };
 
@@ -179,7 +179,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     if (res) {
       sdses.value.push(
         ...res.data.sdses.map((x) => {
-          return { ...x};
+          return { ...x };
         })
       );
     }

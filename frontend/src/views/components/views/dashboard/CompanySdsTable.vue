@@ -355,7 +355,7 @@ const props = defineProps({
   },
   selectedSdses: {
     type: Array as PropType<Sds[]>,
-    default: () => ([]),
+    default: () => [],
   },
   isSelectedAllSdses: {
     type: Boolean,
@@ -550,9 +550,8 @@ const pageSelectItems = computed((): Array<FormItem> => {
   );
 });
 
-const isSelectedSds = (targetUuid: Sds['uuid']) => (
-  props.selectedSdses.some(sds => sds.uuid === targetUuid)
-);
+const isSelectedSds = (targetUuid: Sds['uuid']) =>
+  props.selectedSdses.some((sds) => sds.uuid === targetUuid);
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;

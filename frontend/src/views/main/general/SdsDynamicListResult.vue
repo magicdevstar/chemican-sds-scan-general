@@ -902,7 +902,6 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
-      deleteCompanySdses,
     } = useSdsComposable();
 
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
