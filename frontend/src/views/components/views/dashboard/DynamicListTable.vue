@@ -1,15 +1,9 @@
 <template>
   <div>
     <CheckListFilterPanel
-      :dynamicLists="dynamicLists"
-      :filterCriteriaTemp="filterCriteriaTemp"
-      :filterCriteria="filterCriteria"
-      :isFilterPanelVisible="isFilterPanelVisible"
-      :hasFilterCriteria="hasFilterCriteria"
-      @removeFilter="removeFilter"
-      @resetFilters="resetFilters"
-      @applyFilters="applyFilters"
-      @cancelFilters="cancelFilters"
+      :dynamic-lists="dynamicLists"
+      :is-filter-panel-visible="isFilterPanelVisible"
+      @update:filteredDynamicLists="updateFilteredDynamicLists"
     />
     <v-data-table
       class="shades transparent"
@@ -147,7 +141,7 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { DateTime } from 'luxon';
-import { PropType, computed, ref } from 'vue';
+import { PropType, computed, ref, onMounted, watch } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
@@ -205,128 +199,11 @@ const emits = defineEmits<{
   (e: 'cancelFilters'): void;
 }>();
 
-const filterCriteria = ref({
-  listName: '',
-  summary: '',
-  updatedStartDate: null,
-  updatedEndDate: null,
-  createdStartDate: null,
-  createdEndDate: null,
-  status: [] as string[],
-  creator: [] as string[],
-});
-
-const filterCriteriaTemp = ref({
-  listName: '',
-  summary: '',
-  updatedStartDate: null,
-  updatedEndDate: null,
-  createdStartDate: null,
-  createdEndDate: null,
-  status: [] as string[],
-  creator: [] as string[],
-});
-
-const removeFilter = (key) => {
-  filterCriteria.value[key] = key.includes('Date') ? null : '';
-  filterCriteriaTemp.value[key] = key.includes('Date') ? null : '';
-  applyFilters();
+const filteredDynamicLists = ref<any[]>([...props.dynamicLists]);
+const updateFilteredDynamicLists = (dynamicLists) => {
+  console.log('Filtered Dynamic Lists:', dynamicLists);
+  filteredDynamicLists.value = dynamicLists;
 };
-
-const cancelFilters = () => {
-  emits('cancelFilters');
-};
-
-const applyFilters = () => {
-  filterCriteria.value = { ...filterCriteriaTemp.value };
-  filteredDynamicLists;
-};
-
-const resetFilters = () => {
-  filterCriteria.value = {
-    listName: '',
-    summary: '',
-    updatedStartDate: null,
-    updatedEndDate: null,
-    createdStartDate: null,
-    createdEndDate: null,
-    status: [],
-    creator: [],
-  };
-  filterCriteriaTemp.value = { ...filterCriteria.value };
-  applyFilters();
-};
-
-const filteredDynamicLists = computed(() => {
-  return props.dynamicLists.filter((item) => {
-    const matchesListName = filterCriteria.value.listName
-      ? item.name
-          .toLowerCase()
-          .includes(filterCriteria.value.listName.toLowerCase())
-      : true;
-    const matchesSummary = filterCriteria.value.summary
-      ? item.description
-          .toLowerCase()
-          .includes(filterCriteria.value.summary.toLowerCase())
-      : true;
-
-    const matchesUpdatedDate =
-      (!filterCriteria.value.updatedStartDate ||
-        DateTime.fromISO(item.updated_at).startOf('day') >=
-          DateTime.fromISO(filterCriteria.value.updatedStartDate).startOf(
-            'day'
-          )) &&
-      (!filterCriteria.value.updatedEndDate ||
-        DateTime.fromISO(item.updated_at).startOf('day') <=
-          DateTime.fromISO(filterCriteria.value.updatedEndDate).startOf('day'));
-
-    const matchesCreatedDate =
-      (!filterCriteria.value.createdStartDate ||
-        DateTime.fromISO(item.created_at).startOf('day') >=
-          DateTime.fromISO(filterCriteria.value.createdStartDate).startOf(
-            'day'
-          )) &&
-      (!filterCriteria.value.createdEndDate ||
-        DateTime.fromISO(item.created_at).startOf('day') <=
-          DateTime.fromISO(filterCriteria.value.createdEndDate).startOf('day'));
-
-    const matchesCreator = filterCriteria.value.creator.length
-      ? filterCriteria.value.creator.includes(getFullName(item.created_user))
-      : true;
-
-    const matchesStatus = filterCriteria.value.status.length
-      ? filterCriteria.value.status.includes(
-          !item.is_query_ready
-            ? '作成中'
-            : item.suspended_at !== null
-            ? '更新中止'
-            : '作成済み'
-        )
-      : true;
-
-    return (
-      matchesListName &&
-      matchesSummary &&
-      matchesUpdatedDate &&
-      matchesCreatedDate &&
-      matchesCreator &&
-      matchesStatus
-    );
-  });
-});
-
-const hasFilterCriteria = computed(() => {
-  return !!(
-    filterCriteria.value.listName ||
-    filterCriteria.value.summary ||
-    filterCriteria.value.updatedStartDate ||
-    filterCriteria.value.updatedEndDate ||
-    filterCriteria.value.createdStartDate ||
-    filterCriteria.value.createdEndDate ||
-    filterCriteria.value.creator.length > 0 ||
-    filterCriteria.value.status.length > 0
-  );
-});
 
 const isAllChecked = computed(() => {
   if (
@@ -441,6 +318,21 @@ const pageSelectItems = computed((): Array<FormItem> => {
       };
     }
   );
+});
+
+watch(
+  () => props.dynamicLists,
+  (newValue) => {
+    if (newValue && newValue.length > 0) {
+      filteredDynamicLists.value = [...newValue];
+    }
+  },
+  { immediate: true }
+);
+onMounted(() => {
+  if (props.dynamicLists && props.dynamicLists.length > 0) {
+    filteredDynamicLists.value = [...props.dynamicLists];
+  }
 });
 </script>
 

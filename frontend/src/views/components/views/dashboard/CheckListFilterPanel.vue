@@ -360,70 +360,20 @@ import { formatToDate } from '@/lib/formatter';
 import { PropType } from 'vue';
 import { DynamicList } from '@/views/components/views/dashboard/DynamicListTable.vue';
 import { getFullName } from '@/utils/string';
+import { DateTime } from 'luxon';
 
 const props = defineProps({
   dynamicLists: {
     type: Array as PropType<DynamicList[]>,
     required: true,
   },
-  filterCriteriaTemp: {
-    type: Object as PropType<{
-      listName: string;
-      summary: string;
-      updatedStartDate: string | null;
-      updatedEndDate: string | null;
-      createdStartDate: string | null;
-      createdEndDate: string | null;
-      status: string[];
-      creator: string[];
-    }>,
-    required: true,
-  },
-  filterCriteria: {
-    type: Object as PropType<{
-      listName: string;
-      summary: string;
-      updatedStartDate: string | null;
-      updatedEndDate: string | null;
-      createdStartDate: string | null;
-      createdEndDate: string | null;
-      status: string[];
-      creator: string[];
-    }>,
-    required: true,
-  },
   isFilterPanelVisible: {
     type: Boolean,
     required: true,
   },
-  hasFilterCriteria: {
-    type: Boolean,
-    required: true,
-  },
-  removeFilter: {
-    type: Function as PropType<(key: string) => void>,
-    required: true,
-  },
-  resetFilters: {
-    type: Function as PropType<() => void>,
-    required: true,
-  },
-  applyFilters: {
-    type: Function as PropType<() => void>,
-    required: true,
-  },
-  cancelFilters: {
-    type: Function as PropType<() => void>,
-    required: true,
-  },
 });
 
-const emits = defineEmits([
-  'removeFilter',
-  'applyFilters',
-  'cancelFilters',
-  'resetFilters',
-]);
+const emits = defineEmits(['cancelFilters', 'update:filteredDynamicLists']);
 
 const menuUpdatedStartDate = ref(false);
 const menuUpdatedEndDate = ref(false);
@@ -432,21 +382,27 @@ const menuCreatedEndDate = ref(false);
 const searchStatusText = ref('');
 const searchCreatorText = ref('');
 
-const removeFilter = (key: string) => {
-  emits('removeFilter', key);
-};
+const filterCriteria = ref({
+  listName: '',
+  summary: '',
+  updatedStartDate: null,
+  updatedEndDate: null,
+  createdStartDate: null,
+  createdEndDate: null,
+  status: [] as string[],
+  creator: [] as string[],
+});
 
-const resetFilters = () => {
-  emits('resetFilters');
-};
-
-const applyFilters = () => {
-  emits('applyFilters');
-};
-
-const cancelFilters = () => {
-  emits('cancelFilters');
-};
+const filterCriteriaTemp = ref({
+  listName: '',
+  summary: '',
+  updatedStartDate: null,
+  updatedEndDate: null,
+  createdStartDate: null,
+  createdEndDate: null,
+  status: [] as string[],
+  creator: [] as string[],
+});
 
 const statusOptions = ['作成中', '更新中止', '作成済み'];
 
@@ -465,6 +421,108 @@ const filteredCreatorOptions = computed(() => {
     .filter((option) =>
       option.text.toLowerCase().includes(searchCreatorText.value.toLowerCase())
     );
+});
+
+const removeFilter = (key) => {
+  filterCriteria.value[key] = key.includes('Date') ? null : '';
+  filterCriteriaTemp.value[key] = key.includes('Date') ? null : '';
+  applyFilters();
+};
+
+const cancelFilters = () => {
+  emits('cancelFilters');
+};
+
+const applyFilters = () => {
+  filterCriteria.value = { ...filterCriteriaTemp.value };
+  const value = filteredDynamicLists;
+  emits('update:filteredDynamicLists', value);
+};
+
+const resetFilters = () => {
+  filterCriteria.value = {
+    listName: '',
+    summary: '',
+    updatedStartDate: null,
+    updatedEndDate: null,
+    createdStartDate: null,
+    createdEndDate: null,
+    status: [],
+    creator: [],
+  };
+  filterCriteriaTemp.value = { ...filterCriteria.value };
+  applyFilters();
+};
+
+const filteredDynamicLists = computed(() => {
+  return props.dynamicLists.filter((item) => {
+    const matchesListName = filterCriteria.value.listName
+      ? item.name
+          .toLowerCase()
+          .includes(filterCriteria.value.listName.toLowerCase())
+      : true;
+    const matchesSummary = filterCriteria.value.summary
+      ? item.description
+          .toLowerCase()
+          .includes(filterCriteria.value.summary.toLowerCase())
+      : true;
+
+    const matchesUpdatedDate =
+      (!filterCriteria.value.updatedStartDate ||
+        DateTime.fromISO(item.updated_at).startOf('day') >=
+          DateTime.fromISO(filterCriteria.value.updatedStartDate).startOf(
+            'day'
+          )) &&
+      (!filterCriteria.value.updatedEndDate ||
+        DateTime.fromISO(item.updated_at).startOf('day') <=
+          DateTime.fromISO(filterCriteria.value.updatedEndDate).startOf('day'));
+
+    const matchesCreatedDate =
+      (!filterCriteria.value.createdStartDate ||
+        DateTime.fromISO(item.created_at).startOf('day') >=
+          DateTime.fromISO(filterCriteria.value.createdStartDate).startOf(
+            'day'
+          )) &&
+      (!filterCriteria.value.createdEndDate ||
+        DateTime.fromISO(item.created_at).startOf('day') <=
+          DateTime.fromISO(filterCriteria.value.createdEndDate).startOf('day'));
+
+    const matchesCreator = filterCriteria.value.creator.length
+      ? filterCriteria.value.creator.includes(getFullName(item.created_user))
+      : true;
+
+    const matchesStatus = filterCriteria.value.status.length
+      ? filterCriteria.value.status.includes(
+          !item.is_query_ready
+            ? '作成中'
+            : item.suspended_at !== null
+            ? '更新中止'
+            : '作成済み'
+        )
+      : true;
+
+    return (
+      matchesListName &&
+      matchesSummary &&
+      matchesUpdatedDate &&
+      matchesCreatedDate &&
+      matchesCreator &&
+      matchesStatus
+    );
+  });
+});
+
+const hasFilterCriteria = computed(() => {
+  return !!(
+    filterCriteria.value.listName ||
+    filterCriteria.value.summary ||
+    filterCriteria.value.updatedStartDate ||
+    filterCriteria.value.updatedEndDate ||
+    filterCriteria.value.createdStartDate ||
+    filterCriteria.value.createdEndDate ||
+    filterCriteria.value.creator.length > 0 ||
+    filterCriteria.value.status.length > 0
+  );
 });
 </script>
 
