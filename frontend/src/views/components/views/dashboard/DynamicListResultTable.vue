@@ -204,7 +204,7 @@
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/views/composables/main/general/useSds';
 import { DateTime } from 'luxon';
-import { PropType,ref } from 'vue';
+import { PropType, ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
