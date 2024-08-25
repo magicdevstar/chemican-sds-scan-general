@@ -3,7 +3,7 @@
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      :rules="[required]"
+      :rules="[required, isRightEmailAddress, isNotFreeEmailDomain]"
       name="email"
       type="text"
       data-cy="email-input"
@@ -57,7 +57,7 @@
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      :rules="[required, isCompanyName]"
+      :rules="[required, isCompanyName, isMeaningfulCompanyName]"
       name="companyName"
       type="text"
       outlined
@@ -149,8 +149,11 @@ import {
   required,
   phoneNumber,
   isCompanyName,
+  isMeaningfulCompanyName,
   isDepartmentName,
   isPositionName,
+  isRightEmailAddress,
+  isNotFreeEmailDomain,
 } from '@/lib/rule';
 
 export interface SignUpFormData {

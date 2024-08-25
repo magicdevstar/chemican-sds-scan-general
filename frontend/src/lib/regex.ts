@@ -5,6 +5,8 @@ export const patternPassword =
 export const patternNumberAndHyphen = /^[0-9\-]+$/g;
 export const patternNumberAndAlphabetsAndHyphen = /^[0-9a-zA-Z\-]+$/g;
 export const SYMBOL_REGEX = /[!-\/:-@\[-`{-~¥\.]/g;
+export const patternEmailAddress = /^[a-zA-Z0-9_.+-]+@([a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*\.)+[a-zA-Z]{2,}$/;
+export const patternFreeEmailDomain = /^([\w.-]+)@(\[(\d{1,3}\.){3}|(?!hotmail|gmail|googlemail|yahoo|gmx|ymail|outlook|bluewin|protonmail|t\-online|web\.|online\.|aol\.|live\.|docomo|ezweb|softbank|i\.softbank|icloud|ybb|zoho)(([a-zA-Z\d-]+\.)+))([a-zA-Z]{2,63}|\d{1,3})(\]?)$/;
 
 // IPアドレスのバリデーション
 export const ipV4Regex =

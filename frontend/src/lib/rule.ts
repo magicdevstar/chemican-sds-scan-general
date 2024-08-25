@@ -15,6 +15,8 @@ import {
   patternPdfExtension,
   positionNamePattern,
   sqlSelectRegex,
+  patternEmailAddress,
+  patternFreeEmailDomain,
 } from '@/lib/regex';
 
 export const required = (
@@ -39,6 +41,10 @@ export const fileSize = (file) =>
   !file ||
   !(file.size > MAX_FILE_SIZE) ||
   'File size should be less than 10 MB!';
+export const isRightEmailAddress = (value: string): boolean | string =>
+  !!value.match(patternEmailAddress) || 'メールアドレスの入力形式が間違っています。正しいメールアドレスを入力してください。';
+export const isNotFreeEmailDomain = (value: string): boolean | string =>
+  !!value.match(patternFreeEmailDomain) || 'ご入力いただいたメールアドレスは無効です。独自ドメインのメールアドレスを使用してください。';
 export const isRightLengthPassword = (value: string): boolean | string =>
   !!value.match(patternPassword) ||
   '8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)をそれぞれ最低1回以上使用してください';
@@ -80,6 +86,9 @@ export const phoneNumberEn = (value: string): boolean | string => {
 export const isCompanyName = (value: string): boolean | string =>
   !!value.match(companyNamePattern) ||
   '企業名が無効です。企業名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+
+export const isMeaningfulCompanyName = (value: string): boolean | string =>
+  !(value === '-' || value === 'ー' || value === 'なし' || value === '個人') || '「-（ハイフン）」「ー（ハイフン）」「なし」「個人」などの企業名は無効です。正しい企業名を入力してください。';
 
 export const isCompanyNameEn = (value: string): boolean | string =>
   !!value.match(companyNamePattern) ||
