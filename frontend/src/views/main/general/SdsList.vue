@@ -549,8 +549,10 @@
           :is-loading="isLoadingSdses"
           :active-sds="activeSds"
           :selected-sdses="selectedSdses"
+          :is-selected-all-sdses="isSelectedAllSdses"
+          :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
           :toggle-selected-sds="toggleSelectedSds"
-          :toggle-all-selected-sds="toggleAllSelectedSds"
+          :toggle-all-selected-sdses="toggleAllSelectedSdses"
           @showSdsDetail="showSdsDetail"
           @fetchItems="
             doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
@@ -824,10 +826,12 @@ export default defineComponent({
       useDepartmentComposable();
     const [
       selectedSdses,
+      isSelectedAllSdses,
+      isSelectedIndeterminateSdses,
       toggleSelectedSds,
-      toggleAllSelectedSds,
-      resetSelectedSds,
-    ] = useSelectedItemsComposable<Sds>((sds1, sds2) => sds1.uuid === sds2.uuid);
+      toggleAllSelectedSdses,
+      resetSelectedSdses,
+    ] = useSelectedItemsComposable<Sds>(sdses.value, (sds1, sds2) => sds1.uuid === sds2.uuid);
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
 
@@ -1497,7 +1501,7 @@ export default defineComponent({
     };
 
     const applyFilters = async (): Promise<void> => {
-      resetSelectedSds();
+      resetSelectedSdses();
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
@@ -1683,9 +1687,11 @@ export default defineComponent({
       sds,
       sdses,
       selectedSdses,
+      isSelectedAllSdses,
+      isSelectedIndeterminateSdses,
       toggleSelectedSds,
-      toggleAllSelectedSds,
-      resetSelectedSds,
+      toggleAllSelectedSdses,
+      resetSelectedSdses,
       isLoadingSdses,
       isLoadingSds,
       isEditing,

@@ -19,9 +19,9 @@
     >
       <template #header.check>
         <v-simple-checkbox
-          :indeterminate=selectedIndeterminateSdsInPage
-          :value="selectedAllSdsInPage"
-          @input="toggleAllSelected"
+          :indeterminate="isSelectedIndeterminateSdses"
+          :value="isSelectedAllSdses"
+          @input="toggleAllSelectedSdses"
         />
       </template>
 
@@ -357,12 +357,20 @@ const props = defineProps({
     type: Array as PropType<Sds[]>,
     default: () => ([]),
   },
+  isSelectedAllSdses: {
+    type: Boolean,
+    default: false,
+  },
+  isSelectedIndeterminateSdses: {
+    type: Boolean,
+    default: false,
+  },
   toggleSelectedSds: {
     type: Function as PropType<(sds: Sds) => void>,
     required: true,
   },
-  toggleAllSelectedSds: {
-    type: Function as PropType<(check: boolean, sdses: Sds[]) => void>,
+  toggleAllSelectedSdses: {
+    type: Function as PropType<(check: boolean) => void>,
     required: true,
   },
   toggleSort: {
@@ -541,18 +549,6 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
-
-const selectedAllSdsInPage = computed((): boolean => (
-  props.safetyDataSheets.length > 0 && props.safetyDataSheets.every(targetSds => props.selectedSdses.some(sds => sds.uuid === targetSds.uuid))
-));
-
-const selectedIndeterminateSdsInPage = computed((): boolean => (
-  props.safetyDataSheets.length > 0 && !selectedAllSdsInPage.value && props.safetyDataSheets.some(targetSds => props.selectedSdses.some(sds => sds.uuid === targetSds.uuid))
-));
-
-const toggleAllSelected = (check :boolean) => {
-  props.toggleAllSelectedSds(check, props.safetyDataSheets);
-}
 
 const isSelectedSds = (targetUuid: Sds['uuid']) => (
   props.selectedSdses.some(sds => sds.uuid === targetUuid)
