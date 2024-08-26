@@ -201,7 +201,6 @@ const emits = defineEmits<{
 
 const filteredDynamicLists = ref<DynamicList[]>([...props.dynamicLists]);
 const updateFilteredDynamicLists = (dynamicLists) => {
-  console.log('Filtered Dynamic Lists:', dynamicLists);
   filteredDynamicLists.value = dynamicLists;
 };
 
