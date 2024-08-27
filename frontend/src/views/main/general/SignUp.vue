@@ -50,8 +50,8 @@
                     <div class="recaptcha-wrapper">
                       <div
                         class="g-recaptcha"
-                        data-sitekey="6LcxkS8qAAAAAET-ByMgY42YxDZT6J1h-_dL6D36"
-                        data-action="LOGIN"
+                        :data-sitekey="siteKey"
+                        data-action="signup"
                         data-callback="verifyRecaptchaCallback"
                       ></div>
                     </div>
@@ -87,11 +87,11 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 import { useSignUpComposable } from '@/views/composables/main/general/useSignUp';
-import { ref, onMounted } from 'vue';
 
 declare global {
   interface Window {
@@ -101,6 +101,7 @@ declare global {
 
 const checkedTerm = ref(false);
 const isRecaptchaVerified = ref(false);
+const siteKey = ref(process.env.VUE_APP_SITE_KEY);
 
 const {
   isValidForm,
@@ -118,11 +119,9 @@ const {
   submit,
 } = useSignUpComposable();
 
-window.verifyRecaptchaCallback = function (response) {
-  if (response) {
-    recaptchaToken.value = response;
-    isRecaptchaVerified.value = true;
-  }
+window.verifyRecaptchaCallback = (response: string) => {
+  recaptchaToken.value = response;
+  isRecaptchaVerified.value = !!response;
 };
 
 onMounted(() => {
