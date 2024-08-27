@@ -1243,6 +1243,23 @@ proto-plus = [
 protobuf = ">=3.19.5,<3.20.0 || >3.20.0,<3.20.1 || >3.20.1,<4.21.0 || >4.21.0,<4.21.1 || >4.21.1,<4.21.2 || >4.21.2,<4.21.3 || >4.21.3,<4.21.4 || >4.21.4,<4.21.5 || >4.21.5,<5.0.0dev"
 
 [[package]]
+name = "google-cloud-recaptcha-enterprise"
+version = "1.22.0"
+description = "Google Cloud Recaptcha Enterprise API client library"
+optional = false
+python-versions = ">=3.7"
+files = [
+    {file = "google_cloud_recaptcha_enterprise-1.22.0-py2.py3-none-any.whl", hash = "sha256:dd1173b8f22282a22df68a9796d9cdd0b113f34b60b006a8bdf4bcb2f7cdefff"},
+    {file = "google_cloud_recaptcha_enterprise-1.22.0.tar.gz", hash = "sha256:982597a34306de4b5ae7b592aafc9322087ee4abec4940ad0611d32ebc19ed11"},
+]
+
+[package.dependencies]
+google-api-core = {version = ">=1.34.1,<2.0.dev0 || >=2.11.dev0,<3.0.0dev", extras = ["grpc"]}
+google-auth = ">=2.14.1,<2.24.0 || >2.24.0,<2.25.0 || >2.25.0,<3.0.0dev"
+proto-plus = ">=1.22.3,<2.0.0dev"
+protobuf = ">=3.20.2,<4.21.0 || >4.21.0,<4.21.1 || >4.21.1,<4.21.2 || >4.21.2,<4.21.3 || >4.21.3,<4.21.4 || >4.21.4,<4.21.5 || >4.21.5,<6.0.0dev"
+
+[[package]]
 name = "google-cloud-storage"
 version = "2.16.0"
 description = "Google Cloud Storage API client library"
@@ -3561,4 +3578,4 @@ testing = ["big-O", "jaraco.functools", "jaraco.itertools", "more-itertools", "p
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.9.7"
-content-hash = "27b6dd9a593993a196274af00d23bdad2f5b3f696cd07fbc9e6c2b5936396cff"
+content-hash = "e252b9446c606617ed9a1348d5fa7cb79d3bb06594e27fec355bcea808fc3e07"

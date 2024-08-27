@@ -1,5 +1,7 @@
 import os
 import uuid
+import requests
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -25,9 +27,60 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from google.cloud import recaptchaenterprise_v1
+from google.cloud.recaptchaenterprise_v1.types import Assessment
 
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+RECAPTCHA_KEY = os.getenv("RECAPTCHA_SECRET_KEY")
+credentials = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+PROJECT_ID = "sds-scan"
+
+def create_assessment(project_id: str, recaptcha_key: str, token: str, recaptcha_action: str) -> Assessment:
+    """Create an assessment to analyze the risk of a UI action."""
+    client = recaptchaenterprise_v1.RecaptchaEnterpriseServiceClient()
+    # Set the properties of the event to be tracked.
+    event = recaptchaenterprise_v1.Event()
+    event.site_key = recaptcha_key
+    event.token = token
+
+    assessment = recaptchaenterprise_v1.Assessment()
+    assessment.event = event
+
+    project_name = f"projects/{project_id}"
+
+    # Build the assessment request.
+    request = recaptchaenterprise_v1.CreateAssessmentRequest()
+    request.assessment = assessment
+    request.parent = project_name
+
+    response = client.create_assessment(request)
+
+    # Check if the token is valid.
+    if not response.token_properties.valid:
+        logging.error(
+            "The CreateAssessment call failed because the token was invalid for the following reasons: %s",
+            response.token_properties.invalid_reason
+        )
+        return None
+
+    # Check if the expected action was executed.
+    if response.token_properties.action != recaptcha_action:
+        logging.error(
+            "The action attribute in your reCAPTCHA tag does not match the action you are expecting to score"
+        )
+        return None
+    else:
+        # Get the risk score and the reason(s).
+        for reason in response.risk_analysis.reasons:
+            logging.info("Risk reason: %s", reason)
+        logging.info("The reCAPTCHA score for this token is: %s", response.risk_analysis.score)
+
+        # Return the assessment response for further processing if needed
+        return response
 
 
 @router.post("", response_model=schemas.company.CompanyResponse)
@@ -43,8 +96,46 @@ def create_company_with_user(
     password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
+    g_recaptcha_response: str = Body(...),
 ) -> Any:
     try:
+        # Verify the reCAPTCHA response with Google reCAPTCHA Enterprise
+        recaptcha_result = create_assessment(PROJECT_ID, RECAPTCHA_KEY, g_recaptcha_response, "SIGNUP_ACTION")
+
+        logging.info("g_recaptcha_response is value: %s", recaptcha_result)
+
+        if not recaptcha_result:
+            logging.info("Invalid reCAPTCHA. Please try again.")
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid reCAPTCHA. Please try again."},
+            )
+
+        # Check the reCAPTCHA score (e.g., to only proceed with scores above a certain threshold)
+        if recaptcha_result.risk_analysis.score < 0.5:
+            logging.info("reCAPTCHA verification failed. Please try again.")
+            return JSONResponse(
+                status_code=400,
+                content={"message": "reCAPTCHA verification failed. Please try again."},
+            )
+
+        # logging.info("g_recaptcha_response is value: %s", g_recaptcha_response)
+        # recaptcha_verification_response = requests.post(
+        #     "https://www.google.com/recaptcha/api/siteverify",
+        #     data={
+        #         "secret": RECAPTCHA_SECRET_KEY,
+        #         "response": g_recaptcha_response
+        #     }
+        # )
+        # recaptcha_result = recaptcha_verification_response.json()
+        # logging.info("Recaptcha verification response: %s", recaptcha_result)
+
+        # if not recaptcha_result.get("success"):
+        #     return JSONResponse(
+        #         status_code=400,
+        #         content="Invalid reCAPTCHA. Please try again.",
+        #     )
+
         user = crud.user.get_by_email(db, email=email)
         if user:
             return JSONResponse(
