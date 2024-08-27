@@ -9,7 +9,7 @@
             :keyword-list.sync="keywordList"
             :disabled="isLoadingSdses"
             @change="
-              resetSelectedSds(),
+              resetSelectedSdses(),
                 resetPagenation(),
                 doFetchCompanySdses(),
                 doFetchCompanySdsesCountWithCondition()
@@ -21,7 +21,7 @@
             outlined
             :disabled="isLoadingSdses"
             @click="
-              resetSelectedSds(),
+              resetSelectedSdses(),
                 resetPagenation(),
                 doFetchCompanySdses(),
                 doFetchCompanySdsesCountWithCondition()
