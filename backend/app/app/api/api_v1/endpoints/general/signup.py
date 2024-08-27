@@ -39,7 +39,7 @@ def create_company_with_user(
     first_name: str = Body(..., min_length=1, regex=disallow_characters([","])),
     last_name: str = Body(..., min_length=1, regex=disallow_characters([","])),
     middle_name: str = Body(..., regex=disallow_characters([","])),
-    department: str = Body(..., min_length=1, regex=disallow_characters([","])),
+    department: str = Body(..., regex=disallow_characters([","])),
     position: str = Body(..., regex=POSITION_PATTERN),
     phone: str = Body(..., regex=PHONE_NUMBER_PATTERN),
     password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
