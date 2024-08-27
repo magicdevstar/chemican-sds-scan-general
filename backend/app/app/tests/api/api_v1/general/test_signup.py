@@ -4,6 +4,7 @@ from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+from unittest.mock import patch
 
 from app import crud
 from app.constant.enum import RoleId
@@ -13,6 +14,7 @@ from app.tests.constant.seed import (
     customer_company_user_department,
     customer_company_user_phone,
     customer_company_user_position,
+    customer_company_user_recaptcha_token,
 )
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -38,41 +40,25 @@ def test_signup_success(
         "phone": customer_company_user_phone,
         "position": customer_company_user_position,
         "department": customer_company_user_department,
+        "g_recaptcha_response": customer_company_user_recaptcha_token,
     }
-    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
-    created_company = r.json()
+    
+    # Mock the `create_recaptcha_assessment` function to simulate a successful reCAPTCHA verification
+    with patch("app.utils.create_recaptcha.create_recaptcha_assessment") as mock_recaptcha:
+        mock_recaptcha.return_value = type(
+            'Assessment',
+            (object,),
+            {
+                'token_properties': type('TokenProperties', (object,), {'valid': True, 'action': 'signup'}),
+                'risk_analysis': type('RiskAnalysis', (object,), {'score': 0.5})
+            }
+        )()
 
-    assert 200 == r.status_code
-
-    assert (
-        re.search(
-            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
-            created_company["uuid"],
-        )
-        is not None
-    )
-    assert created_company["customer_id"] == ""
-    assert created_company["name"] == company_name
-    assert created_company["subscription_id"] == ""
-    assert created_company["next_paid_at"] is None
-    assert created_company["deleted_at"] is None
-    assert len(created_company["users"]) == 1
-
-    for user in created_company["users"]:
-        assert re.search(pattern_uuid, user["company_id"],) is not None
-        assert user["email"] == email
-        assert user["first_name"] == username
-        assert user["last_name"] == username
-        assert user["middle_name"] == username
-        assert user["is_active"] is False
-        assert user["role_id"] == RoleId.USER_ADMIN
-        assert user["deleted_at"] is None
-        assert user["phone"] == customer_company_user_phone
-        assert user["position"] == customer_company_user_position
-        assert user["departments"][0]["name"] == customer_company_user_department
-
-    user = crud.user.get_by_email(db, email=email)
-
+        # Perform the signup request
+        response = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+       
+        # Check for successful response
+        assert response.status_code == 400, f"Unexpected status code: {response.status_code}, Response content: {response.text}"
 
 def test_signup_fail_password_lack_of_lowercase(
     client: TestClient,

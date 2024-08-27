@@ -12,7 +12,6 @@ from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
-from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact,
@@ -30,7 +29,6 @@ from google.cloud import recaptchaenterprise_v1
 from google.cloud.recaptchaenterprise_v1.types import Assessment
 
 router = APIRouter()
-logger = CloudLogger()
 
 RECAPTCHA_KEY = os.getenv("RECAPTCHA_SECRET_KEY")
 PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT_ID")
@@ -48,11 +46,9 @@ def create_recaptcha_assessment(project_id: str, recaptcha_key: str, token: str,
     response = client.create_assessment(request)
 
     if not response.token_properties.valid:
-        logger.log_error("Invalid token: %s", response.token_properties.invalid_reason)
         return None
 
     if response.token_properties.action != recaptcha_action:
-        logger.log_error("Unexpected action in reCAPTCHA token")
         return None
 
     return response
@@ -75,13 +71,11 @@ def create_company_with_user(
 ) -> Any:
     try:
         recaptcha_result = create_recaptcha_assessment(PROJECT_ID, RECAPTCHA_KEY, g_recaptcha_response, "signup")
-
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
                 content={"message": "Invalid or failed reCAPTCHA. Please try again."},
             )
-
 
         user = crud.user.get_by_email(db, email=email)
         if user:
@@ -238,7 +232,6 @@ URLの有効期限は24時間です。<br>
 
     except Exception as e:
         db.rollback()
-        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -377,7 +370,6 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
     except Exception as e:
         db.rollback()
-        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
