@@ -39,7 +39,12 @@
             <v-btn color="cancel" text @click="dialog = false">
               キャンセル
             </v-btn>
-            <v-btn color="primary" text @click="createCompanyTag">
+            <v-btn
+              color="primary"
+              text
+              :disabled="!newTagForm.name"
+              @click="createCompanyTag"
+            >
               作成する
             </v-btn>
           </v-card-actions>

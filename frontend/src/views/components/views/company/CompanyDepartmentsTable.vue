@@ -53,7 +53,7 @@
                     >
                       <v-text-field
                         :value="updateDepartmentForm.name"
-                        :rules="[required, isDepartmentName]"
+                        :rules="[required, isDepartmentName, hasNoComma]"
                         name="name"
                         label="部署名"
                         type="text"
@@ -149,7 +149,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { isDepartmentName, required } from '@/lib/rule';
+import { hasNoComma, isDepartmentName, required } from '@/lib/rule';
 import { Department } from '@/interfaces/model/general/department';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';

@@ -17,7 +17,7 @@
       <v-col cols="4">
         <v-text-field
           v-model="localUserForm.lastName"
-          :rules="[required]"
+          :rules="[required, hasNoComma]"
           label="姓"
           name="lastName"
           type="text"
@@ -28,7 +28,7 @@
       <v-col cols="4">
         <v-text-field
           v-model="localUserForm.firstName"
-          :rules="[required]"
+          :rules="[required, hasNoComma]"
           label="名"
           name="firstName"
           type="text"
@@ -39,6 +39,7 @@
       <v-col cols="4">
         <v-text-field
           v-model="localUserForm.middleName"
+          :rules="[hasNoComma]"
           label="ミドルネーム"
           name="middleName"
           type="text"
@@ -168,7 +169,7 @@ import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { roleList } from '@/lib/formItem';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { required, phoneNumber, isPositionName } from '@/lib/rule';
+import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps<{
