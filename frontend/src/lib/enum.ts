@@ -1255,9 +1255,9 @@ export class RegulationId {
   );
   static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(
     200020042,
-    '変異原性が認められた新規化学物質（第57条の3第1項）',
-    '変異原性が認められた新規化学物質（第57条の3第1項）',
-    '変異原性が認められた新規化学物質（第57条の3第1項）',
+    '事業者が行うべき調査等（第57条の3第1項）',
+    '事業者が行うべき調査等（第57条の3第1項）',
+    '事業者が行うべき調査等（第57条の3第1項）',
     100020000
   );
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 =
