@@ -60,7 +60,7 @@ def update_user_me(
         if is_subscribe is not None:
             user_in.is_subscribe = is_subscribe
         if is_authenticator is not None:
-            user_in.is_autheticator = is_authenticator
+            user_in.is_authenticator = is_authenticator
         if is_sms is not None:
             user_in.is_sms = is_sms
         if is_email is not None:
