@@ -276,6 +276,9 @@ def update_company_user(
             company_id=user.company_id,
             is_active=user.is_active,
             is_subscribe=user.is_subscribe,
+            is_authenticator=user.is_authenticator,
+            is_sms=user.is_sms,
+            is_email=user.is_email,
             email=user.email,
         )
 

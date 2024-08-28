@@ -268,6 +268,9 @@ def activate_user(
             position=user.position,
             phone=user.phone,
             is_subscribe=user.is_subscribe,
+            is_authenticator=user.is_authenticator,
+            is_sms=user.is_sms,
+            is_email=user.is_email
         )
         user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
 

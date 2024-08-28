@@ -52,6 +52,9 @@ class UserResponse(UserBase):
     role: Optional[RoleResponse] = None
     is_active: bool
     is_subscribe: bool
+    is_authenticator: bool
+    is_sms: bool
+    is_email: bool
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
@@ -71,6 +74,9 @@ class UserUpdate(UserBase):
     company_id: str
     is_active: bool
     is_subscribe: bool
+    is_autheticator: bool
+    is_sms: bool
+    is_email: bool
     deleted_at: Optional[datetime] = None
 
 

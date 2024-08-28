@@ -30,6 +30,9 @@ def update_user_me(
     position: str = Body(default="", regex=POSITION_PATTERN),
     phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
     is_subscribe: bool = Body(None),
+    is_authenticator: bool = Body(None),
+    is_sms: bool = Body(None),
+    is_email: bool = Body(None),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
@@ -54,6 +57,12 @@ def update_user_me(
             user_in.phone = phone
         if is_subscribe is not None:
             user_in.is_subscribe = is_subscribe
+        if is_authenticator is not None:
+            user_in.is_autheticator = is_authenticator
+        if is_sms is not None:
+            user_in.is_sms = is_sms
+        if is_email is not None:
+            user_in.is_email = is_email
 
         company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
