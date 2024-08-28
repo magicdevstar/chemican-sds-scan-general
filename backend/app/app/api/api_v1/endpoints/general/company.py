@@ -17,7 +17,7 @@ from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
-from app.plugin.slack import sendSlackNotification
+from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate
@@ -649,46 +649,58 @@ async def post_sdses(
                 ]
                 crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
-        contact = api_search_contact_by_email(current_user.email)
-        contact_exists = contact.total > 0
 
-        if contact_exists:
-            contact_id = contact.results[0].id
-            contact = api_update_contact_status(
-                contact_id=contact_id, status="OPEN"
-            )
-            hubspot_url = (
-                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-            )
-        else:
-            service_name = "無料プラン"
-            contact = create_new_contact(
-                mail=current_user.email,
-                company=company.name,
-                phone=current_user.phone,
-                firstname=current_user.first_name,
-                lastname=current_user.last_name,
-                position=current_user.position,
-                department="".join([d.name for d in company_departments]),
-                service_name=service_name,
-            )
-
-            if contact is None:
-                hubspot_url = "Error：詳細を確認してください"
-            else:
-                contact_id = contact.id
+        hubspot_url = "Error：詳細を確認してください"
+        # HubSpot関連処理（業務エラーにしない）
+        try:
+            contact = api_search_contact_by_email(current_user.email)
+            contact_exists = contact.total > 0
+            if contact_exists:
+                contact_id = contact.results[0].id
                 contact = api_update_contact_status(
                     contact_id=contact_id, status="OPEN"
                 )
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
+            else:
+                service_name = "無料プラン"
+                contact = create_new_contact(
+                    mail=current_user.email,
+                    company=company.name,
+                    phone=current_user.phone,
+                    firstname=current_user.first_name,
+                    lastname=current_user.last_name,
+                    position=current_user.position,
+                    department="".join([d.name for d in company_departments]),
+                    service_name=service_name,
+                )
 
-        text = f"SDSがアップロードされました企業名: {company.name}契約プラン: {PlanId(company.plan_id).to_string()}アップロードした件数: {len(sds_list)}件氏名: {current_user.last_name + current_user.first_name}Hubspot URL: {hubspot_url}"  # noqa
+                if contact is not None:
+                    contact_id = contact.id
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="OPEN"
+                    )
+                    hubspot_url = (
+                        f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                    )
+        except:
+            sendError(
+                url=settings.SLACK_WEBHOOK_URL_SDS,
+                text=(
+                    f"HubSpot APIの呼び出しに失敗しました"
+                    + "\n処理: SDSアップロード"
+                    + f"\n企業名: {company.name}"
+                    + f"\n企業ID: {company.uuid}"
+                    + f"\nSDS IDs: {', '.join([sds.uuid for sds in sdses])}"
+                ),
+        )
+
+        text = f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
 
         # 無料プランの場合はアップロードされたSDSを通知する
         if company.plan_id == PlanId.FREE:
-            text += "アップロードされたSDS:"
+            text += "\nアップロードされたSDS:"
             for sds in sdses:
                 text += f"  - {sds.name}"
 
