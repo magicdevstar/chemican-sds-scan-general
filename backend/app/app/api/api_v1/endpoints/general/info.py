@@ -11,6 +11,7 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
+from app.utils.create_recaptcha import create_recaptcha_assessment
 from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -30,6 +31,7 @@ def send_document(
     phone: str = Body(...),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
+    g_recaptcha_response: str = Body(...),
 ) -> Any:
     """
     Form:
@@ -42,6 +44,13 @@ def send_document(
     """
 
     try:
+        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "download")
+        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+            )
+
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
 

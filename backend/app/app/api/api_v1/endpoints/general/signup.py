@@ -20,39 +20,14 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
+from app.utils.create_recaptcha import create_recaptcha_assessment
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from google.cloud import recaptchaenterprise_v1
-from google.cloud.recaptchaenterprise_v1.types import Assessment
 
 router = APIRouter()
-
-RECAPTCHA_KEY = os.getenv("RECAPTCHA_SECRET_KEY")
-PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT_ID")
-
-def create_recaptcha_assessment(project_id: str, recaptcha_key: str, token: str, recaptcha_action: str) -> Assessment:
-    """Create a recaptcha assessment to analyze the risk of a UI action."""
-    client = recaptchaenterprise_v1.RecaptchaEnterpriseServiceClient()
-    event = recaptchaenterprise_v1.Event(site_key=recaptcha_key, token=token)
-    assessment = recaptchaenterprise_v1.Assessment(event=event)
-    project_name = f"projects/{project_id}"
-
-    request = recaptchaenterprise_v1.CreateAssessmentRequest(
-        parent=project_name, assessment=assessment
-    )
-    response = client.create_assessment(request)
-
-    if not response.token_properties.valid:
-        return None
-
-    if response.token_properties.action != recaptcha_action:
-        return None
-
-    return response
-
 
 @router.post("", response_model=schemas.company.CompanyResponse)
 def create_company_with_user(
@@ -70,7 +45,7 @@ def create_company_with_user(
     g_recaptcha_response: str = Body(...),
 ) -> Any:
     try:
-        recaptcha_result = create_recaptcha_assessment(PROJECT_ID, RECAPTCHA_KEY, g_recaptcha_response, "signup")
+        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
