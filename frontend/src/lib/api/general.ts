@@ -343,7 +343,8 @@ export const generalApi = {
   async getCompanySdsesExport(
     token: string,
     companyId: string,
-    exportType: 'normal' | 'simple',
+    exportType: 'normal' | 'csv' | 'simple',
+    exportFormat: 'sds' | 'product' | 'chemical' | undefined,
     exportCharacterCode: 'utf-8' | 'shift-jis',
     statusIdList: Array<number>,
     sdsUuidList?: Array<string>
@@ -353,6 +354,7 @@ export const generalApi = {
         status_id_list: statusIdList,
         sds_uuid_list: sdsUuidList,
         export_type: exportType,
+        export_format: exportFormat,
         character_code: exportCharacterCode,
       },
       { indices: false }

@@ -46,13 +46,28 @@
               @change="updateExportType"
             >
               <v-radio value="normal" label="通常エクスポート"></v-radio>
+              <v-radio value="csv" label="通常CSVエクスポート"></v-radio>
               <v-radio
+                class="mt-2"
                 value="simple"
                 label="CREATE SIMPLEエクスポート"
               ></v-radio>
             </v-radio-group>
           </div>
-          <div v-if="exportType === 'simple'">
+          <div v-if="exportType === 'csv'">
+            <p class="mb-0 font-weight-bold">エクスポート形式</p>
+            <v-radio-group
+              row
+              :value="exportFormat"
+              class="mt-0 d-flex ga-2"
+              @change="updateExportFormat"
+            >
+              <v-radio value="sds" label="SDS単位"></v-radio>
+              <v-radio value="product" label="製品単位"></v-radio>
+              <v-radio value="chemical" label="化学物質単位"></v-radio>
+            </v-radio-group>
+          </div>
+          <div v-if="exportType === 'csv' || exportType === 'simple'">
             <p class="mb-0 font-weight-bold">エクスポート文字コード</p>
             <v-radio-group
               row
@@ -106,7 +121,8 @@ import { StatusId } from '@/lib/enum';
 import { SdsTable } from '@/views/composables/main/general/useSds';
 
 type ExportTarget = 'all' | 'selected';
-type ExportType = 'normal' | 'simple';
+type ExportType = 'normal' | 'csv' | 'simple';
+type ExportFormat = 'sds' | 'product' | 'chemical';
 type ExportCharacterCode = 'utf-8' | 'shift-jis';
 
 const props = defineProps({
@@ -132,6 +148,7 @@ const emits = defineEmits<{
 
 const exportTarget = ref<ExportTarget>();
 const exportType = ref<ExportType>();
+const exportFormat = ref<ExportFormat>();
 const exportCharacterCode = ref<ExportCharacterCode>('utf-8');
 
 const updateExportTarget = (e: ExportTarget): void => {
@@ -139,8 +156,13 @@ const updateExportTarget = (e: ExportTarget): void => {
 };
 const updateExportType = (e: ExportType): void => {
   exportType.value = e;
+  // エクスポート種別を切り替えたら、形式と文字コードは一旦リセット
+  exportFormat.value = undefined;
+  exportCharacterCode.value = 'utf-8';
 };
-
+const updateExportFormat = (e: ExportFormat): void => {
+  exportFormat.value = e;
+};
 const updateExportCharacterCode = (e: ExportCharacterCode): void => {
   exportCharacterCode.value = e;
 };
@@ -148,6 +170,7 @@ const updateExportCharacterCode = (e: ExportCharacterCode): void => {
 const exportSelectedSds = async (
   exportTarget: ExportTarget,
   exportType: ExportType,
+  exportFormat: ExportFormat | undefined,
   exportCharacterCode: ExportCharacterCode
 ): Promise<void> => {
   emits('update:isExporting', true);
@@ -158,6 +181,7 @@ const exportSelectedSds = async (
   const res = await dispatchGetCompanySdsesAsExcel(store, {
     companyId: store.state.main.company.uuid,
     exportType: exportType,
+    exportFormat: exportFormat,
     exportCharacterCode: exportCharacterCode,
     statusIdList: [StatusId.SECOND_CHECK_DONE.value],
     sdsUuidList,
@@ -172,7 +196,7 @@ const exportSelectedSds = async (
   emits('update:isExporting', false);
 };
 
-const handleExportAction = () => {
+const handleExportAction = async () => {
   if (!exportTarget.value) {
     commitAddNotification(store, {
       content: 'エクスポート対象を指定してください',
@@ -187,18 +211,37 @@ const handleExportAction = () => {
     });
     return;
   }
-  if (exportType.value === 'simple' && !exportCharacterCode.value) {
+  if (exportType.value === 'csv' && !exportFormat.value) {
+    commitAddNotification(store, {
+      content: 'エクスポート形式を指定してください',
+      color: 'error',
+    });
+    return;
+  }
+  if (
+    (exportType.value === 'csv' || exportType.value === 'simple') &&
+    !exportCharacterCode.value
+  ) {
     commitAddNotification(store, {
       content: 'エクスポート文字コードを指定してください',
       color: 'error',
     });
     return;
   }
-  exportSelectedSds(
-    exportTarget.value,
-    exportType.value,
-    exportCharacterCode.value
-  );
+  try {
+    await exportSelectedSds(
+      exportTarget.value,
+      exportType.value,
+      exportFormat.value,
+      exportCharacterCode.value
+    );
+  } catch (e) {
+    commitAddNotification(store, {
+      content: (e as Error).message,
+      color: 'error',
+    });
+    return;
+  }
   emits('closeDialog');
   exportTarget.value = undefined;
   exportType.value = undefined;

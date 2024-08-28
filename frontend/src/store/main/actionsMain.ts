@@ -959,17 +959,25 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      exportType: 'normal' | 'simple';
+      exportType: 'normal' | 'csv' | 'simple';
+      exportFormat: 'sds' | 'product' | 'chemical' | undefined;
       exportCharacterCode: 'utf-8' | 'shift-jis';
       statusIdList: Array<number>;
       sdsUuidList?: Array<string>;
     }
   ) {
+    if (payload.exportType === 'csv') {
+      if (!payload.exportFormat) {
+        throw new Error('エクスポート単位が設定されていません');
+      }
+    }
+
     try {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
         payload.exportType,
+        payload.exportFormat,
         payload.exportCharacterCode,
         payload.statusIdList,
         payload.sdsUuidList
