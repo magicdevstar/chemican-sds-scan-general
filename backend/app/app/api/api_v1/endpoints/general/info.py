@@ -181,6 +181,7 @@ def send_document(
     phone: str = Body(...),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
+    g_recaptcha_response: str = Body(...),
 ) -> Any:
     """
     Form:
@@ -193,6 +194,13 @@ def send_document(
     """
 
     try:
+        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "download")
+        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+            )
+
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
 
