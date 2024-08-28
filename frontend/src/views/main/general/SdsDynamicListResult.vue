@@ -1053,19 +1053,19 @@ export default defineComponent({
     });
 
     const hasNextSds = computed((): boolean => {
-      return currentIndex.value < sdses.value.length - 1;
+      return currentIndex.value < companyFiles.value.length - 1;
     });
 
     const showPrevSds = async (): Promise<void> => {
       const index = currentIndex.value - 1;
 
-      showSdsDetail(sdses.value[index], index);
+      showSdsDetail(companyFiles.value[index], index);
     };
 
     const showNextSds = async (): Promise<void> => {
       const index = currentIndex.value + 1;
 
-      showSdsDetail(sdses.value[index], index);
+      showSdsDetail(companyFiles.value[index], index);
     };
 
     const resetPagenation = (): void => {
