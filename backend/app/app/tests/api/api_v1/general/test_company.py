@@ -245,11 +245,16 @@ def test_get_company_sdses_fail_with_keyword(
 @pytest.mark.parametrize(
     ["role_id", "name", "phone", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, "", "+81309876543", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param(RoleId.USER_EDITOR, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, "株式会社ABC", "+81309876543", status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "+81309876543",
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, "", "+81309876543",
+                     status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, "株式会社ABC", "",
+                     status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param(RoleId.USER_EDITOR, "株式会社ABC", "+81309876543",
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, "株式会社ABC", "+81309876543",
+                     status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company(
@@ -282,15 +287,15 @@ def test_update_company(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -421,37 +426,72 @@ def test_post_sds_get_signed_url_fail_with_storage_api(
 @pytest.mark.parametrize(
     ["role_id", "plan_id", "current_sds_amount", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 9, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 10, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100, 99, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100, 100, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300, 299, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300, 300, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500, 499, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500, 500, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000, 999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000, 1000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500, 2499, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500, 2500, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000, 3999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000, 4000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000, 4999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000, 5000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500, 7499, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500, 7500, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000, 9999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000, 10000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000, 19999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000, 20000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000, 29999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000, 30000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000, 39999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000, 40000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000, 49999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000, 50000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 9,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 10,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100,
+                     99, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100, 100,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_250,
+                     249, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_250, 250,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300,
+                     299, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300, 300,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500,
+                     499, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500, 500,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000,
+                     999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000, 1000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500,
+                     2499, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500, 2500,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000,
+                     3999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000, 4000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000,
+                     4999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000, 5000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500,
+                     7499, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500, 7500,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000,
+                     9999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000, 10000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000,
+                     19999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000, 20000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000,
+                     29999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000, 30000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000,
+                     39999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000, 40000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000,
+                     49999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000, 50000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED,
+                     10000000, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED,
+                     10000000, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED,
+                     10000000, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_post_sds_get_signed_url(
@@ -494,15 +534,15 @@ def test_post_sds_get_signed_url(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -541,37 +581,72 @@ def test_post_sds_get_signed_url(
 @pytest.mark.parametrize(
     ["role_id", "plan_id", "current_sds_amount", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 9, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 10, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100, 99, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100, 100, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300, 299, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300, 300, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500, 499, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500, 500, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000, 999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000, 1000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500, 2499, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500, 2500, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000, 3999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000, 4000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000, 4999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000, 5000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500, 7499, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500, 7500, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000, 9999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000, 10000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000, 19999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000, 20000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000, 29999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000, 30000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000, 39999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000, 40000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000, 49999, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000, 50000, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED, 10000000, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 9,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 10,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100,
+                     99, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_100, 100,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_250,
+                     249, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_250, 250,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300,
+                     299, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_300, 300,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500,
+                     499, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_500, 500,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000,
+                     999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_1000, 1000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500,
+                     2499, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_2500, 2500,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000,
+                     3999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_4000, 4000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000,
+                     4999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_5000, 5000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500,
+                     7499, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_7500, 7500,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000,
+                     9999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_10000, 10000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000,
+                     19999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_20000, 20000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000,
+                     29999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_30000, 30000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000,
+                     39999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_40000, 40000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000,
+                     49999, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_50000, 50000,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED,
+                     10000000, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED,
+                     10000000, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED,
+                     10000000, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_post_sds(
@@ -637,15 +712,15 @@ def test_post_sds(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -744,8 +819,8 @@ def test_post_sds(
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
     ]
 )
 def test_post_sds_with_other_department(
@@ -792,7 +867,8 @@ def test_post_sds_with_other_department(
         company_id=company.uuid,
         role_id=role_id
     )
-    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+    other_department = create_department_v2(
+        db=db, company_id=company.uuid, name="他部署")
 
     sds_uuid = str(uuid.uuid4())
     filename = "sample_ja.pdf"
@@ -810,9 +886,11 @@ def test_post_sds_with_other_department(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses",  # noqa
         headers=user_info["token_headers"],
-        json={"sds_list": [sds], "department_id_list": [other_department.uuid]},
+        json={"sds_list": [sds], "department_id_list": [
+            other_department.uuid]},
     )
     assert r.status_code == expected_status
+
 
 def test_get_company_sds_data_success(
     client: TestClient,
@@ -1073,8 +1151,8 @@ def test_update_company_sdses_success(
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
     ]
 )
 def test_update_company_sdses_with_other_department(
@@ -1093,7 +1171,8 @@ def test_update_company_sdses_with_other_department(
         role_id=role_id,
     )
     sds = create_sds_v2(db=db, company=company, user=user_info["user"])
-    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+    other_department = create_department_v2(
+        db=db, company_id=company.uuid, name="他部署")
 
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses",
@@ -1106,21 +1185,33 @@ def test_update_company_sdses_with_other_department(
     )
     assert r.status_code == expected_status
 
+
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["role_id", "status_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, StatusId.UPLOADING, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.ASSORT, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.ASSORT_DONE, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_DONE, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_PROCESSING, status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_DONE, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.ERROR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, StatusId.ERROR_RECONFIRMATION, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, StatusId.SECOND_CHECK_DONE, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, StatusId.SECOND_CHECK_DONE, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.UPLOADING,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.ASSORT,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.ASSORT_DONE,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_PROCESSING,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.FIRST_CHECK_DONE,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_PROCESSING,
+                     status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.SECOND_CHECK_DONE,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.ERROR,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, StatusId.ERROR_RECONFIRMATION,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, StatusId.SECOND_CHECK_DONE,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, StatusId.SECOND_CHECK_DONE,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -1151,15 +1242,15 @@ def test_delete_company_sdses(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1468,7 +1559,8 @@ def test_delete_company_sdses(
 @pytest.mark.parametrize(
     ["name", "phone", "expected_status"],
     [
-      pytest.param("株式会社ABC", "+81309876543", status.HTTP_200_OK, id="success"),
+        pytest.param("株式会社ABC", "+81309876543",
+                     status.HTTP_200_OK, id="success"),
     ],
 )
 def test_update_company_sds(
@@ -1500,15 +1592,15 @@ def test_update_company_sds(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_ADMIN,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1791,7 +1883,6 @@ def test_update_company_sds(
         ),
     )
     sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
-
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
@@ -2690,11 +2781,12 @@ def test_update_company_sds_fail_with_other_company_user(
 
     assert r.status_code == 403
 
+
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_400_BAD_REQUEST),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK),
     ]
 )
 def test_update_company_sds_with_other_department(
@@ -2713,7 +2805,8 @@ def test_update_company_sds_with_other_department(
         role_id=role_id,
     )
     sds = create_sds_v2(db=db, company=company, user=user_info["user"])
-    other_department = create_department_v2(db=db, company_id=company.uuid, name="他部署")
+    other_department = create_department_v2(
+        db=db, company_id=company.uuid, name="他部署")
 
     data = {
         "name": sds.name,
@@ -2923,12 +3016,17 @@ def test_get_company_whitelist_ips_fail(
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
-    ["role_id", "request_ip_address", "exist_ip_address", "create_ip_address", "expected_status"],
+    ["role_id", "request_ip_address", "exist_ip_address",
+        "create_ip_address", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_400_BAD_REQUEST, id="fail_with_duplication"),
-      pytest.param(RoleId.USER_EDITOR, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, "1.1.1.1", "1.1.1.1", "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1",
+                     "127.0.0.1", status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1", "1.1.1.1",
+                     status.HTTP_400_BAD_REQUEST, id="fail_with_duplication"),
+        pytest.param(RoleId.USER_EDITOR, "1.1.1.1", "1.1.1.1",
+                     "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, "1.1.1.1", "1.1.1.1",
+                     "127.0.0.1", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_whitelist_ip(
@@ -2960,15 +3058,15 @@ def test_create_company_whitelist_ip(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3012,11 +3110,15 @@ def test_create_company_whitelist_ip(
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
-    ["role_id", "request_ip_address", "exist_ip_address", "delete_ip_address", "expected_status"],
+    ["role_id", "request_ip_address", "exist_ip_address",
+        "delete_ip_address", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, "1.1.1.1", "1.1.1.1", "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, "1.1.1.1", "1.1.1.1",
+                     "1.1.1.1", status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, "1.1.1.1", "1.1.1.1",
+                     "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, "1.1.1.1", "1.1.1.1",
+                     "1.1.1.1", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_whitelist_ip(
@@ -3048,15 +3150,15 @@ def test_delete_company_whitelist_ip(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3096,9 +3198,9 @@ def test_delete_company_whitelist_ip(
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_company_sds_export(
@@ -3133,15 +3235,15 @@ def test_get_company_sds_export(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3160,13 +3262,14 @@ def test_get_company_sds_export(
     )
     assert r.status_code == expected_status
 
+
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_tag(
@@ -3182,15 +3285,15 @@ def test_create_company_tag(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=create_company.uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3215,9 +3318,11 @@ def test_create_company_tag(
     assert r.status_code == expected_status
     if (r.status_code == 200):
         created_tag = r.json()
-        tag = crud.tag.get_by_name(db=db, name=data["name"], company_id=create_company.uuid)
+        tag = crud.tag.get_by_name(
+            db=db, name=data["name"], company_id=create_company.uuid)
         assert tag
         assert tag.name == created_tag["name"]
+
 
 def test_get_company_tag(
     client: TestClient,
@@ -3244,12 +3349,13 @@ def test_get_company_tag(
         assert tag['name'] == str(i)
         i += 1
 
+
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
     ],
 )
 def test_delete_company_tag(
@@ -3279,24 +3385,24 @@ def test_delete_company_tag(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     db.flush()
     data = schemas.tag.TagCreate(
-        company_id = str(create_company.uuid),
-        name = str(customer_company_other_tag_name),
-        color = 0
+        company_id=str(create_company.uuid),
+        name=str(customer_company_other_tag_name),
+        color=0
     )
 
     tag = crud.tag.create(db=db, obj_in=data)
@@ -3314,13 +3420,14 @@ def test_delete_company_tag(
     response = r.json()
     assert r.status_code == expected_status
 
+
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_put_company_tag(
@@ -3352,24 +3459,24 @@ def test_put_company_tag(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     db.flush()
     data = schemas.tag.TagCreate(
-        company_id = str(create_company.uuid),
-        name = str(customer_company_other_tag_name),
-        color = 0,
+        company_id=str(create_company.uuid),
+        name=str(customer_company_other_tag_name),
+        color=0,
     )
 
     tag = crud.tag.create(db=db, obj_in=data)
@@ -3383,18 +3490,19 @@ def test_put_company_tag(
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
         headers={"Authorization": f"Bearer {access_token}"},
-        json = data.dict(),
+        json=data.dict(),
     )
     response = r.json()
     assert r.status_code == expected_status
+
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_company_sds_create_simple_export(
@@ -3429,15 +3537,15 @@ def test_get_company_sds_create_simple_export(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

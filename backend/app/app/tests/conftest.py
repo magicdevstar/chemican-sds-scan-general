@@ -240,8 +240,8 @@ def create_superuser(db: Session, worker_id):
 
     user_in = schemas.AdminUserCreate(
         uuid=super_user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -255,8 +255,8 @@ def create_superuser(db: Session, worker_id):
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -293,8 +293,8 @@ def create_expired_unactivated_user(db: Session, worker_id):
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=settings.FIRST_SUPERUSER,
         password="password",
@@ -337,8 +337,8 @@ def create_halfways_unactivated_user(db: Session, worker_id):
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=settings.FIRST_SUPERUSER,
         password="password",
@@ -381,8 +381,8 @@ def create_recent_unactivated_user(db: Session, worker_id):
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=settings.FIRST_SUPERUSER,
         password="password",

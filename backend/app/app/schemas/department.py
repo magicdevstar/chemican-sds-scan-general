@@ -4,25 +4,22 @@ from pydantic import Field
 from typing import Optional
 
 from app.schemas.base import BaseSchema
+from app.utils.regex import disallow_characters
 
 
 class DepartmentBase(BaseSchema):
     uuid: str
     company_id: str
-    name: str
+    name: str = Field(..., min_length=1, regex=disallow_characters([","]))
     deleted_at: Optional[datetime] = None
 
 
 class DepartmentCreate(DepartmentBase):
     uuid: Optional[str] = None
-    company_id: str
-    name: str
 
 
 class DepartmentUpdate(DepartmentBase):
-    uuid: str
-    company_id: str
-    name: str
+    pass
 
 
 class DepartmentResponse(DepartmentBase):
