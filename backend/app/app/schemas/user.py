@@ -74,7 +74,7 @@ class UserUpdate(UserBase):
     company_id: str
     is_active: bool
     is_subscribe: bool
-    is_autheticator: bool
+    is_authenticator: bool
     is_sms: bool
     is_email: bool
     deleted_at: Optional[datetime] = None
