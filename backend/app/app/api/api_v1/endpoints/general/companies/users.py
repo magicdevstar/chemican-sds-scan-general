@@ -1,11 +1,13 @@
 import datetime
 import os
 import uuid
+
 from typing import Any, List
 
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
+from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.models.user import User
@@ -21,6 +23,8 @@ from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+
+from app.utils.regex import disallow_characters
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -51,13 +55,13 @@ def create_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    first_name: str = Body(""),
-    last_name: str = Body(""),
-    middle_name: str = Body(""),
+    first_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    last_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    middle_name: str = Body(default="", regex=disallow_characters([","])),
     email: EmailStr = Body(None),
     departments: List[str] = Body([]),
-    position: str = Body(""),
-    phone: str = Body(""),
+    position: str = Body(default="", regex=POSITION_PATTERN),
+    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
     role_id: int = Body(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
@@ -271,11 +275,11 @@ def update_company_user(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
-    first_name: str = Body(..., min_length=1),
-    last_name: str = Body(..., min_length=1),
-    middle_name: str = Body(default=None),
-    position: str = Body(""),
-    phone: str = Body(""),
+    first_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    last_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
+    middle_name: str = Body(default="", regex=disallow_characters([","])),
+    position: str = Body(default="", regex=POSITION_PATTERN),
+    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
     department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),

@@ -287,15 +287,15 @@ def test_update_company(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -534,15 +534,15 @@ def test_post_sds_get_signed_url(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -712,15 +712,15 @@ def test_post_sds(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1242,15 +1242,15 @@ def test_delete_company_sdses(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -1592,15 +1592,15 @@ def test_update_company_sds(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_ADMIN,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3058,15 +3058,15 @@ def test_create_company_whitelist_ip(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3150,15 +3150,15 @@ def test_delete_company_whitelist_ip(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3235,15 +3235,15 @@ def test_get_company_sds_export(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3285,15 +3285,15 @@ def test_create_company_tag(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=create_company.uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3385,15 +3385,15 @@ def test_delete_company_tag(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3459,15 +3459,15 @@ def test_put_company_tag(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -3537,15 +3537,15 @@ def test_get_company_sds_create_simple_export(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841

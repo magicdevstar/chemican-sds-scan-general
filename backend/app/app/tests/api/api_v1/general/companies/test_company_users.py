@@ -1,16 +1,12 @@
-import base64
 import re
-import time
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
-from app import crud, models, schemas
+from app import crud, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import (LanguageId, PlanId, RoleId,
-                               Section2GHSCategoryId, Section2GHSItemId,
-                               StatusId)
+from app.constant.enum import (PlanId, RoleId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
@@ -22,6 +18,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
 from app.tests.utils.utils import random_email
+from app.tests.utils.company import create_company_v2, create_user_v2
 
 
 def test_get_company_user_success(
@@ -112,15 +109,15 @@ def test_delete_company_user_success(
     user1_uuid = str(uuid.uuid4())
     user1_in = schemas.UserCreate(
         uuid=user1_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user1_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user1_in)  # noqa: F841
@@ -129,15 +126,15 @@ def test_delete_company_user_success(
     user2_uuid = str(uuid.uuid4())
     user2_in = schemas.UserCreate(
         uuid=user2_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user2_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_VIEWER,
         phone="03-1111-1111",
-        position="-",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user2_in)  # noqa: F841
@@ -237,15 +234,15 @@ def test_create_company_user(
     user_uuid = str(uuid.uuid4())
     user_in = schemas.UserCreate(
         uuid=user_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=creator_role_id,
-        phone="03-1111-1111",
-        position="-",
+        phone="+81311111111",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user_in)  # noqa: F841
@@ -302,6 +299,59 @@ def test_create_company_user(
         for department in user["departments"]:
             assert department["uuid"] == department_id
             assert department["name"] == "開発部門"
+
+
+@pytest.mark.parametrize(
+    ["first_name", "last_name", "middle_name", "email", "phone", "position"],
+    [
+        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", id="email is empty"),
+        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", id="email is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", id="position is invalid"),
+    ],
+)
+def test_create_company_user_validation_fail(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    first_name,
+    last_name,
+    middle_name,
+    email,
+    phone,
+    position,
+):
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+
+    data = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "middle_name": middle_name,
+        "email": email,
+        "phone": phone,
+        "position": position,
+        "departments": [],
+        "role_id": RoleId.USER_VIEWER,
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users",  # noqa
+        headers=user_info["token_headers"],
+        json=data,
+    )
+    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
 def test_create_company_user_fail_when_other_company_user_try(
@@ -365,7 +415,7 @@ def test_update_company_user(
     company_in = schemas.CompanyCreate(
         name="株式会社ケミカン",
         customer_id="",
-        phone="03-1111-1111",
+        phone="+81311111111",
         uuid=company_uuid,
         next_paid_at=None,
         plan_id=PlanId.PAID_UNLIMITED,
@@ -386,15 +436,15 @@ def test_update_company_user(
     user1_uuid = str(uuid.uuid4())
     user1_in = schemas.UserCreate(
         uuid=user1_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user1_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=updater_role_id,
-        phone="03-1111-1111",
-        position="-",
+        phone="+81311111111",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user1_in)  # noqa: F841
@@ -403,15 +453,15 @@ def test_update_company_user(
     user2_uuid = str(uuid.uuid4())
     user2_in = schemas.UserCreate(
         uuid=user2_uuid,
-        first_name="",
-        last_name="",
+        first_name="test",
+        last_name="test",
         middle_name="",
         email=user2_email,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_VIEWER,
-        phone="03-1111-1111",
-        position="-",
+        phone="+81311111111",
+        position="",
         is_active=True,
     )
     crud.user.create(db, obj_in=user2_in)  # noqa: F841
@@ -427,7 +477,7 @@ def test_update_company_user(
         last_name="テスト",
         middle_name="ミドル",
         position="ポジション",
-        phone="090-0000-0000",
+        phone="+819012345678",
         role_id=updated_user_role_id,
         department_id_list=[department_uuid]
     )
@@ -448,3 +498,58 @@ def test_update_company_user(
         assert user["position"] == data["position"]
         assert user["role_id"] == updated_user_role_id
         assert user["departments"][0]["name"] == "test部"
+
+
+@pytest.mark.parametrize(
+    ["first_name", "last_name", "middle_name", "phone", "position"],
+    [
+        pytest.param("", "last_name", "middle_name", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "+819012345678", "~aaa", id="position is invalid"),
+    ],
+)
+def test_update_company_user_validation_fail(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    first_name,
+    last_name,
+    middle_name,
+    phone,
+    position,
+):
+    company = create_company_v2(db=db)
+    user_admin = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    user_viewer = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_VIEWER,
+    )
+
+    data = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "middle_name": middle_name,
+        "phone": phone,
+        "position": position,
+        "departments": [],
+        "role_id": RoleId.USER_VIEWER,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_viewer['user'].uuid}",  # noqa
+        headers=user_admin["token_headers"],
+        json=data,
+    )
+    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY

@@ -3,6 +3,7 @@ from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from fastapi import status
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -300,3 +301,49 @@ def test_activation_fail_token_is_expired(
 
     user = crud.user.get_by_email(db, email=create_deactivate_user.email)
     assert user.is_active is False
+
+
+@pytest.mark.parametrize(
+    ["first_name", "last_name", "middle_name", "email", "phone", "position", "department_name"],
+    [
+        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", "department",  id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", "department", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", "department", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", "department", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", "department", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", "department", id="email is empty"),
+        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", "department", id="email is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", "department", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", "department", id="position is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", "depart,ment", id="department has comma"),
+
+    ],
+)
+def test_signup_validation_error(
+    client: TestClient,
+    teardown_before_test,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+    email,
+    first_name,
+    last_name,
+    middle_name,
+    department_name,
+    phone,
+    position,
+):
+    data = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "middle_name": middle_name,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": "company",
+        "phone": phone,
+        "position": position,
+        "department": department_name,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
