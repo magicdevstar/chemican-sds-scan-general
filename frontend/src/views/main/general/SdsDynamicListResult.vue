@@ -805,7 +805,6 @@ import DynamicListResultTable from '@/views/components/views/dashboard/DynamicLi
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import {
-  SdsTable,
   useSdsComposable,
   SortState,
 } from '@/views/composables/main/general/useSds';
@@ -860,7 +859,6 @@ export default defineComponent({
 
       return `${year}年${month}月${date}日${hours}時${minutes}分`;
     };
-    const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const pdfName = ref<string>('');
     const keywordList = ref<Array<string>>([]);
@@ -904,7 +902,6 @@ export default defineComponent({
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
-      deleteCompanySdses,
     } = useSdsComposable();
 
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
@@ -1032,19 +1029,10 @@ export default defineComponent({
     };
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    watch(allSdsCheck, (next, prev) => {
-      sdses.value.forEach((row) => (row.check = next));
-    });
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     watch(showSdsDetailView, (next, prev) => {
       if (next === false) {
         activeSds.value = undefined;
       }
-    });
-
-    const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-      return sdses.value.filter((row) => row.check === true).length;
     });
 
     const currentIndex = ref(0);
@@ -1199,35 +1187,9 @@ export default defineComponent({
       isLoadingSdses.value = false;
     };
 
-    const doDeleteCompanySds = async (sdsId: string): Promise<void> => {
-      await deleteCompanySdses({
-        companyId: store.state.main.company.uuid,
-        form: {
-          sds_uuid_list: [sdsId],
-        },
-      });
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
-    };
-
-    const doDeleteCompanySdses = async (): Promise<void> => {
-      const checkedFileList = sdses.value.filter((row) => row.check === true);
-
-      await deleteCompanySdses({
-        companyId: store.state.main.company.uuid,
-        form: {
-          sds_uuid_list: checkedFileList.map((x) => x.uuid),
-        },
-      });
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
-    };
-
     const doUpdateCompanySds = async (
       sdsId: string,
-      data: SdsTable,
+      data: Sds,
       tags: TagResponse[],
       departments: Department[]
     ): Promise<void> => {
@@ -1876,8 +1838,6 @@ export default defineComponent({
       saveDate,
       isFilterPanelVisible,
       statusList,
-      sdsSelectedBottomSheetCheckedSum,
-      allSdsCheck,
       pdfDisplayOptions,
       sds,
       sdses,
@@ -1893,8 +1853,6 @@ export default defineComponent({
       hasPrevSds,
       hasNextSds,
       showSdsDetail,
-      doDeleteCompanySds,
-      doDeleteCompanySdses,
       doUpdateCompanySds,
       cancelEdit,
       resetPagenation,
