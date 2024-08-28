@@ -97,6 +97,7 @@
                   <v-btn
                     color="primary"
                     text
+                    :disabled="!editTagName"
                     @click="submitUpdate(tag.id, index)"
                   >
                     更新する
