@@ -629,7 +629,7 @@ async def post_sdses(
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-
+        company_departments = []
         if department_id_list:
             # 部署に紐づける
             company_departments = crud.department.get_by_company_id(db, company_id=company_id)
