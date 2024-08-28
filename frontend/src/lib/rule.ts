@@ -8,6 +8,7 @@ import {
   ipV4Regex,
   ipV6Regex,
   nullCharacterRegex,
+  patternNoComma,
   patternNumberAndAlphabetsAndHyphen,
   patternNumberAndHyphen,
   patternPassword,
@@ -219,4 +220,11 @@ export const hasPdfExtension = (value: string): boolean | string => {
   } else {
     return '拡張子が.pdfではありません';
   }
+};
+
+export const hasNoComma = (value: string): boolean | string => {
+  if (!value) {
+    return true;
+  }
+  return !!value.match(patternNoComma) || 'カンマ（,）は使用できません。';
 };
