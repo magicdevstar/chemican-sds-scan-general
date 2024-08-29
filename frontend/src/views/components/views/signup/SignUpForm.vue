@@ -3,7 +3,7 @@
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      :rules="[required]"
+      :rules="[required, isRightEmailAddress, isNotFreeEmailDomain]"
       name="email"
       type="text"
       data-cy="email-input"
@@ -17,7 +17,7 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          :rules="[required]"
+          :rules="[required, hasNoComma]"
           label="姓"
           name="lastName"
           type="text"
@@ -30,7 +30,7 @@
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          :rules="[required]"
+          :rules="[required, hasNoComma]"
           label="名"
           name="firstName"
           type="text"
@@ -43,6 +43,7 @@
       <v-col cols="4">
         <v-text-field
           :value="middleName"
+          :rules="[hasNoComma]"
           label="ミドルネーム"
           name="middleName"
           type="text"
@@ -57,7 +58,7 @@
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      :rules="[required, isCompanyName]"
+      :rules="[required, isCompanyName, isMeaningfulCompanyName]"
       name="companyName"
       type="text"
       outlined
@@ -69,7 +70,7 @@
     <p class="mb-0">部署名</p>
     <v-text-field
       :value="department"
-      :rules="[isDepartmentName]"
+      :rules="[isDepartmentName, hasNoComma]"
       name="department"
       type="text"
       outlined
@@ -149,8 +150,12 @@ import {
   required,
   phoneNumber,
   isCompanyName,
+  isMeaningfulCompanyName,
   isDepartmentName,
   isPositionName,
+  isRightEmailAddress,
+  isNotFreeEmailDomain,
+  hasNoComma,
 } from '@/lib/rule';
 
 export interface SignUpFormData {
