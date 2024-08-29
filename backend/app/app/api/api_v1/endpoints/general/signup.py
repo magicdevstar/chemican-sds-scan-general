@@ -8,7 +8,7 @@ from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId
-from app.constant.regex import PASSWORD_PATTERN
+from app.constant.regex import PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
@@ -27,18 +27,20 @@ from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
+from app.utils.regex import disallow_characters
+
 router = APIRouter()
 
 @router.post("", response_model=schemas.company.CompanyResponse)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
-    first_name: str = Body(...),
-    last_name: str = Body(...),
-    middle_name: str = Body(...),
-    department: str = Body(...),
-    position: str = Body(...),
-    phone: str = Body(...),
+    first_name: str = Body(..., min_length=1, regex=disallow_characters([","])),
+    last_name: str = Body(..., min_length=1, regex=disallow_characters([","])),
+    middle_name: str = Body(..., regex=disallow_characters([","])),
+    department: str = Body(..., regex=disallow_characters([","])),
+    position: str = Body(..., regex=POSITION_PATTERN),
+    phone: str = Body(..., regex=PHONE_NUMBER_PATTERN),
     password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     company_name: str = Body(...),
     email: EmailStr = Body(...),

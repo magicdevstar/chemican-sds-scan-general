@@ -1,19 +1,20 @@
 import re
 from datetime import datetime
+from pydantic import EmailStr, Field, validator
 from typing import List, Optional
 
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
-from pydantic import EmailStr, validator
+from app.utils.regex import disallow_characters
 
 
 # Shared properties
 class UserBase(BaseSchema):
     email: EmailStr
-    first_name: str
-    last_name: str
-    middle_name: str
+    first_name: str = Field(..., min_length=1, regex=disallow_characters([","]))
+    last_name: str = Field(..., min_length=1, regex=disallow_characters([","]))
+    middle_name: str = Field(..., regex=disallow_characters([","]))
     position: Optional[str] = ""
     phone: Optional[str] = ""
     deleted_at: Optional[datetime] = None

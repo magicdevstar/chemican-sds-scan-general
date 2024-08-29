@@ -37,6 +37,8 @@ from pydantic import BaseModel
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
 
+from app.utils.regex import disallow_characters
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -186,7 +188,7 @@ def create_company_department(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    name: str = Body(default="", embed=True, min_length=1),
+    name: str = Body(default="", embed=True, min_length=1, regex=disallow_characters([","])),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_department_create_permission),
@@ -218,7 +220,7 @@ def update_company_department(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     department_id: str = "",
-    name: str = Body(default="", embed=True, min_length=1),
+    name: str = Body(default="", embed=True, min_length=1, regex=disallow_characters([","])),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_department_edit_permission),
@@ -627,7 +629,7 @@ async def post_sdses(
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-
+        company_departments = []
         if department_id_list:
             # 部署に紐づける
             company_departments = crud.department.get_by_company_id(db, company_id=company_id)
