@@ -24,7 +24,9 @@ def task_add_dynamic_list(company_id: str):
 労働安全衛生総合研究所（ https://www.jniosh.johas.go.jp/index.html ）
 NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/sltLst ）""",
             created_by="ケミカン運営",
-            query="-")
+            query="-",
+            is_query_ready=True
+            )
 
         obj_in_svhc = DynamicListCreate(
             company_id=company_id,
@@ -38,6 +40,7 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 出典：　ECHA（ https://echa.europa.eu/home ）""",
             created_by="ケミカン運営",
             query="-",
+            is_query_ready=True
         )
 
         obj_in_5years = DynamicListCreate(
@@ -51,6 +54,7 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 出典：　""",
             created_by="ケミカン運営",
             query="-",
+            is_query_ready=True
         )
 
         dynamic_list_ishl = crud.dynamic_list.create(db=db, obj_in=obj_in_ishl)
