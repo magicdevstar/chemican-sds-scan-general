@@ -43,6 +43,30 @@
         </template>
         <span>同じ企業のユーザー一覧をCSVファイルでダウンロードします</span>
       </v-tooltip>
+      <v-tooltip bottom>
+        <template #activator="tooltipActivator">
+          <input
+            ref="inputCsvFile"
+            style="display: none"
+            type="file"
+            accept="text/csv"
+            @change="handleChangeInput"
+            @click="handleClickInput"
+          />
+          <v-btn
+            :disabled="!hasPermission(P.USER_INVITE)"
+            class="ml-5 custom-form-item"
+            outlined
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+            @click="handleUploadButtonClick"
+          >
+            <v-icon left>mdi-upload</v-icon>
+            CSVアップロード
+          </v-btn>
+        </template>
+        <span>CSVファイルをアップロードしてユーザーを登録、更新します</span>
+      </v-tooltip>
     </div>
     <div
       v-if="hasFilterCriteria"
@@ -172,9 +196,11 @@
 import { computed, onMounted, ref } from 'vue';
 import Encoding from 'encoding-japanese';
 import store from '@/store';
+import { commitAddNotification } from '@/store/main/mutations';
 import {
   dispatchGetCompanyDepartments,
   dispatchGetCompanyUserCsv,
+  dispatchPostCompanyUserCsv,
 } from '@/store/main/actionsMain';
 import { readCompany, readDepartments } from '@/store/main/getters';
 import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
@@ -209,6 +235,7 @@ const filterCriteriaTemp = ref({
   departments: [] as Department[],
 });
 
+const inputCsvFile = ref<HTMLInputElement | null>(null);
 const selectableDepartments = computed(() => readDepartments(store));
 const searchDepartmentText = ref<string>('');
 
@@ -316,6 +343,39 @@ const handleCsvDownload = async () => {
     link.click();
     URL.revokeObjectURL(link.href);
   }
+};
+
+const handleUploadButtonClick = () => {
+  const input = inputCsvFile.value;
+  if (input) {
+    input.click();
+  }
+};
+
+const handleChangeInput = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) {
+    return;
+  }
+  if (file.type !== 'text/csv') {
+    commitAddNotification(store, {
+      content: 'CSVファイルを選択してください',
+      color: 'error',
+    });
+
+    // return;
+  }
+  await dispatchPostCompanyUserCsv(store, {
+    companyId: readCompany(store)['uuid'],
+    file,
+  });
+};
+
+const handleClickInput = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  // 同じ名前のファイルを選択してもchangeイベントが発火するようにする
+  target.value = '';
 };
 
 onMounted(async () => {
