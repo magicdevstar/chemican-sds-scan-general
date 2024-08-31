@@ -29,6 +29,7 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
+from app.models.sds import Sds
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
@@ -2194,7 +2195,23 @@ def get_company_sds(
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
 
-        res = jsonable_encoder({"sds": sds, })
+        # 他の同名SDSを検索
+        same_name_sds_list = db.query(Sds).filter(
+            Sds.name == sds.name,
+            Sds.company_id == company_id
+        ).all()
+
+        # UUIDと改訂日をペアにして返すためのリスト
+        same_name_sds_info = [
+            {"uuid": s.uuid, "revised_at": s.revised_at}
+            for s in same_name_sds_list
+        ]
+
+        res = jsonable_encoder({
+            "sds": sds,
+            "same_name_sds_info": same_name_sds_info,
+
+        })
         return JSONResponse(content=res)
 
     except Exception as e:
