@@ -67,6 +67,7 @@ class UserCreate(UserBase):
 
 
 class UserUpdate(UserBase):
+    uuid: str
     company_id: str
     is_active: bool
     is_subscribe: bool

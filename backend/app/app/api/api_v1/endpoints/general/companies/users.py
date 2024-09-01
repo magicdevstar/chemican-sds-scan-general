@@ -250,6 +250,7 @@ def update_company_user(
             phone=phone,
             role_id=role_id,
             # 以下の項目は更新しない
+            uuid=user.uuid,
             company_id=user.company_id,
             is_active=user.is_active,
             is_subscribe=user.is_subscribe,
