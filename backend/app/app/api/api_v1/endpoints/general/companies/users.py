@@ -374,7 +374,13 @@ async def post_company_users_csv(
 
         warnings = []
         errors = []
-        df = pandas.read_csv(file.file, encoding='shift_jis', header=0, names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"])
+        df = (pandas
+              .read_csv(file.file,
+                        encoding='shift_jis',
+                        header=0,
+                        names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"],
+                        dtype={"email": str, "last_name": str, "first_name": str, "middle_name": str, "departments": str, "position": str, "phone": str, "role": str, "is_new": str})
+              .fillna(""))
 
         emails = df["email"].to_list()
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
@@ -382,8 +388,8 @@ async def post_company_users_csv(
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
         company_departments_dict = {d.name: d for d in company_departments}
 
-        new_users_in: List[CsvUserCreateInfo] = []
-        update_users_in: List[CsvUserUpdateInfo] = []
+        new_users: List[CsvUserCreateInfo] = []
+        update_users: List[CsvUserUpdateInfo] = []
 
         for index, row in df.iterrows():
             is_new = row["is_new"] == "新規"
@@ -401,7 +407,7 @@ async def post_company_users_csv(
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
 
-                departments = row["departments"].split(",")
+                departments = row["departments"].split(",") if row["departments"] else []
                 department_in_list = []
                 has_department_error = False
                 for department_name in departments:
@@ -431,7 +437,7 @@ async def post_company_users_csv(
                         is_active=False,
                         role_id=role_id,
                     )
-                    new_users_in.append({"user": user_in, "departments": department_in_list})
+                    new_users.append({"user": user_in, "departments": department_in_list})
                 else:
                     if not is_changed_user(
                         user=user,
@@ -458,28 +464,55 @@ async def post_company_users_csv(
                         email=user.email,
                         company_id=user.company_id,
                         is_active=user.is_active,
+                        is_subscribe=user.is_subscribe,
                     )
-                    update_users_in.append({"user": user_in, "departments": department_in_list})
+                    update_users.append({"user": user_in, "departments": department_in_list})
             except ValueError:
-                errors.append(f"{index + 1}行目: 不正な権限名です。")
             except Exception as e:
                 errors.append(f"{index + 1}行目: {str(e)}")
 
         if errors:
-            return JSONResponse(status_code=400, content=errors)
+            return JSONResponse(status_code=400, content={"detail": errors})
 
         # TODO: 登録, 更新処理
         # 件数が多いことを見越して 100件単位くらいでやる
-        if new_users_in:
-            # bulk insert したい
-            for user_in in new_users_in:
-                user = crud.user.create(db, obj_in=user_in["user"])
-                crud.department_user.create_bulk(db, list_obj_in=user_in["departments"])
+        split_size = 100
+        if new_users:
+            for i in range(0, len(new_users), split_size):
+                new_list = new_users[i:i + split_size]
+                user_in_list = [user_in for user_in in new_list["user"]]
+                department_in_list = [department_in for department_in in new_list["departments"]]
 
-        if update_users_in:
-            for user_in in update_users_in:
-                crud.user.update(db, db_obj=user_in["user"], obj_in=user_in["user"])
-                crud.department_user.update(db, user_id=user_in["user"].uuid, list_obj_in=user_in["departments"])
+                # crud.user.create_bulk(db, list_obj_in=user_in_list)
+                # crud.user.create_bulk(db, list_obj_in=department_in_list)
+
+            # 新規登録ユーザーにメール送信
+            # for new_user in new_users:
+            #     email = new_user["user"].email
+            #     last_name = new_user["user"].last_name
+            #     password = new_user["user"].password
+            #     activation_token = generate_jwt_token(
+            #         uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24))
+            #     send_email(
+            #         toList=[email],
+            #         subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
+            #         mime_type="plain",
+            #         content=generate_create_user_mail_body(last_name, password, activation_token),
+            #     )
+
+        if update_users:
+            for i in range(0, len(update_users), split_size):
+                update_list = update_users[i:i + split_size]
+                user_in_list = [user_in for user_in in update_list["user"]]
+                department_in_list = [department_in for department_in in update_list["departments"]]
+
+                crud.user.bulk_update(db, list_obj_in=user_in_list)
+                crud.department_user.bulk_update(db, list_obj_in=department_in_list)
+
+        # sendSlackNotification(
+        #     url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+        #     text=f"{company.name} がユーザーCSVアップロードを実行しました。\n\n全{len(df)}件中\n新規ユーザー: {len(new_users)}件\n既存ユーザー: 更新{len(update_users)}件, 未変更のためスキップ{len(warnings)}件",
+        # )
 
         return JSONResponse(status_code=200, content="successful")
     except Exception as e:
