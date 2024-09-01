@@ -370,6 +370,7 @@ const handleChangeInput = async (e: Event) => {
       companyId: readCompany(store)['uuid'],
       file,
     });
+    await fetchUsers();
   } catch (e) {
     console.error(e);
   }
