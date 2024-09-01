@@ -368,6 +368,7 @@ async def post_company_users_csv(
     client_ip=Depends(deps.is_whitelist_ip),
     file: UploadFile = File(...),
 ) -> Any:
+    start_row = 2
     try:
         if file.content_type != 'text/csv':
             raise Exception("Invalid document type")
@@ -397,10 +398,10 @@ async def post_company_users_csv(
             user = company_users_dict.get(email)
 
             if is_new and user is not None:
-                errors.append(f"{index + 1}行目: 既に登録されているユーザーです。")
+                errors.append(f"{index + start_row}行目: 既に登録されているユーザーです。")
                 continue
             if not is_new and user is None:
-                errors.append(f"{index + 1}行目: 更新対象のユーザーが存在しません。")
+                errors.append(f"{index + start_row}行目: 更新対象のユーザーが存在しません。")
                 continue
 
             try:
@@ -413,7 +414,7 @@ async def post_company_users_csv(
                 for department_name in departments:
                     department = company_departments_dict.get(department_name)
                     if department is None:
-                        errors.append(f"{index + 1}行目: 存在しない部署名が含まれています。")
+                        errors.append(f"{index + start_row}行目: 存在しない部署名が含まれています。")
                         has_department_error = True
                         break
                     department_in_list.append(DepartmentUserCreate(
@@ -449,7 +450,7 @@ async def post_company_users_csv(
                         role_id=role_id,
                         departments_in=departments,
                     ):
-                        warnings.append(f"{index + 1}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
+                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
                         continue
 
                     user_in = UserUpdate(
@@ -468,8 +469,9 @@ async def post_company_users_csv(
                     )
                     update_users.append({"user": user_in, "departments": department_in_list})
             except ValueError:
+                errors.append(f"{index + start_row}行目: 不正な権限名です。")
             except Exception as e:
-                errors.append(f"{index + 1}行目: {str(e)}")
+                errors.append(f"{index + start_row}行目: {str(e)}")
 
         if errors:
             return JSONResponse(status_code=400, content={"detail": errors})
