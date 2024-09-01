@@ -131,7 +131,7 @@ def create_company_user(
             user_id=user_id
         ) for d in departments]
         if department_user_in_list:
-            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
+            crud.department_user.bulk_create(db, list_obj_in=department_user_in_list)
 
         activation_token = generate_jwt_token(
             uuid=user_id, delta=datetime.timedelta(hours=24))
@@ -506,7 +506,7 @@ async def post_company_users_csv(
                 department_in_list: List[DepartmentUserCreate] = sum([department_in["departments"] for department_in in new_list], [])
 
                 crud.user.bulk_create(db, list_obj_in=user_in_list)
-                crud.department_user.create_bulk(db, list_obj_in=department_in_list)
+                crud.department_user.bulk_create(db, list_obj_in=department_in_list)
 
         if update_users:
             for i in range(0, len(update_users), split_size):
