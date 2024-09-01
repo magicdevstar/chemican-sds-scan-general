@@ -353,23 +353,26 @@ const handleUploadButtonClick = () => {
 };
 
 const handleChangeInput = async (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) {
-    return;
-  }
-  if (file.type !== 'text/csv') {
-    commitAddNotification(store, {
-      content: 'CSVファイルを選択してください',
-      color: 'error',
+  try {
+    const target = e.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (!file) {
+      return;
+    }
+    if (file.type !== 'text/csv') {
+      commitAddNotification(store, {
+        content: 'CSVファイルを選択してください。',
+        color: 'error',
+      });
+      return;
+    }
+    await dispatchPostCompanyUserCsv(store, {
+      companyId: readCompany(store)['uuid'],
+      file,
     });
-
-    // return;
+  } catch (e) {
+    console.error(e);
   }
-  await dispatchPostCompanyUserCsv(store, {
-    companyId: readCompany(store)['uuid'],
-    file,
-  });
 };
 
 const handleClickInput = async (e: Event) => {

@@ -166,11 +166,17 @@ export const actionPostCompanyUserCsv = async (
   try {
     const formData = new FormData();
     formData.append('file', payload.file);
-    return await generalApi.postCompanyUserCsv(
+    const response =  await generalApi.postCompanyUserCsv(
       context.state.token,
       payload.companyId,
       formData
     );
+    if (response.data) {
+      commitAddNotification(context, {
+        content: `CSVアップロードが完了しました。\n\n${response.data}`,
+        color: 'success',
+      });
+    }
   } catch (error) {
     const axiosError = error as AxiosError;
     await dispatchCheckApiError(context, axiosError);
