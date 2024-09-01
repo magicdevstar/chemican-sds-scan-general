@@ -30,7 +30,7 @@
       <v-tooltip bottom>
         <template #activator="tooltipActivator">
           <v-btn
-            :disabled="!hasPermission(P.USER_INVITE)"
+            :disabled="!hasPermission([P.USER_INVITE, P.USER_EDIT])"
             class="ml-5 custom-form-item"
             outlined
             v-bind="{ ...tooltipActivator.attrs }"
@@ -54,7 +54,7 @@
             @click="handleClickInput"
           />
           <v-btn
-            :disabled="!hasPermission(P.USER_INVITE)"
+            :disabled="!hasPermission([P.USER_INVITE, P.USER_EDIT])"
             class="ml-5 custom-form-item"
             outlined
             v-bind="{ ...tooltipActivator.attrs }"
