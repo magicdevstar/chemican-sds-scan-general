@@ -421,7 +421,7 @@ async def post_company_users_csv(
                         break
                     department_in_list.append(DepartmentUserCreate(
                         department_id=department.uuid,
-                        user_id=user.uuid
+                        user_id=user_uuid
                     ))
                 if has_department_error:
                     continue
