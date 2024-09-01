@@ -41,7 +41,7 @@
             CSVダウンロード
           </v-btn>
         </template>
-        <span>同じ企業のユーザー一覧をCSVファイルでダウンロードします</span>
+        <span>同じ企業の全ユーザーをCSVファイルでダウンロードします</span>
       </v-tooltip>
       <v-tooltip bottom>
         <template #activator="tooltipActivator">
@@ -65,7 +65,7 @@
             CSVアップロード
           </v-btn>
         </template>
-        <span>CSVファイルをアップロードしてユーザーを登録、更新します</span>
+        <span>CSVファイルをアップロードしてユーザーを追加、更新します</span>
       </v-tooltip>
     </div>
     <div
