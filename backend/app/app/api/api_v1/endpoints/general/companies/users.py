@@ -366,10 +366,11 @@ class CsvUserUpdateInfo(TypedDict):
 async def post_company_users_csv(
     *,
     db: Session = Depends(deps.get_db),
+    file: UploadFile = File(...),
     company_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    file: UploadFile = File(...),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     start_row = 2
     try:
@@ -516,12 +517,28 @@ async def post_company_users_csv(
                 crud.user.bulk_update(db, list_obj_in=user_in_list)
                 crud.department_user.bulk_update(db, list_obj_in=department_in_list)
 
-        # sendSlackNotification(
-        #     url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-        #     text=f"{company.name} がユーザーCSVアップロードを実行しました。\n\n全{len(df)}件中\n新規ユーザー: {len(new_users)}件\n既存ユーザー: 更新{len(update_users)}件, 未変更のためスキップ{len(warnings)}件",
-        # )
+        db.commit()
+        # 新規登録ユーザーにメール送信
+        for new_user in new_users:
+            email = new_user["user"].email
+            last_name = new_user["user"].last_name
+            password = new_user["user"].password
+            activation_token = generate_jwt_token(
+                uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24))
+            send_email(
+                toList=[email],
+                subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",
+                mime_type="plain",
+                content=generate_create_user_mail_body(last_name, password, activation_token),
+            )
 
-        return JSONResponse(status_code=200, content="successful")
+        result = f"全{len(df)}件中\n新規ユーザー: {len(new_users)}件\n既存ユーザー: 更新{len(update_users)}件, 未変更のためスキップ{len(warnings)}件"
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"{company.name} がユーザーCSVアップロードを実行しました。\n\n全{len(df)}件中\n新規ユーザー: {len(new_users)}件\n既存ユーザー: 更新{len(update_users)}件, 未変更のためスキップ{len(warnings)}件",
+        )
+
+        return JSONResponse(status_code=200, content=result)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
