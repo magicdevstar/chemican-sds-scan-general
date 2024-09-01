@@ -138,60 +138,7 @@ def create_company_user(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
             mime_type="plain",
-            content=f"""
-{last_name}様
-
-お世話になります。ケミカンです。
-ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
-
-以下のURLをクリックして、登録の完了をお願いいたします。
-
-{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
-初期パスワード: {password}
-
-URLの有効期限は24時間です。
-
-ぜひご利用くださいませ。
-
-
-
-
-
------
-SDSのデータ化は簡単２ステップです。
-1. {settings.ORIGIN_URL}/#/login にログイン
-2. データ化したいSDSをアップロード（無料プランは上限10件）
-
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-（30min）
-https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
-（60min）
-https://timerex.net/s/n-mogi.r9i_465f/21a5a557
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://chemican.com/corporate
-ケミカンウェブサイト： https://chemican.com
-お問い合わせ： n-mogi.r9i@chemican.com
-===================================
-            """,
+            content=generate_create_user_mail_body(last_name, password, activation_token),
         )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -562,3 +509,64 @@ def is_changed_user(
             or user.position != position
             or user.phone != phone
             or user.role_id != role_id)
+
+
+def generate_create_user_mail_body(
+    last_name: str,
+    password: str,
+    activation_token: str,
+) -> str:
+    return f"""
+{last_name}様
+
+お世話になります。ケミカンです。
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+
+以下のURLをクリックして、登録の完了をお願いいたします。
+
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
+初期パスワード: {password}
+
+URLの有効期限は24時間です。
+
+ぜひご利用くださいませ。
+
+
+
+
+
+-----
+SDSのデータ化は簡単２ステップです。
+1. {settings.ORIGIN_URL}/#/login にログイン
+2. データ化したいSDSをアップロード（無料プランは上限10件）
+
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
+
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+（30min）
+https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
+（60min）
+https://timerex.net/s/n-mogi.r9i_465f/21a5a557
+
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
+
+===================================
+株式会社ケミカン
+〒104-0045
+東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://chemican.com/corporate
+ケミカンウェブサイト： https://chemican.com
+お問い合わせ： n-mogi.r9i@chemican.com
+===================================
+"""
