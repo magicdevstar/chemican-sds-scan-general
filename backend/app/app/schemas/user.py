@@ -3,6 +3,8 @@ from datetime import datetime
 from pydantic import EmailStr, Field, validator
 from typing import List, Optional
 
+from app.constant.enum import RoleId
+from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
@@ -15,8 +17,9 @@ class UserBase(BaseSchema):
     first_name: str = Field(..., min_length=1, regex=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, regex=disallow_characters([","]))
     middle_name: str = Field(..., regex=disallow_characters([","]))
-    position: Optional[str] = ""
-    phone: Optional[str] = ""
+    position: Optional[str] = Field("", regex=POSITION_PATTERN)
+    phone: Optional[str] = Field("", regex=PHONE_NUMBER_PATTERN)
+    role_id: int
     deleted_at: Optional[datetime] = None
 
     @validator("email")
@@ -24,6 +27,13 @@ class UserBase(BaseSchema):
         # カスタムのメールアドレス検証ロジックを追加
         if not is_valid_email(value):
             raise ValueError("Invalid email address")
+        return value
+
+    @validator("role_id")
+    def validate_role_id(cls, value):
+        allowed_values = [role.value for role in RoleId]
+        if value not in allowed_values:
+            raise ValueError(f"Invalid role_id. Allowed values: {allowed_values}")
         return value
 
 
@@ -39,7 +49,6 @@ class UserResponse(UserBase):
     uuid: str
     company_id: str
     departments: List[DepartmentResponse]
-    role_id: int
     role: Optional[RoleResponse] = None
     is_active: bool
     is_subscribe: bool
@@ -53,14 +62,12 @@ class UserCreate(UserBase):
     uuid: str
     password: str
     company_id: str
-    role_id: int
     is_active: bool
     deleted_at: Optional[datetime] = None
 
 
 class UserUpdate(UserBase):
     company_id: str
-    role_id: int
     is_active: bool
     is_subscribe: bool
     deleted_at: Optional[datetime] = None

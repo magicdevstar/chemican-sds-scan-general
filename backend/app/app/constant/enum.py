@@ -187,14 +187,15 @@ class RoleId(IntEnum):
             return "管理者"
         return ""
 
-    def from_name(name: str) -> int:
+    @classmethod
+    def from_name(cls, name: str) -> int:
         if name == "閲覧者":
             return RoleId.USER_VIEWER
         if name == "編集者":
             return RoleId.USER_EDITOR
         if name == "管理者":
             return RoleId.USER_ADMIN
-        raise ValueError("Role name is invalid.")
+        return -1
 
     @classmethod
     def get_user_editer_or_more(cls) -> str:

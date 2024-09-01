@@ -5,6 +5,8 @@ import uuid
 
 from typing import Any, List, TypedDict
 
+from pydantic import ValidationError
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
@@ -468,8 +470,25 @@ async def post_company_users_csv(
                         is_subscribe=user.is_subscribe,
                     )
                     update_users.append({"user": user_in, "departments": department_in_list})
-            except ValueError:
-                errors.append(f"{index + start_row}行目: 不正な権限名です。")
+            except ValidationError as e:
+                error_properties = []
+                for error in e.errors():
+                    if error['loc'][0] == "email":
+                        error_properties.append("メールアドレス")
+                    elif error['loc'][0] == "last_name":
+                        error_properties.append("姓")
+                    elif error['loc'][0] == "first_name":
+                        error_properties.append("名")
+                    elif error['loc'][0] == "middle_name":
+                        error_properties.append("ミドルネーム")
+                    elif error['loc'][0] == "position":
+                        error_properties.append("役職")
+                    elif error['loc'][0] == "phone":
+                        error_properties.append("電話番号")
+                    elif error['loc'][0] == "role_id":
+                        error_properties.append("権限")
+
+                errors.append(f"{index + start_row}行目: {', '.join(error_properties)}が不正です。")
             except Exception as e:
                 errors.append(f"{index + start_row}行目: {str(e)}")
 
