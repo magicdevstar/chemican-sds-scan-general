@@ -496,37 +496,22 @@ async def post_company_users_csv(
         if errors:
             return JSONResponse(status_code=400, content={"detail": errors})
 
-        # TODO: 登録, 更新処理
-        # 件数が多いことを見越して 100件単位くらいでやる
         split_size = 100
         if new_users:
             for i in range(0, len(new_users), split_size):
                 new_list = new_users[i:i + split_size]
-                user_in_list = [user_in for user_in in new_list["user"]]
-                department_in_list = [department_in for department_in in new_list["departments"]]
+                user_in_list = [user_in["user"] for user_in in new_list]
+                # 部署はユーザーごとに配列で持っているため、1次元化する
+                department_in_list: List[DepartmentUserCreate] = sum([department_in["departments"] for department_in in new_list], [])
 
-                # crud.user.create_bulk(db, list_obj_in=user_in_list)
-                # crud.user.create_bulk(db, list_obj_in=department_in_list)
-
-            # 新規登録ユーザーにメール送信
-            # for new_user in new_users:
-            #     email = new_user["user"].email
-            #     last_name = new_user["user"].last_name
-            #     password = new_user["user"].password
-            #     activation_token = generate_jwt_token(
-            #         uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24))
-            #     send_email(
-            #         toList=[email],
-            #         subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
-            #         mime_type="plain",
-            #         content=generate_create_user_mail_body(last_name, password, activation_token),
-            #     )
+                crud.user.bulk_create(db, list_obj_in=user_in_list)
+                crud.department_user.create_bulk(db, list_obj_in=department_in_list)
 
         if update_users:
             for i in range(0, len(update_users), split_size):
                 update_list = update_users[i:i + split_size]
-                user_in_list = [user_in for user_in in update_list["user"]]
-                department_in_list = [department_in for department_in in update_list["departments"]]
+                user_in_list = [user_in["user"] for user_in in update_list]
+                department_in_list: List[DepartmentUserCreate] = sum([department_in["departments"] for department_in in update_list], [])
 
                 crud.user.bulk_update(db, list_obj_in=user_in_list)
                 crud.department_user.bulk_update(db, list_obj_in=department_in_list)
