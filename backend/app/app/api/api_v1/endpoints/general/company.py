@@ -30,6 +30,8 @@ from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
 from app.models.sds import Sds
+from app.models.sds_product import SdsProduct
+from app.models import SdsSection1Manufacturer
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
@@ -2195,16 +2197,45 @@ def get_company_sds(
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
 
-        # 他の同名SDSを検索
-        same_name_sds_list = db.query(Sds).filter(
+
+
+        current_sds = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
             Sds.name == sds.name,
-            Sds.company_id == company_id
+            Sds.company_id == company_id,
+            Sds.id == sds.id,
+            Sds.deleted_at.is_(None),
         ).all()
+
+        # 現在のSDSの製造元名を取得
+        current_manufacturer_names = []
+        for s in current_sds:
+            manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
+                SdsProduct.sds_id == s.uuid,
+            ).scalar()
+            current_manufacturer_names.append(manufacturer_name)
+            print(f"current_sds {s.uuid}, Manufacturer Name: {manufacturer_name}")
+
+        # # 他の同名SDSを検索
+        same_name_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
+            Sds.name == sds.name,
+            Sds.company_id == company_id,
+            Sds.id != sds.id,
+            Sds.deleted_at.is_(None),
+        ).all()
+
+        filtered_sds_list = []
+        for s in same_name_sds_list:
+            manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
+                SdsProduct.sds_id == s.uuid,
+            ).scalar()
+            print(f"SDS UUID: {s.uuid}, Manufacturer Name: {manufacturer_name}")
+            if manufacturer_name in current_manufacturer_names:
+                filtered_sds_list.append(s)
 
         # UUIDと改訂日をペアにして返すためのリスト
         same_name_sds_info = [
             {"uuid": s.uuid, "revised_at": s.revised_at}
-            for s in same_name_sds_list
+            for s in filtered_sds_list
         ]
 
         res = jsonable_encoder({
