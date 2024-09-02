@@ -5,6 +5,7 @@ import uuid
 
 from typing import Any, List, TypedDict
 
+from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import ValidationError
 
 from app import crud, schemas
@@ -333,7 +334,7 @@ def get_company_users_csv(
             "ミドルネーム": user.middle_name,
             "部署": ",".join([d.name for d in user.departments]),
             "役職": user.position,
-            "電話番号": user.phone,
+            "電話番号": format_number(parse(user.phone, "JP"), PhoneNumberFormat.NATIONAL) if user.phone else "",
             "権限": RoleId(user.role_id).to_name(),
             "新規登録時は「新規」と入力": "",
         } for user in users]
@@ -411,6 +412,7 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
+                phone = format_number(parse(row["phone"], "JP"), PhoneNumberFormat.E164) if row["phone"] else ""
 
                 departments = row["departments"].split(",") if row["departments"] else []
                 department_in_list = []
@@ -436,7 +438,7 @@ async def post_company_users_csv(
                         middle_name=row["middle_name"],
                         email=row["email"],
                         position=row["position"],
-                        phone=row["phone"],
+                        phone=phone,
                         company_id=company_id,
                         password=get_random_password_string(10),
                         is_active=False,
@@ -450,7 +452,7 @@ async def post_company_users_csv(
                         last_name=row["last_name"],
                         middle_name=row["middle_name"],
                         position=row["position"],
-                        phone=row["phone"],
+                        phone=phone,
                         role_id=role_id,
                         departments_in=departments,
                     ):
@@ -462,7 +464,7 @@ async def post_company_users_csv(
                         last_name=row["last_name"],
                         middle_name=row["middle_name"],
                         position=row["position"],
-                        phone=row["phone"],
+                        phone=phone,
                         role_id=role_id,
                         # 以下の項目は更新しない
                         uuid=user.uuid,
