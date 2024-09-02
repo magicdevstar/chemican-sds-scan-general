@@ -555,8 +555,8 @@ def is_changed_user(
     role_id: int,
     departments_in: List[str]
 ) -> bool:
-    user_departments = ",".join([d.name for d in user.departments])
-    new_user_departments = ",".join(departments_in)
+    user_departments = ",".join(sorted([d.name for d in user.departments]))
+    new_user_departments = ",".join(sorted(departments_in))
     if user_departments != new_user_departments:
         return True
 
