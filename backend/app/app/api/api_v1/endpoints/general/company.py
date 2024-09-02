@@ -2199,38 +2199,39 @@ def get_company_sds(
 
 
 
-        current_sds = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
+        current_sds_id = db.query(Sds.uuid).join(SdsProduct).join(SdsSection1Manufacturer).filter(
             Sds.name == sds.name,
             Sds.company_id == company_id,
             Sds.id == sds.id,
             Sds.deleted_at.is_(None),
+        ).scalar()
+        print(f"current_sds_id {current_sds_id}")
+
+        current_sds_manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
+            SdsProduct.sds_id == current_sds_id,
+        ).scalar()
+        print(f"current_sds_manufacturer_name {current_sds_manufacturer_name}")
+
+        same_name_current_sds_id_list = db.query(SdsSection1Manufacturer.sds_id).filter(
+            SdsSection1Manufacturer.name == current_sds_manufacturer_name,
         ).all()
+        print(f"same_name_current_sds_id_list {same_name_current_sds_id_list}")
 
-        # 現在のSDSの製造元名を取得
-        current_manufacturer_names = []
-        for s in current_sds:
-            manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
-                SdsProduct.sds_id == s.uuid,
-            ).scalar()
-            current_manufacturer_names.append(manufacturer_name)
-            print(f"current_sds {s.uuid}, Manufacturer Name: {manufacturer_name}")
 
-        # # 他の同名SDSを検索
+
+        same_name_current_sds_id_list = [s[0] for s in same_name_current_sds_id_list]
+        print(f"same_name_current_sds_id_list {same_name_current_sds_id_list}")
+
         same_name_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
             Sds.name == sds.name,
             Sds.company_id == company_id,
             Sds.id != sds.id,
             Sds.deleted_at.is_(None),
         ).all()
+        print(f"same_name_sds_list {same_name_sds_list}")
 
-        filtered_sds_list = []
-        for s in same_name_sds_list:
-            manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
-                SdsProduct.sds_id == s.uuid,
-            ).scalar()
-            print(f"SDS UUID: {s.uuid}, Manufacturer Name: {manufacturer_name}")
-            if manufacturer_name in current_manufacturer_names:
-                filtered_sds_list.append(s)
+        filtered_sds_list = [s for s in same_name_sds_list if s.uuid in same_name_current_sds_id_list]
+        print(f"filtered_sds_list {filtered_sds_list}")
 
         # UUIDと改訂日をペアにして返すためのリスト
         same_name_sds_info = [
