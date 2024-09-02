@@ -2197,41 +2197,10 @@ def get_company_sds(
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
 
-
-
-        current_sds_id = db.query(Sds.uuid).join(SdsProduct).join(SdsSection1Manufacturer).filter(
-            Sds.name == sds.name,
-            Sds.company_id == company_id,
-            Sds.id == sds.id,
-            Sds.deleted_at.is_(None),
-        ).scalar()
-        print(f"current_sds_id {current_sds_id}")
-
-        current_sds_manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
-            SdsProduct.sds_id == current_sds_id,
-        ).scalar()
-        print(f"current_sds_manufacturer_name {current_sds_manufacturer_name}")
-
-        same_name_current_sds_id_list = db.query(SdsSection1Manufacturer.sds_id).filter(
-            SdsSection1Manufacturer.name == current_sds_manufacturer_name,
-        ).all()
-        print(f"same_name_current_sds_id_list {same_name_current_sds_id_list}")
-
-
-
-        same_name_current_sds_id_list = [s[0] for s in same_name_current_sds_id_list]
-        print(f"same_name_current_sds_id_list {same_name_current_sds_id_list}")
-
-        same_name_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
-            Sds.name == sds.name,
-            Sds.company_id == company_id,
-            Sds.id != sds.id,
-            Sds.deleted_at.is_(None),
-        ).all()
-        print(f"same_name_sds_list {same_name_sds_list}")
-
-        filtered_sds_list = [s for s in same_name_sds_list if s.uuid in same_name_current_sds_id_list]
-        print(f"filtered_sds_list {filtered_sds_list}")
+        # フィルタリングされたSDSリストの取得
+        filtered_sds_list = crud.sds.get_filtered_sds_list(
+            db, sds=sds, company_id=company_id
+        )
 
         # UUIDと改訂日をペアにして返すためのリスト
         same_name_sds_info = [

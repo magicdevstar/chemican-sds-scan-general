@@ -1562,5 +1562,66 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
         )
 
+    def get_filtered_sds_list(
+        self, db: Session, *, sds: Sds, company_id: str
+    ) -> List[Sds]:
+        # 現在のSDSのUUIDを取得
+        current_sds_id = db.query(Sds.uuid).filter(
+            Sds.company_id == company_id,
+            Sds.id == sds.id,
+            Sds.deleted_at.is_(None),
+        ).scalar()
+        print(f"current_sds_id {current_sds_id}")
+        print(f"sds.sds_products[0].name {sds.sds_products[0].name}")
+        print(f"Sds.name {Sds.name}")
+
+        # 現在のSDSの製造元の名前を取得
+        current_sds_manufacturer_name = db.query(SdsSection1Manufacturer.name).join(SdsProduct).filter(
+            SdsProduct.sds_id == current_sds_id,
+        ).scalar()
+        print(f"current_sds_manufacturer_name {current_sds_manufacturer_name}")
+
+        current_sds_product_name = db.query(SdsProduct.name).filter(
+            SdsProduct.sds_id == current_sds_id,
+        ).scalar()
+        print(f"current_sds_product_name {current_sds_product_name}")
+
+        same_product_name_ids = db.query(SdsProduct.sds_id).filter(
+            SdsProduct.name == current_sds_product_name,
+        ).all()
+        print(f"same_product_name_ids {same_product_name_ids}")
+
+        # 同じ製造元名を持つSDSのIDリストを取得
+        same_manufacturer_name_ids = db.query(SdsSection1Manufacturer.sds_id).filter(
+            SdsSection1Manufacturer.name == current_sds_manufacturer_name,
+        ).all()
+        print(f"same_manufacturer_name_ids {same_manufacturer_name_ids}")
+
+        # 取得したIDリストを単一のリストに変換
+        same_manufacturer_name_sds_id_list = [s[0] for s in same_manufacturer_name_ids]
+        print(f"same_manufacturer_name_sds_id_list {same_manufacturer_name_sds_id_list}")
+
+        same_product_name_sds_id_list = [s[0] for s in same_product_name_ids]
+        print(f"same_product_name_sds_id_list {same_product_name_sds_id_list}")
+
+        # 他の同名SDSを検索
+        same_name_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
+            Sds.company_id == company_id,
+            Sds.id != sds.id,
+            Sds.deleted_at.is_(None),
+        ).all()
+        # print(f"same_name_sds_list {same_name_sds_list}")
+
+        # フィルタリングされたSDSリストを作成
+        filtered_manufacturer_sds_list = [s for s in same_name_sds_list if s.uuid in same_manufacturer_name_sds_id_list]
+        print(f"filtered_manufacturer_sds_list {filtered_manufacturer_sds_list}")
+
+        filtered_sds_list = [s for s in filtered_manufacturer_sds_list if s.uuid in same_product_name_sds_id_list]
+        print(f"filtered_sds_list {filtered_sds_list}")
+
+
+
+        return filtered_sds_list
+
 
 sds = CRUDSds(Sds)
