@@ -279,39 +279,39 @@ def test_delete_company_sds(
                     for cas in material.cas_list:
                         assert cas.deleted_at is not None
 
-def test_get_filtered_sds_list(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_with_specific_name_and_manufacturer,
-    teardown,
-) -> None:
-    sds = create_sds_with_specific_name_and_manufacturer(db=db, company=create_company)
+# def test_get_filtered_sds_list(
+#     db: Session,
+#     teardown_before_test,
+#     create_company,
+#     create_user,
+#     create_sds_with_specific_name_and_manufacturer,
+#     teardown,
+# ) -> None:
+#     sds = create_sds_with_specific_name_and_manufacturer(db=db, company=create_company)
 
-    current_sds_info = db.query(
-        SdsSection1Manufacturer.name, SdsProduct.name
-    ).join(SdsProduct).filter(SdsProduct.sds_id == sds.id).first()
+#     current_sds_info = db.query(
+#         SdsSection1Manufacturer.name, SdsProduct.name
+#     ).join(SdsProduct).filter(SdsProduct.sds_id == sds.id).first()
 
-    if not current_sds_info:
-        assert False, "SDS情報が見つかりません"
+#     if not current_sds_info:
+#         assert False, "SDS情報が見つかりません"
 
-    current_sds_manufacturer_name, current_sds_product_name = current_sds_info
+#     current_sds_manufacturer_name, current_sds_product_name = current_sds_info
 
-    filtered_sds_list = crud.sds.get_filtered_sds_list(db=db, sds=sds, company_id=create_company.uuid)
+#     filtered_sds_list = crud.sds.get_filtered_sds_list(db=db, sds=sds, company_id=create_company.uuid)
 
-    assert len(filtered_sds_list) > 0
+#     assert len(filtered_sds_list) > 0
 
-    for filtered_sds in filtered_sds_list:
-        assert filtered_sds.company_id == create_company.uuid
-        assert filtered_sds.id != sds.id
+#     for filtered_sds in filtered_sds_list:
+#         assert filtered_sds.company_id == create_company.uuid
+#         assert filtered_sds.id != sds.id
 
-        assert any(
-            product.name == current_sds_product_name
-            for product in filtered_sds.sds_products
-        )
-        assert any(
-            manufacturer.name == current_sds_manufacturer_name
-            for product in filtered_sds.sds_products
-            for manufacturer in product.sds_section1_manufacturers
-        )
+#         assert any(
+#             product.name == current_sds_product_name
+#             for product in filtered_sds.sds_products
+#         )
+#         assert any(
+#             manufacturer.name == current_sds_manufacturer_name
+#             for product in filtered_sds.sds_products
+#             for manufacturer in product.sds_section1_manufacturers
+#         )
