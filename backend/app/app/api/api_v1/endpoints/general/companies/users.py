@@ -7,6 +7,7 @@ import uuid
 
 from typing import Any, List, TypedDict
 
+from chardet import UniversalDetector
 from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import ValidationError
 
@@ -380,11 +381,26 @@ async def post_company_users_csv(
         if file.content_type != 'text/csv':
             raise Exception("Invalid document type")
 
+        detector = UniversalDetector()
+        for chunk in file.file:
+            detector.feed(chunk)
+            if detector.done:
+                break
+        detector.close()
+
+        detect_encoding = detector.result['encoding']
+        encoding = "cp932"
+        # NOTE: 誤検知防止のため、信頼度が高いもののみ採用する
+        if detect_encoding != "SHIFT_JIS" and detector.result['confidence'] > 0.9:
+            encoding = detect_encoding
+
+        file.file.seek(0) # ファイルポインタを先頭に戻す
+
         warnings = []
         errors = []
         df = (pandas
               .read_csv(file.file,
-                        encoding='shift_jis',
+                        encoding=encoding,
                         header=0,
                         names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"],
                         dtype={"email": str, "last_name": str, "first_name": str, "middle_name": str, "departments": str, "position": str, "phone": str, "role": str, "is_new": str})
