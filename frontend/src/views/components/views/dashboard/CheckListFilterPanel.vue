@@ -34,52 +34,64 @@
               </v-chip>
             </div>
 
-            <div v-if="filterCriteria.updatedStartDate">
-              最終更新日開始:
-              <v-chip
-                close
-                small
-                class="mr-2"
-                @click:close="removeFilter('updatedStartDate')"
-              >
-                {{ formatToDate(filterCriteria.updatedStartDate) }}
-              </v-chip>
+            <div
+              v-if="
+                filterCriteria.updatedStartDate || filterCriteria.updatedEndDate
+              "
+              style="display: flex; align-items: center"
+            >
+              最終更新日:
+              <div v-if="filterCriteria.updatedStartDate">
+                <v-chip
+                  close
+                  small
+                  class="mr-2"
+                  @click:close="removeFilter('updatedStartDate')"
+                >
+                  {{ '開始:' + formatToDate(filterCriteria.updatedStartDate) }}
+                </v-chip>
+              </div>
+
+              <div v-if="filterCriteria.updatedEndDate">
+                <v-chip
+                  close
+                  small
+                  class="mr-2"
+                  @click:close="removeFilter('updatedEndDate')"
+                >
+                  {{ '終了:' + formatToDate(filterCriteria.updatedEndDate) }}
+                </v-chip>
+              </div>
             </div>
 
-            <div v-if="filterCriteria.updatedEndDate">
-              最終更新日終了:
-              <v-chip
-                close
-                small
-                class="mr-2"
-                @click:close="removeFilter('updatedEndDate')"
-              >
-                {{ formatToDate(filterCriteria.updatedEndDate) }}
-              </v-chip>
-            </div>
+            <div
+              v-if="
+                filterCriteria.createdStartDate || filterCriteria.createdEndDate
+              "
+              style="display: flex; align-items: center"
+            >
+              作成日:
+              <div v-if="filterCriteria.createdStartDate">
+                <v-chip
+                  close
+                  small
+                  class="mr-2"
+                  @click:close="removeFilter('createdStartDate')"
+                >
+                  {{ '開始:' + formatToDate(filterCriteria.createdStartDate) }}
+                </v-chip>
+              </div>
 
-            <div v-if="filterCriteria.createdStartDate">
-              作成日開始:
-              <v-chip
-                close
-                small
-                class="mr-2"
-                @click:close="removeFilter('createdStartDate')"
-              >
-                {{ formatToDate(filterCriteria.createdStartDate) }}
-              </v-chip>
-            </div>
-
-            <div v-if="filterCriteria.createdEndDate">
-              作成日終了:
-              <v-chip
-                close
-                small
-                class="mr-2"
-                @click:close="removeFilter('createdEndDate')"
-              >
-                {{ formatToDate(filterCriteria.createdEndDate) }}
-              </v-chip>
+              <div v-if="filterCriteria.createdEndDate">
+                <v-chip
+                  close
+                  small
+                  class="mr-2"
+                  @click:close="removeFilter('createdEndDate')"
+                >
+                  {{ '終了:' + formatToDate(filterCriteria.createdEndDate) }}
+                </v-chip>
+              </div>
             </div>
 
             <div v-if="filterCriteria.status && filterCriteria.status.length">
