@@ -97,25 +97,26 @@
             <div v-if="filterCriteria.status && filterCriteria.status.length">
               ステータス:
               <v-chip
+                v-for="(status, index) in filterCriteria.status"
+                :key="index"
                 close
                 small
                 class="mr-2"
-                @click:close="removeFilter('status')"
+                @click:close="removeArrayFilterItem('status', status)"
               >
-                {{ filterCriteria.status }}
+                {{ status }}
               </v-chip>
             </div>
 
             <div v-if="filterCriteria.creator && filterCriteria.creator.length">
               作成者:
-
               <v-chip
                 v-for="(creator, index) in filterCriteria.creator"
                 :key="index"
                 close
                 small
                 class="mr-2"
-                @click:close="removeFilter('creator')"
+                @click:close="removeArrayFilterItem('creator', creator)"
               >
                 {{ creator === '' ? 'ケミカン運営' : creator }}
               </v-chip>
@@ -445,6 +446,23 @@ const filteredCreatorOptions = computed(() => {
 const removeFilter = (key) => {
   filterCriteria.value[key] = key.includes('Date') ? null : '';
   filterCriteriaTemp.value[key] = key.includes('Date') ? null : '';
+  applyFilters();
+};
+
+const removeArrayFilterItem = (key: string, value: string | number) => {
+  if (Array.isArray(filterCriteria.value[key])) {
+    // `key` が配列の場合
+    filterCriteria.value[key] = filterCriteria.value[key].filter(
+      (item) => item !== value
+    );
+    filterCriteriaTemp.value[key] = filterCriteriaTemp.value[key].filter(
+      (item) => item !== value
+    );
+  } else {
+    // `key` が配列でない場合はリセット
+    filterCriteria.value[key] = '';
+    filterCriteriaTemp.value[key] = '';
+  }
   applyFilters();
 };
 
