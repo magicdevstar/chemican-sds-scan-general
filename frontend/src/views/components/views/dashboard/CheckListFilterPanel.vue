@@ -183,6 +183,7 @@
                         v-model="filterCriteriaTemp.updatedStartDate"
                         scrollable
                         no-title
+                        locale="ja-jp"
                         @input="menuUpdatedStartDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -218,6 +219,7 @@
                         v-model="filterCriteriaTemp.updatedEndDate"
                         scrollable
                         no-title
+                        locale="ja-jp"
                         @input="menuUpdatedEndDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -257,6 +259,7 @@
                         v-model="filterCriteriaTemp.createdStartDate"
                         scrollable
                         no-title
+                        locale="ja-jp"
                         @input="menuCreatedStartDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -292,6 +295,7 @@
                         v-model="filterCriteriaTemp.createdEndDate"
                         scrollable
                         no-title
+                        locale="ja-jp"
                         @input="menuCreatedEndDate = false"
                       ></v-date-picker>
                     </v-menu>
