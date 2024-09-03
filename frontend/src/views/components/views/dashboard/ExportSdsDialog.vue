@@ -103,7 +103,7 @@ import { store } from '@/store/index';
 import { commitAddNotification } from '@/store/main/mutations';
 import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
 import { StatusId } from '@/lib/enum';
-import { SdsTable } from '@/views/composables/main/general/useSds';
+import { Sds } from '@/interfaces/model/general/sds';
 
 type ExportTarget = 'all' | 'selected';
 type ExportType = 'normal' | 'simple';
@@ -115,7 +115,7 @@ const props = defineProps({
     required: true,
   },
   selectedSdses: {
-    type: Array as PropType<SdsTable[]>,
+    type: Array as PropType<Sds[]>,
     required: true,
     default: () => [],
   },

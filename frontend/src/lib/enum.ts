@@ -3,6 +3,7 @@ export class PlanId {
 
   static readonly FREE = new PlanId(0, 'フリープラン', '無料', 10, '10件');
   static readonly PAID_100 = new PlanId(100, '100件', '15,000円', 100, '100件');
+  static readonly PAID_250 = new PlanId(250, '250件', '-円', 250, '250件');
   static readonly PAID_300 = new PlanId(300, '300件', '20,000円', 300, '300件');
   static readonly PAID_500 = new PlanId(500, '500件', '25,000円', 500, '500件');
   static readonly PAID_1000 = new PlanId(
@@ -46,6 +47,13 @@ export class PlanId {
     '100,000円',
     10000,
     '10,000件'
+  );
+  static readonly PAID_15000 = new PlanId(
+    15000,
+    '15,000件',
+    '-円',
+    15000,
+    '15,000件'
   );
   static readonly PAID_20000 = new PlanId(
     20000,
@@ -1255,9 +1263,9 @@ export class RegulationId {
   );
   static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(
     200020042,
-    '変異原性が認められた新規化学物質（第57条の3第1項）',
-    '変異原性が認められた新規化学物質（第57条の3第1項）',
-    '変異原性が認められた新規化学物質（第57条の3第1項）',
+    '事業者が行うべき調査等（第57条の3第1項）',
+    '事業者が行うべき調査等（第57条の3第1項）',
+    '事業者が行うべき調査等（第57条の3第1項）',
     100020000
   );
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 =

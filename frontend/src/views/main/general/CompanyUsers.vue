@@ -1,12 +1,13 @@
 <template>
   <div class="d-flex flex-column pt-5 col-12">
-    <div class="d-flex flex-row align-center mb-12">
+    <div class="d-flex flex-row align-center">
       <v-tooltip bottom>
         <template #activator="tooltipActivator">
           <v-btn
             :disabled="!hasPermission(P.USER_INVITE)"
-            class="ml-5 custom-form-item primary--text"
+            class="ml-5 custom-form-item"
             outlined
+            color="primary"
             v-bind="{ ...tooltipActivator.attrs }"
             v-on="{ ...tooltipActivator.on }"
             @click="isUserInviteDialogVisible = true"

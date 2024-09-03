@@ -5,6 +5,7 @@
       :is-filter-panel-visible="isFilterPanelVisible"
       @update:filteredDynamicLists="updateFilteredDynamicLists"
     />
+    <SdsTablePseudoScrollBar />
     <v-data-table
       class="shades transparent"
       :headers="headers"
@@ -147,6 +148,7 @@ import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
 import router from '@/router';
 import CheckListFilterPanel from '@/views/components/views/dashboard/CheckListFilterPanel.vue';
+import SdsTablePseudoScrollBar from './SdsTablePseudoScrollBar.vue';
 
 export interface DynamicList {
   name: string;
