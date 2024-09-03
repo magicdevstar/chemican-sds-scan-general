@@ -173,7 +173,7 @@ export const actionPostCompanyUserCsv = async (
     );
     if (response.data) {
       commitAddNotification(context, {
-        content: `CSVアップロードが完了しました。\n\n${response.data}`,
+        content: `CSVアップロードが完了しました。${response.data}`,
         color: 'success',
       });
     }
