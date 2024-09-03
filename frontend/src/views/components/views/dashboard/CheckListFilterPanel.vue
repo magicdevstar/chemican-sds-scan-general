@@ -96,13 +96,16 @@
 
             <div v-if="filterCriteria.creator && filterCriteria.creator.length">
               作成者:
+
               <v-chip
+                v-for="(creator, index) in filterCriteria.creator"
+                :key="index"
                 close
                 small
                 class="mr-2"
                 @click:close="removeFilter('creator')"
               >
-                {{ filterCriteria.creator }}
+                {{ creator === '' ? 'ケミカン運営' : creator }}
               </v-chip>
             </div>
           </div>
@@ -415,7 +418,7 @@ const filteredStatusOptions = computed(() => {
 const filteredCreatorOptions = computed(() => {
   return props.dynamicLists
     .map((list) => ({
-      text: getFullName(list.created_user),
+      text: getFullName(list.created_user, 'ケミカン運営'),
       value: getFullName(list.created_user),
     }))
     .filter((option) =>
@@ -532,5 +535,9 @@ const hasFilterCriteria = computed(() => {
 }
 .input-height {
   height: 45px;
+}
+.chip-container {
+  display: flex;
+  flex-direction: column;
 }
 </style>
