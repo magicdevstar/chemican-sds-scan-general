@@ -4,6 +4,7 @@
       :dynamic-lists="dynamicLists"
       :is-filter-panel-visible="isFilterPanelVisible"
       @update:filteredDynamicLists="updateFilteredDynamicLists"
+      @cancelFilters="handleCancelFilters"
     />
     <SdsTablePseudoScrollBar />
     <v-data-table
@@ -199,11 +200,25 @@ const emits = defineEmits<{
   (e: 'fetchItems'): void;
   (e: 'updateSelectedDynamicLists', lists: DynamicList[]): void;
   (e: 'cancelFilters'): void;
+  (e: 'update:isFilterPanelVisible', isVisible: boolean): void;
 }>();
 
 const filteredDynamicLists = ref<DynamicList[]>([...props.dynamicLists]);
 const updateFilteredDynamicLists = (dynamicLists) => {
   filteredDynamicLists.value = dynamicLists;
+};
+
+watch(
+  () => props.isFilterPanelVisible,
+  (newVal) => {
+    isFilterPanelVisible.value = newVal;
+  }
+);
+
+const isFilterPanelVisible = ref(props.isFilterPanelVisible);
+const handleCancelFilters = (isVisible: boolean) => {
+  isFilterPanelVisible.value = isVisible;
+  emits('update:isFilterPanelVisible', isVisible);
 };
 
 const isAllChecked = computed(() => {

@@ -53,7 +53,7 @@
               :dynamic-lists.sync="dynamicLists"
               :is-loading="isLoadingSdses"
               :selected-dynamic-lists="selectedDynamicLists"
-              :is-filter-panel-visible="isFilterPanelVisible"
+              :is-filter-panel-visible.sync="isFilterPanelVisible"
               @fetchItems="fetchDynamicLists()"
               @updateSelectedDynamicLists="updateSelectedDynamicLists"
               @cancelFilters="handleCancelFilters"

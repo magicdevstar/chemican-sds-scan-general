@@ -467,7 +467,7 @@ const removeArrayFilterItem = (key: string, value: string | number) => {
 };
 
 const cancelFilters = () => {
-  emits('cancelFilters');
+  emits('cancelFilters', false);
 };
 
 const applyFilters = () => {
