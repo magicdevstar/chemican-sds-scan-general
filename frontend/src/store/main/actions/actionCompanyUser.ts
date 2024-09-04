@@ -166,7 +166,7 @@ export const actionPostCompanyUserCsv = async (
   try {
     const formData = new FormData();
     formData.append('file', payload.file);
-    const response =  await generalApi.postCompanyUserCsv(
+    const response = await generalApi.postCompanyUserCsv(
       context.state.token,
       payload.companyId,
       formData
