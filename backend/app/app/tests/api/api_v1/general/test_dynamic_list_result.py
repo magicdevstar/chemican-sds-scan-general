@@ -198,7 +198,7 @@ def test_export_dynamic_list_result(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )

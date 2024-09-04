@@ -2416,6 +2416,17 @@ python-dateutil = ">=2.8.2"
 scramp = ">=1.4.4"
 
 [[package]]
+name = "phonenumbers"
+version = "8.13.44"
+description = "Python version of Google's common library for parsing, formatting, storing and validating international phone numbers."
+optional = false
+python-versions = "*"
+files = [
+    {file = "phonenumbers-8.13.44-py2.py3-none-any.whl", hash = "sha256:52cd02865dab1428ca9e89d442629b61d407c7dc687cfb80a3e8d068a584513c"},
+    {file = "phonenumbers-8.13.44.tar.gz", hash = "sha256:2175021e84ee4e41b43c890f2d0af51f18c6ca9ad525886d6d6e4ea882e46fac"},
+]
+
+[[package]]
 name = "pip"
 version = "22.3.1"
 description = "The PyPA recommended tool for installing Python packages."
@@ -3688,4 +3699,4 @@ testing = ["big-O", "jaraco.functools", "jaraco.itertools", "more-itertools", "p
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.9.7"
-content-hash = "ccb2d489bb1d2f2116ff127f6c38224a42267f4c835902610f015a1c8f638e24"
+content-hash = "a15c3471cba56438caad57ee55e9cc68eeab520dbb75b1d3778837fbd99f80cc"

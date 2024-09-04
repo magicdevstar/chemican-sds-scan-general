@@ -116,7 +116,7 @@ def test_delete_company_user_success(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -133,7 +133,7 @@ def test_delete_company_user_success(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_VIEWER,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
