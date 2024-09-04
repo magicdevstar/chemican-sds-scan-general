@@ -552,3 +552,17 @@ def has_user_invite_permission(
             detail="Not Authorized Role",
         )
     return current_user
+
+
+def has_user_csv_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permissions = [p.id for p in current_user.role.permissions]
+    if ((Permission.USER_INVITE.value not in permissions or Permission.USER_EDIT.value not in permissions)
+        and Permission.ALL_PRIVILEGES.value not in permissions):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return True

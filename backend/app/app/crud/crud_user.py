@@ -128,6 +128,29 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         return user
 
+    def bulk_create(self, db: Session, *, list_obj_in: List[UserCreate]):
+        users = [User(
+            uuid=obj_in.uuid,
+            email=obj_in.email,
+            hashed_password=get_password_hash(obj_in.password),
+            first_name=obj_in.first_name,
+            last_name=obj_in.last_name,
+            middle_name=obj_in.middle_name,
+            company_id=obj_in.company_id,
+            deleted_at=obj_in.deleted_at,
+            role_id=obj_in.role_id,
+            position=obj_in.position,
+            phone=obj_in.phone,
+            is_active=obj_in.is_active,
+        ) for obj_in in list_obj_in]
+        db.add_all(users)
+        db.flush()
+
+    def bulk_update(self, db: Session, *, list_obj_in: List[UserUpdate]):
+        list_dict_in = [vars(obj_in) for obj_in in list_obj_in]
+        db.bulk_update_mappings(User, list_dict_in)
+        db.flush()
+
 
     def delete(self, db: Session, *, email: str) -> User:
         user = (

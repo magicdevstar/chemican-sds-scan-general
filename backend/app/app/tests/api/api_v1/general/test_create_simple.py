@@ -70,7 +70,7 @@ def test_export_create_simple_files(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -449,7 +449,7 @@ def test_export_create_simple_files_v3(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )

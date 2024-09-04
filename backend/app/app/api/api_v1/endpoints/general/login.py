@@ -14,7 +14,6 @@ from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import api_search_contact_by_email
 from app.plugin.slack import sendSlackNotification
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder

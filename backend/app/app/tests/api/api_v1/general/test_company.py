@@ -294,7 +294,7 @@ def test_update_company(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -541,7 +541,7 @@ def test_post_sds_get_signed_url(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -719,7 +719,7 @@ def test_post_sds(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -1249,7 +1249,7 @@ def test_delete_company_sdses(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -1599,7 +1599,7 @@ def test_update_company_sds(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=RoleId.USER_ADMIN,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3065,7 +3065,7 @@ def test_create_company_whitelist_ip(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3157,7 +3157,7 @@ def test_delete_company_whitelist_ip(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3242,7 +3242,7 @@ def test_get_company_sds_export(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3292,7 +3292,7 @@ def test_create_company_tag(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=create_company.uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3392,7 +3392,7 @@ def test_delete_company_tag(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3466,7 +3466,7 @@ def test_put_company_tag(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )
@@ -3544,7 +3544,7 @@ def test_get_company_sds_create_simple_export(
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=company_uuid,
         role_id=role_id,
-        phone="03-1111-1111",
+        phone="+819012345678",
         position="",
         is_active=True,
     )

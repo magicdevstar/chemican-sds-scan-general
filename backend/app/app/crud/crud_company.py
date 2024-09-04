@@ -46,6 +46,16 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .all()
         )
 
+    def get_company_users_by_emails(self, db: Session, *, company_id: str, emails: List[str]) -> List[User]:
+        return (
+            db.query(User)
+            .options(joinedload(User.role).joinedload("permissions"))
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.email.in_(emails))
+            .all()
+        )
+
     def get_by_customer_id(
         self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:
