@@ -1,16 +1,10 @@
 import datetime
 import os
 import textwrap
-
-import pandas
 import uuid
-
 from typing import Any, List, TypedDict
 
-from chardet import UniversalDetector
-from phonenumbers import PhoneNumberFormat, format_number, parse
-from pydantic import ValidationError
-
+import pandas
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
@@ -24,16 +18,17 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact,
                                 update_contact_due_to_plan_change)
-
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentUserCreate
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate, UserUpdate
+from app.utils.regex import disallow_characters
+from chardet import UniversalDetector
 from fastapi import APIRouter, Body, Depends, File, UploadFile
 from fastapi.responses import JSONResponse, Response
+from phonenumbers import PhoneNumberFormat, format_number, parse
+from pydantic import ValidationError
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-
-from app.utils.regex import disallow_characters
 
 router = APIRouter()
 cloud_logger = CloudLogger()
