@@ -10,7 +10,10 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact)
-from app.plugin.slack import sendSlackNotification
+
+from app.plugin.slack import sendError, sendSlackNotification
+from app.utils.create_recaptcha import create_recaptcha_assessment
+
 from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -30,6 +33,7 @@ def send_document(
     phone: str = Body(...),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
+    g_recaptcha_response: str = Body(...),
 ) -> Any:
     """
     Form:
@@ -41,7 +45,16 @@ def send_document(
     Returns: メール送信の結果
     """
 
+    hubspot_url = "Error：詳細を確認してください"
+    # HubSpot関連処理（業務エラーにしない）
     try:
+        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "download")
+        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+            )
+
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
 
@@ -77,9 +90,7 @@ def send_document(
                 service_name=service_name,
             )
 
-            if contact is None:
-                hubspot_url = "Error：詳細を確認してください"
-            else:
+            if contact is not None:
                 contact_id = contact.id
                 hs_lead_status = contact.properties.get("hs_lead_status")
                 # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
@@ -90,7 +101,18 @@ def send_document(
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
+    except:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=(
+                f"HubSpot APIの呼び出しに失敗しました"
+                + "\n処理: 資料請求(JA)"
+                + f"\n企業名: {company_name}"
+                + f"\n問い合わせした人: {last_name} {first_name}"
+            ),
+        )
 
+    try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
@@ -172,6 +194,7 @@ def send_document(
     phone: str = Body(...),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
+    g_recaptcha_response: str = Body(...),
 ) -> Any:
     """
     Form:
@@ -183,7 +206,16 @@ def send_document(
     Returns: メール送信の結果
     """
 
+    hubspot_url = "Error：詳細を確認してください"
+    # HubSpot関連処理（業務エラーにしない）
     try:
+        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "download")
+        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+            )
+
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
 
@@ -217,9 +249,7 @@ def send_document(
                 service_name=service_name,
             )
 
-            if contact is None:
-                hubspot_url = "Error：詳細を確認してください"
-            else:
+            if contact is not None:
                 contact_id = contact.id
                 hs_lead_status = contact.properties.get("hs_lead_status")
                 # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
@@ -230,7 +260,18 @@ def send_document(
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
+    except:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=(
+                f"HubSpot APIの呼び出しに失敗しました"
+                + "\n処理: 資料請求(EN)"
+                + f"\n企業名: {company_name}"
+                + f"\n問い合わせした人: {first_name} {last_name}"
+            ),
+        )
 
+    try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
