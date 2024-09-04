@@ -1,5 +1,6 @@
 import os
 import uuid
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -23,6 +24,7 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
+from app.utils.create_recaptcha import create_recaptcha_assessment
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -32,8 +34,6 @@ from sqlalchemy.orm import Session
 from app.utils.regex import disallow_characters
 
 router = APIRouter()
-cloud_logger = CloudLogger()
-
 
 @router.post("", response_model=schemas.company.CompanyResponse)
 def create_company_with_user(
@@ -48,8 +48,16 @@ def create_company_with_user(
     password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
+    g_recaptcha_response: str = Body(...),
 ) -> Any:
     try:
+        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
+        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+            )
+
         user = crud.user.get_by_email(db, email=email)
         if user:
             return JSONResponse(
@@ -216,7 +224,6 @@ URLの有効期限は24時間です。<br>
 
     except Exception as e:
         db.rollback()
-        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -367,7 +374,6 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
     except Exception as e:
         db.rollback()
-        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
