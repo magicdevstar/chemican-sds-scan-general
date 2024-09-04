@@ -53,7 +53,7 @@
                     <BaseButtonSubmit
                       class="px-2"
                       text="資料請求"
-                      :disabled="!isValidForm"
+                      :disabled="!(isValidForm && isRecaptchaVerified)"
                       :is-loading="isLoading"
                       @click="submit"
                     />
