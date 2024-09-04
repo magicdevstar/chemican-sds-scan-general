@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import api_search_contact_by_email
-from app.plugin.slack import sendSlackNotification
+from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
@@ -358,16 +358,28 @@ def request_dynamic_list(
         ))
         db.commit()
 
-        contact = api_search_contact_by_email(current_user.email)
-        contact_exists = contact.total > 0
+        hubspot_url = "Error：詳細を確認してください"
+        # HubSpot関連処理（業務エラーにしない）
+        try:
+            contact = api_search_contact_by_email(current_user.email)
+            contact_exists = contact.total > 0
 
-        if contact_exists:
-            contact_id = contact.results[0].id
-            hubspot_url = (
-                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            if contact_exists:
+                contact_id = contact.results[0].id
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+        except:
+            sendError(
+                url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
+                text=(
+                    f"HubSpot APIの呼び出しに失敗しました"
+                    + "\n処理: チェックリスト作成依頼"
+                    + f"\n企業名: {company_name}"
+                    + f"\nユーザー名: {current_user.last_name} {current_user.first_name}"
+                    + f"\nリスト名: {name}"
+                ),
             )
-        else:
-            hubspot_url = "Error：詳細を確認してください"
 
         department_names = []
         for d in current_user.departments:
