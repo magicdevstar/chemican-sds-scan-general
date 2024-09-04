@@ -134,6 +134,7 @@ export const actionsMain = {
       department: string;
       position: string;
       phone: string;
+      g_recaptcha_response: string;
     }
   ) {
     try {
