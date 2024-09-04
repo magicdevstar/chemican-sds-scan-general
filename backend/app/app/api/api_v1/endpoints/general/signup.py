@@ -12,10 +12,14 @@ from app.constant.regex import PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_properties,
-                                api_update_contact_status, create_new_contact,
-                                update_contact_due_to_plan_change)
+from app.plugin.cloud_logger import CloudLogger
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_properties,
+    api_update_contact_status,
+    create_new_contact,
+    update_contact_due_to_plan_change,
+)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
@@ -109,58 +113,69 @@ def create_company_with_user(
             crud.department.create(db, obj_in=obj_in_department)
             crud.department_user.create(db, obj_in=obj_in_department_user)
 
-        contact = api_search_contact_by_email(email)
-        contact_exists = contact.total > 0
+        hubspot_url = "Error：詳細を確認してください"
+        # HubSpot関連処理（業務エラーにしない）
+        try:
+            contact = api_search_contact_by_email(email)
+            contact_exists = contact.total > 0
 
-        if contact_exists:
-            contact_id = contact.results[0].id
-            properties = {"tenant_id": company_id}
-            hs_department = contact.results[0].properties.get("busyo")
-            hs_position = contact.results[0].properties.get("jobtitle")
-
-            if hs_department is None or hs_department == "":
-                properties["busyo"] = department
-            if hs_position is None or hs_position == "":
-                properties["jobtitle"] = position
-
-            if properties:
-                contact = api_update_contact_properties(
-                    contact_id=contact_id,
-                    properties=properties,
-                )
-            hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-        else:
-            service_name = "無料プラン"
-            contact = create_new_contact(
-                mail=email,
-                company=company_name,
-                phone=phone,
-                firstname=first_name,
-                lastname=last_name,
-                department=department,
-                position=position,
-                service_name=service_name,
-            )
-
-            if contact is None:
-                hubspot_url = "Error：詳細を確認してください"
-            else:
-                contact_id = contact.id
-                # tenant_idを登録
+            if contact_exists:
+                contact_id = contact.results[0].id
                 properties = {"tenant_id": company_id}
-                contact = api_update_contact_properties(
-                    contact_id=contact_id,
-                    properties=properties,
-                )
+                hs_department = contact.results[0].properties.get("busyo")
+                hs_position = contact.results[0].properties.get("jobtitle")
 
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="NEW"
+                if hs_department is None or hs_department == "":
+                    properties["busyo"] = department
+                if hs_position is None or hs_position == "":
+                    properties["jobtitle"] = position
+
+                if properties:
+                    contact = api_update_contact_properties(
+                        contact_id=contact_id,
+                        properties=properties,
                     )
                 hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            else:
+                service_name = "無料プラン"
+                contact = create_new_contact(
+                    mail=email,
+                    company=company_name,
+                    phone=phone,
+                    firstname=first_name,
+                    lastname=last_name,
+                    department=department,
+                    position=position,
+                    service_name=service_name,
+                )
 
+                if contact is not None:
+                    contact_id = contact.id
+                    # tenant_idを登録
+                    properties = {"tenant_id": company_id}
+                    contact = api_update_contact_properties(
+                        contact_id=contact_id,
+                        properties=properties,
+                    )
+
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="NEW"
+                        )
+                    hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+        except:
+            sendError(
+                url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+                text=(
+                    f"HubSpot APIの呼び出しに失敗しました"
+                    + "\n処理: 新規ユーザー登録"
+                    + f"\n企業名: {company_name}"
+                    + f"\n企業ID: {company_id}"
+                    + f"\nユーザーID: {user_id}"
+                ),
+            )
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
             text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
@@ -322,24 +337,36 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
         # 有償プランの企業へ参加した場合、HubSpotコンタクトを更新する
         if user.company.plan_id > 0:
-            contact = api_search_contact_by_email(user.email)
-            contact_exists = contact.total > 0
+            try:
+                contact = api_search_contact_by_email(user.email)
+                contact_exists = contact.total > 0
 
-            result = None
-            if contact_exists:
-                contact_id = contact.results[0].id
-                result = update_contact_due_to_plan_change(
-                    contact_id, user.company_id, "customer"
-                )
-            if not contact_exists or result is None:
+                result = None
+                if contact_exists:
+                    contact_id = contact.results[0].id
+                    result = update_contact_due_to_plan_change(
+                        contact_id, user.company_id, "customer"
+                    )
+                if not contact_exists or result is None:
+                    sendError(
+                        url=settings.SLACK_WEBHOOK_URL_PLAN,
+                        text=(
+                            f"HubSpotコンタクトの更新に失敗しました"
+                            + f"\n企業名: {user.company.name}"
+                            + f"\nUUID: {user.company.uuid}"
+                            + f"\nユーザーID: {user.uuid}"
+                            + f"\nメールアドレス: {user.email}"
+                        ),
+                    )
+            except:
                 sendError(
                     url=settings.SLACK_WEBHOOK_URL_PLAN,
                     text=(
-                        f"HubSpotコンタクトの更新に失敗しました"
+                        f"HubSpot APIの呼び出しに失敗しました"
+                        + "\n処理: 招待ユーザーのアクティベーション"
                         + f"\n企業名: {user.company.name}"
-                        + f"\nUUID: {user.company.uuid}"
+                        + f"\n企業ID: {user.company.uuid}"
                         + f"\nユーザーID: {user.uuid}"
-                        + f"\nメールアドレス: {user.email}"
                     ),
                 )
 
