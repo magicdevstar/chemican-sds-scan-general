@@ -15,6 +15,7 @@ export const useInquiryComposable = (): any => {
   const position = ref<string>('');
   const companyName = ref<string>('');
   const email = ref<string>('');
+  const recaptchaToken = ref('');
 
   const submit = async (): Promise<void> => {
     isLoading.value = true;
@@ -28,6 +29,7 @@ export const useInquiryComposable = (): any => {
         department: department.value,
         position: position.value,
         company_name: companyName.value,
+        g_recaptcha_response: recaptchaToken.value,
       };
       const payloadData = { payload: data };
       await dispatchPostInquiry(store, payloadData);
@@ -49,6 +51,7 @@ export const useInquiryComposable = (): any => {
     position,
     companyName,
     email,
+    recaptchaToken,
     submit,
   };
 };

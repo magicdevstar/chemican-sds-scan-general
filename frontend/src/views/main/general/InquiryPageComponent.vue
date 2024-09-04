@@ -37,6 +37,15 @@
                       <router-link to="/terms"> 利用規約 </router-link
                       >に同意して、<br />「資料請求」をクリックして進んでください。
                     </div>
+
+                    <div class="recaptcha-wrapper">
+                      <div
+                        class="g-recaptcha"
+                        :data-sitekey="siteKey"
+                        data-action="download"
+                        data-callback="verifyRecaptchaCallback"
+                      ></div>
+                    </div>
                   </v-card-text>
                 </template>
                 <template #action>
@@ -44,7 +53,7 @@
                     <BaseButtonSubmit
                       class="px-2"
                       text="資料請求"
-                      :disabled="!isValidForm"
+                      :disabled="!(isValidForm && isRecaptchaVerified)"
                       :is-loading="isLoading"
                       @click="submit"
                     />
@@ -60,11 +69,21 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import InquryForm from '@/views/components/views/inqury/InquryForm.vue';
 
 import { useInquiryComposable } from '@/views/composables/main/general/useInquiry';
+
+declare global {
+  interface Window {
+    verifyRecaptchaCallback: (response: string) => void;
+  }
+}
+
+const siteKey = ref(process.env.VUE_APP_SITE_KEY);
+const isRecaptchaVerified = ref(false);
 
 const {
   isValidForm,
@@ -77,8 +96,28 @@ const {
   position,
   companyName,
   email,
+  recaptchaToken,
   submit,
 } = useInquiryComposable();
+
+window.verifyRecaptchaCallback = (response: string) => {
+  recaptchaToken.value = response;
+  isRecaptchaVerified.value = !!response;
+};
+
+onMounted(() => {
+  const recaptchaScript = document.createElement('script');
+  recaptchaScript.src = 'https://www.google.com/recaptcha/enterprise.js';
+  recaptchaScript.async = true;
+  recaptchaScript.defer = true;
+  document.body.appendChild(recaptchaScript);
+});
 </script>
 
-<style></style>
+<style lang="scss">
+.recaptcha-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+</style>

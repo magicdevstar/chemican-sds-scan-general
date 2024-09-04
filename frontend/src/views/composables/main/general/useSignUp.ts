@@ -16,6 +16,7 @@ export const useSignUpComposable = (): any => {
   const companyName = ref<string>('');
   const email = ref<string>('');
   const password = ref<string>('');
+  const recaptchaToken = ref('');
 
   const submit = async (): Promise<void> => {
     isLoading.value = true;
@@ -30,6 +31,7 @@ export const useSignUpComposable = (): any => {
         position: position.value,
         password: password.value,
         company_name: companyName.value,
+        g_recaptcha_response: recaptchaToken.value,
       };
       await dispatchSignUp(store, data);
     } catch (e) {
@@ -51,6 +53,7 @@ export const useSignUpComposable = (): any => {
     companyName,
     email,
     password,
+    recaptchaToken,
     submit,
   };
 };

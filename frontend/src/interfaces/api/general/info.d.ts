@@ -7,6 +7,7 @@ export interface InquiryRequestBody {
   department: string;
   position: string;
   phone: string;
+  g_recaptcha_response: string;
 }
 
 export interface QuotationRequestBody {

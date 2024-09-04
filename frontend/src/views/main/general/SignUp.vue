@@ -46,6 +46,16 @@
                         >に同意に同意する
                       </div>
                     </div>
+
+                    <div class="recaptcha-wrapper">
+                      <div
+                        class="g-recaptcha"
+                        :data-sitekey="siteKey"
+                        data-action="signup"
+                        data-callback="verifyRecaptchaCallback"
+                      ></div>
+                    </div>
+
                     <div class="text-caption text-center red--text mt-3">
                       ケミカンは、SDSを一元管理する法人向けのツールです。<br />
                       SDSの一元管理以外の目的でケミカンを利用されていると弊社が判断したは、お客様の利用を断り、又はお客様としての登録を抹消する場合が有ります。<br />
@@ -58,7 +68,9 @@
                     <BaseButtonSubmit
                       class="px-2"
                       text="ケミカンを無料で使う"
-                      :disabled="!(isValidForm && checkedTerm)"
+                      :disabled="
+                        !(isValidForm && checkedTerm && isRecaptchaVerified)
+                      "
                       :is-loading="isLoading"
                       data-cy="signup-button"
                       @click="submit"
@@ -75,13 +87,21 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 import { useSignUpComposable } from '@/views/composables/main/general/useSignUp';
-import { ref } from 'vue';
+
+declare global {
+  interface Window {
+    verifyRecaptchaCallback: (response: string) => void;
+  }
+}
 
 const checkedTerm = ref(false);
+const isRecaptchaVerified = ref(false);
+const siteKey = ref(process.env.VUE_APP_SITE_KEY);
 
 const {
   isValidForm,
@@ -95,8 +115,22 @@ const {
   companyName,
   email,
   password,
+  recaptchaToken,
   submit,
 } = useSignUpComposable();
+
+window.verifyRecaptchaCallback = (response: string) => {
+  recaptchaToken.value = response;
+  isRecaptchaVerified.value = !!response;
+};
+
+onMounted(() => {
+  const recaptchaScript = document.createElement('script');
+  recaptchaScript.src = 'https://www.google.com/recaptcha/enterprise.js';
+  recaptchaScript.async = true;
+  recaptchaScript.defer = true;
+  document.body.appendChild(recaptchaScript);
+});
 </script>
 
 <style lang="scss">
@@ -107,5 +141,11 @@ const {
 
 .term-checkbox {
   margin-right: 12px;
+}
+
+.recaptcha-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
 }
 </style>

@@ -21,11 +21,52 @@
       <v-btn
         outlined
         class="ml-5 custom-form-item primary--text"
-        @click="toggleFilterPane"
+        @click="toggleFilterPanel"
       >
         <v-icon left>mdi-filter</v-icon>
         フィルター
       </v-btn>
+      <v-spacer />
+      <v-tooltip bottom>
+        <template #activator="tooltipActivator">
+          <v-btn
+            :disabled="!hasPermission([P.USER_INVITE, P.USER_EDIT])"
+            class="ml-5 custom-form-item"
+            outlined
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+            @click="handleCsvDownload"
+          >
+            <v-icon left>mdi-download</v-icon>
+            CSVダウンロード
+          </v-btn>
+        </template>
+        <span>同じ企業の全ユーザーをCSVファイルでダウンロードします</span>
+      </v-tooltip>
+      <v-tooltip bottom>
+        <template #activator="tooltipActivator">
+          <input
+            ref="inputCsvFile"
+            style="display: none"
+            type="file"
+            accept="text/csv"
+            @change="handleChangeInput"
+            @click="handleClickInput"
+          />
+          <v-btn
+            :disabled="!hasPermission([P.USER_INVITE, P.USER_EDIT])"
+            class="ml-5 custom-form-item"
+            outlined
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+            @click="handleUploadButtonClick"
+          >
+            <v-icon left>mdi-upload</v-icon>
+            CSVアップロード
+          </v-btn>
+        </template>
+        <span>CSVファイルをアップロードしてユーザーを追加、更新します</span>
+      </v-tooltip>
     </div>
     <div
       v-if="hasFilterCriteria"
@@ -153,8 +194,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import Encoding from 'encoding-japanese';
 import store from '@/store';
-import { dispatchGetCompanyDepartments } from '@/store/main/actionsMain';
+import { commitAddNotification } from '@/store/main/mutations';
+import {
+  dispatchGetCompanyDepartments,
+  dispatchGetCompanyUserCsv,
+  dispatchPostCompanyUserCsv,
+} from '@/store/main/actionsMain';
 import { readCompany, readDepartments } from '@/store/main/getters';
 import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
 import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
@@ -188,6 +235,7 @@ const filterCriteriaTemp = ref({
   departments: [] as Department[],
 });
 
+const inputCsvFile = ref<HTMLInputElement | null>(null);
 const selectableDepartments = computed(() => readDepartments(store));
 const searchDepartmentText = ref<string>('');
 
@@ -218,7 +266,7 @@ const fetchUsers = async () => {
   await getCompanyUser();
 };
 
-const toggleFilterPane = () => {
+const toggleFilterPanel = () => {
   isFilterPanelVisible.value = !isFilterPanelVisible.value;
 };
 
@@ -277,6 +325,62 @@ const hasFilterCriteria = computed(() => {
     filterCriteria.value.departments.length > 0
   );
 });
+
+const handleCsvDownload = async () => {
+  const res = await dispatchGetCompanyUserCsv(store, {
+    companyId: readCompany(store)['uuid'],
+  });
+  if (res) {
+    const unicodeArray = Encoding.stringToCode(res.data);
+    const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
+    const blob = new Blob([new Uint8Array(sjisArray)], {
+      type: 'text/csv;charset=shift-jis;',
+    });
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'users.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+};
+
+const handleUploadButtonClick = () => {
+  const input = inputCsvFile.value;
+  if (input) {
+    input.click();
+  }
+};
+
+const handleChangeInput = async (e: Event) => {
+  try {
+    const target = e.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (!file) {
+      return;
+    }
+    if (file.type !== 'text/csv') {
+      commitAddNotification(store, {
+        content: 'CSVファイルを選択してください。',
+        color: 'error',
+      });
+      return;
+    }
+    await dispatchPostCompanyUserCsv(store, {
+      companyId: readCompany(store)['uuid'],
+      file,
+    });
+    await fetchUsers();
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+const handleClickInput = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  // 同じ名前のファイルを選択してもchangeイベントが発火するようにする
+  target.value = '';
+};
 
 onMounted(async () => {
   await fetchUsers();

@@ -1,15 +1,22 @@
 <template>
   <div>
+    <CheckListFilterPanel
+      :dynamic-lists="dynamicLists"
+      :is-filter-panel-visible="isFilterPanelVisible"
+      @update:filteredDynamicLists="updateFilteredDynamicLists"
+      @cancelFilters="handleCancelFilters"
+    />
     <SdsTablePseudoScrollBar />
     <v-data-table
       class="shades transparent"
       :headers="headers"
-      :items="dynamicLists"
+      :items="filteredDynamicLists"
       :items-per-page="itemsPerPage"
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
       :footer-props="footerProps"
+      no-data-text="該当するデータがありません"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
@@ -136,11 +143,12 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { DateTime } from 'luxon';
-import { PropType, computed } from 'vue';
+import { PropType, computed, ref, onMounted, watch } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
 import router from '@/router';
+import CheckListFilterPanel from '@/views/components/views/dashboard/CheckListFilterPanel.vue';
 import SdsTablePseudoScrollBar from './SdsTablePseudoScrollBar.vue';
 
 export interface DynamicList {
@@ -180,6 +188,10 @@ const props = defineProps({
     type: Array as PropType<DynamicList[]>,
     default: () => [],
   },
+  isFilterPanelVisible: {
+    type: Boolean,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
@@ -187,7 +199,27 @@ const emits = defineEmits<{
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
   (e: 'updateSelectedDynamicLists', lists: DynamicList[]): void;
+  (e: 'cancelFilters'): void;
+  (e: 'update:isFilterPanelVisible', isVisible: boolean): void;
 }>();
+
+const filteredDynamicLists = ref<DynamicList[]>([...props.dynamicLists]);
+const updateFilteredDynamicLists = (dynamicLists) => {
+  filteredDynamicLists.value = dynamicLists;
+};
+
+watch(
+  () => props.isFilterPanelVisible,
+  (newVal) => {
+    isFilterPanelVisible.value = newVal;
+  }
+);
+
+const isFilterPanelVisible = ref(props.isFilterPanelVisible);
+const handleCancelFilters = (isVisible: boolean) => {
+  isFilterPanelVisible.value = isVisible;
+  emits('update:isFilterPanelVisible', isVisible);
+};
 
 const isAllChecked = computed(() => {
   if (
@@ -303,6 +335,21 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+watch(
+  () => props.dynamicLists,
+  (newValue) => {
+    if (newValue && newValue.length > 0) {
+      filteredDynamicLists.value = [...newValue];
+    }
+  },
+  { immediate: true }
+);
+onMounted(() => {
+  if (props.dynamicLists && props.dynamicLists.length > 0) {
+    filteredDynamicLists.value = [...props.dynamicLists];
+  }
+});
 </script>
 
 <style lang="scss" scoped>
@@ -317,7 +364,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 .transparent-table td,
 .transparent-table th {
-  padding: 10px !important; // 上下のpaddingを調整
+  padding: 10px !important;
 }
 .font-bold {
   font-weight: 900;
@@ -343,7 +390,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
   white-space: pre-line !important;
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
-  vertical-align: top; // 上詰めに設定
+  vertical-align: top;
   margin: 20px !important;
 }
 ::v-deep .v-data-table__wrapper tbody .pointer-cursor {
@@ -358,5 +405,31 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 .disabled {
   background-color: rgb(0 0 0 / 0.04);
+}
+
+.pt-2 {
+  padding-top: 6px;
+}
+
+.pl-3 {
+  padding-left: 12px;
+}
+
+.pr-1 {
+  padding-right: 4px;
+}
+
+.input-height {
+  height: 45px;
+}
+
+.label-bold span {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.chip-container {
+  display: flex;
+  flex-direction: column;
 }
 </style>
