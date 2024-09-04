@@ -21,7 +21,7 @@
       <v-btn
         outlined
         class="ml-5 custom-form-item primary--text"
-        @click="toggleFilterPane"
+        @click="toggleFilterPanel"
       >
         <v-icon left>mdi-filter</v-icon>
         フィルター
@@ -218,7 +218,7 @@ const fetchUsers = async () => {
   await getCompanyUser();
 };
 
-const toggleFilterPane = () => {
+const toggleFilterPanel = () => {
   isFilterPanelVisible.value = !isFilterPanelVisible.value;
 };
 
