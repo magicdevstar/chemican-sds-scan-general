@@ -1,8 +1,15 @@
 import datetime
 import os
+import textwrap
+
+import pandas
 import uuid
 
-from typing import Any, List
+from typing import Any, List, TypedDict
+
+from chardet import UniversalDetector
+from phonenumbers import PhoneNumberFormat, format_number, parse
+from pydantic import ValidationError
 
 from app import crud, schemas
 from app.api import deps
@@ -17,10 +24,12 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact,
                                 update_contact_due_to_plan_change)
+
 from app.plugin.slack import sendError, sendSlackNotification
+from app.schemas import DepartmentUserCreate
 from app.schemas.user import UserCreate
-from fastapi import APIRouter, Body, Depends
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Body, Depends, File, UploadFile
+from fastapi.responses import JSONResponse, Response
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -127,7 +136,7 @@ def create_company_user(
             user_id=user_id
         ) for d in departments]
         if department_user_in_list:
-            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
+            crud.department_user.bulk_create(db, list_obj_in=department_user_in_list)
 
         activation_token = generate_jwt_token(
             uuid=user_id, delta=datetime.timedelta(hours=24))
@@ -136,60 +145,7 @@ def create_company_user(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
             mime_type="plain",
-            content=f"""
-{last_name}様
-
-お世話になります。ケミカンです。
-ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
-
-以下のURLをクリックして、登録の完了をお願いいたします。
-
-{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
-初期パスワード: {password}
-
-URLの有効期限は24時間です。
-
-ぜひご利用くださいませ。
-
-
-
-
-
------
-SDSのデータ化は簡単２ステップです。
-1. {settings.ORIGIN_URL}/#/login にログイン
-2. データ化したいSDSをアップロード（無料プランは上限10件）
-
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-（30min）
-https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
-（60min）
-https://timerex.net/s/n-mogi.r9i_465f/21a5a557
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://chemican.com/corporate
-ケミカンウェブサイト： https://chemican.com
-お問い合わせ： n-mogi.r9i@chemican.com
-===================================
-            """,
+            content=generate_create_user_mail_body(last_name, password, activation_token),
         )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -321,6 +277,7 @@ def update_company_user(
             phone=phone,
             role_id=role_id,
             # 以下の項目は更新しない
+            uuid=user.uuid,
             company_id=user.company_id,
             is_active=user.is_active,
             is_subscribe=user.is_subscribe,
@@ -382,3 +339,339 @@ def delete_company_user(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.get("/csv/download")
+def get_company_users_csv(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        # TODO: 権限管理。管理者ユーザーのみ可
+        # TODO: テスト
+        users = crud.company.get_company_users(db=db, company_id=company_id)
+        data = [{
+            "メールアドレス": user.email,
+            "姓": user.last_name,
+            "名": user.first_name,
+            "ミドルネーム": user.middle_name,
+            "部署": ",".join([d.name for d in user.departments]),
+            "役職": user.position,
+            "電話番号": format_number(parse(user.phone, "JP"), PhoneNumberFormat.NATIONAL) if user.phone else "",
+            "権限": RoleId(user.role_id).to_name(),
+            "新規登録時は「新規」と入力": "",
+        } for user in users]
+        # NOTES: 文字コードの変換はフロントエンドで行う
+        content = pandas.DataFrame(data).to_csv(index=False)
+        return Response(
+            content=content,
+            headers={
+                "Content-Type": "text/csv",
+                "Content-Disposition": 'attachment; filename="users.csv"'},
+            media_type="text/csv",
+        )
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+class CsvUserCreateInfo(TypedDict):
+    user: UserCreate
+    departments: List[DepartmentUserCreate]
+
+
+class CsvUserUpdateInfo(TypedDict):
+    user: UserUpdate
+    departments: List[DepartmentUserCreate]
+
+@router.post("/csv/upload")
+async def post_company_users_csv(
+    *,
+    db: Session = Depends(deps.get_db),
+    file: UploadFile = File(...),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    start_row = 2
+    try:
+        if file.content_type != 'text/csv':
+            raise Exception("Invalid document type")
+
+        detector = UniversalDetector()
+        for chunk in file.file:
+            detector.feed(chunk)
+            if detector.done:
+                break
+        detector.close()
+
+        detect_encoding = detector.result['encoding']
+        encoding = "cp932"
+        # NOTE: 誤検知防止のため、信頼度が高いもののみ採用する
+        if detect_encoding != "SHIFT_JIS" and detector.result['confidence'] > 0.9:
+            encoding = detect_encoding
+
+        file.file.seek(0) # ファイルポインタを先頭に戻す
+
+        warnings = []
+        errors = []
+        df = (pandas
+              .read_csv(file.file,
+                        encoding=encoding,
+                        header=0,
+                        names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"],
+                        dtype={"email": str, "last_name": str, "first_name": str, "middle_name": str, "departments": str, "position": str, "phone": str, "role": str, "is_new": str})
+              .fillna(""))
+
+        emails = df["email"].to_list()
+        company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
+        company_users_dict = {user.email: user for user in company_users}
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_departments_dict = {d.name: d for d in company_departments}
+
+        new_users: List[CsvUserCreateInfo] = []
+        update_users: List[CsvUserUpdateInfo] = []
+
+        for index, row in df.iterrows():
+            is_new = row["is_new"] == "新規"
+            email = row["email"]
+            user = company_users_dict.get(email)
+
+            if is_new and user is not None:
+                errors.append(f"{index + start_row}行目: 既に登録されているユーザーです。")
+                continue
+            if not is_new and user is None:
+                errors.append(f"{index + start_row}行目: 更新対象のユーザーが存在しません。")
+                continue
+
+            try:
+                user_uuid = user.uuid if not is_new else str(uuid.uuid4())
+                role_id = RoleId.from_name(row["role"])
+                phone = format_number(parse(row["phone"], "JP"), PhoneNumberFormat.E164) if row["phone"] else ""
+
+                departments = row["departments"].split(",") if row["departments"] else []
+                department_in_list = []
+                has_department_error = False
+                for department_name in departments:
+                    department = company_departments_dict.get(department_name)
+                    if department is None:
+                        errors.append(f"{index + start_row}行目: 存在しない部署名が含まれています。")
+                        has_department_error = True
+                        break
+                    department_in_list.append(DepartmentUserCreate(
+                        department_id=department.uuid,
+                        user_id=user_uuid
+                    ))
+                if has_department_error:
+                    continue
+
+                if is_new:
+                    user_in = UserCreate(
+                        uuid=user_uuid,
+                        first_name=row["first_name"],
+                        last_name=row["last_name"],
+                        middle_name=row["middle_name"],
+                        email=row["email"],
+                        position=row["position"],
+                        phone=phone,
+                        company_id=company_id,
+                        password=get_random_password_string(10),
+                        is_active=False,
+                        role_id=role_id,
+                    )
+                    new_users.append({"user": user_in, "departments": department_in_list})
+                else:
+                    if not is_changed_user(
+                        user=user,
+                        first_name=row["first_name"],
+                        last_name=row["last_name"],
+                        middle_name=row["middle_name"],
+                        position=row["position"],
+                        phone=phone,
+                        role_id=role_id,
+                        departments_in=departments,
+                    ):
+                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
+                        continue
+
+                    user_in = UserUpdate(
+                        first_name=row["first_name"],
+                        last_name=row["last_name"],
+                        middle_name=row["middle_name"],
+                        position=row["position"],
+                        phone=phone,
+                        role_id=role_id,
+                        # 以下の項目は更新しない
+                        uuid=user.uuid,
+                        email=user.email,
+                        company_id=user.company_id,
+                        is_active=user.is_active,
+                        is_subscribe=user.is_subscribe,
+                    )
+                    update_users.append({"user": user_in, "departments": department_in_list})
+            except ValidationError as e:
+                error_properties = []
+                for error in e.errors():
+                    if error['loc'][0] == "email":
+                        error_properties.append("メールアドレス")
+                    elif error['loc'][0] == "last_name":
+                        error_properties.append("姓")
+                    elif error['loc'][0] == "first_name":
+                        error_properties.append("名")
+                    elif error['loc'][0] == "middle_name":
+                        error_properties.append("ミドルネーム")
+                    elif error['loc'][0] == "position":
+                        error_properties.append("役職")
+                    elif error['loc'][0] == "phone":
+                        error_properties.append("電話番号")
+                    elif error['loc'][0] == "role_id":
+                        error_properties.append("権限")
+
+                errors.append(f"{index + start_row}行目: {', '.join(error_properties)}が不正です。")
+            except Exception as e:
+                errors.append(f"{index + start_row}行目: {str(e)}")
+
+        if errors:
+            return JSONResponse(status_code=400, content={"detail": errors})
+
+        split_size = 100
+        if new_users:
+            for i in range(0, len(new_users), split_size):
+                new_list = new_users[i:i + split_size]
+                user_in_list = [user_in["user"] for user_in in new_list]
+                # 部署はユーザーごとに配列で持っているため、1次元化する
+                department_in_list: List[DepartmentUserCreate] = sum([department_in["departments"] for department_in in new_list], [])
+
+                crud.user.bulk_create(db, list_obj_in=user_in_list)
+                crud.department_user.bulk_create(db, list_obj_in=department_in_list)
+
+        if update_users:
+            for i in range(0, len(update_users), split_size):
+                update_list = update_users[i:i + split_size]
+                user_in_list = [user_in["user"] for user_in in update_list]
+                department_in_list: List[DepartmentUserCreate] = sum([department_in["departments"] for department_in in update_list], [])
+
+                crud.user.bulk_update(db, list_obj_in=user_in_list)
+                crud.department_user.bulk_update(db, list_obj_in=department_in_list)
+
+        db.commit()
+        # 新規登録ユーザーにメール送信
+        for new_user in new_users:
+            email = new_user["user"].email
+            last_name = new_user["user"].last_name
+            password = new_user["user"].password
+            activation_token = generate_jwt_token(
+                uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24))
+            send_email(
+                toList=[email],
+                subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",
+                mime_type="plain",
+                content=generate_create_user_mail_body(last_name, password, activation_token),
+            )
+
+        result = textwrap.dedent(f"""
+        全{len(df)}件中
+        新規: {len(new_users)}件
+        更新: {len(update_users)}件
+        未変更のためスキップ{len(warnings)}件
+        """)
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"{company.name} がユーザーCSVアップロードを実行しました。{result}",
+        )
+
+        return JSONResponse(status_code=200, content=result)
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+def is_changed_user(
+    user: User,
+    first_name: str,
+    last_name: str,
+    middle_name: str,
+    position: str,
+    phone: str,
+    role_id: int,
+    departments_in: List[str]
+) -> bool:
+    user_departments = ",".join(sorted([d.name for d in user.departments]))
+    new_user_departments = ",".join(sorted(departments_in))
+    if user_departments != new_user_departments:
+        return True
+
+    return (user.first_name != first_name
+            or user.last_name != last_name
+            or user.middle_name != middle_name
+            or user.position != position
+            or user.phone != phone
+            or user.role_id != role_id)
+
+
+def generate_create_user_mail_body(
+    last_name: str,
+    password: str,
+    activation_token: str,
+) -> str:
+    return textwrap.dedent(f"""
+    {last_name}様
+    
+    お世話になります。ケミカンです。
+    ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+    
+    以下のURLをクリックして、登録の完了をお願いいたします。
+    
+    {settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
+    初期パスワード: {password}
+    
+    URLの有効期限は24時間です。
+    
+    ぜひご利用くださいませ。
+    
+    
+    
+    
+    
+    -----
+    SDSのデータ化は簡単２ステップです。
+    1. {settings.ORIGIN_URL}/#/login にログイン
+    2. データ化したいSDSをアップロード（無料プランは上限10件）
+    
+    ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
+    
+    なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+    そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+    
+    ケミカンについて、オンラインで詳しくご説明することも可能です。
+    以下の日程調整ツールでご都合の良い日時を1つお選びください。
+    
+    （30min）
+    https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
+    （60min）
+    https://timerex.net/s/n-mogi.r9i_465f/21a5a557
+    
+    どうぞよろしくお願いいたします。
+    
+    ※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+    送信専用アドレスのため、ご返信いただいてもお返事ができません。
+    
+    ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
+    
+    ===================================
+    株式会社ケミカン
+    〒104-0045
+    東京都中央区築地 3-7-1
+    
+    会社ウェブサイト： https://chemican.com/corporate
+    ケミカンウェブサイト： https://chemican.com
+    お問い合わせ： n-mogi.r9i@chemican.com
+    ===================================
+    """)

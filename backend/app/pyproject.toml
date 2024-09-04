@@ -39,6 +39,8 @@ google-cloud-tasks = "^2.14.1"
 protobuf = "^4.25.4"
 msal = "^1.27.0"
 xlsxwriter = "^3.2.0"
+pandas = "^2.2.2"
+phonenumbers = "^8.13.44"
 google-cloud-recaptcha-enterprise = "^1.22.0"
 
 [tool.poetry.dev-dependencies]
