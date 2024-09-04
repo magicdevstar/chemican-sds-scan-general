@@ -196,6 +196,13 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async postCompanyUserCsv(token: string, companyId: string, data: FormData) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/upload`,
+      data,
+      authHeaders(token)
+    );
+  },
 
   async createCompanyUser(
     token: string,

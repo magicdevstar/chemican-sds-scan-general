@@ -87,7 +87,7 @@ export const actionUpdateCompanyUser = async (
         phone: payload.phone,
         department_id_list: payload.departments.map((d) => d.uuid),
         role_id: payload.roleId,
-        is_subscribe: payload.is_subscribe
+        is_subscribe: payload.is_subscribe,
       }
     );
     if (response.data) {
@@ -146,6 +146,37 @@ export const actionGetCompanyUserCsv = async (
       context.state.token,
       payload.companyId
     );
+  } catch (error) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw axiosError;
+  }
+};
+
+export const actionPostCompanyUserCsv = async (
+  context: MainContext,
+  payload: {
+    companyId: string;
+    file: File;
+  }
+) => {
+  try {
+    const formData = new FormData();
+    formData.append('file', payload.file);
+    const response =  await generalApi.postCompanyUserCsv(
+      context.state.token,
+      payload.companyId,
+      formData
+    );
+    if (response.data) {
+      commitAddNotification(context, {
+        content: `CSVアップロードが完了しました。${response.data}`,
+        color: 'success',
+      });
+    }
   } catch (error) {
     const axiosError = error as AxiosError;
     await dispatchCheckApiError(context, axiosError);

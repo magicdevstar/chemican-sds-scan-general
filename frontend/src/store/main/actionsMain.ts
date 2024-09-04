@@ -25,6 +25,7 @@ import {
   actionDeleteCompanyUser,
   actionGetCompanyUser,
   actionGetCompanyUserCsv,
+  actionPostCompanyUserCsv,
   actionUpdateCompanyUser,
 } from '@/store/main/actions/actionCompanyUser';
 import {
@@ -313,6 +314,7 @@ export const actionsMain = {
   actionUpdateCompanyUser,
   actionDeleteCompanyUser,
   actionGetCompanyUserCsv,
+  actionPostCompanyUserCsv,
 
   async actionGetCurrentUser(context: MainContext) {
     try {
@@ -1525,6 +1527,9 @@ export const dispatchDeleteCompanyUser = dispatch(
 );
 export const dispatchGetCompanyUserCsv = dispatch(
   actionsMain.actionGetCompanyUserCsv
+);
+export const dispatchPostCompanyUserCsv = dispatch(
+  actionsMain.actionPostCompanyUserCsv
 );
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
 export const dispatchGetCompanyUploadUsers = dispatch(
