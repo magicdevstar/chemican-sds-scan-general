@@ -343,9 +343,9 @@ def get_company_users_csv(
     company_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_user_csv_permission),
 ) -> Any:
     try:
-        # TODO: 権限管理。管理者ユーザーのみ可
         # TODO: テスト
         users = crud.company.get_company_users(db=db, company_id=company_id)
         data = [{
@@ -393,6 +393,7 @@ async def post_company_users_csv(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    has_permission=Depends(deps.has_user_csv_permission),
 ) -> Any:
     start_row = 2
     try:
