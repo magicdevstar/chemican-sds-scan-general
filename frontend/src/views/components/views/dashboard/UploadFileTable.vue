@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-simple-table class="table-content">
+    <v-simple-table class="table-content files-table">
       <thead>
         <tr>
           <th class="text-left"></th>
@@ -83,3 +83,14 @@ onMounted(async () => {
   localFiles.value = [...props.files];
 });
 </script>
+
+<style scoped>
+.files-table {
+  td:nth-child(3) {
+    min-width: 70px;
+  }
+  td:nth-child(2) {
+    word-break: break-all;
+  }
+}
+</style>
