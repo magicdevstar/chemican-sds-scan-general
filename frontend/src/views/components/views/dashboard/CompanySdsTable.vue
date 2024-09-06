@@ -11,7 +11,7 @@
       :loading="isLoading"
       :footer-props="footerProps"
       fixed-header
-      @update:page="updatePage($event), fetchItems()"
+      @update:page="toggleWholeSelectedSdses(false), updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
       <template #header.check>
@@ -224,7 +224,7 @@
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
                   >mdi-file-check-outline</v-icon
                 >
-                <v-span>v3.0.3</v-span>
+                <span>v3.0.3</span>
               </template>
               <span
                 >CREATE SIMPLE
@@ -363,11 +363,19 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  isSelectedWholeSdses: {
+    type: Boolean,
+    default: false,
+  },
   toggleSelectedSds: {
     type: Function as PropType<(sds: Sds) => void>,
     required: true,
   },
   toggleAllSelectedSdses: {
+    type: Function as PropType<(check: boolean) => void>,
+    required: true,
+  },
+  toggleWholeSelectedSdses: {
     type: Function as PropType<(check: boolean) => void>,
     required: true,
   },

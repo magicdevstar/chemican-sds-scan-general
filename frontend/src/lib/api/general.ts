@@ -403,16 +403,12 @@ export const generalApi = {
   async deleteCompanySdses(
     token: string,
     companyId: string,
-    formData: DeleteCompanySdsesRequestBody
+    data: DeleteCompanySdsesRequestBody
   ) {
-    const form = new FormData();
-    for (const uuid of formData.sds_uuid_list) {
-      form.append('sds_uuid_list', uuid);
-    }
 
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
-      form,
+      data,
       authHeaders(token)
     );
   },

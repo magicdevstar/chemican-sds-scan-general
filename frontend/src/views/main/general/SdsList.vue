@@ -551,8 +551,10 @@
           :selected-sdses="selectedSdses"
           :is-selected-all-sdses="isSelectedAllSdses"
           :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
+          :is-selected-whole-sdses="isSelectedWholeSdses"
           :toggle-selected-sds="toggleSelectedSds"
           :toggle-all-selected-sdses="toggleAllSelectedSdses"
+          :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           @showSdsDetail="showSdsDetail"
           @fetchItems="
             doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
@@ -565,6 +567,13 @@
       <SdsBottomSheet
         :is-editable="true"
         :selected-sdses="selectedSdses"
+        :is-selected-all-sdses="isSelectedAllSdses"
+        :is-selected-whole-sdses="isSelectedWholeSdses"
+        :is-loading-update="isLoadingUpdate"
+        :is-loading-delete="isLoadingDelete"
+        :total="total"
+        :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
+        :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
       />
@@ -737,6 +746,8 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
+    const isLoadingUpdate = ref<boolean>(false);
+    const isLoadingDelete = ref<boolean>(false);
     const allStatusIdList = StatusId.values();
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
@@ -828,8 +839,10 @@ export default defineComponent({
       selectedSdses,
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
+      isSelectedWholeSdses,
       toggleSelectedSds,
       toggleAllSelectedSdses,
+      toggleWholeSelectedSdses,
       resetSelectedSdses,
     ] = useSelectedItemsComposable<Sds>(
       sdses.value,
@@ -1013,12 +1026,8 @@ export default defineComponent({
       });
     };
 
-    const doFetchCompanySdses = async (): Promise<void> => {
-      isLoadingSdses.value = true;
-
-      await fetchCompanySdses({
-        limit: limit.value,
-        page: page.value - 1,
+    const getFilters = () => {
+      return {
         keywordList: keywordList.value,
         companyId: store.state.main.company.uuid,
         statusIdList: filterCriteria.value.statusGroupId.length
@@ -1054,6 +1063,15 @@ export default defineComponent({
         hasSection14: true,
         hasSection15: false,
         hasAssistantLogCannotAnalysis: false,
+      };
+    };
+
+    const doFetchCompanySdses = async (): Promise<void> => {
+      isLoadingSdses.value = true;
+      await fetchCompanySdses({
+        limit: limit.value,
+        page: page.value - 1,
+        ...getFilters(),
       });
 
       isLoadingSdses.value = false;
@@ -1102,15 +1120,25 @@ export default defineComponent({
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
-      await deleteCompanySdses({
-        companyId: store.state.main.company.uuid,
-        form: {
-          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
-        },
-      });
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
+      isLoadingDelete.value = true;
+      try {
+        await deleteCompanySdses({
+          companyId: store.state.main.company.uuid,
+          form: {
+            sds_uuid_list: isSelectedWholeSdses.value ? [] : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            ...getFilters(),
+          },
+        });
+        await doFetchCompanySdses();
+        await doFetchCompanySdsesCount();
+        await doFetchCompanySdsesCountWithCondition();
+        resetSelectedSdses();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoadingDelete.value = false;
+      }
     };
 
     const doUpdateCompanySds = async (
@@ -1543,20 +1571,29 @@ export default defineComponent({
     const updateSelectedSdses = async (
       form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
     ) => {
-      const res = await dispatchUpdateCompanySdses(store, {
-        companyId: store.state.main.company.uuid,
-        data: {
-          ...form,
-          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
-        },
-      });
-      if (res && res.data) {
-        commitAddNotification(store, {
-          content: '選択したSDSを更新しました。',
-          color: 'success',
+      isLoadingUpdate.value = true;
+      try {
+        const res = await dispatchUpdateCompanySdses(store, {
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...form,
+            sds_uuid_list: isSelectedWholeSdses.value ? [] : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            ...getFilters(),
+          },
         });
+        if (res && res.data) {
+          commitAddNotification(store, {
+            content: '選択したSDSを更新しました。',
+            color: 'success',
+          });
+        }
+        await doFetchCompanySdses();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoadingUpdate.value = false;
       }
-      await doFetchCompanySdses();
     };
 
     const statusLabel = computed(() => {
@@ -1688,9 +1725,13 @@ export default defineComponent({
       selectedSdses,
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
+      isSelectedWholeSdses,
       toggleSelectedSds,
       toggleAllSelectedSdses,
+      toggleWholeSelectedSdses,
       resetSelectedSdses,
+      isLoadingDelete,
+      isLoadingUpdate,
       isLoadingSdses,
       isLoadingSds,
       isEditing,

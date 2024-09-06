@@ -9,9 +9,11 @@ type UseSelectedItemsComposable<T> = [
   Ref<T[]>,
   Ref<boolean>,
   Ref<boolean>,
+  Ref<boolean>,
   (targetItem: T) => void,
   (checked: boolean) => void,
-  () => void
+  (checked: boolean) => void,
+  () => void,
 ];
 
 const checkSelectedAllItems = <T>(
@@ -47,15 +49,19 @@ export const useSelectedItemsComposable = <T>(
   items: T[],
   compare: (item1: T, item2: T) => boolean
 ): UseSelectedItemsComposable<T> => {
+  const reactiveItems = ref(items) as Ref<T[]>;
+
   const selectedItems = ref<T[]>([]) as Ref<T[]>;
   const isSelectedAllItems = ref(false);
   const isSelectedIndeterminateItems = ref(false);
+  const isSelectedWholeItems = ref(false);
 
   const toggleSelectedItem = (targetItem: T) => {
     const isSelected = selectedItems.value.some((item) =>
       compare(item as T, targetItem)
     );
 
+    isSelectedWholeItems.value = false;
     if (isSelected) {
       selectedItems.value = selectedItems.value.filter(
         (item) => !compare(item as T, targetItem)
@@ -63,6 +69,7 @@ export const useSelectedItemsComposable = <T>(
     } else {
       selectedItems.value = [...selectedItems.value, targetItem];
     }
+
   };
 
   const toggleAllSelectedItems = (checked: boolean) => {
@@ -79,19 +86,24 @@ export const useSelectedItemsComposable = <T>(
     }
   };
 
+  const toggleWholeSelectedItems = (checked: boolean) => {
+    isSelectedWholeItems.value = checked;
+  };
+
   const resetSelectedItem = () => {
+    isSelectedWholeItems.value = false;
     selectedItems.value = [];
   };
 
   watchEffect(() => {
     isSelectedAllItems.value = checkSelectedAllItems(
-      items,
+      reactiveItems.value,
       selectedItems.value,
       compare
     );
     isSelectedIndeterminateItems.value = checkSelectedIndeterminateItems(
       isSelectedAllItems.value,
-      items,
+      reactiveItems.value,
       selectedItems.value,
       compare
     );
@@ -101,8 +113,10 @@ export const useSelectedItemsComposable = <T>(
     selectedItems,
     isSelectedAllItems,
     isSelectedIndeterminateItems,
+    isSelectedWholeItems,
     toggleSelectedItem,
     toggleAllSelectedItems,
+    toggleWholeSelectedItems,
     resetSelectedItem,
   ];
 };
