@@ -1,0 +1,110 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - release/**  # リリースブランチにプッシュされた時に実行
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # コードのチェックアウト
+      - uses: actions/checkout@v4
+
+      # リリース情報の取得と条件チェック
+      - id: get_release_info_and_check
+        run: |
+          # GITHUB_REFからブランチ名を抽出
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+          # ブランチがrelease/で始まるか確認
+          if [[ "$BRANCH_NAME" =~ ^release ]]; then
+            echo "このブランチはリリースブランチです。デプロイを開始します。"
+          else
+            echo "このブランチはリリースブランチではありません。"
+            exit 1
+          fi
+
+      # Slack Webhook用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Slack Webhook'
+        id: auth_slack_webhook
+        uses: 'google-github-actions/auth@v2'
+        with:
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
+
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+
+      # SLACK_WEBHOOK_URLを環境変数にセット
+      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
+        run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
+
+      # Slackに通知
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `sds_scan_general_frontendリポジトリにリリースブランチへマージされたので、Stagingへデプロイを開始します。\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+
+      # Node.jsのセットアップ（Netlify CLI用）
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # Netlify CLIのインストール
+      - name: Install Netlify CLI
+        run: npm install -g netlify-cli
+
+      # 環境変数の設定（固定値）
+      - name: Set environment variables
+        run: |
+          echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
+          echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
+          echo "VUE_APP_SERVER_DOMAIN=${{ secrets.STG_BACKEND_API_DOMAIN }}" >> $GITHUB_ENV
+          echo "VUE_APP_DOMAIN_PROD=prod-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
+          echo "VUE_APP_DOMAIN_STAG=stg-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
+          echo "VUE_APP_DOMAIN_DEV=localhost:8000" >> $GITHUB_ENV
+          echo "VUE_APP_DOMAIN_TEST=test-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
+          echo "VUE_APP_QUOTATION_STARTER=https://docs.google.com/spreadsheets/d/1lap0yI7MJn0VHKr7D6jjK6BDSO7EsMoQNo-bzkX1DBQ/export?format=pdf" >> $GITHUB_ENV
+          echo "VUE_APP_QUOTATION_BUSINESS=https://docs.google.com/spreadsheets/d/1lOq0l6zmm1KM0gBAf1gpuhh9odan_3zsLHurBCXzZik/export?format=pdf" >> $GITHUB_ENV
+          echo "VUE_APP_QUOTATION_ENTERPRISE=https://docs.google.com/spreadsheets/d/1KnDIBUNy27iOvnSICujcLrMS-qJjUND_f3iQW7HPiBM/export?format=pdf" >> $GITHUB_ENV
+          echo "VUE_APP_GOOGLE_APPLICATION_CREDENTIALS=serviceAccount/stg.json" >> $GITHUB_ENV
+          echo "VUE_APP_GOOGLE_STORAGE_BUCKET=sds-scan-stg" >> $GITHUB_ENV
+
+          # Secret Managerから安全に取得して環境変数にセットする
+          VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
+          echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV
+
+          VUE_APP_SITE_KEY=$(gcloud secrets versions access latest --secret='STG_GENERAL_RECAPTCHA_KEY')
+          echo "VUE_APP_SITE_KEY=${VUE_APP_SITE_KEY}" >> $GITHUB_ENV
+
+      # フロントエンドのビルド
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm install
+          npm run build:stg
+
+      # Netlifyデプロイ
+      - name: Deploy to Netlify
+        run: |
+          netlify link --id ${{ secrets.STG_NETLIFY_SITE_ID }}  # サイトIDを指定してリンク
+          netlify deploy --dir=frontend/dist --prod
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.STG_NETLIFY_AUTH_TOKEN }}
