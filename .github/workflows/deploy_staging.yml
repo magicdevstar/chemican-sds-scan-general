@@ -1,0 +1,87 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - 'release/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # fetch all history so we can access tags and branches
+
+      # リリース情報の取得と条件チェック
+      - id: get_release_info_and_check
+        run: |
+          # GITHUB_REFからブランチ名を抽出
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+          # ブランチがrelease/で始まるか確認
+          if [[ "$BRANCH_NAME" =~ ^release ]]; then
+            echo "このブランチはリリースブランチです。デプロイを開始します。"
+          else
+            echo "このブランチはリリースブランチではありません。"
+            exit 1
+          fi
+
+      # Slack Webhook用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Slack Webhook'
+        id: auth_slack_webhook
+        uses: 'google-github-actions/auth@v2'
+        with:
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
+
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+
+      # SLACK_WEBHOOK_URLを環境変数にセット
+      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
+        run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
+
+      # Slackに通知
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `sds_scan_general_frontendリポジトリのreleaseブランチ（${{ env.BRANCH_NAME }}）がデプロイされます。\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+
+      # Netlifyにデプロイ
+      - name: Deploy to Netlify
+        run: |
+          curl -X POST -d {} ${{ secrets.STG_NETLIFY_BUILD_HOOK_URL }}
+
+      # Slackに通知
+      - name: Notify Slack
+        if: ${{ always() }}
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: '${{ job.status }}' === 'success' ? `<!here> Netlifyへビルド中です。<https://app.netlify.com/sites/staging-sdsocr/deploys|Netlify>で公開ボタンを押してください。\n*確認サイト*: <https://stg.sdsocr.com/#/login|https://stg.sdsocr.com/#/login>。\n\n[ブランチ名]: ${{ env.BRANCH_NAME }}\n` : `<!here> sds_scan_admin_frontendのリリースブランチ（${{ env.BRANCH_NAME }}）へのデプロイが失敗しました。\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\n`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+          BRANCH_NAME: ${{ env.BRANCH_NAME }}
