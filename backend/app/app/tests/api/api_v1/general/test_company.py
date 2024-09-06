@@ -1542,7 +1542,7 @@ def test_delete_company_sdses(
     )
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [sds_uuid]},
+        json={"sds_uuid_list": [sds_uuid]},
         headers={"Authorization": f"Bearer {access_token}"},
     )
 
