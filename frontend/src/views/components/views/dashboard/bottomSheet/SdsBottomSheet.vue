@@ -7,7 +7,9 @@
           elevation="0"
           class="ml-3"
           :loading="isLoadingUpdate"
-          :disabled="isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)"
+          :disabled="
+            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
+          "
           @click="isBulkUpdateDialogVisible = true"
         >
           一括編集
@@ -26,19 +28,20 @@
             </v-btn>
           </div>
           <div v-else-if="isSelectedAllSdses">
-            このページ内のSDS<b>{{ selectedSdses.length }}</b>件のすべてが選択されています。
+            このページ内のSDS<b>{{ selectedSdses.length }}</b
+            >件のすべてが選択されています。
             <v-btn
               depressed
               color="#D9F2EA"
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              一覧のSDS<b>{{ total }}</b>件をすべて選択
+              一覧のSDS
+              <b>{{ total }}</b>
+              件をすべて選択
             </v-btn>
           </div>
-          <div v-else>
-            {{ selectedSdses.length }}件選択中
-          </div>
+          <div v-else>{{ selectedSdses.length }}件選択中</div>
         </div>
       </div>
       <div>
@@ -127,12 +130,12 @@ defineProps({
   toggleWholeSelectedSdses: {
     type: Function as PropType<(check: boolean) => void>,
     required: false,
-    default: check => check,
+    default: (check) => check,
   },
   resetSelectedSdses: {
     type: Function as PropType<(check: boolean) => void>,
     required: false,
-    default: check => check,
+    default: (check) => check,
   },
 });
 

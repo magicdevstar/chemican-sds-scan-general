@@ -11,7 +11,9 @@
       :loading="isLoading"
       :footer-props="footerProps"
       fixed-header
-      @update:page="toggleWholeSelectedSdses(false), updatePage($event), fetchItems()"
+      @update:page="
+        toggleWholeSelectedSdses(false), updatePage($event), fetchItems()
+      "
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
       <template #header.check>

@@ -405,7 +405,6 @@ export const generalApi = {
     companyId: string,
     data: DeleteCompanySdsesRequestBody
   ) {
-
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
       data,

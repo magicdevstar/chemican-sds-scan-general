@@ -13,7 +13,7 @@ type UseSelectedItemsComposable<T> = [
   (targetItem: T) => void,
   (checked: boolean) => void,
   (checked: boolean) => void,
-  () => void,
+  () => void
 ];
 
 const checkSelectedAllItems = <T>(
@@ -69,7 +69,6 @@ export const useSelectedItemsComposable = <T>(
     } else {
       selectedItems.value = [...selectedItems.value, targetItem];
     }
-
   };
 
   const toggleAllSelectedItems = (checked: boolean) => {

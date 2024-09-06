@@ -1125,7 +1125,9 @@ export default defineComponent({
         await deleteCompanySdses({
           companyId: store.state.main.company.uuid,
           form: {
-            sds_uuid_list: isSelectedWholeSdses.value ? [] : selectedSdses.value.map((sds) => sds.uuid),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
             ...getFilters(),
           },
@@ -1577,7 +1579,9 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...form,
-            sds_uuid_list: isSelectedWholeSdses.value ? [] : selectedSdses.value.map((sds) => sds.uuid),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
             ...getFilters(),
           },
