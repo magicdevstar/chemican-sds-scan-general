@@ -70,7 +70,7 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 export interface WhitelistIp {
   ipAddress: string;

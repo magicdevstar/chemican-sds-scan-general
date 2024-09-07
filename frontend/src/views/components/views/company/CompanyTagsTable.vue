@@ -164,7 +164,7 @@
 import { PropType, ref } from 'vue';
 import { required } from '@/lib/rule';
 
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

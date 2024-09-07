@@ -244,7 +244,7 @@ import {
   dispatchCreateDynamicList,
   dispatchRequestDynamicList,
 } from '@/store/main/actionsMain';
-import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
+import { useDynamicListComposable } from '@/composables/useDynamicList';
 
 const props = defineProps<{
   value: boolean;

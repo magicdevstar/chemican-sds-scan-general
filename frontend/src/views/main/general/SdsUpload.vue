@@ -265,8 +265,8 @@ import TagOption from '@/views/components/views/dashboard/TagOption.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { useDepartmentComposable } from '@/composables/useDepartment';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';

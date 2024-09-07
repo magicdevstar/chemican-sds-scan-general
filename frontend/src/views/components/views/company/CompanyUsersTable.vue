@@ -120,12 +120,12 @@ import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { RoleId } from '@/lib/enum';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
 import UserUpdateDialog from '@/views/components/views/company/users/UserUpdateDialog.vue';
 import UserDeleteDialog from '@/views/components/views/company/users/UserDeleteDialog.vue';
 import UserSendActivationDialog from '@/views/components/views/company/users/UserSendActivationDialog.vue';
-import { useUserComposable } from '@/views/composables/main/general/useUser';
+import { useUserComposable } from '@/composables/useUser';
 
 defineProps({
   users: {

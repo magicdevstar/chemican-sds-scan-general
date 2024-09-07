@@ -52,7 +52,7 @@ import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vu
 import {
   CompanyUserFormData,
   useUserComposable,
-} from '@/views/composables/main/general/useUser';
+} from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
 
 const { createCompanyUser } = useUserComposable();

@@ -66,8 +66,8 @@
 import { onMounted } from 'vue';
 import CompanyTagForm from '@/views/components/views/company/CompanyTagForm.vue';
 import CompanyTagsTable from '@/views/components/views/company/CompanyTagsTable.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { usePermissionComposable } from '@/composables/usePermission';
+import { useTagComposable } from '@/composables/useTag';
 
 const {
   dialog,

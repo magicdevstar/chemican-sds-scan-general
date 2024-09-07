@@ -41,7 +41,7 @@ import {
 } from '@/store/main/actionsMain';
 import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import { useUserComposable } from '@/views/composables/main/general/useUser';
+import { useUserComposable } from '@/composables/useUser';
 
 const isValidForm = ref(false);
 const selectableDepartments = computed(() => readDepartments(store));

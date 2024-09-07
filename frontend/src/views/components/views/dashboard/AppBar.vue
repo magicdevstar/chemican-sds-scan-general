@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 </script>

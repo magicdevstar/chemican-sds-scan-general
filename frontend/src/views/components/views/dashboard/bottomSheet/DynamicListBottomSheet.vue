@@ -43,7 +43,7 @@ import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import BaseBottomSheet from '@/views/components/base/BaseBottomSheet.vue';
 import BulkResumeDynamicListDialog from '@/views/components/views/dashboard/bottomSheet/BulkResumeDynamicListDialog.vue';
 import BulkSuspendDynamicListDialog from '@/views/components/views/dashboard/bottomSheet/BulkSuspendDynamicListDialog.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { ref } from 'vue';
 
 defineProps<{

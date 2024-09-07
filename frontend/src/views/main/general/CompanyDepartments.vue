@@ -75,8 +75,8 @@
 <script setup lang="ts">
 import { hasNoComma, isDepartmentName, required } from '@/lib/rule';
 import CompanyDepartmentsTable from '@/views/components/views/company/CompanyDepartmentsTable.vue';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { useDepartmentComposable } from '@/composables/useDepartment';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { computed, onMounted, reactive, ref } from 'vue';
 import store from '@/store';
 import { readDepartments } from '@/store/main/getters';

@@ -99,7 +99,7 @@ import CompanyWhitelistIpForm from '@/views/components/views/company/CompanyWhit
 import CompanyWhitelistIpsTable, {
   WhitelistIp,
 } from '@/views/components/views/company/CompanyWhitelistIpsTable.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const dialog = ref<boolean>(false);

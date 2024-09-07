@@ -136,7 +136,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { required, requiredSelection } from '@/lib/rule';
-import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
+import { useDynamicListComposable } from '@/composables/useDynamicList';
 
 export type LawsAndRegulationsForm = {
   lawRegulationIds: string[];

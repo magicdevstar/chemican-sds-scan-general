@@ -77,7 +77,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 import { Company } from '@/interfaces/vuex/company';
 import { DynamicList } from '@/interfaces/model/general/dynamicList';

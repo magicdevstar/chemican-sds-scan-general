@@ -244,10 +244,10 @@ import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company'
 import { Department } from '@/interfaces/model/general/department';
 import { Sds } from '@/interfaces/model/general/sds';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
+import { useDepartmentComposable } from '@/composables/useDepartment';
+import { useTagComposable } from '@/composables/useTag';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 const { getCompanyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag } = useTagComposable();

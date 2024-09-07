@@ -151,8 +151,8 @@
 import { reactive, ref } from 'vue';
 import { hasNoComma, isDepartmentName, required } from '@/lib/rule';
 import { Department } from '@/interfaces/model/general/department';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
+import { usePermissionComposable } from '@/composables/usePermission';
+import { useDepartmentComposable } from '@/composables/useDepartment';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const {

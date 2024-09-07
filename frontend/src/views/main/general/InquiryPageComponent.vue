@@ -74,7 +74,7 @@ import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import InquryForm from '@/views/components/views/inqury/InquryForm.vue';
 
-import { useInquiryComposable } from '@/views/composables/main/general/useInquiry';
+import { useInquiryComposable } from '@/composables/useInquiry';
 
 declare global {
   interface Window {

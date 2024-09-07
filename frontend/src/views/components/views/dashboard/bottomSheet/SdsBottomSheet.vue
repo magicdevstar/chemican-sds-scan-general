@@ -56,7 +56,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import BulkDeleteDialog from '@/views/components/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 defineProps({
   selectedSdses: {

@@ -163,12 +163,12 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { CompanyUserFormData } from '@/views/composables/main/general/useUser';
+import { CompanyUserFormData } from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { roleList } from '@/lib/formItem';
 import { RoleId } from '@/lib/enum';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 

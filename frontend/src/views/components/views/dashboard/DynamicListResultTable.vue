@@ -202,7 +202,7 @@
 
 <script setup lang="ts">
 import { getJoinedDepartmentName } from '@/utils/string';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
 

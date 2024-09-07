@@ -61,7 +61,7 @@ import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import InquryForm from '@/views/components/views/inqury/InquryFormEn.vue';
 
-import { useInquiryComposable } from '@/views/composables/main/general/useInquiryEn';
+import { useInquiryComposable } from '@/composables/useInquiryEn';
 
 const {
   isValidForm,

@@ -71,7 +71,7 @@
 import { ref, watch } from 'vue';
 import { Company } from '@/interfaces/vuex/company';
 import { required } from '@/lib/rule';
-import { useDynamicListComposable } from '@/views/composables/main/general/useDynamicList';
+import { useDynamicListComposable } from '@/composables/useDynamicList';
 
 export type RequestsForm = {
   lawRegulationIds: string[];

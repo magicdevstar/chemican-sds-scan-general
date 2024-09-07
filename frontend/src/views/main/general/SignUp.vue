@@ -91,7 +91,7 @@ import { ref, onMounted } from 'vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
-import { useSignUpComposable } from '@/views/composables/main/general/useSignUp';
+import { useSignUpComposable } from '@/composables/useSignUp';
 
 declare global {
   interface Window {

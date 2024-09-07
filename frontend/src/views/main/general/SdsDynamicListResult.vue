@@ -774,7 +774,7 @@ import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { FormItem } from '@/interfaces/lib/model';
 import { DynamicListResultFilterCriteria } from '@/lib/filterCriteria';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
@@ -807,13 +807,13 @@ import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vu
 import {
   useSdsComposable,
   SortState,
-} from '@/views/composables/main/general/useSds';
+} from '@/composables/useSds';
 
 import { casNumberPattern } from '@/lib/regex';
 import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
+import { useTagComposable } from '@/composables/useTag';
+import { useDepartmentComposable } from '@/composables/useDepartment';
 
 export default defineComponent({
   components: {

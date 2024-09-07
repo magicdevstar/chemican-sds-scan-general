@@ -480,7 +480,7 @@
 
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { DateTime } from 'luxon';
 import {
   PropType,

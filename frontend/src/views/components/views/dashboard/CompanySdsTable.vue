@@ -288,8 +288,8 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { usePermissionComposable } from '@/composables/usePermission';
+import { SortState } from '@/composables/useSds';
 import { DateTime } from 'luxon';
 import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 

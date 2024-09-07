@@ -204,8 +204,8 @@ import {
 } from '@/store/main/actionsMain';
 import { readCompany, readDepartments } from '@/store/main/getters';
 import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
-import { useUserComposable } from '@/views/composables/main/general/useUser';
+import { usePermissionComposable } from '@/composables/usePermission';
+import { useUserComposable } from '@/composables/useUser';
 import UserInviteDialog from '@/views/components/views/company/users/UserInviteDialog.vue';
 
 const { users, getCompanyUser } = useUserComposable();
