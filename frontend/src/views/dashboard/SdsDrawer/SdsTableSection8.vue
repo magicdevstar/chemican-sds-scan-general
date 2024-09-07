@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { PropType, ref, onMounted } from 'vue';
 
-import SdsSection8SkinProtectionForm from '@/views/components/views/sds/SdsSection8SkinProtectionForm.vue';
+import SdsSection8SkinProtectionForm from '@/views/dashboard/SdsDrawer/forms/SdsSection8SkinProtectionForm.vue';
 import { SdsSection8 } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
 

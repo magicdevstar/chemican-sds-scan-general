@@ -683,16 +683,16 @@ import {
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
 } from '@/store/main/actionsMain';
-import SdsBottomSheet from '@/views/components/views/dashboard/bottomSheet/SdsBottomSheet.vue';
-import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
-import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
-import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
-import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
+import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
+import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
+import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
+import SdsTableDrawer from '@/views/dashboard/SdsDrawer/SdsTableDrawer.vue';
 import {
   useSdsComposable,
   SortState,
 } from '@/composables/useSds';
-import ExportSdsDialog from '@/views/components/views/dashboard/ExportSdsDialog.vue';
+import ExportSdsDialog from '@/views/dashboard/ExportSdsDialog.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/composables/useTag';

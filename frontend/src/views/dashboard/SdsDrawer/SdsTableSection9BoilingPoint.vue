@@ -252,7 +252,7 @@ import { SdsSection9BoilingPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
-import SdsSection9BoilingPointForm from '@/views/components/views/sds/SdsSection9BoilingPointForm.vue';
+import SdsSection9BoilingPointForm from '@/views/dashboard/SdsDrawer/forms/SdsSection9BoilingPointForm.vue';
 import { TemparatureUnitId } from '@/lib/enum';
 
 const props = defineProps({

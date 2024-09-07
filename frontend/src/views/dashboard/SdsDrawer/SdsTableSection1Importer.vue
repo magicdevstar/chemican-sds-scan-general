@@ -252,7 +252,7 @@ import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { NewSdsSection1Importer } from '@/lib/constructor/model/general/sds';
 import { SdsSection1Importer } from '@/interfaces/model/general/sds';
-import SdsSection1ImporterForm from '@/views/components/views/sds/SdsSection1ImporterForm.vue';
+import SdsSection1ImporterForm from '@/views/dashboard/SdsDrawer/forms/SdsSection1ImporterForm.vue';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({

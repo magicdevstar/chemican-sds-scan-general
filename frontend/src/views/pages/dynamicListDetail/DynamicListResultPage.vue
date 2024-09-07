@@ -802,15 +802,15 @@ import {
   dispatchPutDynamicListResult,
 } from '@/store/main/actionsMain';
 import DynamicListResultTable from '@/views/pages/dynamicListDetail/DynamicListResultTable.vue';
-import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
-import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
+import SdsTableDrawer from '@/views/dashboard/SdsDrawer/SdsTableDrawer.vue';
 import {
   useSdsComposable,
   SortState,
 } from '@/composables/useSds';
 
 import { casNumberPattern } from '@/lib/regex';
-import DownloadProgress from '@/views/components/views/dashboard/DownloadProgress.vue';
+import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';

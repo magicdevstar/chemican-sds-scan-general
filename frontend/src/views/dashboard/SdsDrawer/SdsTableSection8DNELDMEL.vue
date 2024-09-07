@@ -351,7 +351,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection8DNELDMEL } from '@/lib/constructor/model/general/sds';
 
-import SdsSection8DNELDMELForm from '../sds/SdsSection8DNELDMELForm.vue';
+import SdsSection8DNELDMELForm from '@/views/dashboard/SdsDrawer/forms/SdsSection8DNELDMELForm.vue';
 import {
   section8DNELDMELCateoryDustRouteList,
   section8DNELDMELCateoryMeasurementList,

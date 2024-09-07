@@ -310,7 +310,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { LawId, RegulationId } from '@/lib/enum';
-import SdsSection15Form from '@/views/components/views/sds/SdsSection15Form.vue';
+import SdsSection15Form from '@/views/dashboard/SdsDrawer/forms/SdsSection15Form.vue';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({

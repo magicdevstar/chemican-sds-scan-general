@@ -325,7 +325,7 @@ import { onMounted, PropType, ref, reactive } from 'vue';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct, SdsSection8JSOH } from '@/interfaces/model/general/sds';
 import { NewSdsSection8JSOH } from '@/lib/constructor/model/general/sds';
-import SdsSection8JSOHForm from '@/views/components/views/sds/SdsSection8JSOHForm.vue';
+import SdsSection8JSOHForm from '@/views/dashboard/SdsDrawer/forms/SdsSection8JSOHForm.vue';
 import {
   section8JSOHCategoryConcentrationList,
   section8JSOHCategoryDustList,

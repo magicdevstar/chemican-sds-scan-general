@@ -298,7 +298,7 @@ import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
-import SdsTablePseudoScrollBar from '@/views/components/views/dashboard/SdsTablePseudoScrollBar.vue';
+import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 
 const props = defineProps({
   safetyDataSheets: {

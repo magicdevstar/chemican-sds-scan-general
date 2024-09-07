@@ -377,7 +377,7 @@ import {
   Section2GHSCategoryId,
   Section2GHSHazardId,
 } from '@/lib/enum';
-import SdsSection2Form from '@/views/components/views/sds/SdsSection2Form.vue';
+import SdsSection2Form from '@/views/dashboard/SdsDrawer/forms/SdsSection2Form.vue';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({

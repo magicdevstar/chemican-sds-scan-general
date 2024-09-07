@@ -35,8 +35,8 @@
 import { onMounted, ref, PropType } from 'vue';
 
 import { SdsSection2Label } from '@/interfaces/model/general/sds';
-import SdsSection2LabelForm from '@/views/components/views/sds/SdsSection2LabelForm.vue';
-import SdsSection2LabelSignalWordsForm from '@/views/components/views/sds/SdsSection2LabelSignalWordsForm.vue';
+import SdsSection2LabelForm from '@/views/dashboard/SdsDrawer/forms/SdsSection2LabelForm.vue';
+import SdsSection2LabelSignalWordsForm from '@/views/dashboard/SdsDrawer/forms/SdsSection2LabelSignalWordsForm.vue';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({

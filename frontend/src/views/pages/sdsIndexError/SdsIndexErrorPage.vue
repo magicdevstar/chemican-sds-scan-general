@@ -209,10 +209,10 @@ import {
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
-import SdsBottomSheet from '@/views/components/views/dashboard/bottomSheet/SdsBottomSheet.vue';
+import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/pages/sdsIndexError/CompanySdsTableReconfirmation.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import PdfViewer from '@/views/dashboard/PdfViewer.vue';
+import SdsTableDrawer from '@/views/dashboard/SdsDrawer/SdsTableDrawer.vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';

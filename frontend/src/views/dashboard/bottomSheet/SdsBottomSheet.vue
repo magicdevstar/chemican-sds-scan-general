@@ -54,8 +54,8 @@ import { PropType, ref } from 'vue';
 import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
-import BulkDeleteDialog from '@/views/components/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
-import BulkUpdateDialog from '@/views/components/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
+import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
+import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 
 defineProps({

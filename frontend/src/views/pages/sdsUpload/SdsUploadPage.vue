@@ -260,8 +260,8 @@ import {
 } from '@/store/main/mutations';
 import BaseButtonOutlined from '@/views/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import TagOption from '@/views/components/views/dashboard/TagOption.vue';
+import PdfViewer from '@/views/dashboard/PdfViewer.vue';
+import TagOption from '@/views/dashboard/TagOption.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/pages/sdsUpload/UploadFileTable.vue';

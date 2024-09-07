@@ -256,7 +256,7 @@ import { PropType, reactive, ref } from 'vue';
 import { SdsSection9FlashPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
-import SdsSection9FlashPointForm from '@/views/components/views/sds/SdsSection9FlashPointForm.vue';
+import SdsSection9FlashPointForm from '@/views/dashboard/SdsDrawer/forms/SdsSection9FlashPointForm.vue';
 import { TemparatureUnitId } from '@/lib/enum';
 
 const props = defineProps({

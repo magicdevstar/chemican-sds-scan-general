@@ -378,7 +378,7 @@
 import { ref, computed } from 'vue';
 import { formatToDate } from '@/lib/formatter';
 import { PropType } from 'vue';
-import { DynamicList } from '@/views/components/views/dashboard/DynamicListTable.vue';
+import { DynamicList } from '@/views/dashboard/DynamicListTable.vue';
 import { getFullName } from '@/utils/string';
 import { DateTime } from 'luxon';
 
