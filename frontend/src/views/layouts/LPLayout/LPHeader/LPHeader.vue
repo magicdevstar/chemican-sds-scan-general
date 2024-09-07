@@ -31,8 +31,8 @@
 </template>
 
 <script setup lang="ts">
-import LPHeaderMenuPc from '@/views/components/common/LPHeader/LPHeaderMenuPc.vue';
-import LPHeaderMenuSp from '@/views/components/common/LPHeader/LPHeaderMenuSp.vue';
+import LPHeaderMenuPc from '@/views/layouts/LPLayout/LPHeader/LPHeaderMenuPc.vue';
+import LPHeaderMenuSp from '@/views/layouts/LPLayout/LPHeader/LPHeaderMenuSp.vue';
 
 import { store } from '@/store/index';
 import { dispatchSetUserLocale } from '@/store/main/actionsMain';

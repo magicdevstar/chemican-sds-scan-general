@@ -30,7 +30,7 @@ export default new Router({
   routes: [
     {
       path: '/',
-      component: () => import('./views/layouts/LPLayout.vue'),
+      component: () => import('./views/layouts/LPLayout/LPLayout.vue'),
       beforeEnter: (to, from, next) => {
         if (to.path === '/') {
           const redirectUrl = getEnvironmentBasedRedirectUrl('/');
@@ -168,7 +168,7 @@ export default new Router({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('./views/layouts/DashboardLayout.vue'),
+      component: () => import('./views/layouts/DashboardLayout/DashboardLayout.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         if (isLoggedIn) {

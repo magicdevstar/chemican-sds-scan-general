@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
+import DashboardMenu from '@/views/layouts/DashboardLayout/DashboardMenu.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

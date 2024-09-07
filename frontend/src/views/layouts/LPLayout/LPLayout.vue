@@ -7,8 +7,8 @@
 </template>
 
 <script setup lang="ts">
-import LPFooter from '@/views/components/common/LPFooter.vue';
-import LPHeader from '@/views/components/common/LPHeader/LPHeader.vue';
+import LPFooter from '@/views/layouts/LPLayout/LPFooter.vue';
+import LPHeader from '@/views/layouts/LPLayout/LPHeader/LPHeader.vue';
 import { checkForNewRelease } from '@/utils/latestRelease';
 import { onMounted } from 'vue';
 
