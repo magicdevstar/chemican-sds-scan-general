@@ -41,15 +41,6 @@ class UserBase(BaseSchema):
                 f"Invalid role_id. Allowed values: {allowed_values}")
         return value
 
-    @field_validator("phone")
-    def validate_and_transform_phone(cls, input_value):
-        try:
-            output_value = format_number(parse(input_value, "JP"), PhoneNumberFormat.E164) if input_value else ""
-            if not re.match(PHONE_NUMBER_PATTERN, output_value):
-                raise ValueError("Invalid phone number")
-            return output_value
-        except Exception:
-            raise ValueError("Invalid phone number")
 
 def is_valid_email(email):
     # ここにカスタムのメールアドレス検証ロジックを実装
@@ -76,8 +67,19 @@ class UserResponse(UserBase):
     deleted_at: Optional[datetime] = None
 
 
+class UserRequest(UserBase):
+    @field_validator("phone")
+    def validate_and_transform_phone(cls, input_value):
+        try:
+            output_value = format_number(parse(input_value, "JP"), PhoneNumberFormat.E164) if input_value else ""
+            if not re.match(PHONE_NUMBER_PATTERN, output_value):
+                raise ValueError("Invalid phone number")
+            return output_value
+        except Exception:
+            raise ValueError("Invalid phone number")
+
 # Properties to receive via API on creation
-class UserCreate(UserBase):
+class UserCreate(UserRequest):
     uuid: str
     password: str
     company_id: str
@@ -85,7 +87,7 @@ class UserCreate(UserBase):
     deleted_at: Optional[datetime] = None
 
 
-class UserUpdate(UserBase):
+class UserUpdate(UserRequest):
     uuid: str
     company_id: str
     is_active: bool

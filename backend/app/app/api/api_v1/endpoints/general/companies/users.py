@@ -487,19 +487,6 @@ async def post_company_users_csv(
                     )
                     new_users.append({"user": user_in, "departments": department_in_list})
                 else:
-                    if not is_changed_user(
-                        user=user,
-                        first_name=row["first_name"],
-                        last_name=row["last_name"],
-                        middle_name=row["middle_name"],
-                        position=row["position"],
-                        phone=row["phone"],
-                        role_id=role_id,
-                        departments_in=departments,
-                    ):
-                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
-                        continue
-
                     user_in = UserUpdate(
                         first_name=row["first_name"],
                         last_name=row["last_name"],
@@ -514,6 +501,15 @@ async def post_company_users_csv(
                         is_active=user.is_active,
                         is_subscribe=user.is_subscribe,
                     )
+
+                    if not is_changed_user(
+                        user=user,
+                        update_user=user_in,
+                        update_departments=departments,
+                    ):
+                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
+                        continue
+
                     update_users.append({"user": user_in, "departments": department_in_list})
             except ValidationError as e:
                 error_properties = []
@@ -595,25 +591,20 @@ async def post_company_users_csv(
 
 def is_changed_user(
     user: User,
-    first_name: str,
-    last_name: str,
-    middle_name: str,
-    position: str,
-    phone: str,
-    role_id: int,
-    departments_in: List[str]
+    update_user: UserUpdate,
+    update_departments: List[str]
 ) -> bool:
     user_departments = ",".join(sorted([d.name for d in user.departments]))
-    new_user_departments = ",".join(sorted(departments_in))
+    new_user_departments = ",".join(sorted(update_departments))
     if user_departments != new_user_departments:
         return True
 
-    return (user.first_name != first_name
-            or user.last_name != last_name
-            or user.middle_name != middle_name
-            or user.position != position
-            or user.phone != phone
-            or user.role_id != role_id)
+    return (user.first_name != update_user.first_name
+            or user.last_name != update_user.last_name
+            or user.middle_name != update_user.middle_name
+            or user.position != update_user.position
+            or user.phone != update_user.phone
+            or user.role_id != update_user.role_id)
 
 
 def generate_create_user_mail_body(
