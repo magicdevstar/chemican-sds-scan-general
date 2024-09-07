@@ -454,7 +454,6 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
-                phone = format_number(parse(row["phone"], "JP"), PhoneNumberFormat.E164) if row["phone"] else ""
 
                 departments = row["departments"].split(",") if row["departments"] else []
                 department_in_list = []
@@ -480,7 +479,7 @@ async def post_company_users_csv(
                         middle_name=row["middle_name"],
                         email=row["email"],
                         position=row["position"],
-                        phone=phone,
+                        phone=row["phone"],
                         company_id=company_id,
                         password=get_random_password_string(10),
                         is_active=False,
@@ -494,7 +493,7 @@ async def post_company_users_csv(
                         last_name=row["last_name"],
                         middle_name=row["middle_name"],
                         position=row["position"],
-                        phone=phone,
+                        phone=row["phone"],
                         role_id=role_id,
                         departments_in=departments,
                     ):
@@ -506,7 +505,7 @@ async def post_company_users_csv(
                         last_name=row["last_name"],
                         middle_name=row["middle_name"],
                         position=row["position"],
-                        phone=phone,
+                        phone=row["phone"],
                         role_id=role_id,
                         # 以下の項目は更新しない
                         uuid=user.uuid,

@@ -1,5 +1,7 @@
 import re
 from datetime import datetime
+
+from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import ConfigDict, EmailStr, Field, field_validator, ValidationInfo
 from typing import List, Optional
 
@@ -20,7 +22,7 @@ class UserBase(BaseSchema):
                            pattern=disallow_characters([","]))
     middle_name: str = Field(..., pattern=disallow_characters([","]))
     position: Optional[str] = Field("", pattern=POSITION_PATTERN)
-    phone: Optional[str] = Field("", pattern=PHONE_NUMBER_PATTERN)
+    phone: Optional[str] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
 
@@ -39,6 +41,15 @@ class UserBase(BaseSchema):
                 f"Invalid role_id. Allowed values: {allowed_values}")
         return value
 
+    @field_validator("phone")
+    def validate_and_transform_phone(cls, input_value):
+        try:
+            output_value = format_number(parse(input_value, "JP"), PhoneNumberFormat.E164) if input_value else ""
+            if not re.match(PHONE_NUMBER_PATTERN, output_value):
+                raise ValueError("Invalid phone number")
+            return output_value
+        except Exception:
+            raise ValueError("Invalid phone number")
 
 def is_valid_email(email):
     # ここにカスタムのメールアドレス検証ロジックを実装
