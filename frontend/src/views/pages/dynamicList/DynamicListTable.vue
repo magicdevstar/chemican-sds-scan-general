@@ -148,7 +148,7 @@ import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
 import { formatToDate } from '@/lib/formatter';
 import router from '@/router';
-import CheckListFilterPanel from '@/views/components/views/dashboard/CheckListFilterPanel.vue';
+import CheckListFilterPanel from '@/views/pages/dynamicList/CheckListFilterPanel.vue';
 import SdsTablePseudoScrollBar from '@/views/components/views/dashboard/SdsTablePseudoScrollBar.vue';
 
 export interface DynamicList {

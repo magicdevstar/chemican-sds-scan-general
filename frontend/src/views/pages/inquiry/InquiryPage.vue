@@ -70,8 +70,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import InquiryForm from '@/views/pages/inquiry/InquiryForm.vue';
 
 import { useInquiryComposable } from '@/composables/useInquiry';

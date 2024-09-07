@@ -258,8 +258,8 @@ import {
   commitAddNotification,
   commitSetCompany,
 } from '@/store/main/mutations';
-import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import BaseButtonOutlined from '@/views/base/BaseButtonOutlined.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import TagOption from '@/views/components/views/dashboard/TagOption.vue';
 import UploadFileTable, {

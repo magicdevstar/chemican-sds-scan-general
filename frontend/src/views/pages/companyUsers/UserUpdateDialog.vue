@@ -50,7 +50,7 @@
 import { User } from '@/interfaces/vuex/user';
 import { reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/pages/companyUsers/CompanyUserForm.vue';
 import {
   CompanyUserFormData,

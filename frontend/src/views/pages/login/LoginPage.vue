@@ -53,9 +53,9 @@ import { store } from '@/store/index';
 import { ref } from 'vue';
 
 import { dispatchLogIn } from '@/store/main/actionsMain';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
+import BaseButtonText from '@/views/base/BaseButtonText.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import LoginForm from '@/views/pages/login/LoginForm.vue';
 
 const isValidForm = ref<boolean>(false);

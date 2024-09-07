@@ -57,8 +57,8 @@
 </template>
 
 <script setup lang="ts">
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import InquiryFormEn from '@/views/pages/enContact/InquiryFormEn.vue';
 
 import { useInquiryComposable } from '@/composables/useInquiryEn';

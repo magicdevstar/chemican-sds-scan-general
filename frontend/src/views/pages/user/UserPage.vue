@@ -40,7 +40,7 @@ import {
   dispatchGetCurrentUser,
 } from '@/store/main/actionsMain';
 import UserProfileEditForm from '@/views/pages/user/UserProfileEditForm.vue';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/composables/useUser';
 
 const isValidForm = ref(false);

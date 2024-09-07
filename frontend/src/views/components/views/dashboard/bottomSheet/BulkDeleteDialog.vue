@@ -24,8 +24,8 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
-import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseCardAction from '@/views/base/BaseCardAction.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 
 const props = defineProps<{
   value: boolean;

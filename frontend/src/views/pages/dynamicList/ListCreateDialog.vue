@@ -238,7 +238,7 @@ import CreateByRequestsForm, {
 import { Company } from '@/interfaces/vuex/company';
 import { PlanId } from '@/lib/enum';
 import { readCompany } from '@/store/main/getters';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { store } from '@/store/index';
 import {
   dispatchCreateDynamicList,

@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
-import BaseBottomSheet from '@/views/components/base/BaseBottomSheet.vue';
+import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import BulkResumeDynamicListDialog from '@/views/components/views/dashboard/bottomSheet/BulkResumeDynamicListDialog.vue';
 import BulkSuspendDynamicListDialog from '@/views/components/views/dashboard/bottomSheet/BulkSuspendDynamicListDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';

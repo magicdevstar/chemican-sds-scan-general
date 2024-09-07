@@ -246,7 +246,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { useTagComposable } from '@/composables/useTag';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 
 const { getCompanyDepartments } = useDepartmentComposable();

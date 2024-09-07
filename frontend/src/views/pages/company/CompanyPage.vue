@@ -36,7 +36,7 @@ import {
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
 import CompanyEditForm from '@/views/pages/company/CompanyEditForm.vue';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
