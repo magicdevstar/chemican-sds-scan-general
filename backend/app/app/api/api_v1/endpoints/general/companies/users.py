@@ -502,15 +502,15 @@ async def post_company_users_csv(
                         is_subscribe=user.is_subscribe,
                     )
 
-                    if not is_changed_user(
+                    if is_changed_user(
                         user=user,
                         update_user=user_in,
                         update_departments=departments,
                     ):
+                        update_users.append({"user": user_in, "departments": department_in_list})
+                    else:
                         warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
-                        continue
 
-                    update_users.append({"user": user_in, "departments": department_in_list})
             except ValidationError as e:
                 error_properties = []
                 for error in e.errors():

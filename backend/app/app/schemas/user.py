@@ -78,6 +78,7 @@ class UserRequest(UserBase):
         except Exception:
             raise ValueError("Invalid phone number")
 
+
 # Properties to receive via API on creation
 class UserCreate(UserRequest):
     uuid: str
