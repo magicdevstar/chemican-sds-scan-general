@@ -1,0 +1,527 @@
+<template>
+  <v-dialog
+    :value="dialogValue"
+    width="662"
+    :retain-focus="false"
+    @click:outside="closeDialog"
+    @keydown.esc="closeDialog"
+  >
+    <BaseFormCard :header="dialogTitle">
+      <template #content>
+        <v-card-text class="mt-4">
+          <div class="content-mode">
+            <v-form ref="formRef" v-model="isValidForm">
+              <div v-if="current.mode === ''">
+                <div class="mb-6">
+                  チェックリストの作成モードを選択してください
+                </div>
+                <div class="button-area">
+                  <v-btn
+                    class="flex-grow-1 custom-form-item primary--text"
+                    outlined
+                    @click="handleCreateByLawsAndRegulationsClick"
+                  >
+                    <v-icon left>mdi-plus</v-icon>
+                    法令から作成する
+                  </v-btn>
+                  <v-btn
+                    class="flex-grow-1 custom-form-item"
+                    outlined
+                    disabled
+                    @click="handleCreateByMaterialsClick"
+                  >
+                    <v-icon left>mdi-plus</v-icon>
+                    物質から作成する
+                  </v-btn>
+                </div>
+                <div v-if="hasSubscription">
+                  <button
+                    type="button"
+                    class="request-button"
+                    @click="handleCreateByRequestsClick"
+                  >
+                    対象法令がない、または細かい条件をケミカンに依頼する
+                  </button>
+                </div>
+              </div>
+              <div v-else-if="current.mode === 'byLawsAndRegulations'">
+                <CreateByLawsAndRegulationsForm
+                  :form="form.byLawsAndRegulations"
+                  :step="current.step"
+                  @update:form="updateByLawsAndRegulationsForm"
+                />
+              </div>
+              <div v-else-if="current.mode === 'byMaterials'">
+                <CreateByMaterialsForm />
+              </div>
+              <div v-else-if="current.mode === 'byRequests'">
+                <CreateByRequestsForm
+                  :form="form.byRequests"
+                  :company="company"
+                  :step="current.step"
+                  @update:form="updateByRequestsForm"
+                />
+              </div>
+            </v-form>
+          </div>
+        </v-card-text>
+        <v-divider></v-divider>
+      </template>
+      <template #action>
+        <!-- 法令から作成 -->
+        <template v-if="current.mode === 'byLawsAndRegulations'">
+          <v-card-actions v-if="current.step === 2">
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="handlePrevStepClick"
+              >戻る</v-btn
+            >
+            <v-spacer></v-spacer>
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="closeDialog"
+              >キャンセル</v-btn
+            >
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :disabled="
+                form.byLawsAndRegulations.extractionTargets.length === 0
+              "
+              :loading="isLoading"
+              @click="handleNextStepClick"
+            >
+              次へ進む
+            </v-btn>
+          </v-card-actions>
+          <v-card-actions v-else-if="current.step === 3">
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="handlePrevStepClick"
+              >戻る</v-btn
+            >
+            <v-spacer></v-spacer>
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="closeDialog"
+              >キャンセル</v-btn
+            >
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :disabled="
+                form.byLawsAndRegulations.title === '' ||
+                form.byLawsAndRegulations.description === ''
+              "
+              :loading="isLoading"
+              @click="handleNextStepClick"
+            >
+              作成する
+            </v-btn>
+          </v-card-actions>
+          <v-card-actions v-else-if="current.step === 4">
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="handlePrevStepClick"
+              >戻る</v-btn
+            >
+            <v-spacer></v-spacer>
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="closeDialog"
+              >キャンセル</v-btn
+            >
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :loading="isLoading"
+              @click="handleSubmitByLawsAndRegulations"
+            >
+              実行する
+            </v-btn>
+          </v-card-actions>
+        </template>
+        <!-- 依頼 -->
+        <template v-else-if="current.mode === 'byRequests'">
+          <v-card-actions v-if="current.step === 2">
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="handlePrevStepClick"
+              >戻る</v-btn
+            >
+            <v-spacer></v-spacer>
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="closeDialog"
+              >キャンセル</v-btn
+            >
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :disabled="form.byRequests.description === ''"
+              :loading="isLoading"
+              @click="handleNextStepClick"
+            >
+              ケミカンへ依頼を送信する
+            </v-btn>
+          </v-card-actions>
+          <v-card-actions v-if="current.step === 3">
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="handlePrevStepClick"
+              >戻る</v-btn
+            >
+            <v-spacer></v-spacer>
+            <v-btn
+              class="font-weight-bold"
+              color="cancel"
+              text
+              :loading="isLoading"
+              @click="closeDialog"
+              >キャンセル</v-btn
+            >
+            <v-btn
+              class="font-weight-bold"
+              color="primary"
+              text
+              :loading="isLoading"
+              @click="handleSubmitByRequests"
+              >実行する</v-btn
+            >
+          </v-card-actions>
+        </template>
+      </template>
+    </BaseFormCard>
+  </v-dialog>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import CreateByLawsAndRegulationsForm, {
+  LawsAndRegulationsForm,
+} from '@/views/pages/dynamicList/CreateByLawsAndRegulationsForm.vue';
+import CreateByMaterialsForm from '@/views/pages/dynamicList/CreateByMaterialsForm.vue';
+import CreateByRequestsForm, {
+  RequestsForm,
+} from '@/views/pages/dynamicList/CreateByRequestsForm.vue';
+import { Company } from '@/interfaces/vuex/company';
+import { PlanId } from '@/lib/enum';
+import { readCompany } from '@/store/main/getters';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import { store } from '@/store/index';
+import {
+  dispatchCreateDynamicList,
+  dispatchRequestDynamicList,
+} from '@/store/main/actionsMain';
+import { useDynamicListComposable } from '@/composables/useDynamicList';
+
+const props = defineProps<{
+  value: boolean;
+  company: Company;
+}>();
+const emit = defineEmits<{
+  (e: 'input', value: boolean): void;
+  (e: 'created'): void;
+}>();
+const dialogValue = computed({
+  get: () => props.value,
+  set: (value) => emit('input', value),
+});
+
+const current = ref<{
+  mode: '' | 'byLawsAndRegulations' | 'byMaterials' | 'byRequests';
+  step: number;
+}>({
+  mode: '',
+  step: 1,
+});
+const form = ref<{
+  byLawsAndRegulations: LawsAndRegulationsForm;
+  byMaterials?: unknown;
+  byRequests: RequestsForm;
+}>({
+  byLawsAndRegulations: {
+    lawRegulationIds: [],
+    extractionTargets: [],
+    title: '',
+    description: '',
+  },
+  byRequests: {
+    lawRegulationIds: [],
+    description: '',
+  },
+});
+
+const isLoading = ref(false);
+const isValidForm = ref(false);
+const formRef = ref();
+
+const { getLawText, getLawRegulationText, getRegulationText } =
+  useDynamicListComposable();
+
+const dialogTitle = computed(() => {
+  if (current.value.mode === '') {
+    return '作成モードの選択';
+  }
+  if (current.value.mode === 'byLawsAndRegulations') {
+    if (current.value.step === 1) {
+      return '法令から作成する';
+    }
+    if (current.value.step === 2) {
+      return '対象法令 / 細則の選択';
+    }
+    if (current.value.step === 3) {
+      return 'チェックリストを作成';
+    }
+    if (current.value.step === 4) {
+      return 'チェックリスト内容の確認';
+    }
+  }
+
+  if (current.value.mode === 'byMaterials') {
+    return '物質から作成する';
+  }
+  if (current.value.mode === 'byRequests') {
+    if (current.value.step === 2) {
+      return 'ケミカンに依頼';
+    }
+    if (current.value.step === 3) {
+      return '依頼内容の確認';
+    }
+  }
+  return '';
+});
+
+const closeDialog = () => {
+  dialogValue.value = false;
+  current.value.mode = '';
+  current.value.step = 1;
+  resetForm();
+};
+
+const resetForm = (step = 1) => {
+  if (step < 2) {
+    form.value.byLawsAndRegulations.lawRegulationIds = [];
+    form.value.byLawsAndRegulations.extractionTargets = [];
+    form.value.byRequests.lawRegulationIds = [];
+    form.value.byRequests.description = '';
+  }
+  if (step < 3) {
+    form.value.byLawsAndRegulations.title = '';
+    form.value.byLawsAndRegulations.description = '';
+  }
+};
+
+const updateByRequestsForm = (updatedForm: RequestsForm) => {
+  form.value.byRequests = updatedForm;
+};
+
+const updateByLawsAndRegulationsForm = (
+  updatedForm: LawsAndRegulationsForm
+) => {
+  form.value.byLawsAndRegulations = updatedForm;
+};
+
+const hasSubscription = computed((): boolean => {
+  return readCompany(store)['plan_id'] > PlanId.FREE.value;
+});
+
+const handleCreateByLawsAndRegulationsClick = () => {
+  current.value.mode = 'byLawsAndRegulations';
+  current.value.step = 2;
+};
+const handleCreateByMaterialsClick = () => {
+  current.value.mode = 'byMaterials';
+  current.value.step = 2;
+};
+const handleCreateByRequestsClick = () => {
+  current.value.mode = 'byRequests';
+  current.value.step = 2;
+};
+
+const handlePrevStepClick = () => {
+  current.value.step -= 1;
+  if (current.value.step === 1) {
+    current.value.mode = '';
+  }
+  resetForm(current.value.step);
+};
+
+const handleNextStepClick = () => {
+  current.value.step += 1;
+  if (
+    current.value.mode === 'byLawsAndRegulations' &&
+    current.value.step === 3
+  ) {
+    form.value.byLawsAndRegulations.title = generateLawsAndRegulationsTitle();
+    form.value.byLawsAndRegulations.description =
+      generateLawsAndRegulationsDescription();
+  }
+};
+
+const handleSubmitByLawsAndRegulations = async () => {
+  isLoading.value = true;
+  try {
+    const { lawRegulationIds, extractionTargets, title, description } =
+      form.value.byLawsAndRegulations;
+    await dispatchCreateDynamicList(store, {
+      lawRegulationIds,
+      extractionTargets,
+      title,
+      description,
+    });
+    emit('created');
+    closeDialog();
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+const handleSubmitByRequests = async () => {
+  isLoading.value = true;
+  try {
+    const company = readCompany(store);
+    const payload = {
+      companyName: company.name,
+      description: form.value.byRequests.description,
+      law_regulation_text: form.value.byRequests.lawRegulationIds.map(
+        (lawRegulationId) =>
+          `${getLawRegulationText(lawRegulationId)}(${lawRegulationId})`
+      ),
+    };
+    await dispatchRequestDynamicList(store, payload);
+    emit('created');
+    closeDialog();
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+const generateLawsAndRegulationsTitle = () => {
+  const { lawRegulationIds } = form.value.byLawsAndRegulations;
+  const lawSet: Set<string> = new Set();
+  const regulationSet: Set<string> = new Set();
+  lawRegulationIds.forEach((lawRegulationId) => {
+    const [lawId, regulationId] = lawRegulationId.split('-');
+    lawSet.add(lawId);
+    regulationSet.add(regulationId);
+  });
+
+  const shortLaws = Array.from(lawSet)
+    .map((lawId) => getLawText(lawId, 'short'))
+    .join('、');
+  return `${shortLaws}の規制対象物質を含む可能性のあるSDS`.trim();
+};
+
+const generateLawsAndRegulationsDescription = () => {
+  const { lawRegulationIds, extractionTargets } =
+    form.value.byLawsAndRegulations;
+  const lawSet: Set<string> = new Set();
+  const regulationSet: Set<string> = new Set();
+  lawRegulationIds.forEach((lawRegulationId) => {
+    const [lawId, regulationId] = lawRegulationId.split('-');
+    lawSet.add(lawId);
+    regulationSet.add(regulationId);
+  });
+
+  const shortLaws = Array.from(lawSet)
+    .map((lawId) => getLawText(lawId, 'short'))
+    .join('、');
+  const longLaws = Array.from(lawSet)
+    .map((lawId) => getLawText(lawId, 'long'))
+    .join('、');
+  const fullLaws = Array.from(lawSet)
+    .map((lawId) => getLawText(lawId, 'full'))
+    .join('、');
+  const shortRegulations = Array.from(regulationSet)
+    .map((regulationId) => getRegulationText(regulationId))
+    .join('、');
+
+  let extractionConditions: string[] = [];
+  let conditionIndex = 1;
+
+  if (extractionTargets.includes('section15')) {
+    extractionConditions.push(
+      `${conditionIndex}. SDS15章（適用法令）に、${shortLaws}に該当すると考えられる内容の記載があるSDS`
+    );
+    conditionIndex++;
+  }
+  if (extractionTargets.includes('section3Cas')) {
+    extractionConditions.push(
+      `${conditionIndex}. SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS`
+    );
+    conditionIndex++;
+  }
+  if (extractionTargets.includes('section3Material')) {
+    extractionConditions.push(
+      `${conditionIndex}. SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS`
+    );
+    conditionIndex++;
+  }
+
+  return `
+リスト概要： ${longLaws}の規制対象物質を含む可能性のあるSDS
+該当法令： ${fullLaws}
+対象規則： ${shortRegulations}
+抽出条件：以下${
+    extractionConditions.length > 1 ? 'いずれかに' : 'に'
+  }該当するSDSを抽出
+${extractionConditions.join('\n')}
+注意事項：
+出典： NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）
+ `.trim();
+};
+</script>
+
+<style scoped lang="scss">
+.content-mode {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .button-area {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 92px;
+  }
+
+  .request-button {
+    color: $color-primary;
+    text-decoration: underline;
+    font-size: 12px;
+    line-height: 20px;
+    letter-spacing: 0.048px;
+  }
+}
+</style>
