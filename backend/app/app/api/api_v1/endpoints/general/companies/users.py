@@ -426,6 +426,9 @@ async def post_company_users_csv(
               .fillna(""))
 
         emails = df["email"].to_list()
+        if len(emails) != len(set(emails)):
+            return JSONResponse(status_code=400, content={"detail": "CSVファイル内に同じメールアドレスが存在します。"})
+
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
         company_users_dict = {user.email: user for user in company_users}
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
