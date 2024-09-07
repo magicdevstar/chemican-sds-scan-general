@@ -210,7 +210,7 @@ import {
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsBottomSheet from '@/views/components/views/dashboard/bottomSheet/SdsBottomSheet.vue';
-import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableReconfirmation.vue';
+import CompanySdsTable from '@/views/pages/sdsIndexError/CompanySdsTableReconfirmation.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';

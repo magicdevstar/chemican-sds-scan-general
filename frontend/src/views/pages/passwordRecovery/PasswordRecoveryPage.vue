@@ -35,8 +35,8 @@ import { ref } from 'vue';
 
 import { store } from '@/store/index';
 import { dispatchPasswordRecovery } from '@/store/main/actionsMain';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
+import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import PasswordRecoveryForm from '@/views/pages/passwordRecovery/PasswordRecoveryForm.vue';
 
 const isValidForm = ref<boolean>(false);
