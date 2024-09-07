@@ -49,10 +49,7 @@ import { reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/pages/companyUsers/CompanyUserForm.vue';
-import {
-  CompanyUserFormData,
-  useUserComposable,
-} from '@/composables/useUser';
+import { CompanyUserFormData, useUserComposable } from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
 
 const { createCompanyUser } = useUserComposable();

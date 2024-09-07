@@ -804,10 +804,7 @@ import {
 import DynamicListResultTable from '@/views/pages/dynamicListDetail/DynamicListResultTable.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/dashboard/SdsDrawer/SdsTableDrawer.vue';
-import {
-  useSdsComposable,
-  SortState,
-} from '@/composables/useSds';
+import { useSdsComposable, SortState } from '@/composables/useSds';
 
 import { casNumberPattern } from '@/lib/regex';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';

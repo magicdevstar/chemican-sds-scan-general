@@ -168,7 +168,8 @@ export default new Router({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('./views/layouts/DashboardLayout/DashboardLayout.vue'),
+      component: () =>
+        import('./views/layouts/DashboardLayout/DashboardLayout.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         if (isLoggedIn) {

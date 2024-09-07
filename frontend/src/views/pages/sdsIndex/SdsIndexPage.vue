@@ -688,10 +688,7 @@ import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/dashboard/SdsDrawer/SdsTableDrawer.vue';
-import {
-  useSdsComposable,
-  SortState,
-} from '@/composables/useSds';
+import { useSdsComposable, SortState } from '@/composables/useSds';
 import ExportSdsDialog from '@/views/dashboard/ExportSdsDialog.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
