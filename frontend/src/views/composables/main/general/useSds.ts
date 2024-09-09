@@ -8,7 +8,7 @@ import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 
 import {
-    DeleteCompanySdsesRequestBody,
+  DeleteCompanySdsesRequestBody,
   GetCompanySdsesRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
@@ -116,8 +116,8 @@ export const useSdsComposable = (): UseSdsComposable => {
   };
 
   const fetchCompanySdses = async (data: {
-    companyId: number,
-    data: GetCompanySdsesRequestBody,
+    companyId: number;
+    data: GetCompanySdsesRequestBody;
   }): Promise<void> => {
     sdses.value.splice(0);
 
@@ -510,15 +510,15 @@ export const useSdsComposable = (): UseSdsComposable => {
   };
 
   const updateCompanySdses = async (data: {
-    companyId: string,
-    data: UpdateCompanySdsesRequestBody
+    companyId: string;
+    data: UpdateCompanySdsesRequestBody;
   }): Promise<void> => {
     await dispatchUpdateCompanySdses(store, data);
   };
 
   const deleteCompanySdses = async (data: {
-    companyId: string,
-    data: DeleteCompanySdsesRequestBody,
+    companyId: string;
+    data: DeleteCompanySdsesRequestBody;
   }): Promise<void> => {
     await dispatchDeleteCompanySdses(store, data);
   };

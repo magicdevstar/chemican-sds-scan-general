@@ -227,18 +227,21 @@ export const generalApi = {
   async getCompanySdses(
     token: string,
     companyId: string,
-    data: GetCompanySdsesRequestBody,
+    data: GetCompanySdsesRequestBody
   ) {
     const { sortState, ...body } = data;
-    const query = qs.stringify({
-      ...body,
-      order_by_created_at: sortState?.created_at,
-      order_by_revised_at: sortState?.revised_at,
-      order_by_name: sortState?.name,
-      order_by_status: sortState?.status,
-    }, {
-      indices: false
-    });
+    const query = qs.stringify(
+      {
+        ...body,
+        order_by_created_at: sortState?.created_at,
+        order_by_revised_at: sortState?.revised_at,
+        order_by_name: sortState?.name,
+        order_by_status: sortState?.status,
+      },
+      {
+        indices: false,
+      }
+    );
 
     return axios.get<CompanySdsIndexResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,

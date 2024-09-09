@@ -881,15 +881,15 @@ export const actionsMain = {
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
-      companyId,
-      data: GetCompanySdsesRequestBody,
-    },
+      companyId;
+      data: GetCompanySdsesRequestBody;
+    }
   ) {
     try {
       const response = await generalApi.getCompanySdses(
         context.state.token,
         payload.companyId,
-        payload.data,
+        payload.data
       );
 
       return response;

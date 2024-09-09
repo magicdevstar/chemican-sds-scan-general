@@ -703,7 +703,10 @@ import {
 } from '@/views/composables/main/general/useSds';
 import ExportSdsDialog from '@/views/components/views/dashboard/ExportSdsDialog.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { UpdateCompanySdsesRequestBody, CompanySdsesFilter} from '@/interfaces/api/general/company';
+import {
+  UpdateCompanySdsesRequestBody,
+  CompanySdsesFilter,
+} from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useSelectedItemsComposable } from '@/views/composables/main/general/useSelectedItems';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
@@ -1027,7 +1030,7 @@ export default defineComponent({
     };
 
     const getFilters: CompanySdsesFilter = () => {
-       return {
+      return {
         keyword_list: keywordList.value,
         status_id_list: filterCriteria.value.statusGroupId.length
           ? selectableStatusList
