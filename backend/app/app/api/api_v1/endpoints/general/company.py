@@ -2197,9 +2197,7 @@ def get_company_sds(
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
 
-        res = jsonable_encoder({
-            "sds": sds,
-        })
+        res = jsonable_encoder({ "sds": sds, })
         return JSONResponse(content=res)
 
     except Exception as e:

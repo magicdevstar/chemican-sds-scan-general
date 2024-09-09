@@ -1586,39 +1586,5 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
         )
 
-    # def get_filtered_sds_list(
-    #     self, db: Session, *, sds: Sds, company_id: str
-    # ) -> List[Sds]:
-    #     # 現在のSDSのUUIDを取得
-    #     current_sds_id = db.query(Sds.uuid).filter(
-    #         Sds.company_id == company_id,
-    #         Sds.id == sds.id,
-    #         Sds.deleted_at.is_(None),
-    #     ).scalar()
-
-    #     # 現在のSDSの製造元の名前と製品名を取得
-    #     current_sds_info = db.query(
-    #         SdsSection1Manufacturer.name, SdsProduct.name
-    #     ).join(SdsProduct).filter(SdsProduct.sds_id == current_sds_id).first()
-
-    #     if not current_sds_info:
-    #         # 情報が見つからない場合は空のリストを返す
-    #         return []
-
-    #     current_sds_manufacturer_name, current_sds_product_name = current_sds_info
-    #     print(f"current_sds_manufacturer_name {current_sds_manufacturer_name}")
-    #     print(f"current_sds_product_name {current_sds_product_name}")
-
-    #     # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
-    #     filtered_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
-    #         Sds.company_id == company_id,
-    #         Sds.id != sds.id,
-    #         Sds.deleted_at.is_(None),
-    #         SdsSection1Manufacturer.name == current_sds_manufacturer_name,
-    #         SdsProduct.name == current_sds_product_name
-    #     ).all()
-
-    #     return filtered_sds_list
-
 
 sds = CRUDSds(Sds)
