@@ -703,7 +703,7 @@ import {
 } from '@/views/composables/main/general/useSds';
 import ExportSdsDialog from '@/views/components/views/dashboard/ExportSdsDialog.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
+import { UpdateCompanySdsesRequestBody, CompanySdsesFilter} from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/views/composables/main/general/useTag';
 import { useSelectedItemsComposable } from '@/views/composables/main/general/useSelectedItems';
 import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
@@ -1026,52 +1026,54 @@ export default defineComponent({
       });
     };
 
-    const getFilters = () => {
-      return {
-        keywordList: keywordList.value,
-        companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.statusGroupId.length
+    const getFilters: CompanySdsesFilter = () => {
+       return {
+        keyword_list: keywordList.value,
+        status_id_list: filterCriteria.value.statusGroupId.length
           ? selectableStatusList
               .filter((statusId) =>
                 filterCriteria.value.statusGroupId.includes(statusId.groupId)
               )
               .map((statusId) => statusId.value)
           : allStatusIdList,
-        sortState: sortState.value,
-        userIdList: filterCriteria.value.uploadUsers.length
+        user_id_list: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
-        tagIdList: filterCriteria.value.tags.length
+        tag_id_list: filterCriteria.value.tags.length
           ? filterCriteria.value.tags.map((tag) => tag.id)
           : [],
-        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
-        sdsName: filterCriteria.value.sdsName,
-        productName: filterCriteria.value.productName,
-        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
-        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
-        createdAtStartDate: filterCriteria.value.createdAtStartDate,
-        createdAtEndDate: filterCriteria.value.createdAtEndDate,
-        hasProduct: true,
-        hasSection1: false,
-        hasSection2: false,
-        hasSection3: true,
-        hasSection8: false,
-        hasSection8Acgih: false,
-        hasSection8Jsoh: false,
-        hasSection8DnelDmel: false,
-        hasSection9: false,
-        hasSection14: true,
-        hasSection15: false,
-        hasAssistantLogCannotAnalysis: false,
+        department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
+        sds_name: filterCriteria.value.sdsName,
+        product_name: filterCriteria.value.productName,
+        revised_at_start_date: filterCriteria.value.revisedAtStartDate,
+        revised_at_end_date: filterCriteria.value.revisedAtEndDate,
+        created_at_start_date: filterCriteria.value.createdAtStartDate,
+        created_at_end_date: filterCriteria.value.createdAtEndDate,
+        has_product: true,
+        has_section1: false,
+        has_section2: false,
+        has_section3: true,
+        has_section8: false,
+        has_section8_acgih: false,
+        has_section8_jsoh: false,
+        has_section8_dnel_dmel: false,
+        has_section9: false,
+        hass_ection14: true,
+        has_section15: false,
+        has_assistant_log_cannot_analysis: false,
       };
     };
 
     const doFetchCompanySdses = async (): Promise<void> => {
       isLoadingSdses.value = true;
       await fetchCompanySdses({
-        limit: limit.value,
-        page: page.value - 1,
-        ...getFilters(),
+        companyId: store.state.main.company.uuid,
+        data: {
+          limit: limit.value,
+          page: page.value - 1,
+          sortState: sortState.value,
+          ...getFilters(),
+        },
       });
 
       isLoadingSdses.value = false;
@@ -1124,7 +1126,7 @@ export default defineComponent({
       try {
         await deleteCompanySdses({
           companyId: store.state.main.company.uuid,
-          form: {
+          data: {
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),

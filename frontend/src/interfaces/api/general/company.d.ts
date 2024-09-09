@@ -1,6 +1,7 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { SdsResponse } from './sds';
+import { SortState } from '@/views/composables/main/general/useSds';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -226,7 +227,7 @@ export interface CompanySdsCountResponse {
   total: number;
 }
 
-export interface DeleteCompanySdsesRequestBody {
+export interface DeleteCompanySdsesRequestBody extends CompanySdsesFilter {
   sds_uuid_list: Array<string>;
 }
 
@@ -542,10 +543,43 @@ export interface CompanyTagCreateResponse {
   updated_at: Date | null;
 }
 
-export type UpdateCompanySdsesRequestBody = {
+export interface UpdateCompanySdsesRequestBody extends CompanySdsesFilter {
   sds_uuid_list: string[];
   add_department_id_list?: string[];
   add_tag_id_list?: number[];
   delete_department_id_list?: string[];
   delete_tag_id_list?: number[];
-};
+}
+
+export interface CompanySdsesFilter {
+  status_id_list: Array<number>;
+  user_id_list: Array<string>;
+  tag_id_list: Array<number>;
+  department_id_list: Array<string>;
+  keyword_list: Array<string>;
+  sds_name: string;
+  product_name: string;
+  revised_at_start_date: string;
+  revised_at_end_date: string;
+  created_at_start_date: string;
+  created_at_end_date: string;
+  has_product: boolean;
+  has_section1: boolean;
+  has_section2: boolean;
+  has_section3: boolean;
+  has_section8: boolean;
+  has_section8_acgih: boolean;
+  has_section8_jsoh: boolean;
+  has_section8_dnel_dmel: boolean;
+  has_section9: boolean;
+  has_section14: boolean;
+  has_section15: boolean;
+  has_assistant_log_cannot_analysis: boolean;
+  has_assistant_log_reconfirmation: boolean;
+}
+
+export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {
+  page: number;
+  limit: number;
+  sortState: SortState | null;
+}

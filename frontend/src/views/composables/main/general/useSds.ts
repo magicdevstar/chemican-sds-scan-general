@@ -8,6 +8,8 @@ import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 
 import {
+    DeleteCompanySdsesRequestBody,
+  GetCompanySdsesRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
@@ -114,68 +116,12 @@ export const useSdsComposable = (): UseSdsComposable => {
   };
 
   const fetchCompanySdses = async (data: {
-    companyId: string;
-    page: number;
-    limit: number;
-    showDeletedSds: boolean;
-    keywordList: string[];
-    statusIdList: number[];
-    sortState: SortState;
-    userIdList: string[];
-    tagIdList: number[];
-    departmentIdList: string[];
-    sdsName: string;
-    productName: string;
-    revisedAtStartDate: string;
-    revisedAtEndDate: string;
-    createdAtStartDate: string;
-    createdAtEndDate: string;
-    hasProduct: boolean;
-    hasSection1: boolean;
-    hasSection2: boolean;
-    hasSection3: boolean;
-    hasSection8: boolean;
-    hasSection8Acgih: boolean;
-    hasSection8Jsoh: boolean;
-    hasSection8DnelDmel: boolean;
-    hasSection9: boolean;
-    hasSection14: boolean;
-    hasSection15: boolean;
-    hasAssistantLogCannotAnalysis: boolean;
-    hasAssistantLogReconfirmation: boolean;
+    companyId: number,
+    data: GetCompanySdsesRequestBody,
   }): Promise<void> => {
     sdses.value.splice(0);
 
-    const res = await dispatchGetCompanySdses(store, {
-      limit: data.limit,
-      page: data.page,
-      keywordList: data.keywordList,
-      companyId: data.companyId,
-      statusIdList: data.statusIdList,
-      sortState: data.sortState,
-      userIdList: data.userIdList,
-      tagIdList: data.tagIdList,
-      departmentIdList: data.departmentIdList,
-      sdsName: data.sdsName,
-      productName: data.productName,
-      revisedAtStartDate: data.revisedAtStartDate,
-      revisedAtEndDate: data.revisedAtEndDate,
-      createdAtStartDate: data.createdAtStartDate,
-      createdAtEndDate: data.createdAtEndDate,
-      hasProduct: data.hasProduct,
-      hasSection1: data.hasSection1,
-      hasSection2: data.hasSection2,
-      hasSection3: data.hasSection3,
-      hasSection8: data.hasSection8,
-      hasSection8Acgih: data.hasSection8Acgih,
-      hasSection8Jsoh: data.hasSection8Jsoh,
-      hasSection8DnelDmel: data.hasSection8DnelDmel,
-      hasSection9: data.hasSection9,
-      hasSection14: data.hasSection14,
-      hasSection15: data.hasSection15,
-      hasAssistantLogCannotAnalysis: data.hasAssistantLogCannotAnalysis,
-      hasAssistantLogReconfirmation: data.hasAssistantLogReconfirmation,
-    });
+    const res = await dispatchGetCompanySdses(store, data);
     if (res) {
       sdses.value.push(
         ...res.data.sdses.map((x) => {
@@ -563,21 +509,16 @@ export const useSdsComposable = (): UseSdsComposable => {
     });
   };
 
-  const updateCompanySdses = async (
+  const updateCompanySdses = async (data: {
     companyId: string,
-    form: UpdateCompanySdsesRequestBody
-  ): Promise<void> => {
-    await dispatchUpdateCompanySdses(store, {
-      companyId: companyId,
-      data: form,
-    });
+    data: UpdateCompanySdsesRequestBody
+  }): Promise<void> => {
+    await dispatchUpdateCompanySdses(store, data);
   };
 
   const deleteCompanySdses = async (data: {
-    companyId: string;
-    form: {
-      sds_uuid_list: string[];
-    };
+    companyId: string,
+    data: DeleteCompanySdsesRequestBody,
   }): Promise<void> => {
     await dispatchDeleteCompanySdses(store, data);
   };
