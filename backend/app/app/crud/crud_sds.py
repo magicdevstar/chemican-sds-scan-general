@@ -186,7 +186,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
             filtered_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
                 Sds.company_id == sds.company_id,
-                Sds.id != sds.id,
+                Sds.uuid != sds.uuid,
                 Sds.deleted_at.is_(None),
                 SdsSection1Manufacturer.name == current_sds_manufacturer_name,
                 SdsProduct.name == current_sds_product_name
