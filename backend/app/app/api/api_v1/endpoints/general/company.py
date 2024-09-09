@@ -2197,21 +2197,8 @@ def get_company_sds(
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
 
-        # フィルタリングされたSDSリストの取得
-        filtered_sds_list = crud.sds.get_filtered_sds_list(
-            db, sds=sds, company_id=company_id
-        )
-
-        # UUIDと改訂日をペアにして返すためのリスト
-        same_name_sds_info = [
-            {"uuid": s.uuid, "revised_at": s.revised_at}
-            for s in filtered_sds_list
-        ]
-
         res = jsonable_encoder({
             "sds": sds,
-            "same_name_sds_info": same_name_sds_info,
-
         })
         return JSONResponse(content=res)
 
