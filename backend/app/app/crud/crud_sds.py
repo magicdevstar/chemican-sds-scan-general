@@ -180,7 +180,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db: Session,
         *,
         skip: int = 0,
-        limit: int = 15,
+        limit: Optional[int] = 15,
         keyword_list: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),

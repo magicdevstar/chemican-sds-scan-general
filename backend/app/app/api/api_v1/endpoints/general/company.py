@@ -1047,8 +1047,12 @@ def delete_company_sdses(
                 "denied_sds_list": denied_sds_list,
             }, status_code=400)
 
+        to_delete_sds_uuid_list = [to_delete_sds.uuid for to_delete_sds in sdses]
+
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.datetime.now(),
+            db=db,
+            uuid_list=to_delete_sds_uuid_list,
+            deleted_at=datetime.datetime.now(),
         )
 
         db.commit()
