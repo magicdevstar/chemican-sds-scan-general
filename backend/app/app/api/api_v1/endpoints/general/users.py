@@ -22,13 +22,15 @@ def update_user_me(
     *,
     db: Session = Depends(deps.get_db),
     password: str = Body(None),
-    first_name: str = Body(None, min_length=1, regex=disallow_characters([","])),
-    last_name: str = Body(None, min_length=1, regex=disallow_characters([","])),
-    middle_name: str = Body(None, regex=disallow_characters([","])),
+    first_name: str = Body(
+        None, min_length=1, pattern=disallow_characters([","])),
+    last_name: str = Body(None, min_length=1,
+                          pattern=disallow_characters([","])),
+    middle_name: str = Body(None, pattern=disallow_characters([","])),
     email: EmailStr = Body(None),
     departments: List[str] = Body([]),
-    position: str = Body(default="", regex=POSITION_PATTERN),
-    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
+    position: str = Body(default="", pattern=POSITION_PATTERN),
+    phone: str = Body(default="", pattern=PHONE_NUMBER_PATTERN),
     is_subscribe: bool = Body(None),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -55,7 +57,8 @@ def update_user_me(
         if is_subscribe is not None:
             user_in.is_subscribe = is_subscribe
 
-        company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
+        company_departments = crud.department.get_by_company_id(
+            db, company_id=current_user.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         for d_in in departments:
             if d_in not in company_department_id_set:

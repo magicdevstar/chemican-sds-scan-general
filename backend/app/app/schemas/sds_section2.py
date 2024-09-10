@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional, List
 
-from pydantic import BaseModel
+from pydantic import ConfigDict, BaseModel
 
 
 # Shared properties
@@ -42,9 +42,7 @@ class SdsSection2HazardDelete(SdsSection2HazardBase):
 
 class SdsSection2HazardInDBBase(SdsSection2HazardBase):
     id: Optional[int] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Additional properties to return via API
@@ -103,9 +101,7 @@ class SdsSection2Delete(SdsSection2Base):
 
 class SdsSection2InDBBase(SdsSection2Base):
     id: Optional[int] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Additional properties to return via API

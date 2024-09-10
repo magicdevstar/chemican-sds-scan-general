@@ -377,7 +377,6 @@ def test_delete_company_fail_from_other_company(
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
         headers=other_company_user_token_headers,
-        json={},
     )
 
     assert 403 == r.status_code
