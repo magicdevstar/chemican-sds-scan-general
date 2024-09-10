@@ -19,6 +19,7 @@ def test_get_sds(
     create_company,
     create_user,
     create_sds_second_check_done,
+    create_sds_same_company_different_uuid,
     teardown,
 ) -> None:
     sds: Optional[Sds] = crud.sds.get_sds(
@@ -139,6 +140,25 @@ def test_get_sds(
         sds.sds_section14.un_number
         == create_sds_second_check_done.sds_section14.un_number
     )
+
+    assert sds.sds_products[0].sds_section1_manufacturers[0].name == create_sds_second_check_done.sds_products[0].sds_section1_manufacturers[0].name
+    assert sds.sds_products[0].name == create_sds_second_check_done.sds_products[0].name
+
+    assert len(sds.same_name_sds_info) > 0
+    for same_sds in sds.same_name_sds_info:
+        assert same_sds["uuid"] == create_sds_same_company_different_uuid.uuid
+        assert same_sds["revised_at"] is not None
+        assert same_sds["name"] == create_sds_same_company_different_uuid.name
+
+    filtered_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
+        Sds.company_id == create_sds_second_check_done.company_id,
+        Sds.uuid != create_sds_second_check_done.uuid,
+        Sds.deleted_at.is_(None),
+        SdsSection1Manufacturer.name == create_sds_second_check_done.sds_products[0].sds_section1_manufacturers[0].name,
+        SdsProduct.name == create_sds_second_check_done.sds_products[0].name
+    ).all()
+
+    assert len(filtered_sds_list) == len(sds.same_name_sds_info)
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
@@ -278,40 +298,3 @@ def test_delete_company_sds(
                     assert material.deleted_at is not None
                     for cas in material.cas_list:
                         assert cas.deleted_at is not None
-
-# def test_get_filtered_sds_list(
-#     db: Session,
-#     teardown_before_test,
-#     create_company,
-#     create_user,
-#     create_sds_with_specific_name_and_manufacturer,
-#     teardown,
-# ) -> None:
-#     sds = create_sds_with_specific_name_and_manufacturer(db=db, company=create_company)
-
-#     current_sds_info = db.query(
-#         SdsSection1Manufacturer.name, SdsProduct.name
-#     ).join(SdsProduct).filter(SdsProduct.sds_id == sds.id).first()
-
-#     if not current_sds_info:
-#         assert False, "SDS情報が見つかりません"
-
-#     current_sds_manufacturer_name, current_sds_product_name = current_sds_info
-
-#     filtered_sds_list = crud.sds.get_filtered_sds_list(db=db, sds=sds, company_id=create_company.uuid)
-
-#     assert len(filtered_sds_list) > 0
-
-#     for filtered_sds in filtered_sds_list:
-#         assert filtered_sds.company_id == create_company.uuid
-#         assert filtered_sds.id != sds.id
-
-#         assert any(
-#             product.name == current_sds_product_name
-#             for product in filtered_sds.sds_products
-#         )
-#         assert any(
-#             manufacturer.name == current_sds_manufacturer_name
-#             for product in filtered_sds.sds_products
-#             for manufacturer in product.sds_section1_manufacturers
-#         )
