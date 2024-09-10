@@ -552,6 +552,7 @@ export interface UpdateCompanySdsesRequestBody extends CompanySdsesFilter {
 }
 
 export interface CompanySdsesFilter {
+  is_selected_whole_sdses?: boolean;
   status_id_list: Array<number>;
   user_id_list: Array<string>;
   tag_id_list: Array<number>;
@@ -582,4 +583,11 @@ export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {
   page: number;
   limit: number;
   sortState: SortState | null;
+}
+
+export interface GetCompanySdsesAsExcelRequestBody extends CompanySdsesFilter {
+  export_type: 'normal' | 'simple';
+  export_character_code: 'utf-8' | 'shift-jis';
+  status_id_list: Array<number>;
+  sds_uuid_list?: Array<string>;
 }

@@ -28,6 +28,7 @@ import {
   UpdateCompanyUserRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestBody,
+  GetCompanySdsesAsExcelRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -296,20 +297,9 @@ export const generalApi = {
   async getCompanySdsesExport(
     token: string,
     companyId: string,
-    exportType: 'normal' | 'simple',
-    exportCharacterCode: 'utf-8' | 'shift-jis',
-    statusIdList: Array<number>,
-    sdsUuidList?: Array<string>
+    data: GetCompanySdsesAsExcelRequestBody
   ) {
-    const query = qs.stringify(
-      {
-        status_id_list: statusIdList,
-        sds_uuid_list: sdsUuidList,
-        export_type: exportType,
-        character_code: exportCharacterCode,
-      },
-      { indices: false }
-    );
+    const query = qs.stringify(data, { indices: false });
 
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,

@@ -11,6 +11,7 @@ import {
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestBody,
+  GetCompanySdsesAsExcelRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -906,21 +907,15 @@ export const actionsMain = {
   async actionGetCompanySdsesAsExcel(
     context: MainContext,
     payload: {
-      companyId: string;
-      exportType: 'normal' | 'simple';
-      exportCharacterCode: 'utf-8' | 'shift-jis';
-      statusIdList: Array<number>;
-      sdsUuidList?: Array<string>;
+      companyId;
+      data: GetCompanySdsesAsExcelRequestBody;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
-        payload.exportType,
-        payload.exportCharacterCode,
-        payload.statusIdList,
-        payload.sdsUuidList
+        payload.data
       );
 
       return response;

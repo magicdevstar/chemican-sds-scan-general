@@ -32,7 +32,9 @@
               <v-radio value="all" label="全てのSDS"></v-radio>
               <v-radio value="selected" :disabled="selectedSdses.length === 0">
                 <template #label>
-                  選択した{{ selectedSdses.length }}件のSDS
+                  選択した{{
+                    isSelectedWholeSdses ? total : selectedSdses.length
+                  }}件のSDS
                 </template></v-radio
               >
             </v-radio-group>
@@ -88,7 +90,7 @@
           color="primary"
           class="font-weight-bold"
           text
-          @click="handleExportAction"
+          @click="handleExportAction(getSdsesFilter, isSelectedWholeSdses)"
         >
           実行する
         </v-btn>
@@ -104,6 +106,7 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
 import { StatusId } from '@/lib/enum';
 import { Sds } from '@/interfaces/model/general/sds';
+import { CompanySdsesFilter } from '@/interfaces/api/general/company';
 
 type ExportTarget = 'all' | 'selected';
 type ExportType = 'normal' | 'simple';
@@ -122,6 +125,18 @@ const props = defineProps({
   isExporting: {
     type: Boolean,
     default: false,
+  },
+  getSdsesFilter: {
+    type: Function as PropType<() => CompanySdsesFilter>,
+    required: true,
+  },
+  isSelectedWholeSdses: {
+    type: Boolean,
+    default: false,
+  },
+  total: {
+    type: Number,
+    default: 0,
   },
 });
 
@@ -148,7 +163,8 @@ const updateExportCharacterCode = (e: ExportCharacterCode): void => {
 const exportSelectedSds = async (
   exportTarget: ExportTarget,
   exportType: ExportType,
-  exportCharacterCode: ExportCharacterCode
+  exportCharacterCode: ExportCharacterCode,
+  filter: CompanySdsesFilter
 ): Promise<void> => {
   emits('update:isExporting', true);
   const sdsUuidList =
@@ -157,10 +173,13 @@ const exportSelectedSds = async (
       : undefined;
   const res = await dispatchGetCompanySdsesAsExcel(store, {
     companyId: store.state.main.company.uuid,
-    exportType: exportType,
-    exportCharacterCode: exportCharacterCode,
-    statusIdList: [StatusId.SECOND_CHECK_DONE.value],
-    sdsUuidList,
+    data: {
+      export_type: exportType,
+      character_code: exportCharacterCode,
+      status_id_list: [StatusId.SECOND_CHECK_DONE.value],
+      sds_uuid_list: sdsUuidList,
+      ...filter,
+    },
   });
   if (res && res.data) {
     commitAddNotification(store, {
@@ -172,7 +191,7 @@ const exportSelectedSds = async (
   emits('update:isExporting', false);
 };
 
-const handleExportAction = () => {
+const handleExportAction = (getSdsFilter, isSelectedWholeSdses) => {
   if (!exportTarget.value) {
     commitAddNotification(store, {
       content: 'エクスポート対象を指定してください',
@@ -197,7 +216,11 @@ const handleExportAction = () => {
   exportSelectedSds(
     exportTarget.value,
     exportType.value,
-    exportCharacterCode.value
+    exportCharacterCode.value,
+    {
+      ...getSdsFilter(),
+      is_selected_whole_sdses: isSelectedWholeSdses,
+    }
   );
   emits('closeDialog');
   exportTarget.value = undefined;

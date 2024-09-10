@@ -55,6 +55,10 @@
               :is-open="isOpenExportDialog"
               :selected-sdses="selectedSdses"
               :is-exporting="isExporting"
+              :get-sdses-filter="getSdsesFilter"
+              :is-selected-whole-sdses="isSelectedWholeSdses"
+              :total="total"
+              @getSdsesFilter="getSdsesFilter"
               @closeDialog="closeExportDialog"
             ></ExportSdsDialog>
           </div>
@@ -1029,7 +1033,7 @@ export default defineComponent({
       });
     };
 
-    const getFilters: CompanySdsesFilter = () => {
+    const getSdsesFilter: CompanySdsesFilter = () => {
       return {
         keyword_list: keywordList.value,
         status_id_list: filterCriteria.value.statusGroupId.length
@@ -1075,7 +1079,7 @@ export default defineComponent({
           limit: limit.value,
           page: page.value - 1,
           sortState: sortState.value,
-          ...getFilters(),
+          ...getSdsesFilter(),
         },
       });
 
@@ -1134,7 +1138,7 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...getFilters(),
+            ...getSdsesFilter(),
           },
         });
         await doFetchCompanySdses();
@@ -1588,7 +1592,7 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...getFilters(),
+            ...getSdsesFilter(),
           },
         });
         if (res && res.data) {
@@ -1796,6 +1800,7 @@ export default defineComponent({
       setFilters,
       cancelFilters,
       getFullName,
+      getSdsesFilter,
       tags,
       departments,
       removeDepartmentId,
