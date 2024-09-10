@@ -322,9 +322,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             elif order_by_created_at == 'desc':
                 order_conditions.append(Sds.created_at.desc())
 
-            order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
+            order_conditions.append(case((Company.plan_id == 0, 1), else_=2))
         else:
-            order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2,))
+            order_conditions.append(case((Company.plan_id == 0, 1), else_=2,))
             order_conditions.append(Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc())
 
         order_conditions.append(Sds.id.asc())

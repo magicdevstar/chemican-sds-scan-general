@@ -46,14 +46,14 @@ router.include_router(users.router, prefix="/{company_id}/users", tags=["company
 
 
 class GetPaymentMethodsDataUnitCardChecks(BaseModel):
-    address_line1_check: Any
-    address_postal_code_check: Any
+    address_line1_check: Any = None
+    address_postal_code_check: Any = None
     cvc_check: str
 
 
 class GetPaymentMethodsDataUnitCardNetworks(BaseModel):
     available: List[str]
-    preferred: Any
+    preferred: Any = None
 
 
 class GetPaymentMethodsDataUnitCardThreeDSecureUsage(BaseModel):
@@ -68,11 +68,11 @@ class GetPaymentMethodsDataUnitCard(BaseModel):
     exp_year: int
     fingerprint: str
     funding: str
-    generated_from: Any
+    generated_from: Any = None
     last4: str
     networks: GetPaymentMethodsDataUnitCardNetworks
     three_d_secure_usage: GetPaymentMethodsDataUnitCardThreeDSecureUsage
-    wallet: Any
+    wallet: Any = None
 
 
 class GetPaymentMethodsDataUnitBillingDetailsAddress(BaseModel):
@@ -99,7 +99,7 @@ class GetPaymentMethodsDataUnit(BaseModel):
     created: int
     customer: str
     livemode: bool
-    metadata: Any
+    metadata: Any = None
     type: str
 
 
@@ -188,7 +188,7 @@ def create_company_department(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    name: str = Body(default="", embed=True, min_length=1, regex=disallow_characters([","])),
+    name: str = Body(default="", embed=True, min_length=1, pattern=disallow_characters([","])),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_department_create_permission),
@@ -220,7 +220,7 @@ def update_company_department(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     department_id: str = "",
-    name: str = Body(default="", embed=True, min_length=1, regex=disallow_characters([","])),
+    name: str = Body(default="", embed=True, min_length=1, pattern=disallow_characters([","])),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_department_edit_permission),

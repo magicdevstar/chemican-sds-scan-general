@@ -23,7 +23,8 @@ def user_authentication_headers(
 ) -> Dict[str, str]:
     data = {"username": email, "password": password}
 
-    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=data)
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=data)
     response = r.json()
     auth_token = response["access_token"]
     headers = {"Authorization": f"Bearer {auth_token}"}
@@ -146,7 +147,8 @@ def create_user_v2(
     if user is None:
         raise ValueError(f"Failed to create user with uuid: {user_uuid}")
 
-    token_headers = user_authentication_headers(client=client, email=user.email, password=user_password)
+    token_headers = user_authentication_headers(
+        client=client, email=user.email, password=user_password)
     return {"user": copy.deepcopy(user), "token_headers": token_headers}
 
 
@@ -187,7 +189,7 @@ def create_sds_v2(
         company_id=company.uuid,
         name=name if name is not None else random_lower_string(),
         replaced_name=replaced_name if replaced_name is not None else random_lower_string(),
-        timestamp=timestamp if timestamp is not None else time.time(),
+        timestamp=timestamp if timestamp is not None else int(time.time()),
         created_by=user.uuid,
         updated_by=user.uuid,
         published_at=published_at,

@@ -143,13 +143,7 @@ from sqlalchemy.orm import Session
 def db_for_api(mocker, worker_id) -> Generator:
     # デバッグの際はecho=TrueにするとSQLがLog出力される
     engine = create_engine(
-        PostgresDsn.build(
-            scheme="postgresql",
-            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
-            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
-            host=os.getenv("SDS_SCAN_DB_HOST"),
-            path=f"/app_test_{worker_id}",
-        ),
+        f"postgresql://{os.getenv('SDS_SCAN_DB_USER_NAME')}:{os.getenv('SDS_SCAN_DB_PASSWORD')}@{os.getenv('SDS_SCAN_DB_HOST')}/app_test_{worker_id}",
         pool_pre_ping=True,
         pool_size=10,
         max_overflow=-1,
@@ -166,17 +160,12 @@ def db_for_api(mocker, worker_id) -> Generator:
 
     session.close()
 
+
 @pytest.fixture(scope="function")
 def db(mocker, worker_id) -> Generator:
     # デバッグの際はecho=TrueにするとSQLがLog出力される
     engine = create_engine(
-        PostgresDsn.build(
-            scheme="postgresql",
-            user=os.getenv("SDS_SCAN_DB_USER_NAME"),
-            password=os.getenv("SDS_SCAN_DB_PASSWORD"),
-            host=os.getenv("SDS_SCAN_DB_HOST"),
-            path=f"/app_test_{worker_id}",
-        ),
+        f"postgresql://{os.getenv('SDS_SCAN_DB_USER_NAME')}:{os.getenv('SDS_SCAN_DB_PASSWORD')}@{os.getenv('SDS_SCAN_DB_HOST')}/app_test_{worker_id}",
         pool_pre_ping=True,
         pool_size=10,
         max_overflow=-1,
@@ -3590,7 +3579,7 @@ def create_assistant_log_assort(db: Session, worker_id) -> AssistantLogAssort:
 
 
 @pytest.fixture(scope="function")
-def teardown_before_test(db: Session, worker_id):
+def teardown_before_test(db: Session, worker_id: str):
     db.query(UserReanalysisComment).delete()
 
     db.query(DynamicListResult).delete()
@@ -3929,6 +3918,7 @@ def create_departments(db: Session, worker_id):
     db.commit()
     return res
 
+
 @pytest.fixture(scope="function")
 def create_company_tags(db: Session, worker_id):
     tags = []
@@ -3947,7 +3937,8 @@ def create_company_tags(db: Session, worker_id):
         )
         for tag in tags
     ]
-    crud.sdsTag.update_tags(db=db, company_id=customer_company_uuid, sds_id=customer_company_sds_uuid, obj_in=obj_in)
+    crud.sdsTag.update_tags(db=db, company_id=customer_company_uuid,
+                            sds_id=customer_company_sds_uuid, obj_in=obj_in)
 
     db.commit()
     return tags

@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional
 
 from app.schemas.base import BaseSchema
+from pydantic import ConfigDict
 
 
 class AssistantLogReconfirmationBase(BaseSchema):
@@ -18,9 +19,7 @@ class AssistantLogReconfirmation(AssistantLogReconfirmationBase):
 
 class AssistantLogReconfirmationInDBBase(AssistantLogReconfirmationBase):
     id: Optional[int] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributesributes=True)
 
 
 class AssistantLogReconfirmation(AssistantLogReconfirmationInDBBase):
