@@ -3579,7 +3579,7 @@ def create_assistant_log_assort(db: Session, worker_id) -> AssistantLogAssort:
 
 
 @pytest.fixture(scope="function")
-def teardown_before_test(db: Session, worker_id):
+def teardown_before_test(db: Session, worker_id: str):
     db.query(UserReanalysisComment).delete()
 
     db.query(DynamicListResult).delete()
