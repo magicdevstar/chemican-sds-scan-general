@@ -3296,13 +3296,13 @@ typing-extensions = ">=4.6.0,<4.7.0 || >4.7.0"
 
 [[package]]
 name = "pydantic-settings"
-version = "2.4.0"
+version = "2.5.0"
 description = "Settings management using Pydantic"
 optional = false
 python-versions = ">=3.8"
 files = [
-    {file = "pydantic_settings-2.4.0-py3-none-any.whl", hash = "sha256:bb6849dc067f1687574c12a639e231f3a6feeed0a12d710c1382045c5db1c315"},
-    {file = "pydantic_settings-2.4.0.tar.gz", hash = "sha256:ed81c3a0f46392b4d7c0a565c05884e6e54b3456e6f0fe4d8814981172dc9a88"},
+    {file = "pydantic_settings-2.5.0-py3-none-any.whl", hash = "sha256:eae04a3dd9adf521a4c959dcefb984e0f3b1d841999daf02f961dcc4d31d2f7f"},
+    {file = "pydantic_settings-2.5.0.tar.gz", hash = "sha256:204828c02481a2e7135466b26a7d65d9e15a17d52d1d8f59cacdf9ad625e1140"},
 ]
 
 [package.dependencies]
@@ -4678,6 +4678,7 @@ python-versions = "^3.9.7"
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 content-hash = "dbc82ae5027cf0050e1f8e08012987f69211ce373c7be04446abf279ef64a706"
 =======
 >>>>>>> c6460065 (poetry.lock)
@@ -4690,6 +4691,8 @@ content-hash = "7b185eed8e7735c7fbc0cd8ee8b8fb379c0c16391fd73c003626843af924bc4a
 >>>>>>> 13f80753 (chore: pydantic-settings)
 =======
 >>>>>>> 3ca749b2 (chore: pydantic-settins 2.4.0 version)
+=======
+>>>>>>> 75b0b774 (chore: remove pydantic-settings from dev depen)
 content-hash = "7b185eed8e7735c7fbc0cd8ee8b8fb379c0c16391fd73c003626843af924bc4a"
 >>>>>>> bf97d968 (tmp)
 =======
@@ -4707,4 +4710,10 @@ content-hash = "21eeb53dfa0fcdc0b0bdd91ed69ddcc7a744b04f945b78a9008de23a89c48964
 =======
 content-hash = "30de67a722e4145417b7d78dbe99f2caa3a5678b7b485fb7c52ebae674f49f38"
 >>>>>>> 83b68e80 (chore: pydantic-settins 2.4.0 version)
+<<<<<<< HEAD
 >>>>>>> 3ca749b2 (chore: pydantic-settins 2.4.0 version)
+=======
+=======
+content-hash = "f4e46d82385e27734b213f67c1e0ee56a043a105680ef4bdd98f9bae0dcd7a66"
+>>>>>>> 0742fe8d (chore: remove pydantic-settings from dev depen)
+>>>>>>> 75b0b774 (chore: remove pydantic-settings from dev depen)
