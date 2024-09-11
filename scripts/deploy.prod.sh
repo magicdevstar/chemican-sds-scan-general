@@ -2,4 +2,4 @@
 
 set -e
 
-./scripts/deploy.backend.sh prod
+../scripts/deploy.backend.sh prod

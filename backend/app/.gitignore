@@ -2,3 +2,4 @@
 .coverage
 htmlcov
 db-backup
+create_venv.sh

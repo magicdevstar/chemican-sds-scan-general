@@ -1981,6 +1981,8 @@ def get_company_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 @router.post("/{company_id}/tags", response_model=schemas.tag.TagResponse)
+
+
 def create_company_tag(
     *,
     db: Session = Depends(deps.get_db),
@@ -1988,17 +1990,23 @@ def create_company_tag(
     update_data: schemas.tag.TagUpdateRequest = Body(...),
     has_permission=Depends(deps.has_tag_create_permission),
 ) -> Any:
-    try:
-        name = update_data.name
-        color = update_data.color
+    name = update_data.name
+    color = update_data.color
 
-        tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
-        if tag:
+    # Validate input length
+    if len(name) > 45:
+        raise HTTPException(status_code=400, detail="Tag name is too long. Maximum length is 45 characters.")
+
+    try:
+        # Check if tag with the same name and company_id already exists and is not deleted
+        existing_tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
+        if existing_tag:
             return JSONResponse(
                 status_code=400,
-                content={"detail": "The tag with this tagname already exists in the system."}
+                content={"detail": "The tag with this tag name already exists in the system."}
             )
 
+        # If tag exists but is deleted, restore it
         tag = crud.tag.get_by_name(db, name=name, company_id=company_id)
         if tag:
             tag.deleted_at = None
@@ -2013,14 +2021,13 @@ def create_company_tag(
             )
             return tag_response
 
-
-        tag_in = TagCreate(
+        # Create a new tag if it does not exist
+        tag_in = schemas.tag.TagCreate(
             company_id=company_id,
             name=name,
             color=color
         )
         tag = crud.tag.create(db, obj_in=tag_in)
-
         db.commit()
 
         tag_response = schemas.tag.TagResponse(
@@ -2037,7 +2044,7 @@ def create_company_tag(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 @router.get("/{company_id}/tags", response_model=List[schemas.tag.TagResponse],)
 def get_company_tags(
