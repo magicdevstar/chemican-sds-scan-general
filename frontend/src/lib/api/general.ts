@@ -48,7 +48,7 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 

@@ -61,7 +61,7 @@ import {
   commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 
 export type MainContext = ActionContext<MainState, State>;
 

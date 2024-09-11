@@ -5,7 +5,7 @@ import {
   MainContext,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 import { AxiosError } from 'axios';
 
 export const actionGetDynamicList = async (
