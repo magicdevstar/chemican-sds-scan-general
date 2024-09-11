@@ -20,10 +20,14 @@ pydantic-settings = "2.4.0"
 =======
 pydantic = "^2.8.2"
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> e6abb332 (tmp)
 =======
 pydantic-settings = "^2.4.0"
 >>>>>>> 13f80753 (chore: pydantic-settings)
+=======
+pydantic-settings = "2.4.0"
+>>>>>>> 3ca749b2 (chore: pydantic-settins 2.4.0 version)
 emails = "^0.5.15"
 raven = "^6.10.0"
 gunicorn = "^20.0.4"
@@ -59,12 +63,16 @@ python = "^3.9.7"
 httpx = "^0.27.2"
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 pydantic-settings = "2.4.0"
 >>>>>>> e6abb332 (tmp)
 =======
 pydantic-settings = "^2.4.0"
 >>>>>>> 13f80753 (chore: pydantic-settings)
+=======
+pydantic-settings = "2.4.0"
+>>>>>>> 3ca749b2 (chore: pydantic-settins 2.4.0 version)
 mypy = "^1.2.0"
 black = "^19.10b0"
 isort = "^4.3.21"
