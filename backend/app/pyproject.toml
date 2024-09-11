@@ -16,6 +16,7 @@ passlib = {extras = ["bcrypt"], version = "^1.7.4"}
 tenacity = "^6.1.0"
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 pydantic = "2.8.2"
 pydantic-settings = "2.4.0"
 =======
@@ -33,6 +34,10 @@ pydantic-settings = "2.4.0"
 pydantic = "^2.8.2"
 pydantic-settings = "^2.4.0"
 >>>>>>> 75b0b774 (chore: remove pydantic-settings from dev depen)
+=======
+pydantic = "2.8.2"
+pydantic-settings = "2.4.0"
+>>>>>>> ceb03bcc (test it on local success)
 emails = "^0.5.15"
 raven = "^6.10.0"
 gunicorn = "^20.0.4"
@@ -96,11 +101,15 @@ pytest-freezegun = "^0.4.2"
 pytest-xdist = "^3.5.0"
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 pydantic-settings = "2.4.0"
 =======
 >>>>>>> e6abb332 (tmp)
 =======
 >>>>>>> 13f80753 (chore: pydantic-settings)
+=======
+pydantic-settings = "2.4.0"
+>>>>>>> ceb03bcc (test it on local success)
 pytest-cov = "^5.0.0"  # Keep only this one
 
 [tool.isort]
