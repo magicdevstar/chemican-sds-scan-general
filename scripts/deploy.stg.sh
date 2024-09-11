@@ -2,4 +2,4 @@
 
 set -e
 
-./scripts/deploy.backend.sh stg
+../scripts/deploy.backend.sh stg
