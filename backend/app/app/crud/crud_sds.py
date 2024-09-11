@@ -194,9 +194,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 SdsProduct.name == current_sds_product_name
             ).all()
 
+            filtered_sds_list_sorted = sorted(
+                filtered_sds_list,
+                key=lambda s: s.revised_at if s.revised_at else datetime.min,
+                reverse=True
+            )
+
             sds.same_name_sds_info = [
                 {"uuid": s.uuid, "revised_at": s.revised_at, "name": s.name}
-                for s in filtered_sds_list
+                for s in filtered_sds_list_sorted
             ]
 
         return sds
