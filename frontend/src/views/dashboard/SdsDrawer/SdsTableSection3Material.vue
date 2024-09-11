@@ -300,7 +300,7 @@ import {
   SdsSection3Material,
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
-import SdsSection3MaterialForm from '@/views/dashboard/SdsDrawer/forms/SdsSection3MaterialForm.vue';
+import SdsSection3MaterialForm from '@/views/dashboard/sdsDrawer/forms/SdsSection3MaterialForm.vue';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({

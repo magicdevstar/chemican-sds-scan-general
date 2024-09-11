@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 
-import SdsSection14Form from '@/views/dashboard/SdsDrawer/forms/SdsSection14Form.vue';
+import SdsSection14Form from '@/views/dashboard/sdsDrawer/forms/SdsSection14Form.vue';
 import { VForm } from 'vuetify/lib/components';
 
 defineProps({

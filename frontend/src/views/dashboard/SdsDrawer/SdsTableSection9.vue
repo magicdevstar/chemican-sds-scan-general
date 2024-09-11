@@ -258,7 +258,7 @@ import { PropType, reactive, ref } from 'vue';
 
 import { SdsProduct, SdsSection9 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9 } from '@/lib/constructor/model/general/sds';
-import SdsSection9Form from '@/views/dashboard/SdsDrawer/forms/SdsSection9Form.vue';
+import SdsSection9Form from '@/views/dashboard/sdsDrawer/forms/SdsSection9Form.vue';
 
 const props = defineProps({
   isEditing: {

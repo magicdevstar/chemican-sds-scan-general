@@ -86,7 +86,7 @@ import { PropType, ref, onMounted } from 'vue';
 import { CompositionId } from '@/lib/enum';
 import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 
-import SdsSection3Form from '@/views/dashboard/SdsDrawer/forms/SdsSection3Form.vue';
+import SdsSection3Form from '@/views/dashboard/sdsDrawer/forms/SdsSection3Form.vue';
 import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps({

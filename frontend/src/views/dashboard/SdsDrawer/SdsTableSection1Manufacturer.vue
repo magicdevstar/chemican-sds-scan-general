@@ -261,7 +261,7 @@ import { NewSdsSection1Manufacturer } from '@/lib/constructor/model/general/sds'
 import { SdsSection1Manufacturer } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
 
-import SdsSection1ManufacturerForm from '@/views/dashboard/SdsDrawer/forms/SdsSection1ManufacturerForm.vue';
+import SdsSection1ManufacturerForm from '@/views/dashboard/sdsDrawer/forms/SdsSection1ManufacturerForm.vue';
 
 const props = defineProps({
   isEditing: {

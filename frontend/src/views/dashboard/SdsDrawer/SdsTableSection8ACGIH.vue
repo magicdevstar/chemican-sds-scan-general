@@ -292,7 +292,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct, SdsSection8ACGIH } from '@/interfaces/model/general/sds';
 import { NewSdsSection8ACGIH } from '@/lib/constructor/model/general/sds';
 
-import SdsSection8ACGIHForm from '@/views/dashboard/SdsDrawer/forms/SdsSection8ACGIHForm.vue';
+import SdsSection8ACGIHForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8ACGIHForm.vue';
 import { section8ACGIHCateoryList } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
 

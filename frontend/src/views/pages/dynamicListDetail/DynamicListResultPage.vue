@@ -803,7 +803,7 @@ import {
 } from '@/store/main/actionsMain';
 import DynamicListResultTable from '@/views/pages/dynamicListDetail/DynamicListResultTable.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
-import SdsTableDrawer from '@/views/dashboard/SdsDrawer/SdsTableDrawer.vue';
+import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useSdsComposable, SortState } from '@/composables/useSds';
 
 import { casNumberPattern } from '@/lib/regex';
