@@ -17,6 +17,9 @@
                 </div>
                 <div class="button-area">
                   <v-btn
+                    :disabled="
+                      !hasPermission(P.CHECK_LIST_REQUEST) || !hasSubscription
+                    "
                     class="flex-grow-1 custom-form-item primary--text"
                     outlined
                     @click="handleCreateByLawsAndRegulationsClick"
@@ -34,7 +37,7 @@
                     物質から作成する
                   </v-btn>
                 </div>
-                <div v-if="hasSubscription">
+                <div v-if="hasSubscription" class="request-area">
                   <button
                     type="button"
                     class="request-button"
@@ -42,6 +45,18 @@
                   >
                     対象法令がない、または細かい条件をケミカンに依頼する
                   </button>
+                </div>
+                <div v-else class="red--text mt-8">
+                  <p>
+                    ※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。
+                  </p>
+                  <p class="mb-0">
+                    ※有料プランへのアップグレードは<a
+                      href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
+                      target="_blank"
+                      >こちら</a
+                    >
+                  </p>
                 </div>
               </div>
               <div v-else-if="current.mode === 'byLawsAndRegulations'">
@@ -245,6 +260,7 @@ import {
   dispatchRequestDynamicList,
 } from '@/store/main/actionsMain';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 const props = defineProps<{
   value: boolean;
@@ -258,6 +274,8 @@ const dialogValue = computed({
   get: () => props.value,
   set: (value) => emit('input', value),
 });
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const current = ref<{
   mode: '' | 'byLawsAndRegulations' | 'byMaterials' | 'byRequests';
@@ -513,7 +531,10 @@ ${extractionConditions.join('\n')}
   .button-area {
     display: flex;
     gap: 24px;
-    margin-bottom: 92px;
+  }
+
+  .request-area {
+    margin-top: 92px;
   }
 
   .request-button {
