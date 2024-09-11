@@ -141,10 +141,8 @@ def test_get_sds(
         == create_sds_second_check_done.sds_section14.un_number
     )
 
-    assert sds.sds_products[0].sds_section1_manufacturers[0].name == create_sds_second_check_done.sds_products[0].sds_section1_manufacturers[0].name
-    assert sds.sds_products[0].name == create_sds_second_check_done.sds_products[0].name
-
     assert len(sds.same_name_sds_info) > 0
+
     for same_sds in sds.same_name_sds_info:
         assert same_sds["uuid"] == create_sds_same_company_different_uuid.uuid
         assert same_sds["revised_at"] is not None

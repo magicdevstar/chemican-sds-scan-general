@@ -173,6 +173,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         sds = query.first()
 
+        if sds is None:
+            raise Exception("SDS not found")
 
         current_sds_info = db.query(
             SdsSection1Manufacturer.name, SdsProduct.name
