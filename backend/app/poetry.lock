@@ -4676,6 +4676,7 @@ lock-version = "2.0"
 python-versions = "^3.9.7"
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 content-hash = "dbc82ae5027cf0050e1f8e08012987f69211ce373c7be04446abf279ef64a706"
 =======
 >>>>>>> c6460065 (poetry.lock)
@@ -4684,9 +4685,17 @@ content-hash = "7b185eed8e7735c7fbc0cd8ee8b8fb379c0c16391fd73c003626843af924bc4a
 >>>>>>> bf97d968 (tmp)
 >>>>>>> e6abb332 (tmp)
 =======
+=======
+>>>>>>> 13f80753 (chore: pydantic-settings)
 content-hash = "7b185eed8e7735c7fbc0cd8ee8b8fb379c0c16391fd73c003626843af924bc4a"
 >>>>>>> bf97d968 (tmp)
 =======
 content-hash = "9a6f36d36e846a36d163af08ac3ebe0dfb6d1256f22bf22dc1f9c3e95a77b8c4"
 >>>>>>> 2a0a92ba (chore: update poetry.lock)
+<<<<<<< HEAD
 >>>>>>> 258114a7 (chore: update poetry.lock)
+=======
+=======
+content-hash = "21eeb53dfa0fcdc0b0bdd91ed69ddcc7a744b04f945b78a9008de23a89c48964"
+>>>>>>> a0c0141f (chore: pydantic-settings)
+>>>>>>> 13f80753 (chore: pydantic-settings)
