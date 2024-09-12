@@ -10,7 +10,7 @@ from app.utils.regex import disallow_characters
 class DepartmentBase(BaseSchema):
     uuid: str
     company_id: str
-    name: str = Field(..., min_length=1, regex=disallow_characters([","]))
+    name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     deleted_at: Optional[datetime] = None
 
 

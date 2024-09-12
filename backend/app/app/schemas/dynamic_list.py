@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, Optional
 
 from app.schemas.base import BaseSchema
+from pydantic import ConfigDict
 
 
 # Shared properties
@@ -44,22 +45,16 @@ class DynamicListDelete(DynamicList):
 
 class Company(BaseSchema):
     name: str
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DynamicListInDBBase(DynamicList):
     id: int
     company: Company
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributesributesributes=True)
 
 
 class DynamicListsWithTotal(BaseSchema):
     total: int
     items: list[DynamicListInDBBase]
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

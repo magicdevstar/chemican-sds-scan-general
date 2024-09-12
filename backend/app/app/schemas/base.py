@@ -1,9 +1,6 @@
 # import stringcase
-from pydantic import BaseModel
+from pydantic import ConfigDict, BaseModel
 
 
 class BaseSchema(BaseModel):
-    class Config:
-        # allow_population_by_field_name = True
-        # alias_generator = stringcase.camelcase
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

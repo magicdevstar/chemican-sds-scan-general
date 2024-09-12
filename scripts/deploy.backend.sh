@@ -13,7 +13,7 @@ gcloud config set project sds-scan
 
 # バックエンドのビルド
 echo "backendをビルドしています..."
-cd backend/app
+cd ../backend/app
 
 if [ "$1" = "prod" ]; then
   gcloud builds submit --tag us-central1-docker.pkg.dev/sds-scan/cloud-run-source-deploy/prod-general-sds-ocr

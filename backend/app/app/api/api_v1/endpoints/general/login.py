@@ -23,6 +23,7 @@ from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
 from jose import jwt
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from pydantic import BaseModel, validator
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -149,17 +150,31 @@ SDSのデータ化は簡単２ステップです。<br>
             content="Bad Request",
         )
 
+class PasswordSchema(BaseModel):  
+    new_password: str  
+
+    @validator('new_password')  
+    def password_complexity(cls, v):  
+        if not (  
+            any(c.islower() for c in v) and  # at least one lowercase letter  
+            any(c.isupper() for c in v) and  # at least one uppercase letter  
+            any(c.isdigit() for c in v) and   # at least one digit  
+            any(c in '!@#$%^&*(),.?":{}|<>' for c in v)  # at least one special character  
+        ):  
+            raise ValueError('Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')  
+        return v 
 
 @router.post("/reset-password/", response_model=schemas.Msg)
 def reset_password(
     token: str = Body(...),
-    new_password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
+    password_data: PasswordSchema = Body(default={"new_password": "11AAaa!!"}),
     db: Session = Depends(deps.get_db),
 ) -> Any:
     """
     Reset password
     """
     try:
+        new_password = password_data.new_password  
         decrypted_token = verify_jwt_token(token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")

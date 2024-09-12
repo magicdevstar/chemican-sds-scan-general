@@ -5,7 +5,7 @@ from typing import List, Optional
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
-from pydantic import EmailStr, validator
+from pydantic import ConfigDict, EmailStr, field_validator, ValidationInfo
 
 
 # Shared properties
@@ -18,7 +18,7 @@ class AdminUserBase(BaseSchema):
     phone: Optional[str] = ""
     deleted_at: Optional[datetime] = None
 
-    @validator("email")
+    @field_validator("email")
     def validate_email(cls, value):
         # カスタムのメールアドレス検証ロジックを追加
         if not is_valid_email(value):
@@ -73,9 +73,7 @@ class AdminUserDelete(AdminUserBase):
 class AdminUserInDBBase(AdminUserBase):
     id: Optional[int] = None
     created_at: Optional[datetime] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Additional properties to return via API

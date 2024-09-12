@@ -6,6 +6,7 @@ from app.crud.base import CRUDBase
 from app.models import Department, DepartmentUser
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
+from app.models.m_role import MRole
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_
 from sqlalchemy.orm import Session, joinedload, noload
@@ -57,7 +58,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[User]:
         return (
             db.query(User)
-            .options(joinedload(User.role).joinedload("permissions"))
+            .options(joinedload(User.role).joinedload(MRole.permissions))
             .filter(User.uuid == uuid)
             .filter(User.deleted_at.is_(None))
             .first()
