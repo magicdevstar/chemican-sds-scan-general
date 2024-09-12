@@ -55,11 +55,6 @@ class UserResponse(UserBase):
     role: Optional[RoleResponse] = None
     is_active: bool
     is_subscribe: bool
-    is_tfa: bool
-    is_authenticator: bool
-    is_sms: bool
-    is_email: bool
-    tfa_secret: str
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
@@ -79,11 +74,6 @@ class UserUpdate(UserBase):
     company_id: str
     is_active: bool
     is_subscribe: bool
-    is_tfa: bool
-    is_authenticator: bool
-    is_sms: bool
-    is_email: bool
-    tfa_secret: str
     deleted_at: Optional[datetime] = None
 
 
