@@ -76,7 +76,6 @@ jobs:
         run: |
           echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
           echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
-          echo "VUE_APP_SERVER_DOMAIN=${{ secrets.STG_BACKEND_API_DOMAIN }}" >> $GITHUB_ENV
           echo "VUE_APP_DOMAIN_PROD=prod-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
           echo "VUE_APP_DOMAIN_STAG=stg-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
           echo "VUE_APP_DOMAIN_DEV=localhost:8000" >> $GITHUB_ENV
@@ -87,7 +86,10 @@ jobs:
           echo "VUE_APP_GOOGLE_APPLICATION_CREDENTIALS=serviceAccount/stg.json" >> $GITHUB_ENV
           echo "VUE_APP_GOOGLE_STORAGE_BUCKET=sds-scan-stg" >> $GITHUB_ENV
 
-          # Secret Managerから安全に取得して環境変数にセットする
+          # Secret Managerから取得
+          VUE_APP_SERVER_DOMAIN=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_DOMAIN')
+          echo "VUE_APP_SERVER_DOMAIN=${VUE_APP_SERVER_DOMAIN}" >> $GITHUB_ENV
+
           VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
           echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV
 
