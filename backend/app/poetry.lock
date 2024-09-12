@@ -4607,6 +4607,7 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.0"
 <<<<<<< HEAD
+<<<<<<< HEAD
 python-versions = "^3.9.7"
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -4666,4 +4667,11 @@ content-hash = "4641f7e35fe134c323a0b34c43978a3b6b2968103938c5480bc9761748b76859
 python-versions = "3.9.7"
 content-hash = "6f7a03d8e0079921dad134b1cecb1137c079fe80bebf7bda1d90d187a42fd415"
 >>>>>>> 58c2df18 (fix: upgrade company.py)
+<<<<<<< HEAD
 >>>>>>> 032a730d (fix: upgrade company.py)
+=======
+=======
+python-versions = "3.9.19"
+content-hash = "3f74f50872e792a430e63aa23839b5ee8e1c6dc22c3f4b232e9bf93d070951b9"
+>>>>>>> d4823c91 (upgrade python version to 3.9.19)
+>>>>>>> 00f325f8 (upgrade python version to 3.9.19)
