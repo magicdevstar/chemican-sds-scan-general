@@ -5,6 +5,7 @@ from app.schemas.base import BaseSchema
 
 from app.constant.enum import PlanId
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
+from pydantic import ConfigDict
 
 
 # Shared properties
@@ -15,9 +16,9 @@ class CompanyBase(BaseSchema):
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
-    next_paid_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    renewed_at: Optional[datetime]
+    next_paid_at: Optional[datetime] = None
+    subscribed_at: Optional[datetime] = None
+    renewed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
 
 
@@ -29,9 +30,9 @@ class CompanyResponse(BaseSchema):
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: int
-    next_paid_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    renewed_at: Optional[datetime]
+    next_paid_at: Optional[datetime] = None
+    subscribed_at: Optional[datetime] = None
+    renewed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
     users: Optional[List[UserResponse]] = None
 
@@ -43,9 +44,9 @@ class CompanyCreate(CompanyBase):
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
-    next_paid_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    renewed_at: Optional[datetime]
+    next_paid_at: Optional[datetime] = None
+    subscribed_at: Optional[datetime] = None
+    renewed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
     users: Optional[List[UserCreate]] = None
 
@@ -58,18 +59,16 @@ class CompanyUpdate(CompanyBase):
     customer_id: str
     subscription_id: str
     plan_id: int
-    next_paid_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    renewed_at: Optional[datetime]
-    deleted_at: Optional[datetime]
+    next_paid_at: Optional[datetime] = None
+    subscribed_at: Optional[datetime] = None
+    renewed_at: Optional[datetime] = None
+    deleted_at: Optional[datetime] = None
     users: Optional[List[UserUpdate]] = None
 
 
 class CompanyInDBBase(CompanyBase):
     id: Optional[int] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Additional properties to return via API

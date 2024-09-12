@@ -1,10 +1,8 @@
-from sqlalchemy import Column
-from sqlalchemy.dialects.postgresql import TIMESTAMP
-from sqlalchemy.sql.functions import current_timestamp
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Column, TIMESTAMP
+from sqlalchemy.orm import declarative_base
+from sqlalchemy.sql import func
 
 Base = declarative_base()
-
 
 class BaseModel(Base):
     __abstract__ = True
@@ -12,15 +10,15 @@ class BaseModel(Base):
     created_at = Column(
         "created_at",
         TIMESTAMP(timezone=False),
-        server_default=current_timestamp(),
+        server_default=func.now(),
         nullable=False,
         comment="登録日時"
     )
     updated_at = Column(
         "updated_at",
         TIMESTAMP(timezone=False),
-        server_default=current_timestamp(),
+        server_default=func.now(),
         nullable=False,
-        onupdate=current_timestamp(),
+        onupdate=func.now(),
         comment="最終更新日時"
     )

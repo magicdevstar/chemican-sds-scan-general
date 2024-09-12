@@ -7,6 +7,7 @@ from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.user import User
+from app.models.m_role import MRole
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 
@@ -40,7 +41,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_company_users(self, db: Session, *, company_id: str) -> List[User]:
         return (
             db.query(User)
-            .options(joinedload(User.role).joinedload("permissions"))
+            .options(joinedload(User.role).joinedload(MRole.permissions))
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
             .all()

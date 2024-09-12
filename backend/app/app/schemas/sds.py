@@ -12,7 +12,7 @@ from app.schemas.sds_section14 import (SdsSection14Base, SdsSection14Create,
                                        SdsSection14Update)
 from app.schemas.sds_type import (SdsTypeBase, SdsTypeCreate, SdsTypeResponse,
                                   SdsTypeUpdate)
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from .tag import TagBase, TagWithSds
 
@@ -33,8 +33,8 @@ class SdsBase(BaseSchema):
     supplier_confirmed_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
     assessed_at: Optional[date] = None
-    tag_ids: Optional[List[int]] = Field(default=[], description="List of tag IDs associated with the SDS")
-
+    tag_ids: Optional[List[int]] = Field(
+        default=[], description="List of tag IDs associated with the SDS")
 
 
 # Shared properties
@@ -43,7 +43,7 @@ class SdsResponse(SdsBase):
     uuid: str
     company_id: str
     timestamp: int
-    created_by: Optional[str]
+    created_by: Optional[str] = None
     replaced_name: str
     sds_products: List[SdsProductResponse]
     sds_section8_list: List[SdsSection8Response]
@@ -52,10 +52,9 @@ class SdsResponse(SdsBase):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
-    tags: List[TagBase] = Field(default=[], description="Tags associated with the SDS")
-
-    class Config:
-        orm_mode = True
+    tags: List[TagBase] = Field(
+        default=[], description="Tags associated with the SDS")
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Properties to receive via API on creation
@@ -112,8 +111,10 @@ class SdsFile(BaseSchema):
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
 
+
 class SdsFileWithTag(SdsFile):
-    tags: Optional[List[TagWithSds]]
+    tags: Optional[List[TagWithSds]] = None
+
 
 class SdsReanalysis(BaseSchema):
     comment: str
@@ -127,19 +128,17 @@ class CreatedUser(BaseSchema):
     first_name: str
     middle_name: str
     last_name: str
-    departments: List[DepartmentResponse]
+    departments: List[DepartmentResponse] = []
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        orm_mode = True
 
 class Tag(BaseSchema):
     id: int
     name: str
     company_id: str
     color: Optional[int] = None
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        orm_mode = True
 
 class DynamicListResult(BaseSchema):
     id: int
@@ -150,9 +149,7 @@ class DynamicListResult(BaseSchema):
     source: Optional[int] = None
     cause: Optional[str] = None
     note: Optional[str] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributesributesributes=True)
 
 
 class SdsForUser(BaseSchema):
@@ -171,8 +168,6 @@ class SdsForUser(BaseSchema):
     sds_products: List[SdsProductForUser]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
-    created_at: Optional[date] = None
+    created_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

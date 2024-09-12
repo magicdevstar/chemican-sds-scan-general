@@ -30,35 +30,59 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from pydantic import BaseModel, field_validator, Field
 
 from app.utils.regex import disallow_characters
 
 router = APIRouter()
 
+
+class CreateCompanyWithUserBody(BaseModel):
+    first_name: str = Field(..., min_length=1,
+                            pattern=disallow_characters([","]))
+    last_name: str = Field(..., min_length=1,
+                           pattern=disallow_characters([","]))
+    middle_name: str = Field(..., pattern=disallow_characters([","]))
+    department: str = Field(..., pattern=disallow_characters([","]))
+    position: str = Field(..., pattern=POSITION_PATTERN)
+    phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
+    company_name: str = Field(...)
+    email: EmailStr = Field(...)
+    g_recaptcha_response: str = Field(...)
+    password: str = Field(...)
+
+    @field_validator('password')
+    def password_complexity(cls, v):
+        if not (
+            any(c.islower() for c in v) and  # at least one lowercase letter
+            any(c.isupper() for c in v) and  # at least one uppercase letter
+            any(c.isdigit() for c in v) and   # at least one digit
+            # at least one special character
+            any(c in '!@#$%^&*(),.?":{}|<>' for c in v)
+        ):
+            raise ValueError(
+                'Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')
+        return v
+
+
 @router.post("", response_model=schemas.company.CompanyResponse)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
-    first_name: str = Body(..., min_length=1, regex=disallow_characters([","])),
-    last_name: str = Body(..., min_length=1, regex=disallow_characters([","])),
-    middle_name: str = Body(..., regex=disallow_characters([","])),
-    department: str = Body(..., regex=disallow_characters([","])),
-    position: str = Body(..., regex=POSITION_PATTERN),
-    phone: str = Body(..., regex=PHONE_NUMBER_PATTERN),
-    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
-    company_name: str = Body(...),
-    email: EmailStr = Body(...),
-    g_recaptcha_response: str = Body(...),
+    body: CreateCompanyWithUserBody,
 ) -> Any:
     try:
-        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
+        recaptcha_result = create_recaptcha_assessment(
+            body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+                content={
+                    "message": "Invalid or failed reCAPTCHA. Please try again."},
             )
 
-        user = crud.user.get_by_email(db, email=email)
+        validated_password = body.password
+        user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
                 status_code=400,
@@ -70,8 +94,8 @@ def create_company_with_user(
 
         obj_in_company = CompanyCreate(
             uuid=company_id,
-            name=company_name,
-            phone=phone,
+            name=body.company_name,
+            phone=body.phone,
             customer_id="",
             next_paid_at=None,
             plan_id=PlanId.FREE,
@@ -81,16 +105,16 @@ def create_company_with_user(
         )
         obj_in_user = UserCreate(
             uuid=user_id,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            email=email,
+            first_name=body.first_name,
+            last_name=body.last_name,
+            middle_name=body.middle_name,
+            email=body.email,
             company_id=company_id,
-            password=password,
+            password=validated_password,
             is_active=False,
             role_id=RoleId.USER_ADMIN,
-            position=position,
-            phone=phone,
+            position=body.position,
+            phone=body.phone,
         )
 
         company = crud.company.create_with_user(
@@ -99,11 +123,11 @@ def create_company_with_user(
             obj_in_user=obj_in_user,
         )
 
-        if department:
+        if body.department:
             department_id = str(uuid.uuid4())
             obj_in_department = DepartmentCreate(
                 uuid=department_id,
-                name=department,
+                name=body.department,
                 company_id=company_id,
             )
             obj_in_department_user = DepartmentUserCreate(
@@ -116,7 +140,7 @@ def create_company_with_user(
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
         try:
-            contact = api_search_contact_by_email(email)
+            contact = api_search_contact_by_email(body.email)
             contact_exists = contact.total > 0
 
             if contact_exists:
@@ -126,9 +150,9 @@ def create_company_with_user(
                 hs_position = contact.results[0].properties.get("jobtitle")
 
                 if hs_department is None or hs_department == "":
-                    properties["busyo"] = department
+                    properties["busyo"] = body.department
                 if hs_position is None or hs_position == "":
-                    properties["jobtitle"] = position
+                    properties["jobtitle"] = body.position
 
                 if properties:
                     contact = api_update_contact_properties(
@@ -139,13 +163,13 @@ def create_company_with_user(
             else:
                 service_name = "無料プラン"
                 contact = create_new_contact(
-                    mail=email,
-                    company=company_name,
-                    phone=phone,
-                    firstname=first_name,
-                    lastname=last_name,
-                    department=department,
-                    position=position,
+                    mail=body.email,
+                    company=body.company_name,
+                    phone=body.phone,
+                    firstname=body.first_name,
+                    lastname=body.last_name,
+                    department=body.department,
+                    position=body.position,
                     service_name=service_name,
                 )
 
@@ -171,23 +195,24 @@ def create_company_with_user(
                 text=(
                     f"HubSpot APIの呼び出しに失敗しました"
                     + "\n処理: 新規ユーザー登録"
-                    + f"\n企業名: {company_name}"
+                    + f"\n企業名: {body.company_name}"
                     + f"\n企業ID: {company_id}"
                     + f"\nユーザーID: {user_id}"
                 ),
             )
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが登録されました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
-        activation_token = generate_jwt_token(uuid=user_id, delta=timedelta(hours=24))
+        activation_token = generate_jwt_token(
+            uuid=user_id, delta=timedelta(hours=24))
         send_email(
-            toList=[email],
-            subject=f"[ケミカン]アカウントの登録完了をお願いします - {last_name}様",
+            toList=[body.email],
+            subject=f"[ケミカン]アカウントの登録完了をお願いします - {body.last_name}様",
             mime_type="html",
             content=f"""
-{last_name}様<br>
+{body.last_name}様<br>
 <br>
 お世話になります。<br>
 この度はケミカンにご登録いただきありがとうございます。<br>
@@ -242,7 +267,8 @@ def activate_user(
             return JSONResponse(status_code=400, content="不正なトークンです")
 
         uuid = decrypted_token["sub"]
-        expired_at = datetime.fromtimestamp(decrypted_token["exp"], timezone.utc)
+        expired_at = datetime.fromtimestamp(
+            decrypted_token["exp"], timezone.utc)
         if expired_at < datetime.now(timezone.utc):
             return JSONResponse(
                 status_code=400,

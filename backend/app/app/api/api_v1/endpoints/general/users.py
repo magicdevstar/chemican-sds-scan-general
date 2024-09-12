@@ -22,13 +22,15 @@ def update_user_me(
     *,
     db: Session = Depends(deps.get_db),
     password: str = Body(None),
-    first_name: str = Body(None, min_length=1, regex=disallow_characters([","])),
-    last_name: str = Body(None, min_length=1, regex=disallow_characters([","])),
-    middle_name: str = Body(None, regex=disallow_characters([","])),
+    first_name: str = Body(
+        None, min_length=1, pattern=disallow_characters([","])),
+    last_name: str = Body(None, min_length=1,
+                          pattern=disallow_characters([","])),
+    middle_name: str = Body(None, pattern=disallow_characters([","])),
     email: EmailStr = Body(None),
     departments: List[str] = Body([]),
-    position: str = Body(default="", regex=POSITION_PATTERN),
-    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
+    position: str = Body(default="", pattern=POSITION_PATTERN),
+    phone: str = Body(default="", pattern=PHONE_NUMBER_PATTERN),
     is_subscribe: bool = Body(None),
     is_tfa: bool = Body(None),
     is_authenticator: bool = Body(None),
@@ -70,7 +72,8 @@ def update_user_me(
         if tfa_secret is not None:
             user_in.tfa_secret = tfa_secret
 
-        company_departments = crud.department.get_by_company_id(db, company_id=current_user.company_id)
+        company_departments = crud.department.get_by_company_id(
+            db, company_id=current_user.company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         for d_in in departments:
             if d_in not in company_department_id_set:
