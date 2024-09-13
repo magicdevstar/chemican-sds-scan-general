@@ -1,4 +1,5 @@
 import datetime
+import logging
 from typing import Any, Dict, List, Optional, Union
 
 from app.core.security import get_password_hash, verify_password
@@ -48,6 +49,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return db.query(User).filter(User.deleted_at.is_(None)).count()
 
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
+        logging.info("user---%s", email)
         return (
             db.query(User)
             .filter(User.email == email)

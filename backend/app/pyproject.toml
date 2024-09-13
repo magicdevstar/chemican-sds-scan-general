@@ -42,7 +42,7 @@ msal = "^1.27.0"
 xlsxwriter = "^3.2.0"
 pandas = "^2.2.2"
 phonenumbers = "^8.13.44"
-google-cloud-recaptcha-enterprise = "^1.22.0"
+google-cloud-recaptcha-enterprise = "^1.22.1"
 
 
 
@@ -64,6 +64,7 @@ pytest-freezegun = "^0.4.2"
 pytest-xdist = "^3.5.0"
 pydantic-settings = "2.4.0"
 pytest-cov = "^5.0.0"  # Keep only this one
+google-cloud-recaptcha-enterprise = "^1.22.1"
 
 [tool.isort]
 multi_line_output = 3
