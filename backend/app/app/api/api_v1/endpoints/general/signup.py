@@ -93,11 +93,9 @@ def create_company_with_user(
         
         password_details = body.password
         validated_password = password_details.password
-        logging.info("before get by email-err----%s", validated_password)
         
         try:
             user = crud.user.get_by_email(db, email=body.email)
-            logging.info("user-----%s", user)
         except SQLAlchemyError as e:
             # Log the error for debugging purposes
             logging.error(f"Database error occurred: {e}")
@@ -114,8 +112,12 @@ def create_company_with_user(
                 content="The user with this username already exists in the system.",
             )
 
-        company_id = str(uuid.uuid4())
-        user_id = str(uuid.uuid4())
+        try:
+            company_id = str(uuid.uuid4())
+            user_id = str(uuid.uuid4())
+
+        except Exception as e:
+            logging.error("An error occurred: %s", str(e))
 
         obj_in_company = CompanyCreate(
             uuid=company_id,
@@ -128,6 +130,7 @@ def create_company_with_user(
             subscribed_at=None,
             renewed_at=None,
         )
+        
         obj_in_user = UserCreate(
             uuid=user_id,
             first_name=body.first_name,

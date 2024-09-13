@@ -49,7 +49,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return db.query(User).filter(User.deleted_at.is_(None)).count()
 
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
-        logging.info("user---%s", email)
         return (
             db.query(User)
             .filter(User.email == email)
