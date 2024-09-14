@@ -8,7 +8,7 @@ from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId
-from app.constant.regex import PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_PATTERN
+from app.constant.regex import NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
@@ -69,7 +69,7 @@ class CreateCompanyWithUserBody(BaseModel):
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(..., min_length=1)
-    email: EmailStr = Field(...)
+    email: str = Field(..., pattern=NOT_FREE_DOMAIN_EMAIL)
     g_recaptcha_response: str = Field(...)
     password: PasswordDetails
 
