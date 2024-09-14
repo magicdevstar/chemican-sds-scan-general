@@ -1,4 +1,5 @@
 import os
+import re
 from typing import Any
 
 import requests
@@ -36,8 +37,15 @@ class SendDocumentBody(BaseModel):
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(..., min_length=1)
-    email: str = Field(..., pattern=NOT_FREE_DOMAIN_EMAIL)
+    email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
+
+    @field_validator("email")
+    def email_validator(cls, value):
+        regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
+        if not regex.match(value):
+            raise ValueError("invalid email")
+        return value
 
     @field_validator("company_name")
     def company_name_validator(cls, value):
