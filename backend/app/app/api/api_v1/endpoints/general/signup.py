@@ -65,7 +65,7 @@ class CreateCompanyWithUserBody(BaseModel):
     last_name: str = Field(..., min_length=1,
                            pattern=disallow_characters([","]))
     middle_name: str = Field(..., pattern=disallow_characters([","]))
-    department: str = Field(..., pattern=disallow_characters([","]))
+    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(...)
@@ -151,19 +151,18 @@ def create_company_with_user(
             obj_in_user=obj_in_user,
         )
 
-        if body.department:
-            department_id = str(uuid.uuid4())
-            obj_in_department = DepartmentCreate(
-                uuid=department_id,
-                name=body.department,
-                company_id=company_id,
-            )
-            obj_in_department_user = DepartmentUserCreate(
-                department_id=department_id,
-                user_id=user_id,
-            )
-            crud.department.create(db, obj_in=obj_in_department)
-            crud.department_user.create(db, obj_in=obj_in_department_user)
+        department_id = str(uuid.uuid4())
+        obj_in_department = DepartmentCreate(
+            uuid=department_id,
+            name=body.department,
+            company_id=company_id,
+        )
+        obj_in_department_user = DepartmentUserCreate(
+            department_id=department_id,
+            user_id=user_id,
+        )
+        crud.department.create(db, obj_in=obj_in_department)
+        crud.department_user.create(db, obj_in=obj_in_department_user)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
