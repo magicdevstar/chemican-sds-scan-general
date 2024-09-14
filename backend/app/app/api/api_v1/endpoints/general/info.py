@@ -2,8 +2,11 @@ import os
 from typing import Any
 
 import requests
+from pydantic import BaseModel, Field
+
 from app import schemas
 from app.constant.enum import PlanId
+from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
@@ -19,43 +22,38 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 
+from app.utils.regex import disallow_characters
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
+class SendDocumentBody(BaseModel):
+    first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    middle_name: str = Field(..., pattern=disallow_characters([","]))
+    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    position: str = Field(..., pattern=POSITION_PATTERN)
+    phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
+    company_name: str = Field(...)
+    email: EmailStr = Field(...)
+    g_recaptcha_response: str = Field(...)
+
 @router.post("/inquiry", response_model=schemas.Msg, status_code=201)
 def send_document(
-    first_name: str = Body(...),
-    last_name: str = Body(...),
-    middle_name: str = Body(...),
-    department: str = Body(...),
-    position: str = Body(...),
-    phone: str = Body(...),
-    company_name: str = Body(...),
-    email: EmailStr = Body(...),
-    g_recaptcha_response: str = Body(...),
+    body: SendDocumentBody,
 ) -> Any:
-    """
-    Form:
-        user_name(str): お問い合わせした人の名前
-        company_name(str): お問い合わせした企業の名前
-        email(str): お問い合わせした人のemailアドレス
-        phone(str): お問い合わせした人の電話番号
-
-    Returns: メール送信の結果
-    """
-
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
     try:
-        recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "download")
+        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
                 content={"message": "Invalid or failed reCAPTCHA. Please try again."},
             )
 
-        contact = api_search_contact_by_email(email)
+        contact = api_search_contact_by_email(body.email)
         contact_exists = contact.total > 0
 
         if contact_exists:
@@ -66,9 +64,9 @@ def send_document(
             hs_position = contact.results[0].properties.get("jobtitle")
 
             if hs_department is None or hs_department == "":
-                properties["busyo"] = department
+                properties["busyo"] = body.department
             if hs_position is None or hs_position == "":
-                properties["jobtitle"] = position
+                properties["jobtitle"] = body.position
             if properties:
                 contact = api_update_contact_properties(
                     contact_id=contact_id,
@@ -80,13 +78,13 @@ def send_document(
         else:
             service_name = "資料請求"
             contact = create_new_contact(
-                mail=email,
-                company=company_name,
-                phone=phone,
-                firstname=first_name,
-                lastname=last_name,
-                department=department,
-                position=position,
+                mail=body.email,
+                company=body.company_name,
+                phone=body.phone,
+                firstname=body.first_name,
+                lastname=body.last_name,
+                department=body.department,
+                position=body.position,
                 service_name=service_name,
             )
 
@@ -107,8 +105,8 @@ def send_document(
             text=(
                 f"HubSpot APIの呼び出しに失敗しました"
                 + "\n処理: 資料請求(JA)"
-                + f"\n企業名: {company_name}"
-                + f"\n問い合わせした人: {last_name} {first_name}"
+                + f"\n企業名: {body.company_name}"
+                + f"\n問い合わせした人: {body.last_name} {body.first_name}"
             ),
         )
 
@@ -119,12 +117,12 @@ def send_document(
         )
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
-            toList=[email],
-            subject=f"[ケミカン][概要資料]の送付 - {last_name}様",
+            toList=[body.email],
+            subject=f"[ケミカン][概要資料]の送付 - {body.last_name}様",
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             mime_type="html",
             content=f"""
-{last_name}様<br>
+{body.last_name}様<br>
 <br>
 お世話になります。ケミカンです。<br>
 ケミカンに興味を持っていただき、大変ありがとうございます。<br>
