@@ -68,10 +68,17 @@ class CreateCompanyWithUserBody(BaseModel):
     department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
-    company_name: str = Field(...)
+    company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
     password: PasswordDetails
+
+    @field_validator("company_name")
+    def company_name_validator(cls, value):
+        disallow_words = ["-", "ー", "なし", "個人"]
+        if value in disallow_words:
+            raise ValueError("company_name is required")
+        return value
 
 
 @router.post("", response_model=schemas.company.CompanyResponse)

@@ -2,7 +2,7 @@ import os
 from typing import Any
 
 import requests
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app import schemas
 from app.constant.enum import PlanId
@@ -35,9 +35,16 @@ class SendDocumentBody(BaseModel):
     department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
-    company_name: str = Field(...)
+    company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
+
+    @field_validator("company_name")
+    def company_name_validator(cls, value):
+        disallow_words = ["-", "ー", "なし", "個人"]
+        if value in disallow_words:
+            raise ValueError("company_name is required")
+        return value
 
 @router.post("/inquiry", response_model=schemas.Msg, status_code=201)
 def send_document(
