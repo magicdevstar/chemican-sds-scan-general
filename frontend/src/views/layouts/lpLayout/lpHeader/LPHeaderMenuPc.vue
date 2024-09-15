@@ -52,7 +52,7 @@
           <!-- 日本語の時だけ表示 -->
 
           <template v-if="$i18n.locale === 'ja'">
-            <router-link to="signup" class="button">{{
+            <router-link to="/signup" class="button">{{
               $t('header.register')
             }}</router-link>
           </template>

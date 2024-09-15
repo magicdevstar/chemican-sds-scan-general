@@ -116,6 +116,14 @@ export default new Router({
             ),
         },
         {
+          path: 'signup/complete',
+          name: 'signUpComplete',
+          component: () =>
+            import(
+              /* webpackChunkName: "signupComplete" */ './views/pages/signUpComplete/SignUpCompletePage.vue'
+            ),
+        },
+        {
           path: 'signup',
           name: 'signUp',
           component: () =>

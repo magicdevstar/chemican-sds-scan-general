@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import { store } from '@/store/index';
+import router from '@/router';
 
 import { dispatchSignUp } from '@/store/main/actionsMain';
 
@@ -34,6 +35,7 @@ export const useSignUpComposable = (): any => {
         g_recaptcha_response: recaptchaToken.value,
       };
       await dispatchSignUp(store, data);
+      await router.push({ name: 'signUpComplete' });
     } catch (e) {
       console.log(e);
     } finally {
