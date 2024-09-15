@@ -32,6 +32,7 @@
           dense
           background-color="#F5F5F5"
           placeholder="説明を入力..."
+          @input="emit('update:form', { description })"
         >
         </v-textarea>
       </div>
