@@ -196,7 +196,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
             filtered_sds_list_sorted = sorted(
                 filtered_sds_list,
-                key=lambda s: s.revised_at if s.revised_at else datetime.min,
+                key=lambda s: s.revised_at if s.revised_at else datetime.datetime.min,
                 reverse=True
             )
 

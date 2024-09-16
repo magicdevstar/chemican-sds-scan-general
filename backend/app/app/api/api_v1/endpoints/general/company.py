@@ -29,9 +29,6 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
-from app.models.sds import Sds
-from app.models.sds_product import SdsProduct
-from app.models import SdsSection1Manufacturer
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
