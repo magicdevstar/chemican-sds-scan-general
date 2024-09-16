@@ -176,13 +176,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             raise Exception("SDS not found")
 
+        sds.same_name_sds_info = []
+
         current_sds_info = db.query(
             SdsSection1Manufacturer.name, SdsProduct.name
         ).join(SdsProduct).filter(SdsProduct.sds_id == sds.uuid).first()
 
-        if not current_sds_info:
-            current_sds_info = []
-        else:
+        if current_sds_info:
             current_sds_manufacturer_name, current_sds_product_name = current_sds_info
 
             # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
