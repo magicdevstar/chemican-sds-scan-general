@@ -362,7 +362,7 @@ def get_company_users_csv(
             "役職": user.position,
             "電話番号": format_number(parse(user.phone, "JP"), PhoneNumberFormat.NATIONAL) if user.phone else "",
             "権限": RoleId(user.role_id).to_name(),
-            "新規登録時は「新規」と入力": "",
+            "新規登録時は新規と入力": "",
         } for user in users]
         # NOTES: 文字コードの変換はフロントエンドで行う
         content = pandas.DataFrame(data).to_csv(index=False)
