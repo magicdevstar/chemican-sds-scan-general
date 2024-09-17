@@ -5,13 +5,6 @@ from app.schemas.base import BaseSchema
 from app.schemas.sds import SdsForUser
 
 
-class DynamicListResultRequest(BaseSchema):
-    dynamic_list_id: int
-    company_id: str
-    uuid: str
-    cause: Optional[str] = None
-
-
 # Shared properties
 class DynamicListResult(BaseSchema):
     dynamic_list_id: int
@@ -24,8 +17,6 @@ class DynamicListResult(BaseSchema):
     cause: Optional[str] = None
     note: Optional[str] = None
     created_at: Optional[datetime] = None
-    is_new_checklist: bool
-    is_new_sds: bool
 
 
 class DynamicListResultCreate(DynamicListResult):
@@ -49,3 +40,5 @@ class DynamicListResultResponse(DynamicListResult):
     updated_at: datetime
     deleted_at: Optional[datetime] = None
     sds: SdsForUser
+    is_new_checklist: bool
+    is_new_sds: bool

@@ -11,9 +11,12 @@ from app.constant.enum import SourceTypeId
 from app.models.dynamic_list_result import DynamicListResult
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.schemas.dynamic_list_result import (DynamicListResultCreate,
-                                             DynamicListResultResponse,
-                                             DynamicListResultUpdate)
+
+from app.schemas.dynamic_list_result import (
+    DynamicListResultCreate,
+    DynamicListResultResponse,
+    DynamicListResultUpdate,
+)
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
@@ -39,16 +42,16 @@ def export_to_excel(
     data: List[DynamicListResult],
 ) -> BytesIO:
     output = BytesIO()
-    
+
     workbook = xlsxwriter.Workbook(output, {'in_memory': True})
     worksheet = workbook.add_worksheet()
 
     headers = [
-        "チェックリスト名", "PDFのファイル名", "製品名", "メモ", "要因", 
-        "SDS改訂日", "PDFアップロード日", "チェックリスト追加日", 
+        "チェックリスト名", "PDFのファイル名", "製品名", "メモ", "要因",
+        "SDS改訂日", "PDFアップロード日", "チェックリスト追加日",
         "アップロードユーザー", "担当部署", "タグ", "URL"
     ]
-    
+
     for col_num, header in enumerate(headers):
         worksheet.write(0, col_num, header)
 

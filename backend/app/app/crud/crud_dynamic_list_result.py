@@ -1,16 +1,27 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from app.constant.enum import  StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models.dynamic_list_result import DynamicListResult
-from app.models import (Sds, SdsDepartment, SdsProduct, SdsTag, MRegulation, SdsSection3Material, SdsSection3Cas, SdsSection15, MLaw)
-from app.schemas.dynamic_list_result import (DynamicListResultCreate,
-                                             DynamicListResultUpdate)
+from app.models import (
+    Sds,
+    SdsDepartment,
+    SdsProduct,
+    SdsTag,
+    MRegulation,
+    SdsSection3Material,
+    SdsSection3Cas,
+    SdsSection15,
+    MLaw
+)
+from app.schemas.dynamic_list_result import (
+    DynamicListResultCreate,
+    DynamicListResultUpdate
+)
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy.orm import Session, joinedload, subqueryload
-from sqlalchemy import desc, func, or_, and_
+from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import func, or_, and_
 
 def parse_date(date_string):
     if date_string:
