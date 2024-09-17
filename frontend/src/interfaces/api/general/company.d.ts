@@ -1,7 +1,7 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { SdsResponse } from './sds';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 
 export interface CompanyShowResponse {
   uuid: string;
