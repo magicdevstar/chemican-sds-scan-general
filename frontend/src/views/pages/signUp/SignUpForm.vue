@@ -70,7 +70,7 @@
     <p class="mb-0">部署名</p>
     <v-text-field
       :value="department"
-      :rules="[isDepartmentName, hasNoComma]"
+      :rules="[required, isDepartmentName, hasNoComma]"
       name="department"
       type="text"
       outlined
