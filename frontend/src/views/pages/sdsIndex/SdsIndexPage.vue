@@ -708,10 +708,10 @@ import {
   UpdateCompanySdsesRequestBody,
   CompanySdsesFilter,
 } from '@/interfaces/api/general/company';
-import { useTagComposable } from '@/views/composables/main/general/useTag';
-import { useSelectedItemsComposable } from '@/views/composables/main/general/useSelectedItems';
-import { useDepartmentComposable } from '@/views/composables/main/general/useDepartment';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { useTagComposable } from '@/composables/useTag';
+import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
+import { useDepartmentComposable } from '@/composables/useDepartment';
+import { usePermissionComposable } from '@/composables/usePermission';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 
 export default defineComponent({
