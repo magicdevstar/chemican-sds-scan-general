@@ -101,13 +101,14 @@ def read_dynamic_list_result(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
-    is_new: bool = Query(default=0),
+    is_new_checklist: bool = Query(default=0),
+    is_new_sds: bool = Query(default=0),
 ) -> Any:
     try:
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
         dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_condition(
-            db=db, 
-            dynamic_list_id=dynamic_list_id, 
+            db=db,
+            dynamic_list_id=dynamic_list_id,
             company_id=current_user.company_id,
             keyword_list=keyword_list,
             order_by_name=order_by_name,
@@ -127,7 +128,8 @@ def read_dynamic_list_result(
             user_id_list=user_id_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
-            is_new=is_new,
+            is_new_checklist=is_new_checklist,
+            is_new_sds=is_new_sds,
             )
         return dynamic_list_results
 

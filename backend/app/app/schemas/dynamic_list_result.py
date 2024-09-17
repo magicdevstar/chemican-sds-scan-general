@@ -23,8 +23,9 @@ class DynamicListResult(BaseSchema):
     source: Optional[int] = None
     cause: Optional[str] = None
     note: Optional[str] = None
-
-# Properties to receive via API on creation
+    created_at: Optional[datetime] = None
+    is_new_checklist: bool
+    is_new_sds: bool
 
 
 class DynamicListResultCreate(DynamicListResult):

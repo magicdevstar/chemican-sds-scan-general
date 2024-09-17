@@ -139,7 +139,8 @@ class CRUDDynamicListResult(
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
-        is_new: bool = 0,
+        is_new_checklist: bool = 0,
+        is_new_sds: bool = 0,
     ) -> List[DynamicListResult]:
         
         common_uuid_list_by_keyword = set()
@@ -199,10 +200,10 @@ class CRUDDynamicListResult(
         if department_id_list:
             query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
-        if is_new:
-            time_delta = timedelta(days=14)
-            cutoff_time = datetime.now() - time_delta
-            query = query.filter(DynamicListResult.created_at >= cutoff_time)
+        if is_new_checklist:
+            query = query.filter(DynamicListResult.is_new_checklist == True)
+        if is_new_sds:
+            query = query.filter(DynamicListResult.is_new_sds == True)
 
         if order_by_name:
             if order_by_name == "asc":

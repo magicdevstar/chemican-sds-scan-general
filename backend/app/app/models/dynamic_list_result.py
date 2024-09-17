@@ -3,6 +3,13 @@ from app.models.base_model import BaseModel
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
+from sqlalchemy.ext.hybrid import hybrid_property
+from datetime import datetime, timedelta
+from sqlalchemy.sql.expression import ColumnElement
+
+
+def get_new_treshold_date() -> datetime:
+    return datetime.now() - timedelta(days=14)
 
 
 class DynamicListResult(BaseModel):
@@ -33,3 +40,25 @@ class DynamicListResult(BaseModel):
     note = Column(String, nullable=False, server_default="")
 
     sds = relationship("Sds", back_populates="dynamic_list_result")
+
+    @hybrid_property
+    def is_new_checklist(self) -> bool:
+        return self.created_at >= get_new_treshold_date()
+
+    @is_new_checklist.expression
+    def is_new_checklist(cls) -> ColumnElement:
+        return cls.created_at >= get_new_treshold_date()
+
+    @hybrid_property
+    def is_new_sds(self) -> bool:
+        if self.sds:
+            return self.created_at >= get_new_treshold_date()
+        else:
+            False
+
+    @is_new_sds.expression
+    def is_new_sds(cls) -> ColumnElement:
+        if cls.sds:
+            return cls.created_at >= get_new_treshold_date()
+        else:
+            False
