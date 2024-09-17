@@ -16,7 +16,6 @@ class DynamicListResult(BaseSchema):
     source: Optional[int] = None
     cause: Optional[str] = None
     note: Optional[str] = None
-    created_at: Optional[datetime] = None
 
 
 class DynamicListResultCreate(DynamicListResult):
