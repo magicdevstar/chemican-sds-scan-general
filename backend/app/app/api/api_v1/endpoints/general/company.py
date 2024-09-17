@@ -785,19 +785,94 @@ def update_company_sdses(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    has_permission=Depends(deps.has_sds_read_permission),
+
+    # filter
+    is_selected_whole_sdses: bool = Body(default=False),
+    keyword_list: List[str] = Body(default=[]),
+    status_id_list: List[int] = Body(default=[]),
+    order_by_created_at: str = Body(default=''),
+    order_by_revised_at: str = Body(default=''),
+    order_by_name: str = Body(default=''),
+    order_by_status: str = Body(default=''),
+    user_id_list: List[str] = Body(default=[]),
+    tag_id_list: List[int] = Body(default=[]),
+    department_id_list: List[str] = Body(default=[]),
+    sds_name: str = Body(default=''),
+    product_name: str = Body(default=''),
+    revised_at_start_date: str = Body(default=''),
+    revised_at_end_date: str = Body(default=''),
+    created_at_start_date: str = Body(default=''),
+    created_at_end_date: str = Body(default=''),
+    has_product: bool = Body(default=False),
+    has_section1: bool = Body(default=False),
+    has_section2: bool = Body(default=False),
+    has_section3: bool = Body(default=False),
+    has_section8: bool = Body(default=False),
+    has_section8_acgih: bool = Body(default=False),
+    has_section8_jsoh: bool = Body(default=False),
+    has_section8_dnel_dmel: bool = Body(default=False),
+    has_section9: bool = Body(default=False),
+    has_section14: bool = Body(default=False),
+    has_section15: bool = Body(default=False),
+    has_assistant_log_cannot_analysis: bool = Body(default=False),
+    has_assistant_log_reconfirmation: bool = Body(default=False),
 ) -> Any:
     try:
         # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
-        if (add_department_id_list and delete_department_id_list) or (add_tag_id_list and delete_tag_id_list):
+        if (
+            add_department_id_list and delete_department_id_list
+        ) or (
+            add_tag_id_list and delete_tag_id_list
+        ):
             return JSONResponse(status_code=400, content="Bad Request",)
-        if not sds_uuid_list:
+        if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
-        sdses = crud.sds.get_sdses_by_uuid(
-            db=db,
-            uuid_list=sds_uuid_list,
-            with_departments=True,
-            with_tags=True,
-        )
+        if not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(
+                db=db,
+                uuid_list=sds_uuid_list,
+                with_departments=True,
+                with_tags=True,
+            )
+        else:
+            if len(status_id_list) == 0:
+                status_id_list = StatusId.to_list()
+            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                has_product=has_product,
+                has_section1=has_section1,
+                has_section2=has_section2,
+                has_section3=has_section3,
+                has_section8=has_section8,
+                has_section8_acgih=has_section8_acgih,
+                has_section8_jsoh=has_section8_jsoh,
+                has_section8_dnel_dmel=has_section8_dnel_dmel,
+                has_section9=has_section9,
+                has_section14=has_section14,
+                has_section15=has_section15,
+                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                is_order_by_desc=True,
+                limit=None,
+            )
         if not sdses:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -881,10 +956,41 @@ def delete_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    sds_uuid_list: list[str] = Form(...),
+    sds_uuid_list: list[str] = Body(...),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_delete_permission),
+
+    # filter
+    is_selected_whole_sdses: bool = Body(default=False),
+    keyword_list: List[str] = Body(default=[]),
+    status_id_list: List[int] = Body(default=[]),
+    order_by_created_at: str = Body(default=''),
+    order_by_revised_at: str = Body(default=''),
+    order_by_name: str = Body(default=''),
+    order_by_status: str = Body(default=''),
+    user_id_list: List[str] = Body(default=[]),
+    tag_id_list: List[int] = Body(default=[]),
+    department_id_list: List[str] = Body(default=[]),
+    sds_name: str = Body(default=''),
+    product_name: str = Body(default=''),
+    revised_at_start_date: str = Body(default=''),
+    revised_at_end_date: str = Body(default=''),
+    created_at_start_date: str = Body(default=''),
+    created_at_end_date: str = Body(default=''),
+    has_product: bool = Body(default=False),
+    has_section1: bool = Body(default=False),
+    has_section2: bool = Body(default=False),
+    has_section3: bool = Body(default=False),
+    has_section8: bool = Body(default=False),
+    has_section8_acgih: bool = Body(default=False),
+    has_section8_jsoh: bool = Body(default=False),
+    has_section8_dnel_dmel: bool = Body(default=False),
+    has_section9: bool = Body(default=False),
+    has_section14: bool = Body(default=False),
+    has_section15: bool = Body(default=False),
+    has_assistant_log_cannot_analysis: bool = Body(default=False),
+    has_assistant_log_reconfirmation: bool = Body(default=False),
 ) -> Any:
     """
     Args:
@@ -894,7 +1000,49 @@ def delete_company_sdses(
         None
     """
     try:
-        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        if not is_selected_whole_sdses and not sds_uuid_list:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        else:
+            if len(status_id_list) == 0:
+                status_id_list = StatusId.to_list()
+            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                has_product=has_product,
+                has_section1=has_section1,
+                has_section2=has_section2,
+                has_section3=has_section3,
+                has_section8=has_section8,
+                has_section8_acgih=has_section8_acgih,
+                has_section8_jsoh=has_section8_jsoh,
+                has_section8_dnel_dmel=has_section8_dnel_dmel,
+                has_section9=has_section9,
+                has_section14=has_section14,
+                has_section15=has_section15,
+                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                is_order_by_desc=True,
+                limit=None,
+            )
+
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         denied_sds_list = []
         for sds in sdses:
@@ -911,8 +1059,12 @@ def delete_company_sdses(
                 "denied_sds_list": denied_sds_list,
             }, status_code=400)
 
+        to_delete_sds_uuid_list = [to_delete_sds.uuid for to_delete_sds in sdses]
+
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.datetime.now(),
+            db=db,
+            uuid_list=to_delete_sds_uuid_list,
+            deleted_at=datetime.datetime.now(),
         )
 
         db.commit()
@@ -1854,13 +2006,83 @@ async def get_sds_export(
     sds_uuid_list: Optional[List[str]] = Query(default=None),
     export_type: str = Query(default=None),
     character_code: Optional[str] = Query(default=None),
+
+    # filter
+    is_selected_whole_sdses: bool = Query(default=False),
+    keyword_list: List[str] = Query(default=[]),
+    order_by_created_at: str = Query(default=''),
+    order_by_revised_at: str = Query(default=''),
+    order_by_name: str = Query(default=''),
+    order_by_status: str = Query(default=''),
+    user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=''),
+    product_name: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    created_at_end_date: str = Query(default=''),
+    has_product: bool = Query(default=False),
+    has_section1: bool = Query(default=False),
+    has_section2: bool = Query(default=False),
+    has_section3: bool = Query(default=False),
+    has_section8: bool = Query(default=False),
+    has_section8_acgih: bool = Query(default=False),
+    has_section8_jsoh: bool = Query(default=False),
+    has_section8_dnel_dmel: bool = Query(default=False),
+    has_section9: bool = Query(default=False),
+    has_section14: bool = Query(default=False),
+    has_section15: bool = Query(default=False),
+    has_assistant_log_cannot_analysis: bool = Query(default=False),
+    has_assistant_log_reconfirmation: bool = Query(default=False),
 ) -> Any:
     try:
-        if sds_uuid_list is not None:
-            sds_list = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
+        to_export_sds_uuid_list = []
+        if sds_uuid_list is not None and is_selected_whole_sdses is not None:
+            if not is_selected_whole_sdses:
+                sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+            else:
+                if status_id_list is None or len(status_id_list) == 0:
+                    status_id_list = StatusId.to_list()
+                keyword_list = [re.escape(k.lower()) for k in keyword_list]
+                sdses = crud.sds.get_sdses(
+                    db,
+                    company_id=company_id,
+                    status_id_list=status_id_list,
+                    user_id_list=user_id_list,
+                    department_id_list=department_id_list,
+                    tag_id_list=tag_id_list,
+                    order_by_created_at=order_by_created_at,
+                    order_by_revised_at=order_by_revised_at,
+                    order_by_name=order_by_name,
+                    order_by_status=order_by_status,
+                    keyword_list=keyword_list,
+                    sds_name=sds_name,
+                    product_name=product_name,
+                    revised_at_start_date=revised_at_start_date,
+                    revised_at_end_date=revised_at_end_date,
+                    created_at_start_date=created_at_start_date,
+                    created_at_end_date=created_at_end_date,
+                    has_product=has_product,
+                    has_section1=has_section1,
+                    has_section2=has_section2,
+                    has_section3=has_section3,
+                    has_section8=has_section8,
+                    has_section8_acgih=has_section8_acgih,
+                    has_section8_jsoh=has_section8_jsoh,
+                    has_section8_dnel_dmel=has_section8_dnel_dmel,
+                    has_section9=has_section9,
+                    has_section14=has_section14,
+                    has_section15=has_section15,
+                    has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+                    has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                    is_order_by_desc=True,
+                    limit=None,
+                )
             # 分析完了,編集中,完了のみエクスポート可
             denied_sds_list = []
-            for sds in sds_list:
+            for sds in sdses:
                 if sds.status_id not in {
                     StatusId.SECOND_CHECK_DONE,
                 }:
@@ -1874,6 +2096,7 @@ async def get_sds_export(
                     },
                     status_code=400,
                 )
+            to_export_sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
 
         if status_id_list is None:
             status_id_list = [StatusId.SECOND_CHECK_DONE]
@@ -1887,7 +2110,7 @@ async def get_sds_export(
             background_tasks.add_task(
                 request_export,
                 f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
-                sds_uuid_list,
+                to_export_sds_uuid_list,
             )
 
         elif export_type == "simple":
@@ -1906,7 +2129,7 @@ async def get_sds_export(
                 company_id,
                 company.name,
                 PlanId(company.plan_id).to_string(),
-                sds_uuid_list,
+                to_export_sds_uuid_list,
                 character_code,
             )
 
@@ -1915,7 +2138,6 @@ async def get_sds_export(
                 status_code=400,
                 content="Invalid export type",
             )
-
 
         res = jsonable_encoder(GetSdsExportResponse(sdses=[]))
         return JSONResponse(status_code=200, content=res)
