@@ -361,8 +361,13 @@ const resetForm = (step = 1) => {
   }
 };
 
-const updateByRequestsForm = (updatedForm: RequestsForm) => {
-  form.value.byRequests = updatedForm;
+const updateByRequestsForm = (updatedForm: Partial<RequestsForm>) => {
+  if (updatedForm.lawRegulationIds !== undefined) {
+    form.value.byRequests.lawRegulationIds = updatedForm.lawRegulationIds;
+  }
+  if (updatedForm.description !== undefined) {
+    form.value.byRequests.description = updatedForm.description;
+  }
 };
 
 const updateByLawsAndRegulationsForm = (
