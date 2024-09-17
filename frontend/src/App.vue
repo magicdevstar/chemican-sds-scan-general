@@ -40,7 +40,7 @@ import {
 } from '@/store/main/actionsMain';
 import { readIsLoggedIn } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
-import BaseNotificationsManager from '@/views/components/base/BaseNotificationsManager.vue';
+import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 
 const loggedIn = () => {
   return readIsLoggedIn(store);

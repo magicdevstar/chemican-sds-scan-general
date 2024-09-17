@@ -48,7 +48,7 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -187,6 +187,19 @@ export const generalApi = {
   async getCompanyUser(token: string, companyId: string) {
     return axios.get<CompanyUsersShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/users`,
+      authHeaders(token)
+    );
+  },
+  async getCompanyUserCsv(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/download`,
+      authHeaders(token)
+    );
+  },
+  async postCompanyUserCsv(token: string, companyId: string, data: FormData) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/upload`,
+      data,
       authHeaders(token)
     );
   },
