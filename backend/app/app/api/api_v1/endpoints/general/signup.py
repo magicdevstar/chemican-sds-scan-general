@@ -76,7 +76,7 @@ class CreateCompanyWithUserBody(BaseModel):
     def company_name_validator(cls, value):
         disallow_words = ["-", "ー", "なし", "個人"]
         if value in disallow_words:
-            raise ValueError("company_name is required")
+            raise ValueError("company_name is invalid")
         return value
 
 
