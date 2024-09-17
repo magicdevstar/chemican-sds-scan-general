@@ -100,7 +100,7 @@
                 <div v-else class="my-4">
                   <p class="mb-4">
                     「実行する」をクリックすると、選択された{{
-                      selectedSdses.length
+                      selectedSdsCount
                     }}件のSDSファイルに以下の項目が追加されます。
                   </p>
                   <v-row>
@@ -177,7 +177,7 @@
                 <div v-else class="my-4">
                   <p class="mb-4">
                     「実行する」をクリックすると、選択された{{
-                      selectedSdses.length
+                      selectedSdsCount
                     }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。
                   </p>
                   <v-row>
@@ -255,6 +255,7 @@ const { tags, getCompanyTag } = useTagComposable();
 const props = defineProps<{
   value: boolean;
   selectedSdses: Sds[];
+  selectedSdsCount: number;
 }>();
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;

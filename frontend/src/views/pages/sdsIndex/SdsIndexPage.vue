@@ -55,6 +55,10 @@
               :is-open="isOpenExportDialog"
               :selected-sdses="selectedSdses"
               :is-exporting="isExporting"
+              :get-sdses-filter="getSdsesFilter"
+              :is-selected-whole-sdses="isSelectedWholeSdses"
+              :total="total"
+              @getSdsesFilter="getSdsesFilter"
               @closeDialog="closeExportDialog"
             ></ExportSdsDialog>
           </div>
@@ -551,8 +555,10 @@
           :selected-sdses="selectedSdses"
           :is-selected-all-sdses="isSelectedAllSdses"
           :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
+          :is-selected-whole-sdses="isSelectedWholeSdses"
           :toggle-selected-sds="toggleSelectedSds"
           :toggle-all-selected-sdses="toggleAllSelectedSdses"
+          :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           @showSdsDetail="showSdsDetail"
           @fetchItems="
             doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
@@ -565,6 +571,13 @@
       <SdsBottomSheet
         :is-editable="true"
         :selected-sdses="selectedSdses"
+        :is-selected-all-sdses="isSelectedAllSdses"
+        :is-selected-whole-sdses="isSelectedWholeSdses"
+        :is-loading-update="isLoadingUpdate"
+        :is-loading-delete="isLoadingDelete"
+        :total="total"
+        :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
+        :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
       />
@@ -691,7 +704,10 @@ import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useSdsComposable, SortState } from '@/composables/useSds';
 import ExportSdsDialog from '@/views/dashboard/ExportSdsDialog.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
+import {
+  UpdateCompanySdsesRequestBody,
+  CompanySdsesFilter,
+} from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/composables/useTag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
@@ -734,6 +750,8 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
+    const isLoadingUpdate = ref<boolean>(false);
+    const isLoadingDelete = ref<boolean>(false);
     const allStatusIdList = StatusId.values();
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
@@ -825,8 +843,10 @@ export default defineComponent({
       selectedSdses,
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
+      isSelectedWholeSdses,
       toggleSelectedSds,
       toggleAllSelectedSdses,
+      toggleWholeSelectedSdses,
       resetSelectedSdses,
     ] = useSelectedItemsComposable<Sds>(
       sdses.value,
@@ -1010,47 +1030,54 @@ export default defineComponent({
       });
     };
 
-    const doFetchCompanySdses = async (): Promise<void> => {
-      isLoadingSdses.value = true;
-
-      await fetchCompanySdses({
-        limit: limit.value,
-        page: page.value - 1,
-        keywordList: keywordList.value,
-        companyId: store.state.main.company.uuid,
-        statusIdList: filterCriteria.value.statusGroupId.length
+    const getSdsesFilter: CompanySdsesFilter = () => {
+      return {
+        keyword_list: keywordList.value,
+        status_id_list: filterCriteria.value.statusGroupId.length
           ? selectableStatusList
               .filter((statusId) =>
                 filterCriteria.value.statusGroupId.includes(statusId.groupId)
               )
               .map((statusId) => statusId.value)
           : allStatusIdList,
-        sortState: sortState.value,
-        userIdList: filterCriteria.value.uploadUsers.length
+        user_id_list: filterCriteria.value.uploadUsers.length
           ? filterCriteria.value.uploadUsers
           : [],
-        tagIdList: filterCriteria.value.tags.length
+        tag_id_list: filterCriteria.value.tags.length
           ? filterCriteria.value.tags.map((tag) => tag.id)
           : [],
-        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
-        sdsName: filterCriteria.value.sdsName,
-        productName: filterCriteria.value.productName,
-        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
-        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
-        createdAtStartDate: filterCriteria.value.createdAtStartDate,
-        createdAtEndDate: filterCriteria.value.createdAtEndDate,
-        hasProduct: true,
-        hasSection1: false,
-        hasSection2: false,
-        hasSection3: true,
-        hasSection8: false,
-        hasSection8Acgih: false,
-        hasSection8Jsoh: false,
-        hasSection8DnelDmel: false,
-        hasSection9: false,
-        hasSection14: true,
-        hasSection15: false,
-        hasAssistantLogCannotAnalysis: false,
+        department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
+        sds_name: filterCriteria.value.sdsName,
+        product_name: filterCriteria.value.productName,
+        revised_at_start_date: filterCriteria.value.revisedAtStartDate,
+        revised_at_end_date: filterCriteria.value.revisedAtEndDate,
+        created_at_start_date: filterCriteria.value.createdAtStartDate,
+        created_at_end_date: filterCriteria.value.createdAtEndDate,
+        has_product: true,
+        has_section1: false,
+        has_section2: false,
+        has_section3: true,
+        has_section8: false,
+        has_section8_acgih: false,
+        has_section8_jsoh: false,
+        has_section8_dnel_dmel: false,
+        has_section9: false,
+        hass_ection14: true,
+        has_section15: false,
+        has_assistant_log_cannot_analysis: false,
+      };
+    };
+
+    const doFetchCompanySdses = async (): Promise<void> => {
+      isLoadingSdses.value = true;
+      await fetchCompanySdses({
+        companyId: store.state.main.company.uuid,
+        data: {
+          limit: limit.value,
+          page: page.value - 1,
+          sortState: sortState.value,
+          ...getSdsesFilter(),
+        },
       });
 
       isLoadingSdses.value = false;
@@ -1099,15 +1126,27 @@ export default defineComponent({
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
-      await deleteCompanySdses({
-        companyId: store.state.main.company.uuid,
-        form: {
-          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
-        },
-      });
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
+      isLoadingDelete.value = true;
+      try {
+        await deleteCompanySdses({
+          companyId: store.state.main.company.uuid,
+          data: {
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            ...getSdsesFilter(),
+          },
+        });
+        await doFetchCompanySdses();
+        await doFetchCompanySdsesCount();
+        await doFetchCompanySdsesCountWithCondition();
+        resetSelectedSdses();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoadingDelete.value = false;
+      }
     };
 
     const doUpdateCompanySds = async (
@@ -1534,20 +1573,31 @@ export default defineComponent({
     const updateSelectedSdses = async (
       form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
     ) => {
-      const res = await dispatchUpdateCompanySdses(store, {
-        companyId: store.state.main.company.uuid,
-        data: {
-          ...form,
-          sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
-        },
-      });
-      if (res && res.data) {
-        commitAddNotification(store, {
-          content: '選択したSDSを更新しました。',
-          color: 'success',
+      isLoadingUpdate.value = true;
+      try {
+        const res = await dispatchUpdateCompanySdses(store, {
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...form,
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            ...getSdsesFilter(),
+          },
         });
+        if (res && res.data) {
+          commitAddNotification(store, {
+            content: '選択したSDSを更新しました。',
+            color: 'success',
+          });
+        }
+        await doFetchCompanySdses();
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoadingUpdate.value = false;
       }
-      await doFetchCompanySdses();
     };
 
     const statusLabel = computed(() => {
@@ -1679,9 +1729,13 @@ export default defineComponent({
       selectedSdses,
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
+      isSelectedWholeSdses,
       toggleSelectedSds,
       toggleAllSelectedSdses,
+      toggleWholeSelectedSdses,
       resetSelectedSdses,
+      isLoadingDelete,
+      isLoadingUpdate,
       isLoadingSdses,
       isLoadingSds,
       isEditing,
@@ -1737,6 +1791,7 @@ export default defineComponent({
       setFilters,
       cancelFilters,
       getFullName,
+      getSdsesFilter,
       tags,
       departments,
       removeDepartmentId,

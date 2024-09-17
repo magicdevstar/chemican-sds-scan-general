@@ -6,14 +6,42 @@
           v-if="isEditable"
           elevation="0"
           class="ml-3"
-          :disabled="!hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)"
+          :loading="isLoadingUpdate"
+          :disabled="
+            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
+          "
           @click="isBulkUpdateDialogVisible = true"
         >
           一括編集
         </v-btn>
 
-        <div class="sds-selected-bottom-sheet-message">
-          {{ selectedSdses.length }}件選択中
+        <div class="sds-selected-bottom-sheet-message text-button">
+          <div v-if="isSelectedWholeSdses">
+            SDS一覧内の{{ total }}件のすべてが選択されています。
+            <v-btn
+              depressed
+              color="#D9F2EA"
+              class="primary--text"
+              @click="resetSelectedSdses"
+            >
+              選択をクリア
+            </v-btn>
+          </div>
+          <div v-else-if="isSelectedAllSdses">
+            このページ内のSDS<b>{{ selectedSdses.length }}</b
+            >件のすべてが選択されています。
+            <v-btn
+              depressed
+              color="#D9F2EA"
+              class="primary--text"
+              @click="toggleWholeSelectedSdses(true)"
+            >
+              一覧のSDS
+              <b>{{ total }}</b>
+              件をすべて選択
+            </v-btn>
+          </div>
+          <div v-else>{{ selectedSdses.length }}件選択中</div>
         </div>
       </div>
       <div>
@@ -29,7 +57,8 @@
           elevation="0"
           color="error"
           class="ml-3"
-          :disabled="!hasPermission(P.SDS_DELETE)"
+          :loading="isLoadingDelete"
+          :disabled="isLoadingDelete || !hasPermission(P.SDS_DELETE)"
           @click="isDeleteDialogVisible = true"
         >
           ファイル削除
@@ -39,11 +68,12 @@
     <BulkUpdateDialog
       v-model="isBulkUpdateDialogVisible"
       :selected-sdses="selectedSdses"
+      :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @update="updateSelectedSdses"
     />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
-      :selected-sds-count="selectedSdses.length"
+      :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @delete="deleteSelectedSdses"
     />
   </div>
@@ -59,6 +89,20 @@ import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue
 import { usePermissionComposable } from '@/composables/usePermission';
 
 defineProps({
+  total: {
+    type: Number,
+    default: 0,
+  },
+  isSelectedAllSdses: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isSelectedWholeSdses: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
   selectedSdses: {
     type: Array as PropType<Sds[]>,
     default: () => [],
@@ -72,6 +116,26 @@ defineProps({
     type: Boolean,
     default: false,
     required: false,
+  },
+  isLoadingDelete: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isLoadingUpdate: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  toggleWholeSelectedSdses: {
+    type: Function as PropType<(check: boolean) => void>,
+    required: false,
+    default: (check) => check,
+  },
+  resetSelectedSdses: {
+    type: Function as PropType<(check: boolean) => void>,
+    required: false,
+    default: (check) => check,
   },
 });
 

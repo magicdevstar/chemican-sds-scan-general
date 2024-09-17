@@ -1139,23 +1139,25 @@ export default defineComponent({
       isLoadingSdses.value = true;
 
       await fetchCompanySdses({
-        limit: limit.value,
-        page: page.value - 1,
-        keywordList: keywordList.value,
         companyId: store.state.main.company.uuid,
-        statusIdList: statusIdList.value,
-        hasProduct: true,
-        hasSection1: false,
-        hasSection2: false,
-        hasSection3: true,
-        hasSection8: false,
-        hasSection8Acgih: false,
-        hasSection8Jsoh: false,
-        hasSection8DnelDmel: false,
-        hasSection9: false,
-        hasSection14: false,
-        hasSection15: false,
-        hasAssistantLogCannotAnalysis: false,
+        data: {
+          limit: limit.value,
+          page: page.value - 1,
+          keyword_list: keywordList.value,
+          status_id_list: statusIdList.value,
+          has_product: true,
+          has_section1: false,
+          has_section2: false,
+          has_section3: true,
+          has_section8: false,
+          has_section8_acgih: false,
+          has_section8_jsoh: false,
+          has_section8_dnel_dmel: false,
+          has_section9: false,
+          has_section14: false,
+          has_section15: false,
+          has_assistant_log_cannot_analysis: false,
+        },
       });
 
       isLoadingSdses.value = false;

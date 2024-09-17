@@ -9,6 +9,8 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
+  GetCompanySdsesRequestBody,
+  GetCompanySdsesAsExcelRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -61,7 +63,6 @@ import {
   commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
-import { SortState } from '@/composables/useSds';
 
 export type MainContext = ActionContext<MainState, State>;
 
@@ -772,67 +773,15 @@ export const actionsMain = {
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
-      companyId: string;
-      page: number;
-      limit: number;
-      keywordList: Array<string>;
-      statusIdList: Array<number>;
-      sortState: SortState | null;
-      userIdList: Array<string>;
-      tagIdList: Array<number>;
-      departmentIdList: Array<string>;
-      sdsName: string;
-      productName: string;
-      revisedAtStartDate: string;
-      revisedAtEndDate: string;
-      createdAtStartDate: string;
-      createdAtEndDate: string;
-      hasProduct: boolean;
-      hasSection1: boolean;
-      hasSection2: boolean;
-      hasSection3: boolean;
-      hasSection8: boolean;
-      hasSection8Acgih: boolean;
-      hasSection8Jsoh: boolean;
-      hasSection8DnelDmel: boolean;
-      hasSection9: boolean;
-      hasSection14: boolean;
-      hasSection15: boolean;
-      hasAssistantLogCannotAnalysis: boolean;
-      hasAssistantLogReconfirmation: boolean;
+      companyId;
+      data: GetCompanySdsesRequestBody;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdses(
         context.state.token,
         payload.companyId,
-        payload.page,
-        payload.limit,
-        payload.keywordList,
-        payload.statusIdList,
-        payload.sortState,
-        payload.userIdList,
-        payload.tagIdList,
-        payload.departmentIdList,
-        payload.sdsName,
-        payload.productName,
-        payload.revisedAtStartDate,
-        payload.revisedAtEndDate,
-        payload.createdAtStartDate,
-        payload.createdAtEndDate,
-        payload.hasProduct,
-        payload.hasSection1,
-        payload.hasSection2,
-        payload.hasSection3,
-        payload.hasSection8,
-        payload.hasSection8Acgih,
-        payload.hasSection8Jsoh,
-        payload.hasSection8DnelDmel,
-        payload.hasSection9,
-        payload.hasSection14,
-        payload.hasSection15,
-        payload.hasAssistantLogCannotAnalysis,
-        payload.hasAssistantLogReconfirmation
+        payload.data
       );
 
       return response;
@@ -849,21 +798,15 @@ export const actionsMain = {
   async actionGetCompanySdsesAsExcel(
     context: MainContext,
     payload: {
-      companyId: string;
-      exportType: 'normal' | 'simple';
-      exportCharacterCode: 'utf-8' | 'shift-jis';
-      statusIdList: Array<number>;
-      sdsUuidList?: Array<string>;
+      companyId;
+      data: GetCompanySdsesAsExcelRequestBody;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
-        payload.exportType,
-        payload.exportCharacterCode,
-        payload.statusIdList,
-        payload.sdsUuidList
+        payload.data
       );
 
       return response;
@@ -1047,14 +990,15 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      form: DeleteCompanySdsesRequestBody;
+      data: DeleteCompanySdsesRequestBody;
     }
   ) {
     try {
+      const { companyId, data } = payload;
       const response = await generalApi.deleteCompanySdses(
         context.state.token,
-        payload.companyId,
-        payload.form
+        companyId,
+        data
       );
       commitAddNotification(context, {
         content: '選択したファイルを削除しました。',
