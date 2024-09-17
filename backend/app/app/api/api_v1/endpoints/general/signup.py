@@ -32,32 +32,10 @@ from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, field_validator, Field
-from sqlalchemy.exc import SQLAlchemyError
-from fastapi import HTTPException
 
 from app.utils.regex import disallow_characters
 
 router = APIRouter()
-
-from pydantic import BaseModel, field_validator
-from typing import Optional
-
-class PasswordDetails(BaseModel):
-    password: str
-
-    @field_validator('password')
-    def validate_password(cls, v):
-        # Ensure the password is sufficiently complex
-        if (
-            not any(c.islower() for c in v) or  # at least one lowercase letter
-            not any(c.isupper() for c in v) or  # at least one uppercase letter
-            not any(c.isdigit() for c in v) or   # at least one digit
-            not any(c in '!@#$%^&*(),.?":{}|<>' for c in v)  # at least one special character
-        ):
-            raise ValueError(
-                'Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.'
-            )
-        return v
 
 
 class CreateCompanyWithUserBody(BaseModel):
@@ -72,7 +50,20 @@ class CreateCompanyWithUserBody(BaseModel):
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
-    password: PasswordDetails
+    password: str = Field(...)
+
+    @field_validator('password')
+    def password_complexity(cls, v):
+        if not (
+            any(c.islower() for c in v) and  # at least one lowercase letter
+            any(c.isupper() for c in v) and  # at least one uppercase letter
+            any(c.isdigit() for c in v) and   # at least one digit
+            # at least one special character
+            any(c in '!@#$%^&*(),.?":{}|<>' for c in v)
+        ):
+            raise ValueError(
+                'Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')
+        return v
 
     @field_validator("email")
     def email_validator(cls, value):
@@ -96,7 +87,6 @@ def create_company_with_user(
     body: CreateCompanyWithUserBody,
 ) -> Any:
     try:
-
         recaptcha_result = create_recaptcha_assessment(
             body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -105,34 +95,17 @@ def create_company_with_user(
                 content={
                     "message": "Invalid or failed reCAPTCHA. Please try again."},
             )
-        
-        password_details = body.password
-        validated_password = password_details.password
-        
-        try:
-            user = crud.user.get_by_email(db, email=body.email)
-        except SQLAlchemyError as e:
-            # Log the error for debugging purposes
-            logging.error(f"Database error occurred: {e}")
-            # Raise an HTTPException with a generic error message
-            raise HTTPException(status_code=500, detail="Internal Server Error")
-        except Exception as e:
-            # Catch any other exceptions that may occur
-            logging.error(f"Unexpected error occurred: {e}")
-            raise HTTPException(status_code=500, detail="Internal Server Error")
-        
+
+        validated_password = body.password
+        user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
                 status_code=400,
                 content="The user with this username already exists in the system.",
             )
 
-        try:
-            company_id = str(uuid.uuid4())
-            user_id = str(uuid.uuid4())
-
-        except Exception as e:
-            logging.error("An error occurred: %s", str(e))
+        company_id = str(uuid.uuid4())
+        user_id = str(uuid.uuid4())
 
         obj_in_company = CompanyCreate(
             uuid=company_id,
@@ -145,7 +118,6 @@ def create_company_with_user(
             subscribed_at=None,
             renewed_at=None,
         )
-        
         obj_in_user = UserCreate(
             uuid=user_id,
             first_name=body.first_name,

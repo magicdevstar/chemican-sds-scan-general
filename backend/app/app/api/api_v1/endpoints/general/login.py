@@ -23,7 +23,7 @@ from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
 from jose import jwt
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, validator
+from pydantic import BaseModel, validator, Field
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -151,7 +151,8 @@ SDSのデータ化は簡単２ステップです。<br>
         )
 
 class PasswordSchema(BaseModel):  
-    new_password: str  
+    new_password: str = Field(...)
+    token: str = Field(...)
 
     @validator('new_password')  
     def password_complexity(cls, v):  
@@ -166,16 +167,15 @@ class PasswordSchema(BaseModel):
 
 @router.post("/reset-password/", response_model=schemas.Msg)
 def reset_password(
-    token: str = Body(...),
-    password_data: PasswordSchema = Body(default={"new_password": "11AAaa!!"}),
+    body: PasswordSchema,
     db: Session = Depends(deps.get_db),
 ) -> Any:
     """
     Reset password
     """
     try:
-        new_password = password_data.new_password  
-        decrypted_token = verify_jwt_token(token)
+        new_password = body.new_password  
+        decrypted_token = verify_jwt_token(body.token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
         uuid = decrypted_token["sub"]

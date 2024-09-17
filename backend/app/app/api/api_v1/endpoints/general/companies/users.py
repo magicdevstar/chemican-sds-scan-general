@@ -362,7 +362,7 @@ def get_company_users_csv(
             "役職": user.position,
             "電話番号": format_number(parse(user.phone, "JP"), PhoneNumberFormat.NATIONAL) if user.phone else "",
             "権限": RoleId(user.role_id).to_name(),
-            "新規登録時は「新規」と入力": "",
+            "新規登録時は新規と入力": "",
         } for user in users]
         # NOTES: 文字コードの変換はフロントエンドで行う
         content = pandas.DataFrame(data).to_csv(index=False)
@@ -431,6 +431,9 @@ async def post_company_users_csv(
               .fillna(""))
 
         emails = df["email"].to_list()
+        if len(emails) != len(set(emails)):
+            return JSONResponse(status_code=400, content={"detail": "CSVファイル内に同じメールアドレスが存在します。"})
+
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
         company_users_dict = {user.email: user for user in company_users}
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
