@@ -1,4 +1,5 @@
 import os
+import re
 import uuid
 import logging
 from datetime import datetime, timedelta, timezone
@@ -8,7 +9,7 @@ from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId
-from app.constant.regex import PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_PATTERN
+from app.constant.regex import NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
@@ -43,10 +44,10 @@ class CreateCompanyWithUserBody(BaseModel):
     last_name: str = Field(..., min_length=1,
                            pattern=disallow_characters([","]))
     middle_name: str = Field(..., pattern=disallow_characters([","]))
-    department: str = Field(..., pattern=disallow_characters([","]))
+    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
-    company_name: str = Field(...)
+    company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
     password: str = Field(...)
@@ -63,6 +64,20 @@ class CreateCompanyWithUserBody(BaseModel):
             raise ValueError(
                 'Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')
         return v
+
+    @field_validator("email")
+    def email_validator(cls, value):
+        regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
+        if not regex.match(value):
+            raise ValueError("invalid email")
+        return value
+
+    @field_validator("company_name")
+    def company_name_validator(cls, value):
+        disallow_words = ["-", "ー", "なし", "個人"]
+        if value in disallow_words:
+            raise ValueError("company_name is invalid")
+        return value
 
 
 @router.post("", response_model=schemas.company.CompanyResponse)
@@ -123,19 +138,18 @@ def create_company_with_user(
             obj_in_user=obj_in_user,
         )
 
-        if body.department:
-            department_id = str(uuid.uuid4())
-            obj_in_department = DepartmentCreate(
-                uuid=department_id,
-                name=body.department,
-                company_id=company_id,
-            )
-            obj_in_department_user = DepartmentUserCreate(
-                department_id=department_id,
-                user_id=user_id,
-            )
-            crud.department.create(db, obj_in=obj_in_department)
-            crud.department_user.create(db, obj_in=obj_in_department_user)
+        department_id = str(uuid.uuid4())
+        obj_in_department = DepartmentCreate(
+            uuid=department_id,
+            name=body.department,
+            company_id=company_id,
+        )
+        obj_in_department_user = DepartmentUserCreate(
+            department_id=department_id,
+            user_id=user_id,
+        )
+        crud.department.create(db, obj_in=obj_in_department)
+        crud.department_user.create(db, obj_in=obj_in_department_user)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
