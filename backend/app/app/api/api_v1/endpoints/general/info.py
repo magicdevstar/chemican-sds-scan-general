@@ -3,27 +3,24 @@ import re
 from typing import Any
 
 import requests
-from pydantic import BaseModel, Field, field_validator
-
 from app import schemas
 from app.constant.enum import PlanId
-from app.constant.regex import NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN,
+                                POSITION_PATTERN)
 from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact)
-
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
-
+from app.utils.regex import disallow_characters
 from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
-
-from app.utils.regex import disallow_characters
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -128,7 +125,7 @@ def send_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"サービス資料の問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
@@ -197,8 +194,9 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
         )
 
 
+## TODO 利用箇所がないため削除する
 @router.post("/en/inquiry", response_model=schemas.Msg, status_code=201)
-def send_document(
+def en_send_document(
     first_name: str = Body(...),
     last_name: str = Body(...),
     middle_name: str = Body(...),
