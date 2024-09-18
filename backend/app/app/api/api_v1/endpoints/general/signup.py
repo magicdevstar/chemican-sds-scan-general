@@ -1,7 +1,7 @@
+import logging
 import os
 import re
 import uuid
-import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -9,31 +9,28 @@ from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId
-from app.constant.regex import NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN, PHONE_NUMBER_PATTERN, POSITION_PATTERN
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN,
+                                PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (
-    api_search_contact_by_email,
-    api_update_contact_properties,
-    api_update_contact_status,
-    create_new_contact,
-    update_contact_due_to_plan_change,
-)
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
+                                api_update_contact_status, create_new_contact,
+                                update_contact_due_to_plan_change)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate, DepartmentUserCreate
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
+from app.utils.regex import disallow_characters
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, field_validator, Field
-
-from app.utils.regex import disallow_characters
 
 router = APIRouter()
 
@@ -346,7 +343,8 @@ SDSのデータ化は簡単２ステップです。<br>
 1. {settings.ORIGIN_URL}/#/login にログイン<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+https://file.sdsocr.com/how_to_use_chemican.pdf<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>

@@ -644,7 +644,8 @@ def generate_create_user_mail_body(
     1. {settings.ORIGIN_URL}/#/login にログイン
     2. データ化したいSDSをアップロード（無料プランは上限10件）
     
-    ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
+    ケミカンの詳しい使い方については、以下のリンクをご参照ください。
+    https://file.sdsocr.com/how_to_use_chemican.pdf
     
     なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
     そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
