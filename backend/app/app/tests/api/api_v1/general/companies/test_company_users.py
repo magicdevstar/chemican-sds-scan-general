@@ -600,6 +600,7 @@ def test_post_company_user_csv(
     db: Session,
     teardown,
     mock_slack_notification,
+    mock_send_email,
     role_id,
     expected_status
 ):
