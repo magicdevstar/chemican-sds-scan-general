@@ -104,8 +104,8 @@ def read_dynamic_list_result(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
-    is_new_checklist: bool = Query(default=0),
-    is_new_sds: bool = Query(default=0),
+    is_new_checklist: bool = Query(default=False),
+    is_new_sds: bool = Query(default=False),
 ) -> Any:
     try:
         keyword_list = [re.escape(k.lower()) for k in keyword_list]

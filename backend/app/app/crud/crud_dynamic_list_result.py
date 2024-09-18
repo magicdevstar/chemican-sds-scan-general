@@ -150,10 +150,10 @@ class CRUDDynamicListResult(
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
-        is_new_checklist: bool = 0,
-        is_new_sds: bool = 0,
+        is_new_checklist: bool = False,
+        is_new_sds: bool = False,
     ) -> List[DynamicListResult]:
-        
+
         common_uuid_list_by_keyword = set()
         if keyword_list:
             common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
