@@ -27,7 +27,7 @@
               選択をクリア
             </v-btn>
           </div>
-          <div v-else-if="isSelectedAllSdses">
+          <!--- <div v-else-if="isSelectedAllSdses">
             このページ内のSDS<b>{{ selectedSdses.length }}</b
             >件のすべてが選択されています。
             <v-btn
@@ -40,7 +40,7 @@
               <b>{{ total }}</b>
               件をすべて選択
             </v-btn>
-          </div>
+          </div> --->
           <div v-else>{{ selectedSdses.length }}件選択中</div>
         </div>
       </div>
@@ -53,18 +53,16 @@
           >CSVダウンロード</v-btn
         >
 
-        <!--
-          <v-btn
-            elevation="0"
-            color="error"
-            class="ml-3"
-            :loading="isLoadingDelete"
-            :disabled="isLoadingDelete || !hasPermission(P.SDS_DELETE)"
-            @click="isDeleteDialogVisible = true"
-          >
-            ファイル削除
-          </v-btn>
-        -->
+        <v-btn
+          elevation="0"
+          color="error"
+          class="ml-3"
+          :loading="isLoadingDelete"
+          :disabled="isLoadingDelete || !hasPermission(P.SDS_DELETE)"
+          @click="isDeleteDialogVisible = true"
+        >
+          ファイル削除
+        </v-btn>
       </div>
     </BaseBottomSheet>
     <BulkUpdateDialog
