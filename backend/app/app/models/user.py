@@ -30,7 +30,7 @@ class User(BaseModel):
     tfa_secret = Column(String, default="", nullable=False)
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
-    role = relationship("MRole", back_populates="users", lazy="noload")
+    role = relationship("MRole", back_populates="users", lazy="joined")
     company = relationship("Company", back_populates="users")
     departments = relationship(
         "Department",
