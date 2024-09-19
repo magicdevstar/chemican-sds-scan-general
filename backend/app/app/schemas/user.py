@@ -1,6 +1,8 @@
 import re
 from datetime import datetime
-from pydantic import EmailStr, Field, validator
+
+from phonenumbers import PhoneNumberFormat, format_number, parse
+from pydantic import ConfigDict, EmailStr, Field, field_validator, ValidationInfo
 from typing import List, Optional
 
 from app.constant.enum import RoleId
@@ -14,26 +16,29 @@ from app.utils.regex import disallow_characters
 # Shared properties
 class UserBase(BaseSchema):
     email: EmailStr
-    first_name: str = Field(..., min_length=1, regex=disallow_characters([","]))
-    last_name: str = Field(..., min_length=1, regex=disallow_characters([","]))
-    middle_name: str = Field(..., regex=disallow_characters([","]))
-    position: Optional[str] = Field("", regex=POSITION_PATTERN)
-    phone: Optional[str] = Field("", regex=PHONE_NUMBER_PATTERN)
+    first_name: str = Field(..., min_length=1,
+                            pattern=disallow_characters([","]))
+    last_name: str = Field(..., min_length=1,
+                           pattern=disallow_characters([","]))
+    middle_name: str = Field(..., pattern=disallow_characters([","]))
+    position: Optional[str] = Field("", pattern=POSITION_PATTERN)
+    phone: Optional[str] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
 
-    @validator("email")
+    @field_validator("email")
     def validate_email(cls, value):
         # カスタムのメールアドレス検証ロジックを追加
         if not is_valid_email(value):
             raise ValueError("Invalid email address")
         return value
 
-    @validator("role_id")
+    @field_validator("role_id")
     def validate_role_id(cls, value):
         allowed_values = [role.value for role in RoleId]
         if value not in allowed_values:
-            raise ValueError(f"Invalid role_id. Allowed values: {allowed_values}")
+            raise ValueError(
+                f"Invalid role_id. Allowed values: {allowed_values}")
         return value
 
 
@@ -62,8 +67,20 @@ class UserResponse(UserBase):
     deleted_at: Optional[datetime] = None
 
 
+class UserRequest(UserBase):
+    @field_validator("phone")
+    def validate_and_transform_phone(cls, input_value):
+        try:
+            output_value = format_number(parse(input_value, "JP"), PhoneNumberFormat.E164) if input_value else ""
+            if not re.match(PHONE_NUMBER_PATTERN, output_value):
+                raise ValueError("Invalid phone number")
+            return output_value
+        except Exception:
+            raise ValueError("Invalid phone number")
+
+
 # Properties to receive via API on creation
-class UserCreate(UserBase):
+class UserCreate(UserRequest):
     uuid: str
     password: str
     company_id: str
@@ -71,7 +88,7 @@ class UserCreate(UserBase):
     deleted_at: Optional[datetime] = None
 
 
-class UserUpdate(UserBase):
+class UserUpdate(UserRequest):
     uuid: str
     company_id: str
     is_active: bool
@@ -95,9 +112,7 @@ class UserDelete(UserBase):
 class UserInDBBase(UserBase):
     id: Optional[int] = None
     created_at: Optional[datetime] = None
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Additional properties to return via API

@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import ConfigDict, BaseModel
 from datetime import datetime
 
 # Base shared properties
@@ -31,8 +31,7 @@ class TagInDBBase(TagBase):
     created_at: datetime
     updated_at: datetime
     id: int
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 # Properties to return to client
 class Tag(TagInDBBase):

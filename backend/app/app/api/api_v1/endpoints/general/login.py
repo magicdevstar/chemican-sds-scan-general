@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
                               OAuth2PasswordRequestForm)
 from jose import jwt
+from pydantic import BaseModel, Field, validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -115,7 +116,8 @@ SDSのデータ化は簡単２ステップです。<br>
 1. {settings.ORIGIN_URL}/#/login にログイン<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+https://file.sdsocr.com/how_to_use_chemican.pdf<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
@@ -149,18 +151,32 @@ SDSのデータ化は簡単２ステップです。<br>
             content="Bad Request",
         )
 
+class PasswordSchema(BaseModel):  
+    new_password: str = Field(...)
+    token: str = Field(...)
+
+    @validator('new_password')  
+    def password_complexity(cls, v):  
+        if not (  
+            any(c.islower() for c in v) and  # at least one lowercase letter  
+            any(c.isupper() for c in v) and  # at least one uppercase letter  
+            any(c.isdigit() for c in v) and   # at least one digit  
+            any(c in '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~' for c in v)  # at least one special character  
+        ):  
+            raise ValueError('Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')  
+        return v 
 
 @router.post("/reset-password/", response_model=schemas.Msg)
 def reset_password(
-    token: str = Body(...),
-    new_password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
+    body: PasswordSchema,
     db: Session = Depends(deps.get_db),
 ) -> Any:
     """
     Reset password
     """
     try:
-        decrypted_token = verify_jwt_token(token)
+        new_password = body.new_password  
+        decrypted_token = verify_jwt_token(body.token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
         uuid = decrypted_token["sub"]

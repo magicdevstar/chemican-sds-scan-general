@@ -40,8 +40,8 @@ cloud_logger = CloudLogger()
 )
 def get_company_users(
     *,
-    db: Session = Depends(deps.get_db),
     company_id: str = "",
+    db: Session = Depends(deps.get_db),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
@@ -59,13 +59,13 @@ def create_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    first_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
-    last_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
-    middle_name: str = Body(default="", regex=disallow_characters([","])),
+    first_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
+    last_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
+    middle_name: str = Body(default="", pattern=disallow_characters([","])),
     email: EmailStr = Body(None),
     departments: List[str] = Body([]),
-    position: str = Body(default="", regex=POSITION_PATTERN),
-    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
+    position: str = Body(default="", pattern=POSITION_PATTERN),
+    phone: str = Body(default="", pattern=PHONE_NUMBER_PATTERN),
     role_id: int = Body(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
@@ -221,7 +221,7 @@ def create_company_user(
         # 有償プランの場合、Hubspotのステータスを変更する
         if company.plan_id > 0:
             try:
-                update_contact_due_to_plan_change(contact_id, user.ompany_id, "customer")
+                update_contact_due_to_plan_change(contact_id, user.company_id, "customer")
             except:
                 sendError(
                     url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -248,11 +248,11 @@ def update_company_user(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
-    first_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
-    last_name: str = Body(default="", min_length=1, regex=disallow_characters([","])),
-    middle_name: str = Body(default="", regex=disallow_characters([","])),
-    position: str = Body(default="", regex=POSITION_PATTERN),
-    phone: str = Body(default="", regex=PHONE_NUMBER_PATTERN),
+    first_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
+    last_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
+    middle_name: str = Body(default="", pattern=disallow_characters([","])),
+    position: str = Body(default="", pattern=POSITION_PATTERN),
+    phone: str = Body(default="", pattern=PHONE_NUMBER_PATTERN),
     department_id_list: List[str] = Body(default=[]),
     role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
     company=Depends(deps.is_company_user),
@@ -362,7 +362,7 @@ def get_company_users_csv(
             "役職": user.position,
             "電話番号": format_number(parse(user.phone, "JP"), PhoneNumberFormat.NATIONAL) if user.phone else "",
             "権限": RoleId(user.role_id).to_name(),
-            "新規登録時は「新規」と入力": "",
+            "新規登録時は新規と入力": "",
         } for user in users]
         # NOTES: 文字コードの変換はフロントエンドで行う
         content = pandas.DataFrame(data).to_csv(index=False)
@@ -431,6 +431,9 @@ async def post_company_users_csv(
               .fillna(""))
 
         emails = df["email"].to_list()
+        if len(emails) != len(set(emails)):
+            return JSONResponse(status_code=400, content={"detail": "CSVファイル内に同じメールアドレスが存在します。"})
+
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
         company_users_dict = {user.email: user for user in company_users}
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
@@ -454,7 +457,6 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
-                phone = format_number(parse(row["phone"], "JP"), PhoneNumberFormat.E164) if row["phone"] else ""
 
                 departments = row["departments"].split(",") if row["departments"] else []
                 department_in_list = []
@@ -480,7 +482,7 @@ async def post_company_users_csv(
                         middle_name=row["middle_name"],
                         email=row["email"],
                         position=row["position"],
-                        phone=phone,
+                        phone=row["phone"],
                         company_id=company_id,
                         password=get_random_password_string(10),
                         is_active=False,
@@ -488,25 +490,12 @@ async def post_company_users_csv(
                     )
                     new_users.append({"user": user_in, "departments": department_in_list})
                 else:
-                    if not is_changed_user(
-                        user=user,
-                        first_name=row["first_name"],
-                        last_name=row["last_name"],
-                        middle_name=row["middle_name"],
-                        position=row["position"],
-                        phone=phone,
-                        role_id=role_id,
-                        departments_in=departments,
-                    ):
-                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
-                        continue
-
                     user_in = UserUpdate(
                         first_name=row["first_name"],
                         last_name=row["last_name"],
                         middle_name=row["middle_name"],
                         position=row["position"],
-                        phone=phone,
+                        phone=row["phone"],
                         role_id=role_id,
                         # 以下の項目は更新しない
                         uuid=user.uuid,
@@ -514,8 +503,22 @@ async def post_company_users_csv(
                         company_id=user.company_id,
                         is_active=user.is_active,
                         is_subscribe=user.is_subscribe,
+                        is_tfa=user.is_tfa,
+                        is_authenticator=user.is_authenticator,
+                        is_sms=user.is_sms,
+                        is_email=user.is_email,
+                        tfa_secret=user.tfa_secret,
                     )
-                    update_users.append({"user": user_in, "departments": department_in_list})
+
+                    if is_changed_user(
+                        user=user,
+                        update_user=user_in,
+                        update_departments=departments,
+                    ):
+                        update_users.append({"user": user_in, "departments": department_in_list})
+                    else:
+                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
+
             except ValidationError as e:
                 error_properties = []
                 for error in e.errors():
@@ -596,25 +599,20 @@ async def post_company_users_csv(
 
 def is_changed_user(
     user: User,
-    first_name: str,
-    last_name: str,
-    middle_name: str,
-    position: str,
-    phone: str,
-    role_id: int,
-    departments_in: List[str]
+    update_user: UserUpdate,
+    update_departments: List[str]
 ) -> bool:
     user_departments = ",".join(sorted([d.name for d in user.departments]))
-    new_user_departments = ",".join(sorted(departments_in))
+    new_user_departments = ",".join(sorted(update_departments))
     if user_departments != new_user_departments:
         return True
 
-    return (user.first_name != first_name
-            or user.last_name != last_name
-            or user.middle_name != middle_name
-            or user.position != position
-            or user.phone != phone
-            or user.role_id != role_id)
+    return (user.first_name != update_user.first_name
+            or user.last_name != update_user.last_name
+            or user.middle_name != update_user.middle_name
+            or user.position != update_user.position
+            or user.phone != update_user.phone
+            or user.role_id != update_user.role_id)
 
 
 def generate_create_user_mail_body(
@@ -646,7 +644,8 @@ def generate_create_user_mail_body(
     1. {settings.ORIGIN_URL}/#/login にログイン
     2. データ化したいSDSをアップロード（無料プランは上限10件）
     
-    ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
+    ケミカンの詳しい使い方については、以下のリンクをご参照ください。
+    https://file.sdsocr.com/how_to_use_chemican.pdf
     
     なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
     そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。

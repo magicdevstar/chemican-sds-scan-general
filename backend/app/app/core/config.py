@@ -2,9 +2,10 @@ import os
 import secrets
 from typing import Any, Dict, List, Optional, Union
 
-from pydantic import (AnyHttpUrl, BaseSettings, EmailStr, HttpUrl, PostgresDsn,
-                      validator)
-from sqlalchemy import engine
+from pydantic import (AnyHttpUrl, EmailStr, HttpUrl, PostgresDsn,
+                      field_validator, ValidationInfo)
+from pydantic_settings import SettingsConfigDict, BaseSettings
+from sqlalchemy.engine import URL
 
 
 class Settings(BaseSettings):
@@ -16,8 +17,8 @@ class Settings(BaseSettings):
 
     BACKEND_CORS_ORIGINS: List[AnyHttpUrl] = []
 
-    @validator("BACKEND_CORS_ORIGINS", pre=True)
-    def assemble_cors_origins(cls, v: Union[str, List[str]],) -> Union[List[str], str]:
+    @field_validator("BACKEND_CORS_ORIGINS", mode="before")
+    def assemble_cors_origins(cls, v: Union[str, List[str]], values: ValidationInfo,) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
         elif isinstance(v, (list, str)):
@@ -30,65 +31,45 @@ class Settings(BaseSettings):
     SDS_SCAN_DB_USER_NAME: str
     SDS_SCAN_DB_PASSWORD: str
     SDS_SCAN_DB_DATABASE: str
-    SDS_SCAN_DB_DRIVER_NAME: Optional[str]
-    SDS_SCAN_DB_PORT: Optional[str]
-    SDS_SCAN_DB_SOCKET_DIR: Optional[str]
-    SDS_SCAN_DB_CONNECTION_NAME: Optional[str]
+    SDS_SCAN_DB_DRIVER_NAME: Optional[str] = None
+    SDS_SCAN_DB_PORT: Optional[str] = None
+    SDS_SCAN_DB_SOCKET_DIR: Optional[str] = None
+    SDS_SCAN_DB_CONNECTION_NAME: Optional[str] = None
 
     SQLALCHEMY_DATABASE_URI: Optional[PostgresDsn] = None
 
-    @validator("SQLALCHEMY_DATABASE_URI", pre=True)
-    def assemble_db_connection(cls, v: Optional[str], values: Dict[str, Any],) -> Any:
+    @field_validator("SQLALCHEMY_DATABASE_URI", mode="before")
+    def assemble_db_connection(cls, v: Optional[str], values: ValidationInfo,) -> Any:
         if isinstance(v, str):
             return v
-        if (
-            os.getenv("ENV", "development") == "development"
-            or os.getenv("ENV", "development") == "test"
-        ):
-            return PostgresDsn.build(
-                scheme="postgresql",
-                user=values.get("SDS_SCAN_DB_USER_NAME"),
-                password=values.get("SDS_SCAN_DB_PASSWORD"),
-                host=values.get("SDS_SCAN_DB_HOST"),
-                path=f"/{values.get('SDS_SCAN_DB_DATABASE') or ''}",
-            )
-        elif (
-            os.getenv("ENV", "development") == "stg"
-            or os.getenv("ENV", "development") == "preview"
-            or os.getenv("ENV", "development") == "prod"
-        ):
-            url = engine.url.URL.create(
-                drivername=os.getenv("SDS_SCAN_DB_DRIVER_NAME", ""),
-                username=os.getenv("SDS_SCAN_DB_USER_NAME", ""),
-                password=os.getenv("SDS_SCAN_DB_PASSWORD", ""),
-                database=os.getenv("SDS_SCAN_DB_DATABASE", ""),
-                host=os.getenv("SDS_SCAN_DB_HOST", ""),
-                port=os.getenv("SDS_SCAN_DB_PORT", ""),
-                query={
-                    "unix_sock": f"""{
-                            os.getenv("SDS_SCAN_DB_SOCKET_DIR", "")
-                        }/{
-                            os.getenv("SDS_SCAN_DB_CONNECTION_NAME", "")
-                        }/.s.PGSQL.5432"""
-                },
-            )
-            return str(url)
-        else:
-            return PostgresDsn.build(
-                scheme="postgresql",
-                user=values.get("SDS_SCAN_DB_USER_NAME"),
-                password=values.get("SDS_SCAN_DB_PASSWORD"),
-                host=values.get("SDS_SCAN_DB_HOST"),
-                path=f"/{values.get('SDS_SCAN_DB_DATABASE') or ''}",
-            )
+        environment = os.getenv("ENV", "development")  
+        uri = None
+        if environment in ("development", "test"):  
+            uri = f"postgresql://{values.data.get('SDS_SCAN_DB_USER_NAME')}:{values.data.get('SDS_SCAN_DB_PASSWORD')}@{values.data.get('SDS_SCAN_DB_HOST')}/{values.data.get('SDS_SCAN_DB_DATABASE')}"  
+        elif environment in ("stg", "preview", "prod"):  
+            uri = str(URL.create(  
+                drivername=os.getenv("SDS_SCAN_DB_DRIVER_NAME", ""),  
+                username=os.getenv("SDS_SCAN_DB_USER_NAME", ""),  
+                password=os.getenv("SDS_SCAN_DB_PASSWORD", ""),  
+                database=os.getenv("SDS_SCAN_DB_DATABASE", ""),  
+                host=os.getenv("SDS_SCAN_DB_HOST", ""),  
+                port=os.getenv("SDS_SCAN_DB_PORT", ""),  
+                query={  
+                    "unix_sock": f"""{os.getenv("SDS_SCAN_DB_SOCKET_DIR", "")}/{os.getenv("SDS_SCAN_DB_CONNECTION_NAME", "")}/.s.PGSQL.5432"""  
+                },  
+            ))  
+        else:  
+            uri = f"postgresql://{values.data.get('SDS_SCAN_DB_USER_NAME')}:{values.data.get('SDS_SCAN_DB_PASSWORD')}@{values.data.get('SDS_SCAN_DB_HOST')}/{values.data.get('SDS_SCAN_DB_DATABASE')}"  
+
+        return uri
 
     EMAILS_FROM_EMAIL: Optional[EmailStr] = None
     EMAILS_FROM_NAME: Optional[str] = None
 
-    @validator("EMAILS_FROM_NAME")
-    def get_project_name(cls, v: Optional[str], values: Dict[str, Any]) -> str:
+    @field_validator("EMAILS_FROM_NAME")
+    def get_project_name(cls, v: Optional[str], values: ValidationInfo) -> str:
         if not v:
-            return values["PROJECT_NAME"]
+            return values.data.get("PROJECT_NAME")
         return v
 
     EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 48
@@ -118,9 +99,7 @@ class Settings(BaseSettings):
     GOOGLE_STORAGE_BUCKET: str
 
     BOT_USER_UUID: str
-
-    class Config:
-        case_sensitive = True
+    model_config = SettingsConfigDict(case_sensitive=True)
 
 
 settings = Settings()

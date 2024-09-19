@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
+import pandas
 import pytest
 from app import crud, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
@@ -18,7 +19,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
 from app.tests.utils.utils import random_email
-from app.tests.utils.company import create_company_v2, create_user_v2
+from app.tests.utils.company import create_company_v2, create_department_v2, create_user_v2
 
 
 def test_get_company_user_success(
@@ -553,3 +554,91 @@ def test_update_company_user_validation_fail(
         json=data,
     )
     assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_get_company_user_csv(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    role_id,
+    expected_status
+):
+    company = create_company_v2(db=db)
+    user = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id,
+    )
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/csv/download",
+        headers=user["token_headers"],
+    )
+    assert r.status_code == expected_status
+
+
+@pytest.mark.parametrize(
+    ["role_id", "expected_status"],
+    [
+      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_post_company_user_csv(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    mock_slack_notification,
+    mock_send_email,
+    role_id,
+    expected_status
+):
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=role_id,
+    )
+    department = create_department_v2(db=db, company_id=company.uuid)
+
+    other_user = create_user_v2(
+        db=db,
+        client=client,
+        email="other_user@example.com",
+        company_id=company.uuid,
+        role_id=RoleId.USER_VIEWER,
+    )
+    db.commit()
+
+    user = user_info["user"]
+    csv_data = pandas.DataFrame({
+        "email": [user.email, "example@example.com", other_user["user"].email],
+        "last_name": [user.last_name, "last_name", "last_name"],
+        "first_name": [user.first_name, "first_name", "first_name"],
+        "middle_name": [user.middle_name, "middle_name", "middle_name"],
+        "departments": ["", "", department.name],
+        "position": ["", "", "position"],
+        "phone": [user.phone, "+819012345678", "+819012345678"],
+        "role": [role_id.to_name(), RoleId.USER_VIEWER.to_name(), RoleId.USER_VIEWER.to_name()],
+        "is_new": ["", "新規", ""],
+    }).to_csv(header=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"])
+    files = {'file': ('test.csv', csv_data, 'text/csv')}
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/csv/upload",
+        headers=user_info["token_headers"],
+        files=files,
+    )
+    assert r.status_code == expected_status

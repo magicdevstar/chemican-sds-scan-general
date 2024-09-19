@@ -3,5 +3,8 @@ SYMBOL_PATTERN = r"[ !\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~]"
 PASSWORD_PATTERN = r"^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!\"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.])[A-Za-z0-9!\"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$"
 PASSWORD_PATTERN_FOR_LOGIN = r"[A-Za-z0-9!\"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$"
 
-POSITION_PATTERN = rf"^([^{SYMBOL_PATTERN}.*)?$"  # 先頭に記号を含まない任意の文字列または空文字列
+# 先頭に記号を含まない任意の文字列または空文字列
+POSITION_PATTERN = rf"^([^\{SYMBOL_PATTERN}.*)?$"
 PHONE_NUMBER_PATTERN = r"^(\+\d{10,15})?$"    # 国際電話番号または空文字列
+
+NOT_FREE_DOMAIN_EMAIL = "^([\w.-]+)@(\[(\d{1,3}\.){3}|(?!hotmail|gmail|googlemail|yahoo|gmx|ymail|outlook|bluewin|protonmail|t\-online|web\.|online\.|aol\.|live\.|docomo|ezweb|softbank|i\.softbank|icloud|ybb|zoho)(([a-zA-Z\d-]+\.)+))([a-zA-Z]{2,63}|\d{1,3})(\]?)$"
