@@ -3,27 +3,24 @@ import re
 from typing import Any
 
 import requests
-from pydantic import BaseModel, Field, field_validator
-
 from app import schemas
 from app.constant.enum import PlanId
-from app.constant.regex import NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN,
+                                POSITION_PATTERN)
 from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_properties,
                                 api_update_contact_status, create_new_contact)
-
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
-
+from app.utils.regex import disallow_characters
 from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
-
-from app.utils.regex import disallow_characters
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -154,7 +151,8 @@ def send_document(
 <br>
 <br>
 -----<br>
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+https://file.sdsocr.com/how_to_use_chemican.pdf<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
