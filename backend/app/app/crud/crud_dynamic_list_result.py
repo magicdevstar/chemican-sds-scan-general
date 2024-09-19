@@ -164,7 +164,7 @@ class CRUDDynamicListResult(
         query = (
             db.query(DynamicListResult)
             .join(Sds, DynamicListResult.sds_id == Sds.uuid)
-             .options(
+            .options(
                 joinedload(DynamicListResult.sds).joinedload(Sds.dynamic_list_result),
                 joinedload(DynamicListResult.sds).subqueryload(Sds.created_user),
                 joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
