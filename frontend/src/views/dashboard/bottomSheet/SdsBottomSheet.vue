@@ -53,16 +53,18 @@
           >CSVダウンロード</v-btn
         >
 
-        <v-btn
-          elevation="0"
-          color="error"
-          class="ml-3"
-          :loading="isLoadingDelete"
-          :disabled="isLoadingDelete || !hasPermission(P.SDS_DELETE)"
-          @click="isDeleteDialogVisible = true"
-        >
-          ファイル削除
-        </v-btn>
+        <!--
+          <v-btn
+            elevation="0"
+            color="error"
+            class="ml-3"
+            :loading="isLoadingDelete"
+            :disabled="isLoadingDelete || !hasPermission(P.SDS_DELETE)"
+            @click="isDeleteDialogVisible = true"
+          >
+            ファイル削除
+          </v-btn>
+        -->
       </div>
     </BaseBottomSheet>
     <BulkUpdateDialog
