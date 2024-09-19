@@ -1,7 +1,8 @@
 import os
 
 from hubspot import HubSpot
-from hubspot.crm.contacts import PublicObjectSearchRequest, SimplePublicObjectInput
+from hubspot.crm.contacts import (PublicObjectSearchRequest,
+                                  SimplePublicObjectInput)
 
 HUBSPOT_TOKEN = os.getenv("HUBSPOT_TOKEN")
 api_client = HubSpot(access_token=HUBSPOT_TOKEN)
@@ -35,7 +36,7 @@ def create_new_contact(
     )
     try:
         return api_client.crm.contacts.basic_api.create(
-            simple_public_object_input=simple_public_object_input
+            simple_public_object_input_for_create=simple_public_object_input
         )
     except Exception as e:
         print(f"Error creating contact: {e}")

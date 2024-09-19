@@ -125,7 +125,7 @@ def send_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"サービス資料の問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
@@ -195,8 +195,9 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
         )
 
 
+## TODO 利用箇所がないため削除する
 @router.post("/en/inquiry", response_model=schemas.Msg, status_code=201)
-def send_document(
+def en_send_document(
     first_name: str = Body(...),
     last_name: str = Body(...),
     middle_name: str = Body(...),
