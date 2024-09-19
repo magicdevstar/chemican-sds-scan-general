@@ -40,7 +40,7 @@ import {
 } from '@/store/main/actionsMain';
 import { readIsLoggedIn } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
-import BaseNotificationsManager from '@/views/components/base/BaseNotificationsManager.vue';
+import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 
 const loggedIn = () => {
   return readIsLoggedIn(store);
@@ -57,8 +57,8 @@ const exportToExcel = async (): Promise<void> => {
   isExporting.value = true;
   const res = await dispatchGetCompanySdsesAsExcel(store, {
     companyId: store.state.main.company.uuid,
-    statusIdList: [StatusId.SECOND_CHECK_DONE.value],
-    exportType: 'normal',
+    status_id_list: [StatusId.SECOND_CHECK_DONE.value],
+    export_type: 'normal',
   });
   if (res && res.data) {
     commitAddNotification(store, {
