@@ -221,7 +221,7 @@ def create_company_user(
         # 有償プランの場合、Hubspotのステータスを変更する
         if company.plan_id > 0:
             try:
-                update_contact_due_to_plan_change(contact_id, user.ompany_id, "customer")
+                update_contact_due_to_plan_change(contact_id, user.company_id, "customer")
             except:
                 sendError(
                     url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
