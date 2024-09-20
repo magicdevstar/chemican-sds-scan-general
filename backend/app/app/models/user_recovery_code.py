@@ -15,4 +15,3 @@ class UserRecoveryCode(BaseModel):
     hashed_recovery_code = Column(String, nullable=False)
     is_used = Column(Boolean(), default=False)
     deleted_at = Column(DateTime, default=None, nullable=True)
-    user = relationship("User", back_populates="user_recovery_codes")
