@@ -46,4 +46,4 @@ class User(BaseModel):
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )
-    user_recovery_codes = relationship("UserRecoveryCode", back_populates="user")
+    user_recovery_codes = relationship("UserRecoveryCode", back_populates="user", lazy="noload")
