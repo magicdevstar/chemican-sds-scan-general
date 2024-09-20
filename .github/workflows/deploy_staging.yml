@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - release/**  # リリースブランチにプッシュされた時に実行
+    tags:
+      - 'release-stg-**'
 
 jobs:
   deploy:
