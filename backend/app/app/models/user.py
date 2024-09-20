@@ -40,10 +40,10 @@ class User(BaseModel):
         order_by="Department.created_at.asc()",
         lazy="joined"
     )
-    user_recovery_codes = relationship("UserRecoveryCode", back_populates="user")
     created_sdses = relationship("Sds", back_populates="created_user", foreign_keys=[Sds.created_by])
     updated_sdses = relationship("Sds", back_populates="updated_user", foreign_keys=[Sds.updated_by])
     created_dynamic_lists = relationship("DynamicList", back_populates="created_user", lazy="noload")
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )
+    user_recovery_codes = relationship("UserRecoveryCode", back_populates="user")
