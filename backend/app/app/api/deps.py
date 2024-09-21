@@ -2,7 +2,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Generator, Optional
 
 from app import crud, models, schemas
-from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.enum import RoleId, Permission
 from app.core import security
 from app.core.config import settings
@@ -57,7 +56,7 @@ def get_current_user(
 def get_current_active_user(
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
-    if not current_user.is_active and (datetime.now() - current_user.created_at > timedelta(weeks=LIMITED_LOGIN_WEEKS)):
+    if not current_user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
