@@ -122,10 +122,6 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
-  isExporting: {
-    type: Boolean,
-    default: false,
-  },
   getSdsesFilter: {
     type: Function as PropType<() => CompanySdsesFilter>,
     required: true,
@@ -142,9 +138,9 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'closeDialog'): void;
-  (e: 'update:isExporting', isExporting: boolean): void;
 }>();
 
+const isExporting = ref<boolean>(false);
 const exportTarget = ref<ExportTarget>();
 const exportType = ref<ExportType>();
 const exportCharacterCode = ref<ExportCharacterCode>('utf-8');
@@ -166,7 +162,7 @@ const exportSelectedSds = async (
   exportCharacterCode: ExportCharacterCode,
   filter: CompanySdsesFilter
 ): Promise<void> => {
-  emits('update:isExporting', true);
+  isExporting.value = true;
   const sdsUuidList =
     exportTarget === 'selected'
       ? props.selectedSdses.map((sds) => sds.uuid)
@@ -188,7 +184,8 @@ const exportSelectedSds = async (
       color: 'success',
     });
   }
-  emits('update:isExporting', false);
+
+  isExporting.value = false;
 };
 
 const handleExportAction = (getSdsFilter, isSelectedWholeSdses) => {

@@ -54,7 +54,6 @@
             <ExportSdsDialog
               :is-open="isOpenExportDialog"
               :selected-sdses="selectedSdses"
-              :is-exporting="isExporting"
               :get-sdses-filter="getSdsesFilter"
               :is-selected-whole-sdses="isSelectedWholeSdses"
               :total="total"
@@ -734,9 +733,6 @@ export default defineComponent({
     } else {
       next();
     }
-  },
-  props: {
-    isExporting: Boolean,
   },
   setup() {
     const showSdsDetailView = ref<boolean>(false);
