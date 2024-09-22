@@ -123,8 +123,7 @@ const nextUpdateDate = () => {
 };
 
 const sortState = ref<SortState>({
-  name: 'none',
-  revised_at: 'none',
+  updated_at: 'none',
   created_at: 'none',
 });
 
@@ -225,7 +224,9 @@ const applySort = () => {
 };
 
 const toggleSort = (column: string): void => {
-  if (column === 'created_at' || column === 'updated_at') {
+  isLoadingSdses.value = true;
+
+  try {
     sortState.value[column] =
       sortState.value[column] === 'asc' ? 'desc' : 'asc';
 
@@ -234,9 +235,15 @@ const toggleSort = (column: string): void => {
         sortState.value[key] = 'none';
       }
     });
-  }
 
-  applySort();
+    applySort();
+  } catch (error) {
+    console.error('ソート処理中にエラーが発生しました:', error);
+  } finally {
+    setTimeout(() => {
+      isLoadingSdses.value = false;
+    }, 500);
+  }
 };
 
 onMounted(async (): Promise<void> => {

@@ -143,6 +143,21 @@
         </span>
       </template>
 
+      <template #[`header.updated_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
+          {{ header.text }}
+          <v-icon v-if="sortState.updated_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.updated_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.updated_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
       <template #[`header.created_at`]="{ header }">
         <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
@@ -225,8 +240,7 @@ const props = defineProps({
   sortState: {
     type: Object as PropType<SortState>,
     default: () => ({
-      name: 'none',
-      revised_at: 'none',
+      updated_at: 'none',
       created_at: 'none',
     }),
   },
@@ -328,8 +342,8 @@ const headers = [
   },
   { text: '対象SDS', value: 'total', sortable: false, width: '65px' },
   { text: '概要', value: 'description', sortable: false, width: '400px' },
-  { text: '最終更新日', value: 'updated_at', sortable: true, width: '100px' },
-  { text: '作成日', value: 'created_at', sortable: true, width: '100px' },
+  { text: '最終更新日', value: 'updated_at', sortable: false, width: '100px' },
+  { text: '作成日', value: 'created_at', sortable: false, width: '100px' },
   { text: '作成者', value: 'created_user', sortable: false, width: '90px' },
 ];
 
