@@ -41,26 +41,7 @@
           </v-btn>
 
           <v-spacer></v-spacer>
-          <div class="d-flex justify-content-end">
-            <v-btn
-              depressed
-              class="export-btn"
-              color="primary"
-              :disabled="!hasPermission(P.SDS_EXPORT)"
-              @click="openExportDialog"
-            >
-              エクスポート
-            </v-btn>
-            <ExportSdsDialog
-              :is-open="isOpenExportDialog"
-              :selected-sdses="selectedSdses"
-              :get-sdses-filter="getSdsesFilter"
-              :is-selected-whole-sdses="isSelectedWholeSdses"
-              :total="total"
-              @getSdsesFilter="getSdsesFilter"
-              @closeDialog="closeExportDialog"
-            ></ExportSdsDialog>
-          </div>
+          <ExportSds :selected-sdses="selectedSdses" :sdses-filter="sdsesFilter" />
         </div>
 
         <div class="py-2">
@@ -701,7 +682,7 @@ import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useSdsComposable, SortState } from '@/composables/useSds';
-import ExportSdsDialog from '@/views/dashboard/ExportSdsDialog.vue';
+import ExportSds from '@/views/pages/sdsIndex/ExportSds.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import {
   UpdateCompanySdsesRequestBody,
@@ -720,7 +701,7 @@ export default defineComponent({
     SdsTableDrawer,
     SdsSearchForm,
     DownloadProgress,
-    ExportSdsDialog,
+    ExportSds,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -754,7 +735,6 @@ export default defineComponent({
     const dialogShow = ref<boolean>(false);
     const reanalysisSdsModalShow = ref<boolean>(false);
     const isChange = ref<number>(0);
-    const isOpenExportDialog = ref(false);
 
     const searchUserText = ref<string>('');
     const searchTagText = ref<string>('');
@@ -778,13 +758,6 @@ export default defineComponent({
       if (state == 4) {
         isDialogVisibleCreatedAtEndDate.value = false;
       }
-    };
-
-    const openExportDialog = (): void => {
-      isOpenExportDialog.value = true;
-    };
-    const closeExportDialog = (): void => {
-      isOpenExportDialog.value = false;
     };
 
     const reanalysisSdsComment = ref<{
@@ -1026,6 +999,7 @@ export default defineComponent({
       });
     };
 
+    /** this function is deprecated. please use sdsesFilter */
     const getSdsesFilter: CompanySdsesFilter = () => {
       return {
         keyword_list: keywordList.value,
@@ -1655,6 +1629,42 @@ export default defineComponent({
       });
     });
 
+    const sdsesFilter = computed((): CompanySdsesFilter => ({
+      keyword_list: keywordList.value,
+        status_id_list: filterCriteria.value.statusGroupId.length
+          ? selectableStatusList
+              .filter((statusId) =>
+                filterCriteria.value.statusGroupId.includes(statusId.groupId)
+              )
+              .map((statusId) => statusId.value)
+          : allStatusIdList,
+        user_id_list: filterCriteria.value.uploadUsers.length
+          ? filterCriteria.value.uploadUsers
+          : [],
+        tag_id_list: filterCriteria.value.tags.length
+          ? filterCriteria.value.tags.map((tag) => tag.id)
+          : [],
+        department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
+        sds_name: filterCriteria.value.sdsName,
+        product_name: filterCriteria.value.productName,
+        revised_at_start_date: filterCriteria.value.revisedAtStartDate,
+        revised_at_end_date: filterCriteria.value.revisedAtEndDate,
+        created_at_start_date: filterCriteria.value.createdAtStartDate,
+        created_at_end_date: filterCriteria.value.createdAtEndDate,
+        has_product: true,
+        has_section1: false,
+        has_section2: false,
+        has_section3: true,
+        has_section8: false,
+        has_section8_acgih: false,
+        has_section8_jsoh: false,
+        has_section8_dnel_dmel: false,
+        has_section9: false,
+        hass_ection14: true,
+        has_section15: false,
+        has_assistant_log_cannot_analysis: false,
+    }));
+
     onMounted(async (): Promise<void> => {
       if (!checkLocalStorageAvailable())
         console.log('Unable to access LocalStorage.');
@@ -1730,6 +1740,7 @@ export default defineComponent({
       toggleAllSelectedSdses,
       toggleWholeSelectedSdses,
       resetSelectedSdses,
+      sdsesFilter,
       isLoadingDelete,
       isLoadingUpdate,
       isLoadingSdses,
@@ -1802,9 +1813,6 @@ export default defineComponent({
       updateSelectedSdses,
       hasPermission,
       P,
-      isOpenExportDialog,
-      openExportDialog,
-      closeExportDialog,
       isDialogVisibleRevisedAtStartDate,
       isDialogVisibleRevisedAtEndDate,
       isDialogVisibleCreatedAtStartDate,
