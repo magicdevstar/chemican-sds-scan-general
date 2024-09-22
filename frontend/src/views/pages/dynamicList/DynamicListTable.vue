@@ -27,6 +27,36 @@
           @input="handleClickAllCheck"
         />
       </template>
+
+      <template #[`header.updated_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
+          {{ header.text }}
+          <v-icon v-if="sortState.updated_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.updated_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.updated_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
+      <template #[`header.created_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
+          {{ header.text }}
+          <v-icon v-if="sortState.created_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.created_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.created_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
       <template #item="{ item }">
         <tr
           :class="{
@@ -127,50 +157,6 @@
             {{ getFullName(item.created_user, 'ケミカン運営') }}
           </td>
         </tr>
-      </template>
-      <template #[`header.updated_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
-          {{ header.text }}
-          <v-icon v-if="sortState.updated_at === 'asc'" small
-            >mdi-arrow-up</v-icon
-          >
-          <v-icon v-if="sortState.updated_at === 'desc'" small
-            >mdi-arrow-down</v-icon
-          >
-          <v-icon v-if="sortState.updated_at === 'none'" small
-            >mdi-arrow-up-down</v-icon
-          >
-        </span>
-      </template>
-
-      <template #[`header.updated_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
-          {{ header.text }}
-          <v-icon v-if="sortState.updated_at === 'asc'" small
-            >mdi-arrow-up</v-icon
-          >
-          <v-icon v-if="sortState.updated_at === 'desc'" small
-            >mdi-arrow-down</v-icon
-          >
-          <v-icon v-if="sortState.updated_at === 'none'" small
-            >mdi-arrow-up-down</v-icon
-          >
-        </span>
-      </template>
-
-      <template #[`header.created_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
-          {{ header.text }}
-          <v-icon v-if="sortState.created_at === 'asc'" small
-            >mdi-arrow-up</v-icon
-          >
-          <v-icon v-if="sortState.created_at === 'desc'" small
-            >mdi-arrow-down</v-icon
-          >
-          <v-icon v-if="sortState.created_at === 'none'" small
-            >mdi-arrow-up-down</v-icon
-          >
-        </span>
       </template>
       <template #footer.page-text>
         <v-select
@@ -487,5 +473,9 @@ onMounted(() => {
 .chip-container {
   display: flex;
   flex-direction: column;
+}
+
+.action-icon {
+  cursor: pointer;
 }
 </style>
