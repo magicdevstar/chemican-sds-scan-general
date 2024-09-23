@@ -1,9 +1,9 @@
-import { CompanySdsesFilter } from "@/interfaces/api/general/company";
-import { Sds } from "@/interfaces/model/general/sds";
-import { StatusId } from "@/lib/enum";
-import store from "@/store";
-import { dispatchGetCompanySdsesAsExcel } from "@/store/main/actionsMain";
-import { Ref, ref } from "vue";
+import { CompanySdsesFilter } from '@/interfaces/api/general/company';
+import { Sds } from '@/interfaces/model/general/sds';
+import { StatusId } from '@/lib/enum';
+import store from '@/store';
+import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
+import { Ref, ref } from 'vue';
 
 export type ExportSdsesTarget = 'all' | 'selected';
 export type ExportSdsesType = 'normal' | 'simple';
@@ -58,5 +58,5 @@ export const useSdsExport = (
     exportSdsesCharacterCode,
     validateExportSdses,
     exportSelectedSds,
-  }
-}
+  };
+};

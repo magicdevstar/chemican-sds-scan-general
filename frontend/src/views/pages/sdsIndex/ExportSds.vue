@@ -146,7 +146,7 @@ const handleToggleDialog = () => {
 
 const handleCloseDialog = () => {
   isDialogOpen.value = false;
-}
+};
 
 const handleChangeExportTarget = (e: ExportSdsesTarget): void => {
   exportSdsesTarget.value = e;
@@ -171,7 +171,7 @@ const handleSubmitExport = async () => {
   }
 
   isExporting.value = true;
-  const response = await exportSelectedSds()
+  const response = await exportSelectedSds();
   isExporting.value = false;
 
   if (response && response.data) {
