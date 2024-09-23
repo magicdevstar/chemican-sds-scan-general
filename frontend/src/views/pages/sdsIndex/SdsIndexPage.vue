@@ -696,6 +696,7 @@ import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { NewSds } from '@/lib/constructor/model/general/sds';
+import { useDownloadExportSdses } from '@/composables/useDownloadExportSdses';
 
 export default defineComponent({
   components: {
@@ -826,6 +827,7 @@ export default defineComponent({
     );
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
+    const { downloadExportSdses } = useDownloadExportSdses();
 
     const sortState = ref<SortState>({
       name: 'none',
@@ -1151,39 +1153,6 @@ export default defineComponent({
       });
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];
-      }
-    };
-
-    const downloadExportData = async (): Promise<void> => {
-      const params = new URLSearchParams(location.href.split('?')[1]);
-      const isExport = params.get('export');
-
-      // eslint-disable-next-line no-extra-boolean-cast
-      if (!!isExport) {
-        const link = document.createElement('a');
-        const bucket = params.get('bucket');
-        const companyId = params.get('companyId');
-        const filename = params.get('filename'); // 「タイムスタンプ値.SDS一覧.拡張子」
-        const query = {
-          'X-Goog-Algorithm': params.get('X-Goog-Algorithm') ?? '',
-          'X-Goog-Credential': params.get('X-Goog-Credential') ?? '',
-          'X-Goog-Date': params.get('X-Goog-Date') ?? '',
-          'X-Goog-Expires': params.get('X-Goog-Expires') ?? '',
-          'X-Goog-SignedHeaders': params.get('X-Goog-SignedHeaders') ?? '',
-          'X-Goog-Signature': params.get('X-Goog-Signature') ?? '',
-        };
-        const urlSearchParam = new URLSearchParams(query).toString();
-        const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}?${urlSearchParam}`;
-        const response = await fetch(url);
-        const blob = await response.blob();
-        const newBlob = new Blob([blob]);
-        const objUrl = window.URL.createObjectURL(newBlob);
-        link.href = objUrl;
-
-        const tmp = filename?.split('.');
-        const downloadFilename = tmp ? `${tmp[1]}.${tmp[2]}` : 'SDS一覧.xlsx';
-        link.download = downloadFilename;
-        link.click();
       }
     };
 
@@ -1640,7 +1609,8 @@ export default defineComponent({
           ? JSON.parse(savedCriteria)
           : filterCriteria.value;
       }
-      downloadExportData();
+      //export queryがあればダウンロード処理を行う
+      await downloadExportSdses();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
       await doFetchCompanyUploadUsers();
@@ -1731,7 +1701,6 @@ export default defineComponent({
       doFetchCompanySdsesCountWithCondition,
       doFetchCompanySds,
       doFetchPdf,
-      downloadExportData,
       exportCreateSimple,
       exportCreateSimpleV3,
       dialogShow,
