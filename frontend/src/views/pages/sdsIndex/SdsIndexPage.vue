@@ -41,7 +41,7 @@
           </v-btn>
 
           <v-spacer></v-spacer>
-          <ExportSds :selected-sdses="selectedSdses" :get-sdses-filter="getSdsesFilter" />
+          <ExportSdses :selected-sdses="selectedSdses" :get-sdses-filter="getSdsesFilter" />
         </div>
 
         <div class="py-2">
@@ -682,7 +682,7 @@ import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useSdsComposable, SortState } from '@/composables/useSds';
-import ExportSds from '@/views/pages/sdsIndex/ExportSds.vue';
+import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import {
   UpdateCompanySdsesRequestBody,
@@ -701,7 +701,7 @@ export default defineComponent({
     SdsTableDrawer,
     SdsSearchForm,
     DownloadProgress,
-    ExportSds,
+    ExportSdses,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {

@@ -118,7 +118,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
 import { CompanySdsesFilter } from '@/interfaces/api/general/company';
 
-import { useSdsExport, ExportSdsesTarget, ExportSdsesType, ExportSdsesCharacterCode } from '@/composables/useSdsExport';
+import { useSdsesExport, ExportSdsesTarget, ExportSdsesType, ExportSdsesCharacterCode } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
 
 
@@ -137,8 +137,8 @@ const {
   exportSdsesType,
   exportSdsesCharacterCode,
   validateExportSdses,
-  exportSelectedSds,
-} = useSdsExport();
+  exportSdses,
+} = useSdsesExport();
 
 const handleToggleDialog = () => {
   isDialogOpen.value = !isDialogOpen.value;
@@ -172,7 +172,7 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
-    const response = await exportSelectedSds(props.selectedSdses, props.getSdsesFilter());
+    const response = await exportSdses(props.selectedSdses, props.getSdsesFilter());
 
     if (response && response.data) {
       commitAddNotification(store, {

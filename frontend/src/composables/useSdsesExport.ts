@@ -3,18 +3,18 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import store from '@/store';
 import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
-import { Ref, ref } from 'vue';
+import { ref } from 'vue';
 
 export type ExportSdsesTarget = 'all' | 'selected';
 export type ExportSdsesType = 'normal' | 'simple';
 export type ExportSdsesCharacterCode = 'utf-8' | 'shift-jis';
 
-export const useSdsExport = () => {
+export const useSdsesExport = () => {
   const exportSdsesTarget = ref<ExportSdsesTarget>();
   const exportSdsesType = ref<ExportSdsesType>();
   const exportSdsesCharacterCode = ref<ExportSdsesCharacterCode>('utf-8');
 
-  const exportSelectedSds = async (selectedSdses: Sds[], sdsesFilter: CompanySdsesFilter) => {
+  const exportSdses = async (selectedSdses: Sds[], sdsesFilter: CompanySdsesFilter) => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
     
     return await dispatchGetCompanySdsesAsExcel(store, {
@@ -29,7 +29,7 @@ export const useSdsExport = () => {
     });
   };
 
-  const resetExportSdsForm = () => {
+  const resetExportSdsesForm = () => {
     exportSdsesTarget.value = undefined;
     exportSdsesType.value = undefined;
     exportSdsesCharacterCode.value = 'utf-8';
@@ -51,8 +51,8 @@ export const useSdsExport = () => {
     exportSdsesTarget,
     exportSdsesType,
     exportSdsesCharacterCode,
-    resetExportSdsForm,
+    resetExportSdsesForm,
     validateExportSdses,
-    exportSelectedSds,
+    exportSdses,
   };
 };
