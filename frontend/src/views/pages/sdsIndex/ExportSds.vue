@@ -124,7 +124,7 @@ import { commitAddNotification } from '@/store/main/mutations';
 
 const props = defineProps<{
   selectedSdses: Sds[],
-  sdsesFilter: CompanySdsesFilter,
+  getSdsesFilter: () => CompanySdsesFilter,
 }>();
 
 
@@ -138,7 +138,7 @@ const {
   exportSdsesCharacterCode,
   validateExportSdses,
   exportSelectedSds,
-} = useSdsExport(props.selectedSdses, props.sdsesFilter);
+} = useSdsExport();
 
 const handleToggleDialog = () => {
   isDialogOpen.value = !isDialogOpen.value;
@@ -148,15 +148,15 @@ const handleCloseDialog = () => {
   isDialogOpen.value = false;
 };
 
-const handleChangeExportTarget = (e: ExportSdsesTarget): void => {
-  exportSdsesTarget.value = e;
+const handleChangeExportTarget = (value: ExportSdsesTarget): void => {
+  exportSdsesTarget.value = value;
 };
-const handleChangeExportType = (e: ExportSdsesType): void => {
-  exportSdsesType.value = e;
+const handleChangeExportType = (value: ExportSdsesType): void => {
+  exportSdsesType.value = value;
 };
 
-const handleChangeExportCharacterCode = (e: ExportSdsesCharacterCode): void => {
-  exportSdsesCharacterCode.value = e;
+const handleChangeExportCharacterCode = (value: ExportSdsesCharacterCode): void => {
+  exportSdsesCharacterCode.value = value;
 };
 
 const handleSubmitExport = async () => {
@@ -171,14 +171,17 @@ const handleSubmitExport = async () => {
   }
 
   isExporting.value = true;
-  const response = await exportSelectedSds();
-  isExporting.value = false;
+  try {
+    const response = await exportSelectedSds(props.selectedSdses, props.getSdsesFilter());
 
-  if (response && response.data) {
-    commitAddNotification(store, {
-      content: 'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
-      color: 'success',
-    });
+    if (response && response.data) {
+      commitAddNotification(store, {
+        content: 'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
+        color: 'success',
+      });
+    }
+  } finally {
+    isExporting.value = false;
   }
 };
 

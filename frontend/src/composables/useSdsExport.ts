@@ -9,23 +9,12 @@ export type ExportSdsesTarget = 'all' | 'selected';
 export type ExportSdsesType = 'normal' | 'simple';
 export type ExportSdsesCharacterCode = 'utf-8' | 'shift-jis';
 
-type UseSdsExport = {
-  exportSdsesTarget: Ref<ExportSdsesTarget | undefined>;
-  exportSdsesType: Ref<ExportSdsesType | undefined>;
-  exportSdsesCharacterCode: Ref<ExportSdsesCharacterCode>;
-  validateExportSdses: () => string | null;
-  exportSelectedSds: () => ReturnType<typeof dispatchGetCompanySdsesAsExcel>;
-};
-
-export const useSdsExport = (
-  selectedSdses: Sds[],
-  sdsesFilter: CompanySdsesFilter,
-): UseSdsExport => {
+export const useSdsExport = () => {
   const exportSdsesTarget = ref<ExportSdsesTarget>();
   const exportSdsesType = ref<ExportSdsesType>();
   const exportSdsesCharacterCode = ref<ExportSdsesCharacterCode>('utf-8');
 
-  const exportSelectedSds = async () => {
+  const exportSelectedSds = async (selectedSdses: Sds[], sdsesFilter: CompanySdsesFilter) => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
     
     return await dispatchGetCompanySdsesAsExcel(store, {
@@ -33,11 +22,17 @@ export const useSdsExport = (
       data: {
         ...sdsesFilter,
         export_type: exportSdsesType.value as Required<ExportSdsesType>,
-        export_character_code: exportSdsesCharacterCode.value,
+        character_code: exportSdsesCharacterCode.value,
         sds_uuid_list: exportSdsesTarget.value === 'selected' ? selectedSdsesUuid : undefined,
         status_id_list: [StatusId.SECOND_CHECK_DONE.value],
       },
     });
+  };
+
+  const resetExportSdsForm = () => {
+    exportSdsesTarget.value = undefined;
+    exportSdsesType.value = undefined;
+    exportSdsesCharacterCode.value = 'utf-8';
   };
 
   const validateExportSdses = (): string | null => {
@@ -56,6 +51,7 @@ export const useSdsExport = (
     exportSdsesTarget,
     exportSdsesType,
     exportSdsesCharacterCode,
+    resetExportSdsForm,
     validateExportSdses,
     exportSelectedSds,
   };
