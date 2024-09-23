@@ -25,9 +25,7 @@
 
 <script setup lang="ts">
 import { store } from '@/store/index';
-import {
-  dispatchUserLogOut,
-} from '@/store/main/actionsMain';
+import { dispatchUserLogOut } from '@/store/main/actionsMain';
 import { readIsLoggedIn } from '@/store/main/getters';
 import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 

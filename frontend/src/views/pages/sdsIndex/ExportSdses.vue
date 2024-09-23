@@ -40,11 +40,12 @@
                 @change="handleChangeExportTarget"
               >
                 <v-radio value="all" label="全てのSDS"></v-radio>
-                <v-radio value="selected" :disabled="selectedSdses.length === 0">
+                <v-radio
+                  value="selected"
+                  :disabled="selectedSdses.length === 0"
+                >
                   <template #label>
-                    選択した{{
-                      selectedSdses.length
-                    }}件のSDS
+                    選択した{{ selectedSdses.length }}件のSDS
                   </template></v-radio
                 >
               </v-radio-group>
@@ -118,15 +119,18 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
 import { CompanySdsesFilter } from '@/interfaces/api/general/company';
 
-import { useSdsesExport, ExportSdsesTarget, ExportSdsesType, ExportSdsesCharacterCode } from '@/composables/useSdsesExport';
+import {
+  useSdsesExport,
+  ExportSdsesTarget,
+  ExportSdsesType,
+  ExportSdsesCharacterCode,
+} from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
 
-
 const props = defineProps<{
-  selectedSdses: Sds[],
-  getSdsesFilter: () => CompanySdsesFilter,
+  selectedSdses: Sds[];
+  getSdsesFilter: () => CompanySdsesFilter;
 }>();
-
 
 const isDialogOpen = ref<boolean>(false);
 const isExporting = ref<boolean>(false);
@@ -155,7 +159,9 @@ const handleChangeExportType = (value: ExportSdsesType): void => {
   exportSdsesType.value = value;
 };
 
-const handleChangeExportCharacterCode = (value: ExportSdsesCharacterCode): void => {
+const handleChangeExportCharacterCode = (
+  value: ExportSdsesCharacterCode
+): void => {
   exportSdsesCharacterCode.value = value;
 };
 
@@ -172,11 +178,15 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
-    const response = await exportSdses(props.selectedSdses, props.getSdsesFilter());
+    const response = await exportSdses(
+      props.selectedSdses,
+      props.getSdsesFilter()
+    );
 
     if (response && response.data) {
       commitAddNotification(store, {
-        content: 'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
+        content:
+          'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
         color: 'success',
       });
     }
@@ -184,5 +194,4 @@ const handleSubmitExport = async () => {
     isExporting.value = false;
   }
 };
-
 </script>

@@ -41,7 +41,10 @@
           </v-btn>
 
           <v-spacer></v-spacer>
-          <ExportSdses :selected-sdses="selectedSdses" :get-sdses-filter="getSdsesFilter" />
+          <ExportSdses
+            :selected-sdses="selectedSdses"
+            :get-sdses-filter="getSdsesFilter"
+          />
         </div>
 
         <div class="py-2">

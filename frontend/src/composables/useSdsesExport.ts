@@ -14,16 +14,22 @@ export const useSdsesExport = () => {
   const exportSdsesType = ref<ExportSdsesType>();
   const exportSdsesCharacterCode = ref<ExportSdsesCharacterCode>('utf-8');
 
-  const exportSdses = async (selectedSdses: Sds[], sdsesFilter: CompanySdsesFilter) => {
+  const exportSdses = async (
+    selectedSdses: Sds[],
+    sdsesFilter: CompanySdsesFilter
+  ) => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
-    
+
     return await dispatchGetCompanySdsesAsExcel(store, {
       companyId: store.state.main.company.uuid,
       data: {
         ...sdsesFilter,
         export_type: exportSdsesType.value as Required<ExportSdsesType>,
         character_code: exportSdsesCharacterCode.value,
-        sds_uuid_list: exportSdsesTarget.value === 'selected' ? selectedSdsesUuid : undefined,
+        sds_uuid_list:
+          exportSdsesTarget.value === 'selected'
+            ? selectedSdsesUuid
+            : undefined,
         status_id_list: [StatusId.SECOND_CHECK_DONE.value],
       },
     });
