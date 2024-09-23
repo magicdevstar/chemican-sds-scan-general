@@ -1,4 +1,4 @@
-import { SortState } from "@/composables/useSds";
+import { SortState } from '@/composables/useSds';
 
 export interface GetDynamicLists {
   total: number;
@@ -39,21 +39,21 @@ export type RequestDynamicListRequestBody = {
 };
 
 export type GetDynamicListResultsRequestBody = {
-  sortState?: SortState,
-  keyword_list?: Array<string>,
-  pdf_name?: string,
-  product_name?: string,
-  note?: string,
-  cause?: string,
-  revised_at_start_date?: string,
-  revised_at_end_date?: string,
-  created_at_start_date?: string,
-  created_at_end_date?: string,
-  updated_at_start_date?: string,
-  updated_at_end_date?: string,
-  user_id_list?: Array<string>,
-  tag_id_list?: Array<number>,
-  department_id_list?: Array<string>,
-  is_new_checklist?: boolean
-  is_new_sds?: boolean
+  sortState?: SortState;
+  keyword_list?: Array<string>;
+  pdf_name?: string;
+  product_name?: string;
+  note?: string;
+  cause?: string;
+  revised_at_start_date?: string;
+  revised_at_end_date?: string;
+  created_at_start_date?: string;
+  created_at_end_date?: string;
+  updated_at_start_date?: string;
+  updated_at_end_date?: string;
+  user_id_list?: Array<string>;
+  tag_id_list?: Array<number>;
+  department_id_list?: Array<string>;
+  is_new_checklist?: boolean;
+  is_new_sds?: boolean;
 };

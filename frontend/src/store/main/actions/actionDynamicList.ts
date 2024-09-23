@@ -51,15 +51,12 @@ export const actionGetDynamicListResults = async (
   context: MainContext,
   payload: {
     dynamicListId: number;
-    data: GetDynamicListResultsRequestBody
+    data: GetDynamicListResultsRequestBody;
   }
 ) => {
   const {
     dynamicListId,
-    data: {
-      sortState,
-      ...body
-    },
+    data: { sortState, ...body },
   } = payload;
 
   const safeSortState: SortState | undefined =
