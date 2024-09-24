@@ -468,23 +468,43 @@
               </div>
             </v-tab-item>
             <v-tab-item class="pa-3 scrollable-tab">
-              <SdsTableSectionAccordion :is-show="isCustomerEdit">
+              <SdsTableSectionAccordion :is-show="true">
                 <template #title>バージョン情報</template>
                 <template #content>
                   <div class="pb-5 px-5 body-2">
-                    <div class="pb-5 error--text">※このSDSは改定日から5年が経過しています</div>
                     <ul class="pa-0">
                       <li
-                        v-for="detail, index in checkProperties.package_info.details"
+                        v-if="activeSds.revised_at && new Date(activeSds.revised_at) < new Date(new Date().setFullYear(new Date().getFullYear() - 5))"
+                        class="error--text"
+                      >
+                        ※このSDSは改定日から5年が経過しています
+                        <v-divider class="mt-5" />
+                      </li>
+                      <li
+                        v-for="check, index in checkProperties.package_info.details"
                         :key="index"
                         class="body-2"
                       >
-                        <v-divider />
                         <div class="py-5">
-                          <div class="font-weight-bold">{{ detail.title}}</div>
-                          <div>{{ detail.subtitle}}</div>
-                          <div v-if="typeof detail.value === 'string'">{{ detail.value }}</div>
-                          <div v-else class="mt-4">
+                          <div class="font-weight-bold">{{ check.title }}</div>
+
+                          <div v-if="check.value?.length">{{ check.subtitle}}</div>
+                          <div v-else-if="check.emptySubtitle">{{ check.emptySubtitle}}</div>
+
+                          <div v-if="check.type === 'text'">{{ check.value || '-' }}</div>
+                          <div v-else-if="check.type === 'list'">
+                            <div v-if="check.value?.length">
+                              <v-chip
+                                v-for="item, itemIndex in check.value"
+                                :key="itemIndex"
+                                class="mt-1 mr-1"
+                              >
+                                {{ item }}
+                              </v-chip>
+                            </div>
+                            <div v-else>-</div>
+                          </div>
+                          <div v-else-if="check.value?.length" class="mt-4">
                             <v-simple-table dense>
                               <thead>
                                 <tr>
@@ -500,10 +520,10 @@
                               </thead>
                               <tbody>
                                 <tr
-                                  v-for="update, updateIndex in detail.value"
+                                  v-for="update, updateIndex in check.value"
                                   :key="updateIndex"
                                 >
-                                  <td class="px-2">{{ update.sds_name }}</td>
+                                  <td class="px-2">{{ update.name }}</td>
                                   <td class="px-2">
                                     <v-chip
                                       v-if="updateIndex === 0"
@@ -514,13 +534,23 @@
                                       最新
                                     </v-chip>
                                   </td>
-                                  <td class="px-2" style="min-width: 125px">{{ update.revision_date }}</td>
-                                  <td class="px-2"><v-icon>mdi-open-in-new</v-icon></td>
+                                  <td class="px-2" style="min-width: 125px">{{ update.revised_at}}</td>
+                                  <td class="px-2">
+                                    <a
+                                      :href="update.url"
+                                      target="_blank"
+                                    >
+                                      <v-icon>mdi-open-in-new</v-icon>
+                                    </a>
+                                  </td>
                                 </tr>
                               </tbody>
                             </v-simple-table>
                           </div>
                         </div>
+                        <v-divider
+                          v-if="index !== checkProperties.package_info.details.length - 1"
+                        />
                       </li>
                     </ul>
                     <div v-if="checkProperties.package_info.alerts" class="body-2">
@@ -537,7 +567,7 @@
                   </div>
                 </template>
               </SdsTableSectionAccordion>
-              <SdsTableSectionAccordion :is-show="isCustomerEdit">
+              <!--<SdsTableSectionAccordion :is-show="true">
                 <template #title>チェックリスト</template>
                 <template #content>
                   <v-simple-table dense class="pb-5 px-5">
@@ -564,7 +594,7 @@
                     </tbody>
                   </v-simple-table>
                 </template>
-              </SdsTableSectionAccordion>
+              </SdsTableSectionAccordion>-->
             </v-tab-item>
           </v-tabs>
         </div>
@@ -605,6 +635,7 @@ import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { Department } from '@/interfaces/model/general/department';
 import {
+  Sds,
   AssistantLogCrossCheck,
   SdsDynamicListResult,
   SdsProduct,
@@ -649,6 +680,10 @@ import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectio
 import { TagResponse } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
+  activeSds: {
+    type: Object as () => Sds,
+    required: true,
+  },
   productFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
@@ -878,62 +913,63 @@ const productIndex = ref<number>(0);
 const textToCopy = ref<string>('');
 const tooltipMessage = ref<string>('URLをコピーする');
 
-const generateUrl = (): string => {
+const generateUrl = (uuid): string => {
   const protocol = window.location.protocol;
   const host = window.location.host;
-  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}`;
+  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${uuid}`;
   return url;
 };
 
-const checkProperties = {
-  package_info: {
-    details: [{
-      title: '製品名',
-      value: 'カドミウム標準液（1,000 ppm）',
-    }, {
-      title: '会社名（製造者）',
-      value: '株式会社ケミカン',
-    }, {
-      title: '改訂日',
-      value: '2024年04月26日	',
-    }, {
-      title: '更新情報',
-      subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
-      value: [{
-        sds_name: '4-AMINO-2-CHLOROBENZOIC-5GR.pdf',
-        revision_date: '2024年04月26日',
-        action: '',
+const checkProperties = computed(() => {
+  const {
+    sds_products,
+    revised_at,
+    same_name_sds_info,
+  } = props.activeSds;
+  return {
+    package_info: {
+      details: [{
+        title: '製品名',
+        type: 'list',
+        value: sds_products.map(product => product.name),
       }, {
-        sds_name: '4-AMINO-2-CHLOROBENZOIC-5GR.pdf',
-        revision_date: '2024年04月26日',
-        action: '',
+        title: '会社名（製造者）',
+        type: 'list',
+        value: sds_products?.reduce((manufacturers, product) => (
+          [
+            ...manufacturers,
+            ...(product?.sds_section1_manufacturers || []).map(manufacturer => manufacturer.name),
+          ]
+        ), [])
       }, {
-        sds_name: '4-AMINO-2-CHLOROBENZOIC-5GR.pdf',
-        revision_date: '2024年04月26日',
-        action: '',
+        title: '改訂日',
+        type: 'text',
+        value: revised_at,
+      }, {
+        title: '更新情報',
+        type: 'table',
+        subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
+        emptySubtitle: 'この商品のSDSは他に登録がありません',
+        value: same_name_sds_info?.map(({
+          name,
+          revised_at,
+          uuid,
+        }) => ({
+          name,
+          revised_at,
+          url: generateUrl(uuid),
+        })),
       }],
+      alerts: [],
+    },
+    check_list: [{
+      name: '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
+      is_applicable: true,
+      factor: '-',
+      memo: '-',
     }],
-    alerts: [{
-      icon: '',
-      text: '3章に更新があります',
-      action: () => {
-        console.log('details');
-      },
-    }, {
-      icon: '',
-      text: '7章に更新があります',
-      action: () => {
-        console.log('details');
-      },
-    }],
-  },
-  check_list: [{
-    name: '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
-    is_applicable: true,
-    factor: '-',
-    memo: '-',
-  }],
-};
+  };
+});
 
 const copyText = async () => {
   try {
@@ -1381,7 +1417,7 @@ watch(
   () => props.uuid,
   (newUuid, oldUuid) => {
     if (newUuid !== oldUuid) {
-      const url = generateUrl();
+      const url = generateUrl(props.uuid);
       textToCopy.value = url;
     }
   }
@@ -1396,7 +1432,7 @@ watch(
 );
 
 onMounted(async () => {
-  const url = generateUrl();
+  const url = generateUrl(props.uuid);
   textToCopy.value = url;
 });
 </script>
