@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-snackbar v-model="show" :key="snackbarKey" :color="notificationColor">
+    <v-snackbar :key="snackbarKey" v-model="show" :color="notificationColor">
       <v-progress-circular
         v-if="showProgress"
         class="ma-2"

@@ -83,20 +83,7 @@
             </v-btn>
           </template>
         </v-tooltip>
-        <v-btn
-          v-if="
-            props.statusId === StatusId.SECOND_CHECK_DONE.value ||
-            props.statusId === StatusId.ERROR_RECONFIRMATION.value
-          "
-          :disabled="!hasSdsRequestPermission(departments)"
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          outlined
-          @click="openReanalysisSdsModal(uuid)"
-        >
-          再データ化依頼
-        </v-btn>
+        <ReAnalysisSds :status-id="props.statusId" :sds-uuid="uuid" :disabled="!hasSdsRequestPermission(departments)" />
         <v-btn
           elevation="0"
           color="primary"
@@ -515,7 +502,9 @@ import {
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 import { formatToDateTime } from '@/lib/formatter';
+
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
+import ReAnalysisSds from '@/views/dashboard/sdsDrawer/ReAnalysisSds.vue';
 import SdsTableSectionDefault from '@/views/dashboard/sdsDrawer/SdsTableSectionDefault.vue';
 import SdsTableSectionAccordionDefault from '@/views/dashboard/sdsDrawer/SdsTableSectionAccordionDefault.vue';
 import SdsTableSection0 from '@/views/dashboard/sdsDrawer/SdsTableSection0.vue';
@@ -718,7 +707,6 @@ const emits = defineEmits<{
   (e: 'update:unNumber', data: string): void;
   (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'cancelEdit'): void;
-  (e: 'openReanalysisSdsModal', sdsId: string): void;
   (
     e: 'editDynamicListResult',
     sdsId: string,
@@ -994,10 +982,6 @@ const exportCreateSimple = (sdsId: string) => {
 
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
-};
-
-const openReanalysisSdsModal = (sdsId: string) => {
-  emits('openReanalysisSdsModal', sdsId);
 };
 
 const editDynamicListResult = (
