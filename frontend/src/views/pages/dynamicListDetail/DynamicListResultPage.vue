@@ -652,16 +652,24 @@
                       v-model="tempfilterCriteria.isNewSds"
                       class="mr-2 ml-4"
                     >
-                      <template v-slot:label>
-                        <v-chip color="primary" class="chip" small>新規SDS</v-chip>
+                      <template #label>
+                        <v-chip color="primary" class="chip" small
+                          >新規SDS</v-chip
+                        >
                       </template>
                     </v-checkbox>
                     <v-checkbox
                       v-model="tempfilterCriteria.isNewChecklist"
                       class="mr-2 ml-4"
                     >
-                      <template v-slot:label>
-                        <v-chip color="#cf3916" text-color="white" class="chip" small>新規追加</v-chip>
+                      <template #label>
+                        <v-chip
+                          color="#cf3916"
+                          text-color="white"
+                          class="chip"
+                          small
+                          >新規追加</v-chip
+                        >
                       </template>
                     </v-checkbox>
                   </v-row>
@@ -1336,10 +1344,12 @@ export default defineComponent({
           tag_id_list: filterCriteria.value.tags.length
             ? filterCriteria.value.tags.map((tag) => tag.id)
             : [],
-          department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
+          department_id_list: filterCriteria.value.departments.map(
+            (d) => d.uuid
+          ),
           is_new_checklist: filterCriteria.value.isNewChecklist,
           is_new_sds: filterCriteria.value.isNewSds,
-        }
+        },
       });
       if (res) {
         total.value = res.data.total;

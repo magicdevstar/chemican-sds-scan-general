@@ -51,7 +51,6 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
-import { SortState } from '@/composables/useSds';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -459,7 +458,7 @@ export const generalApi = {
   async getDynamicListResults(
     token: string,
     dynamicListId: number,
-    data: GetDynamicListResultsRequestBody,
+    data: GetDynamicListResultsRequestBody
   ) {
     const { sortState, ...body } = data;
     const query = qs.stringify(

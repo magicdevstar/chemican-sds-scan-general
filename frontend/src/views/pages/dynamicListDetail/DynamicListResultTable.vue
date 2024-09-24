@@ -144,12 +144,21 @@
         <div>
           {{ formatToDate(item.upload_at) }}
         </div>
-        <v-chip v-if="item.is_new_sds" color="primary" class="chip" small>新規SDS</v-chip>
+        <v-chip v-if="item.is_new_sds" color="primary" class="chip" small
+          >新規SDS</v-chip
+        >
       </template>
       <template #[`item.updated_at`]="{ item }">
         <div>
           {{ formatToDate(item.updated_at) }}
-          <v-chip v-if="item.is_new_checklist" color="#cf3916" text-color="white" class="chip" small>新規追加</v-chip>
+          <v-chip
+            v-if="item.is_new_checklist"
+            color="#cf3916"
+            text-color="white"
+            class="chip"
+            small
+            >新規追加</v-chip
+          >
         </div>
       </template>
       <template #[`item.created_user`]="{ item }">
