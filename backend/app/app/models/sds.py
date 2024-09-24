@@ -83,13 +83,13 @@ class Sds(BaseModel):
         primaryjoin="and_(Sds.uuid==SdsSection8.sds_id, SdsSection8.deleted_at.is_(None))",
     )
     sds_section14 = relationship(
-        "SdsSection14", back_populates="sds", uselist=False, lazy="noload",
+        "SdsSection14", back_populates="sds", uselist=False, lazy="select",
     )
     sds_type = relationship(
         "SdsType", back_populates="sds", uselist=False, lazy="noload",
     )
     sds_section_updated_by_ai = relationship(
-        "SdsSectionUpdatedByAi", back_populates="sds", uselist=False, lazy="noload",
+        "SdsSectionUpdatedByAi", back_populates="sds", uselist=False, lazy="select",
     )
     dynamic_list_result = relationship(
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
