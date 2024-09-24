@@ -54,6 +54,8 @@
               :is-loading="isLoadingSdses"
               :selected-dynamic-lists="selectedDynamicLists"
               :is-filter-panel-visible.sync="isFilterPanelVisible"
+              :sort-state="sortState"
+              :toggle-sort="toggleSort"
               @fetchItems="fetchDynamicLists()"
               @updateSelectedDynamicLists="updateSelectedDynamicLists"
               @cancelFilters="handleCancelFilters"
@@ -76,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, toRaw } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 
 import { Company } from '@/interfaces/vuex/company';
@@ -93,6 +95,7 @@ import { readCompany } from '@/store/main/getters';
 import DynamicListTable from '@/views/pages/dynamicList/DynamicListTable.vue';
 import ListCreateDialog from '@/views/pages/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomSheet.vue';
+import { SortState } from '@/composables/useSds';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
@@ -118,6 +121,11 @@ const nextUpdateDate = () => {
 
   return `${year}年${month}月${date}日${hours}時${minutes}分`;
 };
+
+const sortState = ref<SortState>({
+  updated_at: 'none',
+  created_at: 'none',
+});
 
 const lastCount = ref<number>(0);
 const total = ref<number>(0);
@@ -190,6 +198,52 @@ const toggleFilterPanel = () => {
 
 const handleCancelFilters = () => {
   isFilterPanelVisible.value = false;
+};
+
+const applySort = () => {
+  const sortColumn = Object.keys(sortState.value).find(
+    (key) => sortState.value[key] !== 'none'
+  );
+  if (!sortColumn) return;
+
+  const sortOrder = sortState.value[sortColumn];
+
+  if (sortColumn && sortOrder !== 'none') {
+    dynamicLists.value = dynamicLists.value.slice().sort((a, b) => {
+      const valueA = new Date(toRaw(a)[sortColumn]);
+      const valueB = new Date(toRaw(b)[sortColumn]);
+
+      if (sortOrder === 'asc') {
+        return valueA > valueB ? 1 : -1;
+      } else if (sortOrder === 'desc') {
+        return valueA < valueB ? 1 : -1;
+      }
+      return 0;
+    });
+  }
+};
+
+const toggleSort = (column: string): void => {
+  isLoadingSdses.value = true;
+
+  try {
+    sortState.value[column] =
+      sortState.value[column] === 'asc' ? 'desc' : 'asc';
+
+    Object.keys(sortState.value).forEach((key) => {
+      if (key !== column) {
+        sortState.value[key] = 'none';
+      }
+    });
+
+    applySort();
+  } catch (error) {
+    console.error('ソート処理中にエラーが発生しました:', error);
+  } finally {
+    setTimeout(() => {
+      isLoadingSdses.value = false;
+    }, 500);
+  }
 };
 
 onMounted(async (): Promise<void> => {
