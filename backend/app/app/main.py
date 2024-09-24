@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.api_v1.api import api_router
+from app.api.middleware import AccessLogMiddleware
 from app.core.config import settings
 
 from app.utils.i18n_middleware import I18nMiddleware
@@ -43,11 +44,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 if settings.BACKEND_CORS_ORIGINS:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=['*'], #[str(origin) for origin in settings.BACKEND_CORS_ORIGINS],
+        # [str(origin) for origin in settings.BACKEND_CORS_ORIGINS],
+        allow_origins=['*'],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 app.add_middleware(I18nMiddleware)
+
+# Set Middleware For Access Logging
+app.add_middleware(AccessLogMiddleware)
 
 app.include_router(api_router, prefix=settings.API_SERVER_PATH_PREFIX)
