@@ -1352,6 +1352,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_section_updated_by_ai))
+            .populate_existing()
             .all()
         )
 

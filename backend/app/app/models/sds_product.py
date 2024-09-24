@@ -53,7 +53,7 @@ class SdsProduct(BaseModel):
         back_populates="sds_product",
         uselist=False,
         cascade="all, delete-orphan",
-        lazy="select",
+        lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection2Label.sds_product_id, SdsSection2Label.deleted_at.is_(None))",
     )
     sds_section2_list = relationship(
