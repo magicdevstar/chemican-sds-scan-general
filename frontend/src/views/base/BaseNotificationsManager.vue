@@ -1,6 +1,11 @@
 <template>
   <div>
-    <v-snackbar :key="snackbarKey" v-model="show" :color="notificationColor">
+    <v-snackbar
+      :key="snackbarKey"
+      v-model="show"
+      :color="notificationColor"
+      :timeout="20000"
+    >
       <v-progress-circular
         v-if="showProgress"
         class="ma-2"
@@ -67,7 +72,7 @@ watch(
       if (newNotification) {
         dispatchRemoveNotification(store, {
           notification: newNotification,
-          timeout: 6500,
+          timeout: 20000,
         });
       }
     }
