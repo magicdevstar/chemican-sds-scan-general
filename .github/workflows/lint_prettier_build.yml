@@ -14,6 +14,17 @@ jobs:
         with:
           node-version: '18'
 
+      # 環境変数の設定（固定値と空文字）
+      - name: Set environment variables
+        run: |
+          echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
+          echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
+
+          # 空文字を設定
+          echo "VUE_APP_SERVER_DOMAIN=" >> $GITHUB_ENV
+          echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=" >> $GITHUB_ENV
+          echo "VUE_APP_SITE_KEY=" >> $GITHUB_ENV
+
       - name: Install dependencies
         run: npm install
         working-directory: frontend
