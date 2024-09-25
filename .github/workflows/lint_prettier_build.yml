@@ -1,23 +1,10 @@
-name: Lint and Prettier Check
+name: Lint / Prettier / Build Check
 
-on:
-  push:
-    branches-ignore:
-      - develop
-    paths:
-      - server/**  
-
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    branches:
-      - master
+on: pull_request
 
 jobs:
-  lint_and_prettier:
-    name: Lint and Prettier Check
+  lint_and_prettier_and_build:
+    name: Lint, Prettier, and Build Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +13,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-
-      - name: Change Directory to frontend
-        run: cd frontend
 
       - name: Install dependencies
         run: npm install
@@ -44,6 +28,10 @@ jobs:
 
       - name: Type Check
         run: npm run ci:check-types
+        working-directory: frontend
+
+      - name: Build Application
+        run: npm run ci:build
         working-directory: frontend
 
     permissions:
