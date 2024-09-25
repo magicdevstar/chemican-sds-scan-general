@@ -15,8 +15,7 @@ export interface CompanyTagFormData {
   color: number;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const useTagComposable = (): any => {
+export const useTagComposable = () => {
   const dialog = ref<boolean>(false);
   const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);

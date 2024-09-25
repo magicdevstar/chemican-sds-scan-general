@@ -133,7 +133,9 @@
               'action-icon',
               StatusId.getClassFromStatusId(item.status_id),
             ]"
-            @click="onClickStatus(item.status_id)"
+            @click="
+              onClickStatus(StatusId.fromStatusId(item.status_id).groupId)
+            "
           >
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
@@ -402,7 +404,7 @@ const props = defineProps({
     required: true,
   },
   onClickStatus: {
-    type: Function as PropType<(statusId: number) => void>,
+    type: Function as PropType<(statusId: string) => void>,
     required: true,
   },
   isChange: {
