@@ -150,6 +150,7 @@
       :company-departments="companyDepartments"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
       :assessed-at.sync="activeSds.assessed_at"
+      :active-sds.sync="activeSds"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="

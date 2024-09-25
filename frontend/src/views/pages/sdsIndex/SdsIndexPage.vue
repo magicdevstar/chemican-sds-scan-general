@@ -599,6 +599,7 @@
       :file-tags="activeSds.tags"
       :departments.sync="activeSds.departments"
       :company-departments="companyDepartments"
+      :active-sds.sync="activeSds"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
