@@ -68,10 +68,40 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
-      # Netlifyにデプロイ
+      # Netlify CLIのインストール
+      - name: Install Netlify CLI
+        run: npm install -g netlify-cli
+
+      # 環境変数の設定（プロダクション用）
+      - name: Set environment variables
+        run: |
+          echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
+          echo "VUE_APP_ENV=production" >> $GITHUB_ENV
+
+          # Secret Managerから取得
+          VUE_APP_SERVER_DOMAIN=$(gcloud secrets versions access latest --secret='PROD_BACKEND_API_DOMAIN')
+          echo "VUE_APP_SERVER_DOMAIN=${VUE_APP_SERVER_DOMAIN}" >> $GITHUB_ENV
+
+          VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
+          echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV
+
+          VUE_APP_SITE_KEY=$(gcloud secrets versions access latest --secret='PROD_GENERAL_RECAPTCHA_KEY')
+          echo "VUE_APP_SITE_KEY=${VUE_APP_SITE_KEY}" >> $GITHUB_ENV
+
+      # フロントエンドのビルド
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm install
+          npm run build:prod
+
+      # Netlifyデプロイ
       - name: Deploy to Netlify
         run: |
-          curl -X POST -d {} ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+          netlify link --id ${{ secrets.PROD_NETLIFY_SITE_ID }}  # サイトIDを指定してリンク
+          netlify deploy --dir=frontend/dist --prod
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.PROD_NETLIFY_AUTH_TOKEN }}
 
       # Slackに通知
       - name: Notify Slack
@@ -84,7 +114,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: '${{ job.status }}' === 'success' ? `<!here> Netlifyへビルド中です。<https://app.netlify.com/sites/prod-sdsocr/deploys|Netlify>で公開ボタンを押してください。\n*本番確認サイト*: <https://prod.sdsocr.com/#/login|https://prod.sdsocr.com/#/login>。\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}\n\n` : `<!here> sds_scan_admin_frontendへのデプロイが失敗しました。\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}`,
+                text: '${{ job.status }}' === 'success' ? `<!here> Netlifyへデプロイが成功しました。\n*本番確認サイト*: <https://prod.sdsocr.com/#/login|https://prod.sdsocr.com/#/login>。\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}\n\n` : `<!here> sds_scan_admin_frontendへのデプロイが失敗しました。\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\n[リリース名]: ${{ env.RELEASE_NAME }}\n[リリース内容]: ${{ env.RELEASE_URL }}`,
               }]
             }
         env:
