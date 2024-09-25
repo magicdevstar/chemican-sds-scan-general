@@ -876,6 +876,9 @@ def update_company_sdses(
         if not sdses:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        # current_user.role becomes None without db.refresh
+        db.refresh(current_user)
+
         request_department_id_list = add_department_id_list + delete_department_id_list
         current_user_department_id_list = [d.uuid for d in current_user.departments]
         has_other_department = any(
@@ -1846,11 +1849,13 @@ def get_company_sdses(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
+
 ) -> Any:
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
+
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,

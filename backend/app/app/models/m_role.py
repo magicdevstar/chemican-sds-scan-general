@@ -14,4 +14,4 @@ class MRole(BaseModel):
     name = Column(String, index=True)
     users = relationship("User")
     admin_users = relationship("AdminUser")
-    permissions = relationship("MPermission", secondary="role_permission", back_populates="roles", lazy="select")
+    permissions = relationship("MPermission", secondary="role_permission", back_populates="roles", lazy="noload")
