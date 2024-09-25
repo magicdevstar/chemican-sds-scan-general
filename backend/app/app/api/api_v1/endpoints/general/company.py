@@ -876,6 +876,9 @@ def update_company_sdses(
         if not sdses:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        # current_user.role becomes None without db.refresh
+        db.refresh(current_user)
+
         request_department_id_list = add_department_id_list + delete_department_id_list
         current_user_department_id_list = [d.uuid for d in current_user.departments]
         has_other_department = any(
