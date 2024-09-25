@@ -133,10 +133,7 @@
             'col-4': selectedPdfDisplayDetailViewOption === 'max',
           }"
         >
-          <v-tabs
-            fixed-tabs
-            class="sds-tabs"
-          >
+          <v-tabs fixed-tabs class="sds-tabs">
             <v-tab>SDS情報</v-tab>
             <v-tab>チェック項目</v-tab>
             <v-tab-item class="pa-3 scrollable-tab">
@@ -162,7 +159,9 @@
                       :file-tags.sync="fileTags"
                       :departments="departments"
                       :company-departments="companyDepartments"
-                      :can-export-create-simple-count="canExportCreateSimpleCount"
+                      :can-export-create-simple-count="
+                        canExportCreateSimpleCount
+                      "
                       :can-export-create-simple-count-v3="
                         canExportCreateSimpleCountV3
                       "
@@ -254,7 +253,9 @@
                   <template #content>
                     <SdsTableSection1Importer
                       v-if="products.length"
-                      :importers="products[productIndex].sds_section1_importers ?? []"
+                      :importers="
+                        products[productIndex].sds_section1_importers ?? []
+                      "
                       :is-editing="isEditing && isCustomerEdit"
                       @update:importers="updateSection1Importers"
                     />
@@ -276,7 +277,9 @@
                     <SdsTableSection2Ghs
                       v-if="products.length"
                       :is-editing="isEditing && isCustomerEdit"
-                      :sds-section2-list="products[productIndex].sds_section2_list"
+                      :sds-section2-list="
+                        products[productIndex].sds_section2_list
+                      "
                       @update:sdsSection2List="updateSection2"
                     />
                   </template>
@@ -297,7 +300,9 @@
                     <SdsTableSection2Label
                       v-if="products.length"
                       :is-valid.sync="isValidSection2Label[productIndex]"
-                      :sds-section2-label="products[productIndex].sds_section2_label"
+                      :sds-section2-label="
+                        products[productIndex].sds_section2_label
+                      "
                       :is-editing="isEditing && isCustomerEdit"
                       @update:sdsSection2Label="updateSection2Label"
                     />
@@ -361,8 +366,8 @@
                     />
 
                     <div class="text-subtitle-1 ml-5">
-                      日本産業衛生学会（産衛学会） ; Japanese Society of Occupational
-                      Health（JSOH）、OEL
+                      日本産業衛生学会（産衛学会） ; Japanese Society of
+                      Occupational Health（JSOH）、OEL
                     </div>
                     <SdsTableSection8JSOH
                       v-if="products.length"
@@ -465,28 +470,43 @@
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
                       <li
-                        v-if="activeSds.revised_at && new Date(activeSds.revised_at) < new Date(new Date().setFullYear(new Date().getFullYear() - 5))"
+                        v-if="
+                          activeSds.revised_at &&
+                          new Date(activeSds.revised_at) <
+                            new Date(
+                              new Date().setFullYear(
+                                new Date().getFullYear() - 5
+                              )
+                            )
+                        "
                         class="error--text"
                       >
                         ※このSDSは改定日から5年が経過しています
                         <v-divider class="mt-5" />
                       </li>
                       <li
-                        v-for="check, index in checkProperties.package_info.details"
+                        v-for="(check, index) in checkProperties.package_info
+                          .details"
                         :key="index"
                         class="body-2"
                       >
                         <div class="py-5">
                           <div class="font-weight-bold">{{ check.title }}</div>
 
-                          <div v-if="check.value?.length">{{ check.subtitle}}</div>
-                          <div v-else-if="check.emptySubtitle">{{ check.emptySubtitle}}</div>
+                          <div v-if="check.value?.length">
+                            {{ check.subtitle }}
+                          </div>
+                          <div v-else-if="check.emptySubtitle">
+                            {{ check.emptySubtitle }}
+                          </div>
 
-                          <div v-if="check.type === 'text'">{{ check.value || '-' }}</div>
+                          <div v-if="check.type === 'text'">
+                            {{ check.value || '-' }}
+                          </div>
                           <div v-else-if="check.type === 'list'">
                             <div v-if="check.value?.length">
                               <v-chip
-                                v-for="item, itemIndex in check.value"
+                                v-for="(item, itemIndex) in check.value"
                                 :key="itemIndex"
                                 class="mt-1 mr-1"
                               >
@@ -511,26 +531,26 @@
                               </thead>
                               <tbody>
                                 <tr
-                                  v-for="update, updateIndex in check.value"
+                                  v-for="(update, updateIndex) in check.value"
                                   :key="updateIndex"
                                 >
                                   <td class="px-2">{{ update.name }}</td>
                                   <td class="px-2">
                                     <v-chip
                                       v-if="updateIndex === 0"
-                                      label x-small
+                                      label
+                                      x-small
                                       color="error"
                                       outlined
                                     >
                                       最新
                                     </v-chip>
                                   </td>
-                                  <td class="px-2" style="min-width: 125px">{{ update.revised_at}}</td>
+                                  <td class="px-2" style="min-width: 125px">
+                                    {{ update.revised_at }}
+                                  </td>
                                   <td class="px-2">
-                                    <a
-                                      :href="update.url"
-                                      target="_blank"
-                                    >
+                                    <a :href="update.url" target="_blank">
                                       <v-icon>mdi-open-in-new</v-icon>
                                     </a>
                                   </td>
@@ -540,13 +560,20 @@
                           </div>
                         </div>
                         <v-divider
-                          v-if="index !== checkProperties.package_info.details.length - 1"
+                          v-if="
+                            index !==
+                            checkProperties.package_info.details.length - 1
+                          "
                         />
                       </li>
                     </ul>
-                    <div v-if="checkProperties.package_info.alerts" class="body-2">
+                    <div
+                      v-if="checkProperties.package_info.alerts"
+                      class="body-2"
+                    >
                       <div
-                        v-for="alert, index in checkProperties.package_info.alerts"
+                        v-for="(alert, index) in checkProperties.package_info
+                          .alerts"
                         :key="index"
                         class="d-flex flex-row"
                       >
@@ -913,53 +940,55 @@ const generateUrl = (uuid): string => {
 };
 
 const checkProperties = computed(() => {
-  const {
-    sds_products,
-    revised_at,
-    same_name_sds_info,
-  } = props.activeSds;
+  const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
   return {
     package_info: {
-      details: [{
-        title: '製品名',
-        type: 'list',
-        value: sds_products.map(product => product.name),
-      }, {
-        title: '会社名（製造者）',
-        type: 'list',
-        value: sds_products?.reduce((manufacturers, product) => (
-          [
-            ...manufacturers,
-            ...(product?.sds_section1_manufacturers || []).map(manufacturer => manufacturer.name),
-          ]
-        ), [])
-      }, {
-        title: '改訂日',
-        type: 'text',
-        value: revised_at,
-      }, {
-        title: '更新情報',
-        type: 'table',
-        subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
-        emptySubtitle: 'この商品のSDSは他に登録がありません',
-        value: same_name_sds_info?.map(({
-          name,
-          revised_at,
-          uuid,
-        }) => ({
-          name,
-          revised_at,
-          url: generateUrl(uuid),
-        })),
-      }],
+      details: [
+        {
+          title: '製品名',
+          type: 'list',
+          value: sds_products.map((product) => product.name),
+        },
+        {
+          title: '会社名（製造者）',
+          type: 'list',
+          value: sds_products?.reduce(
+            (manufacturers, product) => [
+              ...manufacturers,
+              ...(product?.sds_section1_manufacturers || []).map(
+                (manufacturer) => manufacturer.name
+              ),
+            ],
+            []
+          ),
+        },
+        {
+          title: '改訂日',
+          type: 'text',
+          value: revised_at,
+        },
+        {
+          title: '更新情報',
+          type: 'table',
+          subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
+          emptySubtitle: 'この商品のSDSは他に登録がありません',
+          value: same_name_sds_info?.map(({ name, revised_at, uuid }) => ({
+            name,
+            revised_at,
+            url: generateUrl(uuid),
+          })),
+        },
+      ],
       alerts: [],
     },
-    check_list: [{
-      name: '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
-      is_applicable: true,
-      factor: '-',
-      memo: '-',
-    }],
+    check_list: [
+      {
+        name: '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
+        is_applicable: true,
+        factor: '-',
+        memo: '-',
+      },
+    ],
   };
 });
 
@@ -1483,7 +1512,7 @@ onMounted(async () => {
 }
 .scrollable-tab {
   &:before {
-    box-shadow: 0px 10px 5px -10px rgba(0,0,0,0.45) inset;
+    box-shadow: 0px 10px 5px -10px rgba(0, 0, 0, 0.45) inset;
     content: '';
     height: 10px;
     position: absolute;
