@@ -21,7 +21,8 @@
     "watch:types": "tsc --noEmit --watch",
     "ci:lint": "eslint --ext .vue,.ts src/",
     "ci:prettier": "prettier --check 'src/**/*.{js,ts,vue,json,css,md}'",
-    "ci:check-types": "tsc --noEmit"
+    "ci:check-types": "tsc --noEmit",
+    "ci:build": "npm run build:stg"
   },
   "dependencies": {
     "@babel/plugin-proposal-optional-chaining": "^7.21.0",
