@@ -159,7 +159,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError;
+      const axiosError = err as AxiosError<any>;
       commitAddNotification(context, {
         content: axiosError?.response?.data?.detail,
         color: 'error',
@@ -408,7 +408,7 @@ export const actionsMain = {
   actionRouteLogOut() {
     router.push({ name: 'login' });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
     if (payload.response?.status === 401) {
       commitAddNotification(context, {
         content: 'トークンの有効期限が切れました再度ログインしてください。',
@@ -423,7 +423,7 @@ export const actionsMain = {
     } else if (payload.response?.status === 400) {
       let errorMessage = '';
 
-      if (payload.config.method === 'get') {
+      if (payload.config?.method === 'get') {
         errorMessage = 'データ取得エラーです。';
       } else {
         errorMessage = '入力内容に誤りがあります。';
@@ -764,7 +764,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<any>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -960,7 +960,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<any>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
