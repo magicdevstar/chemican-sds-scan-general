@@ -130,8 +130,8 @@
         <div class="d-flex justify-center align-center">
           <span
             :class="StatusId.getClassFromStatusId(item.status_id)"
-            @click="onClickStatus(item.status_id)"
             style="cursor: pointer"
+            @click="onClickStatus(item.status_id)"
           >
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
