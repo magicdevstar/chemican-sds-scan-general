@@ -128,7 +128,11 @@
       </template>
       <template #item.status_id="{ item }">
         <div class="d-flex justify-center align-center">
-          <span :class="StatusId.getClassFromStatusId(item.status_id)">
+          <span
+            :class="StatusId.getClassFromStatusId(item.status_id)"
+            @click="onClickStatus(item.status_id)"
+            style="cursor: pointer"
+          >
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
         </div>
@@ -393,6 +397,10 @@ const props = defineProps({
   },
   onClickTag: {
     type: Function as PropType<(tag: TagResponse) => void>,
+    required: true,
+  },
+  onClickStatus: {
+    type: Function as PropType<(statusId: number) => void>,
     required: true,
   },
   isChange: {
