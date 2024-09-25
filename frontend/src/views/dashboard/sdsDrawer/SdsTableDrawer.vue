@@ -83,7 +83,11 @@
             </v-btn>
           </template>
         </v-tooltip>
-        <ReAnalysisSds :status-id="props.statusId" :sds-uuid="uuid" :disabled="!hasSdsRequestPermission(departments)" />
+        <ReAnalysisSds
+          :status-id="props.statusId"
+          :sds-uuid="uuid"
+          :disabled="!hasSdsRequestPermission(departments)"
+        />
         <v-btn
           elevation="0"
           color="primary"
