@@ -72,9 +72,6 @@
 
       <template #[`item.name`]="{ item, index }">
         <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
-          <div :class="newLabel(item.created_at) ? 'new-label' : 'fake-label'">
-            NEW
-          </div>
           <div
             class="sds-list-pdf-name flex-grow-1"
             @click.stop="emits('showSdsDetail', item, index)"
@@ -147,10 +144,21 @@
         <div>
           {{ formatToDate(item.upload_at) }}
         </div>
+        <v-chip v-if="item.is_new_sds" color="primary" class="chip" small
+          >新規SDS</v-chip
+        >
       </template>
       <template #[`item.updated_at`]="{ item }">
         <div>
           {{ formatToDate(item.updated_at) }}
+          <v-chip
+            v-if="item.is_new_checklist"
+            color="#cf3916"
+            text-color="white"
+            class="chip"
+            small
+            >新規追加</v-chip
+          >
         </div>
       </template>
       <template #[`item.created_user`]="{ item }">
@@ -387,15 +395,6 @@ const overageWarning = (reviseDate: string | undefined): string => {
   return DateTime.fromISO(reviseDate).diffNow('years').years <= -5
     ? '5年経過'
     : '';
-};
-
-const newLabel = (createdAt: string | undefined): boolean => {
-  if (!createdAt) {
-    return false;
-  }
-
-  const daysDiff = DateTime.fromISO(createdAt).diffNow('days').days;
-  return daysDiff >= -14;
 };
 
 const isActiveSds = (uuid: string): boolean => {

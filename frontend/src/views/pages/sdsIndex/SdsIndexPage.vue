@@ -608,7 +608,6 @@
       @cancelEdit="cancelEdit(activeSds.uuid)"
       @exportCreateSimple="exportCreateSimple(activeSds.uuid)"
       @exportCreateSimpleV3="exportCreateSimpleV3(activeSds.uuid)"
-      @openReanalysisSdsModal="openReanalysisSdsModal(activeSds.uuid)"
       @editDynamicListResult="editDynamicListResult"
       @addDynamicListResult="addDynamicListResult"
       @deleteDynamicListResult="deleteDynamicListResult"
@@ -617,37 +616,6 @@
       :dialog-show="dialogShow"
       @cancelExportCreateSimple="cancelExportCreateSimple"
     />
-    <v-dialog v-model="reanalysisSdsModalShow" width="500">
-      <v-card>
-        <v-card-title>
-          <span class="text-h5 mb-2">再データ化依頼</span>
-        </v-card-title>
-        <v-card-text>
-          <p class="mb-3">問題のあった項目、不足点を記入してください</p>
-
-          <v-textarea
-            v-model="reanalysisSdsComment.comment"
-            outlined
-            name="input"
-            hide-details="auto"
-          ></v-textarea>
-        </v-card-text>
-        <v-card-actions>
-          <v-btn color="gray" text @click="closeReanalysisSdsModal">
-            キャンセル
-          </v-btn>
-          <v-spacer></v-spacer>
-          <v-btn
-            :disabled="reanalysisSdsComment.comment === ''"
-            color="primary"
-            text
-            @click="reanalysisSds()"
-          >
-            再データ化依頼
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </div>
 </template>
 
@@ -670,7 +638,6 @@ import { store } from '@/store/index';
 import { readDepartments } from '@/store/main/getters';
 import {
   dispatchCancelCreateSimpleExportRequest,
-  dispatchCreateReanalysisSds,
   dispatchDeleteDynamicListResult,
   dispatchGetDynamicLists,
   dispatchGetExportCreateSimple,
@@ -737,7 +704,7 @@ export default defineComponent({
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
-    const reanalysisSdsModalShow = ref<boolean>(false);
+
     const isChange = ref<number>(0);
 
     const searchUserText = ref<string>('');
@@ -763,14 +730,6 @@ export default defineComponent({
         isDialogVisibleCreatedAtEndDate.value = false;
       }
     };
-
-    const reanalysisSdsComment = ref<{
-      comment: string;
-      sds_id: string;
-    }>({
-      comment: '',
-      sds_id: '',
-    });
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<Sds>(NewSds);
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
@@ -869,33 +828,6 @@ export default defineComponent({
     const cancelExportCreateSimple = (): void => {
       dispatchCancelCreateSimpleExportRequest(store);
       dialogShow.value = false;
-    };
-
-    const openReanalysisSdsModal = (sdsId: string): void => {
-      reanalysisSdsModalShow.value = true;
-      reanalysisSdsComment.value = {
-        comment: '',
-        sds_id: sdsId,
-      };
-    };
-
-    const closeReanalysisSdsModal = (): void => {
-      reanalysisSdsModalShow.value = false;
-    };
-
-    const reanalysisSds = async (): Promise<void> => {
-      const payload = {
-        sdsId: reanalysisSdsComment.value.sds_id,
-        comment: reanalysisSdsComment.value.comment,
-      };
-      await dispatchCreateReanalysisSds(store, payload);
-      closeReanalysisSdsModal();
-
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
-
-      await doFetchCompanySds(reanalysisSdsComment.value.sds_id);
     };
 
     watch(showSdsDetailView, (next) => {
@@ -1707,11 +1639,6 @@ export default defineComponent({
       cancelExportCreateSimple,
       canExportCreateSimpleCount,
       canExportCreateSimpleCountV3,
-      reanalysisSdsModalShow,
-      openReanalysisSdsModal,
-      closeReanalysisSdsModal,
-      reanalysisSds,
-      reanalysisSdsComment,
       dynamicLists,
       fetchDynamicLists,
       editDynamicListResult,
