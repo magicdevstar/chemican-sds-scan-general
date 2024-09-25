@@ -690,6 +690,7 @@
           class="mt-2"
           :sort-state="sortState"
           :on-click-product-name="onClickProductName"
+          :on-click-tag="onClickTag"
           :toggle-sort="toggleSort"
           :items-per-page.sync="limit"
           :page.sync="page"
@@ -1725,6 +1726,16 @@ export default defineComponent({
       filterCriteria.value.productName = name;
       applyFilters();
     };
+    const onClickTag = (tag: TagResponse): void => {
+      if (
+        !filterCriteria.value.tags.some(
+          (item: TagResponse) => item.id === tag.id
+        )
+      ) {
+        filterCriteria.value.tags.push(tag);
+        applyFilters();
+      }
+    };
 
     const toggleSort = (column: string): void => {
       if (sortState.value[column] === 'none') {
@@ -1937,6 +1948,7 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       onClickProductName,
+      onClickTag,
       uploadUsersLabel,
       tagsLabel,
       departmentsLabel,

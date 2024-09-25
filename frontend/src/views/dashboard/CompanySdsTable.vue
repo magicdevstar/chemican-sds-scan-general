@@ -188,6 +188,7 @@
             size="x-small"
             small
             rounded
+            @click="onClickTag(tag)"
           >
             {{ tag.name }}
           </v-chip>
@@ -301,6 +302,7 @@ import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -387,6 +389,10 @@ const props = defineProps({
   },
   onClickProductName: {
     type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickTag: {
+    type: Function as PropType<(tag: TagResponse) => void>,
     required: true,
   },
   isChange: {
