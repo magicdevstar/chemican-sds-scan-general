@@ -996,7 +996,7 @@ export default defineComponent({
         has_section8_jsoh: false,
         has_section8_dnel_dmel: false,
         has_section9: false,
-        hass_ection14: true,
+        has_section14: true,
         has_section15: false,
         has_assistant_log_cannot_analysis: false,
       };
