@@ -5,7 +5,8 @@ on:
     branches:
       - master
       - release/**
-
+    tags:
+      - 'release-stg-**'
 jobs:
   deploy:
     if: github.actor != 'dependabot[bot]'

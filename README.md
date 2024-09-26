@@ -129,58 +129,21 @@ cd /backend/app/scripts
 ---
 
 ## リリース
+Github Actionsによるデプロイと手動デプロイがあるが、基本はGithub Actionsによるデプロイを実施すること
 
-1. Github上でリリースタグを作成することで、自動デプロイが可能である。もしローカルからデプロイしたい場合はルートディレクトリに戻り、gcloud コマンドでデプロイする
-2. gcloud に`gcloud auth login`でログインをして、`gcloud config set project <project_name>`でデプロイ先を指定する
-3. Cloud SQL が起動していることを確認
+## Staging環境
+### Github Actions
+1. `git tag release-stg-yyyymmdd`
+2. `git push origin release-stg-yyyymmdd`でGithub Actionsが実行されて、staging環境にデプロイされる
+### 手動
+1. `./scripts/deploy.stg.sh`
 
-### ステージング環境へデプロイ
-
-#### 自動デプロイの方法（推奨）
-
-master ブランチに変更をマージすることで自動でデプロイが行われる。
-バックエンドのデプロイ前にはテストが実行され、テストに失敗するとデプロイは中断される。
-デプロイ開始と終了時には自動的に SLACK の engineering チャンネルに通知が送られる。
-詳しくは[github workflow](https://github.com/GoodMoneyger/sds_scan_general_server/blob/master/.github/workflows/deploy_staging.yml)を参照
-
-#### 手動デプロイの方法
-
-リポジトリのルートで以下のコマンドを実行
-
-```terminal:sh
-bash scripts/deploy.stg.sh
-```
-
-Google Cloud SDK へログインしていない場合は、ログインを促されるので承認。
-デプロイ完了したら、以下のアドレスでステージングにアクセスできる
-※IP アドレスでアクセス制限がかかっているため、ケミカンの VPN を経由してアクセスすること。
-
-https://stg.sdsocr.com/
-
-バックエンドのみをデプロイしたい場合は以下を実行する。
-
-```terminal:sh
-bash scripts/deploy.backend.sh stg
-```
-
-stg を prod に変更すれば、本番環境にバックエンドエンドのみデプロイできる
-
-### 本番環境(production)へのデプロイ
-
-#### 自動デプロイの方法（推奨）
-
-master ブランチでリリースタグを作成することで、自動でデプロイが行われる。
-バックエンドのデプロイ前にはテストが実行され、テストに失敗するとデプロイは中断される。
-デプロイ開始と終了時には自動的に SLACK の engineering チャンネルに通知が送られる。
-詳しくは[github workflow](https://github.com/GoodMoneyger/sds_scan_general_server/blob/master/.github/workflows/deploy_production.yml)を参照
-
-#### 手動デプロイの方法（緊急対応時）
-
-以下のコマンドでデプロイし、その後の流れはステージング環境と同様
-
-```terminal:sh
-bash scripts/deploy.prod.sh
-```
+## 本番環境(production)
+### Github Actions
+1. `git tag release-prod-yyyymmdd`
+2. `git push origin release-prod-yyyymmdd`でGithub Actionsが実行されて、staging環境にデプロイされる
+### 手動
+1. `./scripts/deploy.prod.sh`
 
 ### デプロイ後の確認
 

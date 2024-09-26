@@ -37,7 +37,14 @@ class SdsBase(BaseSchema):
         default=[], description="List of tag IDs associated with the SDS")
 
 
+class SameNameSdsInfo(BaseSchema):
+    uuid: str
+    revised_at: date
+    name: str
+
 # Shared properties
+
+
 class SdsResponse(SdsBase):
     id: int
     uuid: str
@@ -54,6 +61,10 @@ class SdsResponse(SdsBase):
     deleted_at: Optional[datetime] = None
     tags: List[TagBase] = Field(
         default=[], description="Tags associated with the SDS")
+
+    same_name_sds_info: List[SameNameSdsInfo] = Field(
+        default_factory=list, description="List of SDS info with the same name"
+    )
     model_config = ConfigDict(from_attributes=True)
 
 

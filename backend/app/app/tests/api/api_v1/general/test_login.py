@@ -79,7 +79,7 @@ def test_login_fail_with_invalid_password(
     assert r.status_code == 400
 
 
-def test_login_success_with_unactivated_recent_user(
+def test_login_fail_with_unactivated_recent_user(
     client: TestClient,
     teardown_before_test,
     create_recent_unactivated_user,
@@ -92,9 +92,7 @@ def test_login_success_with_unactivated_recent_user(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=login_data
     )
-
-    assert r.status_code == 200
-    assert "access_token" in r.json()
+    assert r.status_code == 400
 
 
 def test_activation_remind_email_success_with_unactivated_user(

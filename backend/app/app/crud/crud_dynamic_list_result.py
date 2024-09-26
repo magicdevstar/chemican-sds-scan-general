@@ -1,16 +1,27 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from app.constant.enum import  StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models.dynamic_list_result import DynamicListResult
-from app.models import (Sds, SdsDepartment, SdsProduct, SdsTag, MRegulation, SdsSection3Material, SdsSection3Cas, SdsSection15, MLaw)
-from app.schemas.dynamic_list_result import (DynamicListResultCreate,
-                                             DynamicListResultUpdate)
+from app.models import (
+    Sds,
+    SdsDepartment,
+    SdsProduct,
+    SdsTag,
+    MRegulation,
+    SdsSection3Material,
+    SdsSection3Cas,
+    SdsSection15,
+    MLaw
+)
+from app.schemas.dynamic_list_result import (
+    DynamicListResultCreate,
+    DynamicListResultUpdate
+)
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy.orm import Session, joinedload, subqueryload
-from sqlalchemy import desc, func, or_, and_
+from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import func, or_, and_
 
 def parse_date(date_string):
     if date_string:
@@ -139,9 +150,10 @@ class CRUDDynamicListResult(
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
-        is_new: bool = 0,
+        is_new_checklist: bool = False,
+        is_new_sds: bool = False,
     ) -> List[DynamicListResult]:
-        
+
         common_uuid_list_by_keyword = set()
         if keyword_list:
             common_uuid_list_by_keyword = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
@@ -152,7 +164,7 @@ class CRUDDynamicListResult(
         query = (
             db.query(DynamicListResult)
             .join(Sds, DynamicListResult.sds_id == Sds.uuid)
-             .options(
+            .options(
                 joinedload(DynamicListResult.sds).joinedload(Sds.dynamic_list_result),
                 joinedload(DynamicListResult.sds).subqueryload(Sds.created_user),
                 joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
@@ -199,10 +211,10 @@ class CRUDDynamicListResult(
         if department_id_list:
             query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
 
-        if is_new:
-            time_delta = timedelta(days=14)
-            cutoff_time = datetime.now() - time_delta
-            query = query.filter(DynamicListResult.created_at >= cutoff_time)
+        if is_new_checklist:
+            query = query.filter(DynamicListResult.is_new_checklist == True)
+        if is_new_sds:
+            query = query.filter(DynamicListResult.is_new_sds == True)
 
         if order_by_name:
             if order_by_name == "asc":
