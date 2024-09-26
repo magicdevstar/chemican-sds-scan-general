@@ -946,7 +946,6 @@ const generateUrl = (uuid): string => {
   return url;
 };
 
-
 type UpdateInfoType = 'emptySameName' | 'currentLatest' | 'tableLatest';
 const checkProperties = computed(() => {
   const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
@@ -960,13 +959,15 @@ const checkProperties = computed(() => {
     },
     tableLatest: {
       subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
-    }
+    },
   };
-  
+
   let updateInfoType: UpdateInfoType;
   if (!same_name_sds_info?.length) {
     updateInfoType = 'emptySameName';
-  } else if (new Date(same_name_sds_info?.[0]?.revised_at) <= new Date(revised_at)) {
+  } else if (
+    new Date(same_name_sds_info?.[0]?.revised_at) <= new Date(revised_at)
+  ) {
     updateInfoType = 'currentLatest';
   } else {
     updateInfoType = 'tableLatest';
@@ -1005,12 +1006,14 @@ const checkProperties = computed(() => {
           title: '更新情報',
           type: 'table',
           subtitle: updateInfo.subtitle,
-          value: same_name_sds_info?.map(({ name, revised_at, uuid }, index) => ({
-            name,
-            revised_at,
-            url: generateUrl(uuid),
-            isLatest: index === 0 && updateInfoType === 'tableLatest',
-          })),
+          value: same_name_sds_info?.map(
+            ({ name, revised_at, uuid }, index) => ({
+              name,
+              revised_at,
+              url: generateUrl(uuid),
+              isLatest: index === 0 && updateInfoType === 'tableLatest',
+            })
+          ),
         },
       ],
       alerts: [],
