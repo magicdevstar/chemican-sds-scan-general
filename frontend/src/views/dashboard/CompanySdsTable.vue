@@ -128,7 +128,13 @@
       </template>
       <template #item.status_id="{ item }">
         <div class="d-flex justify-center align-center">
-          <span :class="StatusId.getClassFromStatusId(item.status_id)">
+          <span
+            :class="[
+              'action-icon',
+              StatusId.getClassFromStatusId(item.status_id),
+            ]"
+            @click="onClickStatus(item.status_id)"
+          >
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
         </div>
@@ -188,6 +194,7 @@
             size="x-small"
             small
             rounded
+            @click="onClickTag(tag)"
           >
             {{ tag.name }}
           </v-chip>
@@ -301,6 +308,7 @@ import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -387,6 +395,14 @@ const props = defineProps({
   },
   onClickProductName: {
     type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickTag: {
+    type: Function as PropType<(tag: TagResponse) => void>,
+    required: true,
+  },
+  onClickStatus: {
+    type: Function as PropType<(statusId: number) => void>,
     required: true,
   },
   isChange: {

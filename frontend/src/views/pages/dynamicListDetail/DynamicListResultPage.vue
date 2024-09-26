@@ -649,11 +649,29 @@
                   </v-row>
                   <v-row class="d-flex align-center">
                     <v-checkbox
-                      v-model="tempfilterCriteria.isNew"
+                      v-model="tempfilterCriteria.isNewSds"
                       class="mr-2 ml-4"
-                    ></v-checkbox>
-                    <div class="new-label">NEW</div>
-                    最近のファイル
+                    >
+                      <template #label>
+                        <v-chip color="primary" class="chip" small
+                          >新規SDS</v-chip
+                        >
+                      </template>
+                    </v-checkbox>
+                    <v-checkbox
+                      v-model="tempfilterCriteria.isNewChecklist"
+                      class="mr-2 ml-4"
+                    >
+                      <template #label>
+                        <v-chip
+                          color="#cf3916"
+                          text-color="white"
+                          class="chip"
+                          small
+                          >新規追加</v-chip
+                        >
+                      </template>
+                    </v-checkbox>
                   </v-row>
                 </v-card-text>
                 <v-card-actions class="justify-end">
@@ -672,6 +690,7 @@
           class="mt-2"
           :sort-state="sortState"
           :on-click-product-name="onClickProductName"
+          :on-click-tag="onClickTag"
           :toggle-sort="toggleSort"
           :items-per-page.sync="limit"
           :page.sync="page"
@@ -717,6 +736,7 @@
       :file-tags="sds.tags"
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
+      :active-sds.sync="sds"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -1307,26 +1327,31 @@ export default defineComponent({
 
       const res = await dispatchGetDynamicListResults(store, {
         dynamicListId: Number(router.currentRoute.params.id),
-        keywordList: keywordList.value,
-        sortState: sortState.value,
-        pdfName: filterCriteria.value.pdfName,
-        productName: filterCriteria.value.productName,
-        note: filterCriteria.value.note,
-        cause: filterCriteria.value.cause,
-        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
-        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
-        createdAtStartDate: filterCriteria.value.createdAtStartDate,
-        createdAtEndDate: filterCriteria.value.createdAtEndDate,
-        updatedAtStartDate: filterCriteria.value.updatedAtStartDate,
-        updatedAtEndDate: filterCriteria.value.updatedAtEndDate,
-        userIdList: filterCriteria.value.uploadUsers.length
-          ? filterCriteria.value.uploadUsers
-          : [],
-        tagIdList: filterCriteria.value.tags.length
-          ? filterCriteria.value.tags.map((tag) => tag.id)
-          : [],
-        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
-        isNew: filterCriteria.value.isNew,
+        data: {
+          sortState: sortState.value,
+          keyword_list: keywordList.value,
+          pdf_name: filterCriteria.value.pdfName,
+          product_name: filterCriteria.value.productName,
+          note: filterCriteria.value.note,
+          cause: filterCriteria.value.cause,
+          revised_at_start_date: filterCriteria.value.revisedAtStartDate,
+          revised_at_end_date: filterCriteria.value.revisedAtEndDate,
+          created_at_start_date: filterCriteria.value.createdAtStartDate,
+          created_at_end_date: filterCriteria.value.createdAtEndDate,
+          updated_at_start_date: filterCriteria.value.updatedAtStartDate,
+          updated_at_end_date: filterCriteria.value.updatedAtEndDate,
+          user_id_list: filterCriteria.value.uploadUsers.length
+            ? filterCriteria.value.uploadUsers
+            : [],
+          tag_id_list: filterCriteria.value.tags.length
+            ? filterCriteria.value.tags.map((tag) => tag.id)
+            : [],
+          department_id_list: filterCriteria.value.departments.map(
+            (d) => d.uuid
+          ),
+          is_new_checklist: filterCriteria.value.isNewChecklist,
+          is_new_sds: filterCriteria.value.isNewSds,
+        },
       });
       if (res) {
         total.value = res.data.total;
@@ -1351,6 +1376,8 @@ export default defineComponent({
               upload_at: x.sds.created_at,
               updated_at: x.updated_at,
               tags: x.sds.tags,
+              is_new_checklist: x.is_new_checklist,
+              is_new_sds: x.is_new_sds,
             };
           })
         );
@@ -1648,7 +1675,8 @@ export default defineComponent({
       createdAtEndDate: '',
       updatedAtStartDate: '',
       updatedAtEndDate: '',
-      isNew: false,
+      isNewChecklist: false,
+      isNewSds: false,
     });
 
     const tempfilterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
@@ -1665,7 +1693,8 @@ export default defineComponent({
       createdAtEndDate: '',
       updatedAtStartDate: '',
       updatedAtEndDate: '',
-      isNew: false,
+      isNewChecklist: false,
+      isNewSds: false,
     });
 
     const isUserSelected = (item) => {
@@ -1697,6 +1726,16 @@ export default defineComponent({
     const onClickProductName = (name: string): void => {
       filterCriteria.value.productName = name;
       applyFilters();
+    };
+    const onClickTag = (tag: TagResponse): void => {
+      if (
+        !filterCriteria.value.tags.some(
+          (item: TagResponse) => item.id === tag.id
+        )
+      ) {
+        filterCriteria.value.tags.push(tag);
+        applyFilters();
+      }
     };
 
     const toggleSort = (column: string): void => {
@@ -1910,6 +1949,7 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       onClickProductName,
+      onClickTag,
       uploadUsersLabel,
       tagsLabel,
       departmentsLabel,
@@ -1938,15 +1978,6 @@ export default defineComponent({
 
 .font-bold {
   font-weight: 900;
-}
-
-.new-label {
-  color: #fff;
-  background-color: #0f8277;
-  padding: 1px 5px;
-  font-size: 0.7rem;
-  margin-right: 5px;
-  border-radius: 5px;
 }
 
 .description-text {

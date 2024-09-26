@@ -30,6 +30,11 @@ export interface Sds {
   sds_products: Array<SdsProduct>;
   assistant_log_cross_checks: Array<AssistantLogCrossCheck>;
   tags: Array<TagResponse>;
+  same_name_sds_info?: Array<{
+    name: string;
+    revised_at: string;
+    uuid: string;
+  }>;
 }
 
 export interface SdsProduct {

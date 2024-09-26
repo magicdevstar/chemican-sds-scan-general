@@ -72,9 +72,6 @@
 
       <template #[`item.name`]="{ item, index }">
         <div v-if="!item.deleted_at" class="d-flex flex-row align-start">
-          <div :class="newLabel(item.created_at) ? 'new-label' : 'fake-label'">
-            NEW
-          </div>
           <div
             class="sds-list-pdf-name flex-grow-1"
             @click.stop="emits('showSdsDetail', item, index)"
@@ -147,10 +144,21 @@
         <div>
           {{ formatToDate(item.upload_at) }}
         </div>
+        <v-chip v-if="item.is_new_sds" color="primary" class="chip" small
+          >新規SDS</v-chip
+        >
       </template>
       <template #[`item.updated_at`]="{ item }">
         <div>
           {{ formatToDate(item.updated_at) }}
+          <v-chip
+            v-if="item.is_new_checklist"
+            color="#cf3916"
+            text-color="white"
+            class="chip"
+            small
+            >新規追加</v-chip
+          >
         </div>
       </template>
       <template #[`item.created_user`]="{ item }">
@@ -190,6 +198,7 @@
             size="x-small"
             small
             rounded
+            @click="onClickTag(tag)"
           >
             {{ tag.name }}
           </v-chip>
@@ -209,6 +218,7 @@ import { PropType, ref } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
+import { TagResponse } from '@/interfaces/model/general/tag';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -271,6 +281,10 @@ const props = defineProps({
   },
   onClickProductName: {
     type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickTag: {
+    type: Function as PropType<(tag: TagResponse) => void>,
     required: true,
   },
 });
@@ -387,15 +401,6 @@ const overageWarning = (reviseDate: string | undefined): string => {
   return DateTime.fromISO(reviseDate).diffNow('years').years <= -5
     ? '5年経過'
     : '';
-};
-
-const newLabel = (createdAt: string | undefined): boolean => {
-  if (!createdAt) {
-    return false;
-  }
-
-  const daysDiff = DateTime.fromISO(createdAt).diffNow('days').days;
-  return daysDiff >= -14;
 };
 
 const isActiveSds = (uuid: string): boolean => {
