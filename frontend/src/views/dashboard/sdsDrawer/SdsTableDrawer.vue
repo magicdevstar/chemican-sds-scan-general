@@ -493,15 +493,22 @@
                         <div class="py-5">
                           <div class="font-weight-bold">{{ check.title }}</div>
 
-                          <div v-if="check.value?.length">
+                          <div>
                             {{ check.subtitle }}
-                          </div>
-                          <div v-else-if="check.emptySubtitle">
-                            {{ check.emptySubtitle }}
                           </div>
 
                           <div v-if="check.type === 'text'">
                             {{ check.value || '-' }}
+                            <v-chip
+                              v-if="check.isLatest"
+                              label
+                              x-small
+                              color="error"
+                              outlined
+                              class="ml-1"
+                            >
+                              最新
+                            </v-chip>
                           </div>
                           <div v-else-if="check.type === 'list'">
                             <div v-if="check.value?.length">
@@ -537,7 +544,7 @@
                                   <td class="px-2">{{ update.name }}</td>
                                   <td class="px-2">
                                     <v-chip
-                                      v-if="updateIndex === 0"
+                                      v-if="update.isLatest"
                                       label
                                       x-small
                                       color="error"
@@ -939,8 +946,34 @@ const generateUrl = (uuid): string => {
   return url;
 };
 
+
+type UpdateInfoType = 'emptySameName' | 'currentLatest' | 'tableLatest';
 const checkProperties = computed(() => {
   const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
+
+  const updateInfoConditions: Record<UpdateInfoType, Record<string, string>> = {
+    emptySameName: {
+      subtitle: 'この商品のSDSは他に登録がありません',
+    },
+    currentLatest: {
+      subtitle: 'この製品のSDSは登録されている中で最新のものです',
+    },
+    tableLatest: {
+      subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
+    }
+  };
+  
+  let updateInfoType: UpdateInfoType;
+  if (!same_name_sds_info?.length) {
+    updateInfoType = 'emptySameName';
+  } else if (new Date(same_name_sds_info?.[0]?.revised_at) <= new Date(revised_at)) {
+    updateInfoType = 'currentLatest';
+  } else {
+    updateInfoType = 'tableLatest';
+  }
+
+  const updateInfo = updateInfoConditions[updateInfoType];
+
   return {
     package_info: {
       details: [
@@ -966,16 +999,17 @@ const checkProperties = computed(() => {
           title: '改訂日',
           type: 'text',
           value: revised_at,
+          isLatest: updateInfoType === 'currentLatest',
         },
         {
           title: '更新情報',
           type: 'table',
-          subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
-          emptySubtitle: 'この商品のSDSは他に登録がありません',
-          value: same_name_sds_info?.map(({ name, revised_at, uuid }) => ({
+          subtitle: updateInfo.subtitle,
+          value: same_name_sds_info?.map(({ name, revised_at, uuid }, index) => ({
             name,
             revised_at,
             url: generateUrl(uuid),
+            isLatest: index === 0 && updateInfoType === 'tableLatest',
           })),
         },
       ],
