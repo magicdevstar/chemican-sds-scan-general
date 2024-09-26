@@ -527,6 +527,7 @@ export const actionsMain = {
         color: 'success',
       });
       await dispatchLogOut(context);
+      router.push({ name: 'login' });
     } catch (error) {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
