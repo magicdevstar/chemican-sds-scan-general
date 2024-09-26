@@ -202,20 +202,6 @@
                   </template>
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                  <template #title>0. チェックリスト</template>
-                  <template #content>
-                    <SdsTableSection0DynamicList
-                      :dynamic-lists="dynamicLists"
-                      :dynamic-list-result="dynamicListResult"
-                      :is-editing="isEditing && isCustomerEdit"
-                      :sds-id="uuid"
-                      @editDynamicListResult="editDynamicListResult"
-                      @addDynamicListResult="addDynamicListResult"
-                      @deleteDynamicListResult="deleteDynamicListResult"
-                    />
-                  </template>
-                </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>1. 化学品及び会社情報(製造者)</div>
                     <v-chip
@@ -592,6 +578,21 @@
                   </div>
                 </template>
               </SdsTableSectionAccordion>
+              <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <template #title>チェックリスト</template>
+                <template #content>
+                  <SdsTableSection0DynamicList
+                    :dynamic-lists="dynamicLists"
+                    :dynamic-list-result="dynamicListResult"
+                    :is-editing="isEditing && isCustomerEdit"
+                    :sds-id="uuid"
+                    @editDynamicListResult="editDynamicListResult"
+                    @addDynamicListResult="addDynamicListResult"
+                    @deleteDynamicListResult="deleteDynamicListResult"
+                  />
+                </template>
+              </SdsTableSectionAccordion>
+
               <!--<SdsTableSectionAccordion :is-show="true">
                 <template #title>チェックリスト</template>
                 <template #content>
@@ -1555,5 +1556,11 @@ onMounted(async () => {
   background-color: #f7f8f9;
   max-height: calc(100vh - 210px);
   overflow-y: auto;
+}
+
+.sds-tabs {
+  .v-tab:not(:last-child) {
+    border-right: 1px solid #bdbdbd;
+  }
 }
 </style>
