@@ -9,7 +9,7 @@ from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
-                        SdsSection15Material)
+                        SdsSection15Material, SdsSection1Manufacturer)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -19,6 +19,7 @@ def test_get_sds(
     create_company,
     create_user,
     create_sds_second_check_done,
+    create_sds_same_company_different_uuid,
     teardown,
 ) -> None:
     sds: Optional[Sds] = crud.sds.get_sds(
@@ -139,6 +140,23 @@ def test_get_sds(
         sds.sds_section14.un_number
         == create_sds_second_check_done.sds_section14.un_number
     )
+
+    assert len(sds.same_name_sds_info) > 0
+
+    for same_sds in sds.same_name_sds_info:
+        assert same_sds["uuid"] == create_sds_same_company_different_uuid.uuid
+        assert same_sds["revised_at"] is not None
+        assert same_sds["name"] == create_sds_same_company_different_uuid.name
+
+    filtered_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
+        Sds.company_id == create_sds_second_check_done.company_id,
+        Sds.uuid != create_sds_second_check_done.uuid,
+        Sds.deleted_at.is_(None),
+        SdsSection1Manufacturer.name == create_sds_second_check_done.sds_products[0].sds_section1_manufacturers[0].name,
+        SdsProduct.name == create_sds_second_check_done.sds_products[0].name
+    ).all()
+
+    assert len(filtered_sds_list) == len(sds.same_name_sds_info)
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
