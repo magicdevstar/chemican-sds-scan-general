@@ -1529,7 +1529,7 @@ onMounted(async () => {
 
 .sds-tabs {
   .v-tab:not(:last-child) {
-    border-right: 1px solid #BDBDBD;
+    border-right: 1px solid #bdbdbd;
   }
 }
 </style>
