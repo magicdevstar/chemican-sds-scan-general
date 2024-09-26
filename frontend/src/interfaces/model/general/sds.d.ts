@@ -34,7 +34,7 @@ export interface Sds {
     name: string;
     revised_at: string;
     uuid: string;
-  }> | null;
+  }>;
 }
 
 export interface SdsProduct {
