@@ -301,8 +301,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds_name:
             subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
         if product_name:
-            subquery = subquery.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
-            subquery = subquery.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+            product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
+            product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+            subquery = subquery.filter(product_query.exists())
         if revised_at_start_date:
             revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
@@ -665,8 +666,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds_name:
             query = query.filter(Sds.name.ilike(f"%{sds_name}%"))
         if product_name:
-            query = query.join(SdsProduct, SdsProduct.sds_id == Sds.uuid)
-            query = query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+            product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
+            product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+            query = query.filter(product_query.exists())
+
         if revised_at_start_date:
             revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             query = query.filter(Sds.revised_at >= revised_at_start_date)
