@@ -950,16 +950,10 @@ type UpdateInfoType = 'emptySameName' | 'currentLatest' | 'tableLatest';
 const checkProperties = computed(() => {
   const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
 
-  const updateInfoConditions: Record<UpdateInfoType, Record<string, string>> = {
-    emptySameName: {
-      subtitle: 'この商品のSDSは他に登録がありません',
-    },
-    currentLatest: {
-      subtitle: 'この製品のSDSは登録されている中で最新のものです',
-    },
-    tableLatest: {
-      subtitle: 'この製品のSDSには改訂日の新しいものが登録されています',
-    },
+  const updateInfoConditions: Record<UpdateInfoType, string> = {
+    emptySameName: 'このSDSには他に登録がありません',
+    currentLatest: 'このSDSは登録されている中で最新のものです',
+    tableLatest: 'このSDSには改訂日の新しいものが登録されています',
   };
 
   let updateInfoType: UpdateInfoType;
@@ -973,7 +967,7 @@ const checkProperties = computed(() => {
     updateInfoType = 'tableLatest';
   }
 
-  const updateInfo = updateInfoConditions[updateInfoType];
+  const subtitle = updateInfoConditions[updateInfoType];
 
   return {
     version_info: {
@@ -1005,7 +999,7 @@ const checkProperties = computed(() => {
         {
           title: '更新情報',
           type: 'table',
-          subtitle: updateInfo.subtitle,
+          subtitle: subtitle,
           value: same_name_sds_info?.map(
             ({ name, revised_at, uuid }, index) => ({
               name,
