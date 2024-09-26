@@ -485,7 +485,7 @@
                         <v-divider class="mt-5" />
                       </li>
                       <li
-                        v-for="(check, index) in checkProperties.package_info
+                        v-for="(check, index) in checkProperties.version_info
                           .details"
                         :key="index"
                         class="body-2"
@@ -569,17 +569,17 @@
                         <v-divider
                           v-if="
                             index !==
-                            checkProperties.package_info.details.length - 1
+                            checkProperties.version_info.details.length - 1
                           "
                         />
                       </li>
                     </ul>
                     <div
-                      v-if="checkProperties.package_info.alerts"
+                      v-if="checkProperties.version_info.alerts"
                       class="body-2"
                     >
                       <div
-                        v-for="(alert, index) in checkProperties.package_info
+                        v-for="(alert, index) in checkProperties.version_info
                           .alerts"
                         :key="index"
                         class="d-flex flex-row"
@@ -976,7 +976,7 @@ const checkProperties = computed(() => {
   const updateInfo = updateInfoConditions[updateInfoType];
 
   return {
-    package_info: {
+    version_info: {
       details: [
         {
           title: '製品名',
