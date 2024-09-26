@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - release/**  # リリースブランチにプッシュされた時に実行
+    tags:
+      - 'release-stg-**'
 
 jobs:
   deploy:
@@ -76,15 +78,6 @@ jobs:
         run: |
           echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
           echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
-          echo "VUE_APP_DOMAIN_PROD=prod-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
-          echo "VUE_APP_DOMAIN_STAG=stg-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
-          echo "VUE_APP_DOMAIN_DEV=localhost:8000" >> $GITHUB_ENV
-          echo "VUE_APP_DOMAIN_TEST=test-sds-ocr-hvgre3okqq-uc.a.run.app" >> $GITHUB_ENV
-          echo "VUE_APP_QUOTATION_STARTER=https://docs.google.com/spreadsheets/d/1lap0yI7MJn0VHKr7D6jjK6BDSO7EsMoQNo-bzkX1DBQ/export?format=pdf" >> $GITHUB_ENV
-          echo "VUE_APP_QUOTATION_BUSINESS=https://docs.google.com/spreadsheets/d/1lOq0l6zmm1KM0gBAf1gpuhh9odan_3zsLHurBCXzZik/export?format=pdf" >> $GITHUB_ENV
-          echo "VUE_APP_QUOTATION_ENTERPRISE=https://docs.google.com/spreadsheets/d/1KnDIBUNy27iOvnSICujcLrMS-qJjUND_f3iQW7HPiBM/export?format=pdf" >> $GITHUB_ENV
-          echo "VUE_APP_GOOGLE_APPLICATION_CREDENTIALS=serviceAccount/stg.json" >> $GITHUB_ENV
-          echo "VUE_APP_GOOGLE_STORAGE_BUCKET=sds-scan-stg" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_SERVER_DOMAIN=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_DOMAIN')

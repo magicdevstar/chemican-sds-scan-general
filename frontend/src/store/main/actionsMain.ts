@@ -46,6 +46,7 @@ import {
   actionResumeDynamicLists,
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
+import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -129,55 +130,7 @@ export const actionsMain = {
       throw axiosError;
     }
   },
-  async actionSignUp(
-    context: MainContext,
-    payload: {
-      first_name: string;
-      last_name: string;
-      middle_name: string;
-      email: string;
-      password: string;
-      company_name: string;
-      department: string;
-      position: string;
-      phone: string;
-      g_recaptcha_response: string;
-    }
-  ) {
-    try {
-      await generalApi.signUp(payload);
-      commitAddNotification(context, {
-        content:
-          '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
-        color: 'success',
-      });
-
-      const loginResponse = await generalApi.logInGetToken(
-        payload.email,
-        payload.password
-      );
-      const token = loginResponse.data.access_token;
-      if (token) {
-        saveLocalToken(token);
-        commitSetToken(context, token);
-        commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
-        await dispatchGetCurrentUser(context);
-        await dispatchGetCompany(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        await dispatchRouteLoggedIn(context);
-      }
-    } catch (err) {
-      commitSetLogInError(context, true);
-      commitAddNotification(context, {
-        content:
-          '新規登録に失敗しました。このアドレスは登録済みの可能性があります。',
-        color: 'error',
-      });
-      await dispatchLogOut(context);
-    }
-  },
+  actionSignUp,
   async actionLogIn(
     context: MainContext,
     payload: { username: string; password: string }
@@ -206,7 +159,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError;
+      const axiosError = err as AxiosError<any>;
       commitAddNotification(context, {
         content: axiosError?.response?.data?.detail,
         color: 'error',
@@ -455,7 +408,7 @@ export const actionsMain = {
   actionRouteLogOut() {
     router.push({ name: 'login' });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
     if (payload.response?.status === 401) {
       commitAddNotification(context, {
         content: 'トークンの有効期限が切れました再度ログインしてください。',
@@ -470,7 +423,7 @@ export const actionsMain = {
     } else if (payload.response?.status === 400) {
       let errorMessage = '';
 
-      if (payload.config.method === 'get') {
+      if (payload.config?.method === 'get') {
         errorMessage = 'データ取得エラーです。';
       } else {
         errorMessage = '入力内容に誤りがあります。';
@@ -811,7 +764,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<any>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -1007,7 +960,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<any>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {

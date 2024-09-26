@@ -41,27 +41,10 @@
           </v-btn>
 
           <v-spacer></v-spacer>
-          <div class="d-flex justify-content-end">
-            <v-btn
-              depressed
-              class="export-btn"
-              color="primary"
-              :disabled="!hasPermission(P.SDS_EXPORT)"
-              @click="openExportDialog"
-            >
-              エクスポート
-            </v-btn>
-            <ExportSdsDialog
-              :is-open="isOpenExportDialog"
-              :selected-sdses="selectedSdses"
-              :is-exporting="isExporting"
-              :get-sdses-filter="getSdsesFilter"
-              :is-selected-whole-sdses="isSelectedWholeSdses"
-              :total="total"
-              @getSdsesFilter="getSdsesFilter"
-              @closeDialog="closeExportDialog"
-            ></ExportSdsDialog>
-          </div>
+          <ExportSdses
+            :selected-sdses="selectedSdses"
+            :get-sdses-filter="getSdsesFilter"
+          />
         </div>
 
         <div class="py-2">
@@ -545,6 +528,8 @@
           :sort-state="sortState"
           :toggle-sort="toggleSort"
           :on-click-product-name="onClickProductName"
+          :on-click-tag="onClickTag"
+          :on-click-status="onClickStatus"
           :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
@@ -616,6 +601,7 @@
       :file-tags="activeSds.tags"
       :departments.sync="activeSds.departments"
       :company-departments="companyDepartments"
+      :active-sds.sync="activeSds"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -669,7 +655,7 @@ import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useSdsComposable, SortState } from '@/composables/useSds';
-import ExportSdsDialog from '@/views/dashboard/ExportSdsDialog.vue';
+import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import {
   UpdateCompanySdsesRequestBody,
@@ -680,6 +666,7 @@ import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { NewSds } from '@/lib/constructor/model/general/sds';
+import { useDownloadExportSdses } from '@/composables/useDownloadExportSdses';
 
 export default defineComponent({
   components: {
@@ -688,7 +675,7 @@ export default defineComponent({
     SdsTableDrawer,
     SdsSearchForm,
     DownloadProgress,
-    ExportSdsDialog,
+    ExportSdses,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -701,9 +688,6 @@ export default defineComponent({
     } else {
       next();
     }
-  },
-  props: {
-    isExporting: Boolean,
   },
   setup() {
     const showSdsDetailView = ref<boolean>(false);
@@ -725,7 +709,6 @@ export default defineComponent({
     const dialogShow = ref<boolean>(false);
 
     const isChange = ref<number>(0);
-    const isOpenExportDialog = ref(false);
 
     const searchUserText = ref<string>('');
     const searchTagText = ref<string>('');
@@ -749,13 +732,6 @@ export default defineComponent({
       if (state == 4) {
         isDialogVisibleCreatedAtEndDate.value = false;
       }
-    };
-
-    const openExportDialog = (): void => {
-      isOpenExportDialog.value = true;
-    };
-    const closeExportDialog = (): void => {
-      isOpenExportDialog.value = false;
     };
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<Sds>(NewSds);
@@ -813,6 +789,7 @@ export default defineComponent({
     );
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const { tags, getCompanyTag } = useTagComposable();
+    const { downloadExportSdses } = useDownloadExportSdses();
 
     const sortState = ref<SortState>({
       name: 'none',
@@ -832,6 +809,31 @@ export default defineComponent({
     const onClickProductName = (name: string): void => {
       filterCriteria.value.productName = name;
       applyFilters();
+    };
+
+    const onClickTag = (tag: TagResponse): void => {
+      if (
+        !filterCriteria.value.tags.some(
+          (item: TagResponse) => item.id === tag.id
+        )
+      ) {
+        filterCriteria.value.tags.push(tag);
+        applyFilters();
+      }
+    };
+
+    const onClickStatus = (status: number): void => {
+      const selectedStatus: StatusId | undefined = selectableStatusList.find(
+        (item) => item.value === status
+      );
+
+      if (
+        selectedStatus != null &&
+        !filterCriteria.value.statusGroupId.includes(selectedStatus.groupId)
+      ) {
+        filterCriteria.value.statusGroupId.push(selectedStatus.groupId);
+        applyFilters();
+      }
     };
 
     const toggleSort = (column: string): void => {
@@ -1111,39 +1113,6 @@ export default defineComponent({
       });
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];
-      }
-    };
-
-    const downloadExportData = async (): Promise<void> => {
-      const params = new URLSearchParams(location.href.split('?')[1]);
-      const isExport = params.get('export');
-
-      // eslint-disable-next-line no-extra-boolean-cast
-      if (!!isExport) {
-        const link = document.createElement('a');
-        const bucket = params.get('bucket');
-        const companyId = params.get('companyId');
-        const filename = params.get('filename'); // 「タイムスタンプ値.SDS一覧.拡張子」
-        const query = {
-          'X-Goog-Algorithm': params.get('X-Goog-Algorithm') ?? '',
-          'X-Goog-Credential': params.get('X-Goog-Credential') ?? '',
-          'X-Goog-Date': params.get('X-Goog-Date') ?? '',
-          'X-Goog-Expires': params.get('X-Goog-Expires') ?? '',
-          'X-Goog-SignedHeaders': params.get('X-Goog-SignedHeaders') ?? '',
-          'X-Goog-Signature': params.get('X-Goog-Signature') ?? '',
-        };
-        const urlSearchParam = new URLSearchParams(query).toString();
-        const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}?${urlSearchParam}`;
-        const response = await fetch(url);
-        const blob = await response.blob();
-        const newBlob = new Blob([blob]);
-        const objUrl = window.URL.createObjectURL(newBlob);
-        link.href = objUrl;
-
-        const tmp = filename?.split('.');
-        const downloadFilename = tmp ? `${tmp[1]}.${tmp[2]}` : 'SDS一覧.xlsx';
-        link.download = downloadFilename;
-        link.click();
       }
     };
 
@@ -1600,7 +1569,8 @@ export default defineComponent({
           ? JSON.parse(savedCriteria)
           : filterCriteria.value;
       }
-      downloadExportData();
+      //export queryがあればダウンロード処理を行う
+      await downloadExportSdses();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
       await doFetchCompanyUploadUsers();
@@ -1691,7 +1661,6 @@ export default defineComponent({
       doFetchCompanySdsesCountWithCondition,
       doFetchCompanySds,
       doFetchPdf,
-      downloadExportData,
       exportCreateSimple,
       exportCreateSimpleV3,
       dialogShow,
@@ -1733,9 +1702,6 @@ export default defineComponent({
       updateSelectedSdses,
       hasPermission,
       P,
-      isOpenExportDialog,
-      openExportDialog,
-      closeExportDialog,
       isDialogVisibleRevisedAtStartDate,
       isDialogVisibleRevisedAtEndDate,
       isDialogVisibleCreatedAtStartDate,
@@ -1752,6 +1718,8 @@ export default defineComponent({
       departmentsLabel,
       saveDate,
       onClickProductName,
+      onClickTag,
+      onClickStatus,
       companyDepartments,
     };
   },
