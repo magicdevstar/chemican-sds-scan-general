@@ -129,8 +129,10 @@
       <template #item.status_id="{ item }">
         <div class="d-flex justify-center align-center">
           <span
-            :class="StatusId.getClassFromStatusId(item.status_id)"
-            style="cursor: pointer"
+            :class="[
+              'action-icon',
+              StatusId.getClassFromStatusId(item.status_id),
+            ]"
             @click="onClickStatus(item.status_id)"
           >
             {{ StatusId.fromStatusId(item.status_id).text }}
