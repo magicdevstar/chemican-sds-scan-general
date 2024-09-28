@@ -135,15 +135,31 @@
             ]"
             @click="onClickStatus(item.status_id)"
           >
-            {{ StatusId.fromStatusId(item.status_id).text.replace('(削除不可)', '') }}
+            {{
+              StatusId.fromStatusId(item.status_id).text.replace(
+                '(削除不可)',
+                ''
+              )
+            }}
           </span>
-          <span v-if="StatusId.fromStatusId(item.status_id).text.includes('(削除不可)')" class="red--text text--accent-2">削除不可</span>
+          <span
+            v-if="
+              StatusId.fromStatusId(item.status_id).text.includes('(削除不可)')
+            "
+            class="red--text text--accent-2"
+            >削除不可</span
+          >
         </div>
       </template>
       <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <p v-if="!!overageWarning(item.revised_at)" class="red--text text--accent-2">{{ overageWarning(item.revised_at) }}</p>
+          <p
+            v-if="!!overageWarning(item.revised_at)"
+            class="red--text text--accent-2"
+          >
+            {{ overageWarning(item.revised_at) }}
+          </p>
         </div>
       </template>
       <template #[`item.created_at`]="{ item }">
