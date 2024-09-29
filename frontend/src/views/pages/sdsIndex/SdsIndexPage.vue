@@ -321,7 +321,6 @@ export default defineComponent({
       const newParams = Array.from(
         new Set([...formFilterParams.value.statusGroupId, statusGroupId])
       );
-      console.log(newParams);
       updateFormFilterParams('statusGroupId', newParams);
 
       applyFilterParams();
