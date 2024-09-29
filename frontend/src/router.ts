@@ -4,7 +4,7 @@ import Router, { Route } from 'vue-router';
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import { readIsLoggedIn } from '@/store/main/getters';
-import { usePermissionComposable } from '@/views/composables/main/general/usePermission';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 Vue.use(Router);
 
@@ -30,7 +30,7 @@ export default new Router({
   routes: [
     {
       path: '/',
-      component: () => import('./views/layouts/LPLayout.vue'),
+      component: () => import('./views/layouts/lpLayout/LPLayout.vue'),
       beforeEnter: (to, from, next) => {
         if (to.path === '/') {
           const redirectUrl = getEnvironmentBasedRedirectUrl('/');
@@ -85,7 +85,7 @@ export default new Router({
           name: 'privacypolicy',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/main/general/PrivacyPolicy.vue'
+              /* webpackChunkName: "user" */ './views/pages/privacyPolicy/PrivacyPolicyPage.vue'
             ),
         },
         {
@@ -93,7 +93,7 @@ export default new Router({
           name: 'terms',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/main/general/TermsOfUse.vue'
+              /* webpackChunkName: "user" */ './views/pages/termsOfUse/TermsOfUsePage.vue'
             ),
         },
         {
@@ -104,7 +104,7 @@ export default new Router({
           // which is lazy-loaded when the route is visited.
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/LoginPageComponent.vue'
+              /* webpackChunkName: "login" */ './views/pages/login/LoginPage.vue'
             ),
         },
         {
@@ -112,7 +112,15 @@ export default new Router({
           name: 'activation',
           component: () =>
             import(
-              /* webpackChunkName: "userActivation" */ './views/main/general/UserActivation.vue'
+              /* webpackChunkName: "userActivation" */ './views/pages/signUpActivation/UserActivationPage.vue'
+            ),
+        },
+        {
+          path: 'signup/complete',
+          name: 'signUpComplete',
+          component: () =>
+            import(
+              /* webpackChunkName: "signupComplete" */ './views/pages/signUpComplete/SignUpCompletePage.vue'
             ),
         },
         {
@@ -120,7 +128,7 @@ export default new Router({
           name: 'signUp',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/SignUp.vue'
+              /* webpackChunkName: "login" */ './views/pages/signUp/SignUpPage.vue'
             ),
         },
         {
@@ -128,7 +136,7 @@ export default new Router({
           name: 'inquiry',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/InquiryPageComponent.vue'
+              /* webpackChunkName: "login" */ './views/pages/inquiry/InquiryPage.vue'
             ),
         },
         {
@@ -136,7 +144,7 @@ export default new Router({
           name: 'contacten',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/ContactEn.vue'
+              /* webpackChunkName: "login" */ './views/pages/enContact/EnContactPage.vue'
             ),
         },
         {
@@ -144,7 +152,7 @@ export default new Router({
           name: 'resetPassword',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/ResetPassword.vue'
+              /* webpackChunkName: "login" */ './views/pages/resetPassword/ResetPasswordPage.vue'
             ),
         },
         {
@@ -152,7 +160,7 @@ export default new Router({
           name: 'passwordRecovery',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/main/general/PasswordRecovery.vue'
+              /* webpackChunkName: "login" */ './views/pages/passwordRecovery/PasswordRecoveryPage.vue'
             ),
         },
         {
@@ -160,7 +168,7 @@ export default new Router({
           name: 'unregister',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/main/general/UnregisterServiceWorker.vue'
+              /* webpackChunkName: "user" */ './views/pages/unregister/UnregisterPage.vue'
             ),
         },
       ],
@@ -168,7 +176,8 @@ export default new Router({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('./views/layouts/DashboardLayout.vue'),
+      component: () =>
+        import('./views/layouts/dashboardLayout/DashboardLayout.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         if (isLoggedIn) {
@@ -183,7 +192,7 @@ export default new Router({
           name: 'sdsUpload',
           component: () =>
             import(
-              /* webpackChunkName: "sds-upload" */ './views/main/general/SdsUpload.vue'
+              /* webpackChunkName: "sds-upload" */ './views/pages/sdsUpload/SdsUploadPage.vue'
             ),
           beforeEnter: async (to: Route, from: Route, next) => {
             const {
@@ -202,7 +211,7 @@ export default new Router({
           name: 'sdsList',
           component: () =>
             import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/SdsList.vue'
+              /* webpackChunkName: "sds-list" */ './views/pages/sdsIndex/SdsIndexPage.vue'
             ),
         },
         {
@@ -210,7 +219,7 @@ export default new Router({
           name: 'sdsDynamicList',
           component: () =>
             import(
-              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicList.vue'
+              /* webpackChunkName: "processing-sds" */ './views/pages/dynamicList/DynamicListPage.vue'
             ),
           beforeEnter: async (to: Route, from: Route, next) => {
             const {
@@ -229,7 +238,7 @@ export default new Router({
           name: 'sdsDynamicListResult',
           component: () =>
             import(
-              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicListResult.vue'
+              /* webpackChunkName: "processing-sds" */ './views/pages/dynamicListDetail/DynamicListResultPage.vue'
             ),
           beforeEnter: async (to: Route, from: Route, next) => {
             const {
@@ -248,7 +257,7 @@ export default new Router({
           name: 'sdsError',
           component: () =>
             import(
-              /* webpackChunkName: "error-sds" */ './views/main/general/SdsError.vue'
+              /* webpackChunkName: "error-sds" */ './views/pages/sdsIndexError/SdsIndexErrorPage.vue'
             ),
         },
         {
@@ -256,7 +265,7 @@ export default new Router({
           name: 'companyDepartments',
           component: () =>
             import(
-              /* webpackChunkName: "company-departments" */ './views/main/general/CompanyDepartments.vue'
+              /* webpackChunkName: "company-departments" */ './views/pages/companyDepartments/CompanyDepartmentsPage.vue'
             ),
         },
         {
@@ -264,7 +273,7 @@ export default new Router({
           name: 'companyUsers',
           component: () =>
             import(
-              /* webpackChunkName: "company-users" */ './views/main/general/CompanyUsers.vue'
+              /* webpackChunkName: "company-users" */ './views/pages/companyUsers/CompanyUsersPage.vue'
             ),
         },
         {
@@ -272,7 +281,7 @@ export default new Router({
           name: 'companyTags',
           component: () =>
             import(
-              /* webpackChunkName: "company-tags" */ './views/main/general/CompanyTags.vue'
+              /* webpackChunkName: "company-tags" */ './views/pages/companyTags/CompanyTagsPage.vue'
             ),
         },
         {
@@ -280,7 +289,7 @@ export default new Router({
           name: 'companyWhitelistIps',
           component: () =>
             import(
-              /* webpackChunkName: "company-whitelist-ips" */ './views/main/general/CompanyWhitelistIps.vue'
+              /* webpackChunkName: "company-whitelist-ips" */ './views/pages/companyWhiteListIps/CompanyWhitelistIpsPage.vue'
             ),
         },
         {
@@ -288,7 +297,7 @@ export default new Router({
           name: 'company',
           component: () =>
             import(
-              /* webpackChunkName: "company" */ './views/main/general/CompanyPageComponent.vue'
+              /* webpackChunkName: "company" */ './views/pages/company/CompanyPage.vue'
             ),
         },
         {
@@ -296,7 +305,7 @@ export default new Router({
           name: 'user',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/main/general/UserPageComponent.vue'
+              /* webpackChunkName: "user" */ './views/pages/user/UserPage.vue'
             ),
         },
       ],

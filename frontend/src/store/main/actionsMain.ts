@@ -1,7 +1,6 @@
 import {
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
-  CompanyUserCreateRequestBody,
   CompanyWhitelistIpCreateRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
@@ -10,6 +9,8 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
+  GetCompanySdsesRequestBody,
+  GetCompanySdsesAsExcelRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -17,11 +18,18 @@ import {
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
-import { Department } from '@/interfaces/model/general/department';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
+import {
+  actionCreateCompanyUser,
+  actionDeleteCompanyUser,
+  actionGetCompanyUser,
+  actionGetCompanyUserCsv,
+  actionPostCompanyUserCsv,
+  actionUpdateCompanyUser,
+} from '@/store/main/actions/actionCompanyUser';
 import {
   actionCreateCompanyDepartment,
   actionDeleteCompanyDepartment,
@@ -38,6 +46,7 @@ import {
   actionResumeDynamicLists,
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
+import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -55,7 +64,6 @@ import {
   commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
-import { SortState } from '@/views/composables/main/general/useSds';
 
 export type MainContext = ActionContext<MainState, State>;
 
@@ -122,54 +130,7 @@ export const actionsMain = {
       throw axiosError;
     }
   },
-  async actionSignUp(
-    context: MainContext,
-    payload: {
-      first_name: string;
-      last_name: string;
-      middle_name: string;
-      email: string;
-      password: string;
-      company_name: string;
-      department: string;
-      position: string;
-      phone: string;
-    }
-  ) {
-    try {
-      await generalApi.signUp(payload);
-      commitAddNotification(context, {
-        content:
-          '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
-        color: 'success',
-      });
-
-      const loginResponse = await generalApi.logInGetToken(
-        payload.email,
-        payload.password
-      );
-      const token = loginResponse.data.access_token;
-      if (token) {
-        saveLocalToken(token);
-        commitSetToken(context, token);
-        commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
-        await dispatchGetCurrentUser(context);
-        await dispatchGetCompany(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        await dispatchRouteLoggedIn(context);
-      }
-    } catch (err) {
-      commitSetLogInError(context, true);
-      commitAddNotification(context, {
-        content:
-          '新規登録に失敗しました。このアドレスは登録済みの可能性があります。',
-        color: 'error',
-      });
-      await dispatchLogOut(context);
-    }
-  },
+  actionSignUp,
   async actionLogIn(
     context: MainContext,
     payload: { username: string; password: string }
@@ -198,7 +159,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError;
+      const axiosError = err as AxiosError<any>;
       commitAddNotification(context, {
         content: axiosError?.response?.data?.detail,
         color: 'error',
@@ -303,6 +264,13 @@ export const actionsMain = {
   actionUpdateCompanyDepartment,
   actionDeleteCompanyDepartment,
 
+  actionGetCompanyUser,
+  actionCreateCompanyUser,
+  actionUpdateCompanyUser,
+  actionDeleteCompanyUser,
+  actionGetCompanyUserCsv,
+  actionPostCompanyUserCsv,
+
   async actionGetCurrentUser(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -376,52 +344,7 @@ export const actionsMain = {
       throw axiosError;
     }
   },
-  async actionUpdateUser(
-    context: MainContext,
-    payload: {
-      companyId: string;
-      userId: string;
-      firstName: string;
-      lastName: string;
-      middleName: string;
-      position: string;
-      phone: string;
-      is_subscribe: boolean;
-      departments: Department[];
-      roleId: number;
-    }
-  ) {
-    try {
-      const response = await generalApi.updateCompanyUser(
-        context.state.token,
-        payload.companyId,
-        payload.userId,
-        {
-          first_name: payload.firstName,
-          last_name: payload.lastName,
-          middle_name: payload.middleName,
-          position: payload.position,
-          phone: payload.phone,
-          is_subscribe: payload.is_subscribe,
-          department_id_list: payload.departments.map((d) => d.uuid),
-          role_id: payload.roleId,
-        }
-      );
-      if (response.data) {
-        commitAddNotification(context, {
-          content: 'ユーザー情報を更新しました。',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
+
   async actionCheckLoggedIn(context: MainContext) {
     if (!context.state.isLoggedIn) {
       let token = context.state.token;
@@ -485,7 +408,7 @@ export const actionsMain = {
   actionRouteLogOut() {
     router.push({ name: 'login' });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
     if (payload.response?.status === 401) {
       commitAddNotification(context, {
         content: 'トークンの有効期限が切れました再度ログインしてください。',
@@ -500,7 +423,7 @@ export const actionsMain = {
     } else if (payload.response?.status === 400) {
       let errorMessage = '';
 
-      if (payload.config.method === 'get') {
+      if (payload.config?.method === 'get') {
         errorMessage = 'データ取得エラーです。';
       } else {
         errorMessage = '入力内容に誤りがあります。';
@@ -604,6 +527,7 @@ export const actionsMain = {
         color: 'success',
       });
       await dispatchLogOut(context);
+      router.push({ name: 'login' });
     } catch (error) {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -661,84 +585,6 @@ export const actionsMain = {
         content:
           '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
       });
-    }
-  },
-  async actionGetCompanyUser(
-    context: MainContext,
-    payload: {
-      companyId: string;
-    }
-  ) {
-    try {
-      return await generalApi.getCompanyUser(
-        context.state.token,
-        payload.companyId
-      );
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionCreateCompanyUser(
-    context: MainContext,
-    payload: {
-      payload: CompanyUserCreateRequestBody;
-      companyId: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.createCompanyUser(
-        context.state.token,
-        payload.companyId,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'ユーザーを招待しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionDeleteCompanyUser(
-    context: MainContext,
-    payload: {
-      companyId: string;
-      email: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.deleteCompanyUser(
-        context.state.token,
-        payload.companyId,
-        payload.email
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'ユーザーを削除しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
     }
   },
 
@@ -881,67 +727,15 @@ export const actionsMain = {
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
-      companyId: string;
-      page: number;
-      limit: number;
-      keywordList: Array<string>;
-      statusIdList: Array<number>;
-      sortState: SortState | null;
-      userIdList: Array<string>;
-      tagIdList: Array<number>;
-      departmentIdList: Array<string>;
-      sdsName: string;
-      productName: string;
-      revisedAtStartDate: string;
-      revisedAtEndDate: string;
-      createdAtStartDate: string;
-      createdAtEndDate: string;
-      hasProduct: boolean;
-      hasSection1: boolean;
-      hasSection2: boolean;
-      hasSection3: boolean;
-      hasSection8: boolean;
-      hasSection8Acgih: boolean;
-      hasSection8Jsoh: boolean;
-      hasSection8DnelDmel: boolean;
-      hasSection9: boolean;
-      hasSection14: boolean;
-      hasSection15: boolean;
-      hasAssistantLogCannotAnalysis: boolean;
-      hasAssistantLogReconfirmation: boolean;
+      companyId;
+      data: GetCompanySdsesRequestBody;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdses(
         context.state.token,
         payload.companyId,
-        payload.page,
-        payload.limit,
-        payload.keywordList,
-        payload.statusIdList,
-        payload.sortState,
-        payload.userIdList,
-        payload.tagIdList,
-        payload.departmentIdList,
-        payload.sdsName,
-        payload.productName,
-        payload.revisedAtStartDate,
-        payload.revisedAtEndDate,
-        payload.createdAtStartDate,
-        payload.createdAtEndDate,
-        payload.hasProduct,
-        payload.hasSection1,
-        payload.hasSection2,
-        payload.hasSection3,
-        payload.hasSection8,
-        payload.hasSection8Acgih,
-        payload.hasSection8Jsoh,
-        payload.hasSection8DnelDmel,
-        payload.hasSection9,
-        payload.hasSection14,
-        payload.hasSection15,
-        payload.hasAssistantLogCannotAnalysis,
-        payload.hasAssistantLogReconfirmation
+        payload.data
       );
 
       return response;
@@ -959,15 +753,11 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      exportType: 'normal' | 'csv' | 'simple';
-      exportFormat: 'sds' | 'product' | 'chemical' | undefined;
-      exportCharacterCode: 'utf-8' | 'shift-jis';
-      statusIdList: Array<number>;
-      sdsUuidList?: Array<string>;
+      data: GetCompanySdsesAsExcelRequestBody;
     }
   ) {
-    if (payload.exportType === 'csv') {
-      if (!payload.exportFormat) {
+    if (payload.data.export_type === 'csv') {
+      if (!payload.data.export_format) {
         throw new Error('エクスポート単位が設定されていません');
       }
     }
@@ -976,16 +766,12 @@ export const actionsMain = {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
-        payload.exportType,
-        payload.exportFormat,
-        payload.exportCharacterCode,
-        payload.statusIdList,
-        payload.sdsUuidList
+        payload.data
       );
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<any>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -1164,14 +950,15 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      form: DeleteCompanySdsesRequestBody;
+      data: DeleteCompanySdsesRequestBody;
     }
   ) {
     try {
+      const { companyId, data } = payload;
       const response = await generalApi.deleteCompanySdses(
         context.state.token,
-        payload.companyId,
-        payload.form
+        companyId,
+        data
       );
       commitAddNotification(context, {
         content: '選択したファイルを削除しました。',
@@ -1180,7 +967,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<any>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -1625,7 +1412,9 @@ export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
-export const dispatchUpdateUser = dispatch(actionsMain.actionUpdateUser);
+export const dispatchUpdateCompanyUser = dispatch(
+  actionsMain.actionUpdateCompanyUser
+);
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
 );
@@ -1640,6 +1429,12 @@ export const dispatchCreateCompanyUser = dispatch(
 );
 export const dispatchDeleteCompanyUser = dispatch(
   actionsMain.actionDeleteCompanyUser
+);
+export const dispatchGetCompanyUserCsv = dispatch(
+  actionsMain.actionGetCompanyUserCsv
+);
+export const dispatchPostCompanyUserCsv = dispatch(
+  actionsMain.actionPostCompanyUserCsv
 );
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
 export const dispatchGetCompanyUploadUsers = dispatch(

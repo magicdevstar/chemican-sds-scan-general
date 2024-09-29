@@ -1,0 +1,50 @@
+name: Lint / Prettier / Build Check
+
+on: pull_request
+
+jobs:
+  lint_and_prettier_and_build:
+    name: Lint, Prettier, and Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # 環境変数の設定（固定値と空文字）
+      - name: Set environment variables
+        run: |
+          echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
+          echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
+
+          # 空文字を設定
+          echo "VUE_APP_SERVER_DOMAIN=" >> $GITHUB_ENV
+          echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=" >> $GITHUB_ENV
+          echo "VUE_APP_SITE_KEY=" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: frontend
+
+      - name: Run ESLint
+        run: npm run ci:lint
+        working-directory: frontend
+
+      - name: Run Prettier Check
+        run: npm run ci:prettier
+        working-directory: frontend
+
+      - name: Type Check
+        run: npm run ci:check-types
+        working-directory: frontend
+
+      - name: Build Application
+        run: npm run ci:build
+        working-directory: frontend
+
+    permissions:
+      contents: read
+      pull-requests: write

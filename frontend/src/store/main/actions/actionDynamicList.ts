@@ -5,8 +5,9 @@ import {
   MainContext,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
-import { SortState } from '@/views/composables/main/general/useSds';
+import { SortState } from '@/composables/useSds';
 import { AxiosError } from 'axios';
+import { GetDynamicListResultsRequestBody } from '@/interfaces/api/general/dynamicList';
 
 export const actionGetDynamicList = async (
   context: MainContext,
@@ -50,42 +51,12 @@ export const actionGetDynamicListResults = async (
   context: MainContext,
   payload: {
     dynamicListId: number;
-    keywordList: Array<string>;
-    sortState: SortState | null;
-    pdfName?: string;
-    productName?: string;
-    note?: string;
-    cause?: string;
-    revisedAtStartDate?: string;
-    revisedAtEndDate?: string;
-    createdAtStartDate?: string;
-    createdAtEndDate?: string;
-    updatedAtStartDate?: string;
-    updatedAtEndDate?: string;
-    userIdList: Array<string>;
-    tagIdList: Array<number>;
-    departmentIdList: Array<string>;
-    isNew?: boolean;
+    data: GetDynamicListResultsRequestBody;
   }
 ) => {
   const {
     dynamicListId,
-    keywordList,
-    sortState,
-    pdfName,
-    productName,
-    note,
-    cause,
-    revisedAtStartDate,
-    revisedAtEndDate,
-    createdAtStartDate,
-    createdAtEndDate,
-    updatedAtStartDate,
-    updatedAtEndDate,
-    userIdList,
-    tagIdList,
-    departmentIdList,
-    isNew,
+    data: { sortState, ...body },
   } = payload;
 
   const safeSortState: SortState | undefined =
@@ -95,22 +66,10 @@ export const actionGetDynamicListResults = async (
     return await generalApi.getDynamicListResults(
       context.state.token,
       dynamicListId,
-      keywordList,
-      safeSortState,
-      pdfName,
-      productName,
-      note,
-      cause,
-      revisedAtStartDate,
-      revisedAtEndDate,
-      createdAtStartDate,
-      createdAtEndDate,
-      updatedAtStartDate,
-      updatedAtEndDate,
-      userIdList,
-      tagIdList,
-      departmentIdList,
-      isNew
+      {
+        ...body,
+        sortState: safeSortState,
+      }
     );
   } catch (error) {
     const axiosError = error as AxiosError;

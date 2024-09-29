@@ -1,5 +1,5 @@
 import { Department } from '@/interfaces/model/general/department';
-import { Permission } from '@/views/composables/main/general/usePermission';
+import { Permission } from '@/composables/usePermission';
 
 export type Role = {
   id: number;

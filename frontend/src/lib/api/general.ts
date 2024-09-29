@@ -27,11 +27,14 @@ import {
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
   UpdateReconfirmationSdsRequestBody,
+  GetCompanySdsesRequestBody,
+  GetCompanySdsesAsExcelRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
   CreateDynamicListRequestBody,
   GetDynamicList,
+  GetDynamicListResultsRequestBody,
   GetDynamicLists,
   RequestDynamicListRequestBody,
 } from '@/interfaces/api/general/dynamicList';
@@ -48,7 +51,6 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
-import { SortState } from '@/views/composables/main/general/useSds';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -190,6 +192,19 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async getCompanyUserCsv(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/download`,
+      authHeaders(token)
+    );
+  },
+  async postCompanyUserCsv(token: string, companyId: string, data: FormData) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/upload`,
+      data,
+      authHeaders(token)
+    );
+  },
 
   async createCompanyUser(
     token: string,
@@ -226,68 +241,20 @@ export const generalApi = {
   async getCompanySdses(
     token: string,
     companyId: string,
-    page: number,
-    limit: number,
-    keywordList: Array<string>,
-    statusIdList: Array<number>,
-    sortState: SortState | null,
-    userIdList: Array<string>,
-    tagIdList: Array<number>,
-    departmentIdList: Array<string>,
-    sdsName: string,
-    productName: string,
-    revisedAtStartDate: string,
-    revisedAtEndDate: string,
-    createdAtStartDate: string,
-    createdAtEndDate: string,
-    hasProduct: boolean,
-    hasSection1: boolean,
-    hasSection2: boolean,
-    hasSection3: boolean,
-    hasSection8: boolean,
-    hasSection8Acgih: boolean,
-    hasSection8Jsoh: boolean,
-    hasSection8DnelDmel: boolean,
-    hasSection9: boolean,
-    hasSection14: boolean,
-    hasSection15: boolean,
-    hasAssistantLogCannotAnalysis: boolean,
-    hasAssistantLogReconfirmation: boolean
+    data: GetCompanySdsesRequestBody
   ) {
+    const { sortState, ...body } = data;
     const query = qs.stringify(
       {
-        page: page,
-        limit: limit,
-        status_id_list: statusIdList,
-        user_id_list: userIdList,
-        tag_id_list: tagIdList,
-        department_id_list: departmentIdList,
+        ...body,
         order_by_created_at: sortState?.created_at,
         order_by_revised_at: sortState?.revised_at,
         order_by_name: sortState?.name,
         order_by_status: sortState?.status,
-        keyword_list: keywordList,
-        sds_name: sdsName,
-        product_name: productName,
-        revised_at_start_date: revisedAtStartDate,
-        revised_at_end_date: revisedAtEndDate,
-        created_at_start_date: createdAtStartDate,
-        created_at_end_date: createdAtEndDate,
-        has_product: hasProduct,
-        has_section1: hasSection1,
-        has_section2: hasSection2,
-        has_section3: hasSection3,
-        has_section8: hasSection8,
-        has_section8_acgih: hasSection8Acgih,
-        has_section8_jsoh: hasSection8Jsoh,
-        has_section8_dnel_dmel: hasSection8DnelDmel,
-        has_section9: hasSection9,
-        has_section14: hasSection14,
-        has_section15: hasSection15,
-        has_assistant_log_cannot_analysis: hasAssistantLogCannotAnalysis,
-        has_assistant_log_reconfirmation: hasAssistantLogReconfirmation,
       },
-      { indices: false }
+      {
+        indices: false,
+      }
     );
 
     return axios.get<CompanySdsIndexResponse>(
@@ -343,22 +310,9 @@ export const generalApi = {
   async getCompanySdsesExport(
     token: string,
     companyId: string,
-    exportType: 'normal' | 'csv' | 'simple',
-    exportFormat: 'sds' | 'product' | 'chemical' | undefined,
-    exportCharacterCode: 'utf-8' | 'shift-jis',
-    statusIdList: Array<number>,
-    sdsUuidList?: Array<string>
+    data: GetCompanySdsesAsExcelRequestBody
   ) {
-    const query = qs.stringify(
-      {
-        status_id_list: statusIdList,
-        sds_uuid_list: sdsUuidList,
-        export_type: exportType,
-        export_format: exportFormat,
-        character_code: exportCharacterCode,
-      },
-      { indices: false }
-    );
+    const query = qs.stringify(data, { indices: false });
 
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
@@ -405,16 +359,11 @@ export const generalApi = {
   async deleteCompanySdses(
     token: string,
     companyId: string,
-    formData: DeleteCompanySdsesRequestBody
+    data: DeleteCompanySdsesRequestBody
   ) {
-    const form = new FormData();
-    for (const uuid of formData.sds_uuid_list) {
-      form.append('sds_uuid_list', uuid);
-    }
-
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
-      form,
+      data,
       authHeaders(token)
     );
   },
@@ -509,44 +458,16 @@ export const generalApi = {
   async getDynamicListResults(
     token: string,
     dynamicListId: number,
-    keywordList?: Array<string>,
-    sortState?: SortState,
-    pdfName?: string,
-    productName?: string,
-    note?: string,
-    cause?: string,
-    revisedAtStartDate?: string,
-    revisedAtEndDate?: string,
-    createdAtStartDate?: string,
-    createdAtEndDate?: string,
-    updatedAtStartDate?: string,
-    updatedAtEndDate?: string,
-    userIdList?: Array<string>,
-    tagIdList?: Array<number>,
-    departmentIdList?: Array<string>,
-    isNew?: boolean
+    data: GetDynamicListResultsRequestBody
   ) {
+    const { sortState, ...body } = data;
     const query = qs.stringify(
       {
-        keyword_list: keywordList,
+        ...body,
         order_by_name: sortState?.name,
         order_by_revised_at: sortState?.revised_at,
         order_by_created_at: sortState?.created_at,
         order_by_updated_at: sortState?.updated_at,
-        pdf_name: pdfName,
-        product_name: productName,
-        note: note,
-        cause: cause,
-        revised_at_start_date: revisedAtStartDate,
-        revised_at_end_date: revisedAtEndDate,
-        created_at_start_date: createdAtStartDate,
-        created_at_end_date: createdAtEndDate,
-        updated_at_start_date: updatedAtStartDate,
-        updated_at_end_date: updatedAtEndDate,
-        user_id_list: userIdList,
-        tag_id_list: tagIdList,
-        department_id_list: departmentIdList,
-        is_new: isNew,
       },
       { indices: false }
     );
