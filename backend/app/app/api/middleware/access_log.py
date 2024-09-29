@@ -10,7 +10,7 @@ import asyncio
 import aiohttp
 import fastavro
 
-from access_log_schema import schema
+from app.api.middleware.access_log_schema import schema
 
 BATCH_SIZE = 100
 BATCH_INTERVAL = 3

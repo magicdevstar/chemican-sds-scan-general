@@ -4,7 +4,7 @@ from app.api.api_v1.endpoints.general import (company, create_simple,
                                               sds, signup, users,
                                               utils, test)
 from app.core.config import settings
-from app.api.middleware import lifespan
+from app.api.middleware.access_log import lifespan
 from fastapi import APIRouter
 
 api_router = APIRouter()
