@@ -195,7 +195,7 @@
                 >
                 <template #selection="{ item }">
                   <v-chip :class="item.state" text-color="white" small>
-                    {{ item.title }}
+                    {{ item.value }}
                   </v-chip>
                 </template>
                 <template #item="{ item, attrs, on }">
@@ -206,7 +206,7 @@
                     <v-list-item-content>
                       <v-list-item-title>
                         <v-chip :class="item.state" text-color="white" small>
-                          {{ item.title }}({{ item.state }})
+                          {{ item.value }}
                         </v-chip>
                       </v-list-item-title>
                     </v-list-item-content>

@@ -136,13 +136,11 @@ export const useSdsFilter = (
   );
 
   const statusOptions = computed(() => {
-    //TODO: リストがおかしいのを修正する
     return Array.from(
       new Set(
         selectableStatusList.map((status) => ({
-          value: status.value,
-          title: status.groupId,
-          state: StatusId.getStatusFromStatusId(status.value),
+          value: status.groupId,
+          state: StatusId.getStatusFromStatusId(status.value)
         }))
       )
     );
