@@ -144,7 +144,7 @@ import {
   ExportSdsesCharacterCode,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
-import { AxiosError } from 'axios';
+import axios from 'axios';
 
 const props = defineProps<{
   selectedSdses: Sds[];
@@ -221,10 +221,8 @@ const handleSubmitExport = async () => {
     }
   } catch (e) {
     let errorMessage = 'サーバーでエラーが発生しました';
-    if (e instanceof AxiosError) {
-      if (e.response?.data.detail) {
-        errorMessage = e.response.data.detail;
-      }
+    if (axios.isAxiosError(e) && e.response?.data.detail) {
+      errorMessage = e.response.data.detail;
     } else if ((e as Error).message) {
       errorMessage = (e as Error).message;
     }
