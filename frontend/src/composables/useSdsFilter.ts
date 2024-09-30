@@ -151,15 +151,15 @@ export const useSdsFilter = (
   const hasFilterParams = computed(() =>
     Boolean(
       currentFilterParams.value.statusGroupId.length > 0 ||
-        currentFilterParams.value.uploadUsers.length > 0 ||
-        currentFilterParams.value.tags.length > 0 ||
-        currentFilterParams.value.departments.length > 0 ||
-        currentFilterParams.value.sdsName ||
-        currentFilterParams.value.productName ||
-        currentFilterParams.value.revisedAtStartDate ||
-        currentFilterParams.value.revisedAtEndDate ||
-        currentFilterParams.value.createdAtStartDate ||
-        currentFilterParams.value.createdAtEndDate
+      currentFilterParams.value.uploadUsers.length > 0 ||
+      currentFilterParams.value.tags.length > 0 ||
+      currentFilterParams.value.departments.length > 0 ||
+      currentFilterParams.value.sdsName ||
+      currentFilterParams.value.productName ||
+      currentFilterParams.value.revisedAtStartDate ||
+      currentFilterParams.value.revisedAtEndDate ||
+      currentFilterParams.value.createdAtStartDate ||
+      currentFilterParams.value.createdAtEndDate
     )
   );
 
