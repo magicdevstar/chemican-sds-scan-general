@@ -333,7 +333,7 @@ export class LawId {
   ) {
     LawId._values.push(this);
   }
-  
+
   private static readonly _values: LawId[] = [];
 
   static readonly DEFAULT = new LawId(0, '', '', '', '');
