@@ -577,6 +577,7 @@ export interface CompanySdsesFilter {
   has_section15: boolean;
   has_assistant_log_cannot_analysis: boolean;
   has_assistant_log_reconfirmation: boolean;
+  is_latest_only: boolean;
 }
 
 export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {

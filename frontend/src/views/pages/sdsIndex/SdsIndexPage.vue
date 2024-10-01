@@ -187,19 +187,16 @@
                   </v-chip>
                 </div>
                 <div
-                  v-if="filterCriteria.departments.length"
+                  v-if="filterCriteria.isLatestOnly"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
                   <v-chip
-                    v-for="department in filterCriteria.departments"
-                    :key="department.uuid"
                     close
                     small
                     class="mr-2"
-                    @click:close="removeDepartmentId(department.uuid)"
+                    @click:close="removeIsLatestOnly()"
                   >
-                    {{ department.name }}
+                    同一判定された商品のSDSは最新版のみ表示する
                   </v-chip>
                 </div>
               </div>
@@ -507,6 +504,17 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col>
+                      <v-checkbox
+                        v-model="tempfilterCriteria.isLatestOnly"
+                      >
+                        <template #label>
+                          <div class="grey--text text--darken-4">同一判定された商品のSDSは最新版のみ表示する</div>
+                        </template>
+                      </v-checkbox>
                     </v-col>
                   </v-row>
                 </v-card-text>
@@ -987,6 +995,7 @@ export default defineComponent({
         revised_at_end_date: filterCriteria.value.revisedAtEndDate,
         created_at_start_date: filterCriteria.value.createdAtStartDate,
         created_at_end_date: filterCriteria.value.createdAtEndDate,
+        is_latest_only: filterCriteria.value.isLatestOnly,
         has_product: true,
         has_section1: false,
         has_section2: false,
@@ -1328,6 +1337,7 @@ export default defineComponent({
       revisedAtEndDate: '',
       createdAtStartDate: '',
       createdAtEndDate: '',
+      isLatestOnly: false,
     });
 
     const tempfilterCriteria: Ref<FilterCriteria> = ref({
@@ -1341,6 +1351,7 @@ export default defineComponent({
       revisedAtEndDate: '',
       createdAtStartDate: '',
       createdAtEndDate: '',
+      isLatestOnly: false,
     });
 
     const hasFilterCriteria = computed(() => {
@@ -1354,7 +1365,8 @@ export default defineComponent({
         filterCriteria.value.revisedAtStartDate ||
         filterCriteria.value.revisedAtEndDate ||
         filterCriteria.value.createdAtStartDate ||
-        filterCriteria.value.createdAtEndDate
+        filterCriteria.value.createdAtEndDate ||
+        filterCriteria.value.isLatestOnly
       );
     });
 
@@ -1387,6 +1399,12 @@ export default defineComponent({
         (value) => value.id !== index
       );
       tempfilterCriteria.value.tags = [...filterCriteria.value.tags];
+      applyFilters();
+    };
+
+    const removeIsLatestOnly = async (): void => {
+      filterCriteria.value.isLatestOnly = false;
+      tempfilterCriteria.value.isLatestOnly = false;
       applyFilters();
     };
 
@@ -1453,6 +1471,7 @@ export default defineComponent({
       filterCriteria.value.revisedAtEndDate = '';
       filterCriteria.value.createdAtStartDate = '';
       filterCriteria.value.createdAtEndDate = '';
+      filterCriteria.value.isLatestOnly = false;
       tempfilterCriteria.value = { ...filterCriteria.value };
       applyFilters();
     };
@@ -1684,6 +1703,7 @@ export default defineComponent({
       filterCriteria,
       tempfilterCriteria,
       toggleFilterPane,
+      removeIsLatestOnly,
       removeStatusGroupId,
       removeUploadUserId,
       removeTagsId,
