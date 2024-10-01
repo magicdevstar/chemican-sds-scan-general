@@ -324,6 +324,16 @@ export class SourceTypeId {
 }
 
 export class LawId {
+  private constructor(
+    readonly value: number,
+    readonly text: string,
+    readonly textJp: string,
+    readonly textEn: string,
+    readonly textCheckListRequest: string
+  ) {
+    LawId._values.push(this);
+  }
+  
   private static readonly _values: LawId[] = [];
 
   static readonly DEFAULT = new LawId(0, '', '', '', '');
@@ -836,16 +846,6 @@ export class LawId {
     '関税暫定措置法 ; - ; Act on Temporary Measures concerning Customs ; -'
   );
 
-  private constructor(
-    readonly value: number,
-    readonly text: string,
-    readonly textJp: string,
-    readonly textEn: string,
-    readonly textCheckListRequest: string
-  ) {
-    LawId._values.push(this);
-  }
-
   static fromId(value: number): LawId {
     const res = LawId._values.find((x) => x.value === value);
     if (res) {
@@ -861,6 +861,17 @@ export class LawId {
 }
 
 export class RegulationId {
+  private constructor(
+    readonly value: number,
+    readonly text: string,
+    readonly textJp: string,
+    readonly textEn: string,
+    readonly textCheckListRequest: string,
+    readonly lawId: number
+  ) {
+    RegulationId._values.push(this);
+  }
+
   private static readonly _values: RegulationId[] = [];
 
   static readonly DEFAULT = new RegulationId(0, '', '', '', '', 0);
@@ -2556,17 +2567,6 @@ export class RegulationId {
     '水溶性 ; Water-Soluble',
     100040000
   );
-
-  private constructor(
-    readonly value: number,
-    readonly text: string,
-    readonly textJp: string,
-    readonly textEn: string,
-    readonly textCheckListRequest: string,
-    readonly lawId: number
-  ) {
-    RegulationId._values.push(this);
-  }
 
   static fromId(value: number): RegulationId {
     const res = RegulationId._values.find((x) => x.value === value);
