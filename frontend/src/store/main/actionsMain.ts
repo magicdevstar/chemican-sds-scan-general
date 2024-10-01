@@ -789,14 +789,14 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesCountRequestBody,
+      data: GetCompanySdsesCountRequestBody;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
-        payload.data,
+        payload.data
       );
 
       return response;

@@ -883,7 +883,7 @@ export default defineComponent({
             StatusId.ERROR.value,
             StatusId.ERROR_RECONFIRMATION.value,
           ],
-        }
+        },
       });
       if (res) {
         total.value = res.data.total;

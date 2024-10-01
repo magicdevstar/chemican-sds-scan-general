@@ -154,7 +154,7 @@ const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
     data: {
       keyword_list: [],
       status_id_list: uploadingToCompletedStatusIdList.value,
-    }
+    },
   });
   if (res) {
     uploadedTotal.value = res.data.total;

@@ -1303,7 +1303,7 @@ export default defineComponent({
         data: {
           keyword_list: keywordList.value,
           status_id_list: uploadingToCompletedStatusIdList.value,
-        }
+        },
       });
       if (res) {
         uploadedTotal.value = res.data.total;

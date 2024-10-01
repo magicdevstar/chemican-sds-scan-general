@@ -65,7 +65,7 @@ const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
     data: {
       keyword_list: keywordList.value,
       status_id_list: secondCheckDoneToCompletedStatusIdList.value,
-    }
+    },
   });
   if (res) {
     done.value = res.data.total;

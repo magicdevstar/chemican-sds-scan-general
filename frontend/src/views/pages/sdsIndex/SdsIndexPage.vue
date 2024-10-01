@@ -508,11 +508,11 @@
                   </v-row>
                   <v-row>
                     <v-col>
-                      <v-checkbox
-                        v-model="tempfilterCriteria.isLatestOnly"
-                      >
+                      <v-checkbox v-model="tempfilterCriteria.isLatestOnly">
                         <template #label>
-                          <div class="grey--text text--darken-4">同一判定された商品のSDSは最新版のみ表示する</div>
+                          <div class="grey--text text--darken-4">
+                            同一判定された商品のSDSは最新版のみ表示する
+                          </div>
                         </template>
                       </v-checkbox>
                     </v-col>
@@ -1049,7 +1049,9 @@ export default defineComponent({
           user_id_list: filterCriteria.value.uploadUsers.length
             ? filterCriteria.value.uploadUsers
             : [],
-          department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
+          department_id_list: filterCriteria.value.departments.map(
+            (d) => d.uuid
+          ),
           tag_id_list: filterCriteria.value.tags.length
             ? filterCriteria.value.tags.map((tag) => tag.id)
             : [],

@@ -267,12 +267,9 @@ export const generalApi = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    data: GetCompanySdsesCountRequestBody,
+    data: GetCompanySdsesCountRequestBody
   ) {
-    const query = qs.stringify(
-      data,
-      { indices: false }
-    );
+    const query = qs.stringify(data, { indices: false });
 
     return axios.get<CompanySdsCountResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/count?${query}`,
