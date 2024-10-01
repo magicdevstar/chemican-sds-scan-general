@@ -2053,6 +2053,13 @@ export class RegulationId {
     'Flammable Liquids',
     100040000
   );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(
+    300040006,
+    '引火性個体 ; Flammable Solids',
+    '引火性個体',
+    'Flammable Solids',
+    100040000
+  );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
     300040000,
     '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
