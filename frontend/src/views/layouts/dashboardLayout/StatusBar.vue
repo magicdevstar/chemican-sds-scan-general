@@ -49,8 +49,10 @@ const plan = computed((): PlanId => {
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: keywordList.value,
-    statusIdList: uploadingToCompletedStatusIdList.value,
+    data: {
+      keyword_list: keywordList.value,
+      status_id_list: uploadingToCompletedStatusIdList.value,
+    },
   });
   if (res) {
     total.value = res.data.total;
@@ -60,8 +62,10 @@ const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
 const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: keywordList.value,
-    statusIdList: secondCheckDoneToCompletedStatusIdList.value,
+    data: {
+      keyword_list: keywordList.value,
+      status_id_list: secondCheckDoneToCompletedStatusIdList.value,
+    }
   });
   if (res) {
     done.value = res.data.total;

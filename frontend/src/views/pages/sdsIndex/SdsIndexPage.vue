@@ -1022,27 +1022,30 @@ export default defineComponent({
 
       await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
-        sdsName: filterCriteria.value.sdsName,
-        productName: filterCriteria.value.productName,
-        revisedAtStartDate: filterCriteria.value.revisedAtStartDate,
-        revisedAtEndDate: filterCriteria.value.revisedAtEndDate,
-        createdAtStartDate: filterCriteria.value.createdAtStartDate,
-        createdAtEndDate: filterCriteria.value.createdAtEndDate,
-        statusIdList: filterCriteria.value.statusGroupId.length
-          ? selectableStatusList
-              .filter((statusId) =>
-                filterCriteria.value.statusGroupId.includes(statusId.groupId)
-              )
-              .map((statusId) => statusId.value)
-          : allStatusIdList,
-        userIdList: filterCriteria.value.uploadUsers.length
-          ? filterCriteria.value.uploadUsers
-          : [],
-        departmentIdList: filterCriteria.value.departments.map((d) => d.uuid),
-        tagIdList: filterCriteria.value.tags.length
-          ? filterCriteria.value.tags.map((tag) => tag.id)
-          : [],
+        data: {
+          keyword_list: keywordList.value,
+          sds_name: filterCriteria.value.sdsName,
+          product_name: filterCriteria.value.productName,
+          revised_at_start_date: filterCriteria.value.revisedAtStartDate,
+          revised_at_end_date: filterCriteria.value.revisedAtEndDate,
+          created_at_start_date: filterCriteria.value.createdAtStartDate,
+          created_at_end_date: filterCriteria.value.createdAtEndDate,
+          status_id_list: filterCriteria.value.statusGroupId.length
+            ? selectableStatusList
+                .filter((statusId) =>
+                  filterCriteria.value.statusGroupId.includes(statusId.groupId)
+                )
+                .map((statusId) => statusId.value)
+            : allStatusIdList,
+          user_id_list: filterCriteria.value.uploadUsers.length
+            ? filterCriteria.value.uploadUsers
+            : [],
+          department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
+          tag_id_list: filterCriteria.value.tags.length
+            ? filterCriteria.value.tags.map((tag) => tag.id)
+            : [],
+          is_latest_only: filterCriteria.value.isLatestOnly,
+        },
       });
 
       isLoadingSdses.value = false;
@@ -1053,7 +1056,9 @@ export default defineComponent({
 
       await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
+        data: {
+          keyword_list: keywordList.value,
+        },
       });
 
       isLoadingSdses.value = false;

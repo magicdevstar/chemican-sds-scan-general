@@ -29,6 +29,7 @@ import {
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestBody,
   GetCompanySdsesAsExcelRequestBody,
+  GetCompanySdsesCountRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -266,32 +267,10 @@ export const generalApi = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    sdsName?: string,
-    productName?: string,
-    revisedAtStartDate?: string,
-    revisedAtEndDate?: string,
-    createdAtStartDate?: string,
-    createdAtEndDate?: string,
-    keywordList?: Array<string>,
-    statusIdList?: Array<number>,
-    userIdList?: Array<string>,
-    tagIdList?: Array<number>,
-    departmentIdList?: Array<string>
+    data: GetCompanySdsesCountRequestBody,
   ) {
     const query = qs.stringify(
-      {
-        sds_name: sdsName,
-        product_name: productName,
-        revised_at_start_date: revisedAtStartDate,
-        revised_at_end_date: revisedAtEndDate,
-        created_at_start_date: createdAtStartDate,
-        created_at_end_date: createdAtEndDate,
-        status_id_list: statusIdList,
-        user_id_list: userIdList,
-        tag_id_list: tagIdList,
-        keyword_list: keywordList,
-        department_id_list: departmentIdList,
-      },
+      data,
       { indices: false }
     );
 

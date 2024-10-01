@@ -877,11 +877,13 @@ export default defineComponent({
 
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
-        statusIdList: [
-          StatusId.ERROR.value,
-          StatusId.ERROR_RECONFIRMATION.value,
-        ],
+        data: {
+          keyword_list: keywordList.value,
+          status_id_list: [
+            StatusId.ERROR.value,
+            StatusId.ERROR_RECONFIRMATION.value,
+          ],
+        }
       });
       if (res) {
         total.value = res.data.total;
@@ -893,7 +895,9 @@ export default defineComponent({
     const fetchCompanySdsesCount = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
+        data: {
+          keyword_list: keywordList.value,
+        },
       });
       if (res) {
         commitSetCompany(store, {
