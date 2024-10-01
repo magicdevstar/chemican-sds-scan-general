@@ -28,8 +28,7 @@ from sqlalchemy.sql import exists
 
 
 def get_latest_only_sds_ids(db: Session) -> set[int]:
-    # group SDS with versions sorted by revised
-    # include only sdses with product/product name
+    # select and group SDS with versions sorted by revised
     subquery = (
         db.query(
             Sds.id.label("id"),
@@ -42,16 +41,17 @@ def get_latest_only_sds_ids(db: Session) -> set[int]:
                 order_by=[Sds.revised_at.desc(), Sds.id.desc()]
             ).label('sort'),
         )
-        # inner join, only join when product exists
-        .join(SdsProduct)
-        .outerjoin(SdsSection1Manufacturer)
-        # do not group relationship without names
+        # only group entries with complete relationship and names
         .filter(
-            or_(
+            and_(
                 SdsProduct.name != "",
-                SdsSection1Manufacturer != "",
+                SdsProduct.id.isnot(None),
+                SdsSection1Manufacturer.name != "",
+                SdsSection1Manufacturer.id.isnot(None),
             )
         )
+        .outerjoin(SdsProduct)
+        .outerjoin(SdsSection1Manufacturer)
         .cte()
     )
 
@@ -63,19 +63,21 @@ def get_latest_only_sds_ids(db: Session) -> set[int]:
         .filter(subquery.c.sort == 1)
     )
 
-    # Include SDS records with no product/empty product name,
+    # select SDS with no product/manufacturer or empty product/manufacturer name
     # no grouping parameters (product name and manufacturer name)
     no_product_sds_query = (
         db.query(
             Sds.id.label("id"),
         )
         .outerjoin(SdsProduct)
+        .outerjoin(SdsSection1Manufacturer)
         .filter(
             or_(
-                SdsProduct.name.is_(None),
+                SdsProduct.id.is_(None),
                 SdsProduct.name == "",
+                SdsSection1Manufacturer.id.is_(None),
+                SdsSection1Manufacturer.name == "",
             )
-
         )
     )
 
