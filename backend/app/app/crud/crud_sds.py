@@ -19,9 +19,9 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
-                        SdsType, User)
+                        SdsType)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import func, or_, distinct, desc, asc, union_all
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
 from sqlalchemy.sql.expression import and_, case, or_
 from sqlalchemy.sql import exists
