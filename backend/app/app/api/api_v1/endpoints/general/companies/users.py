@@ -572,7 +572,7 @@ async def post_company_users_csv(
                         {
                             "user": user_in,
                             "departments": department_in_list,
-                            "department_name": "".join(departments),
+                            "department_name": "/".join(departments),
                         }
                     )
                 else:
