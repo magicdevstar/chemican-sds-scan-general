@@ -90,6 +90,11 @@ class SdsCreate(SdsBase):
     deleted_at: Optional[datetime] = None
     pass
 
+class SdsCreateWithOrWithoutProduct(SdsCreate):
+    sds_products: Optional[List[SdsProductCreate]] = []
+    pass
+
+
 
 # Properties to receive via API on update
 class SdsUpdate(SdsBase):
