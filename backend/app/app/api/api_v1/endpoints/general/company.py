@@ -817,6 +817,7 @@ def update_company_sdses(
     has_section15: bool = Body(default=False),
     has_assistant_log_cannot_analysis: bool = Body(default=False),
     has_assistant_log_reconfirmation: bool = Body(default=False),
+    is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
         # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
@@ -871,6 +872,7 @@ def update_company_sdses(
                 has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
                 has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
                 is_order_by_desc=True,
+                is_latest_only=is_latest_only,
                 limit=None,
             )
         if not sdses:
@@ -994,6 +996,7 @@ def delete_company_sdses(
     has_section15: bool = Body(default=False),
     has_assistant_log_cannot_analysis: bool = Body(default=False),
     has_assistant_log_reconfirmation: bool = Body(default=False),
+    is_latest_only: bool = Body(default=False),
 ) -> Any:
     """
     Args:
@@ -1042,6 +1045,7 @@ def delete_company_sdses(
                 has_section15=has_section15,
                 has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
                 has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                is_latest_only=is_latest_only,
                 is_order_by_desc=True,
                 limit=None,
             )
@@ -1846,6 +1850,7 @@ def get_company_sdses(
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     has_assistant_log_reconfirmation: bool = Query(default=False),
+    is_latest_only: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
@@ -1888,6 +1893,7 @@ def get_company_sdses(
             has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
             has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
             is_order_by_desc=True,
+            is_latest_only=is_latest_only,
         )
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
@@ -1923,6 +1929,7 @@ def get_company_sdses_count(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
+    is_latest_only: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
@@ -1947,6 +1954,7 @@ def get_company_sdses_count(
             keyword_list=keyword_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
+            is_latest_only=is_latest_only,
         )
 
         res = jsonable_encoder({"total": count })
@@ -2039,6 +2047,7 @@ async def get_sds_export(
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     has_assistant_log_reconfirmation: bool = Query(default=False),
+    is_latest_only: bool = Query(default=False),
 ) -> Any:
     try:
         to_export_sds_uuid_list = []
@@ -2080,6 +2089,7 @@ async def get_sds_export(
                     has_section15=has_section15,
                     has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
                     has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                    is_latest_only=is_latest_only,
                     is_order_by_desc=True,
                     limit=None,
                 )

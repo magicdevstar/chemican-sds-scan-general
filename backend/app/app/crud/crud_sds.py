@@ -21,11 +21,68 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
                         SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import desc, func, or_
+from sqlalchemy import func, or_, distinct, desc, asc, union_all
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
-from sqlalchemy.sql.expression import and_, case
+from sqlalchemy.sql.expression import and_, case, or_
 from sqlalchemy.sql import exists
 
+
+def get_latest_only_sds_ids(db: Session) -> set[int]:
+    # group SDS with versions sorted by revised
+    # include only sdses with product/product name
+    subquery = (
+        db.query(
+            Sds.id.label("id"),
+            func.rank().over(
+                partition_by=func.concat(
+                    Sds.company_id,
+                    SdsProduct.name,
+                    SdsSection1Manufacturer.name
+                ),
+                order_by=[Sds.revised_at.desc(), Sds.id.desc()]
+            ).label('sort'),
+        )
+        # inner join, only join when product exists
+        .join(SdsProduct)
+        .outerjoin(SdsSection1Manufacturer)
+        # do not group relationship without names
+        .filter(
+            or_(
+                SdsProduct.name != "",
+                SdsSection1Manufacturer != "",
+            )
+        )
+        .cte()
+    )
+
+    # filter latest which is sort == 1
+    ranked_sds_query = (
+        db.query(
+            subquery.c.id,
+        )
+        .filter(subquery.c.sort == 1)
+    )
+
+    # Include SDS records with no product/empty product name,
+    # no grouping parameters (product name and manufacturer name)
+    no_product_sds_query = (
+        db.query(
+            Sds.id.label("id"),
+        )
+        .outerjoin(SdsProduct)
+        .filter(
+            or_(
+                SdsProduct.name.is_(None),
+                SdsProduct.name == "",
+            )
+
+        )
+    )
+
+    return set(
+        x.id for x in ranked_sds_query
+        .union(no_product_sds_query)
+    )
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(
@@ -248,6 +305,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
+        is_latest_only: bool = False,
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
@@ -259,6 +317,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+
+        if (is_latest_only):
+            no_same_name_ids = get_latest_only_sds_ids(db)
+            subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
 
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
@@ -614,6 +676,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
+        is_latest_only: bool = False,
     ) -> List[Sds]:
         query = (
             db.query(Sds)
@@ -624,6 +687,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+        if (is_latest_only):
+            no_same_name_ids = get_latest_only_sds_ids(db)
+            query = query.filter(Sds.id.in_(no_same_name_ids))
 
         if user_id_list:
             query = query.filter(Sds.created_by.in_(user_id_list))
