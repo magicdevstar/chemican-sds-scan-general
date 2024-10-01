@@ -2043,21 +2043,21 @@ export class RegulationId {
     300040004,
     '可燃性固体 ; Flammable Solids',
     '可燃性固体',
-    'Flammable Solids',
+    'Combustible Solids',
     100040000
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0005 = new RegulationId(
     300040005,
-    '引火性液体 ; Flammable Liquids',
+    '引火性液体 ; Inflammable Liquids',
     '引火性液体',
-    'Flammable Liquids',
+    'Inflammable Liquids',
     100040000
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(
     300040006,
-    '引火性個体 ; Flammable Solids',
+    '引火性個体 ; Inflammable Solids',
     '引火性個体',
-    'Flammable Solids',
+    'Inflammable Solids',
     100040000
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
