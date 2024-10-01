@@ -2041,7 +2041,7 @@ export class RegulationId {
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0004 = new RegulationId(
     300040004,
-    '可燃性固体 ; Flammable Solids',
+    '可燃性固体 ; Combustible Solids',
     '可燃性固体',
     'Combustible Solids',
     100040000
