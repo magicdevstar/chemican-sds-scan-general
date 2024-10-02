@@ -29,7 +29,7 @@ import {
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestBody,
   GetCompanySdsesAsExcelRequestBody,
-  GetCompanySdsesCountRequestBody,
+  GetCompanySdsesCountRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -267,7 +267,7 @@ export const generalApi = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    data: GetCompanySdsesCountRequestBody
+    data: GetCompanySdsesCountRequestQuery,
   ) {
     const query = qs.stringify(data, { indices: false });
 

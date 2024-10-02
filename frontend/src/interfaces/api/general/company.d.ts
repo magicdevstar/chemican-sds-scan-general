@@ -593,7 +593,7 @@ export interface GetCompanySdsesAsExcelRequestBody extends CompanySdsesFilter {
   sds_uuid_list?: Array<string>;
 }
 
-export interface GetCompanySdsesCountRequestBody {
+export interface GetCompanySdsesCountRequestQuery {
   sds_name?: string;
   product_name?: string;
   revised_at_start_date?: string;

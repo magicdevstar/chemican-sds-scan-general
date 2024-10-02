@@ -11,7 +11,7 @@ import {
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestBody,
   GetCompanySdsesAsExcelRequestBody,
-  GetCompanySdsesCountRequestBody,
+  GetCompanySdsesCountRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -789,7 +789,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesCountRequestBody;
+      data: GetCompanySdsesCountRequestQuery;
     }
   ) {
     try {

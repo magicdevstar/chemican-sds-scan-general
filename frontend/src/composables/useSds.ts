@@ -9,7 +9,7 @@ import { commitSetCompany } from '@/store/main/mutations';
 
 import {
   DeleteCompanySdsesRequestBody,
-  GetCompanySdsesCountRequestBody,
+  GetCompanySdsesCountRequestQuery,
   GetCompanySdsesRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
@@ -58,7 +58,7 @@ export const useSdsComposable = (): UseSdsComposable => {
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
-    data: GetCompanySdsesCountRequestBody;
+    data: GetCompanySdsesCountRequestQuery;
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -71,7 +71,7 @@ export const useSdsComposable = (): UseSdsComposable => {
 
   const fetchCompanySdsesCountWithCondition = async (data: {
     companyId: string;
-    data: GetCompanySdsesCountRequestBody;
+    data: GetCompanySdsesCountRequestQuery;
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
