@@ -518,35 +518,38 @@ export default defineComponent({
     const cancelEdit = async (sdsId: string): Promise<void> => {
       isLoading.value = true;
       isChange.value++;
-      await doFetchCompanySds(sdsId);
+      try {
+        await doFetchCompanySds(sdsId);
 
-      productFormItems.value.splice(0);
-      productFormItems.value.push(
-        ...sds.value.sds_products.map((x, idx) => {
-          return {
-            text: x.name,
-            value: idx,
-          };
-        })
-      );
-      materialFormItems.value.splice(0);
-      casFormItems.value.splice(0);
-      for (const product of sds.value.sds_products) {
-        for (const material of product.sds_section3.material_list) {
-          materialFormItems.value.push({
-            text: material.material_name,
-            value: material.material_name,
-          });
-          for (const cas of material.cas_list) {
-            casFormItems.value.push({
-              text: cas.cas_number,
-              value: cas.cas_number,
+        productFormItems.value.splice(0);
+        productFormItems.value.push(
+          ...sds.value.sds_products.map((x, idx) => {
+            return {
+              text: x.name,
+              value: idx,
+            };
+          })
+        );
+        materialFormItems.value.splice(0);
+        casFormItems.value.splice(0);
+        for (const product of sds.value.sds_products) {
+          for (const material of product.sds_section3.material_list) {
+            materialFormItems.value.push({
+              text: material.material_name,
+              value: material.material_name,
             });
+            for (const cas of material.cas_list) {
+              casFormItems.value.push({
+                text: cas.cas_number,
+                value: cas.cas_number,
+              });
+            }
           }
         }
+      } finally {
+        isChange.value++;  
+        isLoading.value = false;
       }
-      isChange.value++;
-      isLoading.value = false;
     };
 
     const confirmSave = (event): void => {
@@ -799,8 +802,11 @@ export default defineComponent({
       applyFormFilterParams();
       resetStatuses();
       isLoading.value = true;
-      await fetchSdses();
-      isLoading.value = false;
+      try {
+        await fetchSdses();
+      } finally {
+        isLoading.value = false;
+      }
     };
 
     onMounted(async (): Promise<void> => {
@@ -811,22 +817,26 @@ export default defineComponent({
 
       isLoading.value = true;
 
-      await Promise.all([
-        getCompanyDepartments(),
-        fetchDynamicLists(),
-        fetchUploadUsers(),
-        getCompanyTag(),
-      ]);
+      try {
+        await Promise.all([
+          getCompanyDepartments(),
+          fetchDynamicLists(),
+          fetchUploadUsers(),
+          getCompanyTag(),
+        ]);
 
-      await fetchSdses();
+        await fetchSdses();
 
-      const uuid = router.currentRoute.query.uuid;
+        const uuid = router.currentRoute.query.uuid;
 
-      if (uuid && typeof uuid === 'string') {
-        await fetchSds(uuid);
+        if (uuid && typeof uuid === 'string') {
+          await fetchSds(uuid);
+        }
+      } finally {
+        isLoading.value = false;
       }
 
-      isLoading.value = false;
+      
     });
 
     return {
