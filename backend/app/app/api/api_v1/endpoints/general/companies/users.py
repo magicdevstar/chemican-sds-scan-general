@@ -11,19 +11,23 @@ from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
+from app.models.company import Company
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_properties,
-                                api_update_contact_status, create_new_contact,
-                                update_contact_due_to_plan_change)
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_properties,
+    api_update_contact_status,
+    create_new_contact,
+    update_contact_due_to_plan_change,
+)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentUserCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.regex import disallow_characters
 from chardet import UniversalDetector
-from fastapi import APIRouter, Body, Depends, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import ValidationError
@@ -383,15 +387,90 @@ def get_company_users_csv(
 class CsvUserCreateInfo(TypedDict):
     user: UserCreate
     departments: List[DepartmentUserCreate]
+    department_name: str  # Hubspot登録で利用する部署名
 
 
 class CsvUserUpdateInfo(TypedDict):
     user: UserUpdate
     departments: List[DepartmentUserCreate]
 
+
+# CSV一括登録で新規追加されるユーザをHubSpotに登録する
+def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
+    email = new_user["user"].email
+    department_name = new_user["department_name"]
+
+    try:
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            properties = {"tenant_id": company.uuid}
+            hs_department = contact.results[0].properties.get("busyo")
+            hs_position = contact.results[0].properties.get("jobtitle")
+
+            if hs_department is None or hs_department == "":
+                properties["busyo"] = department_name
+            if hs_position is None or hs_position == "":
+                properties["jobtitle"] = new_user["user"].position
+
+            if properties:
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties,
+                )
+        else:
+            contact = create_new_contact(
+                mail=email,
+                company=company.name,
+                phone=new_user["user"].phone,
+                firstname=new_user["user"].first_name,
+                lastname=new_user["user"].last_name,
+                department=department_name,
+                position=new_user["user"].position,
+                service_name="無料プラン",
+            )
+
+            if contact is not None:
+                contact_id = contact.id
+
+                properties = {"tenant_id": company.uuid}
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties,
+                )
+
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="NEW"
+                    )
+    except:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=(
+                "HubSpot APIの呼び出しに失敗しました"
+                + "\n処理: CSVユーザー一括登録"
+                + f"\n企業名: {company.name}"
+                + f"\n企業ID: {company.uuid}"
+                + f"\nユーザーEmail: {email}"
+            ),
+        )
+    sendSlackNotification(
+        url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+        text=(
+            "ユーザーのCSV一括登録が行われました"
+            + f"\n企業名: {company.name}"
+            + f"\n企業ID: {company.uuid}"
+        ),
+    )
+
+
 @router.post("/csv/upload")
 async def post_company_users_csv(
     *,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     file: UploadFile = File(...),
     company_id: str = "",
@@ -434,6 +513,7 @@ async def post_company_users_csv(
         if len(emails) != len(set(emails)):
             return JSONResponse(status_code=400, content={"detail": "CSVファイル内に同じメールアドレスが存在します。"})
 
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
         company_users_dict = {user.email: user for user in company_users}
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
@@ -488,7 +568,13 @@ async def post_company_users_csv(
                         is_active=False,
                         role_id=role_id,
                     )
-                    new_users.append({"user": user_in, "departments": department_in_list})
+                    new_users.append(
+                        {
+                            "user": user_in,
+                            "departments": department_in_list,
+                            "department_name": "/".join(departments),
+                        }
+                    )
                 else:
                     user_in = UserUpdate(
                         first_name=row["first_name"],
@@ -565,8 +651,8 @@ async def post_company_users_csv(
                 crud.department_user.bulk_update(db, list_obj_in=department_in_list)
 
         db.commit()
-        # 新規登録ユーザーにメール送信
         for new_user in new_users:
+            # 新規登録ユーザーにメール送信
             email = new_user["user"].email
             last_name = new_user["user"].last_name
             password = new_user["user"].password
@@ -578,6 +664,9 @@ async def post_company_users_csv(
                 mime_type="plain",
                 content=generate_create_user_mail_body(last_name, password, activation_token),
             )
+
+            # 新規登録ユーザーをHubspotに登録
+            background_tasks.add_task(bulk_hubspot_registration, company, new_user)
 
         result = textwrap.dedent(f"""
         全{len(df)}件中

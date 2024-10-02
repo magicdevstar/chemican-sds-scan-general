@@ -674,7 +674,7 @@ async def post_sdses(
                     firstname=current_user.first_name,
                     lastname=current_user.last_name,
                     position=current_user.position,
-                    department="".join([d.name for d in company_departments]),
+                    department="/".join([d.name for d in company_departments]),
                     service_name=service_name,
                 )
 
