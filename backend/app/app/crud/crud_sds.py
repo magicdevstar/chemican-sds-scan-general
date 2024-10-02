@@ -45,13 +45,11 @@ def get_latest_only_sds_ids(db: Session) -> set[int]:
         .filter(
             and_(
                 SdsProduct.name != "",
-                SdsProduct.id.isnot(None),
                 SdsSection1Manufacturer.name != "",
-                SdsSection1Manufacturer.id.isnot(None),
             )
         )
-        .outerjoin(SdsProduct)
-        .outerjoin(SdsSection1Manufacturer)
+        .join(SdsProduct)
+        .join(SdsSection1Manufacturer)
         .cte()
     )
 
