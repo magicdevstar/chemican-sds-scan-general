@@ -241,14 +241,14 @@
             <v-col cols="3">
               <span class="subtitle-2"> タグ</span>
               <v-select
-                :value="formFilterParams.tags"
+                :value="formFilterParams.tagIds"
                 :items="filteredTagOptions"
                 :label="tagSelectLabel"
                 item-text="title"
                 multiple
                 hide-details
                 no-data-text="タグが見つかりませんでした。"
-                @input="handleChangeInput('tags', $event)"
+                @input="handleChangeInput('tagIds', $event)"
               >
                 <template #prepend-item>
                   <v-text-field
@@ -265,13 +265,13 @@
             <v-col cols="3">
               <span class="subtitle-2"> 部署 </span>
               <v-select
-                :value="formFilterParams.departments"
+                :value="formFilterParams.departmentUuids"
                 :items="filteredDepartmentOptions"
                 :label="departmentSelectLabel"
                 item-text="title"
                 multiple
                 no-data-text="部署が見つかりませんでした。"
-                @input="handleChangeInput('departments', $event)"
+                @input="handleChangeInput('departmentUuids', $event)"
               >
                 <template #prepend-item>
                   <v-text-field
@@ -337,10 +337,10 @@ const userSelectLabel = computed(() =>
   props.formFilterParams.uploadUsers.length === 0 ? '選択してください' : ''
 );
 const departmentSelectLabel = computed(() =>
-  props.formFilterParams.departments.length === 0 ? '選択してください' : ''
+  props.formFilterParams.departmentUuids.length === 0 ? '選択してください' : ''
 );
 const tagSelectLabel = computed(() =>
-  props.formFilterParams.tags.length === 0 ? '選択してください' : ''
+  props.formFilterParams.tagIds.length === 0 ? '選択してください' : ''
 );
 const statusSelectLabel = computed(() =>
   props.formFilterParams.statusGroupId.length === 0 ? '選択してください' : ''

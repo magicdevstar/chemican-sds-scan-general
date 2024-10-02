@@ -10,8 +10,8 @@ const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
 export type SdsesFilterParams = {
   statusGroupId: string[];
   uploadUsers: string[];
-  tags: number[];
-  departments: string[];
+  tagIds: number[];
+  departmentUuids: string[];
   sdsName: string;
   productName: string;
   revisedAtStartDate: string;
@@ -31,8 +31,8 @@ export type SdsesFilterParamsValue =
 const defaultValue: SdsesFilterParams = {
   statusGroupId: [], // Keep the status filter
   uploadUsers: [], // Add a filter for the upload user
-  tags: [], //Add a filter for the tags
-  departments: [], // Add a filter for the department
+  tagIds: [], //Add a filter for the tags
+  departmentUuids: [], // Add a filter for the department
   sdsName: '',
   productName: '',
   revisedAtStartDate: '',
@@ -60,8 +60,8 @@ export const convertFilterParamsToRequest = (
         .map((statusId) => statusId.value)
     : StatusId.values(),
   user_id_list: filterParams.uploadUsers,
-  department_id_list: filterParams.departments,
-  tag_id_list: filterParams.tags,
+  department_id_list: filterParams.departmentUuids,
+  tag_id_list: filterParams.tagIds,
   //以下固定値
   has_product: true,
   has_section1: false,
@@ -90,7 +90,7 @@ export const useSdsFilter = (
   const currentFilterParams = ref<SdsesFilterParams>({ ...defaultValue });
   const formFilterParams = ref<SdsesFilterParams>({ ...defaultValue });
 
-  const updateFormFilterParams = (
+  const updateFormFilterParam = (
     key: SdsesFilterParamsKeys,
     value: SdsesFilterParamsValue
   ) => {
@@ -150,8 +150,8 @@ export const useSdsFilter = (
     Boolean(
       currentFilterParams.value.statusGroupId.length > 0 ||
         currentFilterParams.value.uploadUsers.length > 0 ||
-        currentFilterParams.value.tags.length > 0 ||
-        currentFilterParams.value.departments.length > 0 ||
+        currentFilterParams.value.tagIds.length > 0 ||
+        currentFilterParams.value.departmentUuids.length > 0 ||
         currentFilterParams.value.sdsName ||
         currentFilterParams.value.productName ||
         currentFilterParams.value.revisedAtStartDate ||
@@ -182,7 +182,7 @@ export const useSdsFilter = (
   return {
     currentFilterParams,
     formFilterParams,
-    updateFormFilterParams,
+    updateFormFilterParam,
     applyFormFilterParams,
     userOptions,
     departmentOptions,

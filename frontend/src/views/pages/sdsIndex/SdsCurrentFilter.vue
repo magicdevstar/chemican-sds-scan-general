@@ -126,34 +126,34 @@
             </v-chip>
           </div>
           <div
-            v-if="currentFilterParams.tags.length"
+            v-if="currentFilterParams.tagIds.length"
             class="d-flex align-center justify-content-start mb-1"
           >
             <span class="body-2">タグ : </span>&nbsp;&nbsp;
             <v-chip
-              v-for="tagId in currentFilterParams.tags"
+              v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
               close
               small
               class="mr-2"
-              @click:close="handleDeleteFilterFromArrayParam('tags', tagId)"
+              @click:close="handleDeleteFilterFromArrayParam('tagIds', tagId)"
             >
               {{ getTagName(tagId) }}
             </v-chip>
           </div>
           <div
-            v-if="currentFilterParams.departments.length"
+            v-if="currentFilterParams.departmentUuids.length"
             class="d-flex align-center justify-content-start mb-1"
           >
             <span class="body-2">部署 : </span>&nbsp;&nbsp;
             <v-chip
-              v-for="departmentUuid in currentFilterParams.departments"
+              v-for="departmentUuid in currentFilterParams.departmentUuids"
               :key="departmentUuid"
               close
               small
               class="mr-2"
               @click:close="
-                handleDeleteFilterFromArrayParam('departments', departmentUuid)
+                handleDeleteFilterFromArrayParam('departmentUuids', departmentUuid)
               "
             >
               {{ getDepartmentName(departmentUuid) }}

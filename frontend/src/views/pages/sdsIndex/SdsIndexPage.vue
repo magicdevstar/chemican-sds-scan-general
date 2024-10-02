@@ -57,7 +57,7 @@
           :department-options="departmentOptions"
           :on-apply-filter="applyFilterParams"
           :on-close="toggleSdsFilter"
-          @update="updateFormFilterParams"
+          @update="updateFormFilterParam"
         />
 
         <CompanySdsTable
@@ -285,7 +285,7 @@ export default defineComponent({
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
     const {
       currentFilterParams,
-      updateFormFilterParams,
+      updateFormFilterParam,
       applyFormFilterParams,
       formFilterParams,
       statusOptions,
@@ -303,16 +303,16 @@ export default defineComponent({
     });
 
     const handleClickProductName = (name: string): void => {
-      updateFormFilterParams('productName', name);
+      updateFormFilterParam('productName', name);
 
       applyFilterParams();
     };
 
     const handleClickTag = (tag: TagResponse): void => {
       const newParams = Array.from(
-        new Set([...formFilterParams.value.tags, tag.id])
+        new Set([...formFilterParams.value.tagIds, tag.id])
       );
-      updateFormFilterParams('tags', newParams);
+      updateFormFilterParam('tagIds', newParams);
 
       applyFilterParams();
     };
@@ -321,7 +321,7 @@ export default defineComponent({
       const newParams = Array.from(
         new Set([...formFilterParams.value.statusGroupId, statusGroupId])
       );
-      updateFormFilterParams('statusGroupId', newParams);
+      updateFormFilterParam('statusGroupId', newParams);
 
       applyFilterParams();
     };
@@ -330,7 +330,7 @@ export default defineComponent({
       key: SdsesFilterParamsKeys,
       value: SdsesFilterParamsValue
     ) => {
-      updateFormFilterParams(key, value);
+      updateFormFilterParam(key, value);
 
       applyFilterParams();
     };
@@ -849,7 +849,7 @@ export default defineComponent({
       userOptions,
       tagOptions,
       departmentOptions,
-      updateFormFilterParams,
+      updateFormFilterParam,
       removeFilterParams,
       applyFilterParams,
       handleChangeKeywords,
