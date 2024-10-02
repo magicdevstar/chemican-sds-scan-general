@@ -12,6 +12,7 @@ export interface FilterCriteria {
   revisedAtEndDate: string;
   createdAtStartDate: string;
   createdAtEndDate: string;
+  isLatestOnly: boolean;
 }
 
 export interface DynamicListResultFilterCriteria {

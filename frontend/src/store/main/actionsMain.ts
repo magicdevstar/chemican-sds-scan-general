@@ -11,6 +11,7 @@ import {
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestBody,
   GetCompanySdsesAsExcelRequestBody,
+  GetCompanySdsesCountRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -794,34 +795,14 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      sdsName?: string;
-      productName?: string;
-      revisedAtStartDate?: string;
-      revisedAtEndDate?: string;
-      createdAtStartDate?: string;
-      createdAtEndDate?: string;
-      statusIdList?: Array<number>;
-      userIdList?: Array<string>;
-      tagIdList?: Array<number>;
-      departmentIdList?: Array<string>;
-      keywordList?: Array<string>;
+      data: GetCompanySdsesCountRequestQuery;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
-        payload.sdsName,
-        payload.productName,
-        payload.revisedAtStartDate,
-        payload.revisedAtEndDate,
-        payload.createdAtStartDate,
-        payload.createdAtEndDate,
-        payload.keywordList,
-        payload.statusIdList,
-        payload.userIdList,
-        payload.tagIdList,
-        payload.departmentIdList
+        payload.data
       );
 
       return response;
