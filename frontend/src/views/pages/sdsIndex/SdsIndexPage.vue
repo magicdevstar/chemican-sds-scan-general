@@ -761,11 +761,11 @@ export default defineComponent({
       );
 
       await Promise.all([
-        await fetchCompanySdsesCount({
+        fetchCompanySdsesCount({
           companyId: store.state.main.company.uuid,
           keywordList: keywordList.value,
         }),
-        await fetchCompanySdses({
+        fetchCompanySdses({
           companyId: store.state.main.company.uuid,
           data: {
             limit: limit.value,
@@ -776,7 +776,7 @@ export default defineComponent({
           },
         }),
 
-        await fetchCompanySdsesCountWithCondition({
+        fetchCompanySdsesCountWithCondition({
           companyId: store.state.main.company.uuid,
           keywordList: keywordList.value,
           ...requestFilterParams,
@@ -812,10 +812,10 @@ export default defineComponent({
       isLoading.value = true;
 
       await Promise.all([
-        await getCompanyDepartments(),
-        await fetchDynamicLists(),
-        await fetchUploadUsers(),
-        await getCompanyTag(),
+        getCompanyDepartments(),
+        fetchDynamicLists(),
+        fetchUploadUsers(),
+        getCompanyTag(),
       ]);
 
       await fetchSdses();
