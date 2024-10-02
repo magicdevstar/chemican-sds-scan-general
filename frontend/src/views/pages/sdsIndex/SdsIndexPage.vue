@@ -459,11 +459,11 @@ export default defineComponent({
         await deleteCompanySdses({
           companyId: store.state.main.company.uuid,
           data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...convertFilterParamsToRequest(currentFilterParams.value),
           },
         });
 
@@ -727,11 +727,11 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...form,
+            ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...convertFilterParamsToRequest(currentFilterParams.value),
           },
         });
         if (res && res.data) {
@@ -771,18 +771,18 @@ export default defineComponent({
         fetchCompanySdses({
           companyId: store.state.main.company.uuid,
           data: {
+            ...requestFilterParams,
             limit: limit.value,
             page: page.value - 1,
             sortState: sortState.value,
             keywordList: keywordList.value,
-            ...requestFilterParams,
           },
         }),
 
         fetchCompanySdsesCountWithCondition({
+          ...requestFilterParams,
           companyId: store.state.main.company.uuid,
           keywordList: keywordList.value,
-          ...requestFilterParams,
         }),
       ]);
     };
