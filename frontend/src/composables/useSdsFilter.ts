@@ -116,8 +116,7 @@ export const useSdsFilter = (
   const userOptions = computed(() =>
     uploadUsers.value.map((user) => ({
       value: user.uuid,
-      title:
-        `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase(),
+      title: [user.last_name, user.middle_name, user.first_name].filter(text => Boolean(text)).join(' ').toLowerCase()
     }))
   );
 
