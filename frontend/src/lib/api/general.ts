@@ -267,7 +267,7 @@ export const generalApi = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    data: GetCompanySdsesCountRequestQuery,
+    data: GetCompanySdsesCountRequestQuery
   ) {
     const query = qs.stringify(data, { indices: false });
 
