@@ -1959,6 +1959,7 @@ def get_company_sdses_count(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+# TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
 def request_export(url: str, sds_uuid_list: Optional[List[str]]):
     res = requests.get(url, params=jsonable_encoder(
         {"sds_uuid_list": sds_uuid_list}))
@@ -1966,6 +1967,38 @@ def request_export(url: str, sds_uuid_list: Optional[List[str]]):
     return res
 
 
+# TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
+def request_export_normal_csv(
+    url: str,
+    user_first_name: str,
+    user_last_name: str,
+    user_email: str,
+    company_id: str,
+    company_name: str,
+    company_plan: str,
+    sds_uuid_list: List[str],
+    export_format: str,
+    character_code: str,
+):
+    res = requests.post(
+        url,
+        headers={"Content-Type": "application/json"},
+        json={
+            "userFirstName": user_first_name,
+            "userLastName": user_last_name,
+            "userEmail": user_email,
+            "companyId": company_id,
+            "companyName": company_name,
+            "companyPlan": company_plan,
+            "sdsIds": sds_uuid_list,
+            "exportFormat": export_format,
+            "characterCode": character_code,
+        },
+    )
+    return res
+
+
+# TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
 def request_export_create_simple(
     url: str,
     user_first_name: str,
@@ -2008,6 +2041,7 @@ async def get_sds_export(
     has_permission=Depends(deps.has_sds_export_permission),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
     export_type: str = Query(default=None),
+    export_format: Optional[str] = Query(default=None),
     character_code: Optional[str] = Query(default=None),
 
     # filter
@@ -2109,6 +2143,7 @@ async def get_sds_export(
                 content="Bad Request",
             )
 
+        # 通常エクスポート
         if export_type == "normal":
             background_tasks.add_task(
                 request_export,
@@ -2116,6 +2151,34 @@ async def get_sds_export(
                 to_export_sds_uuid_list,
             )
 
+        # 通常CSVエクスポート
+        elif export_type == "csv":
+            if export_format is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Export format is required for normal csv export type",
+                )
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for normal csv export type",
+                )
+
+            background_tasks.add_task(
+                request_export_normal_csv,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/normal-csv",
+                current_user.first_name,
+                current_user.last_name,
+                current_user.email,
+                company_id,
+                company.name,
+                PlanId(company.plan_id).to_string(),
+                sds_uuid_list,
+                export_format,
+                character_code,
+            )
+
+        # CREATE SIMPLEエクスポート
         elif export_type == "simple":
             if character_code is None:
                 return JSONResponse(
