@@ -286,6 +286,20 @@
               </v-select>
             </v-col>
           </v-row>
+          <v-row>
+            <v-col>
+              <v-checkbox
+                :value="formFilterParams.isLatestOnly"
+                @change="handleChangeInput('isLatestOnly', $event)"
+              >
+                <template #label>
+                  <div class="grey--text text--darken-4">
+                    同一判定された商品のSDSは最新版のみ表示する
+                  </div>
+                </template>
+              </v-checkbox>
+            </v-col>
+          </v-row>
         </v-card-text>
         <v-card-actions class="justify-end">
           <v-btn color="cancel" text @click="onClose">閉じる</v-btn>

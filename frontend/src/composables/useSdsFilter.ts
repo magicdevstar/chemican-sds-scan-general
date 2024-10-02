@@ -18,6 +18,7 @@ export type SdsesFilterParams = {
   revisedAtEndDate: string;
   createdAtStartDate: string;
   createdAtEndDate: string;
+  isLatestOnly: boolean;
 };
 
 export type SdsesFilterParamsKeys = keyof SdsesFilterParams;
@@ -39,6 +40,7 @@ const defaultValue: SdsesFilterParams = {
   revisedAtEndDate: '',
   createdAtStartDate: '',
   createdAtEndDate: '',
+  isLatestOnly: false,
 };
 
 const selectableStatusList = StatusId.getDropdownOptions();
@@ -62,6 +64,7 @@ export const convertFilterParamsToRequest = (
   user_id_list: filterParams.uploadUsers,
   department_id_list: filterParams.departmentUuids,
   tag_id_list: filterParams.tagIds,
+  is_latest_only: filterParams.isLatestOnly,
   //以下固定値
   has_product: true,
   has_section1: false,
@@ -116,7 +119,10 @@ export const useSdsFilter = (
   const userOptions = computed(() =>
     uploadUsers.value.map((user) => ({
       value: user.uuid,
-      title: [user.last_name, user.middle_name, user.first_name].filter(text => Boolean(text)).join(' ').toLowerCase()
+      title: [user.last_name, user.middle_name, user.first_name]
+        .filter((text) => Boolean(text))
+        .join(' ')
+        .toLowerCase(),
     }))
   );
 
@@ -156,7 +162,8 @@ export const useSdsFilter = (
         currentFilterParams.value.revisedAtStartDate ||
         currentFilterParams.value.revisedAtEndDate ||
         currentFilterParams.value.createdAtStartDate ||
-        currentFilterParams.value.createdAtEndDate
+        currentFilterParams.value.createdAtEndDate ||
+        currentFilterParams.value.isLatestOnly
     )
   );
 

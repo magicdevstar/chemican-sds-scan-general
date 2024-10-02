@@ -1188,8 +1188,10 @@ export default defineComponent({
 
       await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
-        statusIdList: statusIdList.value,
+        data: {
+          keyword_list: keywordList.value,
+          status_id_list: statusIdList.value,
+        },
       });
 
       isLoadingSdses.value = false;
@@ -1200,7 +1202,9 @@ export default defineComponent({
 
       await fetchCompanySdsesCount({
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
+        data: {
+          keyword_list: keywordList.value,
+        },
       });
 
       isLoadingSdses.value = false;
@@ -1296,8 +1300,10 @@ export default defineComponent({
     const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
         companyId: store.state.main.company.uuid,
-        keywordList: keywordList.value,
-        statusIdList: uploadingToCompletedStatusIdList.value,
+        data: {
+          keyword_list: keywordList.value,
+          status_id_list: uploadingToCompletedStatusIdList.value,
+        },
       });
       if (res) {
         uploadedTotal.value = res.data.total;

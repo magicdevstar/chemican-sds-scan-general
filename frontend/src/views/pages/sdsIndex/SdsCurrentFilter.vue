@@ -153,10 +153,26 @@
               small
               class="mr-2"
               @click:close="
-                handleDeleteFilterFromArrayParam('departmentUuids', departmentUuid)
+                handleDeleteFilterFromArrayParam(
+                  'departmentUuids',
+                  departmentUuid
+                )
               "
             >
               {{ getDepartmentName(departmentUuid) }}
+            </v-chip>
+          </div>
+          <div
+            v-if="currentFilterParams.isLatestOnly"
+            class="d-flex align-center justify-content-start mb-1"
+          >
+            <v-chip
+              close
+              small
+              class="mr-2"
+              @click:close="handleDeleteFilterParam('isLatestOnly')"
+            >
+              同一判定された商品のSDSは最新版のみ表示する
             </v-chip>
           </div>
         </div>

@@ -59,13 +59,30 @@
                 @change="handleChangeExportType"
               >
                 <v-radio value="normal" label="通常エクスポート"></v-radio>
+                <v-radio value="csv" label="通常CSVエクスポート"></v-radio>
                 <v-radio
+                  class="mt-2"
                   value="simple"
                   label="CREATE SIMPLEエクスポート"
                 ></v-radio>
               </v-radio-group>
             </div>
-            <div v-if="exportSdsesType === 'simple'">
+            <div v-if="exportSdsesType === 'csv'">
+              <p class="mb-0 font-weight-bold">エクスポート形式</p>
+              <v-radio-group
+                row
+                :value="exportSdsesFormat"
+                class="mt-0 d-flex ga-2"
+                @change="handleChangeExportFormat"
+              >
+                <v-radio value="sds" label="SDS単位"></v-radio>
+                <v-radio value="product" label="製品単位"></v-radio>
+                <v-radio value="chemical" label="化学物質単位"></v-radio>
+              </v-radio-group>
+            </div>
+            <div
+              v-if="exportSdsesType === 'csv' || exportSdsesType === 'simple'"
+            >
               <p class="mb-0 font-weight-bold">エクスポート文字コード</p>
               <v-radio-group
                 row
@@ -113,6 +130,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
+import axios from 'axios';
 
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -122,6 +140,7 @@ import {
   useSdsesExport,
   ExportSdsesTarget,
   ExportSdsesType,
+  ExportSdsesFormat,
   ExportSdsesCharacterCode,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
@@ -143,6 +162,7 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const {
   exportSdsesTarget,
   exportSdsesType,
+  exportSdsesFormat,
   exportSdsesCharacterCode,
   validateExportSdses,
   exportSdses,
@@ -154,13 +174,22 @@ const handleToggleDialog = () => {
 
 const handleCloseDialog = () => {
   isDialogOpen.value = false;
+  exportSdsesTarget.value = undefined;
+  exportSdsesType.value = undefined;
+  exportSdsesFormat.value = undefined;
+  exportSdsesCharacterCode.value = 'utf-8';
 };
 
 const handleChangeExportTarget = (value: ExportSdsesTarget): void => {
   exportSdsesTarget.value = value;
 };
+
 const handleChangeExportType = (value: ExportSdsesType): void => {
   exportSdsesType.value = value;
+};
+
+const handleChangeExportFormat = (value: ExportSdsesFormat): void => {
+  exportSdsesFormat.value = value;
 };
 
 const handleChangeExportCharacterCode = (
@@ -174,7 +203,7 @@ const handleSubmitExport = async () => {
 
   if (errorMessage) {
     commitAddNotification(store, {
-      content: 'エクスポート文字コードを指定してください',
+      content: errorMessage,
       color: 'error',
     });
     return;
@@ -194,8 +223,22 @@ const handleSubmitExport = async () => {
         color: 'success',
       });
     }
+  } catch (e) {
+    let errorMessage = 'サーバーでエラーが発生しました';
+    if (axios.isAxiosError(e) && e.response?.data.detail) {
+      errorMessage = e.response.data.detail;
+    } else if ((e as Error).message) {
+      errorMessage = (e as Error).message;
+    }
+
+    commitAddNotification(store, {
+      content: errorMessage,
+      color: 'error',
+    });
+    return;
   } finally {
     isExporting.value = false;
   }
+  handleCloseDialog();
 };
 </script>
