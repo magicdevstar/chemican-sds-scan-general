@@ -15,13 +15,10 @@ from app.models.company import Company
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import (
-    api_search_contact_by_email,
-    api_update_contact_properties,
-    api_update_contact_status,
-    create_new_contact,
-    update_contact_due_to_plan_change,
-)
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_properties,
+                                api_update_contact_status, create_new_contact,
+                                update_contact_due_to_plan_change)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentUserCreate
 from app.schemas.user import UserCreate, UserUpdate
@@ -420,6 +417,12 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
                     contact_id=contact_id,
                     properties=properties,
                 )
+
+            # TODO 関数名変更
+            if company.plan_id > 0:
+                life_cycle_stage = "customer"
+                update_contact_due_to_plan_change(contact_id, company.uuid, life_cycle_stage)
+
         else:
             contact = create_new_contact(
                 mail=email,
@@ -446,6 +449,12 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
                     contact = api_update_contact_status(
                         contact_id=contact_id, status="NEW"
                     )
+
+                # TODO 関数名変更
+                if company.plan_id > 0:
+                    life_cycle_stage = "customer"
+                    update_contact_due_to_plan_change(contact_id, company.uuid, life_cycle_stage)
+
     except:
         sendError(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
