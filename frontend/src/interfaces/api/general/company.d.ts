@@ -587,8 +587,7 @@ export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {
 }
 
 export interface GetCompanySdsesAsExcelRequestBody extends CompanySdsesFilter {
-  export_type: 'normal' | 'csv' | 'simple';
-  export_format: 'sds' | 'product' | 'chemical' | undefined;
+  export_type: 'normal' | 'simple';
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;
