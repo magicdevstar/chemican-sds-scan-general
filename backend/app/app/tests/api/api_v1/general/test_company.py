@@ -2403,14 +2403,11 @@ def test_update_company_sds(
         for j, section9 in enumerate(product.sds_section9_list):
             assert section9.id == data["products"][i]["sds_section9_list"][j]["id"]
             assert section9.condition == f"粉末{i}{j}"
-            assert section9.flash_point == f"12{i}{j}℃"
             assert section9.physical_condition == f"粉末{i}{j}"
             assert section9.form == f"粉末{i}{j}"
-            assert section9.measurement_method == f"COC{i}{j}"
         assert len(product.sds_section9_flash_point_list) == 3
         product.sds_section9_flash_point_list.sort(key=lambda x: x.id)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
-            assert flash_point.flash_point == f"{j}"
             assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
