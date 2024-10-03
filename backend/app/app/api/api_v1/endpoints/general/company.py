@@ -817,6 +817,7 @@ def update_company_sdses(
     has_section15: bool = Body(default=False),
     has_assistant_log_cannot_analysis: bool = Body(default=False),
     has_assistant_log_reconfirmation: bool = Body(default=False),
+    is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
         # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
@@ -871,6 +872,7 @@ def update_company_sdses(
                 has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
                 has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
                 is_order_by_desc=True,
+                is_latest_only=is_latest_only,
                 limit=None,
             )
         if not sdses:
@@ -994,6 +996,7 @@ def delete_company_sdses(
     has_section15: bool = Body(default=False),
     has_assistant_log_cannot_analysis: bool = Body(default=False),
     has_assistant_log_reconfirmation: bool = Body(default=False),
+    is_latest_only: bool = Body(default=False),
 ) -> Any:
     """
     Args:
@@ -1042,6 +1045,7 @@ def delete_company_sdses(
                 has_section15=has_section15,
                 has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
                 has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                is_latest_only=is_latest_only,
                 is_order_by_desc=True,
                 limit=None,
             )
@@ -1846,6 +1850,7 @@ def get_company_sdses(
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     has_assistant_log_reconfirmation: bool = Query(default=False),
+    is_latest_only: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
@@ -1888,6 +1893,7 @@ def get_company_sdses(
             has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
             has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
             is_order_by_desc=True,
+            is_latest_only=is_latest_only,
         )
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
@@ -1923,6 +1929,7 @@ def get_company_sdses_count(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
+    is_latest_only: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
@@ -1947,6 +1954,7 @@ def get_company_sdses_count(
             keyword_list=keyword_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
+            is_latest_only=is_latest_only,
         )
 
         res = jsonable_encoder({"total": count })
@@ -1959,6 +1967,7 @@ def get_company_sdses_count(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+# TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
 def request_export(url: str, sds_uuid_list: Optional[List[str]]):
     res = requests.get(url, params=jsonable_encoder(
         {"sds_uuid_list": sds_uuid_list}))
@@ -1966,6 +1975,38 @@ def request_export(url: str, sds_uuid_list: Optional[List[str]]):
     return res
 
 
+# TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
+def request_export_normal_csv(
+    url: str,
+    user_first_name: str,
+    user_last_name: str,
+    user_email: str,
+    company_id: str,
+    company_name: str,
+    company_plan: str,
+    sds_uuid_list: List[str],
+    export_format: str,
+    character_code: str,
+):
+    res = requests.post(
+        url,
+        headers={"Content-Type": "application/json"},
+        json={
+            "userFirstName": user_first_name,
+            "userLastName": user_last_name,
+            "userEmail": user_email,
+            "companyId": company_id,
+            "companyName": company_name,
+            "companyPlan": company_plan,
+            "sdsIds": sds_uuid_list,
+            "exportFormat": export_format,
+            "characterCode": character_code,
+        },
+    )
+    return res
+
+
+# TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
 def request_export_create_simple(
     url: str,
     user_first_name: str,
@@ -2008,6 +2049,7 @@ async def get_sds_export(
     has_permission=Depends(deps.has_sds_export_permission),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
     export_type: str = Query(default=None),
+    export_format: Optional[str] = Query(default=None),
     character_code: Optional[str] = Query(default=None),
 
     # filter
@@ -2039,6 +2081,7 @@ async def get_sds_export(
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     has_assistant_log_reconfirmation: bool = Query(default=False),
+    is_latest_only: bool = Query(default=False),
 ) -> Any:
     try:
         to_export_sds_uuid_list = []
@@ -2080,6 +2123,7 @@ async def get_sds_export(
                     has_section15=has_section15,
                     has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
                     has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                    is_latest_only=is_latest_only,
                     is_order_by_desc=True,
                     limit=None,
                 )
@@ -2109,6 +2153,7 @@ async def get_sds_export(
                 content="Bad Request",
             )
 
+        # 通常エクスポート
         if export_type == "normal":
             background_tasks.add_task(
                 request_export,
@@ -2116,6 +2161,34 @@ async def get_sds_export(
                 to_export_sds_uuid_list,
             )
 
+        # 通常CSVエクスポート
+        elif export_type == "csv":
+            if export_format is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Export format is required for normal csv export type",
+                )
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for normal csv export type",
+                )
+
+            background_tasks.add_task(
+                request_export_normal_csv,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/normal-csv",
+                current_user.first_name,
+                current_user.last_name,
+                current_user.email,
+                company_id,
+                company.name,
+                PlanId(company.plan_id).to_string(),
+                sds_uuid_list,
+                export_format,
+                character_code,
+            )
+
+        # CREATE SIMPLEエクスポート
         elif export_type == "simple":
             if character_code is None:
                 return JSONResponse(

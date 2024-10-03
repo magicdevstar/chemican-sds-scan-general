@@ -19,13 +19,70 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
-                        SdsType, User)
+                        SdsType)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import desc, func, or_
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
-from sqlalchemy.sql.expression import and_, case
+from sqlalchemy.sql.expression import and_, case, or_
 from sqlalchemy.sql import exists
 
+
+def get_latest_only_sds_ids(db: Session) -> set[int]:
+    # select and group SDS with versions sorted by revised
+    subquery = (
+        db.query(
+            Sds.id.label("id"),
+            func.rank().over(
+                partition_by=func.concat(
+                    Sds.company_id,
+                    SdsProduct.name,
+                    SdsSection1Manufacturer.name
+                ),
+                order_by=[Sds.revised_at.desc(), Sds.id.desc()]
+            ).label('sort'),
+        )
+        # only group entries with complete relationship and names
+        .filter(
+            and_(
+                SdsProduct.name != "",
+                SdsSection1Manufacturer.name != "",
+            )
+        )
+        .join(SdsProduct)
+        .join(SdsSection1Manufacturer)
+        .cte()
+    )
+
+    # filter latest which is sort == 1
+    ranked_sds_query = (
+        db.query(
+            subquery.c.id,
+        )
+        .filter(subquery.c.sort == 1)
+    )
+
+    # select SDS with no product/manufacturer or empty product/manufacturer name
+    # no grouping parameters (product name and manufacturer name)
+    no_product_sds_query = (
+        db.query(
+            Sds.id.label("id"),
+        )
+        .outerjoin(SdsProduct)
+        .outerjoin(SdsSection1Manufacturer)
+        .filter(
+            or_(
+                SdsProduct.id.is_(None),
+                SdsProduct.name == "",
+                SdsSection1Manufacturer.id.is_(None),
+                SdsSection1Manufacturer.name == "",
+            )
+        )
+    )
+
+    return set(
+        x.id for x in ranked_sds_query
+        .union(no_product_sds_query)
+    )
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(
@@ -248,6 +305,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
+        is_latest_only: bool = False,
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
@@ -259,6 +317,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+
+        if (is_latest_only):
+            no_same_name_ids = get_latest_only_sds_ids(db)
+            subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
 
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
@@ -318,7 +380,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_at <= created_at_end_date)
 
         if tag_id_list:
-            subquery = subquery.filter(exists().where(SdsTag.sds_id == Sds.uuid).where(SdsTag.tag_id.in_(tag_id_list)))
+            subquery = subquery.filter(
+                exists()
+                .where(
+                    SdsTag.sds_id == Sds.uuid
+                ).where(
+                    SdsTag.tag_id.in_(tag_id_list)
+                )
+            )
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -327,7 +396,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.deleted_at.is_(None))
 
         if len(department_id_list) > 0:
-            subquery = subquery.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
+            subquery = subquery.filter(
+                exists()
+                .where(
+                    SdsDepartment.sds_id == Sds.uuid
+                )
+                .where(
+                    SdsDepartment.department_id.in_(department_id_list)
+                )
+            )
 
         order_conditions = []
 
@@ -614,6 +691,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
+        is_latest_only: bool = False,
     ) -> List[Sds]:
         query = (
             db.query(Sds)
@@ -624,6 +702,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+        if (is_latest_only):
+            no_same_name_ids = get_latest_only_sds_ids(db)
+            query = query.filter(Sds.id.in_(no_same_name_ids))
 
         if user_id_list:
             query = query.filter(Sds.created_by.in_(user_id_list))
@@ -682,12 +763,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if created_at_end_date:
             created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
             query = query.filter(Sds.created_at <= created_at_end_date)
-            
-        if tag_id_list:
-            query = query.filter(exists().where(SdsTag.sds_id == Sds.uuid).where(SdsTag.tag_id.in_(tag_id_list)))
 
-        if department_id_list:
-            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
+        if tag_id_list:
+            query = query.filter(
+                exists()
+                .where(
+                    SdsTag.sds_id == Sds.uuid
+                ).where(
+                    SdsTag.tag_id.in_(tag_id_list)
+                )
+            )
+
+        if len(department_id_list) > 0:
+            query = query.filter(
+                exists()
+                .where(
+                    SdsDepartment.sds_id == Sds.uuid
+                )
+                .where(
+                    SdsDepartment.department_id.in_(department_id_list)
+                )
+            )
 
         if company_id:
             query = query.filter(Sds.company_id == company_id)
