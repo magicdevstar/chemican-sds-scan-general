@@ -380,7 +380,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.created_at <= created_at_end_date)
 
         if tag_id_list:
-            subquery = subquery.filter(exists().where(SdsTag.sds_id == Sds.uuid).where(SdsTag.tag_id.in_(tag_id_list)))
+            subquery = subquery.filter(
+                exists()
+                .where(
+                    SdsTag.sds_id == Sds.uuid
+                ).where(
+                    SdsTag.tag_id.in_(tag_id_list)
+                )
+            )
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -389,7 +396,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.deleted_at.is_(None))
 
         if len(department_id_list) > 0:
-            subquery = subquery.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
+            subquery = subquery.filter(
+                exists()
+                .where(
+                    SdsDepartment.sds_id == Sds.uuid
+                )
+                .where(
+                    SdsDepartment.department_id.in_(department_id_list)
+                )
+            )
 
         order_conditions = []
 
@@ -748,12 +763,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if created_at_end_date:
             created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
             query = query.filter(Sds.created_at <= created_at_end_date)
-            
-        if tag_id_list:
-            query = query.filter(exists().where(SdsTag.sds_id == Sds.uuid).where(SdsTag.tag_id.in_(tag_id_list)))
 
-        if department_id_list:
-            query = query.join(SdsDepartment, and_(SdsDepartment.sds_id == Sds.uuid, SdsDepartment.department_id.in_(department_id_list)))
+        if tag_id_list:
+            query = query.filter(
+                exists()
+                .where(
+                    SdsTag.sds_id == Sds.uuid
+                ).where(
+                    SdsTag.tag_id.in_(tag_id_list)
+                )
+            )
+
+        if len(department_id_list) > 0:
+            query = query.filter(
+                exists()
+                .where(
+                    SdsDepartment.sds_id == Sds.uuid
+                )
+                .where(
+                    SdsDepartment.department_id.in_(department_id_list)
+                )
+            )
 
         if company_id:
             query = query.filter(Sds.company_id == company_id)
