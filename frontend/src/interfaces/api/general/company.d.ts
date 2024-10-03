@@ -442,10 +442,8 @@ export interface UpdateCompanySdsRequestBody {
       sds_id: string;
       sds_product_id: number;
       condition: string;
-      flash_point: string;
       physical_condition: string;
       form: string;
-      measurement_method: string;
       deleted_at: string | null;
     }>;
     sds_section9_flash_point_list: Array<{
@@ -456,7 +454,6 @@ export interface UpdateCompanySdsRequestBody {
       flash_point_max: number;
       flash_point_inequality_sign: number;
       unit_id: number;
-      flash_point: string;
       measurement_method: string;
       note: string;
       created_at: string;
@@ -471,7 +468,6 @@ export interface UpdateCompanySdsRequestBody {
       boiling_point_max: number;
       boiling_point_inequality_sign: number;
       unit_id: number;
-      boiling_point: string;
       measurement_method: string;
       note: string;
       created_at: string;

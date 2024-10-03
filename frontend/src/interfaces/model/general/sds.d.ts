@@ -303,8 +303,6 @@ export interface SdsSection9 {
   condition: string;
   form: string;
   physical_condition: string;
-  flash_point: string;
-  measurement_method: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -318,7 +316,6 @@ export interface SdsSection9FlashPoint {
   flash_point_max: number;
   flash_point_inequality_sign: number;
   unit_id: number;
-  flash_point: string;
   measurement_method: string;
   note: string;
   created_at: string;
@@ -334,7 +331,6 @@ export interface SdsSection9BoilingPoint {
   boiling_point_max: number;
   boiling_point_inequality_sign: number;
   unit_id: number;
-  boiling_point: string;
   measurement_method: string;
   note: string;
   created_at: string;
