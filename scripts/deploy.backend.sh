@@ -31,8 +31,16 @@ elif [ "$1" = "stg" ]; then
   LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=stg-general-sds-ocr")
   gcloud run services update-traffic stg-general-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
   echo "トラフィックを最新版のrevisionに向けました"
+elif [ "$1" = "dev" ]; then
+  gcloud builds submit --tag us-central1-docker.pkg.dev/sds-scan/cloud-run-source-deploy/dev-general-sds-ocr
+  echo "backendをDEV環境にデプロイしています"
+  gcloud run deploy dev-general-sds-ocr --image=us-central1-docker.pkg.dev/sds-scan/cloud-run-source-deploy/dev-general-sds-ocr --region us-central1 --platform managed
+  echo "backendがDEV環境にデプロイされました"
+  LATEST_REVISION=$(gcloud run services list --platform managed --region us-central1 --format="value(status.latestCreatedRevisionName)" --filter="metadata.name=dev-general-sds-ocr")
+  gcloud run services update-traffic dev-general-sds-ocr --platform managed --region us-central1 --to-revisions=${LATEST_REVISION}=100
+  echo "トラフィックを最新版のrevisionに向けました"
 else
-  echo "第一引数にはprodかstgを指定してください"
+  echo "第一引数にはprodかstgかdevを指定してください"
 fi
 
 cd ../../
