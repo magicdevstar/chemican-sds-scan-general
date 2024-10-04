@@ -21,7 +21,7 @@ jobs:
           echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
 
           # 空文字を設定
-          echo "VUE_APP_SERVER_DOMAIN=" >> $GITHUB_ENV
+          echo "VUE_APP_BACKEND_API_URL=" >> $GITHUB_ENV
           echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=" >> $GITHUB_ENV
           echo "VUE_APP_SITE_KEY=" >> $GITHUB_ENV
 
