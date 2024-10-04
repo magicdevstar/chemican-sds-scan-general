@@ -753,10 +753,16 @@ export const actionsMain = {
   async actionGetCompanySdsesAsExcel(
     context: MainContext,
     payload: {
-      companyId;
+      companyId: string;
       data: GetCompanySdsesAsExcelRequestBody;
     }
   ) {
+    if (payload.data.export_type === 'csv') {
+      if (!payload.data.export_format) {
+        throw new Error('エクスポート単位が設定されていません');
+      }
+    }
+
     try {
       const response = await generalApi.getCompanySdsesExport(
         context.state.token,
