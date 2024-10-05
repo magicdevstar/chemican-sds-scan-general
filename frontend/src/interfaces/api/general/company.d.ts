@@ -577,6 +577,7 @@ export interface CompanySdsesFilter {
   has_section15: boolean;
   has_assistant_log_cannot_analysis: boolean;
   has_assistant_log_reconfirmation: boolean;
+  is_latest_only: boolean;
 }
 
 export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {
@@ -590,4 +591,19 @@ export interface GetCompanySdsesAsExcelRequestBody extends CompanySdsesFilter {
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;
+}
+
+export interface GetCompanySdsesCountRequestQuery {
+  sds_name?: string;
+  product_name?: string;
+  revised_at_start_date?: string;
+  revised_at_end_date?: string;
+  created_at_start_date?: string;
+  created_at_end_date?: string;
+  keyword_list?: Array<string>;
+  status_id_list?: Array<number>;
+  user_id_list?: Array<string>;
+  tagItag_id_listist?: Array<number>;
+  department_id_list?: Array<string>;
+  is_latest_only: boolean;
 }

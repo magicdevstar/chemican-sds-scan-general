@@ -78,16 +78,20 @@ export const useDynamicListComposable = () => {
     }
     const law = LawId.fromId(id);
     if (mode === 'long') {
-      return law.textJp.includes(' ; ')
-        ? law.textJp.split(' ; ')[0]
-        : law.textJp;
+      return law.textCheckListRequest.includes(' ; ')
+        ? law.textCheckListRequest.split(' ; ')[0]
+        : law.textCheckListRequest;
     }
     if (mode === 'full') {
-      return law.textJp.includes(' ; ')
-        ? `${law.textJp.split(' ; ')[0]}（${law.textJp.split(' ; ')[1]}）`
-        : law.textJp;
+      return law.textCheckListRequest.includes(' ; ')
+        ? `${law.textCheckListRequest.split(' ; ')[0]}（${
+            law.textCheckListRequest.split(' ; ')[1]
+          }）`
+        : law.textCheckListRequest;
     }
-    return law.textJp.includes(' ; ') ? law.textJp.split(' ; ')[1] : law.textJp;
+    return law.textCheckListRequest.includes(' ; ')
+      ? law.textCheckListRequest.split(' ; ')[1]
+      : law.textCheckListRequest;
   };
 
   const getRegulationText = (
@@ -105,13 +109,13 @@ export const useDynamicListComposable = () => {
     }
     const regulation = RegulationId.fromId(id);
     if (!isShortName) {
-      return regulation.textJp.includes(' ; ')
-        ? regulation.textJp.split(' ; ')[0]
-        : regulation.textJp;
+      return regulation.textCheckListRequest.includes(' ; ')
+        ? regulation.textCheckListRequest.split(' ; ')[0]
+        : regulation.textCheckListRequest;
     }
-    return regulation.textJp.includes(' ; ')
-      ? regulation.textJp.split(' ; ')[1]
-      : regulation.textJp;
+    return regulation.textCheckListRequest.includes(' ; ')
+      ? regulation.textCheckListRequest.split(' ; ')[1]
+      : regulation.textCheckListRequest;
   };
 
   const joinLawRegulationText = (lawText: string, regulationText: string) => {

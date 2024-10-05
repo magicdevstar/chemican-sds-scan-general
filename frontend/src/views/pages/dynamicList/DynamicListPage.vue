@@ -151,8 +151,10 @@ const updateSelectedDynamicLists = (lists: DynamicList[]) => {
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
-    keywordList: [],
-    statusIdList: uploadingToCompletedStatusIdList.value,
+    data: {
+      keyword_list: [],
+      status_id_list: uploadingToCompletedStatusIdList.value,
+    },
   });
   if (res) {
     uploadedTotal.value = res.data.total;
