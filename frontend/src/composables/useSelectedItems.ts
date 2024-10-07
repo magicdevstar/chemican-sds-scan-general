@@ -75,9 +75,7 @@ export const useSelectedItemsComposable = <T>(
   const toggleAllSelectedItems = (checked: boolean) => {
     if (checked) {
       selectedItems.value = Array.from(
-        new Set(
-          _.uniqBy([...selectedItems.value, ...items], 'id')
-        )
+        new Set(_.uniqBy([...selectedItems.value, ...items], 'id'))
       );
     } else {
       const excludedUuids = selectedItems.value.filter(
@@ -86,7 +84,6 @@ export const useSelectedItemsComposable = <T>(
 
       selectedItems.value = excludedUuids;
     }
-
   };
 
   const toggleWholeSelectedItems = (checked: boolean) => {
