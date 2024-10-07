@@ -152,13 +152,13 @@ const props = defineProps<{
   selectedSdses: Sds[];
   getSdsesFilter: () => CompanySdsesFilter;
   isSelectedWholeSdses: {
-    type: boolean,
-    default: false,
-  },
+    type: boolean;
+    default: false;
+  };
   total: {
-    type: number,
-    default: 0,
-  },
+    type: number;
+    default: 0;
+  };
 }>();
 
 const isDialogOpen = ref<boolean>(false);
