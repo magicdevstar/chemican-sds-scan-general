@@ -44,6 +44,8 @@
           <ExportSdses
             :selected-sdses="selectedSdses"
             :get-sdses-filter="getSdsesFilter"
+            :is-selected-whole-sdses="isSelectedWholeSdses"
+            :total="total"
           />
         </div>
 
