@@ -4,6 +4,7 @@
  */
 
 import { Ref, ref, watchEffect } from 'vue';
+import _ from 'lodash';
 
 type UseSelectedItemsComposable<T> = [
   Ref<T[]>,
@@ -74,7 +75,7 @@ export const useSelectedItemsComposable = <T>(
   const toggleAllSelectedItems = (checked: boolean) => {
     if (checked) {
       selectedItems.value = Array.from(
-        new Set([...selectedItems.value, ...items])
+        new Set(_.uniqBy([...selectedItems.value, ...items], 'id'))
       );
     } else {
       const excludedUuids = selectedItems.value.filter(

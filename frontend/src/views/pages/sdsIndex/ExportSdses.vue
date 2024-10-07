@@ -45,7 +45,9 @@
                   :disabled="selectedSdses.length === 0"
                 >
                   <template #label>
-                    選択した{{ selectedSdses.length }}件のSDS
+                    選択した{{
+                      isSelectedWholeSdses ? total : selectedSdses.length
+                    }}件のSDS
                   </template></v-radio
                 >
               </v-radio-group>
@@ -149,6 +151,14 @@ import axios from 'axios';
 const props = defineProps<{
   selectedSdses: Sds[];
   getSdsesFilter: () => CompanySdsesFilter;
+  isSelectedWholeSdses: {
+    type: boolean;
+    default: false;
+  };
+  total: {
+    type: number;
+    default: 0;
+  };
 }>();
 
 const isDialogOpen = ref<boolean>(false);
