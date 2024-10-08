@@ -15,20 +15,6 @@ jobs:
       # コードのチェックアウト
       - uses: actions/checkout@v4
 
-      # リリース情報の取得と条件チェック
-      - id: get_release_info_and_check
-        run: |
-          # GITHUB_REFからブランチ名を抽出
-          BRANCH_NAME=${GITHUB_REF#refs/heads/}
-          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
-          # ブランチがrelease/で始まるか確認
-          if [[ "$BRANCH_NAME" =~ ^release ]]; then
-            echo "このブランチはリリースブランチです。デプロイを開始します。"
-          else
-            echo "このブランチはリリースブランチではありません。"
-            exit 1
-          fi
-
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
         id: auth_slack_webhook
