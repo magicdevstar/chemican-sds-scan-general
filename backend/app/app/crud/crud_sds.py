@@ -27,7 +27,7 @@ from sqlalchemy.sql.expression import and_, case, or_
 from sqlalchemy.sql import exists
 
 
-def get_latest_only_sds_ids(db: Session) -> set[int]:
+def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
     # select and group SDS with versions sorted by revised
     subquery = (
         db.query(
@@ -43,6 +43,7 @@ def get_latest_only_sds_ids(db: Session) -> set[int]:
         )
         # only group entries with complete relationship and names
         .filter(
+            Sds.company_id == company_id,
             and_(
                 SdsProduct.name != "",
                 SdsSection1Manufacturer.name != "",
@@ -70,6 +71,7 @@ def get_latest_only_sds_ids(db: Session) -> set[int]:
         .outerjoin(SdsProduct)
         .outerjoin(SdsSection1Manufacturer)
         .filter(
+            Sds.company_id == company_id,
             or_(
                 SdsProduct.id.is_(None),
                 SdsProduct.name == "",
@@ -79,10 +81,7 @@ def get_latest_only_sds_ids(db: Session) -> set[int]:
         )
     )
 
-    return set(
-        x.id for x in ranked_sds_query
-        .union(no_product_sds_query)
-    )
+    return ranked_sds_query.union(no_product_sds_query).subquery()
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(
@@ -319,7 +318,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
         if (is_latest_only):
-            no_same_name_ids = get_latest_only_sds_ids(db)
+            no_same_name_ids = get_latest_only_sds_ids(db, company_id)
             subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
 
         if len(user_id_list) > 0:
@@ -703,7 +702,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.status_id.in_(status_id_list))
         )
         if (is_latest_only):
-            no_same_name_ids = get_latest_only_sds_ids(db)
+            no_same_name_ids = get_latest_only_sds_ids(db, company_id)
             query = query.filter(Sds.id.in_(no_same_name_ids))
 
         if user_id_list:
