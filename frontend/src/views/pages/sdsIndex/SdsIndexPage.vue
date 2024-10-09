@@ -189,6 +189,22 @@
                   </v-chip>
                 </div>
                 <div
+                  v-if="filterCriteria.departments.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(department, index) in filterCriteria.departments"
+                    :key="`department-${index}`"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeDepartmentId(department.uuid)"
+                  >
+                    {{ department.name }}
+                  </v-chip>
+                </div>
+                <div
                   v-if="filterCriteria.isLatestOnly"
                   class="d-flex align-center justify-content-start mb-1"
                 >
@@ -538,6 +554,7 @@
           :sort-state="sortState"
           :toggle-sort="toggleSort"
           :on-click-product-name="onClickProductName"
+          :on-click-department="onClickDepartment"
           :on-click-tag="onClickTag"
           :on-click-status="onClickStatus"
           :items-per-page.sync="limit"
@@ -819,6 +836,17 @@ export default defineComponent({
     const onClickProductName = (name: string): void => {
       filterCriteria.value.productName = name;
       applyFilters();
+    };
+
+    const onClickDepartment = (department: Department): void => {
+      if (
+        !filterCriteria.value.departments.some(
+          (item: Department) => item.uuid === department.uuid
+        )
+      ) {
+        filterCriteria.value.departments.push(department);
+        applyFilters();
+      }
     };
 
     const onClickTag = (tag: TagResponse): void => {
@@ -1747,6 +1775,7 @@ export default defineComponent({
       departmentsLabel,
       saveDate,
       onClickProductName,
+      onClickDepartment,
       onClickTag,
       onClickStatus,
       companyDepartments,
