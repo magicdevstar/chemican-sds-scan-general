@@ -934,7 +934,7 @@ export default defineComponent({
     const deleteCompanySds = async (uuidList: Array<string>): Promise<void> => {
       const res = await dispatchDeleteCompanySdses(store, {
         companyId: store.state.main.company.uuid,
-        form: {
+        data: {
           sds_uuid_list: uuidList,
         },
       });

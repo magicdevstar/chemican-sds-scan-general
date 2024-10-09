@@ -35,6 +35,8 @@
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
             :current-filter-params="formFilterParams"
+            :is-selected-whole-sdses="isSelectedWholeSdses"
+            :total="total"
           />
         </div>
 

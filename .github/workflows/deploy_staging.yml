@@ -15,20 +15,6 @@ jobs:
       # コードのチェックアウト
       - uses: actions/checkout@v4
 
-      # リリース情報の取得と条件チェック
-      - id: get_release_info_and_check
-        run: |
-          # GITHUB_REFからブランチ名を抽出
-          BRANCH_NAME=${GITHUB_REF#refs/heads/}
-          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
-          # ブランチがrelease/で始まるか確認
-          if [[ "$BRANCH_NAME" =~ ^release ]]; then
-            echo "このブランチはリリースブランチです。デプロイを開始します。"
-          else
-            echo "このブランチはリリースブランチではありません。"
-            exit 1
-          fi
-
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
         id: auth_slack_webhook
@@ -65,7 +51,7 @@ jobs:
 
       # Node.jsのセットアップ（Netlify CLI用）
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '18'
 
@@ -82,8 +68,8 @@ jobs:
           echo "VUE_APP_CONTACT_PAGE=https://goodmoneyger.zendesk.com/hc/ja/requests/new" >> $GITHUB_ENV
 
           # Secret Managerから取得
-          VUE_APP_SERVER_DOMAIN=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_DOMAIN')
-          echo "VUE_APP_SERVER_DOMAIN=${VUE_APP_SERVER_DOMAIN}" >> $GITHUB_ENV
+          VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_URL')
+          echo "VUE_APP_BACKEND_API_URL=${VUE_APP_BACKEND_API_URL}" >> $GITHUB_ENV
 
           VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
           echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV

@@ -45,7 +45,9 @@
                   :disabled="selectedSdses.length === 0"
                 >
                   <template #label>
-                    選択した{{ selectedSdses.length }}件のSDS
+                    選択した{{
+                      isSelectedWholeSdses ? total : selectedSdses.length
+                    }}件のSDS
                   </template></v-radio
                 >
               </v-radio-group>
@@ -153,6 +155,8 @@ const props = defineProps<{
   selectedSdses: Sds[];
   keywordList: string[];
   currentFilterParams: SdsesFilterParams;
+  isSelectedWholeSdses: boolean;
+  total?: number;
 }>();
 
 const isDialogOpen = ref<boolean>(false);
