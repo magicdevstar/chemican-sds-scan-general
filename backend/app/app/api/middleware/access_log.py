@@ -1,123 +1,109 @@
 import time
-import io
-
-from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
+from contextlib import asynccontextmanager
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastavro.validation import validate
-from gcloud.aio.pubsub import PubsubMessage, PublisherClient
-import asyncio
-import aiohttp
-import fastavro
-
 from app.api.middleware.access_log_schema import schema
+import asyncio
+from gcloud.aio.pubsub import PubsubMessage, PublisherClient
+import aiohttp
+from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 
-BATCH_SIZE = 100
-BATCH_INTERVAL = 3
-SHUTDOWN_TIMEOUT = 10
 
-queue = asyncio.Queue()
-session = aiohttp.ClientSession()
-pubsub_client = PublisherClient(session=session)
-topic = pubsub_client.topic_path('TODO', 'TODO')
+BATCH_SIZE = settings.ACCESS_LOG_BATCH_SIZE
+BATCH_INTERVAL = settings.ACCESS_LOG_BATCH_INTERVAL
+SHUTDOWN_TIMEOUT = settings.ACCESS_LOG_SHUTDOWN_TIMEOUT
+PROJECT_ID = settings.PROJECT_NAME
+PUBSUB_TOPIC_ID = settings.ACCESS_LOG_PUBSUB_TOPIC_ID
+
+cloud_logger = CloudLogger()
+queue: asyncio.Queue = asyncio.Queue()
+shutdown_event = asyncio.Event()
 
 
 class AccessLogMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app):
+        super().__init__(app)
+
     async def dispatch(self, request: Request, call_next) -> Response:
         start_time = time.time()
         response: Response = await call_next(request)
 
-        process_time = int((time.time() - start_time) *
-                           1_000_000)  # Convert to microseconds
+        process_time = int((time.time() - start_time) * 1_000_000)  # microsec
         request_size = request.headers.get("content-length")
         response_size = response.headers.get("content-length")
+        route = request.scope['root_path'] + request.scope['route'].path
 
-        # Build the access log entry
         log_entry = {
-            u"timestamp": int(time.time() * 1_000_000),
-            u"id": None,
-            u"traceId": None,
-            u"ip": request.client.host,
-            u"userAgent": request.headers.get("user-agent"),
-            u"method": request.method,
-            u"path": request.url.path,
-            u"query": request.url.query,
-            u"status": response.status_code,
-            u"duration": process_time,
-            u"requestSize": int(request_size) if request_size else None,
-            u"responseSize": int(response_size) if response_size else None,
+            "timestamp": int(time.time() * 1_000_000),
+            "id": None,
+            "traceId": None,
+            "ip": request.client.host,
+            "userAgent": request.headers.get("user-agent"),
+            "method": request.method,
+            "route": route if route else None,
+            "path": request.url.path,
+            "query": str(request.query_params),
+            "status": response.status_code,
+            "duration": process_time,
+            "requestSize": int(request_size) if request_size else None,
+            "responseSize": int(response_size) if response_size else None,
         }
-        if not validate(log_entry, schema):
-            return response
 
-        # Serialize to Avro
-        serialized_data = self.serialize_avro(log_entry, schema)
-        await queue.put(serialized_data)
+        if validate(log_entry, schema):
+            await queue.put(log_entry)
+        else:
+            cloud_logger.error("Log entry validation failed")
 
         return response
 
-    def serialize_avro(self, record, schema):
-        bytes_writer = io.BytesIO()
-        fastavro.schemaless_writer(bytes_writer, schema, record)
-        return bytes_writer.getvalue()
+
+async def start_log_processing():
+    task = asyncio.create_task(log_batch_processor())
+    return task
 
 
-async def process_logs():
-    batch = []
-    while True:
-        try:
-            log_data = await asyncio.wait_for(
-                queue.get(), timeout=BATCH_INTERVAL,
-            )
-            batch.append(log_data)
-            queue.task_done()
-
-            if len(batch) >= BATCH_SIZE:
-                await publish_to_pubsub(batch)
-                batch = []
-        except asyncio.TimeoutError:
-            if batch:
-                await publish_to_pubsub(batch)
-                batch = []
-        except asyncio.CancelledError:
-            if batch:
-                await publish_to_pubsub(batch)
-            break
+async def log_batch_processor():
+    async with aiohttp.ClientSession() as session:
+        pubsub_client = PublisherClient(session=session)
+        topic = pubsub_client.topic_path(PROJECT_ID, PUBSUB_TOPIC_ID)
+        while not shutdown_event.is_set() or not queue.empty():
+            try:
+                # batch processing of queued logs
+                batch_size = min(queue.qsize(), BATCH_SIZE)
+                batch = [
+                    PubsubMessage(await queue.get()) for _ in range(batch_size)
+                ]
+                if batch:
+                    await topic.publish(batch)
+                await asyncio.sleep(BATCH_INTERVAL)
+            except Exception as e:
+                cloud_logger.error(f"Error in log batch processor: {e}")
 
 
-async def publish_to_pubsub(data):
-    messages = [
-        PubsubMessage(x) for x in data
-    ]
-    await asyncio.sleep(3)
-    print("fin sleep", len(messages))
-    # await pubsub_client.publish(topic, messages)
+async def shutdown_processing(task):
+    shutdown_event.set()
+    try:
+        await asyncio.wait_for(task, SHUTDOWN_TIMEOUT)
+    except asyncio.TimeoutError:
+        cloud_logger.error(
+            "api/middleware/access_log: Shutdown timeout reached")
+
+    while not queue.empty():
+        cloud_logger.info(
+            "api/middleware/access_log: Processing remaining log entries before shutdown...")
+        await log_batch_processor()
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    asyncio.create_task(process_logs())
-    yield
-    await shutdown()
-
-
-async def get_remaining_tasks_from_queue(queue: asyncio.Queue) -> list:
-    remaining_tasks = []
-    while not queue.empty():
-        task = await queue.get()
-        remaining_tasks.append(task)
-        queue.task_done()
-    return remaining_tasks
-
-
-async def shutdown(wait_time: int = SHUTDOWN_TIMEOUT):
+async def lifespan(_: FastAPI):
+    task = None
     try:
-        await asyncio.wait_for(queue.join(), timeout=SHUTDOWN_TIMEOUT)
-    except asyncio.TimeoutError:
-        pending_tasks = await get_remaining_tasks_from_queue(queue)
-        if pending_tasks:
-            for task in pending_tasks:
-                task.cancel()
-            await asyncio.gather(*pending_tasks, return_exceptions=True)
-    # session.close()
-    await pubsub_client.close()
+        task = asyncio.create_task(start_log_processing())
+        yield
+    except Exception as e:
+        cloud_logger.log("error", f"Error in lifespan context: {e}")
+    finally:
+        if task:
+            await shutdown_processing(task)

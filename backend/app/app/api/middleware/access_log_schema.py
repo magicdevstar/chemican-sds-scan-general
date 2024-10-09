@@ -49,6 +49,13 @@ schema = {
             ]
         },
         {
+            "name": "route",
+            "type": [
+                "null",
+                "string"
+            ]
+        },
+        {
             "name": "path",
             "type": [
                 "null",

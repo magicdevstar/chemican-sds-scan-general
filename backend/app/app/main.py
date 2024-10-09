@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.api_v1.api import api_router
-from app.api.middleware import AccessLogMiddleware
+from app.api.middleware.access_log import AccessLogMiddleware
 from app.core.config import settings
 
 from app.utils.i18n_middleware import I18nMiddleware
