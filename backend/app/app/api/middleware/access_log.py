@@ -54,7 +54,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         if validate(log_entry, schema):
             await queue.put(log_entry)
         else:
-            cloud_logger.error("Log entry validation failed")
+            cloud_logger.log("error", "Log entry validation failed")
 
         return response
 
@@ -76,10 +76,10 @@ async def log_batch_processor():
                     PubsubMessage(await queue.get()) for _ in range(batch_size)
                 ]
                 if batch:
-                    await topic.publish(batch)
+                    await pubsub_client.publish(topic, batch)
                 await asyncio.sleep(BATCH_INTERVAL)
             except Exception as e:
-                cloud_logger.error(f"Error in log batch processor: {e}")
+                cloud_logger.log("error", f"Error in log batch processor: {e}")
 
 
 async def shutdown_processing(task):
@@ -87,12 +87,16 @@ async def shutdown_processing(task):
     try:
         await asyncio.wait_for(task, SHUTDOWN_TIMEOUT)
     except asyncio.TimeoutError:
-        cloud_logger.error(
-            "api/middleware/access_log: Shutdown timeout reached")
+        cloud_logger.log(
+            "error",
+            "api/middleware/access_log: Shutdown timeout reached",
+        )
 
     while not queue.empty():
-        cloud_logger.info(
-            "api/middleware/access_log: Processing remaining log entries before shutdown...")
+        cloud_logger.log(
+            "info",
+            "api/middleware/access_log: Processing remaining log entries before shutdown...",
+        )
         await log_batch_processor()
 
 
