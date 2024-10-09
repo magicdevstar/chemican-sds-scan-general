@@ -12,7 +12,6 @@
     </div>
 
     <v-form ref="form" v-model="isValidForm" @input="tagAddForm">
-      <p class="mb-0">タグ名</p>
       <v-text-field
         :value="formData.name"
         :rules="[required]"
