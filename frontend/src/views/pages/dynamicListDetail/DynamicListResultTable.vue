@@ -178,9 +178,16 @@
         </div>
       </template>
       <template #[`item.departments`]="{ item }">
-        <div>
-          {{ getJoinedDepartmentName(item.departments) }}
-        </div>
+        <v-chip
+          v-for="(department, index) in item.departments"
+          :key="index"
+          label
+          small
+          class="my-1"
+          @click="onClickDepartment(department)"
+        >
+          {{ department.name }}
+        </v-chip>
       </template>
       <template #[`item.tags`]="{ item }">
         <div>
@@ -280,6 +287,10 @@ const props = defineProps({
   },
   onClickProductName: {
     type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickDepartment: {
+    type: Function as PropType<(departmentId: number) => void>,
     required: true,
   },
   onClickTag: {
