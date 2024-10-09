@@ -508,7 +508,7 @@
                       </v-select>
                     </v-col>
                   </v-row>
-                  <!-- <v-row>
+                  <v-row>
                     <v-col>
                       <v-checkbox v-model="tempfilterCriteria.isLatestOnly">
                         <template #label>
@@ -518,7 +518,7 @@
                         </template>
                       </v-checkbox>
                     </v-col>
-                  </v-row> -->
+                  </v-row>
                 </v-card-text>
                 <v-card-actions class="justify-end">
                   <v-btn color="cancel" text @click="cancelFilters"
