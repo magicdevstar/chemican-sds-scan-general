@@ -28,4 +28,4 @@ echo "■    ■■          ■■■■■■■■    ■■  ■■■■   
 echo "■                                                      ■"
 echo "■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■"
 
-exec uvicorn app.main:app --reload
+exec uvicorn app.main:app --host 0.0.0.0 --reload
