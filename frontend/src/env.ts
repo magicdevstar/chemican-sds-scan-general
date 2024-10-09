@@ -1,5 +1,2 @@
-export let apiUrl = `https://${process.env.VUE_APP_SERVER_DOMAIN}`;
-if (process.env.VUE_APP_ENV == 'development') {
-  apiUrl = `http://${process.env.VUE_APP_SERVER_DOMAIN}`;
-}
+export const apiUrl = process.env.VUE_APP_BACKEND_API_URL;
 export const appName = process.env.VUE_APP_NAME;

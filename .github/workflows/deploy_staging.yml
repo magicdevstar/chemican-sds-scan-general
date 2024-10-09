@@ -68,8 +68,8 @@ jobs:
           echo "VUE_APP_CONTACT_PAGE=https://goodmoneyger.zendesk.com/hc/ja/requests/new" >> $GITHUB_ENV
 
           # Secret Managerから取得
-          VUE_APP_SERVER_DOMAIN=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_DOMAIN')
-          echo "VUE_APP_SERVER_DOMAIN=${VUE_APP_SERVER_DOMAIN}" >> $GITHUB_ENV
+          VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_URL')
+          echo "VUE_APP_BACKEND_API_URL=${VUE_APP_BACKEND_API_URL}" >> $GITHUB_ENV
 
           VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
           echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV
