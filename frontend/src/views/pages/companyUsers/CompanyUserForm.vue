@@ -5,7 +5,6 @@
     @input="updateIsValidForm"
     class="pt-4"
   >
-    <!-- <p class="mb-0">メールアドレス</p> -->
     <v-text-field
       v-model="localUserForm.email"
       :rules="[required]"
