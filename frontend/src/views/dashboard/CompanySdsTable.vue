@@ -127,7 +127,7 @@
         </v-chip>
       </template>
       <template #item.status_id="{ item }">
-        <div class="d-flex justify-center align-center">
+        <div class="d-flex justify-center align-center flex-column">
           <span
             :class="[
               'action-icon',
@@ -135,20 +135,31 @@
             ]"
             @click="onClickStatus(item.status_id)"
           >
-            {{ StatusId.fromStatusId(item.status_id).text }}
+            {{
+              StatusId.fromStatusId(item.status_id).text.replace(
+                '(削除不可)',
+                ''
+              )
+            }}
           </span>
+          <span
+            v-if="
+              StatusId.fromStatusId(item.status_id).text.includes('(削除不可)')
+            "
+            class="red--text text--accent-2"
+            >削除不可</span
+          >
         </div>
       </template>
       <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <v-chip
+          <p
             v-if="!!overageWarning(item.revised_at)"
-            label
-            class="date-orber-chip"
+            class="red--text text--accent-2"
           >
             {{ overageWarning(item.revised_at) }}
-          </v-chip>
+          </p>
         </div>
       </template>
       <template #[`item.created_at`]="{ item }">

@@ -131,13 +131,12 @@
       <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <v-chip
+          <p
             v-if="!!overageWarning(item.revised_at)"
-            label
-            class="date-orber-chip"
+            class="red--text text--accent-2"
           >
             {{ overageWarning(item.revised_at) }}
-          </v-chip>
+          </p>
         </div>
       </template>
       <template #[`item.created_at`]="{ item }">
