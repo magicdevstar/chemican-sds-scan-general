@@ -2447,14 +2447,6 @@ export class RegulationId {
     '引火性液体',
     100040000
   );
-  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(
-    300040006,
-    '引火性個体 ; Inflammable Solids',
-    '引火性個体',
-    'Inflammable Solids',
-    '引火性個体',
-    100040000
-  );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
     300040000,
     '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
@@ -2549,6 +2541,14 @@ export class RegulationId {
     '動植物油類',
     'Oil Extracted From Plants And Animals',
     '動植物油類',
+    100040000
+  );
+  static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0010 = new RegulationId(
+    400040010,
+    '引火性個体 ; Inflammable Solids',
+    '引火性個体',
+    'Inflammable Solids',
+    '引火性個体',
     100040000
   );
   static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(

@@ -1,0 +1,13 @@
+version: '3'
+services:
+  general_frontend:
+    build:
+      context: ./frontend
+      dockerfile: dev.Dockerfile
+    ports:
+      - "8080:8080" # ホストの8080ポートをコンテナの8080ポートにマッピング
+    volumes:
+      - ./frontend:/app       # 現在のディレクトリをコンテナの/appディレクトリにマウント
+      - /app/node_modules # node_modulesをホスト側に保持しないようにする
+    stdin_open: true
+    tty: true

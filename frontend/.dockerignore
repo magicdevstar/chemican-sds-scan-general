@@ -1,1 +1,6 @@
 node_modules
+functions
+dist
+.netlify
+.firebase
+.git
