@@ -712,7 +712,6 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const isLoadingUpdate = ref<boolean>(false);
     const isLoadingDelete = ref<boolean>(false);
-    const allStatusIdList = StatusId.values();
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
