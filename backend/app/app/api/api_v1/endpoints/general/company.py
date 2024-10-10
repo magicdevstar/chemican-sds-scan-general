@@ -1854,21 +1854,23 @@ def get_company_sdses_count(
         count = crud.sds.count_sdses(
             db,
             company_id=company_id,
-            sds_name=sds_name,
-            product_name=product_name,
-            revised_at_start_date=revised_at_start_date,
-            revised_at_end_date=revised_at_end_date,
-            created_at_start_date=created_at_start_date,
-            created_at_end_date=created_at_end_date,
-            status_id_list=status_id_list,
-            user_id_list=user_id_list,
-            keyword_list=keyword_list,
-            department_id_list=department_id_list,
-            tag_id_list=tag_id_list,
-            is_latest_only=is_latest_only,
+            filters=SdsFilters(
+                created_at_end_date=created_at_end_date,
+                created_at_start_date=created_at_start_date,
+                department_id_list=department_id_list,
+                keyword_list=keyword_list,
+                is_latest_only=is_latest_only,
+                product_name=product_name,
+                revised_at_end_date=revised_at_end_date,
+                revised_at_start_date=revised_at_start_date,
+                sds_name=sds_name,
+                status_id_list=status_id_list,
+                tag_id_list=tag_id_list,
+                user_id_list=user_id_list,
+            ),
         )
 
-        res = jsonable_encoder({"total": count })
+        res = jsonable_encoder({"total": count})
 
         return JSONResponse(content=res)
 

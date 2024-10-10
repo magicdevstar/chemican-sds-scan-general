@@ -663,21 +663,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         self,
         db: Session,
         *,
-        status_id_list: list[int] = StatusId.to_list(),
-        user_id_list: list[str] = [],
         company_id: str = "",
-        sds_name: str = "",
-        product_name: str = "",
-        revised_at_start_date: str = "",
-        revised_at_end_date: str = "",
-        created_at_start_date: str = "",
-        created_at_end_date: str = "",
-        keyword_list: List[str] = [],
-        department_id_list: list[str] = [],
-        tag_id_list: list[int] = [],
+        filters: Optional[SdsFilters] = None,
         show_deleted_sds: bool = False,
-        is_latest_only: bool = False,
     ) -> List[Sds]:
+        if (filters is None):
+            filters = SdsFilters()
+
         query = (
             db.query(Sds)
             .options(noload(Sds.assistant_log_cross_checks))
@@ -685,17 +677,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_products))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
-            .filter(Sds.status_id.in_(status_id_list))
+            .filter(Sds.status_id.in_(filters.status_id_list))
         )
-        if (is_latest_only):
+        if (filters.is_latest_only):
             no_same_name_ids = get_latest_only_sds_ids(db, company_id)
             query = query.filter(Sds.id.in_(no_same_name_ids))
 
-        if user_id_list:
-            query = query.filter(Sds.created_by.in_(user_id_list))
+        if filters.user_id_list:
+            query = query.filter(Sds.created_by.in_(filters.user_id_list))
 
-        if keyword_list:
-            for _, keyword in enumerate(keyword_list):
+        if filters.keyword_list:
+            for _, keyword in enumerate(filters.keyword_list):
                 law_id_row_list = db\
                     .query(MLaw.id).\
                     filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
@@ -729,44 +721,44 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     Sds.uuid.in_(section15_id_list),
                 ))
 
-        if sds_name:
-            query = query.filter(Sds.name.ilike(f"%{sds_name}%"))
-        if product_name:
+        if filters.sds_name:
+            query = query.filter(Sds.name.ilike(f"%{filters.sds_name}%"))
+        if filters.product_name:
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
-            product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+            product_query = product_query.filter(SdsProduct.name.ilike(f"%{filters.product_name}%"))
             query = query.filter(product_query.exists())
 
-        if revised_at_start_date:
-            revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.revised_at >= revised_at_start_date)
-        if revised_at_end_date:
-            revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.revised_at <= revised_at_end_date)
-        if created_at_start_date:
-            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at >= created_at_start_date)
-        if created_at_end_date:
-            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at <= created_at_end_date)
+        if filters.revised_at_start_date:
+            revised_at_start_date_formatted = datetime.datetime.strptime(filters.revised_at_start_date, "%Y-%m-%d")
+            query = query.filter(Sds.revised_at >= revised_at_start_date_formatted)
+        if filters.revised_at_end_date:
+            revised_at_end_date_formatted = datetime.datetime.strptime(filters.revised_at_end_date, "%Y-%m-%d")
+            query = query.filter(Sds.revised_at <= revised_at_end_date_formatted)
+        if filters.created_at_start_date:
+            created_at_start_date_formatted = datetime.datetime.strptime(filters.created_at_start_date, "%Y-%m-%d")
+            query = query.filter(Sds.created_at >= created_at_start_date_formatted)
+        if filters.created_at_end_date:
+            created_at_end_date_formatted = datetime.datetime.strptime(filters.created_at_end_date, "%Y-%m-%d")
+            query = query.filter(Sds.created_at <= created_at_end_date_formatted)
 
-        if tag_id_list:
+        if filters.tag_id_list:
             query = query.filter(
                 exists()
                 .where(
                     SdsTag.sds_id == Sds.uuid
                 ).where(
-                    SdsTag.tag_id.in_(tag_id_list)
+                    SdsTag.tag_id.in_(filters.tag_id_list)
                 )
             )
 
-        if len(department_id_list) > 0:
+        if len(filters.department_id_list) > 0:
             query = query.filter(
                 exists()
                 .where(
                     SdsDepartment.sds_id == Sds.uuid
                 )
                 .where(
-                    SdsDepartment.department_id.in_(department_id_list)
+                    SdsDepartment.department_id.in_(filters.department_id_list)
                 )
             )
 
