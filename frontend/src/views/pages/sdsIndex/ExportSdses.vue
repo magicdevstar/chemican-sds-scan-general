@@ -60,8 +60,8 @@
                 class="mt-0"
                 @change="handleChangeExportType"
               >
-                <v-radio value="normal" label="通常エクスポート"></v-radio>
-                <v-radio value="csv" label="通常CSVエクスポート"></v-radio>
+                <v-radio value="normal" label="Excelエクスポート"></v-radio>
+                <v-radio value="csv" label="標準CSVエクスポート"></v-radio>
                 <v-radio
                   class="mt-2"
                   value="simple"
