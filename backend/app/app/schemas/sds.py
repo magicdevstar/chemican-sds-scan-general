@@ -189,6 +189,7 @@ class SdsForUser(BaseSchema):
     deleted_at: Optional[datetime] = None
     model_config = ConfigDict(from_attributes=True)
 
+
 class SdsFilters(BaseSchema):
     created_at_end_date: str = ""
     created_at_start_date: str = ""
@@ -221,7 +222,6 @@ SdsAttributeIncludes = Dict[
         'has_assistant_log_cannot_analysis',
         'has_assistant_log_reconfirmation',
         'has_assistant_log_cross_check',
-        'has_assistant_log_cannot_analysis',
         'has_user_reanalysis_comment',
         'has_sds_type',
     ],

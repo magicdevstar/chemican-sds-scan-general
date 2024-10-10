@@ -785,7 +785,6 @@ def update_company_sdses(
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
     has_permission=Depends(deps.has_sds_read_permission),
-    # filter
     filters: SdsFilters = Body(default=SdsFilters()),
     includes: SdsAttributeIncludes = Body(default=dict),
     is_selected_whole_sdses: bool = Body(default=False),
@@ -814,6 +813,7 @@ def update_company_sdses(
         else:
             if len(filters.status_id_list) == 0:
                 filters.status_id_list = StatusId.to_list()
+            filters.keyword_list = [re.escape(k.lower()) for k in filters.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -916,15 +916,13 @@ def delete_company_sdses(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_delete_permission),
-
-    # filter
+    filters: SdsFilters = Body(default=SdsFilters()),
+    includes: SdsAttributeIncludes = Body(dict),
     is_selected_whole_sdses: bool = Body(default=False),
     order_by_created_at: str = Body(default=''),
     order_by_revised_at: str = Body(default=''),
     order_by_name: str = Body(default=''),
     order_by_status: str = Body(default=''),
-    includes: SdsAttributeIncludes = Body(dict),
-    filters: SdsFilters = Body(default=SdsFilters()),
 ) -> Any:
     """
     Args:
@@ -1768,35 +1766,6 @@ def get_company_sdses(
         # TODO: SdsFilters can't be "filters" Query object in fastapi get query
         # requires fastapi version 0.115.0
         # https://fastapi.tiangolo.com/tutorial/query-param-models/
-        filters = SdsFilters(
-            created_at_end_date=created_at_end_date,
-            created_at_start_date=created_at_start_date,
-            department_id_list=department_id_list,
-            keyword_list=keyword_list,
-            is_latest_only=is_latest_only,
-            product_name=product_name,
-            revised_at_end_date=revised_at_end_date,
-            revised_at_start_date=revised_at_start_date,
-            sds_name=sds_name,
-            status_id_list=status_id_list,
-            tag_id_list=tag_id_list,
-            user_id_list=user_id_list,
-        )
-        includes: SdsAttributeIncludes = {
-            'has_product': has_product,
-            'has_section1': has_section1,
-            'has_section2': has_section2,
-            'has_section3': has_section3,
-            'has_section8': has_section8,
-            'has_section8_acgih': has_section8_acgih,
-            'has_section8_jsoh': has_section8_jsoh,
-            'has_section8_dnel_dmel': has_section8_dnel_dmel,
-            'has_section9': has_section9,
-            'has_section14': has_section14,
-            'has_section15': has_section15,
-            'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
-            'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501
-        }
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
@@ -1807,8 +1776,35 @@ def get_company_sdses(
             limit=limit,
             skip=page * limit,
             is_order_by_desc=True,
-            filters=filters,
-            includes=includes,
+            includes={
+                'has_product': has_product,
+                'has_section1': has_section1,
+                'has_section2': has_section2,
+                'has_section3': has_section3,
+                'has_section8': has_section8,
+                'has_section8_acgih': has_section8_acgih,
+                'has_section8_jsoh': has_section8_jsoh,
+                'has_section8_dnel_dmel': has_section8_dnel_dmel,
+                'has_section9': has_section9,
+                'has_section14': has_section14,
+                'has_section15': has_section15,
+                'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
+                'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501
+            },
+            filters=SdsFilters(
+                created_at_end_date=created_at_end_date,
+                created_at_start_date=created_at_start_date,
+                department_id_list=department_id_list,
+                keyword_list=keyword_list,
+                is_latest_only=is_latest_only,
+                product_name=product_name,
+                revised_at_end_date=revised_at_end_date,
+                revised_at_start_date=revised_at_start_date,
+                sds_name=sds_name,
+                status_id_list=status_id_list,
+                tag_id_list=tag_id_list,
+                user_id_list=user_id_list,
+            ),
         )
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
@@ -1957,7 +1953,7 @@ async def get_sds_export(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     keyword: Optional[list[str]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
-    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+
     company: Company = Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -1966,23 +1962,27 @@ async def get_sds_export(
     export_type: str = Query(default=None),
     export_format: Optional[str] = Query(default=None),
     character_code: Optional[str] = Query(default=None),
-
-    # filter
-    is_selected_whole_sdses: bool = Query(default=False),
-    keyword_list: List[str] = Query(default=[]),
     order_by_created_at: str = Query(default=''),
     order_by_revised_at: str = Query(default=''),
     order_by_name: str = Query(default=''),
     order_by_status: str = Query(default=''),
-    user_id_list: List[str] = Query(default=[]),
-    tag_id_list: List[int] = Query(default=[]),
-    department_id_list: List[str] = Query(default=[]),
-    sds_name: str = Query(default=''),
-    product_name: str = Query(default=''),
-    revised_at_start_date: str = Query(default=''),
-    revised_at_end_date: str = Query(default=''),
-    created_at_start_date: str = Query(default=''),
+    is_selected_whole_sdses: bool = Query(default=False),
+
+    # filter
     created_at_end_date: str = Query(default=''),
+    created_at_start_date: str = Query(default=''),
+    department_id_list: List[str] = Query(default=[]),
+    is_latest_only: bool = Query(default=False),
+    keyword_list: List[str] = Query(default=[]),
+    product_name: str = Query(default=''),
+    revised_at_end_date: str = Query(default=''),
+    revised_at_start_date: str = Query(default=''),
+    sds_name: str = Query(default=''),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    tag_id_list: List[int] = Query(default=[]),
+    user_id_list: List[str] = Query(default=[]),
+
+    # includes
     has_product: bool = Query(default=False),
     has_section1: bool = Query(default=False),
     has_section2: bool = Query(default=False),
@@ -1996,7 +1996,6 @@ async def get_sds_export(
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     has_assistant_log_reconfirmation: bool = Query(default=False),
-    is_latest_only: bool = Query(default=False),
 ) -> Any:
     try:
         to_export_sds_uuid_list = []
@@ -2010,35 +2009,6 @@ async def get_sds_export(
                 # TODO: SdsFilters can't be "filters" Query object in fastapi get query
                 # requires fastapi version 0.115.0
                 # https://fastapi.tiangolo.com/tutorial/query-param-models/
-                filters = SdsFilters(
-                    created_at_end_date=created_at_end_date,
-                    created_at_start_date=created_at_start_date,
-                    department_id_list=department_id_list,
-                    keyword_list=keyword_list,
-                    is_latest_only=is_latest_only,
-                    product_name=product_name,
-                    revised_at_end_date=revised_at_end_date,
-                    revised_at_start_date=revised_at_start_date,
-                    sds_name=sds_name,
-                    status_id_list=status_id_list,
-                    tag_id_list=tag_id_list,
-                    user_id_list=user_id_list,
-                )
-                includes: SdsAttributeIncludes = {
-                    'has_product': has_product,
-                    'has_section1': has_section1,
-                    'has_section2': has_section2,
-                    'has_section3': has_section3,
-                    'has_section8': has_section8,
-                    'has_section8_acgih': has_section8_acgih,
-                    'has_section8_jsoh': has_section8_jsoh,
-                    'has_section8_dnel_dmel': has_section8_dnel_dmel,
-                    'has_section9': has_section9,
-                    'has_section14': has_section14,
-                    'has_section15': has_section15,
-                    'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
-                    'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501
-                }
                 sdses = crud.sds.get_sdses(
                     db,
                     company_id=company_id,
@@ -2048,8 +2018,35 @@ async def get_sds_export(
                     order_by_status=order_by_status,
                     is_order_by_desc=True,
                     limit=None,
-                    includes=includes,
-                    filters=filters,
+                    includes={
+                        'has_product': has_product,
+                        'has_section1': has_section1,
+                        'has_section2': has_section2,
+                        'has_section3': has_section3,
+                        'has_section8': has_section8,
+                        'has_section8_acgih': has_section8_acgih,
+                        'has_section8_jsoh': has_section8_jsoh,
+                        'has_section8_dnel_dmel': has_section8_dnel_dmel,
+                        'has_section9': has_section9,
+                        'has_section14': has_section14,
+                        'has_section15': has_section15,
+                        'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
+                        'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501,
+                    },
+                    filters=SdsFilters(
+                        created_at_end_date=created_at_end_date,
+                        created_at_start_date=created_at_start_date,
+                        department_id_list=department_id_list,
+                        is_latest_only=is_latest_only,
+                        keyword_list=keyword_list,
+                        product_name=product_name,
+                        revised_at_end_date=revised_at_end_date,
+                        revised_at_start_date=revised_at_start_date,
+                        sds_name=sds_name,
+                        status_id_list=status_id_list,
+                        tag_id_list=tag_id_list,
+                        user_id_list=user_id_list,
+                    ),
                 )
             # 分析完了,編集中,完了のみエクスポート可
             denied_sds_list = []

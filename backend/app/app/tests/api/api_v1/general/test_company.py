@@ -773,21 +773,23 @@ def test_post_sds(
     sdses = crud.sds.get_sdses(
         db=db,
         company_id=company_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )
 
     assert len(sdses) == 1
@@ -3815,7 +3817,9 @@ def test_get_company_sdses_latest_only(
         sds_list = crud.sds.get_sdses(
             db=db,
             company_id=company_uuid,
-            is_latest_only=True,
+            filters=schemas.sds.SdsFilters(
+                is_latest_only=True,
+            ),
             limit=100
         )
         assert len(sds_list) == 22

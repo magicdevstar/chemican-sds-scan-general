@@ -275,10 +275,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_by_status: str = "",
         company_id: str = "",
         show_deleted_sds: bool = False,
-        filters: SdsFilters,
-        includes: SdsAttributeIncludes,
+        filters: Optional[SdsFilters] = None,
+        includes: Optional[SdsAttributeIncludes] = None,
         is_order_by_desc: bool = False,
     ) -> List[Sds]:
+        if filters is None:
+            filters = SdsFilters()
+
+        if includes is None:
+            includes = {}
+
         subquery = (
             db.query(Sds)
             .join(Sds.company)
