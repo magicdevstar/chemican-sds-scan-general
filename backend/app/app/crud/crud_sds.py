@@ -22,12 +22,12 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsType)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsFilters, SdsAttributeIncludes
 from sqlalchemy import func
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
+from sqlalchemy.orm import Query, Session, joinedload, noload, subqueryload, aliased
 from sqlalchemy.sql.expression import and_, case, or_
 from sqlalchemy.sql import exists
 
 
-def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
+def get_latest_only_sds_ids(db: Session, company_id: str) -> Query:
     # select and group SDS with versions sorted by revised
     subquery = (
         db.query(
@@ -82,6 +82,120 @@ def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
     )
 
     return ranked_sds_query.union(no_product_sds_query).subquery()
+
+
+def get_filtered_sdses(
+    db: Session,
+    company_id: str = "",
+    filters: SdsFilters = SdsFilters(),
+    show_deleted_sds: bool = False,
+) -> Query:
+    subquery = (
+        db.query(Sds)
+        .join(Sds.company)
+        .options(noload(Sds.assistant_log_cross_checks))
+        .options(noload(Sds.assistant_logs))
+        .options(noload(Sds.sds_products))
+        .options(noload(Sds.sds_section8_list))
+        .options(noload(Sds.sds_section14))
+        .filter(Sds.status_id.in_(filters.status_id_list))
+    )
+
+    if (filters.is_latest_only):
+        no_same_name_ids = get_latest_only_sds_ids(db, company_id)
+        subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
+
+    if len(filters.user_id_list) > 0:
+        subquery = subquery.filter(Sds.created_by.in_(filters.user_id_list))
+
+    if filters.keyword_list:
+        for keyword in filters.keyword_list:
+            law_id_row_list = db\
+                .query(MLaw.id).\
+                filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                all()
+            law_ids = set(x.id for x in law_id_row_list)
+            if len(law_ids) == 0:
+                law_ids = [999999999]
+            regulation_id_row_list = (
+                    db.query(MRegulation.id)
+                    .filter(
+                            func.lower(MRegulation.name)
+                            .regexp_match(
+                                generateRegex(keyword)
+                            )
+                        ).all()
+                    )
+            regulation_ids = set(x.id for x in regulation_id_row_list)
+            if len(regulation_ids) == 0:
+                regulation_ids = [999999999]
+            inner_sds = aliased(Sds)
+
+            section15_list = db.query(SdsSection15).filter(
+                or_(
+                    SdsSection15.law_id.in_(law_ids),
+                    SdsSection15.regulation1_id.in_(regulation_ids),
+                    SdsSection15.regulation2_id.in_(regulation_ids),
+                    SdsSection15.regulation3_id.in_(regulation_ids),
+                    SdsSection15.regulation4_id.in_(regulation_ids),
+                ),
+                exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
+            )
+            section15_id_list = [x.sds_id for x in section15_list]
+            subquery = subquery.filter(or_(
+                exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
+                exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
+                exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
+                exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
+                Sds.uuid.in_(section15_id_list)
+            ))
+
+    if filters.sds_name:
+        subquery = subquery.filter(Sds.name.ilike(f"%{filters.sds_name}%"))
+    if filters.product_name:
+        product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
+        product_query = product_query.filter(SdsProduct.name.ilike(f"%{filters.product_name}%"))
+        subquery = subquery.filter(product_query.exists())
+    if filters.revised_at_start_date:
+        revised_at_start_date_formatted = datetime.datetime.strptime(filters.revised_at_start_date, "%Y-%m-%d")
+        subquery = subquery.filter(Sds.revised_at >= revised_at_start_date_formatted)
+    if filters.revised_at_end_date:
+        revised_at_end_date_formatted = datetime.datetime.strptime(filters.revised_at_end_date, "%Y-%m-%d")
+        subquery = subquery.filter(Sds.revised_at <= revised_at_end_date_formatted)
+    if filters.created_at_start_date:
+        created_at_start_date_formatted = datetime.datetime.strptime(filters.created_at_start_date, "%Y-%m-%d")
+        subquery = subquery.filter(Sds.created_at >= created_at_start_date_formatted)
+    if filters.created_at_end_date:
+        created_at_end_date_formatted = datetime.datetime.strptime(filters.created_at_end_date, "%Y-%m-%d")
+        subquery = subquery.filter(Sds.created_at <= created_at_end_date_formatted)
+
+    if filters.tag_id_list:
+        subquery = subquery.filter(
+            exists()
+            .where(
+                SdsTag.sds_id == Sds.uuid
+            ).where(
+                SdsTag.tag_id.in_(filters.tag_id_list)
+            )
+        )
+
+    if company_id != "" and company_id:
+        subquery = subquery.filter(Sds.company_id == company_id)
+
+    if len(filters.department_id_list) > 0:
+        subquery = subquery.filter(
+            exists()
+            .where(
+                SdsDepartment.sds_id == Sds.uuid
+            )
+            .where(
+                SdsDepartment.department_id.in_(filters.department_id_list)
+            )
+        )
+    if not show_deleted_sds:
+        subquery = subquery.filter(Sds.deleted_at.is_(None))
+    return subquery
+
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(
@@ -285,111 +399,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if includes is None:
             includes = {}
 
-        subquery = (
-            db.query(Sds)
-            .join(Sds.company)
-            .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section14))
-            .filter(Sds.status_id.in_(filters.status_id_list))
-        )
-
-        if (filters.is_latest_only):
-            no_same_name_ids = get_latest_only_sds_ids(db, company_id)
-            subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
-
-        if len(filters.user_id_list) > 0:
-            subquery = subquery.filter(Sds.created_by.in_(filters.user_id_list))
-
-        if filters.keyword_list:
-            for keyword in filters.keyword_list:
-                law_id_row_list = db\
-                    .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
-                    all()
-                law_ids = set(x.id for x in law_id_row_list)
-                if len(law_ids) == 0:
-                    law_ids = [999999999]
-                regulation_id_row_list = (
-                        db.query(MRegulation.id)
-                        .filter(
-                                func.lower(MRegulation.name)
-                                .regexp_match(
-                                    generateRegex(keyword)
-                                )
-                            ).all()
-                        )
-                regulation_ids = set(x.id for x in regulation_id_row_list)
-                if len(regulation_ids) == 0:
-                    regulation_ids = [999999999]
-                inner_sds = aliased(Sds)
-
-                section15_list = db.query(SdsSection15).filter(
-                    or_(
-                        SdsSection15.law_id.in_(law_ids),
-                        SdsSection15.regulation1_id.in_(regulation_ids),
-                        SdsSection15.regulation2_id.in_(regulation_ids),
-                        SdsSection15.regulation3_id.in_(regulation_ids),
-                        SdsSection15.regulation4_id.in_(regulation_ids),
-                    ),
-                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
-                )
-                section15_id_list = [x.sds_id for x in section15_list]
-                subquery = subquery.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
-                    Sds.uuid.in_(section15_id_list)
-                ))
-
-        if filters.sds_name:
-            subquery = subquery.filter(Sds.name.ilike(f"%{filters.sds_name}%"))
-        if filters.product_name:
-            product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
-            product_query = product_query.filter(SdsProduct.name.ilike(f"%{filters.product_name}%"))
-            subquery = subquery.filter(product_query.exists())
-        if filters.revised_at_start_date:
-            revised_at_start_date_formatted = datetime.datetime.strptime(filters.revised_at_start_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.revised_at >= revised_at_start_date_formatted)
-        if filters.revised_at_end_date:
-            revised_at_end_date_formatted = datetime.datetime.strptime(filters.revised_at_end_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.revised_at <= revised_at_end_date_formatted)
-        if filters.created_at_start_date:
-            created_at_start_date_formatted = datetime.datetime.strptime(filters.created_at_start_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.created_at >= created_at_start_date_formatted)
-        if filters.created_at_end_date:
-            created_at_end_date_formatted = datetime.datetime.strptime(filters.created_at_end_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.created_at <= created_at_end_date_formatted)
-
-        if filters.tag_id_list:
-            subquery = subquery.filter(
-                exists()
-                .where(
-                    SdsTag.sds_id == Sds.uuid
-                ).where(
-                    SdsTag.tag_id.in_(filters.tag_id_list)
-                )
-            )
-
-        if company_id != "":
-            subquery = subquery.filter(Sds.company_id == company_id)
-
-        if show_deleted_sds is False:
-            subquery = subquery.filter(Sds.deleted_at.is_(None))
-
-        if len(filters.department_id_list) > 0:
-            subquery = subquery.filter(
-                exists()
-                .where(
-                    SdsDepartment.sds_id == Sds.uuid
-                )
-                .where(
-                    SdsDepartment.department_id.in_(filters.department_id_list)
-                )
-            )
+        subquery = get_filtered_sdses(db, company_id, filters)
 
         order_conditions = []
 
@@ -670,103 +680,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if (filters is None):
             filters = SdsFilters()
 
-        query = (
-            db.query(Sds)
-            .options(noload(Sds.assistant_log_cross_checks))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section14))
-            .filter(Sds.status_id.in_(filters.status_id_list))
-        )
-        if (filters.is_latest_only):
-            no_same_name_ids = get_latest_only_sds_ids(db, company_id)
-            query = query.filter(Sds.id.in_(no_same_name_ids))
+        query = get_filtered_sdses(db, company_id, filters, show_deleted_sds)
 
-        if filters.user_id_list:
-            query = query.filter(Sds.created_by.in_(filters.user_id_list))
-
-        if filters.keyword_list:
-            for _, keyword in enumerate(filters.keyword_list):
-                law_id_row_list = db\
-                    .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
-                    all()
-                law_ids = set(x.id for x in law_id_row_list)
-                if len(law_ids) == 0:
-                    law_ids = [999999999]
-                regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
-                regulation_ids = set(x.id for x in regulation_id_row_list)
-                if len(regulation_ids) == 0:
-                    regulation_ids = [999999999]
-
-                section15_list = db.query(SdsSection15).filter(
-                    or_(
-                        SdsSection15.law_id.in_(law_ids),
-                        SdsSection15.regulation1_id.in_(regulation_ids),
-                        SdsSection15.regulation2_id.in_(regulation_ids),
-                        SdsSection15.regulation3_id.in_(regulation_ids),
-                        SdsSection15.regulation4_id.in_(regulation_ids),
-                    ),
-                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
-                )
-                section15_id_list = [x.sds_id for x in section15_list]
-                inner_sds = aliased(Sds)
-                query = query.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
-                    Sds.uuid.in_(section15_id_list),
-                ))
-
-        if filters.sds_name:
-            query = query.filter(Sds.name.ilike(f"%{filters.sds_name}%"))
-        if filters.product_name:
-            product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
-            product_query = product_query.filter(SdsProduct.name.ilike(f"%{filters.product_name}%"))
-            query = query.filter(product_query.exists())
-
-        if filters.revised_at_start_date:
-            revised_at_start_date_formatted = datetime.datetime.strptime(filters.revised_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.revised_at >= revised_at_start_date_formatted)
-        if filters.revised_at_end_date:
-            revised_at_end_date_formatted = datetime.datetime.strptime(filters.revised_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.revised_at <= revised_at_end_date_formatted)
-        if filters.created_at_start_date:
-            created_at_start_date_formatted = datetime.datetime.strptime(filters.created_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at >= created_at_start_date_formatted)
-        if filters.created_at_end_date:
-            created_at_end_date_formatted = datetime.datetime.strptime(filters.created_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at <= created_at_end_date_formatted)
-
-        if filters.tag_id_list:
-            query = query.filter(
-                exists()
-                .where(
-                    SdsTag.sds_id == Sds.uuid
-                ).where(
-                    SdsTag.tag_id.in_(filters.tag_id_list)
-                )
-            )
-
-        if len(filters.department_id_list) > 0:
-            query = query.filter(
-                exists()
-                .where(
-                    SdsDepartment.sds_id == Sds.uuid
-                )
-                .where(
-                    SdsDepartment.department_id.in_(filters.department_id_list)
-                )
-            )
-
-        if company_id:
-            query = query.filter(Sds.company_id == company_id)
-
-        if not show_deleted_sds:
-            query = query.filter(Sds.deleted_at.is_(None))
 
         return query.count()
 
