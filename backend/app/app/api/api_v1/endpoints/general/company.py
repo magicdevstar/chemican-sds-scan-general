@@ -20,7 +20,7 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
-from app.schemas.sds import SdsCreate
+from app.schemas.sds import SdsCreate, SdsFilters, SdsAttributeIncludes
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
@@ -771,7 +771,6 @@ async def post_sds_get_signed_url(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
-
 @router.put("/{company_id}/sdses")
 def update_company_sdses(
     *,
@@ -786,38 +785,14 @@ def update_company_sdses(
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
     has_permission=Depends(deps.has_sds_read_permission),
-
     # filter
+    filters: SdsFilters = Body(default=SdsFilters()),
+    includes: SdsAttributeIncludes = Body(default=dict),
     is_selected_whole_sdses: bool = Body(default=False),
-    keyword_list: List[str] = Body(default=[]),
-    status_id_list: List[int] = Body(default=[]),
     order_by_created_at: str = Body(default=''),
     order_by_revised_at: str = Body(default=''),
     order_by_name: str = Body(default=''),
     order_by_status: str = Body(default=''),
-    user_id_list: List[str] = Body(default=[]),
-    tag_id_list: List[int] = Body(default=[]),
-    department_id_list: List[str] = Body(default=[]),
-    sds_name: str = Body(default=''),
-    product_name: str = Body(default=''),
-    revised_at_start_date: str = Body(default=''),
-    revised_at_end_date: str = Body(default=''),
-    created_at_start_date: str = Body(default=''),
-    created_at_end_date: str = Body(default=''),
-    has_product: bool = Body(default=False),
-    has_section1: bool = Body(default=False),
-    has_section2: bool = Body(default=False),
-    has_section3: bool = Body(default=False),
-    has_section8: bool = Body(default=False),
-    has_section8_acgih: bool = Body(default=False),
-    has_section8_jsoh: bool = Body(default=False),
-    has_section8_dnel_dmel: bool = Body(default=False),
-    has_section9: bool = Body(default=False),
-    has_section14: bool = Body(default=False),
-    has_section15: bool = Body(default=False),
-    has_assistant_log_cannot_analysis: bool = Body(default=False),
-    has_assistant_log_reconfirmation: bool = Body(default=False),
-    is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
         # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
@@ -837,42 +812,18 @@ def update_company_sdses(
                 with_tags=True,
             )
         else:
-            if len(status_id_list) == 0:
-                status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            if len(filters.status_id_list) == 0:
+                filters.status_id_list = StatusId.to_list()
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
-                status_id_list=status_id_list,
-                user_id_list=user_id_list,
-                department_id_list=department_id_list,
-                tag_id_list=tag_id_list,
+                filters=filters,
+                includes=includes,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_name=order_by_name,
                 order_by_status=order_by_status,
-                keyword_list=keyword_list,
-                sds_name=sds_name,
-                product_name=product_name,
-                revised_at_start_date=revised_at_start_date,
-                revised_at_end_date=revised_at_end_date,
-                created_at_start_date=created_at_start_date,
-                created_at_end_date=created_at_end_date,
-                has_product=has_product,
-                has_section1=has_section1,
-                has_section2=has_section2,
-                has_section3=has_section3,
-                has_section8=has_section8,
-                has_section8_acgih=has_section8_acgih,
-                has_section8_jsoh=has_section8_jsoh,
-                has_section8_dnel_dmel=has_section8_dnel_dmel,
-                has_section9=has_section9,
-                has_section14=has_section14,
-                has_section15=has_section15,
-                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
-                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
                 is_order_by_desc=True,
-                is_latest_only=is_latest_only,
                 limit=None,
             )
         if not sdses:
@@ -968,35 +919,12 @@ def delete_company_sdses(
 
     # filter
     is_selected_whole_sdses: bool = Body(default=False),
-    keyword_list: List[str] = Body(default=[]),
-    status_id_list: List[int] = Body(default=[]),
     order_by_created_at: str = Body(default=''),
     order_by_revised_at: str = Body(default=''),
     order_by_name: str = Body(default=''),
     order_by_status: str = Body(default=''),
-    user_id_list: List[str] = Body(default=[]),
-    tag_id_list: List[int] = Body(default=[]),
-    department_id_list: List[str] = Body(default=[]),
-    sds_name: str = Body(default=''),
-    product_name: str = Body(default=''),
-    revised_at_start_date: str = Body(default=''),
-    revised_at_end_date: str = Body(default=''),
-    created_at_start_date: str = Body(default=''),
-    created_at_end_date: str = Body(default=''),
-    has_product: bool = Body(default=False),
-    has_section1: bool = Body(default=False),
-    has_section2: bool = Body(default=False),
-    has_section3: bool = Body(default=False),
-    has_section8: bool = Body(default=False),
-    has_section8_acgih: bool = Body(default=False),
-    has_section8_jsoh: bool = Body(default=False),
-    has_section8_dnel_dmel: bool = Body(default=False),
-    has_section9: bool = Body(default=False),
-    has_section14: bool = Body(default=False),
-    has_section15: bool = Body(default=False),
-    has_assistant_log_cannot_analysis: bool = Body(default=False),
-    has_assistant_log_reconfirmation: bool = Body(default=False),
-    is_latest_only: bool = Body(default=False),
+    includes: SdsAttributeIncludes = Body(dict),
+    filters: SdsFilters = Body(default=SdsFilters()),
 ) -> Any:
     """
     Args:
@@ -1011,41 +939,18 @@ def delete_company_sdses(
         if not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
         else:
-            if len(status_id_list) == 0:
-                status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            if len(filters.status_id_list) == 0:
+                filters.status_id_list = StatusId.to_list()
+            filters.keyword_list = [re.escape(k.lower()) for k in filters.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
-                status_id_list=status_id_list,
-                user_id_list=user_id_list,
-                department_id_list=department_id_list,
-                tag_id_list=tag_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_name=order_by_name,
                 order_by_status=order_by_status,
-                keyword_list=keyword_list,
-                sds_name=sds_name,
-                product_name=product_name,
-                revised_at_start_date=revised_at_start_date,
-                revised_at_end_date=revised_at_end_date,
-                created_at_start_date=created_at_start_date,
-                created_at_end_date=created_at_end_date,
-                has_product=has_product,
-                has_section1=has_section1,
-                has_section2=has_section2,
-                has_section3=has_section3,
-                has_section8=has_section8,
-                has_section8_acgih=has_section8_acgih,
-                has_section8_jsoh=has_section8_jsoh,
-                has_section8_dnel_dmel=has_section8_dnel_dmel,
-                has_section9=has_section9,
-                has_section14=has_section14,
-                has_section15=has_section15,
-                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
-                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
-                is_latest_only=is_latest_only,
+                includes=includes,
+                filters=filters,
                 is_order_by_desc=True,
                 limit=None,
             )
@@ -1837,6 +1742,8 @@ def get_company_sdses(
     revised_at_end_date: str = Query(default=''),
     created_at_start_date: str = Query(default=''),
     created_at_end_date: str = Query(default=''),
+    is_latest_only: bool = Query(default=False),
+    company=Depends(deps.is_company_user),
     has_product: bool = Query(default=False),
     has_section1: bool = Query(default=False),
     has_section2: bool = Query(default=False),
@@ -1850,8 +1757,6 @@ def get_company_sdses(
     has_section15: bool = Query(default=False),
     has_assistant_log_cannot_analysis: bool = Query(default=False),
     has_assistant_log_reconfirmation: bool = Query(default=False),
-    is_latest_only: bool = Query(default=False),
-    company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
@@ -1859,41 +1764,51 @@ def get_company_sdses(
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keyword_list = [re.escape(k.lower()) for k in keyword_list]
+
+        # TODO: SdsFilters can't be "filters" Query object in fastapi get query
+        # requires fastapi version 0.115.0
+        # https://fastapi.tiangolo.com/tutorial/query-param-models/
+        filters = SdsFilters(
+            created_at_end_date=created_at_end_date,
+            created_at_start_date=created_at_start_date,
+            department_id_list=department_id_list,
+            keyword_list=keyword_list,
+            is_latest_only=is_latest_only,
+            product_name=product_name,
+            revised_at_end_date=revised_at_end_date,
+            revised_at_start_date=revised_at_start_date,
+            sds_name=sds_name,
+            status_id_list=status_id_list,
+            tag_id_list=tag_id_list,
+            user_id_list=user_id_list,
+        )
+        includes: SdsAttributeIncludes = {
+            'has_product': has_product,
+            'has_section1': has_section1,
+            'has_section2': has_section2,
+            'has_section3': has_section3,
+            'has_section8': has_section8,
+            'has_section8_acgih': has_section8_acgih,
+            'has_section8_jsoh': has_section8_jsoh,
+            'has_section8_dnel_dmel': has_section8_dnel_dmel,
+            'has_section9': has_section9,
+            'has_section14': has_section14,
+            'has_section15': has_section15,
+            'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
+            'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501
+        }
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
-            status_id_list=status_id_list,
-            user_id_list=user_id_list,
-            department_id_list=department_id_list,
-            tag_id_list=tag_id_list,
             order_by_created_at=order_by_created_at,
             order_by_revised_at=order_by_revised_at,
             order_by_name=order_by_name,
             order_by_status=order_by_status,
             limit=limit,
             skip=page * limit,
-            keyword_list=keyword_list,
-            sds_name=sds_name,
-            product_name=product_name,
-            revised_at_start_date=revised_at_start_date,
-            revised_at_end_date=revised_at_end_date,
-            created_at_start_date=created_at_start_date,
-            created_at_end_date=created_at_end_date,
-            has_product=has_product,
-            has_section1=has_section1,
-            has_section2=has_section2,
-            has_section3=has_section3,
-            has_section8=has_section8,
-            has_section8_acgih=has_section8_acgih,
-            has_section8_jsoh=has_section8_jsoh,
-            has_section8_dnel_dmel=has_section8_dnel_dmel,
-            has_section9=has_section9,
-            has_section14=has_section14,
-            has_section15=has_section15,
-            has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
-            has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
             is_order_by_desc=True,
-            is_latest_only=is_latest_only,
+            filters=filters,
+            includes=includes,
         )
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
@@ -2092,40 +2007,49 @@ async def get_sds_export(
                 if status_id_list is None or len(status_id_list) == 0:
                     status_id_list = StatusId.to_list()
                 keyword_list = [re.escape(k.lower()) for k in keyword_list]
+                # TODO: SdsFilters can't be "filters" Query object in fastapi get query
+                # requires fastapi version 0.115.0
+                # https://fastapi.tiangolo.com/tutorial/query-param-models/
+                filters = SdsFilters(
+                    created_at_end_date=created_at_end_date,
+                    created_at_start_date=created_at_start_date,
+                    department_id_list=department_id_list,
+                    keyword_list=keyword_list,
+                    is_latest_only=is_latest_only,
+                    product_name=product_name,
+                    revised_at_end_date=revised_at_end_date,
+                    revised_at_start_date=revised_at_start_date,
+                    sds_name=sds_name,
+                    status_id_list=status_id_list,
+                    tag_id_list=tag_id_list,
+                    user_id_list=user_id_list,
+                )
+                includes: SdsAttributeIncludes = {
+                    'has_product': has_product,
+                    'has_section1': has_section1,
+                    'has_section2': has_section2,
+                    'has_section3': has_section3,
+                    'has_section8': has_section8,
+                    'has_section8_acgih': has_section8_acgih,
+                    'has_section8_jsoh': has_section8_jsoh,
+                    'has_section8_dnel_dmel': has_section8_dnel_dmel,
+                    'has_section9': has_section9,
+                    'has_section14': has_section14,
+                    'has_section15': has_section15,
+                    'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
+                    'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501
+                }
                 sdses = crud.sds.get_sdses(
                     db,
                     company_id=company_id,
-                    status_id_list=status_id_list,
-                    user_id_list=user_id_list,
-                    department_id_list=department_id_list,
-                    tag_id_list=tag_id_list,
                     order_by_created_at=order_by_created_at,
                     order_by_revised_at=order_by_revised_at,
                     order_by_name=order_by_name,
                     order_by_status=order_by_status,
-                    keyword_list=keyword_list,
-                    sds_name=sds_name,
-                    product_name=product_name,
-                    revised_at_start_date=revised_at_start_date,
-                    revised_at_end_date=revised_at_end_date,
-                    created_at_start_date=created_at_start_date,
-                    created_at_end_date=created_at_end_date,
-                    has_product=has_product,
-                    has_section1=has_section1,
-                    has_section2=has_section2,
-                    has_section3=has_section3,
-                    has_section8=has_section8,
-                    has_section8_acgih=has_section8_acgih,
-                    has_section8_jsoh=has_section8_jsoh,
-                    has_section8_dnel_dmel=has_section8_dnel_dmel,
-                    has_section9=has_section9,
-                    has_section14=has_section14,
-                    has_section15=has_section15,
-                    has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
-                    has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
-                    is_latest_only=is_latest_only,
                     is_order_by_desc=True,
                     limit=None,
+                    includes=includes,
+                    filters=filters,
                 )
             # 分析完了,編集中,完了のみエクスポート可
             denied_sds_list = []

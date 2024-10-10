@@ -20,7 +20,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
                         SdsType)
-from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
+from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsFilters, SdsAttributeIncludes
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
 from sqlalchemy.sql.expression import and_, case, or_
@@ -269,42 +269,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         skip: int = 0,
         limit: Optional[int] = 15,
-        keyword_list: List[str] = [],
-        company_id: str = "",
-        status_id_list: list[int] = StatusId.to_list(),
         order_by_created_at: str = "",
         order_by_revised_at: str = "",
         order_by_name: str = "",
         order_by_status: str = "",
-        sds_name: str = "",
-        product_name: str = "",
-        revised_at_start_date: str = "",
-        revised_at_end_date: str = "",
-        created_at_start_date: str = "",
-        created_at_end_date: str = "",
-        user_id_list: list[str] = [],
-        department_id_list: list[str] = [],
-        tag_id_list: list[int] = [],
+        company_id: str = "",
         show_deleted_sds: bool = False,
-        has_product: bool = False,
-        has_section1: bool = False,
-        has_section2: bool = False,
-        has_section3: bool = False,
-        has_section8: bool = False,
-        has_section8_acgih: bool = False,
-        has_section8_jsoh: bool = False,
-        has_section8_dnel_dmel: bool = False,
-        has_section9: bool = False,
-        has_section14: bool = False,
-        has_section15: bool = False,
-        has_assistant_log: bool = False,
-        has_assistant_log_cross_check: bool = False,
-        has_assistant_log_cannot_analysis: bool = False,
-        has_assistant_log_reconfirmation: bool = False,
-        has_user_reanalysis_comment: bool = False,
-        has_sds_type: bool = False,
+        filters: SdsFilters,
+        includes: SdsAttributeIncludes,
         is_order_by_desc: bool = False,
-        is_latest_only: bool = False,
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
@@ -314,18 +287,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_products))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
-            .filter(Sds.status_id.in_(status_id_list))
+            .filter(Sds.status_id.in_(filters.status_id_list))
         )
 
-        if (is_latest_only):
+        if (filters.is_latest_only):
             no_same_name_ids = get_latest_only_sds_ids(db, company_id)
             subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
 
-        if len(user_id_list) > 0:
-            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
+        if len(filters.user_id_list) > 0:
+            subquery = subquery.filter(Sds.created_by.in_(filters.user_id_list))
 
-        if keyword_list:
-            for keyword in keyword_list:
+        if filters.keyword_list:
+            for keyword in filters.keyword_list:
                 law_id_row_list = db\
                     .query(MLaw.id).\
                     filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
@@ -333,8 +306,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 law_ids = set(x.id for x in law_id_row_list)
                 if len(law_ids) == 0:
                     law_ids = [999999999]
-                regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                regulation_id_row_list = (
+                        db.query(MRegulation.id)
+                        .filter(
+                                func.lower(MRegulation.name)
+                                .regexp_match(
+                                    generateRegex(keyword)
+                                )
+                            ).all()
+                        )
                 regulation_ids = set(x.id for x in regulation_id_row_list)
                 if len(regulation_ids) == 0:
                     regulation_ids = [999999999]
@@ -359,32 +339,32 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     Sds.uuid.in_(section15_id_list)
                 ))
 
-        if sds_name:
-            subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
-        if product_name:
+        if filters.sds_name:
+            subquery = subquery.filter(Sds.name.ilike(f"%{filters.sds_name}%"))
+        if filters.product_name:
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
-            product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
+            product_query = product_query.filter(SdsProduct.name.ilike(f"%{filters.product_name}%"))
             subquery = subquery.filter(product_query.exists())
-        if revised_at_start_date:
-            revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
-        if revised_at_end_date:
-            revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.revised_at <= revised_at_end_date)
-        if created_at_start_date:
-            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.created_at >= created_at_start_date)
-        if created_at_end_date:
-            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.created_at <= created_at_end_date)
+        if filters.revised_at_start_date:
+            revised_at_start_date_formatted = datetime.datetime.strptime(filters.revised_at_start_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.revised_at >= revised_at_start_date_formatted)
+        if filters.revised_at_end_date:
+            revised_at_end_date_formatted = datetime.datetime.strptime(filters.revised_at_end_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.revised_at <= revised_at_end_date_formatted)
+        if filters.created_at_start_date:
+            created_at_start_date_formatted = datetime.datetime.strptime(filters.created_at_start_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.created_at >= created_at_start_date_formatted)
+        if filters.created_at_end_date:
+            created_at_end_date_formatted = datetime.datetime.strptime(filters.created_at_end_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.created_at <= created_at_end_date_formatted)
 
-        if tag_id_list:
+        if filters.tag_id_list:
             subquery = subquery.filter(
                 exists()
                 .where(
                     SdsTag.sds_id == Sds.uuid
                 ).where(
-                    SdsTag.tag_id.in_(tag_id_list)
+                    SdsTag.tag_id.in_(filters.tag_id_list)
                 )
             )
 
@@ -394,14 +374,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
 
-        if len(department_id_list) > 0:
+        if len(filters.department_id_list) > 0:
             subquery = subquery.filter(
                 exists()
                 .where(
                     SdsDepartment.sds_id == Sds.uuid
                 )
                 .where(
-                    SdsDepartment.department_id.in_(department_id_list)
+                    SdsDepartment.department_id.in_(filters.department_id_list)
                 )
             )
 
@@ -450,7 +430,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     .options(joinedload(Sds.departments))
                     .options(joinedload(Sds.tags))
                     .filter(Sds.uuid.in_(id_list)))
-        if has_assistant_log is True:
+        if includes.get("has_assistant_log", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
@@ -463,7 +443,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
 
-        if has_assistant_log_cross_check is True:
+        if includes.get("has_assistant_log_cross_check", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
@@ -475,15 +455,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_assistant_log_cannot_analysis is True:
+        if includes.get("has_assistant_log_cannot_analysis", False):
             getQuery = getQuery.options(subqueryload(
                 Sds.assistant_log_cannot_analysis))
-        if has_assistant_log_reconfirmation is True:
+        if includes.get("has_assistant_log_reconfirmation", False):
             getQuery = getQuery.options(subqueryload(
                 Sds.assistant_log_reconfirmation))
-        if has_product is True:
+        if includes.get("has_product", False):
             getQuery = getQuery.options(subqueryload(Sds.sds_products))
-        if has_section1 is True:
+        if includes.get("has_section1", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.sds_products,
                              SdsProduct.sds_section1_importers)
@@ -491,7 +471,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_products,
                              SdsProduct.sds_section1_manufacturers)
             )
-        if has_section2 is True:
+        if includes.get("has_section2", False):
             getQuery = (
                 getQuery.options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
@@ -499,7 +479,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section3 is True:
+        if includes.get("has_section3", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
                     subqueryload(SdsSection3.material_list).options(
@@ -507,9 +487,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section8 is True:
+        if includes.get("has_section8", False):
             getQuery = getQuery.options(subqueryload(Sds.sds_section8_list))
-        if has_section8_acgih is True:
+        if includes.get("has_section8_acgih", False):
             getQuery = getQuery.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_acgih_list
@@ -519,7 +499,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section8_jsoh is True:
+        if includes.get("has_section8_jsoh", False):
             getQuery = getQuery.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_jsoh_list
@@ -529,7 +509,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section8_dnel_dmel is True:
+        if includes.get("has_section8_dnel_dmel", False):
             getQuery = getQuery.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
@@ -539,7 +519,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section9 is True:
+        if includes.get("has_section9", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
             ).options(
@@ -549,9 +529,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_products,
                              SdsProduct.sds_section9_boiling_point_list)
             )
-        if has_section14 is True:
+        if includes.get("has_section14", False):
             getQuery = getQuery.options(subqueryload(Sds.sds_section14))
-        if has_section15 is True:
+        if includes.get("has_section15", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(  # noqa E501
                     subqueryload(SdsSection15.material_list).options(
@@ -559,10 +539,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_user_reanalysis_comment is True:
+        if includes.get("has_user_reanalysis_comment", False):
             getQuery = getQuery.options(
                 subqueryload(Sds.user_reanalysis_comment))
-        if has_sds_type is True:
+        if includes.get("has_sds_type", False):
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
 
         sdses = getQuery.order_by(*order_conditions).all()

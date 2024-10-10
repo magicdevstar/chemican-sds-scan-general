@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import List, Optional
+from typing import List, Optional, Literal, Dict
 
 from app.schemas import DepartmentResponse
 from app.schemas.base import BaseSchema
@@ -15,6 +15,7 @@ from app.schemas.sds_type import (SdsTypeBase, SdsTypeCreate, SdsTypeResponse,
 from pydantic import ConfigDict, Field
 
 from .tag import TagBase, TagWithSds
+from app.constant.enum import StatusId
 
 
 # Shared properties
@@ -187,3 +188,42 @@ class SdsForUser(BaseSchema):
     created_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
     model_config = ConfigDict(from_attributes=True)
+
+class SdsFilters(BaseSchema):
+    created_at_end_date: str = ""
+    created_at_start_date: str = ""
+    department_id_list: list[str] = []
+    keyword_list: List[str] = []
+    is_latest_only: bool = False
+    product_name: str = ""
+    revised_at_end_date: str = ""
+    revised_at_start_date: str = ""
+    sds_name: str = ""
+    status_id_list: list[int] = StatusId.to_list()
+    tag_id_list: list[int] = []
+    user_id_list: list[str] = []
+
+
+SdsAttributeIncludes = Dict[
+    Literal[
+        'has_product',
+        'has_section1',
+        'has_section2',
+        'has_section3',
+        'has_section8',
+        'has_section8_acgih',
+        'has_section8_jsoh',
+        'has_section8_dnel_dmel',
+        'has_section9',
+        'has_section14',
+        'has_section15',
+        'has_assistant_log',
+        'has_assistant_log_cannot_analysis',
+        'has_assistant_log_reconfirmation',
+        'has_assistant_log_cross_check',
+        'has_assistant_log_cannot_analysis',
+        'has_user_reanalysis_comment',
+        'has_sds_type',
+    ],
+    bool
+]
