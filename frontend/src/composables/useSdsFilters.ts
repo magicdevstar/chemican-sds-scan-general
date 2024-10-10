@@ -1,4 +1,4 @@
-import { SdsFilters } from '@/interfaces/api/general/company';
+import { SdsAttributeIncludes, SdsFilters } from '@/interfaces/api/general/company';
 import { StatusId } from '@/lib/enum';
 import { FilterCriteria } from '@/lib/filterCriteria';
 import { ref, Ref } from 'vue';
@@ -6,7 +6,8 @@ import { ref, Ref } from 'vue';
 export const useSdsFilters = (
   keywordList,
 ): {
-  getSdsFilters: () => SdsFilters,
+  getSdsFilters: (overrides?: SdsFilters) => SdsFilters,
+    getSdsIncludes: (overrides?: SdsAttributeIncludes) => SdsAttributeIncludes,
   filterCriteria: Ref<FilterCriteria>,
 } => {
   const allStatusIdList = StatusId.values();
@@ -26,7 +27,7 @@ export const useSdsFilters = (
     isLatestOnly: false,
   });
 
-  const getSdsFilters = (): SdsFilters => {
+  const getSdsFilters = (overrides?: SdsFilters): SdsFilters => {
     return {
       keyword_list: keywordList.value,
       status_id_list: filterCriteria.value.statusGroupId.length
@@ -50,11 +51,31 @@ export const useSdsFilters = (
       created_at_start_date: filterCriteria.value.createdAtStartDate,
       created_at_end_date: filterCriteria.value.createdAtEndDate,
       is_latest_only: filterCriteria.value.isLatestOnly,
+      ...(overrides || {}),
+    };
+  };
+
+  const getSdsIncludes = (overrides?: SdsAttributeIncludes): SdsAttributeIncludes => {
+    return {
+      has_product: true,
+      has_section1: false,
+      has_section2: false,
+      has_section3: true,
+      has_section8: false,
+      has_section8_acgih: false,
+      has_section8_jsoh: false,
+      has_section8_dnel_dmel: false,
+      has_section9: false,
+      has_section14: true,
+      has_section15: false,
+      has_assistant_log_cannot_analysis: false,
+      ...(overrides || {}),
     };
   };
 
   return {
     getSdsFilters,
+    getSdsIncludes,
     filterCriteria
   };
 };

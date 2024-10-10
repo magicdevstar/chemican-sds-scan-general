@@ -670,7 +670,6 @@ import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import {
   UpdateCompanySdsesRequestBody,
-  CompanySdsesFilter,
 } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/composables/useTag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
@@ -984,11 +983,7 @@ export default defineComponent({
           page: page.value - 1,
           sortState: sortState.value,
           ...getSdsFilters(),
-          includes: [
-            'product',
-            'section3',
-            'section14',
-          ],
+          ...getSdsIncludes(),
         },
       });
 
@@ -1054,7 +1049,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...getSdsFilters(),
+            filters: getSdsFilters(),
+            includes: getSdsIncludes(),
           },
         });
         await doFetchCompanySdses();
@@ -1297,7 +1293,7 @@ export default defineComponent({
       }
     };
 
-    const { getSdsFilters, filterCriteria } = useSdsFilters(keywordList);
+    const { getSdsIncludes, getSdsFilters, filterCriteria } = useSdsFilters(keywordList);
 
     const tempfilterCriteria: Ref<FilterCriteria> = ref({
       statusGroupId: [], // Keep the status filter
@@ -1467,7 +1463,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...getSdsFilters(),
+            filters: getSdsFilters(),
+            includes: getSdsIncludes(),
           },
         });
         if (res && res.data) {

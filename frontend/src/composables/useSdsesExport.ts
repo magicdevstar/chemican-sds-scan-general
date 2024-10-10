@@ -1,4 +1,4 @@
-import { SdsFilters } from '@/interfaces/api/general/company';
+import { SdsAttributeIncludes, SdsFilters } from '@/interfaces/api/general/company';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import store from '@/store';
@@ -19,6 +19,7 @@ export const useSdsesExport = () => {
   const exportSdses = async (
     selectedSdses: Sds[],
     sdsFilters: SdsFilters,
+    sdsIncludes: SdsAttributeIncludes,
   ) => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
 
@@ -26,6 +27,7 @@ export const useSdsesExport = () => {
       companyId: store.state.main.company.uuid,
       data: {
         ...sdsFilters,
+        ...sdsIncludes,
         export_type: exportSdsesType.value as Required<ExportSdsesType>,
         export_format: exportSdsesFormat.value,
         character_code: exportSdsesCharacterCode.value,

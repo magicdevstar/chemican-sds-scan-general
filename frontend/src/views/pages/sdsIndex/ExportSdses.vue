@@ -219,7 +219,8 @@ const handleSubmitExport = async () => {
   try {
     const response = await exportSdses(
       props.selectedSdses,
-      props.getSdsFilters()
+      props.getSdsFilters(),
+      props.getSdsIncludes()
     );
 
     if (response && response.data) {
