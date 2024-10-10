@@ -84,7 +84,7 @@ def get_latest_only_sds_ids(db: Session, company_id: str) -> Query:
     return ranked_sds_query.union(no_product_sds_query).subquery()
 
 
-def get_filtered_sdses(
+def get_filtered_sds_query(
     db: Session,
     company_id: str = "",
     filters: SdsFilters = SdsFilters(),
@@ -197,6 +197,122 @@ def get_filtered_sdses(
     return subquery
 
 
+def get_included_sds_query(
+    db: Session,
+    query: Query,
+    includes: SdsAttributeIncludes,
+) -> Query:
+    if includes.get("has_assistant_log", False):
+        query = query.options(
+            subqueryload(Sds.assistant_logs).options(
+                subqueryload(AssistantLog.user).load_only(
+                    AdminUser.uuid,
+                    AdminUser.email,
+                    AdminUser.last_name,
+                    AdminUser.first_name,
+                    AdminUser.middle_name,
+                )
+            )
+        )
+
+    if includes.get("has_assistant_log_cross_check", False):
+        query = query.options(
+            subqueryload(Sds.assistant_log_cross_checks).options(
+                subqueryload(AssistantLogCrossCheck.user).load_only(
+                    AdminUser.uuid,
+                    AdminUser.email,
+                    AdminUser.last_name,
+                    AdminUser.first_name,
+                    AdminUser.middle_name,
+                )
+            )
+        )
+    if includes.get("has_assistant_log_cannot_analysis", False):
+        query = query.options(subqueryload(
+            Sds.assistant_log_cannot_analysis))
+    if includes.get("has_product", False):
+        query = query.options(subqueryload(Sds.sds_products))
+    if includes.get("has_section1", False):
+        query = query.options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers,)
+        ).options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers,)
+        )
+    if includes.get("has_section2", False):
+        query = (
+            query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                    subqueryload(SdsSection2.sds_section2_hazard_list)
+                )
+            )
+            .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
+        )
+    if includes.get("has_section3", False):
+        query = query.options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
+                subqueryload(SdsSection3.material_list).options(
+                    subqueryload(SdsSection3Material.cas_list)
+                )
+            )
+        )
+    if includes.get("has_section8", False):
+        query = query.options(subqueryload(Sds.sds_section8_list))
+    if includes.get("has_section8_acgih", False):
+        query = query.options(
+            subqueryload(
+                Sds.sds_products, SdsProduct.sds_section8_acgih_list
+            ).options(
+                subqueryload(SdsSection8ACGIH.material_list).options(
+                    subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                )
+            )
+        )
+    if includes.get("has_section8_jsoh", False):
+        query = query.options(
+            subqueryload(
+                Sds.sds_products, SdsProduct.sds_section8_jsoh_list
+            ).options(
+                subqueryload(SdsSection8JSOH.material_list).options(
+                    subqueryload(SdsSection8JSOHMaterial.cas_list)
+                )
+            )
+        )
+    if includes.get("has_section8_dnel_dmel", False):
+        query = query.options(
+            subqueryload(
+                Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
+            ).options(
+                subqueryload(SdsSection8DNELDMEL.material_list).options(
+                    subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                )
+            )
+        )
+    if includes.get("has_section9", False):
+        query = query.options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+        ).options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+        ).options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
+        )
+    if includes.get("has_section14", False):
+        query = query.options(subqueryload(Sds.sds_section14))
+    if includes.get("has_section15", False):
+        query = query.options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(  # noqa E501
+                subqueryload(SdsSection15.material_list).options(
+                    subqueryload(SdsSection15Material.cas_list)
+                )
+            )
+        )
+    if includes.get("has_user_reanalysis_comment", False):
+        query = query.options(subqueryload(Sds.user_reanalysis_comment))
+    if includes.get("has_sds_type", False):
+        query = query.options(subqueryload(Sds.sds_type))
+
+    return query
+
+
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(
         self,
@@ -215,118 +331,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                  .options(joinedload(Sds.dynamic_list_result))
                  .options(joinedload(Sds.tags))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
-
-        if includes.get("has_assistant_log", False):
-            query = query.options(
-                subqueryload(Sds.assistant_logs).options(
-                    subqueryload(AssistantLog.user).load_only(
-                        AdminUser.uuid,
-                        AdminUser.email,
-                        AdminUser.last_name,
-                        AdminUser.first_name,
-                        AdminUser.middle_name,
-                    )
-                )
-            )
-
-        if includes.get("has_assistant_log_cross_check", False):
-            query = query.options(
-                subqueryload(Sds.assistant_log_cross_checks).options(
-                    subqueryload(AssistantLogCrossCheck.user).load_only(
-                        AdminUser.uuid,
-                        AdminUser.email,
-                        AdminUser.last_name,
-                        AdminUser.first_name,
-                        AdminUser.middle_name,
-                    )
-                )
-            )
-        if includes.get("has_assistant_log_cannot_analysis", False):
-            query = query.options(subqueryload(
-                Sds.assistant_log_cannot_analysis))
-        if includes.get("has_product", False):
-            query = query.options(subqueryload(Sds.sds_products))
-        if includes.get("has_section1", False):
-            query = query.options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section1_importers,)
-            ).options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section1_manufacturers,)
-            )
-        if includes.get("has_section2", False):
-            query = (
-                query.options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
-                        subqueryload(SdsSection2.sds_section2_hazard_list)
-                    )
-                )
-                .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
-            )
-        if includes.get("has_section3", False):
-            query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
-                    subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section8", False):
-            query = query.options(subqueryload(Sds.sds_section8_list))
-        if includes.get("has_section8_acgih", False):
-            query = query.options(
-                subqueryload(
-                    Sds.sds_products, SdsProduct.sds_section8_acgih_list
-                ).options(
-                    subqueryload(SdsSection8ACGIH.material_list).options(
-                        subqueryload(SdsSection8ACGIHMaterial.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section8_jsoh", False):
-            query = query.options(
-                subqueryload(
-                    Sds.sds_products, SdsProduct.sds_section8_jsoh_list
-                ).options(
-                    subqueryload(SdsSection8JSOH.material_list).options(
-                        subqueryload(SdsSection8JSOHMaterial.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section8_dnel_dmel", False):
-            query = query.options(
-                subqueryload(
-                    Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
-                ).options(
-                    subqueryload(SdsSection8DNELDMEL.material_list).options(
-                        subqueryload(SdsSection8DNELDMELMaterial.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section9", False):
-            query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
-            ).options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section9_flash_point_list)
-            ).options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section9_boiling_point_list)
-            )
-        if includes.get("has_section14", False):
-            query = query.options(subqueryload(Sds.sds_section14))
-        if includes.get("has_section15", False):
-            query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(  # noqa E501
-                    subqueryload(SdsSection15.material_list).options(
-                        subqueryload(SdsSection15Material.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_user_reanalysis_comment", False):
-            query = query.options(subqueryload(Sds.user_reanalysis_comment))
-        if includes.get("has_sds_type", False):
-            query = query.options(subqueryload(Sds.sds_type))
+        query = get_included_sds_query(db, query, includes)
 
         sds = query.first()
 
@@ -386,7 +391,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if includes is None:
             includes = {}
 
-        subquery = get_filtered_sdses(db, company_id, filters)
+        subquery = get_filtered_sds_query(db, company_id, filters)
 
         order_conditions = []
 
@@ -433,120 +438,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     .options(joinedload(Sds.departments))
                     .options(joinedload(Sds.tags))
                     .filter(Sds.uuid.in_(id_list)))
-        if includes.get("has_assistant_log", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.assistant_logs).options(
-                    subqueryload(AssistantLog.user).load_only(
-                        AdminUser.uuid,
-                        AdminUser.email,
-                        AdminUser.last_name,
-                        AdminUser.first_name,
-                        AdminUser.middle_name,
-                    )
-                )
-            )
-
-        if includes.get("has_assistant_log_cross_check", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.assistant_log_cross_checks).options(
-                    subqueryload(AssistantLogCrossCheck.user).load_only(
-                        AdminUser.uuid,
-                        AdminUser.email,
-                        AdminUser.last_name,
-                        AdminUser.first_name,
-                        AdminUser.middle_name,
-                    )
-                )
-            )
-        if includes.get("has_assistant_log_cannot_analysis", False):
-            getQuery = getQuery.options(subqueryload(
-                Sds.assistant_log_cannot_analysis))
-        if includes.get("has_assistant_log_reconfirmation", False):
-            getQuery = getQuery.options(subqueryload(
-                Sds.assistant_log_reconfirmation))
-        if includes.get("has_product", False):
-            getQuery = getQuery.options(subqueryload(Sds.sds_products))
-        if includes.get("has_section1", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section1_importers)
-            ).options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section1_manufacturers)
-            )
-        if includes.get("has_section2", False):
-            getQuery = (
-                getQuery.options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
-                        subqueryload(SdsSection2.sds_section2_hazard_list)
-                    )
-                )
-            )
-        if includes.get("has_section3", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
-                    subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section8", False):
-            getQuery = getQuery.options(subqueryload(Sds.sds_section8_list))
-        if includes.get("has_section8_acgih", False):
-            getQuery = getQuery.options(
-                subqueryload(
-                    Sds.sds_products, SdsProduct.sds_section8_acgih_list
-                ).options(
-                    subqueryload(SdsSection8ACGIH.material_list).options(
-                        subqueryload(SdsSection8ACGIHMaterial.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section8_jsoh", False):
-            getQuery = getQuery.options(
-                subqueryload(
-                    Sds.sds_products, SdsProduct.sds_section8_jsoh_list
-                ).options(
-                    subqueryload(SdsSection8JSOH.material_list).options(
-                        subqueryload(SdsSection8JSOHMaterial.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section8_dnel_dmel", False):
-            getQuery = getQuery.options(
-                subqueryload(
-                    Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
-                ).options(
-                    subqueryload(SdsSection8DNELDMEL.material_list).options(
-                        subqueryload(SdsSection8DNELDMELMaterial.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_section9", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
-            ).options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section9_flash_point_list)
-            ).options(
-                subqueryload(Sds.sds_products,
-                             SdsProduct.sds_section9_boiling_point_list)
-            )
-        if includes.get("has_section14", False):
-            getQuery = getQuery.options(subqueryload(Sds.sds_section14))
-        if includes.get("has_section15", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(  # noqa E501
-                    subqueryload(SdsSection15.material_list).options(
-                        subqueryload(SdsSection15Material.cas_list)
-                    )
-                )
-            )
-        if includes.get("has_user_reanalysis_comment", False):
-            getQuery = getQuery.options(
-                subqueryload(Sds.user_reanalysis_comment))
-        if includes.get("has_sds_type", False):
-            getQuery = getQuery.options(subqueryload(Sds.sds_type))
+        getQuery = get_included_sds_query(db, getQuery, includes)
 
         sdses = getQuery.order_by(*order_conditions).all()
 
@@ -667,7 +559,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if (filters is None):
             filters = SdsFilters()
 
-        query = get_filtered_sdses(db, company_id, filters, show_deleted_sds)
+        query = get_filtered_sds_query(db, company_id, filters, show_deleted_sds)
 
 
         return query.count()
