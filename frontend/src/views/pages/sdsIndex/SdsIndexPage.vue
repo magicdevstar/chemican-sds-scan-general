@@ -44,6 +44,7 @@
           <ExportSdses
             :selected-sdses="selectedSdses"
             :get-sds-filters="getSdsFilters"
+            :get-sds-includes="getSdsIncludes"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
@@ -994,31 +995,8 @@ export default defineComponent({
       await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         data: {
-          keyword_list: keywordList.value,
-          sds_name: filterCriteria.value.sdsName,
-          product_name: filterCriteria.value.productName,
-          revised_at_start_date: filterCriteria.value.revisedAtStartDate,
-          revised_at_end_date: filterCriteria.value.revisedAtEndDate,
-          created_at_start_date: filterCriteria.value.createdAtStartDate,
-          created_at_end_date: filterCriteria.value.createdAtEndDate,
-          status_id_list: filterCriteria.value.statusGroupId.length
-            ? selectableStatusList
-                .filter((statusId) =>
-                  filterCriteria.value.statusGroupId.includes(statusId.groupId)
-                )
-                .map((statusId) => statusId.value)
-            : allStatusIdList,
-          user_id_list: filterCriteria.value.uploadUsers.length
-            ? filterCriteria.value.uploadUsers
-            : [],
-          department_id_list: filterCriteria.value.departments.map(
-            (d) => d.uuid
-          ),
-          tag_id_list: filterCriteria.value.tags.length
-            ? filterCriteria.value.tags.map((tag) => tag.id)
-            : [],
-          is_latest_only: filterCriteria.value.isLatestOnly,
-        },
+          ...getSdsFilters(),
+        }
       });
 
       isLoadingSdses.value = false;
@@ -1668,6 +1646,7 @@ export default defineComponent({
       cancelFilters,
       getFullName,
       getSdsFilters,
+      getSdsIncludes,
       tags,
       departments,
       removeDepartmentId,

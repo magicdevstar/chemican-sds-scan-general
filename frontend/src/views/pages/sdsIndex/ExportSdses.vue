@@ -136,7 +136,7 @@ import { ref } from 'vue';
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import { SdsFilters } from '@/interfaces/api/general/company';
+import { SdsFilters, SdsAttributeIncludes } from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -151,14 +151,9 @@ import axios from 'axios';
 const props = defineProps<{
   selectedSdses: Sds[];
   getSdsFilters: () => SdsFilters;
-  isSelectedWholeSdses: {
-    type: boolean;
-    default: false;
-  };
-  total: {
-    type: number;
-    default: 0;
-  };
+  getSdsIncludes: () => SdsAttributeIncludes;
+  isSelectedWholeSdses: boolean;
+  total: number;
 }>();
 
 const isDialogOpen = ref<boolean>(false);
@@ -232,7 +227,7 @@ const handleSubmitExport = async () => {
     }
   } catch (e) {
     let errorMessage = 'サーバーでエラーが発生しました';
-    if (axios.isAxiosError(e) && e.response?.data.detail) {
+    if (axios.isAxiosError?.(e) && e.response?.data.detail) {
       errorMessage = e.response.data.detail;
     } else if ((e as Error).message) {
       errorMessage = (e as Error).message;
