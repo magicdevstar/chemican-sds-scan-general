@@ -136,7 +136,10 @@ import { ref } from 'vue';
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import { SdsFilters, SdsAttributeIncludes } from '@/interfaces/api/general/company';
+import {
+  SdsFilters,
+  SdsAttributeIncludes,
+} from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,

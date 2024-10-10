@@ -996,7 +996,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         data: {
           ...getSdsFilters(),
-        }
+        },
       });
 
       isLoadingSdses.value = false;
