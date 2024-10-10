@@ -1616,7 +1616,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     crud.sds_department.create(db=db, obj_in=schemas.sds_department.SdsDepartmentCreate(
         sds_id=customer_company_sds_uuid,
         department_id=customer_company_user_department_uuid,
@@ -1625,21 +1625,23 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )
     if sds is None:
         raise ValueError("sds is None")
@@ -1677,26 +1679,28 @@ def create_sds_first_check_processing_nodata(db: Session, worker_id):
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -1946,26 +1950,28 @@ def create_sds_first_check_processing(db: Session, worker_id):
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -2000,26 +2006,28 @@ def create_sds_before_assort(db: Session, worker_id):
             sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -2108,26 +2116,28 @@ def create_sds_product_from_ai(db: Session, worker_id):
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -2208,26 +2218,28 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
             sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -2477,26 +2489,28 @@ def create_sds_first_check_done(db: Session, worker_id):
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -2781,26 +2795,28 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -3369,26 +3385,28 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -3430,26 +3448,28 @@ def create_sds_uploading(db: Session, worker_id):
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
@@ -3696,26 +3716,28 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
     db.commit()
     sds = crud.sds.get_sds(
         db,
         uuid=other_customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sds)
 
