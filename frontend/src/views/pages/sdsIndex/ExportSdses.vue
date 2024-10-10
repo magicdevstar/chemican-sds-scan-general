@@ -136,7 +136,7 @@ import { ref } from 'vue';
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import { CompanySdsesFilter } from '@/interfaces/api/general/company';
+import { SdsFilters } from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -150,7 +150,7 @@ import axios from 'axios';
 
 const props = defineProps<{
   selectedSdses: Sds[];
-  getSdsesFilter: () => CompanySdsesFilter;
+  getSdsFilters: () => SdsFilters;
   isSelectedWholeSdses: {
     type: boolean;
     default: false;
@@ -219,7 +219,7 @@ const handleSubmitExport = async () => {
   try {
     const response = await exportSdses(
       props.selectedSdses,
-      props.getSdsesFilter()
+      props.getSdsFilters()
     );
 
     if (response && response.data) {
