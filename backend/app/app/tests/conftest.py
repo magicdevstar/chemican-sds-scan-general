@@ -1313,21 +1313,23 @@ def create_sdses_assort_done(db: Session, worker_id):
     sdses = crud.sds.get_sdses(
         db,
         company_id=customer_company_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            'has_product': True,
+            'has_section1': True,
+            'has_section2': True,
+            'has_section3': True,
+            'has_section8': True,
+            'has_section8_acgih': True,
+            'has_section8_jsoh': True,
+            'has_section8_dnel_dmel': True,
+            'has_section9': True,
+            'has_section14': True,
+            'has_section15': True,
+            'has_assistant_log': True,
+            'has_assistant_log_cross_check': True,
+            'has_assistant_log_cannot_analysis': True,
+            'has_sds_type': True,
+        }
     )  # noqa: F841
     res = copy.deepcopy(sdses)
 
