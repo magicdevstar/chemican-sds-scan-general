@@ -1,14 +1,17 @@
-import { SdsAttributeIncludes, SdsFilters } from '@/interfaces/api/general/company';
+import {
+  SdsAttributeIncludes,
+  SdsFilters,
+} from '@/interfaces/api/general/company';
 import { StatusId } from '@/lib/enum';
 import { FilterCriteria } from '@/lib/filterCriteria';
 import { ref, Ref } from 'vue';
 
 export const useSdsFilters = (
-  keywordList,
+  keywordList
 ): {
-  getSdsFilters: (overrides?: SdsFilters) => SdsFilters,
-    getSdsIncludes: (overrides?: SdsAttributeIncludes) => SdsAttributeIncludes,
-  filterCriteria: Ref<FilterCriteria>,
+  getSdsFilters: (overrides?: SdsFilters) => SdsFilters;
+  getSdsIncludes: (overrides?: SdsAttributeIncludes) => SdsAttributeIncludes;
+  filterCriteria: Ref<FilterCriteria>;
 } => {
   const allStatusIdList = StatusId.values();
   const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
@@ -55,7 +58,9 @@ export const useSdsFilters = (
     };
   };
 
-  const getSdsIncludes = (overrides?: SdsAttributeIncludes): SdsAttributeIncludes => {
+  const getSdsIncludes = (
+    overrides?: SdsAttributeIncludes
+  ): SdsAttributeIncludes => {
     return {
       has_product: true,
       has_section1: false,
@@ -76,6 +81,6 @@ export const useSdsFilters = (
   return {
     getSdsFilters,
     getSdsIncludes,
-    filterCriteria
+    filterCriteria,
   };
 };

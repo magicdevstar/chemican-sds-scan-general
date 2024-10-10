@@ -554,20 +554,20 @@ export interface UpdateCompanySdsesRequestBody {
 }
 
 type SdsAttributeIncludes = Partial<
-    Record<
-    'has_product' |
-    'has_section1' |
-    'has_section2' |
-    'has_section3' |
-    'has_section8' |
-    'has_section8_acgih' |
-    'has_section8_jsoh' |
-    'has_section8_dnel_dmel' |
-    'has_section9' |
-    'has_section14' |
-    'has_section15' |
-    'has_assistant_log_cannot_analysis' |
-    'has_assistant_log_reconfirmation',
+  Record<
+    | 'has_product'
+    | 'has_section1'
+    | 'has_section2'
+    | 'has_section3'
+    | 'has_section8'
+    | 'has_section8_acgih'
+    | 'has_section8_jsoh'
+    | 'has_section8_dnel_dmel'
+    | 'has_section9'
+    | 'has_section14'
+    | 'has_section15'
+    | 'has_assistant_log_cannot_analysis'
+    | 'has_assistant_log_reconfirmation',
     boolean
   >
 >;
@@ -592,7 +592,7 @@ export interface SdsFilters {
 // https://fastapi.tiangolo.com/tutorial/query-param-models/
 export interface GetCompanySdsesRequestQuery extends SdsFilters {
   is_selected_whole_sdses?: boolean;
-  includes?: SdsAttributeIncludes
+  includes?: SdsAttributeIncludes;
   page: number;
   limit: number;
   sortState: SortState | null;

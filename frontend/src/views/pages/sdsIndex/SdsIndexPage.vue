@@ -668,9 +668,7 @@ import { useSdsComposable, SortState } from '@/composables/useSds';
 import { useSdsFilters } from '@/composables/useSdsFilters';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import {
-  UpdateCompanySdsesRequestBody,
-} from '@/interfaces/api/general/company';
+import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/composables/useTag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
@@ -1293,7 +1291,8 @@ export default defineComponent({
       }
     };
 
-    const { getSdsIncludes, getSdsFilters, filterCriteria } = useSdsFilters(keywordList);
+    const { getSdsIncludes, getSdsFilters, filterCriteria } =
+      useSdsFilters(keywordList);
 
     const tempfilterCriteria: Ref<FilterCriteria> = ref({
       statusGroupId: [], // Keep the status filter
