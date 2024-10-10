@@ -203,24 +203,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db: Session,
         *,
         uuid: str,
-        has_product: bool = False,
-        has_section1: bool = False,
-        has_section2: bool = False,
-        has_section3: bool = False,
-        has_section8: bool = False,
-        has_section8_acgih: bool = False,
-        has_section8_jsoh: bool = False,
-        has_section8_dnel_dmel: bool = False,
-        has_section9: bool = False,
-        has_section14: bool = False,
-        has_section15: bool = False,
-        has_assistant_log: bool = False,
-        has_assistant_log_cross_check: bool = False,
-        has_assistant_log_cannot_analysis: bool = False,
-        has_user_reanalysis_comment: bool = False,
-        has_sds_type: bool = False,
+        includes: Optional[SdsAttributeIncludes] = None,
         is_order_by_desc: bool = False,
     ) -> Optional[Sds]:
+        if includes is None:
+            includes = {}
         query = (db.query(Sds)
                  .options(joinedload(Sds.departments))
                  .options(joinedload(Sds.created_user))
@@ -229,7 +216,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                  .options(joinedload(Sds.tags))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
 
-        if has_assistant_log is True:
+        if includes.get("has_assistant_log", False):
             query = query.options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
@@ -242,7 +229,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
 
-        if has_assistant_log_cross_check is True:
+        if includes.get("has_assistant_log_cross_check", False):
             query = query.options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
@@ -254,12 +241,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_assistant_log_cannot_analysis is True:
+        if includes.get("has_assistant_log_cannot_analysis", False):
             query = query.options(subqueryload(
                 Sds.assistant_log_cannot_analysis))
-        if has_product is True:
+        if includes.get("has_product", False):
             query = query.options(subqueryload(Sds.sds_products))
-        if has_section1 is True:
+        if includes.get("has_section1", False):
             query = query.options(
                 subqueryload(Sds.sds_products,
                              SdsProduct.sds_section1_importers,)
@@ -267,7 +254,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_products,
                              SdsProduct.sds_section1_manufacturers,)
             )
-        if has_section2 is True:
+        if includes.get("has_section2", False):
             query = (
                 query.options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
@@ -276,7 +263,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
             )
-        if has_section3 is True:
+        if includes.get("has_section3", False):
             query = query.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(  # noqa E501
                     subqueryload(SdsSection3.material_list).options(
@@ -284,9 +271,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section8 is True:
+        if includes.get("has_section8", False):
             query = query.options(subqueryload(Sds.sds_section8_list))
-        if has_section8_acgih is True:
+        if includes.get("has_section8_acgih", False):
             query = query.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_acgih_list
@@ -296,7 +283,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section8_jsoh is True:
+        if includes.get("has_section8_jsoh", False):
             query = query.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_jsoh_list
@@ -306,7 +293,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section8_dnel_dmel is True:
+        if includes.get("has_section8_dnel_dmel", False):
             query = query.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
@@ -316,7 +303,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_section9 is True:
+        if includes.get("has_section9", False):
             query = query.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
             ).options(
@@ -326,9 +313,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.sds_products,
                              SdsProduct.sds_section9_boiling_point_list)
             )
-        if has_section14 is True:
+        if includes.get("has_section14", False):
             query = query.options(subqueryload(Sds.sds_section14))
-        if has_section15 is True:
+        if includes.get("has_section15", False):
             query = query.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(  # noqa E501
                     subqueryload(SdsSection15.material_list).options(
@@ -336,9 +323,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_user_reanalysis_comment is True:
+        if includes.get("has_user_reanalysis_comment", False):
             query = query.options(subqueryload(Sds.user_reanalysis_comment))
-        if has_sds_type is True:
+        if includes.get("has_sds_type", False):
             query = query.options(subqueryload(Sds.sds_type))
 
         sds = query.first()

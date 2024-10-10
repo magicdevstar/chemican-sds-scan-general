@@ -30,8 +30,10 @@ def reanalysis(
         sds = crud.sds.get_sds(
             db=db,
             uuid=sds_id,
-            has_assistant_log=True,
-            has_assistant_log_cross_check=True,
+            includes={
+                "has_assistant_log": True,
+                "has_assistant_log_cross_check": True,
+            }
         )
 
         if sds is None or sds.status_id is None:

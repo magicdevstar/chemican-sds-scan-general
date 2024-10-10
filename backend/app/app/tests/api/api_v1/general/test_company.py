@@ -1884,30 +1884,33 @@ def test_update_company_sds(
             deleted_at=None,
         ),
     )
-    sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+    new_sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
 
     access_token = generate_jwt_token(
         uuid=user_uuid,
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
+
     sds = crud.sds.get_sds(
         db=db,
         uuid=sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            "has_product": True,
+            "has_section1": True,
+            "has_section2": True,
+            "has_section3": True,
+            "has_section8": True,
+            "has_section8_acgih": True,
+            "has_section8_jsoh": True,
+            "has_section8_dnel_dmel": True,
+            "has_section9": True,
+            "has_section14": True,
+            "has_section15": True,
+            "has_assistant_log": True,
+            "has_assistant_log_cross_check": True,
+            "has_assistant_log_cannot_analysis": True,
+            "has_sds_type": True,
+        }
     )  # noqa: F841
 
     data = {
@@ -2249,21 +2252,23 @@ def test_update_company_sds(
     sds = crud.sds.get_sds(
         db=db,
         uuid=sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            "has_product": True,
+            "has_section1": True,
+            "has_section2": True,
+            "has_section3": True,
+            "has_section8": True,
+            "has_section8_acgih": True,
+            "has_section8_jsoh": True,
+            "has_section8_dnel_dmel": True,
+            "has_section9": True,
+            "has_section14": True,
+            "has_section15": True,
+            "has_assistant_log": True,
+            "has_assistant_log_cross_check": True,
+            "has_assistant_log_cannot_analysis": True,
+            "has_sds_type": True,
+        }
     )  # noqa: F841
 
     assert sds.id == sds.id

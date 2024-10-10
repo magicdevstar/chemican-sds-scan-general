@@ -1031,21 +1031,23 @@ async def update_sds(
         prev_sds = crud.sds.get_sds(
             db=db,
             uuid=sds_id,
-            has_product=True,
-            has_section1=True,
-            has_section2=True,
-            has_section3=True,
-            has_section8=True,
-            has_section8_acgih=True,
-            has_section8_jsoh=True,
-            has_section8_dnel_dmel=True,
-            has_section9=True,
-            has_section14=True,
-            has_section15=True,
-            has_assistant_log=False,
-            has_assistant_log_cross_check=False,
-            has_assistant_log_cannot_analysis=False,
-            has_sds_type=False,
+            includes={
+                "has_product": True,
+                "has_section1": True,
+                "has_section2": True,
+                "has_section3": True,
+                "has_section8": True,
+                "has_section8_acgih": True,
+                "has_section8_jsoh": True,
+                "has_section8_dnel_dmel": True,
+                "has_section9": True,
+                "has_section14": True,
+                "has_section15": True,
+                "has_assistant_log": False,
+                "has_assistant_log_cross_check": False,
+                "has_assistant_log_cannot_analysis": False,
+                "has_sds_type": False,
+            }
         )
 
         if prev_sds is None:
@@ -1563,21 +1565,23 @@ async def update_sds(
         sds = crud.sds.get_sds(
             db,
             uuid=sds_id,
-            has_product=True,
-            has_section1=True,
-            has_section2=True,
-            has_section3=True,
-            has_section8=True,
-            has_section8_acgih=True,
-            has_section8_jsoh=True,
-            has_section8_dnel_dmel=True,
-            has_section9=True,
-            has_section14=True,
-            has_section15=True,
-            has_assistant_log=False,
-            has_assistant_log_cross_check=False,
-            has_assistant_log_cannot_analysis=False,
-            has_sds_type=False,
+            includes={
+                "has_product": True,
+                "has_section1": True,
+                "has_section2": True,
+                "has_section3": True,
+                "has_section8": True,
+                "has_section8_acgih": True,
+                "has_section8_jsoh": True,
+                "has_section8_dnel_dmel": True,
+                "has_section9": True,
+                "has_section14": True,
+                "has_section15": True,
+                "has_assistant_log": False,
+                "has_assistant_log_cross_check": False,
+                "has_assistant_log_cannot_analysis": False,
+                "has_sds_type": False,
+            }
         )
 
         return JSONResponse(content=jsonable_encoder({"sds": sds}))
@@ -1609,21 +1613,23 @@ def update_reconfirmation_sds(
         prev_sds = crud.sds.get_sds(
             db=db,
             uuid=sds_id,
-            has_product=True,
-            has_section1=True,
-            has_section2=True,
-            has_section3=True,
-            has_section8=True,
-            has_section8_acgih=True,
-            has_section8_jsoh=True,
-            has_section8_dnel_dmel=True,
-            has_section9=True,
-            has_section14=True,
-            has_section15=True,
-            has_assistant_log=False,
-            has_assistant_log_cross_check=False,
-            has_assistant_log_cannot_analysis=False,
-            has_sds_type=False,
+            includes={
+                "has_product": True,
+                "has_section1": True,
+                "has_section2": True,
+                "has_section3": True,
+                "has_section8": True,
+                "has_section8_acgih": True,
+                "has_section8_jsoh": True,
+                "has_section8_dnel_dmel": True,
+                "has_section9": True,
+                "has_section14": True,
+                "has_section15": True,
+                "has_assistant_log": False,
+                "has_assistant_log_cross_check": False,
+                "has_assistant_log_cannot_analysis": False,
+                "has_sds_type": False,
+            }
         )
 
         if prev_sds is None:
@@ -1700,7 +1706,7 @@ def get_company_sds_pdf(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(db, uuid=sds_id,)
+        sds = crud.sds.get_sds(db, uuid=sds_id)
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -2165,21 +2171,23 @@ def get_company_sds(
         sds = crud.sds.get_sds(
             db,
             uuid=sds_id,
-            has_product=True,
-            has_section1=True,
-            has_section2=True,
-            has_section3=True,
-            has_section8=True,
-            has_section8_acgih=True,
-            has_section8_jsoh=True,
-            has_section8_dnel_dmel=True,
-            has_section9=True,
-            has_section14=True,
-            has_section15=True,
-            has_assistant_log=False,
-            has_assistant_log_cross_check=True,
-            has_assistant_log_cannot_analysis=False,
-            has_sds_type=False,
+            includes={
+                "has_product": True,
+                "has_section1": True,
+                "has_section2": True,
+                "has_section3": True,
+                "has_section8": True,
+                "has_section8_acgih": True,
+                "has_section8_jsoh": True,
+                "has_section8_dnel_dmel": True,
+                "has_section9": True,
+                "has_section14": True,
+                "has_section15": True,
+                "has_assistant_log": False,
+                "has_assistant_log_cross_check": True,
+                "has_assistant_log_cannot_analysis": False,
+                "has_sds_type": False,
+            }
         )
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
