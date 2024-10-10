@@ -580,31 +580,56 @@ export interface CompanySdsesFilter {
   is_latest_only: boolean;
 }
 
-export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {
+type SdsAttributeIncludes = Array<
+  'product' |
+  'section1' |
+  'section2' |
+  'section3' |
+  'section8' |
+  'section8_acgih' |
+  'section8_jsoh' |
+  'section8_dnel_dmel' |
+  'section9' |
+  'section14' |
+  'section15' |
+  'assistant_log_cannot_analysis' |
+  'assistant_log_reconfirmation'
+>;
+
+export interface SdsFilters {
+  created_at_end_date?: string;
+  created_at_start_date?: string;
+  department_id_list?: Array<string>;
+  is_latest_only?: boolean;
+  keyword_list?: Array<string>;
+  product_name?: string;
+  revised_at_end_date?: string;
+  revised_at_start_date?: string;
+  sds_name?: string;
+  status_id_list?: Array<number>;
+  tag_id_list?: Array<number>;
+  user_id_list?: Array<string>;
+}
+
+// TODO: SdsFilters can't be "filters" object in fastapi get query
+// requires fastapi version 0.115.0
+// https://fastapi.tiangolo.com/tutorial/query-param-models/
+export interface GetCompanySdsesRequestQuery extends SdsFilters {
+  is_selected_whole_sdses?: boolean;
+  includes?: SdsAttributeIncludes
   page: number;
   limit: number;
   sortState: SortState | null;
 }
-
-export interface GetCompanySdsesAsExcelRequestBody extends CompanySdsesFilter {
+export interface GetCompanySdsesAsExcelRequestQuery extends SdsFilters {
+  is_selected_whole_sdses?: boolean;
+  includes?: SdsAttributeIncludes;
   export_type: 'normal' | 'csv' | 'simple';
   export_format: 'sds' | 'product' | 'chemical' | undefined;
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;
 }
-
-export interface GetCompanySdsesCountRequestQuery {
-  sds_name?: string;
-  product_name?: string;
-  revised_at_start_date?: string;
-  revised_at_end_date?: string;
-  created_at_start_date?: string;
-  created_at_end_date?: string;
-  keyword_list?: Array<string>;
-  status_id_list?: Array<number>;
-  user_id_list?: Array<string>;
-  tagItag_id_listist?: Array<number>;
-  department_id_list?: Array<string>;
-  is_latest_only: boolean;
+export interface GetCompanySdsesCountRequestQuery extends SdsFilters {
+  is_selected_whole_sdses?: boolean;
 }

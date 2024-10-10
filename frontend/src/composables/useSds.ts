@@ -10,7 +10,7 @@ import { commitSetCompany } from '@/store/main/mutations';
 import {
   DeleteCompanySdsesRequestBody,
   GetCompanySdsesCountRequestQuery,
-  GetCompanySdsesRequestBody,
+  GetCompanySdsesRequestQuery,
   UpdateCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
@@ -108,7 +108,7 @@ export const useSdsComposable = (): UseSdsComposable => {
 
   const fetchCompanySdses = async (data: {
     companyId: number;
-    data: GetCompanySdsesRequestBody;
+    data: GetCompanySdsesRequestQuery;
   }): Promise<void> => {
     sdses.value.splice(0);
 
