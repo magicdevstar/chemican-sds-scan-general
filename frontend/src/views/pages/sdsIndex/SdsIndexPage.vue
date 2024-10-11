@@ -1423,10 +1423,11 @@ export default defineComponent({
     };
 
     const removeDepartmentsId = async (index: number): Promise<void> => {
-      filterCriteria.value.departments = filterCriteria.value.departments.filter(
-        (value) => value.id !== index
-      );
-      tempfilterCriteria.value.departments = [...filterCriteria.value.departments];
+      filterCriteria.value.departments =
+        filterCriteria.value.departments.filter((value) => value.id !== index);
+      tempfilterCriteria.value.departments = [
+        ...filterCriteria.value.departments,
+      ];
       applyFilters();
     };
 
