@@ -189,6 +189,22 @@
                   </v-chip>
                 </div>
                 <div
+                  v-if="filterCriteria.departments.length"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
+                  <v-chip
+                    v-for="(department, index) in filterCriteria.departments"
+                    :key="index"
+                    close
+                    small
+                    class="mr-2"
+                    @click:close="removeDepartmentsId(department.id)"
+                  >
+                    {{ department.name }}
+                  </v-chip>
+                </div>
+                <div
                   v-if="filterCriteria.isLatestOnly"
                   class="d-flex align-center justify-content-start mb-1"
                 >
@@ -1406,18 +1422,17 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeIsLatestOnly = async (): void => {
-      filterCriteria.value.isLatestOnly = false;
-      tempfilterCriteria.value.isLatestOnly = false;
+    const removeDepartmentsId = async (index: number): Promise<void> => {
+      filterCriteria.value.departments = filterCriteria.value.departments.filter(
+        (value) => value.id !== index
+      );
+      tempfilterCriteria.value.departments = [...filterCriteria.value.departments];
       applyFilters();
     };
 
-    const removeDepartmentId = async (uuid: string): Promise<void> => {
-      filterCriteria.value.departments =
-        filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
-      tempfilterCriteria.value.departments = [
-        ...filterCriteria.value.departments,
-      ];
+    const removeIsLatestOnly = async (): void => {
+      filterCriteria.value.isLatestOnly = false;
+      tempfilterCriteria.value.isLatestOnly = false;
       applyFilters();
     };
 
@@ -1711,6 +1726,7 @@ export default defineComponent({
       removeStatusGroupId,
       removeUploadUserId,
       removeTagsId,
+      removeDepartmentsId,
       applyFilters,
       resetFilters,
       setFilters,
@@ -1719,7 +1735,6 @@ export default defineComponent({
       getSdsesFilter,
       tags,
       departments,
-      removeDepartmentId,
       removeSdsName,
       removeProductName,
       removeRevisedAtStartDate,
