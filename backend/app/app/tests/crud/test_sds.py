@@ -25,21 +25,23 @@ def test_get_sds(
     sds: Optional[Sds] = crud.sds.get_sds(
         db,
         uuid=create_sds_second_check_done.uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_log_cannot_analysis=True,
-        has_sds_type=True,
+        includes={
+            "has_product": True,
+            "has_section1": True,
+            "has_section2": True,
+            "has_section3": True,
+            "has_section8": True,
+            "has_section8_acgih": True,
+            "has_section8_jsoh": True,
+            "has_section8_dnel_dmel": True,
+            "has_section9": True,
+            "has_section14": True,
+            "has_section15": True,
+            "has_assistant_log": True,
+            "has_assistant_log_cross_check": True,
+            "has_assistant_log_cannot_analysis": True,
+            "has_sds_type": True,
+        }
     )
     if sds is None:
         raise Exception("sds is None")
