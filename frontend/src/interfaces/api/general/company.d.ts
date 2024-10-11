@@ -590,14 +590,18 @@ export interface SdsFilters {
 // TODO: SdsFilters can't be "filters" object in fastapi get query
 // requires fastapi version 0.115.0
 // https://fastapi.tiangolo.com/tutorial/query-param-models/
-export interface GetCompanySdsesRequestQuery extends SdsFilters, SdsAttributeIncludes {
+export interface GetCompanySdsesRequestQuery
+  extends SdsFilters,
+    SdsAttributeIncludes {
   is_selected_whole_sdses?: boolean;
   page: number;
   limit: number;
   sortState: SortState | null;
 }
 
-export interface GetCompanySdsesAsExcelRequestQuery extends SdsFilters, SdsAttributeIncludes {
+export interface GetCompanySdsesAsExcelRequestQuery
+  extends SdsFilters,
+    SdsAttributeIncludes {
   is_selected_whole_sdses?: boolean;
   export_type: 'normal' | 'csv' | 'simple';
   export_format: 'sds' | 'product' | 'chemical' | undefined;
