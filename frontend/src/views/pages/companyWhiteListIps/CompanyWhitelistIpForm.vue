@@ -3,7 +3,6 @@
     <p class="mb-0 text-right primary--text">
       現在のIPアドレス: {{ clientIp }}
     </p>
-    <p class="mb-0">IPアドレス</p>
     <v-text-field
       :value="ipAddress"
       :rules="[required, isIpAddress]"
@@ -15,11 +14,10 @@
       @input="updateIpAddress"
     />
 
-    <p class="mb-0">名前(管理用)</p>
     <v-text-field
       :value="name"
       name="name"
-      label="名前"
+      label="名前(管理用)"
       type="text"
       outlined
       dense
