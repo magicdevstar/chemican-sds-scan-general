@@ -132,11 +132,11 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import axios from 'axios';
 
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
+import { CompanySdsesFilter } from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -146,17 +146,19 @@ import {
   ExportSdsesCharacterCode,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
-import {
-  convertFilterParamsToRequest,
-  SdsesFilterParams,
-} from '@/composables/useSdsFilter';
+import axios from 'axios';
 
 const props = defineProps<{
   selectedSdses: Sds[];
-  keywordList: string[];
-  currentFilterParams: SdsesFilterParams;
-  isSelectedWholeSdses: boolean;
-  total?: number;
+  getSdsesFilter: () => CompanySdsesFilter;
+  isSelectedWholeSdses: {
+    type: boolean;
+    default: false;
+  };
+  total: {
+    type: number;
+    default: 0;
+  };
 }>();
 
 const isDialogOpen = ref<boolean>(false);
@@ -215,10 +217,10 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
-    const response = await exportSdses(props.selectedSdses, {
-      ...convertFilterParamsToRequest(props.currentFilterParams),
-      keyword_list: props.keywordList,
-    });
+    const response = await exportSdses(
+      props.selectedSdses,
+      props.getSdsesFilter()
+    );
 
     if (response && response.data) {
       commitAddNotification(store, {
