@@ -50,7 +50,6 @@
         />
 
         <SdsFilterForm
-          v-if="!isLoading"
           :is-open="isSdsFilterOpen"
           :form-filter-params="formFilterParams"
           :status-options="statusOptions"
