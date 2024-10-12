@@ -8,7 +8,7 @@
           <SdsSearchForm
             :keyword-list.sync="keywordList"
             :disabled="isLoading"
-            @change="handleChangeKeywords"
+            @update:keywordList="handleChangeKeywords"
           />
 
           <v-btn
@@ -742,7 +742,7 @@ export default defineComponent({
             color: 'success',
           });
         }
-        await fetchCompanySdses();
+        await fetchSdses();
       } catch (error) {
         console.log(error);
       } finally {
@@ -755,9 +755,11 @@ export default defineComponent({
       resetPagenation();
     };
 
-    const handleChangeKeywords = async () => {
+    const handleChangeKeywords = async (value: string[]) => {
+
+      keywordList.value = value;
       resetStatuses();
-      await fetchCompanySdses();
+      await fetchSdses();
     };
 
     const fetchSdses = async () => {
