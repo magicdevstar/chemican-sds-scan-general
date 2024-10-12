@@ -8,7 +8,7 @@
           <SdsSearchForm
             :keyword-list.sync="keywordList"
             :disabled="isLoading"
-            @update:keywordList="handleChangeKeywords"
+            @change="handleChangeKeywords"
           />
 
           <v-btn
@@ -190,7 +190,11 @@ import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsFilterForm from '@/views/pages/sdsIndex/SdsFilterForm.vue';
 import SdsCurrentFilter from '@/views/pages/sdsIndex/SdsCurrentFilter.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
-import { useSdsComposable, SortState } from '@/composables/useSds';
+import {
+  useSdsComposable,
+  SortState,
+  ActualUseSdsComposable,
+} from '@/composables/useSds';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
@@ -450,7 +454,6 @@ export default defineComponent({
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
       await fetchCompanySds({
         sdsId: sdsId,
-        companyId: store.state.main.company.uuid,
       });
     };
 
@@ -754,9 +757,7 @@ export default defineComponent({
       resetPagenation();
     };
 
-    const handleChangeKeywords = async (value: string[]) => {
-
-      keywordList.value = value;
+    const handleChangeKeywords = async () => {
       resetStatuses();
       await fetchSdses();
     };
@@ -767,25 +768,36 @@ export default defineComponent({
       );
 
       await Promise.all([
-        fetchCompanySdsesCount({
+        //TODO: useSdsのanyが取れたら外す
+        (
+          fetchCompanySdsesCount as ActualUseSdsComposable['fetchCompanySdsesCount']
+        )({
           companyId: store.state.main.company.uuid,
-          keywordList: keywordList.value,
+          data: {
+            keyword_list: keywordList.value,
+            is_latest_only: false,
+          },
         }),
-        fetchCompanySdses({
+
+        (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
           companyId: store.state.main.company.uuid,
           data: {
             ...requestFilterParams,
             limit: limit.value,
             page: page.value - 1,
             sortState: sortState.value,
-            keywordList: keywordList.value,
+            keyword_list: keywordList.value,
           },
         }),
 
-        fetchCompanySdsesCountWithCondition({
-          ...requestFilterParams,
+        (
+          fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
+        )({
           companyId: store.state.main.company.uuid,
-          keywordList: keywordList.value,
+          data: {
+            ...requestFilterParams,
+            keyword_list: keywordList.value,
+          },
         }),
       ]);
     };
