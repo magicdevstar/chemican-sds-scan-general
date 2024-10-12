@@ -186,8 +186,8 @@
       </template>
       <template #[`item.departments`]="{ item }">
         <v-chip
-          v-for="(department, index) in item.departments"
-          :key="index"
+          v-for="department in item.departments"
+          :key="department.uuid"
           label
           small
           class="my-1"
