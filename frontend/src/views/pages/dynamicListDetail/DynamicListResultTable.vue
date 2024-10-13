@@ -15,7 +15,7 @@
       @update:items-per-page="updateItemsPerPage($event)"
     >
       <template #[`header.name`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.name === 'asc'" small>mdi-arrow-up</v-icon>
           <v-icon v-if="sortState.name === 'desc'" small>mdi-arrow-down</v-icon>
@@ -26,7 +26,7 @@
       </template>
 
       <template #[`header.revised_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.revised_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -41,7 +41,7 @@
       </template>
 
       <template #[`header.updated_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.updated_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -56,7 +56,7 @@
       </template>
 
       <template #[`header.created_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.created_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -115,7 +115,7 @@
           class="date-orber-chip mx-1"
           x-small
           style="font-family: Roboto; display: flexbox"
-          @click="onClickProductName(product.name)"
+          @click="emits('onClickProductName', product.name)"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -184,7 +184,7 @@
           label
           small
           class="my-1"
-          @click="onClickDepartment(department)"
+          @click="emits('onClickDepartment', department)"
         >
           {{ department.name }}
         </v-chip>
@@ -204,7 +204,7 @@
             size="x-small"
             small
             rounded
-            @click="onClickTag(tag)"
+            @click="emits('onClickTag', tag)"
           >
             {{ tag.name }}
           </v-chip>
@@ -225,6 +225,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { getTagColor } from '@/lib/tag';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { Department } from '@/interfaces/model/general/department';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -281,26 +282,14 @@ const props = defineProps({
       updated_at: 'none',
     }),
   },
-  toggleSort: {
-    type: Function as PropType<(column: string) => void>,
-    required: true,
-  },
-  onClickProductName: {
-    type: Function as PropType<(name: string) => void>,
-    required: true,
-  },
-  onClickDepartment: {
-    type: Function as PropType<(departmentId: number) => void>,
-    required: true,
-  },
-  onClickTag: {
-    type: Function as PropType<(tag: TagResponse) => void>,
-    required: true,
-  },
 });
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: Sds, index: number): void;
+  (e: 'onClickProductName', name: string): void;
+  (e: 'onClickDepartment', department: Department): void;
+  (e: 'onClickTag', tag: TagResponse): void;
+  (e: 'toggleSort', columnName: string): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
 }>();

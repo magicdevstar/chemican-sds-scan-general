@@ -689,10 +689,6 @@
         <DynamicListResultTable
           class="mt-2"
           :sort-state="sortState"
-          :on-click-product-name="onClickProductName"
-          :on-click-department="onClickDepartment"
-          :on-click-tag="onClickTag"
-          :toggle-sort="toggleSort"
           :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
@@ -700,6 +696,10 @@
           :is-loading="isLoadingSdses"
           :active-sds="activeSds"
           @showSdsDetail="showSdsDetail"
+          @onClickProductName="onClickProductName"
+          @onClickDepartment="onClickDepartment"
+          @onClickTag="onClickTag"
+          @toggleSort="toggleSort"
         />
       </div>
     </v-main>
