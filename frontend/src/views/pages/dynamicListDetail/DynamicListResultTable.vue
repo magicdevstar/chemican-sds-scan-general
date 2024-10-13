@@ -188,8 +188,8 @@
             v-for="(tag, index) in item.tags"
             :key="index"
             :style="{
-              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
-              color: `rgba(${getTagColor(tag.color)}, 1)`,
+              backgroundColor: getTagColor(tag.color).backgroundColor,
+              color: getTagColor(tag.color).textColor,
               borderRadius: '4px',
             }"
             class="my-1 mx-1"

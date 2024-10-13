@@ -1,42 +1,69 @@
-export const getTagColor = (colorCode: number) => {
-  switch (colorCode) {
+export const getTagColor = (
+  colorCodeTypeNum: number
+): { backgroundColor: string; textColor: string } => {
+  let colorCode: string;
+
+  switch (colorCodeTypeNum) {
     case 1:
-      return '244,67,54';
+      colorCode = '244,67,54';
+      break;
     case 2:
-      return '233,30,99';
+      colorCode = '233,30,99';
+      break;
     case 3:
-      return '156,39,176';
+      colorCode = '156,39,176';
+      break;
     case 4:
-      return '103,58,183';
+      colorCode = '103,58,183';
+      break;
     case 5:
-      return '63,81,181';
+      colorCode = '63,81,181';
+      break;
     case 6:
-      return '25,118,210';
+      colorCode = '25,118,210';
+      break;
     case 7:
-      return '2,136,209';
+      colorCode = '2,136,209';
+      break;
     case 8:
-      return '0,131,143';
+      colorCode = '0,131,143';
+      break;
     case 9:
-      return '0,121,107';
+      colorCode = '0,121,107';
+      break;
     case 10:
-      return '46,125,50';
+      colorCode = '46,125,50';
+      break;
     case 11:
-      return '104,159,56';
+      colorCode = '104,159,56';
+      break;
     case 12:
-      return '175,180,43';
+      colorCode = '175,180,43';
+      break;
     case 13:
-      return '253,216,53';
+      colorCode = '253,216,53';
+      break;
     case 14:
-      return '255,179,0';
+      colorCode = '255,179,0';
+      break;
     case 15:
-      return '245,124,0';
+      colorCode = '245,124,0';
+      break;
     case 16:
-      return '255,87,34';
+      colorCode = '255,87,34';
+      break;
     case 17:
-      return '121,85,72';
+      colorCode = '121,85,72';
+      break;
     case 18:
-      return '96,125,139';
+      colorCode = '96,125,139';
+      break;
     default:
-      return '0,150,136';
+      colorCode = '0,150,136';
   }
+
+  return {
+    backgroundColor: `rgba(${colorCode}, 0.24)`,
+    textColor: `rgb(${colorCode})`,
+  };
 };
