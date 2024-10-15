@@ -1320,7 +1320,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 condition=section9.condition,
                                 physical_condition=section9.physical_condition,
                                 form=section9.form,
-                                measurement_method=section9.measurement_method,
                                 deleted_at=None,
                             )
                             for section9 in p.sds_section9_list
