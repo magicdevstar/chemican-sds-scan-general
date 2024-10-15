@@ -1297,16 +1297,7 @@ export class RegulationId {
     '特定危険有害化学物質等(規則第24条の15)',
     100020000
   );
-
-  static readonly REGULATION1_LAW_ISHL_0024 = new RegulationId(
-    200020024,
-    '皮膚等障害化学物質_皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
-    '皮膚等障害化学物質_皮膚吸収性有害物質',
-    'Skin Absorbable Hazardous Substances',
-    '皮膚等障害化学物質_皮膚吸収性有害物質',
-    100020000
-  );
-
+  // 200020024 was deleted and moved to 300020013
   static readonly REGULATION1_LAW_ISHL_0025 = new RegulationId(
     200020025,
     'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
@@ -1450,16 +1441,7 @@ export class RegulationId {
     '労働基準局長通達基発第341号_変異原性が認められた化学物質',
     100020000
   );
-
-  static readonly REGULATION1_LAW_ISHL_0041 = new RegulationId(
-    200020041,
-    '皮膚等障害化学物質_皮膚刺激性有害物質',
-    '皮膚等障害化学物質_皮膚刺激性有害物質',
-    '皮膚等障害化学物質_皮膚刺激性有害物質',
-    '皮膚等障害化学物質_皮膚刺激性有害物質',
-    100020000
-  );
-
+  // 200020041 was deleted and moved to 300020014
   static readonly REGULATION1_LAW_ISHL_0042 = new RegulationId(
     200020042,
     '事業者が行うべき調査等（第57条の3第1項）',
@@ -2406,6 +2388,22 @@ export class RegulationId {
     'Explosive',
     '爆発性',
     100020000
+  );
+  static readonly REGULATION2_LAW_ISHL_0013 = new RegulationId(
+    300020013,
+    '皮膚刺激性有害物質',
+    '皮膚刺激性有害物質',
+    '皮膚刺激性有害物質',
+    '皮膚刺激性有害物質',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION2_LAW_ISHL_0014 = new RegulationId(
+    300020014,
+    '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
+    '皮膚吸収性有害物質',
+    'Skin Absorbable Hazardous Substances',
+    '皮膚吸収性有害物質',
+    LawId.LAW_ISHL.value
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
     300040001,
