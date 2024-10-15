@@ -2395,7 +2395,7 @@ export class RegulationId {
     '皮膚刺激性有害物質',
     '皮膚刺激性有害物質',
     '皮膚刺激性有害物質',
-    LawId.LAW_ISHL.value,
+    LawId.LAW_ISHL.value
   );
   static readonly REGULATION2_LAW_ISHL_0014 = new RegulationId(
     300020014,
