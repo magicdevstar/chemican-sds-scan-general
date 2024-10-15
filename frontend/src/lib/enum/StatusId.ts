@@ -2,21 +2,20 @@ export class StatusId {
   private static readonly _values: StatusId[] = [];
   private static _valuesCopy: StatusId[] | null = null;
 
-  static readonly DEFAULT = new StatusId(0, '', '', 'Default');
-  static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中', '分析前'); 
-  static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中', '分析前'); 
-  static readonly ASSORT_DONE = new StatusId(20000, '分析前', '仕分け完了・1次入力前', '分析前'); 
-  static readonly FIRST_CHECK_PROCESSING = new StatusId(30000, '分析中(削除不可)', '1次入力中', '分析中'); 
-  static readonly FIRST_CHECK_DONE = new StatusId(40000, '分析中(削除不可)', '1次入力完了・2次入力前', '分析中'); 
-  static readonly SECOND_CHECK_PROCESSING = new StatusId(50000, '分析中(削除不可)', '2次入力中', '分析中'); 
-  static readonly SECOND_CHECK_DONE = new StatusId(60000, '分析完了', '2次入力完了', '分析完了'); 
-  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可', '分析不可'); 
-  static readonly ERROR_RECONFIRMATION = new StatusId(91000, '要確認', '要確認', '要確認');
+  static readonly DEFAULT = new StatusId(0, '', 'Default');
+  static readonly UPLOADING = new StatusId(10000, '分析前', '分析前');
+  static readonly ASSORT = new StatusId(15000, '分析前', '分析前');
+  static readonly ASSORT_DONE = new StatusId(20000, '分析前', '分析前');
+  static readonly FIRST_CHECK_PROCESSING = new StatusId(30000, '分析中(削除不可)', '分析中');
+  static readonly FIRST_CHECK_DONE = new StatusId(40000, '分析中(削除不可)', '分析中');
+  static readonly SECOND_CHECK_PROCESSING = new StatusId(50000, '分析中(削除不可)', '分析中');
+  static readonly SECOND_CHECK_DONE = new StatusId(60000, '分析完了', '分析完了');
+  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可');
+  static readonly ERROR_RECONFIRMATION = new StatusId(91000, '要確認', '要確認');
 
   private constructor(
     readonly value: number,
     readonly text: string,
-    readonly adminText: string,
     readonly groupId: string
   ) {
     StatusId._values.push(this);
@@ -62,7 +61,6 @@ export class StatusId {
             new StatusId(
               status.value,
               status.text,
-              status.adminText,
               status.groupId
             )
         );
