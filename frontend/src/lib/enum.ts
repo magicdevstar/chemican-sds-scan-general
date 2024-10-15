@@ -2545,10 +2545,10 @@ export class RegulationId {
   );
   static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0010 = new RegulationId(
     400040010,
-    '引火性個体 ; Inflammable Solids',
-    '引火性個体',
+    '引火性固体 ; Inflammable Solids',
+    '引火性固体',
     'Inflammable Solids',
-    '引火性個体',
+    '引火性固体',
     100040000
   );
   static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
