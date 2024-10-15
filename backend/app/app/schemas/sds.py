@@ -205,25 +205,21 @@ class SdsFilters(BaseSchema):
     user_id_list: list[str] = []
 
 
-SdsAttributeIncludes = Dict[
-    Literal[
-        'has_product',
-        'has_section1',
-        'has_section2',
-        'has_section3',
-        'has_section8',
-        'has_section8_acgih',
-        'has_section8_jsoh',
-        'has_section8_dnel_dmel',
-        'has_section9',
-        'has_section14',
-        'has_section15',
-        'has_assistant_log',
-        'has_assistant_log_cannot_analysis',
-        'has_assistant_log_reconfirmation',
-        'has_assistant_log_cross_check',
-        'has_user_reanalysis_comment',
-        'has_sds_type',
-    ],
-    bool
-]
+class SdsAttributeIncludes(BaseSchema):
+    has_product: Optional[bool] = None
+    has_section1: Optional[bool] = None
+    has_section2: Optional[bool] = None
+    has_section3: Optional[bool] = None
+    has_section8: Optional[bool] = None
+    has_section8_acgih: Optional[bool] = None
+    has_section8_jsoh: Optional[bool] = None
+    has_section8_dnel_dmel: Optional[bool] = None
+    has_section9: Optional[bool] = None
+    has_section14: Optional[bool] = None
+    has_section15: Optional[bool] = None
+    has_assistant_log: Optional[bool] = None
+    has_assistant_log_cannot_analysis: Optional[bool] = None
+    has_assistant_log_reconfirmation: Optional[bool] = None
+    has_assistant_log_cross_check: Optional[bool] = None
+    has_user_reanalysis_comment: Optional[bool] = None
+    has_sds_type: Optional[bool] = None

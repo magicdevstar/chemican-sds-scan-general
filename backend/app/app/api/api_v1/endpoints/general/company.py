@@ -786,7 +786,7 @@ def update_company_sdses(
     current_user: User = Depends(deps.get_current_active_user),
     has_permission=Depends(deps.has_sds_read_permission),
     filters: SdsFilters = Body(default=SdsFilters()),
-    includes: SdsAttributeIncludes = Body(default=dict),
+    includes: SdsAttributeIncludes = Body(default=SdsAttributeIncludes()),
     is_selected_whole_sdses: bool = Body(default=False),
     order_by_created_at: str = Body(default=''),
     order_by_revised_at: str = Body(default=''),
@@ -917,7 +917,7 @@ def delete_company_sdses(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_delete_permission),
     filters: SdsFilters = Body(default=SdsFilters()),
-    includes: SdsAttributeIncludes = Body(dict),
+    includes: SdsAttributeIncludes = Body(SdsAttributeIncludes()),
     is_selected_whole_sdses: bool = Body(default=False),
     order_by_created_at: str = Body(default=''),
     order_by_revised_at: str = Body(default=''),
@@ -1031,23 +1031,23 @@ async def update_sds(
         prev_sds = crud.sds.get_sds(
             db=db,
             uuid=sds_id,
-            includes={
-                "has_product": True,
-                "has_section1": True,
-                "has_section2": True,
-                "has_section3": True,
-                "has_section8": True,
-                "has_section8_acgih": True,
-                "has_section8_jsoh": True,
-                "has_section8_dnel_dmel": True,
-                "has_section9": True,
-                "has_section14": True,
-                "has_section15": True,
-                "has_assistant_log": False,
-                "has_assistant_log_cross_check": False,
-                "has_assistant_log_cannot_analysis": False,
-                "has_sds_type": False,
-            }
+            includes=SdsAttributeIncludes(
+                has_product=True,
+                has_section1=True,
+                has_section2=True,
+                has_section3=True,
+                has_section8=True,
+                has_section8_acgih=True,
+                has_section8_jsoh=True,
+                has_section8_dnel_dmel=True,
+                has_section9=True,
+                has_section14=True,
+                has_section15=True,
+                has_assistant_log=False,
+                has_assistant_log_cross_check=False,
+                has_assistant_log_cannot_analysis=False,
+                has_sds_type=False,
+            )
         )
 
         if prev_sds is None:
@@ -1565,23 +1565,23 @@ async def update_sds(
         sds = crud.sds.get_sds(
             db,
             uuid=sds_id,
-            includes={
-                "has_product": True,
-                "has_section1": True,
-                "has_section2": True,
-                "has_section3": True,
-                "has_section8": True,
-                "has_section8_acgih": True,
-                "has_section8_jsoh": True,
-                "has_section8_dnel_dmel": True,
-                "has_section9": True,
-                "has_section14": True,
-                "has_section15": True,
-                "has_assistant_log": False,
-                "has_assistant_log_cross_check": False,
-                "has_assistant_log_cannot_analysis": False,
-                "has_sds_type": False,
-            }
+            includes=SdsAttributeIncludes(
+                has_product=True,
+                has_section1=True,
+                has_section2=True,
+                has_section3=True,
+                has_section8=True,
+                has_section8_acgih=True,
+                has_section8_jsoh=True,
+                has_section8_dnel_dmel=True,
+                has_section9=True,
+                has_section14=True,
+                has_section15=True,
+                has_assistant_log=False,
+                has_assistant_log_cross_check=False,
+                has_assistant_log_cannot_analysis=False,
+                has_sds_type=False
+            )
         )
 
         return JSONResponse(content=jsonable_encoder({"sds": sds}))
@@ -1613,23 +1613,23 @@ def update_reconfirmation_sds(
         prev_sds = crud.sds.get_sds(
             db=db,
             uuid=sds_id,
-            includes={
-                "has_product": True,
-                "has_section1": True,
-                "has_section2": True,
-                "has_section3": True,
-                "has_section8": True,
-                "has_section8_acgih": True,
-                "has_section8_jsoh": True,
-                "has_section8_dnel_dmel": True,
-                "has_section9": True,
-                "has_section14": True,
-                "has_section15": True,
-                "has_assistant_log": False,
-                "has_assistant_log_cross_check": False,
-                "has_assistant_log_cannot_analysis": False,
-                "has_sds_type": False,
-            }
+            includes=SdsAttributeIncludes(
+                has_product=True,
+                has_section1=True,
+                has_section2=True,
+                has_section3=True,
+                has_section8=True,
+                has_section8_acgih=True,
+                has_section8_jsoh=True,
+                has_section8_dnel_dmel=True,
+                has_section9=True,
+                has_section14=True,
+                has_section15=True,
+                has_assistant_log=False,
+                has_assistant_log_cross_check=False,
+                has_assistant_log_cannot_analysis=False,
+                has_sds_type=False
+            )
         )
 
         if prev_sds is None:
@@ -1782,21 +1782,21 @@ def get_company_sdses(
             limit=limit,
             skip=page * limit,
             is_order_by_desc=True,
-            includes={
-                'has_product': has_product,
-                'has_section1': has_section1,
-                'has_section2': has_section2,
-                'has_section3': has_section3,
-                'has_section8': has_section8,
-                'has_section8_acgih': has_section8_acgih,
-                'has_section8_jsoh': has_section8_jsoh,
-                'has_section8_dnel_dmel': has_section8_dnel_dmel,
-                'has_section9': has_section9,
-                'has_section14': has_section14,
-                'has_section15': has_section15,
-                'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
-                'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501
-            },
+            includes=SdsAttributeIncludes(
+                has_product=has_product,
+                has_section1=has_section1,
+                has_section2=has_section2,
+                has_section3=has_section3,
+                has_section8=has_section8,
+                has_section8_acgih=has_section8_acgih,
+                has_section8_jsoh=has_section8_jsoh,
+                has_section8_dnel_dmel=has_section8_dnel_dmel,
+                has_section9=has_section9,
+                has_section14=has_section14,
+                has_section15=has_section15,
+                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+            ),
             filters=SdsFilters(
                 created_at_end_date=created_at_end_date,
                 created_at_start_date=created_at_start_date,
@@ -2026,21 +2026,21 @@ async def get_sds_export(
                     order_by_status=order_by_status,
                     is_order_by_desc=True,
                     limit=None,
-                    includes={
-                        'has_product': has_product,
-                        'has_section1': has_section1,
-                        'has_section2': has_section2,
-                        'has_section3': has_section3,
-                        'has_section8': has_section8,
-                        'has_section8_acgih': has_section8_acgih,
-                        'has_section8_jsoh': has_section8_jsoh,
-                        'has_section8_dnel_dmel': has_section8_dnel_dmel,
-                        'has_section9': has_section9,
-                        'has_section14': has_section14,
-                        'has_section15': has_section15,
-                        'has_assistant_log_cannot_analysis': has_assistant_log_cannot_analysis,  # noqa E501
-                        'has_assistant_log_reconfirmation': has_assistant_log_reconfirmation,  # noqa E501,
-                    },
+                    includes=SdsAttributeIncludes(
+                        has_product=has_product,
+                        has_section1=has_section1,
+                        has_section2=has_section2,
+                        has_section3=has_section3,
+                        has_section8=has_section8,
+                        has_section8_acgih=has_section8_acgih,
+                        has_section8_jsoh=has_section8_jsoh,
+                        has_section8_dnel_dmel=has_section8_dnel_dmel,
+                        has_section9=has_section9,
+                        has_section14=has_section14,
+                        has_section15=has_section15,
+                        has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,  # noqa E501
+                        has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501,
+                    ),
                     filters=SdsFilters(
                         created_at_end_date=created_at_end_date,
                         created_at_start_date=created_at_start_date,
@@ -2171,23 +2171,23 @@ def get_company_sds(
         sds = crud.sds.get_sds(
             db,
             uuid=sds_id,
-            includes={
-                "has_product": True,
-                "has_section1": True,
-                "has_section2": True,
-                "has_section3": True,
-                "has_section8": True,
-                "has_section8_acgih": True,
-                "has_section8_jsoh": True,
-                "has_section8_dnel_dmel": True,
-                "has_section9": True,
-                "has_section14": True,
-                "has_section15": True,
-                "has_assistant_log": False,
-                "has_assistant_log_cross_check": True,
-                "has_assistant_log_cannot_analysis": False,
-                "has_sds_type": False,
-            }
+            includes=SdsAttributeIncludes(
+                has_product=True,
+                has_section1=True,
+                has_section2=True,
+                has_section3=True,
+                has_section8=True,
+                has_section8_acgih=True,
+                has_section8_jsoh=True,
+                has_section8_dnel_dmel=True,
+                has_section9=True,
+                has_section14=True,
+                has_section15=True,
+                has_assistant_log=False,
+                has_assistant_log_cross_check=True,
+                has_assistant_log_cannot_analysis=False,
+                has_sds_type=False,
+            )
         )
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)

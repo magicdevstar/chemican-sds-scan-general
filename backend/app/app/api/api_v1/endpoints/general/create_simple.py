@@ -13,6 +13,7 @@ import openpyxl
 import requests
 from app import crud
 from app.api import deps
+from app.schemas.sds import SdsAttributeIncludes
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
@@ -223,7 +224,7 @@ def get_create_simple_files(
         temp_dir = tempfile.mkdtemp(dir="/tmp")
         os.makedirs(temp_dir, exist_ok=True)
 
-        sds = crud.sds.get_sds(db=db, uuid=sds_id, includes={"has_product": True, "has_section3": True})
+        sds = crud.sds.get_sds(db=db, uuid=sds_id, includes=SdsAttributeIncludes(has_product=True, has_section3=True))
 
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -287,7 +288,7 @@ def get_create_simple_files_v3(
         temp_dir = tempfile.mkdtemp(dir="/tmp")
         os.makedirs(temp_dir, exist_ok=True)
 
-        sds = crud.sds.get_sds(db=db, uuid=sds_id, includes={"has_product": True, "has_section3": True})
+        sds = crud.sds.get_sds(db=db, uuid=sds_id, includes=SdsAttributeIncludes(has_product=True, has_section3=True))
 
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)

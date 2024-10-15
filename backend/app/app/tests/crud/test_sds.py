@@ -11,6 +11,7 @@ from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection8JSOHMaterial, SdsSection15,
                         SdsSection15Material, SdsSection1Manufacturer)
 from sqlalchemy.orm import Session, subqueryload
+from app.schemas.sds import SdsAttributeIncludes
 
 
 def test_get_sds(
@@ -25,23 +26,23 @@ def test_get_sds(
     sds: Optional[Sds] = crud.sds.get_sds(
         db,
         uuid=create_sds_second_check_done.uuid,
-        includes={
-            "has_product": True,
-            "has_section1": True,
-            "has_section2": True,
-            "has_section3": True,
-            "has_section8": True,
-            "has_section8_acgih": True,
-            "has_section8_jsoh": True,
-            "has_section8_dnel_dmel": True,
-            "has_section9": True,
-            "has_section14": True,
-            "has_section15": True,
-            "has_assistant_log": True,
-            "has_assistant_log_cross_check": True,
-            "has_assistant_log_cannot_analysis": True,
-            "has_sds_type": True,
-        }
+        includes=SdsAttributeIncludes(
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=True,
+            has_assistant_log_cross_check=True,
+            has_assistant_log_cannot_analysis=True,
+            has_sds_type=True,
+        )
     )
     if sds is None:
         raise Exception("sds is None")

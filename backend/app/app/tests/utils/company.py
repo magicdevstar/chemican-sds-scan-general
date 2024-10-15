@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.models import Company, Department
 from app.models.user import User
 from app.schemas import CompanyCreate, DepartmentCreate, DepartmentUserCreate, SdsCreate, SdsSection14Create
+from app.schemas.sds import SdsAttributeIncludes
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.tests.utils.utils import random_email, random_lower_string
@@ -219,21 +220,21 @@ def create_sds_v2(
     return copy.deepcopy(crud.sds.get_sds(
         db,
         uuid=sds.uuid,
-        includes={
-            "has_product": True,
-            "has_section1": True,
-            "has_section2": True,
-            "has_section3": True,
-            "has_section8": True,
-            "has_section8_acgih": True,
-            "has_section8_jsoh": True,
-            "has_section8_dnel_dmel": True,
-            "has_section9": True,
-            "has_section14": True,
-            "has_section15": True,
-            "has_assistant_log": True,
-            "has_assistant_log_cross_check": True,
-            "has_assistant_log_cannot_analysis": True,
-            "has_sds_type": True,
-        }
+        includes=SdsAttributeIncludes(
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=True,
+            has_assistant_log_cross_check=True,
+            has_assistant_log_cannot_analysis=True,
+            has_sds_type=True,
+        )
     ))
