@@ -534,4 +534,3 @@ export class LawId {
     return LawId._values;
   }
 }
-

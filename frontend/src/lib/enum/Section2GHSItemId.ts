@@ -244,4 +244,3 @@ export class Section2GHSItemId {
     return Section2GHSItemId._values;
   }
 }
-

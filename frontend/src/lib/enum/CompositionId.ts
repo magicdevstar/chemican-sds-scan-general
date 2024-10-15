@@ -47,4 +47,3 @@ export class CompositionId {
     return CompositionId._values;
   }
 }
-

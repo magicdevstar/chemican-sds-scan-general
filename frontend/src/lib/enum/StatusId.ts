@@ -6,12 +6,32 @@ export class StatusId {
   static readonly UPLOADING = new StatusId(10000, '分析前', '分析前');
   static readonly ASSORT = new StatusId(15000, '分析前', '分析前');
   static readonly ASSORT_DONE = new StatusId(20000, '分析前', '分析前');
-  static readonly FIRST_CHECK_PROCESSING = new StatusId(30000, '分析中(削除不可)', '分析中');
-  static readonly FIRST_CHECK_DONE = new StatusId(40000, '分析中(削除不可)', '分析中');
-  static readonly SECOND_CHECK_PROCESSING = new StatusId(50000, '分析中(削除不可)', '分析中');
-  static readonly SECOND_CHECK_DONE = new StatusId(60000, '分析完了', '分析完了');
+  static readonly FIRST_CHECK_PROCESSING = new StatusId(
+    30000,
+    '分析中(削除不可)',
+    '分析中'
+  );
+  static readonly FIRST_CHECK_DONE = new StatusId(
+    40000,
+    '分析中(削除不可)',
+    '分析中'
+  );
+  static readonly SECOND_CHECK_PROCESSING = new StatusId(
+    50000,
+    '分析中(削除不可)',
+    '分析中'
+  );
+  static readonly SECOND_CHECK_DONE = new StatusId(
+    60000,
+    '分析完了',
+    '分析完了'
+  );
   static readonly ERROR = new StatusId(90000, '分析不可', '分析不可');
-  static readonly ERROR_RECONFIRMATION = new StatusId(91000, '要確認', '要確認');
+  static readonly ERROR_RECONFIRMATION = new StatusId(
+    91000,
+    '要確認',
+    '要確認'
+  );
 
   private constructor(
     readonly value: number,
@@ -57,12 +77,7 @@ export class StatusId {
       this._valuesCopy = StatusId._values
         .filter((status) => status.value !== StatusId.DEFAULT.value) // DEFAULT を除外
         .map(
-          (status) =>
-            new StatusId(
-              status.value,
-              status.text,
-              status.groupId
-            )
+          (status) => new StatusId(status.value, status.text, status.groupId)
         );
     }
     return this._valuesCopy;

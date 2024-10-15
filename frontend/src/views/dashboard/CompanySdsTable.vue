@@ -135,7 +135,7 @@
             ]"
             @click="onClickStatus(item.status_id)"
           >
-            {{StatusId.fromStatusId(item.status_id).text}}
+            {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
           <span
             v-if="

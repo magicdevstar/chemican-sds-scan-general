@@ -27,4 +27,3 @@ export class TemparatureUnitId {
     return TemparatureUnitId._values;
   }
 }
-
