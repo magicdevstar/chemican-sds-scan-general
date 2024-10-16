@@ -1,6 +1,10 @@
 <template>
-  <v-form ref="form" v-model="isValidForm" @input="updateIsValidForm">
-    <p class="mb-0">メールアドレス</p>
+  <v-form
+    ref="form"
+    v-model="isValidForm"
+    @input="updateIsValidForm"
+    class="pt-4"
+  >
     <v-text-field
       v-model="localUserForm.email"
       :rules="[required]"
@@ -49,7 +53,6 @@
       </v-col>
     </v-row>
 
-    <p class="mb-0">部署</p>
     <v-autocomplete
       v-model="localUserForm.departments"
       :items="selectableDepartments"
@@ -62,7 +65,6 @@
       return-object
     ></v-autocomplete>
 
-    <p class="mb-0">役職</p>
     <v-text-field
       v-model="localUserForm.position"
       :rules="[isPositionName]"
@@ -73,7 +75,6 @@
       dense
     />
 
-    <p class="mb-0">電話番号</p>
     <v-text-field
       :value="parsePhone(localUserForm.phone, 'JP')"
       name="phone"

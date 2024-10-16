@@ -689,9 +689,6 @@
         <DynamicListResultTable
           class="mt-2"
           :sort-state="sortState"
-          :on-click-product-name="onClickProductName"
-          :on-click-tag="onClickTag"
-          :toggle-sort="toggleSort"
           :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
@@ -699,6 +696,10 @@
           :is-loading="isLoadingSdses"
           :active-sds="activeSds"
           @showSdsDetail="showSdsDetail"
+          @onClickProductName="onClickProductName"
+          @onClickDepartment="onClickDepartment"
+          @onClickTag="onClickTag"
+          @toggleSort="toggleSort"
         />
       </div>
     </v-main>
@@ -1733,6 +1734,18 @@ export default defineComponent({
       filterCriteria.value.productName = name;
       applyFilters();
     };
+
+    const onClickDepartment = (department: Department): void => {
+      if (
+        !filterCriteria.value.departments.some(
+          (item: Department) => item.uuid === department.uuid
+        )
+      ) {
+        filterCriteria.value.departments.push(department);
+        applyFilters();
+      }
+    };
+
     const onClickTag = (tag: TagResponse): void => {
       if (
         !filterCriteria.value.tags.some(
@@ -1955,6 +1968,7 @@ export default defineComponent({
       filteredTags,
       filteredDepartments,
       onClickProductName,
+      onClickDepartment,
       onClickTag,
       uploadUsersLabel,
       tagsLabel,

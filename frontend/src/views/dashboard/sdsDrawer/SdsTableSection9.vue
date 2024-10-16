@@ -345,8 +345,6 @@ const bindSection9 = () => {
   updatedSection9.physical_condition =
     props.section9[section9Index.value].physical_condition;
   updatedSection9.form = props.section9[section9Index.value].form;
-  updatedSection9.measurement_method =
-    props.section9[section9Index.value].measurement_method;
   updatedSection9.created_at = props.section9[section9Index.value].created_at;
   updatedSection9.updated_at = props.section9[section9Index.value].updated_at;
   updatedSection9.deleted_at = props.section9[section9Index.value].deleted_at;
@@ -359,7 +357,6 @@ const clearNewSection9Form = () => {
   newSection9.condition = '';
   newSection9.physical_condition = '';
   newSection9.form = '';
-  newSection9.measurement_method = '';
   newSection9.deleted_at = null;
 };
 
@@ -376,8 +373,6 @@ const editSection9 = () => {
   data[section9Index.value].physical_condition =
     updatedSection9.physical_condition;
   data[section9Index.value].form = updatedSection9.form;
-  data[section9Index.value].measurement_method =
-    updatedSection9.measurement_method;
 
   emits('update:section9', data);
 };
