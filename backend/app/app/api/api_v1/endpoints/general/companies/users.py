@@ -491,7 +491,7 @@ async def post_company_users_csv(
     start_row = 2
     try:
         if file.content_type != 'text/csv':
-            raise Exception("Invalid document type")
+            return JSONResponse(status_code=400, content={"detail": "CSVファイルをアップロードしてください。"})
 
         detector = UniversalDetector()
         for chunk in file.file:
