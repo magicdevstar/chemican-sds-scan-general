@@ -137,12 +137,7 @@
             ]"
             @click="emits('onClickStatus', item.status_id)"
           >
-            {{
-              StatusId.fromStatusId(item.status_id).text.replace(
-                '(削除不可)',
-                ''
-              )
-            }}
+            {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
           <span
             v-if="
