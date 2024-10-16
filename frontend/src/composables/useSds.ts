@@ -10,7 +10,7 @@ import { commitSetCompany } from '@/store/main/mutations';
 import {
   DeleteCompanySdsesRequestBody,
   GetCompanySdsesCountRequestQuery,
-  GetCompanySdsesRequestBody,
+  GetCompanySdsesRequestQuery,
   UpdateCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
@@ -108,7 +108,7 @@ export const useSdsComposable = (): UseSdsComposable => {
 
   const fetchCompanySdses = async (data: {
     companyId: number;
-    data: GetCompanySdsesRequestBody;
+    data: GetCompanySdsesRequestQuery;
   }): Promise<void> => {
     sdses.value.splice(0);
 
@@ -395,10 +395,8 @@ export const useSdsComposable = (): UseSdsComposable => {
               sds_id: s9.sds_id,
               sds_product_id: s9.sds_product_id,
               condition: s9.condition,
-              flash_point: s9.flash_point,
               physical_condition: s9.physical_condition,
               form: s9.form,
-              measurement_method: s9.measurement_method,
               created_at: s9.created_at,
               updated_at: s9.updated_at,
               deleted_at: s9.deleted_at,
@@ -414,9 +412,7 @@ export const useSdsComposable = (): UseSdsComposable => {
                 flash_point_max: f.flash_point_max,
                 flash_point_inequality_sign: f.flash_point_inequality_sign,
                 unit_id: f.unit_id,
-                flash_point: f.flash_point,
                 measurement_method: f.measurement_method,
-                note: f.note,
                 created_at: f.created_at,
                 updated_at: f.updated_at,
                 deleted_at: f.deleted_at,
@@ -433,9 +429,7 @@ export const useSdsComposable = (): UseSdsComposable => {
                 boiling_point_max: f.boiling_point_max,
                 boiling_point_inequality_sign: f.boiling_point_inequality_sign,
                 unit_id: f.unit_id,
-                boiling_point: f.boiling_point,
                 measurement_method: f.measurement_method,
-                note: f.note,
                 created_at: f.created_at,
                 updated_at: f.updated_at,
                 deleted_at: f.deleted_at,
@@ -744,10 +738,8 @@ const convertSdsToSdsRequestBody = (
       sds_id: x.sds_id,
       sds_product_id: s9.sds_product_id,
       condition: s9.condition,
-      flash_point: s9.flash_point,
       physical_condition: s9.physical_condition,
       form: s9.form,
-      measurement_method: s9.measurement_method,
       deleted_at: s9.deleted_at,
     })),
     sds_section9_flash_point_list: x.sds_section9_flash_point_list.map((f) => ({
@@ -758,9 +750,7 @@ const convertSdsToSdsRequestBody = (
       flash_point_max: f.flash_point_max,
       flash_point_inequality_sign: f.flash_point_inequality_sign,
       unit_id: f.unit_id,
-      flash_point: f.flash_point,
       measurement_method: f.measurement_method,
-      note: f.note,
       created_at: f.created_at,
       updated_at: f.updated_at,
       deleted_at: f.deleted_at,
@@ -774,9 +764,7 @@ const convertSdsToSdsRequestBody = (
         boiling_point_max: f.boiling_point_max,
         boiling_point_inequality_sign: f.boiling_point_inequality_sign,
         unit_id: f.unit_id,
-        boiling_point: f.boiling_point,
         measurement_method: f.measurement_method,
-        note: f.note,
         created_at: f.created_at,
         updated_at: f.updated_at,
         deleted_at: f.deleted_at,

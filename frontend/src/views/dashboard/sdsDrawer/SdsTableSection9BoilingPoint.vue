@@ -337,8 +337,6 @@ const bindBoilingPoint = () => {
     props.boilingPointList[boilingPointIndex.value].sds_id;
   updatedBoilingPoint.sds_product_id =
     props.boilingPointList[boilingPointIndex.value].sds_product_id;
-  updatedBoilingPoint.boiling_point =
-    props.boilingPointList[boilingPointIndex.value].boiling_point;
   updatedBoilingPoint.boiling_point_min =
     props.boilingPointList[boilingPointIndex.value].boiling_point_min;
   updatedBoilingPoint.boiling_point_max =
@@ -354,7 +352,6 @@ const bindBoilingPoint = () => {
 };
 
 const clearNewForm = () => {
-  newBoilingPoint.boiling_point = '';
   newBoilingPoint.boiling_point_inequality_sign = 1;
   newBoilingPoint.boiling_point_min = 0;
   newBoilingPoint.boiling_point_max = 0;
