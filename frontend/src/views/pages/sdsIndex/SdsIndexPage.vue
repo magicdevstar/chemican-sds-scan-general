@@ -196,11 +196,11 @@
                   <span class="body-2">部署 : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="department in filterCriteria.departments"
-                    :key="department.id"
+                    :key="department.uuid"
                     close
                     small
                     class="mr-2"
-                    @click:close="removeDepartmentsId(department.id)"
+                    @click:close="removeDepartmentsId(department.uuid)"
                   >
                     {{ department.name }}
                   </v-chip>
@@ -1361,9 +1361,9 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeDepartmentsId = (index: number): void => {
+    const removeDepartmentsId = (index: string): void => {
       filterCriteria.value.departments =
-        filterCriteria.value.departments.filter((value) => value.id !== index);
+        filterCriteria.value.departments.filter((value) => value.uuid !== index);
       tempfilterCriteria.value.departments = [
         ...filterCriteria.value.departments,
       ];
