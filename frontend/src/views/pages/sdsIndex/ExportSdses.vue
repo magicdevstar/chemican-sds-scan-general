@@ -60,8 +60,8 @@
                 class="mt-0"
                 @change="handleChangeExportType"
               >
-                <v-radio value="normal" label="通常エクスポート"></v-radio>
-                <v-radio value="csv" label="通常CSVエクスポート"></v-radio>
+                <v-radio value="normal" label="Excelエクスポート"></v-radio>
+                <v-radio value="csv" label="標準CSVエクスポート"></v-radio>
                 <v-radio
                   class="mt-2"
                   value="simple"
@@ -136,7 +136,10 @@ import { ref } from 'vue';
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import { CompanySdsesFilter } from '@/interfaces/api/general/company';
+import {
+  SdsFilters,
+  SdsAttributeIncludes,
+} from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -150,15 +153,10 @@ import axios from 'axios';
 
 const props = defineProps<{
   selectedSdses: Sds[];
-  getSdsesFilter: () => CompanySdsesFilter;
-  isSelectedWholeSdses: {
-    type: boolean;
-    default: false;
-  };
-  total: {
-    type: number;
-    default: 0;
-  };
+  getSdsFilters: () => SdsFilters;
+  getSdsIncludes: () => SdsAttributeIncludes;
+  isSelectedWholeSdses: boolean;
+  total: number;
 }>();
 
 const isDialogOpen = ref<boolean>(false);
@@ -219,7 +217,8 @@ const handleSubmitExport = async () => {
   try {
     const response = await exportSdses(
       props.selectedSdses,
-      props.getSdsesFilter()
+      props.getSdsFilters(),
+      props.getSdsIncludes()
     );
 
     if (response && response.data) {
@@ -231,7 +230,7 @@ const handleSubmitExport = async () => {
     }
   } catch (e) {
     let errorMessage = 'サーバーでエラーが発生しました';
-    if (axios.isAxiosError(e) && e.response?.data.detail) {
+    if (axios.isAxiosError?.(e) && e.response?.data.detail) {
       errorMessage = e.response.data.detail;
     } else if ((e as Error).message) {
       errorMessage = (e as Error).message;

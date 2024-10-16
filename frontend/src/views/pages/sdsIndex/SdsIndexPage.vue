@@ -43,7 +43,8 @@
           <v-spacer></v-spacer>
           <ExportSdses
             :selected-sdses="selectedSdses"
-            :get-sdses-filter="getSdsesFilter"
+            :get-sds-filters="getSdsFilters"
+            :get-sds-includes="getSdsIncludes"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
@@ -195,7 +196,7 @@
                   <span class="body-2">部署 : </span>&nbsp;&nbsp;
                   <v-chip
                     v-for="(department, index) in filterCriteria.departments"
-                    :key="index"
+                    :key="`department-${index}`"
                     close
                     small
                     class="mr-2"
@@ -552,10 +553,6 @@
         <CompanySdsTable
           class="fill-height mt-2"
           :sort-state="sortState"
-          :toggle-sort="toggleSort"
-          :on-click-product-name="onClickProductName"
-          :on-click-tag="onClickTag"
-          :on-click-status="onClickStatus"
           :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
@@ -567,10 +564,15 @@
           :is-selected-all-sdses="isSelectedAllSdses"
           :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
           :is-selected-whole-sdses="isSelectedWholeSdses"
-          :toggle-selected-sds="toggleSelectedSds"
-          :toggle-all-selected-sdses="toggleAllSelectedSdses"
-          :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           @showSdsDetail="showSdsDetail"
+          @onClickProductName="onClickProductName"
+          @onClickDepartment="onClickDepartment"
+          @onClickTag="onClickTag"
+          @onClickStatus="onClickStatus"
+          @toggleSort="toggleSort"
+          @toggleSelectedSds="toggleSelectedSds"
+          @toggleAllSelectedSdses="toggleAllSelectedSdses"
+          @toggleWholeSelectedSdses="toggleWholeSelectedSdses"
           @fetchItems="
             doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
           "
@@ -681,12 +683,10 @@ import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useSdsComposable, SortState } from '@/composables/useSds';
+import { useSdsFilters } from '@/composables/useSdsFilters';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import {
-  UpdateCompanySdsesRequestBody,
-  CompanySdsesFilter,
-} from '@/interfaces/api/general/company';
+import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/composables/useTag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
@@ -729,7 +729,6 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const isLoadingUpdate = ref<boolean>(false);
     const isLoadingDelete = ref<boolean>(false);
-    const allStatusIdList = StatusId.values();
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
@@ -835,6 +834,17 @@ export default defineComponent({
     const onClickProductName = (name: string): void => {
       filterCriteria.value.productName = name;
       applyFilters();
+    };
+
+    const onClickDepartment = (department: Department): void => {
+      if (
+        !filterCriteria.value.departments.some(
+          (item: Department) => item.uuid === department.uuid
+        )
+      ) {
+        filterCriteria.value.departments.push(department);
+        applyFilters();
+      }
     };
 
     const onClickTag = (tag: TagResponse): void => {
@@ -990,45 +1000,6 @@ export default defineComponent({
       });
     };
 
-    const getSdsesFilter: CompanySdsesFilter = () => {
-      return {
-        keyword_list: keywordList.value,
-        status_id_list: filterCriteria.value.statusGroupId.length
-          ? selectableStatusList
-              .filter((statusId) =>
-                filterCriteria.value.statusGroupId.includes(statusId.groupId)
-              )
-              .map((statusId) => statusId.value)
-          : allStatusIdList,
-        user_id_list: filterCriteria.value.uploadUsers.length
-          ? filterCriteria.value.uploadUsers
-          : [],
-        tag_id_list: filterCriteria.value.tags.length
-          ? filterCriteria.value.tags.map((tag) => tag.id)
-          : [],
-        department_id_list: filterCriteria.value.departments.map((d) => d.uuid),
-        sds_name: filterCriteria.value.sdsName,
-        product_name: filterCriteria.value.productName,
-        revised_at_start_date: filterCriteria.value.revisedAtStartDate,
-        revised_at_end_date: filterCriteria.value.revisedAtEndDate,
-        created_at_start_date: filterCriteria.value.createdAtStartDate,
-        created_at_end_date: filterCriteria.value.createdAtEndDate,
-        is_latest_only: filterCriteria.value.isLatestOnly,
-        has_product: true,
-        has_section1: false,
-        has_section2: false,
-        has_section3: true,
-        has_section8: false,
-        has_section8_acgih: false,
-        has_section8_jsoh: false,
-        has_section8_dnel_dmel: false,
-        has_section9: false,
-        has_section14: true,
-        has_section15: false,
-        has_assistant_log_cannot_analysis: false,
-      };
-    };
-
     const doFetchCompanySdses = async (): Promise<void> => {
       isLoadingSdses.value = true;
       await fetchCompanySdses({
@@ -1037,7 +1008,8 @@ export default defineComponent({
           limit: limit.value,
           page: page.value - 1,
           sortState: sortState.value,
-          ...getSdsesFilter(),
+          ...getSdsFilters(),
+          ...getSdsIncludes(),
         },
       });
 
@@ -1050,30 +1022,7 @@ export default defineComponent({
       await fetchCompanySdsesCountWithCondition({
         companyId: store.state.main.company.uuid,
         data: {
-          keyword_list: keywordList.value,
-          sds_name: filterCriteria.value.sdsName,
-          product_name: filterCriteria.value.productName,
-          revised_at_start_date: filterCriteria.value.revisedAtStartDate,
-          revised_at_end_date: filterCriteria.value.revisedAtEndDate,
-          created_at_start_date: filterCriteria.value.createdAtStartDate,
-          created_at_end_date: filterCriteria.value.createdAtEndDate,
-          status_id_list: filterCriteria.value.statusGroupId.length
-            ? selectableStatusList
-                .filter((statusId) =>
-                  filterCriteria.value.statusGroupId.includes(statusId.groupId)
-                )
-                .map((statusId) => statusId.value)
-            : allStatusIdList,
-          user_id_list: filterCriteria.value.uploadUsers.length
-            ? filterCriteria.value.uploadUsers
-            : [],
-          department_id_list: filterCriteria.value.departments.map(
-            (d) => d.uuid
-          ),
-          tag_id_list: filterCriteria.value.tags.length
-            ? filterCriteria.value.tags.map((tag) => tag.id)
-            : [],
-          is_latest_only: filterCriteria.value.isLatestOnly,
+          ...getSdsFilters(),
         },
       });
 
@@ -1103,7 +1052,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...getSdsesFilter(),
+            filters: getSdsFilters(),
+            includes: getSdsIncludes(),
           },
         });
         await doFetchCompanySdses();
@@ -1346,19 +1296,8 @@ export default defineComponent({
       }
     };
 
-    const filterCriteria: Ref<FilterCriteria> = ref({
-      statusGroupId: [], // Keep the status filter
-      uploadUsers: [], // Add a filter for the upload user
-      tags: [], //Add a filter for the tags
-      departments: [], // Add a filter for the department
-      sdsName: '',
-      productName: '',
-      revisedAtStartDate: '',
-      revisedAtEndDate: '',
-      createdAtStartDate: '',
-      createdAtEndDate: '',
-      isLatestOnly: false,
-    });
+    const { getSdsIncludes, getSdsFilters, filterCriteria } =
+      useSdsFilters(keywordList);
 
     const tempfilterCriteria: Ref<FilterCriteria> = ref({
       statusGroupId: [], // Keep the status filter
@@ -1528,7 +1467,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            ...getSdsesFilter(),
+            filters: getSdsFilters(),
+            includes: getSdsIncludes(),
           },
         });
         if (res && res.data) {
@@ -1733,7 +1673,8 @@ export default defineComponent({
       setFilters,
       cancelFilters,
       getFullName,
-      getSdsesFilter,
+      getSdsFilters,
+      getSdsIncludes,
       tags,
       departments,
       removeSdsName,
@@ -1763,6 +1704,7 @@ export default defineComponent({
       departmentsLabel,
       saveDate,
       onClickProductName,
+      onClickDepartment,
       onClickTag,
       onClickStatus,
       companyDepartments,
