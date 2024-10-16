@@ -195,12 +195,12 @@
                 >
                   <span class="body-2">部署 : </span>&nbsp;&nbsp;
                   <v-chip
-                    v-for="(department, index) in filterCriteria.departments"
-                    :key="`department-${index}`"
+                    v-for="department in filterCriteria.departments"
+                    :key="department.id"
                     close
                     small
                     class="mr-2"
-                    @click:close="removeDepartmentId(department.uuid)"
+                    @click:close="removeDepartmentsId(department.id)"
                   >
                     {{ department.name }}
                   </v-chip>
@@ -909,7 +909,7 @@ export default defineComponent({
       return currentIndex.value < sdses.value.length - 1;
     });
 
-    const showPrevSds = async (): Promise<void> => {
+    const showPrevSds = (): void => {
       const index = currentIndex.value - 1;
 
       showSdsDetail(sdses.value[index], index);
@@ -1335,7 +1335,7 @@ export default defineComponent({
       isFilterPanelVisible.value = !isFilterPanelVisible.value;
     };
 
-    const removeStatusGroupId = async (index: string): Promise<void> => {
+    const removeStatusGroupId = (index: string): void => {
       filterCriteria.value.statusGroupId =
         filterCriteria.value.statusGroupId.filter((value) => value !== index);
       tempfilterCriteria.value.statusGroupId = [
@@ -1344,7 +1344,7 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeUploadUserId = async (index: string): Promise<void> => {
+    const removeUploadUserId = (index: string): void => {
       filterCriteria.value.uploadUsers =
         filterCriteria.value.uploadUsers.filter((value) => value !== index);
       tempfilterCriteria.value.uploadUsers = [
@@ -1353,7 +1353,7 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeTagsId = async (index: number): Promise<void> => {
+    const removeTagsId = (index: number): void => {
       filterCriteria.value.tags = filterCriteria.value.tags.filter(
         (value) => value.id !== index
       );
@@ -1361,65 +1361,65 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeIsLatestOnly = async (): void => {
-      filterCriteria.value.isLatestOnly = false;
-      tempfilterCriteria.value.isLatestOnly = false;
-      applyFilters();
-    };
-
-    const removeDepartmentId = async (uuid: string): Promise<void> => {
+    const removeDepartmentsId = (index: number): void => {
       filterCriteria.value.departments =
-        filterCriteria.value.departments.filter((d) => d.uuid !== uuid);
+        filterCriteria.value.departments.filter((value) => value.id !== index);
       tempfilterCriteria.value.departments = [
         ...filterCriteria.value.departments,
       ];
       applyFilters();
     };
 
-    const removeSdsName = async (): Promise<void> => {
+    const removeIsLatestOnly = (): void => {
+      filterCriteria.value.isLatestOnly = false;
+      tempfilterCriteria.value.isLatestOnly = false;
+      applyFilters();
+    };
+
+    const removeSdsName = (): void => {
       filterCriteria.value.sdsName = '';
       tempfilterCriteria.value.sdsName = '';
       applyFilters();
     };
 
-    const removeProductName = async (): Promise<void> => {
+    const removeProductName = (): void => {
       filterCriteria.value.productName = '';
       tempfilterCriteria.value.productName = '';
       applyFilters();
     };
 
-    const removeRevisedAtStartDate = async (): Promise<void> => {
+    const removeRevisedAtStartDate = (): void => {
       filterCriteria.value.revisedAtStartDate = '';
       tempfilterCriteria.value.revisedAtStartDate = '';
       applyFilters();
     };
 
-    const removeRevisedAtEndDate = async (): Promise<void> => {
+    const removeRevisedAtEndDate = (): void => {
       filterCriteria.value.revisedAtEndDate = '';
       tempfilterCriteria.value.revisedAtEndDate = '';
       applyFilters();
     };
 
-    const removeCreatedAtStartDate = async (): Promise<void> => {
+    const removeCreatedAtStartDate = (): void => {
       filterCriteria.value.createdAtStartDate = '';
       tempfilterCriteria.value.createdAtStartDate = '';
       applyFilters();
     };
 
-    const removeCreatedAtEndDate = async (): Promise<void> => {
+    const removeCreatedAtEndDate = (): void => {
       filterCriteria.value.createdAtEndDate = '';
       tempfilterCriteria.value.createdAtEndDate = '';
       applyFilters();
     };
 
-    const applyFilters = async (): Promise<void> => {
+    const applyFilters = (): void => {
       resetSelectedSdses();
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
     };
 
-    const resetFilters = async (): Promise<void> => {
+    const resetFilters = (): void => {
       filterCriteria.value.statusGroupId = [];
       filterCriteria.value.uploadUsers = [];
       filterCriteria.value.tags = [];
@@ -1435,12 +1435,12 @@ export default defineComponent({
       applyFilters();
     };
 
-    const setFilters = async (): Promise<void> => {
+    const setFilters = (): void => {
       filterCriteria.value = { ...tempfilterCriteria.value };
       applyFilters();
     };
 
-    const cancelFilters = async (): Promise<void> => {
+    const cancelFilters = (): void => {
       isFilterPanelVisible.value = false;
     };
 
@@ -1667,6 +1667,7 @@ export default defineComponent({
       removeStatusGroupId,
       removeUploadUserId,
       removeTagsId,
+      removeDepartmentsId,
       applyFilters,
       resetFilters,
       setFilters,
@@ -1676,7 +1677,6 @@ export default defineComponent({
       getSdsIncludes,
       tags,
       departments,
-      removeDepartmentId,
       removeSdsName,
       removeProductName,
       removeRevisedAtStartDate,
