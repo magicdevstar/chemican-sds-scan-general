@@ -909,7 +909,7 @@ export default defineComponent({
       return currentIndex.value < sdses.value.length - 1;
     });
 
-    const showPrevSds = async (): Promise<void> => {
+    const showPrevSds = (): void => {
       const index = currentIndex.value - 1;
 
       showSdsDetail(sdses.value[index], index);
@@ -1335,7 +1335,7 @@ export default defineComponent({
       isFilterPanelVisible.value = !isFilterPanelVisible.value;
     };
 
-    const removeStatusGroupId = (index: string): Promise<void> => {
+    const removeStatusGroupId = (index: string): void => {
       filterCriteria.value.statusGroupId =
         filterCriteria.value.statusGroupId.filter((value) => value !== index);
       tempfilterCriteria.value.statusGroupId = [
@@ -1344,7 +1344,7 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeUploadUserId = (index: string): Promise<void> => {
+    const removeUploadUserId = (index: string): void => {
       filterCriteria.value.uploadUsers =
         filterCriteria.value.uploadUsers.filter((value) => value !== index);
       tempfilterCriteria.value.uploadUsers = [
@@ -1353,7 +1353,7 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeTagsId = (index: number): Promise<void> => {
+    const removeTagsId = (index: number): void => {
       filterCriteria.value.tags = filterCriteria.value.tags.filter(
         (value) => value.id !== index
       );
@@ -1361,7 +1361,7 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeDepartmentsId = (index: number): Promise<void> => {
+    const removeDepartmentsId = (index: number): void => {
       filterCriteria.value.departments =
         filterCriteria.value.departments.filter((value) => value.id !== index);
       tempfilterCriteria.value.departments = [
@@ -1376,50 +1376,50 @@ export default defineComponent({
       applyFilters();
     };
 
-    const removeSdsName = (): Promise<void> => {
+    const removeSdsName = (): void => {
       filterCriteria.value.sdsName = '';
       tempfilterCriteria.value.sdsName = '';
       applyFilters();
     };
 
-    const removeProductName = (): Promise<void> => {
+    const removeProductName = (): void => {
       filterCriteria.value.productName = '';
       tempfilterCriteria.value.productName = '';
       applyFilters();
     };
 
-    const removeRevisedAtStartDate = (): Promise<void> => {
+    const removeRevisedAtStartDate = (): void => {
       filterCriteria.value.revisedAtStartDate = '';
       tempfilterCriteria.value.revisedAtStartDate = '';
       applyFilters();
     };
 
-    const removeRevisedAtEndDate = (): Promise<void> => {
+    const removeRevisedAtEndDate = (): void => {
       filterCriteria.value.revisedAtEndDate = '';
       tempfilterCriteria.value.revisedAtEndDate = '';
       applyFilters();
     };
 
-    const removeCreatedAtStartDate = (): Promise<void> => {
+    const removeCreatedAtStartDate = (): void => {
       filterCriteria.value.createdAtStartDate = '';
       tempfilterCriteria.value.createdAtStartDate = '';
       applyFilters();
     };
 
-    const removeCreatedAtEndDate = (): Promise<void> => {
+    const removeCreatedAtEndDate = (): void => {
       filterCriteria.value.createdAtEndDate = '';
       tempfilterCriteria.value.createdAtEndDate = '';
       applyFilters();
     };
 
-    const applyFilters = (): Promise<void> => {
+    const applyFilters = (): void => {
       resetSelectedSdses();
       resetPagenation();
       doFetchCompanySdses();
       doFetchCompanySdsesCountWithCondition();
     };
 
-    const resetFilters = (): Promise<void> => {
+    const resetFilters = (): void => {
       filterCriteria.value.statusGroupId = [];
       filterCriteria.value.uploadUsers = [];
       filterCriteria.value.tags = [];
@@ -1435,12 +1435,12 @@ export default defineComponent({
       applyFilters();
     };
 
-    const setFilters = (): Promise<void> => {
+    const setFilters = (): void => {
       filterCriteria.value = { ...tempfilterCriteria.value };
       applyFilters();
     };
 
-    const cancelFilters = (): Promise<void> => {
+    const cancelFilters = (): void => {
       isFilterPanelVisible.value = false;
     };
 
