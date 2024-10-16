@@ -86,11 +86,8 @@
           >
             <div class="font-bold d-flex flex-row align-start">
               <div
-                :class="
-                  newJudge(item.created_at, item.updated_at, item.total)
-                    ? 'new-label'
-                    : 'fake-label'
-                "
+                v-if="isNew(item.created_at, item.updated_at)"
+                class="new-label"
               >
                 NEW
               </div>
@@ -338,22 +335,17 @@ const footerProps = {
   'items-per-page-text': '行/ページ:',
 };
 
-const newJudge = (
+const isNew = (
   createdAt: string | undefined,
   updatedAt: string | undefined,
-  total: number
 ): boolean => {
-  if (total === 0) {
-    return false;
-  }
-
   const referenceDate = updatedAt || createdAt;
 
   if (!referenceDate) {
     return false;
   }
-
   const daysDiff = DateTime.fromISO(referenceDate).diffNow('days').days;
+  console.log(daysDiff)
 
   return daysDiff >= -14;
 };
