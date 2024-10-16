@@ -1446,26 +1446,21 @@ def test_delete_company_sdses(
                         sds_id=sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -1478,7 +1473,6 @@ def test_delete_company_sdses(
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -1796,26 +1790,21 @@ def test_update_company_sds(
                         sds_id=sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=sds_uuid,
                         sds_product_id=0,
                         condition="気体",
-                        flash_point="1200℃",
                         physical_condition="気体",
                         form="気体",
-                        measurement_method="COC",
                     ),
                 ],
                 sds_section9_flash_point_list=[
                     schemas.sds_section9.SdsSection9FlashPointCreate(
                         sds_id=sds_uuid,
                         sds_product_id=0,
-                        flash_point=f"{k}",
                         unit_id=100,
                         flash_point_min=k,
                         flash_point_max=k,
@@ -1828,7 +1817,6 @@ def test_update_company_sds(
                     schemas.sds_section9.SdsSection9BoilingPointCreate(
                         sds_id=sds_uuid,
                         sds_product_id=0,
-                        boiling_point=f"{k}",
                         unit_id=100,
                         boiling_point_min=k,
                         boiling_point_max=k,
@@ -2154,10 +2142,8 @@ def test_update_company_sds(
                         "sds_id": section9.sds_id,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{i}",
-                        "flash_point": f"120{i}℃",
                         "physical_condition": f"粉末0{i}",
                         "form": f"粉末0{i}",
-                        "measurement_method": f"COC0{i}",
                         "deleted_at": None,
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
@@ -2167,7 +2153,6 @@ def test_update_company_sds(
                         "id": flash_point.id,
                         "sds_id": flash_point.sds_id,
                         "sds_product_id": flash_point.sds_product_id,
-                        "flash_point": f"{i}",
                         "unit_id": 100,
                         "flash_point_min": i,
                         "flash_point_max": i,
@@ -2181,7 +2166,6 @@ def test_update_company_sds(
                         "id": boiling_point.id,
                         "sds_id": boiling_point.sds_id,
                         "sds_product_id": boiling_point.sds_product_id,
-                        "boiling_point": f"{i}",
                         "unit_id": 100,
                         "boiling_point_min": i,
                         "boiling_point_max": i,
@@ -2403,14 +2387,11 @@ def test_update_company_sds(
         for j, section9 in enumerate(product.sds_section9_list):
             assert section9.id == data["products"][i]["sds_section9_list"][j]["id"]
             assert section9.condition == f"粉末{i}{j}"
-            assert section9.flash_point == f"12{i}{j}℃"
             assert section9.physical_condition == f"粉末{i}{j}"
             assert section9.form == f"粉末{i}{j}"
-            assert section9.measurement_method == f"COC{i}{j}"
         assert len(product.sds_section9_flash_point_list) == 3
         product.sds_section9_flash_point_list.sort(key=lambda x: x.id)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
-            assert flash_point.flash_point == f"{j}"
             assert flash_point.unit_id == 100
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
@@ -2696,10 +2677,8 @@ def test_update_company_sds_fail_with_other_company_user(
                         "sds_id": section9.sds_id,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{i}",
-                        "flash_point": f"120{i}℃",
                         "physical_condition": f"粉末0{i}",
                         "form": f"粉末0{i}",
-                        "measurement_method": f"COC0{i}",
                         "deleted_at": None,
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
@@ -2709,7 +2688,6 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": flash_point.id,
                         "sds_id": flash_point.sds_id,
                         "sds_product_id": flash_point.sds_product_id,
-                        "flash_point": f"{i}",
                         "unit_id": 100,
                         "flash_point_min": i,
                         "flash_point_max": i,
@@ -2723,7 +2701,6 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": boiling_point.id,
                         "sds_id": boiling_point.sds_id,
                         "sds_product_id": boiling_point.sds_product_id,
-                        "boiling_point": f"{i}",
                         "unit_id": 100,
                         "boiling_point_min": i,
                         "boiling_point_max": i,
@@ -2912,7 +2889,6 @@ def test_get_company_sds_success(
         assert len(product["sds_section9_flash_point_list"]) == 3
         product["sds_section9_flash_point_list"].sort(key=lambda x: x["id"])
         for k, flash_point in enumerate(product["sds_section9_flash_point_list"]):
-            assert flash_point["flash_point"] == f"{k}"
             assert flash_point["unit_id"] == 100
             assert flash_point["flash_point_min"] == k
             assert flash_point["flash_point_max"] == k
