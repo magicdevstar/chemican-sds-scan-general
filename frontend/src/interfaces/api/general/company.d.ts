@@ -227,7 +227,8 @@ export interface CompanySdsCountResponse {
   total: number;
 }
 
-export interface DeleteCompanySdsesRequestBody extends CompanySdsesFilter {
+export interface DeleteCompanySdsesRequestBody {
+  filters: SdsFilters;
   sds_uuid_list: Array<string>;
 }
 
@@ -537,7 +538,8 @@ export interface CompanyTagCreateResponse {
   updated_at: Date | null;
 }
 
-export interface UpdateCompanySdsesRequestBody extends CompanySdsesFilter {
+export interface UpdateCompanySdsesRequestBody {
+  filters: SdsFilters;
   sds_uuid_list: string[];
   add_department_id_list?: string[];
   add_tag_id_list?: number[];
@@ -545,60 +547,62 @@ export interface UpdateCompanySdsesRequestBody extends CompanySdsesFilter {
   delete_tag_id_list?: number[];
 }
 
-export interface CompanySdsesFilter {
-  is_selected_whole_sdses?: boolean;
-  status_id_list: Array<number>;
-  user_id_list: Array<string>;
-  tag_id_list: Array<number>;
-  department_id_list: Array<string>;
-  keyword_list: Array<string>;
-  sds_name: string;
-  product_name: string;
-  revised_at_start_date: string;
-  revised_at_end_date: string;
-  created_at_start_date: string;
-  created_at_end_date: string;
-  has_product: boolean;
-  has_section1: boolean;
-  has_section2: boolean;
-  has_section3: boolean;
-  has_section8: boolean;
-  has_section8_acgih: boolean;
-  has_section8_jsoh: boolean;
-  has_section8_dnel_dmel: boolean;
-  has_section9: boolean;
-  has_section14: boolean;
-  has_section15: boolean;
-  has_assistant_log_cannot_analysis: boolean;
-  has_assistant_log_reconfirmation: boolean;
-  is_latest_only: boolean;
+type SdsAttributeIncludes = Partial<
+  Record<
+    | 'has_product'
+    | 'has_section1'
+    | 'has_section2'
+    | 'has_section3'
+    | 'has_section8'
+    | 'has_section8_acgih'
+    | 'has_section8_jsoh'
+    | 'has_section8_dnel_dmel'
+    | 'has_section9'
+    | 'has_section14'
+    | 'has_section15'
+    | 'has_assistant_log_cannot_analysis'
+    | 'has_assistant_log_reconfirmation',
+    boolean
+  >
+>;
+
+export interface SdsFilters {
+  created_at_end_date?: string;
+  created_at_start_date?: string;
+  department_id_list?: Array<string>;
+  is_latest_only?: boolean;
+  keyword_list?: Array<string>;
+  product_name?: string;
+  revised_at_end_date?: string;
+  revised_at_start_date?: string;
+  sds_name?: string;
+  status_id_list?: Array<number>;
+  tag_id_list?: Array<number>;
+  user_id_list?: Array<string>;
 }
 
-export interface GetCompanySdsesRequestBody extends CompanySdsesFilter {
+// TODO: SdsFilters can't be "filters" object in fastapi get query
+// requires fastapi version 0.115.0
+// https://fastapi.tiangolo.com/tutorial/query-param-models/
+export interface GetCompanySdsesRequestQuery
+  extends SdsFilters,
+    SdsAttributeIncludes {
+  is_selected_whole_sdses?: boolean;
   page: number;
   limit: number;
   sortState: SortState | null;
 }
 
-export interface GetCompanySdsesAsExcelRequestBody extends CompanySdsesFilter {
+export interface GetCompanySdsesAsExcelRequestQuery
+  extends SdsFilters,
+    SdsAttributeIncludes {
+  is_selected_whole_sdses?: boolean;
   export_type: 'normal' | 'csv' | 'simple';
   export_format: 'sds' | 'product' | 'chemical' | undefined;
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;
 }
-
-export interface GetCompanySdsesCountRequestQuery {
-  sds_name?: string;
-  product_name?: string;
-  revised_at_start_date?: string;
-  revised_at_end_date?: string;
-  created_at_start_date?: string;
-  created_at_end_date?: string;
-  keyword_list?: Array<string>;
-  status_id_list?: Array<number>;
-  user_id_list?: Array<string>;
-  tagItag_id_listist?: Array<number>;
-  department_id_list?: Array<string>;
-  is_latest_only: boolean;
+export interface GetCompanySdsesCountRequestQuery extends SdsFilters {
+  is_selected_whole_sdses?: boolean;
 }

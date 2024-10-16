@@ -9,8 +9,8 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
-  GetCompanySdsesRequestBody,
-  GetCompanySdsesAsExcelRequestBody,
+  GetCompanySdsesRequestQuery,
+  GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
@@ -729,7 +729,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId;
-      data: GetCompanySdsesRequestBody;
+      data: GetCompanySdsesRequestQuery;
     }
   ) {
     try {
@@ -754,7 +754,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesAsExcelRequestBody;
+      data: GetCompanySdsesAsExcelRequestQuery;
     }
   ) {
     if (payload.data.export_type === 'csv') {

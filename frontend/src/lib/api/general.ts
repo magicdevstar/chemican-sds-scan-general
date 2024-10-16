@@ -27,8 +27,8 @@ import {
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
   UpdateReconfirmationSdsRequestBody,
-  GetCompanySdsesRequestBody,
-  GetCompanySdsesAsExcelRequestBody,
+  GetCompanySdsesRequestQuery,
+  GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
@@ -242,7 +242,7 @@ export const generalApi = {
   async getCompanySdses(
     token: string,
     companyId: string,
-    data: GetCompanySdsesRequestBody
+    data: GetCompanySdsesRequestQuery
   ) {
     const { sortState, ...body } = data;
     const query = qs.stringify(
@@ -286,7 +286,7 @@ export const generalApi = {
   async getCompanySdsesExport(
     token: string,
     companyId: string,
-    data: GetCompanySdsesAsExcelRequestBody
+    data: GetCompanySdsesAsExcelRequestQuery
   ) {
     const query = qs.stringify(data, { indices: false });
 
