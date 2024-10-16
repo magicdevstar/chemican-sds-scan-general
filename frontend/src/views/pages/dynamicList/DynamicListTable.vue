@@ -337,7 +337,7 @@ const footerProps = {
 
 const isNew = (
   createdAt: string | undefined,
-  updatedAt: string | undefined,
+  updatedAt: string | undefined
 ): boolean => {
   const referenceDate = updatedAt || createdAt;
 
@@ -345,7 +345,7 @@ const isNew = (
     return false;
   }
   const daysDiff = DateTime.fromISO(referenceDate).diffNow('days').days;
-  console.log(daysDiff)
+  console.log(daysDiff);
 
   return daysDiff >= -14;
 };

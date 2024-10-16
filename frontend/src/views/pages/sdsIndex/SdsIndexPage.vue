@@ -195,7 +195,7 @@
                 >
                   <span class="body-2">部署 : </span>&nbsp;&nbsp;
                   <v-chip
-                    v-for="(department) in filterCriteria.departments"
+                    v-for="department in filterCriteria.departments"
                     :key="department.id"
                     close
                     small
