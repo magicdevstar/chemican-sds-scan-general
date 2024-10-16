@@ -1363,7 +1363,9 @@ export default defineComponent({
 
     const removeDepartmentsId = (index: string): void => {
       filterCriteria.value.departments =
-        filterCriteria.value.departments.filter((value) => value.uuid !== index);
+        filterCriteria.value.departments.filter(
+          (value) => value.uuid !== index
+        );
       tempfilterCriteria.value.departments = [
         ...filterCriteria.value.departments,
       ];
