@@ -85,10 +85,7 @@
             }"
           >
             <div class="font-bold d-flex flex-row align-start">
-              <div
-                v-if="item.is_new || item.new_sds_count"
-                class="new-label"
-              >
+              <div v-if="item.is_new || item.new_sds_count" class="new-label">
                 NEW
               </div>
               <div style="color: black">
@@ -109,7 +106,7 @@
             <div
               v-if="item.new_sds_count"
               class="primary--text text-caption"
-              :style="{lineHeight: '16px'}"
+              :style="{ lineHeight: '16px' }"
             >
               新規追加
               <br />
