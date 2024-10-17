@@ -53,22 +53,8 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
 
     def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[
         DynamicList]:  # noqa E501
-        query = (
-            db.query(DynamicList)
-            .filter(DynamicList.deleted_at.is_(None))
-            .options(joinedload(DynamicList.company))  # noqa
-            .options(joinedload(
-                DynamicList.dynamic_list_result
-                .join(Sds, DynamicListResult.sds_id == Sds.uuid)
-                .options(
-                    joinedload(DynamicListResult.sds).joinedload(Sds.dynamic_list_result),
-                    joinedload(DynamicListResult.sds).subqueryload(Sds.created_user),
-                    joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
-                    joinedload(DynamicListResult.sds).subqueryload(Sds.departments),
-                    joinedload(DynamicListResult.sds).joinedload(Sds.tags),
-                ).all()
-            ))  # noqa
-        )
+        query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).options(
+            joinedload(DynamicList.company))  # noqa
 
         if skip is not None:
             query = query.offset(skip)
