@@ -1,12 +1,18 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.models.base_model import BaseModel
-from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer,
-                        Sequence, String)
+from app.models.dynamic_list_result import DynamicListResult
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String, case, func, select, and_
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
+from sqlalchemy.sql.expression import ColumnElement
+from sqlalchemy.ext.hybrid import hybrid_property
+
+
+def get_new_threshold_date() -> datetime:
+    return datetime.now() - timedelta(days=14)
 
 
 class DynamicList(BaseModel):
@@ -42,4 +48,65 @@ class DynamicList(BaseModel):
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
     company = relationship("Company")
-    
+    dynamic_list_results = relationship(
+        "DynamicListResult",
+        uselist=True,
+        primaryjoin=(
+            "and_("
+            "DynamicList.id==DynamicListResult.dynamic_list_id, "
+            "DynamicListResult.company_id==DynamicList.company_id, "
+            "DynamicListResult.deleted_at.is_(None)"
+            ")"
+        )
+    )
+
+    @hybrid_property
+    def is_new(self) -> bool:
+        return self.created_at >= get_new_threshold_date()
+
+    @is_new.expression
+    def is_new(cls) -> ColumnElement:
+        return case(
+            [(cls.created_at >= get_new_threshold_date(), True)],
+            else_=False
+        )
+
+    # has new sds counts
+    @hybrid_property
+    def new_sds_count(self) -> int:
+        filtered = [result for result in self.dynamic_list_results if result.created_at >= get_new_threshold_date()]
+        return len(filtered)
+
+    @new_sds_count.expression
+    def new_sds_count(cls) -> ColumnElement:
+        return (
+            select([func.count(DynamicListResult.id)])
+            .where(and_(
+                DynamicListResult.dynamic_list_id == cls.id,
+                DynamicListResult.company_id == cls.company_id,
+                DynamicListResult.deleted_at.is_(None),
+            ))
+            .filter(
+                cls.dynamic_list_results.any(
+                    DynamicListResult.created_at >= get_new_threshold_date()
+                )
+            )
+            .label("new_sds_count")
+        )
+
+    # Total count of dynamic list results
+    @hybrid_property
+    def total(self) -> int:
+        return len(self.dynamic_list_results)
+
+    @total.expression
+    def total(cls) -> ColumnElement:
+        return (
+            select([func.count(DynamicListResult.id)])
+            .where(and_(
+                DynamicListResult.dynamic_list_id == cls.id,
+                DynamicListResult.company_id == cls.company_id,
+                DynamicListResult.deleted_at.is_(None),
+            ))
+            .label("total")
+        )

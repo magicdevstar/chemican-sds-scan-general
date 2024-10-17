@@ -3,8 +3,11 @@ from typing import List, Optional, TypedDict
 
 from app.crud.base import CRUDBase
 from app.models.dynamic_list import DynamicList
+from app.models.dynamic_list_result import DynamicListResult
+from app.models.sds import Sds
 from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import case, desc, func, and_
 
 
 class UpdateDynamicListDict(TypedDict):
@@ -50,8 +53,22 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
 
     def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[
         DynamicList]:  # noqa E501
-        query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).options(
-            joinedload(DynamicList.company))  # noqa
+        query = (
+            db.query(DynamicList)
+            .filter(DynamicList.deleted_at.is_(None))
+            .options(joinedload(DynamicList.company))  # noqa
+            .options(joinedload(
+                DynamicList.dynamic_list_result
+                .join(Sds, DynamicListResult.sds_id == Sds.uuid)
+                .options(
+                    joinedload(DynamicListResult.sds).joinedload(Sds.dynamic_list_result),
+                    joinedload(DynamicListResult.sds).subqueryload(Sds.created_user),
+                    joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
+                    joinedload(DynamicListResult.sds).subqueryload(Sds.departments),
+                    joinedload(DynamicListResult.sds).joinedload(Sds.tags),
+                ).all()
+            ))  # noqa
+        )
 
         if skip is not None:
             query = query.offset(skip)
@@ -62,7 +79,13 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         return data
 
     def get_multi_by_company_id(
-        self, db: Session, *, company_id: str, limit: int, skip: int, show_all: bool = True
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        limit: int,
+        skip: int,
+        show_all: bool = True,
     ) -> list[DynamicList]:
         query = (
             db.query(DynamicList)
@@ -76,7 +99,16 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             query = query.filter(DynamicList.suspended_at.is_(None))
             query = query.filter(DynamicList.is_query_ready.is_(True))
 
-        query = query.offset(skip).limit(limit)
+        query = query.order_by(
+                # TODO confirm if these are necessary
+                # desc(DynamicList.suspended_at),
+                # desc(DynamicList.is_query_ready),
+                # desc(DynamicList.updated_at),
+                # desc(DynamicList.created_at),
+                # desc(DynamicList.total),
+                desc(DynamicList.is_new),
+                desc(DynamicList.new_sds_count),
+            ).offset(skip).limit(limit)
 
         data = query.all()
         return data
