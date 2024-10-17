@@ -86,11 +86,8 @@
           >
             <div class="font-bold d-flex flex-row align-start">
               <div
-                :class="
-                  newJudge(item.created_at, item.updated_at, item.total)
-                    ? 'new-label'
-                    : 'fake-label'
-                "
+                v-if="item.is_new || item.new_sds_count"
+                class="new-label"
               >
                 NEW
               </div>
@@ -104,9 +101,20 @@
               paddingTop: '20px !important',
               paddingBottom: '20px !important',
               textAlign: 'center',
+              fontSize: '13px',
+              lineHeight: '16px',
             }"
           >
             {{ item.total }}
+            <div
+              v-if="item.new_sds_count"
+              class="primary--text text-caption"
+              :style="{lineHeight: '16px'}"
+            >
+              新規追加
+              <br />
+              ({{ item.new_sds_count }})
+            </div>
           </td>
           <td
             class="description-text"
@@ -172,7 +180,6 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
-import { DateTime } from 'luxon';
 import { PropType, computed, ref, onMounted, watch } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
@@ -336,26 +343,6 @@ const headers = [
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
   'items-per-page-text': '行/ページ:',
-};
-
-const newJudge = (
-  createdAt: string | undefined,
-  updatedAt: string | undefined,
-  total: number
-): boolean => {
-  if (total === 0) {
-    return false;
-  }
-
-  const referenceDate = updatedAt || createdAt;
-
-  if (!referenceDate) {
-    return false;
-  }
-
-  const daysDiff = DateTime.fromISO(referenceDate).diffNow('days').days;
-
-  return daysDiff >= -14;
 };
 
 const navigate = (id) => {
