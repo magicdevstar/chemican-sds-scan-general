@@ -17,8 +17,8 @@ jobs:
       - name: Cache node_modules
         uses: actions/cache@v3
         with:
-          path: node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('package-lock.json') }}
+          path: frontend/node_modules
+          key: ${{ runner.os }}-node_modules-${{ hashFiles('frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-node_modules-
 
@@ -26,8 +26,8 @@ jobs:
       - name: Cache pdfjsexpress
         uses: actions/cache@v3
         with:
-          path: public/pdfjsexpress
-          key: ${{ runner.os }}-pdfjsexpress-${{ hashFiles('package-lock.json') }}
+          path: frontend/public/pdfjsexpress
+          key: ${{ runner.os }}-pdfjsexpress-${{ hashFiles('frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-pdfjsexpress-
 
