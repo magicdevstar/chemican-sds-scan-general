@@ -168,16 +168,19 @@
         <div v-if="item.created_user">
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <span
-                v-bind="attrs"
-                v-on="on"
-              >
+              <span v-bind="attrs" v-on="on">
                 {{ item.created_user.last_name }}
                 {{ item.created_user.middle_name }}
                 {{ item.created_user.first_name }}
               </span>
             </template>
-            <span>部署: {{ getJoinedDepartmentName(item.created_user?.departments) || 'なし' }}</span>
+            <span
+              >部署:
+              {{
+                getJoinedDepartmentName(item.created_user?.departments) ||
+                'なし'
+              }}</span
+            >
           </v-tooltip>
         </div>
       </template>
