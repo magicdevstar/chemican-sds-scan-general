@@ -166,19 +166,22 @@
       </template>
       <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
-          <div>
-            {{ item.created_user.last_name }}
-            {{ item.created_user.middle_name }}
-            {{ item.created_user.first_name }}
-          </div>
-          <div>
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on">
+                {{ item.created_user.last_name }}
+                {{ item.created_user.middle_name }}
+                {{ item.created_user.first_name }}
+              </span>
+            </template>
             <span
               >部署:
               {{
-                getJoinedDepartmentName(item.created_user?.departments)
+                getJoinedDepartmentName(item.created_user?.departments) ||
+                'なし'
               }}</span
             >
-          </div>
+          </v-tooltip>
         </div>
       </template>
       <template #[`item.departments`]="{ item }">
