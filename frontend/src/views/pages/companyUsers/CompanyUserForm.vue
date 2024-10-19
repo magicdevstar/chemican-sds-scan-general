@@ -112,7 +112,7 @@
         </template>
         <div>
           <div v-if="localUserForm.roleId === RoleId.USER_VIEWER.value">
-            <span class="font-weight-bold">{{ RoleId.USER_VIEWER.text }}</span>
+            <span class="role">{{ RoleId.USER_VIEWER.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_VIEWER.value
@@ -127,7 +127,7 @@
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_EDITOR.value">
-            <span class="font-weight-bold">{{ RoleId.USER_EDITOR.text }}</span>
+            <span class="role">{{ RoleId.USER_EDITOR.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_EDITOR.value
@@ -142,7 +142,7 @@
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_ADMIN.value">
-            <span class="font-weight-bold">{{ RoleId.USER_ADMIN.text }}</span>
+            <span class="role">{{ RoleId.USER_ADMIN.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_ADMIN.value
@@ -229,6 +229,9 @@ defineExpose({
   font-size: 14px;
 }
 
+.role {
+  font-weight: bold;
+}
 .permission {
   margin-left: 8px;
   margin-bottom: 4px;
