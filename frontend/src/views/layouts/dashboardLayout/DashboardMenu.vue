@@ -38,9 +38,7 @@
                   v-bind="{ ...tooltipActivator.attrs }"
                   v-on="{ ...tooltipActivator.on }"
                 >
-                  <v-list-item
-                    disabled
-                  >
+                  <v-list-item disabled>
                     <v-list-item-title>{{ page.title }}</v-list-item-title>
                   </v-list-item>
                 </span>
@@ -63,14 +61,15 @@ import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
 
-const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } = useCompanyFeatureComposable();
+const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } =
+  useCompanyFeatureComposable();
 
 type Page = {
   title: string;
   to: { name: string };
   exact: boolean;
   disabled: boolean;
-  requiredActiveFeature?: typeof COMPANY_FEATURES[keyof typeof COMPANY_FEATURES];
+  requiredActiveFeature?: (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
 };
 const pages: Page[] = [
   {

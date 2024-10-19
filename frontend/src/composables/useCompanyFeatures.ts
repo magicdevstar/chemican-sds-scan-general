@@ -7,7 +7,8 @@ const COMPANY_FEATURES = {
   MANAGE_USER_PERMISSION: 'MANAGE_USER_PERMISSION',
   CREATE_CHECKLIST: 'CREATE_CHECKLIST',
 } as const;
-export type CompanyFeature = (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
+export type CompanyFeature =
+  (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
 
 const inactiveMessage = `追加オプションを購入頂いたお客様がご利用になれます。
 お求めの場合は、こちらにお問い合わせください。
@@ -18,7 +19,7 @@ export const useCompanyFeatureComposable = () => {
     return readCompany(store).active_features.map((f) => f.id);
   });
 
-  const isFeatureActive = (required:CompanyFeature) => {
+  const isFeatureActive = (required: CompanyFeature) => {
     return companyActiveFeatures.value.includes(required);
   };
 

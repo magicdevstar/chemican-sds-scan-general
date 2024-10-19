@@ -44,15 +44,15 @@
                   v-bind="{ ...tooltipActivator.attrs }"
                   v-on="{ ...tooltipActivator.on }"
                 >
-                <v-btn
-                  disabled
-                  class="ml-5 custom-form-item primary--text"
-                  outlined
-                >
-                  <v-icon left>mdi-plus</v-icon>
-                  リスト作成
-                </v-btn>
-                  </span>
+                  <v-btn
+                    disabled
+                    class="ml-5 custom-form-item primary--text"
+                    outlined
+                  >
+                    <v-icon left>mdi-plus</v-icon>
+                    リスト作成
+                  </v-btn>
+                </span>
               </template>
               <div class="text-pre-wrap">{{ inactiveMessage }}</div>
             </v-tooltip>
@@ -66,7 +66,6 @@
             <v-icon left>mdi-filter</v-icon>
             フィルター
           </v-btn>
-
         </div>
         <div class="d-flex flex-row fill-height">
           <div class="sds-list-table mr-2 col-12">
@@ -123,7 +122,8 @@ import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomS
 import { SortState } from '@/composables/useSds';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } = useCompanyFeatureComposable();
+const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } =
+  useCompanyFeatureComposable();
 
 const nextUpdateDate = () => {
   const japanNow = new Date(

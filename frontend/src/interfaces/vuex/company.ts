@@ -15,4 +15,4 @@ export interface Company {
 export type ActiveFeature = {
   id: string;
   name: string;
-}
+};
