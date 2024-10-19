@@ -14,15 +14,40 @@
           </v-btn>
         </template>
         <v-list>
-          <v-list-item
-            v-for="(page, idx) in pages"
-            :key="idx"
-            :to="page.to"
-            :exact="page.exact"
-            :disabled="page.disabled"
-          >
-            <v-list-item-title>{{ page.title }}</v-list-item-title>
-          </v-list-item>
+          <template v-for="page in pages">
+            <v-list-item
+              v-if="!page.requiredActiveFeature"
+              :key="page.to.name"
+              :to="page.to"
+              :exact="page.exact"
+              :disabled="page.disabled"
+            >
+              <v-list-item-title>{{ page.title }}</v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              v-else-if="isFeatureActive(page.requiredActiveFeature)"
+              :key="page.to.name"
+              :to="page.to"
+              :exact="page.exact"
+            >
+              <v-list-item-title>{{ page.title }}</v-list-item-title>
+            </v-list-item>
+            <v-tooltip v-else :key="page.to.name" bottom>
+              <template #activator="tooltipActivator">
+                <span
+                  v-bind="{ ...tooltipActivator.attrs }"
+                  v-on="{ ...tooltipActivator.on }"
+                >
+                  <v-list-item
+                    disabled
+                  >
+                    <v-list-item-title>{{ page.title }}</v-list-item-title>
+                  </v-list-item>
+                </span>
+              </template>
+              <div class="text-pre-wrap">{{ inactiveMessage }}</div>
+            </v-tooltip>
+          </template>
           <v-list-item link @click="$emit('logout')">
             <v-list-item-title>ログアウト</v-list-item-title>
           </v-list-item>
@@ -33,9 +58,21 @@
 </template>
 
 <script setup lang="ts">
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
-const pages = [
+
+const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } = useCompanyFeatureComposable();
+
+type Page = {
+  title: string;
+  to: { name: string };
+  exact: boolean;
+  disabled: boolean;
+  requiredActiveFeature?: typeof COMPANY_FEATURES[keyof typeof COMPANY_FEATURES];
+};
+const pages: Page[] = [
   {
     title: '企業ページ',
     to: { name: 'company' },
@@ -47,6 +84,7 @@ const pages = [
     to: { name: 'companyWhitelistIps' },
     exact: true,
     disabled: false,
+    requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,
   },
   {
     title: '部署一覧',

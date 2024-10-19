@@ -18,12 +18,12 @@ export const useCompanyFeatureComposable = () => {
     return readCompany(store).active_features.map((f) => f.id);
   });
 
-  const isFutureActive = (required:CompanyFeature) => {
+  const isFeatureActive = (required:CompanyFeature) => {
     return companyActiveFeatures.value.includes(required);
   };
 
   return {
-    isFutureActive,
+    isFeatureActive,
     COMPANY_FEATURES,
     inactiveMessage,
   };

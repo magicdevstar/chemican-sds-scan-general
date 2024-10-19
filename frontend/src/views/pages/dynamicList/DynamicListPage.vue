@@ -18,30 +18,55 @@
             </ul>
           </div>
           <v-spacer></v-spacer>
-          <v-tooltip bottom>
-            <template #activator="tooltipActivator">
-              <v-btn
-                :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
-                class="ml-5 custom-form-item primary--text"
-                outlined
-                v-bind="{ ...tooltipActivator.attrs }"
-                v-on="{ ...tooltipActivator.on }"
-                @click="showListCreateDialog"
-              >
-                <v-icon left>mdi-plus</v-icon>
-                リスト作成
-              </v-btn>
-              <v-btn
-                outlined
-                class="ml-5 custom-form-item primary--text"
-                @click="toggleFilterPanel"
-              >
-                <v-icon left>mdi-filter</v-icon>
-                フィルター
-              </v-btn>
-            </template>
-            <span>チェックリストを作成する</span>
-          </v-tooltip>
+
+          <template v-if="isFeatureActive(COMPANY_FEATURES.CREATE_CHECKLIST)">
+            <v-tooltip bottom>
+              <template #activator="tooltipActivator">
+                <v-btn
+                  :disabled="!hasPermission(P.CHECK_LIST_REQUEST)"
+                  class="ml-5 custom-form-item primary--text"
+                  outlined
+                  v-bind="{ ...tooltipActivator.attrs }"
+                  v-on="{ ...tooltipActivator.on }"
+                  @click="showListCreateDialog"
+                >
+                  <v-icon left>mdi-plus</v-icon>
+                  リスト作成
+                </v-btn>
+              </template>
+              <span>チェックリストを作成する</span>
+            </v-tooltip>
+          </template>
+          <template v-else>
+            <v-tooltip bottom>
+              <template #activator="tooltipActivator">
+                <span
+                  v-bind="{ ...tooltipActivator.attrs }"
+                  v-on="{ ...tooltipActivator.on }"
+                >
+                <v-btn
+                  disabled
+                  class="ml-5 custom-form-item primary--text"
+                  outlined
+                >
+                  <v-icon left>mdi-plus</v-icon>
+                  リスト作成
+                </v-btn>
+                  </span>
+              </template>
+              <div class="text-pre-wrap">{{ inactiveMessage }}</div>
+            </v-tooltip>
+          </template>
+
+          <v-btn
+            outlined
+            class="ml-5 custom-form-item primary--text"
+            @click="toggleFilterPanel"
+          >
+            <v-icon left>mdi-filter</v-icon>
+            フィルター
+          </v-btn>
+
         </div>
         <div class="d-flex flex-row fill-height">
           <div class="sds-list-table mr-2 col-12">
@@ -80,7 +105,7 @@
 <script setup lang="ts">
 import { onMounted, ref, toRaw } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
-
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { Company } from '@/interfaces/vuex/company';
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
@@ -98,6 +123,7 @@ import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomS
 import { SortState } from '@/composables/useSds';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } = useCompanyFeatureComposable();
 
 const nextUpdateDate = () => {
   const japanNow = new Date(

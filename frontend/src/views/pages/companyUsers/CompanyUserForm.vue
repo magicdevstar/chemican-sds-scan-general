@@ -87,16 +87,27 @@
     />
 
     <div class="d-flex align-start">
-      <v-select
-        v-model="localUserForm.roleId"
-        class="role-select"
-        :items="roleList"
-        :rules="[required]"
-        name="roleId"
-        label="権限"
-        outlined
-        dense
-      />
+      <v-tooltip top :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_USER_PERMISSION)">
+        <template #activator="tooltipActivator">
+          <div
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+          >
+            <v-select
+              v-model="localUserForm.roleId"
+              class="role-select"
+              :items="roleList"
+              :rules="[required]"
+              name="roleId"
+              label="権限"
+              outlined
+              dense
+              :disabled="!isFeatureActive(COMPANY_FEATURES.MANAGE_USER_PERMISSION)"
+            />
+          </div>
+        </template>
+        <div class="text-pre-wrap">{{ inactiveMessage }}</div>
+      </v-tooltip>
       <v-tooltip top>
         <template #activator="{ on, attrs }">
           <span
@@ -172,6 +183,7 @@ import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 
 const props = defineProps<{
   isEdit?: boolean;
@@ -183,6 +195,7 @@ const emits = defineEmits<{
   (e: 'update:userForm', data: CompanyUserFormData): void;
 }>();
 
+const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } = useCompanyFeatureComposable();
 const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
