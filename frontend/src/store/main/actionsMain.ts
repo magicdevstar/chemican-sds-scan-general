@@ -187,6 +187,7 @@ export const actionsMain = {
           next_paid_at: response.data.next_paid_at,
           subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
+          active_features: response.data.active_features,
         });
       }
     } catch (error) {
