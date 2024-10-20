@@ -27,3 +27,10 @@ class Company(BaseModel):
     admin_users = relationship("AdminUser", back_populates="company")
     sdses = relationship("Sds", back_populates="company")
     whitelist_ips = relationship("WhitelistIp", back_populates="company")
+    active_features = relationship(
+        "MCompanyFeature",
+        secondary="company_active_feature",
+        back_populates="companies",
+        uselist=True,
+        lazy="noload"
+    )
