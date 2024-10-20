@@ -8,12 +8,18 @@ from app.schemas.user import UserCreate, UserResponse, UserUpdate
 from pydantic import ConfigDict
 
 
+class CompanyFeature(BaseSchema):
+    id: str
+    name: str
+
+
 # Shared properties
 class CompanyBase(BaseSchema):
     uuid: Optional[str] = None
     name: Optional[str] = ""
     phone: Optional[str] = ""
     customer_id: Optional[str] = ""
+    active_features: Optional[List[CompanyFeature]] = None
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime] = None

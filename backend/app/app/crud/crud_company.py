@@ -33,6 +33,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return (
             db.query(Company)
+            .options(joinedload(Company.active_features))
             .filter(Company.uuid == uuid)
             .filter(Company.deleted_at.is_(None))
             .first()
