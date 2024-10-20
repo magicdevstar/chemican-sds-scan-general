@@ -89,7 +89,7 @@ def create_company_user(
         None
     """
     try:
-        if not is_active_user_permission_feature and role_id != RoleId.USER_VIEWER:
+        if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
             return JSONResponse(
                 status_code=status.HTTP_403_FORBIDDEN,
                 content="403 Forbidden",
@@ -269,7 +269,7 @@ def update_company_user(
     is_active_user_permission_feature=Depends(deps.is_active_user_permission_feature),
 ) -> Any:
     try:
-        if not is_active_user_permission_feature and role_id != RoleId.USER_VIEWER:
+        if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
             return JSONResponse(
                 status_code=status.HTTP_403_FORBIDDEN,
                 content="403 Forbidden",
