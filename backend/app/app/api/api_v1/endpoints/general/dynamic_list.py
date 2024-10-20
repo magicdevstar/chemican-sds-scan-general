@@ -14,7 +14,7 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -121,8 +121,14 @@ def create_dynamic_list(
     title: str = Body(default="", min_length=1),
     description: str = Body(default="", min_length=1),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    is_active_create_checklist_feature=Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
     try:
+        if not is_active_create_checklist_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
         law_id_set = set()
         regulation_id_set = set()
         law_regulation_map = {}

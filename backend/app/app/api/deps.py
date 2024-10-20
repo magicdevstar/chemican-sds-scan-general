@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Generator, Optional
 
 from app import crud, models, schemas
-from app.constant.enum import RoleId, Permission
+from app.constant.enum import CompanyFeatureId, RoleId, Permission
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -565,3 +565,39 @@ def has_user_csv_permission(
             detail="Not Authorized Role",
         )
     return True
+
+
+def is_active_user_permission_feature(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
+    active_feature_ids = [feature.id for feature in company.active_features]
+    return CompanyFeatureId.MANAGE_USER_PERMISSION.value in active_feature_ids
+
+
+def is_active_ip_address_feature(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
+    active_feature_ids = [feature.id for feature in company.active_features]
+    return CompanyFeatureId.MANAGE_IP_ADDRESS.value in active_feature_ids
+
+
+def is_active_create_checklist_feature(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
+    active_feature_ids = [feature.id for feature in company.active_features]
+    return CompanyFeatureId.CREATE_CHECKLIST.value in active_feature_ids

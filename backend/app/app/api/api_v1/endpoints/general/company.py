@@ -291,8 +291,15 @@ def get_company_whitelist_ips(
     company_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    is_active_ip_address_feature=Depends(deps.is_active_ip_address_feature),
 ) -> Any:
     try:
+        if not is_active_ip_address_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
             db=db, company_id=company_id
         )
@@ -376,6 +383,7 @@ def create_company_whitelist_ip(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_allowed_ip_address_create_permission),
+    is_active_ip_address_feature=Depends(deps.is_active_ip_address_feature),
 ) -> Any:
     """
     Args:
@@ -385,6 +393,12 @@ def create_company_whitelist_ip(
         None
     """
     try:
+        if not is_active_ip_address_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
             company_id=company_id, ip_address=ip_address.exploded, db=db
         )
@@ -431,6 +445,7 @@ def delete_company_whitelist_ip(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_allowed_ip_address_delete_permission),
+    is_active_ip_address_feature=Depends(deps.is_active_ip_address_feature),
 ) -> Any:
     """
     Args:
@@ -440,6 +455,12 @@ def delete_company_whitelist_ip(
         None
     """
     try:
+        if not is_active_ip_address_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         if ip_address is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
