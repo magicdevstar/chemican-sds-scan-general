@@ -156,8 +156,10 @@ def get_company(
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
-        res = jsonable_encoder(company)
-        return JSONResponse(content=res)
+        if company is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        return company
 
     except Exception as e:
         db.rollback()
