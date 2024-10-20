@@ -20,7 +20,7 @@ import {
 } from '@/interfaces/api/general/info';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
-import { NewCompany } from '@/lib/constructor/vuex/company';
+import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
 import {
@@ -393,7 +393,7 @@ export const actionsMain = {
     commitSetToken(context, '');
     commitSetLoggedIn(context, false);
     commitSetCurrentUser(context, { ...NewUser });
-    commitSetCompany(context, { ...NewCompany });
+    commitSetCompany(context, { ...initialCompanyState });
     commitSetDepartments(context, []);
   },
   async actionLogOut(context: MainContext) {

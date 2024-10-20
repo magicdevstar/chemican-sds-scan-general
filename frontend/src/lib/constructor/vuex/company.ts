@@ -1,7 +1,7 @@
 import { Company } from '@/interfaces/vuex/company';
 import { PlanId } from '@/lib/enum';
 
-export const NewCompany: Company = {
+export const initialCompanyState: Company = {
   name: '',
   uuid: '',
   phone: '',
@@ -12,4 +12,5 @@ export const NewCompany: Company = {
   next_paid_at: null,
   renewed_at: null,
   subscribed_at: null,
+  active_features: [],
 };
