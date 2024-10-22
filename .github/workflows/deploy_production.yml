@@ -15,23 +15,16 @@ jobs:
         with:
           fetch-depth: 0  # fetch all history so we can access tags
 
-      # Node modulesのキャッシュ
-      - name: Cache node_modules
-        uses: actions/cache@v3
+      # dependenciesキャッシュ
+      - name: Cache dependencies
+        uses: actions/cache@v4
         with:
-          path: node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('package-lock.json') }}
+          path: |
+            node_modules
+            public/pdfjsexpress
+          key: ${{ runner.os }}-dependencies-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node_modules-
-
-      # pdfjsexpressのキャッシュ
-      - name: Cache pdfjsexpress
-        uses: actions/cache@v3
-        with:
-          path: public/pdfjsexpress
-          key: ${{ runner.os }}-pdfjsexpress-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-pdfjsexpress-
+            ${{ runner.os }}-dependencies-
 
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check

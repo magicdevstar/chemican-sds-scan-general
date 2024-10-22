@@ -13,23 +13,16 @@ jobs:
       # コードのチェックアウト
       - uses: actions/checkout@v4
 
-      # Node modulesのキャッシュ
-      - name: Cache node_modules
-        uses: actions/cache@v3
+      # dependenciesキャッシュ
+      - name: Cache dependencies
+        uses: actions/cache@v4
         with:
-          path: frontend/node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('frontend/package-lock.json') }}
+          path: |
+            node_modules
+            public/pdfjsexpress
+          key: ${{ runner.os }}-dependencies-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node_modules-
-
-      # pdfjsexpressのキャッシュ
-      - name: Cache pdfjsexpress
-        uses: actions/cache@v3
-        with:
-          path: frontend/public/pdfjsexpress
-          key: ${{ runner.os }}-pdfjsexpress-${{ hashFiles('frontend/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-pdfjsexpress-
+            ${{ runner.os }}-dependencies-
 
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'

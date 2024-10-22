@@ -13,7 +13,7 @@
     "lint:fix": "eslint --ext .vue,.ts src/ --fix",
     "prettier": "prettier --write 'src/**/*.{js,ts,vue,json,css,md}'",
     "check-types": "tsc --noEmit",
-    "move-pdfjs-express-static": "if [ ! -d \"public/pdfjsexpress\" ]; then cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress; fi",
+    "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress",
     "cypress:open": "cypress open --config-file cypress/config/cypress.config.ts",
     "cypress:run": "cypress run --e2e --config-file cypress/config/cypress.config.ts",
     "prepare": "cd .. && husky install .husky",
