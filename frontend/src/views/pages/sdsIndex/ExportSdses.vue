@@ -230,7 +230,6 @@ const handleSubmitExport = async () => {
       });
     }
   } catch (e) {
-
     return;
   } finally {
     isExporting.value = false;
