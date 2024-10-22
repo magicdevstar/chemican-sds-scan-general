@@ -149,7 +149,6 @@ import {
   ExportSdsesCharacterCode,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
-import axios from 'axios';
 
 const props = defineProps<{
   selectedSdses: Sds[];
