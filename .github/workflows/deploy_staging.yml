@@ -92,11 +92,11 @@ jobs:
       - name: Build frontend
         run: |
           cd frontend
-          npm install
+          npm ci
           if [ ! -d "public/pdfjsexpress" ]; then
             npm run move-pdfjs-express-static
           fi
-          npm run build:prod
+          npm run build:stg
 
       # Netlifyデプロイ
       - name: Deploy to Netlify
