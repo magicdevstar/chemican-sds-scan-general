@@ -230,17 +230,7 @@ const handleSubmitExport = async () => {
       });
     }
   } catch (e) {
-    let errorMessage = 'サーバーでエラーが発生しました';
-    if (axios.isAxiosError?.(e) && e.response?.data.detail) {
-      errorMessage = e.response.data.detail;
-    } else if ((e as Error).message) {
-      errorMessage = (e as Error).message;
-    }
 
-    commitAddNotification(store, {
-      content: errorMessage,
-      color: 'error',
-    });
     return;
   } finally {
     isExporting.value = false;
