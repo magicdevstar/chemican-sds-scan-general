@@ -2134,7 +2134,7 @@ async def get_sds_export(
             return JSONResponse(
                 content={
                     "detail": "分析完了していないデータはエクスポートできません",
-                    "denied_sds_list": denied_sds_list,
+                    "denied_sds_list": denied_sds_list[0:10],
                 },
                 status_code=400,
             )
