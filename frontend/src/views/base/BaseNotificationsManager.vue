@@ -12,7 +12,6 @@
         indeterminate
       ></v-progress-circular>
       {{ notificationContent }}
-      <br />
       <v-btn text @click="handleClose">閉じる</v-btn>
     </v-snackbar>
   </div>
