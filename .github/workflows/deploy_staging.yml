@@ -3,7 +3,9 @@ name: Deploy to Staging
 on:
   push:
     branches:
-      - release-test/**  # テスト用のリリースブランチにプッシュされた時に実行
+      - release/**  # リリースブランチにプッシュされた時に実行
+    tags:
+      - 'release-stg-**'
 
 jobs:
   deploy:
