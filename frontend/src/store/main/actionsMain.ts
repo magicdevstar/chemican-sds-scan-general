@@ -780,8 +780,8 @@ export const actionsMain = {
           axiosError.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => s.name)
-            .join(', ')}`,
+            .map((s: { name: string }) => `● ${s.name}`)
+            .join('\n')}`,
           color: 'error',
         });
       }
