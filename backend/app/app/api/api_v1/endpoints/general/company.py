@@ -29,6 +29,7 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
+from app.utils.regex import disallow_characters
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
@@ -36,8 +37,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
-
-from app.utils.regex import disallow_characters
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -2178,7 +2177,7 @@ async def get_sds_export(
                 company_id,
                 company.name,
                 PlanId(company.plan_id).to_string(),
-                sds_uuid_list,
+                to_export_sds_uuid_list,
                 export_format,
                 character_code,
             )
