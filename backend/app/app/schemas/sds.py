@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import List, Optional, Literal, Dict
+from typing import List, Optional
 
 from app.schemas import DepartmentResponse
 from app.schemas.base import BaseSchema
@@ -15,7 +15,6 @@ from app.schemas.sds_type import (SdsTypeBase, SdsTypeCreate, SdsTypeResponse,
 from pydantic import ConfigDict, Field
 
 from .tag import TagBase, TagWithSds
-from app.constant.enum import StatusId
 
 
 # Shared properties
@@ -188,38 +187,3 @@ class SdsForUser(BaseSchema):
     created_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
     model_config = ConfigDict(from_attributes=True)
-
-
-class SdsFilters(BaseSchema):
-    created_at_end_date: str = ""
-    created_at_start_date: str = ""
-    department_id_list: list[str] = []
-    keyword_list: List[str] = []
-    is_latest_only: bool = False
-    product_name: str = ""
-    revised_at_end_date: str = ""
-    revised_at_start_date: str = ""
-    sds_name: str = ""
-    status_id_list: list[int] = StatusId.to_list()
-    tag_id_list: list[int] = []
-    user_id_list: list[str] = []
-
-
-class SdsAttributeIncludes(BaseSchema):
-    has_product: Optional[bool] = None
-    has_section1: Optional[bool] = None
-    has_section2: Optional[bool] = None
-    has_section3: Optional[bool] = None
-    has_section8: Optional[bool] = None
-    has_section8_acgih: Optional[bool] = None
-    has_section8_jsoh: Optional[bool] = None
-    has_section8_dnel_dmel: Optional[bool] = None
-    has_section9: Optional[bool] = None
-    has_section14: Optional[bool] = None
-    has_section15: Optional[bool] = None
-    has_assistant_log: Optional[bool] = None
-    has_assistant_log_cannot_analysis: Optional[bool] = None
-    has_assistant_log_reconfirmation: Optional[bool] = None
-    has_assistant_log_cross_check: Optional[bool] = None
-    has_user_reanalysis_comment: Optional[bool] = None
-    has_sds_type: Optional[bool] = None

@@ -13,7 +13,6 @@ import openpyxl
 import requests
 from app import crud
 from app.api import deps
-from app.schemas.sds import SdsAttributeIncludes
 from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
@@ -223,8 +222,8 @@ def get_create_simple_files(
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")
         os.makedirs(temp_dir, exist_ok=True)
-
-        sds = crud.sds.get_sds(db=db, uuid=sds_id, includes=SdsAttributeIncludes(has_product=True, has_section3=True))
+        
+        sds = crud.sds.get_sds(db=db, uuid=sds_id, has_product=True, has_section3=True)
 
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -238,7 +237,7 @@ def get_create_simple_files(
 
         for product in sds.sds_products:
             for section3 in product.sds_section3.material_list:
-
+                
                 # CAS番号が一つもない場合はスキップ
                 if all(not re.search(CAS_REGEX, cas.cas_number) for cas in section3.cas_list):
                     cannot_create_count += 1
@@ -287,8 +286,8 @@ def get_create_simple_files_v3(
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")
         os.makedirs(temp_dir, exist_ok=True)
-
-        sds = crud.sds.get_sds(db=db, uuid=sds_id, includes=SdsAttributeIncludes(has_product=True, has_section3=True))
+        
+        sds = crud.sds.get_sds(db=db, uuid=sds_id, has_product=True, has_section3=True)
 
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
