@@ -14,13 +14,13 @@ from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
                               OAuth2PasswordRequestForm)
 from jose import jwt
-from pydantic import BaseModel, Field, field_validator, validator
+from pydantic import BaseModel, Field, validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 

@@ -25,8 +25,7 @@ from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body, Depends
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr

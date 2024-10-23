@@ -14,8 +14,8 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
-from fastapi import APIRouter, Body, Depends
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
