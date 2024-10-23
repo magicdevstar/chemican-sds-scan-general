@@ -51,7 +51,7 @@ class Company(BaseSchema):
 class DynamicListInDBBase(DynamicList):
     id: int
     company: Company
-    model_config = ConfigDict(from_attributesributesributes=True)
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DynamicListsWithTotal(BaseSchema):
