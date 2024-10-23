@@ -266,14 +266,18 @@ URLの有効期限は24時間です。<br>
         )
 
 
+class ActiveUserBody(BaseModel):
+    token: str = Field(...)
+
+
 @router.put("/activation")
 def activate_user(
     *,
     db: Session = Depends(deps.get_db),
-    token: str = Body(default="", embed=True),
+    body: ActiveUserBody,
 ) -> Any:
     try:
-        decrypted_token = verify_jwt_token(token)
+        decrypted_token = verify_jwt_token(body.token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="不正なトークンです")
 
