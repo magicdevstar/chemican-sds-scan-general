@@ -89,6 +89,7 @@
     <div class="d-flex align-start">
       <v-select
         v-model="localUserForm.roleId"
+        :disabled="isMe"
         class="role-select"
         :items="roleList"
         :rules="[required]"
@@ -175,6 +176,7 @@ import { VForm } from 'vuetify/lib/components';
 
 const props = defineProps<{
   isEdit?: boolean;
+  isMe?: boolean;
   userForm: CompanyUserFormData;
   selectableDepartments: Department[];
 }>();

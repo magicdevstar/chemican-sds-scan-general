@@ -14,6 +14,7 @@
             ref="formRef"
             :user-form="userForm"
             is-edit
+            :is-me="isMe"
             :selectable-departments="selectableDepartments"
             @update:userForm="updateUserForm($event)"
             @update:isValidForm="isValidForm = $event"
@@ -48,7 +49,9 @@
 
 <script setup lang="ts">
 import { User } from '@/interfaces/vuex/user';
-import { reactive, ref, watch } from 'vue';
+import store from '@/store';
+import { readUserProfile } from '@/store/main/getters';
+import { computed, reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/pages/companyUsers/CompanyUserForm.vue';
@@ -67,6 +70,9 @@ const emits = defineEmits<{
   (e: 'updated'): void;
 }>();
 
+const isMe = computed(() => {
+  return readUserProfile(store).uuid === props.user?.uuid;
+});
 const localValue = ref(props.value);
 const isValidForm = ref(false);
 const isLoading = ref(false);
