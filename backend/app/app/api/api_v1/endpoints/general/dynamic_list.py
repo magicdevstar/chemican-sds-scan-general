@@ -304,12 +304,16 @@ def read_dynamic_list(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class RequestDynamicListBody(BaseModel):
+    company_name: str = Field(...)
+    description: str = Field(...)
+    law_regulation_text: List[str] = Field(default=[])
+
+
 @router.post("/request", response_model=RequestDynamicListResponse)
 def request_dynamic_list(
+    body: RequestDynamicListBody,
     db: Session = Depends(deps.get_db),
-    company_name: str = Body(...),
-    description: str = Body(...),
-    law_regulation_text: list[str] = Body(default=[]),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_request_permission),
 ) -> Any:
@@ -323,7 +327,7 @@ def request_dynamic_list(
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
             company_id=current_user.company_id,
             name=name,
-            description=description,
+            description=body.description,
             query="",
             is_query_ready=False,
             created_by=current_user.uuid,
@@ -347,7 +351,7 @@ def request_dynamic_list(
                 text=(
                     f"HubSpot APIの呼び出しに失敗しました"
                     + "\n処理: チェックリスト作成依頼"
-                    + f"\n企業名: {company_name}"
+                    + f"\n企業名: {body.company_name}"
                     + f"\nユーザー名: {current_user.last_name} {current_user.first_name}"
                     + f"\nリスト名: {name}"
                 ),
@@ -356,10 +360,10 @@ def request_dynamic_list(
         department_names = []
         for d in current_user.departments:
             department_names.append(d.name)
-        law_regulation = "\n".join(law_regulation_text)
+        law_regulation = "\n".join(body.law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"チェックリストの作成リクエストがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n\nリスト名: {name}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         return dynamic_list
@@ -372,15 +376,24 @@ def request_dynamic_list(
         )
 
 
+class SuspendDynamicListBody(BaseModel):
+    dynamic_list_ids: List[int] = Field(default=[])
+
+
 @router.put("/suspend", response_model=CreateDynamicListResponse)
 def suspend_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
-    dynamic_list_ids: List[int] = Body(default=[], embed=True),
+    body: SuspendDynamicListBody,
     has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
-    return update_dynamic_lists(db, current_user, dynamic_list_ids, "suspend")
+    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "suspend")
+
+
+
+class ResumeDynamicListBody(BaseModel):
+    dynamic_list_ids: List[int] = Field(default=[])
 
 
 @router.put("/resume", response_model=CreateDynamicListResponse)
@@ -388,10 +401,10 @@ def resume_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
-    dynamic_list_ids: List[int] = Body(default=[], embed=True),
+    body: ResumeDynamicListBody,
     has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
-    return update_dynamic_lists(db, current_user, dynamic_list_ids, "resume")
+    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "resume")
 
 
 def update_dynamic_lists(
