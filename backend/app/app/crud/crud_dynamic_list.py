@@ -6,8 +6,8 @@ from app.models.dynamic_list import DynamicList
 from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
 from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
+from sqlalchemy import and_, case, desc, func
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import case, desc, func, and_
 
 
 class UpdateDynamicListDict(TypedDict):
@@ -86,14 +86,11 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             query = query.filter(DynamicList.is_query_ready.is_(True))
 
         query = query.order_by(
-                # TODO confirm if these are necessary
-                # desc(DynamicList.suspended_at),
-                # desc(DynamicList.is_query_ready),
-                # desc(DynamicList.updated_at),
-                # desc(DynamicList.created_at),
-                # desc(DynamicList.total),
-                desc(DynamicList.is_new),
+                desc(DynamicList.suspended_at),
+                desc(DynamicList.is_query_ready),
                 desc(DynamicList.new_sds_count),
+                desc(DynamicList.is_new),
+                desc(DynamicList.created_at),
             ).offset(skip).limit(limit)
 
         data = query.all()
