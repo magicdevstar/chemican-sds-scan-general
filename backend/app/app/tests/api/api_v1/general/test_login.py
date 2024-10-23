@@ -214,6 +214,7 @@ def test_regenerate_activation_email(
     create_user,
     status,
     email,
+    mock_send_email,
     teardown,
 ) -> None:
     data = {
