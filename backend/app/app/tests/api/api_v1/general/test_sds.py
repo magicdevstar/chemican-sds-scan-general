@@ -5,6 +5,7 @@ from app import crud
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
 from app.tests.utils.company import create_company_v2, create_department_v2, create_sds_v2, create_user_v2
+from app.schemas.sds import SdsAttributeIncludes
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -37,7 +38,14 @@ def test_reanalysis_sds_success(
 
     assert r.status_code == 200
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_second_check_done.uuid, has_assistant_log=True, has_assistant_log_cross_check=True)
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_second_check_done.uuid,
+        includes=SdsAttributeIncludes(
+            has_assistant_log=True,
+            has_assistant_log_cross_check=True,
+        )
+    )
     assert sds.status_id == StatusId.ASSORT # type: ignore
     assert len(sds.assistant_logs) == 0 # type: ignore
     assert len(sds.assistant_log_cross_checks) == 0 # type: ignore
@@ -65,7 +73,14 @@ def test_reanalysis_sds_fail_with_status_id_is_not_second_check_done(
 
     assert r.status_code == 400
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_first_check_processing_nodata.uuid, has_assistant_log=True, has_assistant_log_cross_check=True)
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_first_check_processing_nodata.uuid,
+        includes=SdsAttributeIncludes(
+            has_assistant_log=True,
+            has_assistant_log_cross_check=True,
+        )
+    )
     assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING # type: ignore
 
 
@@ -93,7 +108,14 @@ def test_reanalysis_sds_fail_with_other_company_user(
 
     assert r.status_code == 400
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_second_check_done.uuid, has_assistant_log=True, has_assistant_log_cross_check=True)
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_second_check_done.uuid,
+        includes=SdsAttributeIncludes(
+            has_assistant_log=True,
+            has_assistant_log_cross_check=True,
+        )
+    )
     assert sds.status_id == StatusId.SECOND_CHECK_DONE # type: ignore
 
 
