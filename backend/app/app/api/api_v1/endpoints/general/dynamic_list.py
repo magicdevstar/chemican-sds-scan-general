@@ -29,6 +29,8 @@ class ReadDynamicListsItem(BaseSchema):
     description: Optional[str] = None
     created_user: Optional[CreatedUser] = None
     total: int
+    new_sds_count: int
+    is_new: bool
     is_query_ready: bool
     updated_at: Optional[datetime] = None
     suspended_at: Optional[datetime] = None
@@ -79,12 +81,14 @@ def read_dynamic_lists(
         skip = page * limit
 
         dynamic_lists = crud.dynamic_list.get_multi_by_company_id(
-            db=db, company_id=current_user.company_id, limit=limit, skip=skip, show_all=show_all
+            db=db,
+            company_id=current_user.company_id,
+            limit=limit,
+            skip=skip,
+            show_all=show_all
         )
 
         for dl in dynamic_lists:
-            dl.total = crud.dynamic_list_result.get_dynamic_list_result_count_by_list_id(
-                db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
             last_updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(
                 db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
 
@@ -94,39 +98,6 @@ def read_dynamic_lists(
 
         total = crud.dynamic_list.count(
             db=db, company_id=current_user.company_id)
-
-        def custom_sort(dl):
-            two_weeks_ago = datetime.now() - timedelta(weeks=2)
-
-            if dl.updated_at:
-                is_new = dl.total != 0 and dl.updated_at > two_weeks_ago
-            else:
-                is_new = False
-
-            new_sort = 1 if is_new else 2
-
-            if dl.suspended_at is not None:
-                suspended_sort = 3
-            else:
-                suspended_sort = 1
-
-            if not dl.is_query_ready:
-                query_ready_sort = 2
-            else:
-                query_ready_sort = 1
-
-            return (
-                suspended_sort,
-                query_ready_sort,
-                new_sort,
-                -dl.updated_at.timestamp() if dl.updated_at else datetime.min.timestamp(),
-                -dl.created_at.timestamp(),
-                -dl.total
-            )
-
-            return (new_sort, -dl.updated_at.timestamp() or datetime.min.timestamp(), -dl.created_at.timestamp(), -dl.total)
-
-        dynamic_lists.sort(key=custom_sort)
 
         return ReadDynamicLists(total=total, items=dynamic_lists)
 
@@ -320,8 +291,6 @@ def read_dynamic_list(
 
         if not dynamic_list:
             raise ValueError("指定されたIDのDynamicListは存在しません。")
-        dynamic_list.total = crud.dynamic_list_result.get_dynamic_list_result_count_by_list_id(
-            db=db, dynamic_list_id=dynamic_list.id, company_id=current_user.company_id)
         dynamic_list.updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(
             db=db, dynamic_list_id=dynamic_list.id, company_id=current_user.company_id) or None
 
