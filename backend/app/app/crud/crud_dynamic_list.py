@@ -3,7 +3,10 @@ from typing import List, Optional, TypedDict
 
 from app.crud.base import CRUDBase
 from app.models.dynamic_list import DynamicList
+from app.models.dynamic_list_result import DynamicListResult
+from app.models.sds import Sds
 from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
+from sqlalchemy import and_, case, desc, func
 from sqlalchemy.orm import Session, joinedload
 
 
@@ -62,7 +65,13 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         return data
 
     def get_multi_by_company_id(
-        self, db: Session, *, company_id: str, limit: int, skip: int, show_all: bool = True
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        limit: int,
+        skip: int,
+        show_all: bool = True,
     ) -> list[DynamicList]:
         query = (
             db.query(DynamicList)
@@ -76,7 +85,13 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             query = query.filter(DynamicList.suspended_at.is_(None))
             query = query.filter(DynamicList.is_query_ready.is_(True))
 
-        query = query.offset(skip).limit(limit)
+        query = query.order_by(
+                desc(DynamicList.suspended_at),
+                desc(DynamicList.is_query_ready),
+                desc(DynamicList.new_sds_count),
+                desc(DynamicList.is_new),
+                desc(DynamicList.created_at),
+            ).offset(skip).limit(limit)
 
         data = query.all()
         return data

@@ -245,8 +245,6 @@ class CRUDDynamicListResult(
 
         return query.all()
 
-    def get_dynamic_list_result_count_by_list_id(self, db: Session, dynamic_list_id: int, company_id: str) -> int:
-        return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.company_id == company_id, DynamicListResult.deleted_at.is_(None)).count()
 
     def get_latest_update_by_list_id(self, db: Session, dynamic_list_id: int, company_id: str) -> Optional[datetime]:
         result = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id,
