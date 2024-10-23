@@ -22,7 +22,8 @@ export const useSdsesExport = () => {
   const exportSdses = async (
     selectedSdses: Sds[],
     sdsFilters: SdsFilters,
-    sdsIncludes: SdsAttributeIncludes
+    sdsIncludes: SdsAttributeIncludes,
+    is_selected_whole_sdses?: boolean
   ) => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
 
@@ -31,6 +32,7 @@ export const useSdsesExport = () => {
       data: {
         ...sdsFilters,
         ...sdsIncludes,
+        is_selected_whole_sdses,
         export_type: exportSdsesType.value as Required<ExportSdsesType>,
         export_format: exportSdsesFormat.value,
         character_code: exportSdsesCharacterCode.value,
