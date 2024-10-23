@@ -5,7 +5,7 @@ from app.api import deps
 from app.constant.enum import Permission, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.schemas.sds import SdsReanalysis, SdsUpdateStatusId, SdsAttributeIncludes
+from app.schemas.sds import SdsReanalysis, SdsUpdateStatusId
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -30,10 +30,8 @@ def reanalysis(
         sds = crud.sds.get_sds(
             db=db,
             uuid=sds_id,
-            includes=SdsAttributeIncludes(
-                has_assistant_log=True,
-                has_assistant_log_cross_check=True,
-            )
+            has_assistant_log=True,
+            has_assistant_log_cross_check=True,
         )
 
         if sds is None or sds.status_id is None:
