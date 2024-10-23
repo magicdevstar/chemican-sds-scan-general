@@ -5,9 +5,12 @@ from typing import Dict
 
 from app import crud
 from app.core.config import settings
-from app.models.user import User
+from app.tests.constant.seed import customer_company_user_email
+
+from fastapi import status
 from fastapi.testclient import TestClient
 from jose import jwt
+import pytest
 from sqlalchemy.orm import Session
 
 
@@ -195,3 +198,29 @@ def test_delete_expired_unactivated_users_fail_with_not_authrize(
 
     assert response.status_code == 401
     assert response.json()["data"] == "トークン不一致です"
+
+
+@pytest.mark.parametrize(
+    ["status", "email"],
+    [
+        pytest.param(status.HTTP_200_OK, customer_company_user_email, id="success"),
+        pytest.param(status.HTTP_400_BAD_REQUEST, "example@example.com", id="email is not found in DB"),
+    ],
+)
+def test_regenerate_activation_email(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    status,
+    email,
+    teardown,
+) -> None:
+    data = {
+        "email": email,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/activation/regeneration", json=data
+    )
+
+    assert r.status_code == status
