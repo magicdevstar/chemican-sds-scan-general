@@ -112,7 +112,7 @@ def replace_special_characters(value):
     return special_characters_pattern.sub(" ", value)
 
 class CreateDynamicListBody(BaseModel):
-    law_regulation_ids: List[int] = Field(default=[])
+    law_regulation_ids: List[str] = Field(default=[])
     extraction_targets: List[str] = Field(default=[])
     title: str = Field(default="", min_length=1)
     description: str = Field(default="", min_length=1)
