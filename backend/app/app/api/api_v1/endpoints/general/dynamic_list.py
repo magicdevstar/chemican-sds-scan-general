@@ -15,7 +15,7 @@ from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
 from fastapi import APIRouter, Body, Depends
-from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel, Field, field_validator
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -111,22 +111,25 @@ def replace_special_characters(value):
     special_characters_pattern = re.compile(r"[^\w\s]", re.UNICODE)
     return special_characters_pattern.sub(" ", value)
 
+class CreateDynamicListBody(BaseModel):
+    law_regulation_ids: List[int] = Field(default=[])
+    extraction_targets: List[str] = Field(default=[])
+    title: str = Field(default="", min_length=1)
+    description: str = Field(default="", min_length=1)
+
 
 @router.post("", response_model=CreateDynamicListResponse)
 def create_dynamic_list(
     *,
     db: Session = Depends(deps.get_db),
-    law_regulation_ids: list[str] = Body(default=[]),
-    extraction_targets: list[str] = Body(default=[]),
-    title: str = Body(default="", min_length=1),
-    description: str = Body(default="", min_length=1),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    body: CreateDynamicListBody,
 ) -> Any:
     try:
         law_id_set = set()
         regulation_id_set = set()
         law_regulation_map = {}
-        for law_regulation_id in law_regulation_ids:
+        for law_regulation_id in body.law_regulation_ids:
             law_id, regulation_id = law_regulation_id.split("-")
             law_id_set.add(law_id)
             if not regulation_id == "all":
@@ -136,9 +139,9 @@ def create_dynamic_list(
                 law_regulation_map[law_id] = set()
             law_regulation_map[law_id].add(regulation_id)
 
-        use_sds3_cas = "section3Cas" in extraction_targets
-        use_sds3_material = "section3Material" in extraction_targets
-        use_sds15 = "section15" in extraction_targets
+        use_sds3_cas = "section3Cas" in body.extraction_targets
+        use_sds3_material = "section3Material" in body.extraction_targets
+        use_sds15 = "section15" in body.extraction_targets
 
         cas_numbers = set()
         material_names = set()
@@ -262,8 +265,8 @@ def create_dynamic_list(
 
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
             company_id=current_user.company_id,
-            name=title,
-            description=description,
+            name=body.title,
+            description=body.description,
             query=query,
             is_query_ready=True,
             created_by=current_user.uuid,
