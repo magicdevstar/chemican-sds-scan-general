@@ -797,8 +797,6 @@ class UpdateCompanySdsesBody(BaseModel):
     add_tag_id_list: List[int] = Field(default=[])
     delete_department_id_list: List[str] = Field(default=[])
     delete_tag_id_list: List[int] = Field(default=[])
-    # filters: SdsFilters = Field(default=SdsFilters())
-    # includes: SdsAttributeIncludes = Field(default=SdsAttributeIncludes())
     is_selected_whole_sdses: bool = Field(default=False)
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
