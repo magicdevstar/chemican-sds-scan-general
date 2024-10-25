@@ -1963,10 +1963,16 @@ def get_company_sdses_count(
 
 
 # TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
-def request_export(url: str, sds_uuid_list: Optional[List[str]]):
-    res = requests.get(url, params=jsonable_encoder(
-        {"sds_uuid_list": sds_uuid_list}))
-
+def request_export(url: str, sds_uuid_list: Optional[List[str]], user_id: str, company_id: str):
+    res = requests.post(
+        url,
+        headers={"Content-Type": "application/json"},
+        json={
+            "sds_uuid_list": sds_uuid_list,
+            "user_id": user_id,
+            "company_id": company_id,
+        },
+    )
     return res
 
 
@@ -2153,6 +2159,8 @@ async def get_sds_export(
                 request_export,
                 f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
                 to_export_sds_uuid_list,
+                current_user.uuid,
+                company_id,
             )
 
         # 通常CSVエクスポート
