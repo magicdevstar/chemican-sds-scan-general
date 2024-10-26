@@ -36,7 +36,7 @@
               }"
               small
               close
-              class="mx-1"
+              class="mx-1 tag-chip"
               @click:close="emits('removeTag', tag.id, file.name)"
             >
               {{ tag.name }}
@@ -73,13 +73,20 @@ const updateTags = (tags: Tag[], fileName: string) =>
   emits('updateTags', tags, fileName);
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .files-table {
   td:nth-child(3) {
     min-width: 70px;
   }
   td:nth-child(2) {
     word-break: break-all;
+  }
+}
+.tag-chip {
+  ::v-deep {
+    .v-icon {
+      color: rgb(0, 0, 0, 0.54);
+    }
   }
 }
 </style>
