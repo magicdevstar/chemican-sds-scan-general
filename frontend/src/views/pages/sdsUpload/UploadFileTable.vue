@@ -26,21 +26,13 @@
               :selected-tag-ids="file.tags?.map((tag) => tag.id)"
               @updateTags="updateTags"
             />
-            <v-chip
+            <TagChip
               v-for="tag in file.tags"
               :key="tag.id"
-              :style="{
-                backgroundColor: getTagColor(tag.color).backgroundColor,
-                color: getTagColor(tag.color).textColor,
-                borderRadius: '4px',
-              }"
-              small
-              close
-              class="mx-1 tag-chip"
-              @click:close="emits('removeTag', tag.id, file.name)"
-            >
-              {{ tag.name }}
-            </v-chip>
+              :tag="tag"
+              add-class="mx-1"
+              @closeEvent="emits('removeTag', tag.id, file.name)"
+            />
           </td>
         </tr>
       </tbody>
@@ -54,7 +46,7 @@ import { formatByteToMB } from '@/lib/formatter';
 import SelectedTagsAutocomplete from '@/views/dashboard/SelectedTagsAutocomplete.vue';
 import { FileWithTag } from './SdsUploadPage.vue';
 import { Tag } from '@/interfaces/model/general/tag';
-import { getTagColor } from '@/lib/tag';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   files: {
@@ -82,11 +74,11 @@ const updateTags = (tags: Tag[], fileName: string) =>
     word-break: break-all;
   }
 }
-.tag-chip {
-  ::v-deep {
-    .v-icon {
-      color: rgb(0, 0, 0, 0.54);
-    }
-  }
-}
+// .tag-chip {
+//   ::v-deep {
+//     .v-icon {
+//       color: rgb(0, 0, 0, 0.54);
+//     }
+//   }
+// }
 </style>

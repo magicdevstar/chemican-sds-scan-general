@@ -1,4 +1,37 @@
-export const getTagColor = (
+<template>
+  <v-chip
+    label
+    small
+    :color="tagColorStyles(tag.color).backgroundColor"
+    :text-color="tagColorStyles(tag.color).textColor"
+    :close="hasCloseEvent"
+    :class="props.addClass"
+    @click="hasClickEvent ? emits('clickEvent') : undefined"
+    @click:close="emits('closeEvent')"
+  >
+    {{ props.tag.name }}
+  </v-chip>
+</template>
+
+<script setup lang="ts">
+import { defineProps, defineEmits, useListeners } from 'vue';
+import { Tag } from '@/interfaces/model/general/tag';
+
+const props = defineProps<{
+  tag: Tag;
+  addClass?: string;
+}>();
+
+const emits = defineEmits<{
+  (e: 'closeEvent'): void;
+  (e: 'clickEvent'): void;
+}>();
+
+const listeners = useListeners();
+const hasCloseEvent = !!listeners.closeEvent;
+const hasClickEvent = !!listeners.clickEvent;
+
+const tagColorStyles = (
   colorCodeTypeNum: number
 ): { backgroundColor: string; textColor: string } => {
   let colorCode: string;
@@ -67,3 +100,4 @@ export const getTagColor = (
     textColor: `rgb(${colorCode})`,
   };
 };
+</script>

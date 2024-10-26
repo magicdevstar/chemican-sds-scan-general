@@ -184,23 +184,13 @@
       </template>
       <template #[`item.tags`]="{ item }">
         <div>
-          <v-chip
-            v-for="(tag, index) in item.tags"
-            :key="index"
-            :style="{
-              backgroundColor: getTagColor(tag.color).backgroundColor,
-              color: getTagColor(tag.color).textColor,
-              borderRadius: '4px',
-            }"
-            class="my-1 mx-1"
-            density="compact"
-            size="x-small"
-            small
-            rounded
-            @click="onClickTag(tag)"
-          >
-            {{ tag.name }}
-          </v-chip>
+          <TagChip
+            v-for="tag in item.tags"
+            :key="tag.id"
+            :tag="tag"
+            add-class="my-1 mx-1"
+            @clickEvent="onClickTag(tag)"
+          />
         </div>
       </template>
       <template #[`footer.page-text`]> </template>
@@ -216,8 +206,8 @@ import { PropType, ref } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
-import { getTagColor } from '@/lib/tag';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   safetyDataSheets: {

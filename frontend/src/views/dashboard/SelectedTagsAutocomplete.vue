@@ -32,35 +32,18 @@
               class="my-0 pt-0"
               hide-details
             />
-            <v-chip
-              :style="{
-                backgroundColor: getTagColor(data.item.color).backgroundColor,
-                color: getTagColor(data.item.color).textColor,
-                borderRadius: '4px',
-              }"
-              small
-            >
-              {{ data.item.name }}
-            </v-chip>
+            <TagChip :tag="data.item" />
           </v-list-item>
         </template>
       </v-autocomplete>
       <div v-if="selectedTags.length" class="px-4">
-        <v-chip
+        <TagChip
           v-for="tag in selectedTags"
           :key="tag.id"
-          :style="{
-            backgroundColor: getTagColor(tag.color).backgroundColor,
-            color: getTagColor(tag.color).textColor,
-            borderRadius: '4px',
-          }"
-          small
-          close
-          class="mb-4 mr-2"
-          @click:close="removeTag(tag.id)"
-        >
-          {{ tag.name }}
-        </v-chip>
+          :tag="tag"
+          add-class="mb-4 mr-2"
+          @closeEvent="removeTag(tag.id)"
+        />
       </div>
 
       <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-4">
@@ -93,7 +76,7 @@
 import { onBeforeMount, ref, watch } from 'vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
-import { getTagColor } from '@/lib/tag';
+import TagChip from '@/components/TagChip.vue';
 
 interface CustomTag extends Tag {
   selected?: boolean;
