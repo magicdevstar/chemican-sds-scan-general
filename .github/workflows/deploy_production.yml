@@ -15,6 +15,17 @@ jobs:
         with:
           fetch-depth: 0  # fetch all history so we can access tags
 
+      # dependenciesキャッシュ
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            public/pdfjsexpress
+          key: ${{ runner.os }}-dependencies-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-dependencies-
+
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check
         run: |
@@ -94,7 +105,10 @@ jobs:
       - name: Build frontend
         run: |
           cd frontend
-          npm install
+          npm ci
+          if [ ! -d "public/pdfjsexpress" ]; then
+            npm run move-pdfjs-express-static
+          fi
           npm run build:prod
 
       # Netlifyデプロイ

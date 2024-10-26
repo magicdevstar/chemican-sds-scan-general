@@ -341,8 +341,6 @@ const bindFlashPoint = () => {
   updatedFlashPoint.sds_id = props.flashPointList[flashPointIndex.value].sds_id;
   updatedFlashPoint.sds_product_id =
     props.flashPointList[flashPointIndex.value].sds_product_id;
-  updatedFlashPoint.flash_point =
-    props.flashPointList[flashPointIndex.value].flash_point;
   updatedFlashPoint.flash_point_min =
     props.flashPointList[flashPointIndex.value].flash_point_min;
   updatedFlashPoint.flash_point_max =
@@ -356,7 +354,6 @@ const bindFlashPoint = () => {
 };
 
 const clearNewForm = () => {
-  newFlashPoint.flash_point = '';
   newFlashPoint.flash_point_inequality_sign = 1;
   newFlashPoint.flash_point_min = 0;
   newFlashPoint.flash_point_max = 0;
