@@ -126,6 +126,7 @@
             :files="files"
             @showPdf="showPdf"
             @updateTags="updateTags"
+            @removeTag="removeTag"
           />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
@@ -315,14 +316,32 @@ const showPdf = async (file): Promise<void> => {
   selectedPdfDisplayOption.value = 'max';
 };
 
+const getTargetFileIndex = (fileName: string): number => {
+  return fileMetas.value.findIndex((meta) => meta.filename === fileName);
+};
+
 const updateTags = (tags: Tag[], fileName: string): void => {
-  const targetFileIndex = fileMetas.value.findIndex(
-    (meta) => meta.filename === fileName
-  );
+  const targetFileIndex = getTargetFileIndex(fileName);
 
   if (0 <= targetFileIndex) {
     fileMetas.value[targetFileIndex].tags = tags;
     files.value[targetFileIndex].tags = tags;
+
+    // filesの変更を検知させる
+    files.value = [...files.value];
+  }
+};
+
+const removeTag = (tagId: number, fileName: string): void => {
+  const targetFileIndex = getTargetFileIndex(fileName);
+
+  if (0 <= targetFileIndex) {
+    fileMetas.value[targetFileIndex].tags = fileMetas.value[
+      targetFileIndex
+    ].tags.filter((tag) => tag.id !== tagId);
+    files.value[targetFileIndex].tags = files.value[
+      targetFileIndex
+    ].tags.filter((tag) => tag.id !== tagId);
 
     // filesの変更を検知させる
     files.value = [...files.value];

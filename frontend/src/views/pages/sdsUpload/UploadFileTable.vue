@@ -35,7 +35,9 @@
                 borderRadius: '4px',
               }"
               small
+              close
               class="mx-1"
+              @click:close="emits('removeTag', tag.id, file.name)"
             >
               {{ tag.name }}
             </v-chip>
@@ -64,6 +66,7 @@ const props = defineProps({
 const emits = defineEmits<{
   (e: 'showPdf', file: File): void;
   (e: 'updateTags', tags: Tag[], ileName: string): void;
+  (e: 'removeTag', tagId: number, ileName: string): void;
 }>();
 
 const updateTags = (tags: Tag[], fileName: string) =>
