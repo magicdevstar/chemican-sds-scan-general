@@ -74,11 +74,4 @@ const updateTags = (tags: Tag[], fileName: string) =>
     word-break: break-all;
   }
 }
-// .tag-chip {
-//   ::v-deep {
-//     .v-icon {
-//       color: rgb(0, 0, 0, 0.54);
-//     }
-//   }
-// }
 </style>
