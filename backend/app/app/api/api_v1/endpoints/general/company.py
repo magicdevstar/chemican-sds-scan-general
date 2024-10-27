@@ -533,6 +533,7 @@ def delete_company(
         crud.whitelist_ip.delete_company_whitelist_ips(
             db, company_id=prev_company.uuid,
         )
+        crud.company_active_feature.delete_all_by_company_id(db, company_id=prev_company.uuid)
 
         next_company = crud.company.update(
             db, db_obj=prev_company, obj_in=obj_in_company,
