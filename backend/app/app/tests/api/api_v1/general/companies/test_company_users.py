@@ -10,6 +10,7 @@ from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import (PlanId, RoleId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
+from app.crud import department
 from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_user_name,
@@ -217,57 +218,17 @@ def test_create_company_user(
         ),
     )
 
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    department = create_department_v2(db=db, company_id=company.uuid, name="開発部門")
+    user = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        departments=[department],
         role_id=creator_role_id,
-        phone="+81311111111",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
-
-    department_id = str(uuid.uuid4())
-    obj_in_department = schemas.DepartmentCreate(
-        uuid=department_id,
-        name="開発部門",
-        company_id=company_uuid,
-    )
-    crud.department.create(db, obj_in=obj_in_department)
-
-    obj_in_department_user = schemas.DepartmentUserCreate(
-        department_id=department_id,
-        user_id=user_uuid,
-    )
-    crud.department_user.create(db, obj_in=obj_in_department_user)
-
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     data = {
         "first_name": customer_company_other_user_name,
         "last_name": customer_company_other_user_name,
@@ -275,13 +236,13 @@ def test_create_company_user(
         "email": customer_company_other_user_email,
         "phone": customer_company_other_user_phone,
         "position": customer_company_other_user_position,
-        "departments": [department_id],
+        "departments": [department.uuid],
         "role_id": created_user_role_id,
     }
 
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/users",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users",  # noqa
+        headers=user["token_headers"],
         json=data,
     )
     user = r.json()
@@ -297,9 +258,9 @@ def test_create_company_user(
         assert user["is_active"] is False
         assert user["phone"] == customer_company_other_user_phone
         assert user["position"] == customer_company_other_user_position
-        for department in user["departments"]:
-            assert department["uuid"] == department_id
-            assert department["name"] == "開発部門"
+        for d in user["departments"]:
+            assert d["uuid"] == department.uuid
+            assert d["name"] == "開発部門"
 
 
 @pytest.mark.parametrize(
@@ -412,67 +373,24 @@ def test_update_company_user(
     expected_status,
     mocker,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="+81311111111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    department_uuid = str(uuid.uuid4())
-    crud.department.create(db, obj_in=schemas.DepartmentCreate(
-        uuid=department_uuid,
-        company_id=company_uuid,
-        name="test部"
-    ))
-
-    user1_email = random_email()
-    user1_uuid = str(uuid.uuid4())
-    user1_in = schemas.UserCreate(
-        uuid=user1_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user1_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    department = create_department_v2(db=db, company_id=company.uuid, name="開発部")
+    user1_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=updater_role_id,
-        phone="+81311111111",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user1_in)  # noqa: F841
 
-    user2_email = random_email()
-    user2_uuid = str(uuid.uuid4())
-    user2_in = schemas.UserCreate(
-        uuid=user2_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user2_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    user2_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=RoleId.USER_VIEWER,
-        phone="+81311111111",
-        position="",
-        is_active=True,
+        departments=[department],
     )
-    crud.user.create(db, obj_in=user2_in)  # noqa: F841
-
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user1_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     data = dict(
         first_name="太郎",
         last_name="テスト",
@@ -480,12 +398,12 @@ def test_update_company_user(
         position="ポジション",
         phone="+819012345678",
         role_id=updated_user_role_id,
-        department_id_list=[department_uuid]
+        department_id_list=[department.uuid]
     )
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/users/{user2_uuid}",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user2_info['user'].uuid}",  # noqa
+        headers=user1_info["token_headers"],
         json=data,
     )
     user = r.json()
@@ -498,7 +416,7 @@ def test_update_company_user(
         assert user["phone"] == data["phone"]
         assert user["position"] == data["position"]
         assert user["role_id"] == updated_user_role_id
-        assert user["departments"][0]["name"] == "test部"
+        assert user["departments"][0]["name"] == "開発部"
 
 
 @pytest.mark.parametrize(
