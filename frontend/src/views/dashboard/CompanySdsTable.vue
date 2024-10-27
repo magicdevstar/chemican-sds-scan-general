@@ -140,9 +140,7 @@
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
           <span
-            v-if="
-              StatusId.fromStatusId(item.status_id).text.includes('(削除不可)')
-            "
+            v-if="StatusId.fromStatusId(item.status_id).text.includes('分析中')"
             class="red--text text--accent-2"
             >削除不可</span
           >
@@ -167,7 +165,7 @@
       <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
           <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 {{ item.created_user.last_name }}
                 {{ item.created_user.middle_name }}

@@ -8,17 +8,13 @@ export class StatusId {
   static readonly ASSORT_DONE = new StatusId(20000, '分析前', '分析前');
   static readonly FIRST_CHECK_PROCESSING = new StatusId(
     30000,
-    '分析中(削除不可)',
+    '分析中',
     '分析中'
   );
-  static readonly FIRST_CHECK_DONE = new StatusId(
-    40000,
-    '分析中(削除不可)',
-    '分析中'
-  );
+  static readonly FIRST_CHECK_DONE = new StatusId(40000, '分析中', '分析中');
   static readonly SECOND_CHECK_PROCESSING = new StatusId(
     50000,
-    '分析中(削除不可)',
+    '分析中',
     '分析中'
   );
   static readonly SECOND_CHECK_DONE = new StatusId(
