@@ -32,7 +32,7 @@ from app.tests.utils.company import (create_company_v2,
                                      create_department_v2,
                                      create_sds_v2,
                                      create_user_v2,
-                                     user_authentication_headers,
+                                     create_whitelist_ip_v2, user_authentication_headers,
                                      )
 from app.tests.utils.utils import random_email
 
@@ -2951,17 +2951,22 @@ def test_get_company_sds_fail_from_other_company_id(
 def test_get_company_whitelist_ips(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_user,
-    create_whitelist_ip,
-    normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
-    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    create_whitelist_ip_v2(db=db, company=company, ip_address="127.0.0.1")
+    db.commit()
+    user_info["token_headers"]["X-Forwarded-For"] = "127.0.0.1"
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
-        headers=normal_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/whitelist_ips",
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == 200

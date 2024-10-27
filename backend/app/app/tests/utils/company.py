@@ -8,11 +8,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.constant.enum import PlanId, RoleId, StatusId
+from app.constant.enum import CompanyFeatureId, PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import Company, Department
+from app.models import Company, CompanyActiveFeature, Department
 from app.models.user import User
-from app.schemas import CompanyCreate, DepartmentCreate, DepartmentUserCreate, SdsCreate, SdsSection14Create
+from app.schemas import CompanyCreate, DepartmentCreate, DepartmentUserCreate, SdsCreate, SdsSection14Create, \
+    WhitelistIpCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.tests.utils.utils import random_email, random_lower_string
@@ -88,7 +89,12 @@ def create_company_v2(
     plan_id: Optional[int] = PlanId.FREE.value,
     next_paid_at: Optional[str] = None,
     renewed_at: Optional[str] = None,
-    subscribed_at: Optional[str] = None
+    subscribed_at: Optional[str] = None,
+    active_features: Optional[List[str]] = (
+        CompanyFeatureId.MANAGE_IP_ADDRESS.value,
+        CompanyFeatureId.MANAGE_USER_PERMISSION.value,
+        CompanyFeatureId.CREATE_CHECKLIST.value
+    )
 ) -> Company:
     company = crud.company.create(db=db, obj_in=CompanyCreate(
         uuid=company_id if company_id is not None else str(uuid.uuid4()),
@@ -101,6 +107,13 @@ def create_company_v2(
         renewed_at=renewed_at,
         subscribed_at=subscribed_at,
     ))
+    if active_features:
+        list_db_in = [CompanyActiveFeature(
+            company_id=company.uuid,
+            company_feature_id=feature,
+        ) for feature in active_features]
+        db.add_all(list_db_in)
+        db.flush()
     return copy.deepcopy(crud.company.get(db, uuid=company.uuid))
 
 
@@ -235,3 +248,21 @@ def create_sds_v2(
         has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     ))
+
+
+def create_whitelist_ip_v2(
+    db: Session,
+    company: Company,
+    ip_address: Optional[str] = None,
+    name: Optional[str] = None
+):
+    ip = ip_address if ip_address else "127.0.0.1"
+    crud.whitelist_ip.create(db=db, obj_in=WhitelistIpCreate(
+        company_id=company.uuid,
+        ip_address=ip,
+        name=name if name else random_lower_string(),
+    ))
+    db.commit()
+    whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
+        db, company_id=company.uuid, ip_address=ip)
+    return copy.deepcopy(whitelist_ip)
