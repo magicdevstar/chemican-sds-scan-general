@@ -210,11 +210,11 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/composables/useSds';
 import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
-
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Department } from '@/interfaces/model/general/department';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   safetyDataSheets: {

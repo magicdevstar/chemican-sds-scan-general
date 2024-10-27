@@ -3,7 +3,7 @@
     <template #activator="{ on }">
       <v-icon v-on="on">mdi-tag-plus-outline</v-icon>
     </template>
-    <v-card width="320px" :class="isLoading ? '' : 'pt-4'">
+    <v-card width="320px" :class="`pb-4${isLoading ? '' : ' pt-4'}`">
       <v-progress-linear
         v-if="isLoading"
         indeterminate
@@ -22,7 +22,7 @@
         prepend-inner-icon="mdi-magnify"
         multiple
         return-object
-        class="tag-autocomplete mx-4 mb-4"
+        class="tag-autocomplete mx-4"
       >
         <template #item="data">
           <v-list-item @click="updateTempTags(data.item)">
@@ -36,38 +36,12 @@
           </v-list-item>
         </template>
       </v-autocomplete>
-      <div v-if="selectedTags.length" class="px-4">
-        <TagChip
-          v-for="tag in selectedTags"
-          :key="tag.id"
-          :tag="tag"
-          add-class="mb-4 mr-2"
-          @closeEvent="removeTag(tag.id)"
-        />
-      </div>
 
-      <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-4">
+      <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
         登録されているタグがありません。<br />
         タグの登録は、<a :href="tagListUrl" target="_blank">タグー覧</a
         >&nbsp;&nbsp;から行うことができます。
       </p>
-
-      <v-divider />
-      <div class="d-flex justify-end">
-        <v-btn text small class="pt-5 pb-5" @click="closeMenu"
-          >キャンセル</v-btn
-        >
-        <v-btn
-          color="primary"
-          text
-          small
-          class="pt-5 pb-5"
-          @click.stop="updateFileTags(selectedTags, props.fileName)"
-          >タグを{{
-            props.selectedTagIds?.length ? '変更する' : '付ける'
-          }}</v-btn
-        >
-      </div>
     </v-card>
   </v-menu>
 </template>
@@ -103,21 +77,6 @@ const tagListUrl = `${baseUrl}${newPath}`;
 
 const { tags, getCompanyTag } = useTagComposable();
 
-const updateFileTags = (tags: CustomTag[], fileName: string) => {
-  /** selectedを除外し正規化してアップデートする */
-  const normalizationTags: Tag[] = tags.map((tag) => {
-    /* eslint-disable @typescript-eslint/no-unused-vars */
-    const { selected, ...rest } = tag;
-    return rest;
-  });
-  emits('updateTags', normalizationTags, fileName);
-  defaultTags.value = defaultTags.value.map((defaultTag) => ({
-    ...defaultTag,
-    selected: tags.some((tag) => tag.id === defaultTag.id),
-  }));
-  isMenuOpen.value = false;
-};
-
 const updateTempTags = (tag: Tag) => {
   if (selectedTags.value.some((selectedTag) => selectedTag.id === tag.id)) {
     removeTag(tag.id);
@@ -136,8 +95,6 @@ const removeTag = (tagId: number) => {
   );
 };
 
-const closeMenu = () => (isMenuOpen.value = false);
-
 watch(isMenuOpen, (isOpen) => {
   if (isOpen) {
     selectedTags.value = tags.value.filter((tag) =>
@@ -147,11 +104,23 @@ watch(isMenuOpen, (isOpen) => {
       ...tag,
       selected: props.selectedTagIds?.includes(tag.id),
     }));
+  } else {
+    /** selectedを除外し正規化してアップデートする */
+    const normalizationTags: Tag[] = selectedTags.value.map((tag) => {
+      /* eslint-disable @typescript-eslint/no-unused-vars */
+      const { selected, ...rest } = tag;
+      return rest;
+    });
+    emits('updateTags', normalizationTags, props.fileName);
   }
 });
 
 onBeforeMount(async () => {
   await getCompanyTag();
+  defaultTags.value = tags.value.map((tag) => ({
+    ...tag,
+    selected: props.selectedTagIds?.includes(tag.id),
+  }));
   isLoading.value = false;
 });
 </script>
