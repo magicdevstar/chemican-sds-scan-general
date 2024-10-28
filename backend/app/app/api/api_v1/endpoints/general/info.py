@@ -152,7 +152,7 @@ def send_document(
 <br>
 -----<br>
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://file.sdsocr.com/how_to_use_chemican.pdf<br>
+https://support.chemican.com/hc/ja<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>

@@ -743,7 +743,7 @@ def generate_create_user_mail_body(
     2. データ化したいSDSをアップロード（無料プランは上限10件）
     
     ケミカンの詳しい使い方については、以下のリンクをご参照ください。
-    https://file.sdsocr.com/how_to_use_chemican.pdf
+    https://support.chemican.com/hc/ja
     
     なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
     そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
