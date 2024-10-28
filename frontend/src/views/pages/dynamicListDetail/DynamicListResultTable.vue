@@ -194,23 +194,13 @@
       </template>
       <template #[`item.tags`]="{ item }">
         <div>
-          <v-chip
-            v-for="(tag, index) in item.tags"
-            :key="index"
-            :style="{
-              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
-              color: `rgba(${getTagColor(tag.color)}, 1)`,
-              borderRadius: '4px',
-            }"
-            class="my-1 mx-1"
-            density="compact"
-            size="x-small"
-            small
-            rounded
-            @click="emits('onClickTag', tag)"
-          >
-            {{ tag.name }}
-          </v-chip>
+          <TagChip
+            v-for="tag in item.tags"
+            :key="tag.id"
+            :tag="tag"
+            add-class="my-1 mx-1"
+            @clickEvent="emits('onClickTag', tag)"
+          />
         </div>
       </template>
       <template #[`footer.page-text`]> </template>
@@ -223,12 +213,11 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/composables/useSds';
 import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
-
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
-import { getTagColor } from '@/lib/tag';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Department } from '@/interfaces/model/general/department';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   safetyDataSheets: {
