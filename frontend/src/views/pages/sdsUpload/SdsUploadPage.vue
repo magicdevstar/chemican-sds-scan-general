@@ -271,7 +271,11 @@ import { TagResponse } from '@/interfaces/model/general/tag';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
-import PdfjsWorker from 'worker-loader?esModule=false&filename=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.js';
+import PdfjsWorkerUrl from 'file-loader?esModule=false&name=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.min.js';
+
+const PdfjsWorker = () => {
+  return new Worker(PdfjsWorkerUrl);
+};
 
 pdfjsLib.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
