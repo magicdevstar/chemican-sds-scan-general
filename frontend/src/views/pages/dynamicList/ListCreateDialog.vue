@@ -52,7 +52,7 @@
                   </p>
                   <p class="mb-0">
                     ※有料プランへのアップグレードは<a
-                      href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
+                      href="https://support.chemican.com/hc/ja/requests/new"
                       target="_blank"
                       >こちら</a
                     >
