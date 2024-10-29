@@ -185,12 +185,15 @@ class CompanyFeatureId(Enum):
 
 class RoleId(IntEnum):
     USER_VIEWER = 0
+    USER_DOWNLOADABLE_VIEWER = 1
     USER_EDITOR = 90
     USER_ADMIN = 100
 
     def to_name(self) -> str:
         if self is self.USER_VIEWER:
             return "閲覧者"
+        if self is self.USER_DOWNLOADABLE_VIEWER:
+            return "ダウンロード閲覧者"
         if self is self.USER_EDITOR:
             return "編集者"
         if self is self.USER_ADMIN:
@@ -201,6 +204,8 @@ class RoleId(IntEnum):
     def from_name(cls, name: str) -> int:
         if name == "閲覧者":
             return RoleId.USER_VIEWER
+        if name == "ダウンロード閲覧者":
+            return RoleId.USER_DOWNLOADABLE_VIEWER
         if name == "編集者":
             return RoleId.USER_EDITOR
         if name == "管理者":
