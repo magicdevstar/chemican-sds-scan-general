@@ -2,8 +2,8 @@
   <v-form
     ref="form"
     v-model="isValidForm"
-    @input="updateIsValidForm"
     class="pt-4"
+    @input="updateIsValidForm"
   >
     <v-text-field
       v-model="localUserForm.email"
