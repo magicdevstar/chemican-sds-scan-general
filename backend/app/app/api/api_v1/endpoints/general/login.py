@@ -1,21 +1,20 @@
 import os
-import traceback
-from datetime import datetime, timedelta
+import re
+from datetime import timedelta
 from typing import Any
 
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
                                    LIMITED_LOGIN_WEEKS)
-from app.constant.regex import PASSWORD_PATTERN
+from app.constant.regex import NOT_FREE_DOMAIN_EMAIL
 from app.core import security
 from app.core.config import settings
 from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.slack import sendSlackNotification
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
@@ -206,14 +205,17 @@ def reset_password(
         )
 
 
+class RegenerateActivationEmailBody(BaseModel):  
+    email: str = Field(...)
+
 @router.post("/activation/regeneration")
 def regenerate_activation_email(
     *,
     db: Session = Depends(deps.get_db),
-    email: EmailStr = Body(default="", embed=True),
+    body: RegenerateActivationEmailBody,
 ) -> Any:
     try:
-        user = crud.user.get_by_email(db, email=email)
+        user = crud.user.get_by_email(db, email=body.email)
         if not user:
             return JSONResponse(
                 status_code=400,
@@ -223,7 +225,7 @@ def regenerate_activation_email(
         activation_token = generate_jwt_token(
             uuid=user.uuid, delta=timedelta(hours=24))
         send_email(
-            toList=[email],
+            toList=[body.email],
             subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
             mime_type="html",
             content=f"""
