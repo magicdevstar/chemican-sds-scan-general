@@ -25,8 +25,7 @@ from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body, Depends
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
@@ -266,14 +265,18 @@ URLの有効期限は24時間です。<br>
         )
 
 
+class ActiveUserBody(BaseModel):
+    token: str = Field(...)
+
+
 @router.put("/activation")
 def activate_user(
     *,
     db: Session = Depends(deps.get_db),
-    token: str = Body(default="", embed=True),
+    body: ActiveUserBody,
 ) -> Any:
     try:
-        decrypted_token = verify_jwt_token(token)
+        decrypted_token = verify_jwt_token(body.token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="不正なトークンです")
 
@@ -344,7 +347,7 @@ SDSのデータ化は簡単２ステップです。<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://file.sdsocr.com/how_to_use_chemican.pdf<br>
+https://support.chemican.com/hc/ja<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>

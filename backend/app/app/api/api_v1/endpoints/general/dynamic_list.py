@@ -14,8 +14,8 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
-from fastapi import APIRouter, Body, Depends, status
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Depends, status
+from pydantic import BaseModel, Field
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -111,16 +111,19 @@ def replace_special_characters(value):
     special_characters_pattern = re.compile(r"[^\w\s]", re.UNICODE)
     return special_characters_pattern.sub(" ", value)
 
+class CreateDynamicListBody(BaseModel):
+    law_regulation_ids: List[str] = Field(default=[])
+    extraction_targets: List[str] = Field(default=[])
+    title: str = Field(default="", min_length=1)
+    description: str = Field(default="", min_length=1)
+
 
 @router.post("", response_model=CreateDynamicListResponse)
 def create_dynamic_list(
     *,
     db: Session = Depends(deps.get_db),
-    law_regulation_ids: list[str] = Body(default=[]),
-    extraction_targets: list[str] = Body(default=[]),
-    title: str = Body(default="", min_length=1),
-    description: str = Body(default="", min_length=1),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
+    body: CreateDynamicListBody,
     is_active_create_checklist_feature=Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
     try:
@@ -132,7 +135,7 @@ def create_dynamic_list(
         law_id_set = set()
         regulation_id_set = set()
         law_regulation_map = {}
-        for law_regulation_id in law_regulation_ids:
+        for law_regulation_id in body.law_regulation_ids:
             law_id, regulation_id = law_regulation_id.split("-")
             law_id_set.add(law_id)
             if not regulation_id == "all":
@@ -142,9 +145,9 @@ def create_dynamic_list(
                 law_regulation_map[law_id] = set()
             law_regulation_map[law_id].add(regulation_id)
 
-        use_sds3_cas = "section3Cas" in extraction_targets
-        use_sds3_material = "section3Material" in extraction_targets
-        use_sds15 = "section15" in extraction_targets
+        use_sds3_cas = "section3Cas" in body.extraction_targets
+        use_sds3_material = "section3Material" in body.extraction_targets
+        use_sds15 = "section15" in body.extraction_targets
 
         cas_numbers = set()
         material_names = set()
@@ -268,8 +271,8 @@ def create_dynamic_list(
 
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
             company_id=current_user.company_id,
-            name=title,
-            description=description,
+            name=body.title,
+            description=body.description,
             query=query,
             is_query_ready=True,
             created_by=current_user.uuid,
@@ -307,12 +310,16 @@ def read_dynamic_list(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class RequestDynamicListBody(BaseModel):
+    company_name: str = Field(...)
+    description: str = Field(...)
+    law_regulation_text: List[str] = Field(default=[])
+
+
 @router.post("/request", response_model=RequestDynamicListResponse)
 def request_dynamic_list(
+    body: RequestDynamicListBody,
     db: Session = Depends(deps.get_db),
-    company_name: str = Body(...),
-    description: str = Body(...),
-    law_regulation_text: list[str] = Body(default=[]),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_request_permission),
 ) -> Any:
@@ -326,7 +333,7 @@ def request_dynamic_list(
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
             company_id=current_user.company_id,
             name=name,
-            description=description,
+            description=body.description,
             query="",
             is_query_ready=False,
             created_by=current_user.uuid,
@@ -350,7 +357,7 @@ def request_dynamic_list(
                 text=(
                     f"HubSpot APIの呼び出しに失敗しました"
                     + "\n処理: チェックリスト作成依頼"
-                    + f"\n企業名: {company_name}"
+                    + f"\n企業名: {body.company_name}"
                     + f"\nユーザー名: {current_user.last_name} {current_user.first_name}"
                     + f"\nリスト名: {name}"
                 ),
@@ -359,10 +366,10 @@ def request_dynamic_list(
         department_names = []
         for d in current_user.departments:
             department_names.append(d.name)
-        law_regulation = "\n".join(law_regulation_text)
+        law_regulation = "\n".join(body.law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"チェックリストの作成リクエストがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n\nリスト名: {name}\n詳細: {description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         return dynamic_list
@@ -375,15 +382,24 @@ def request_dynamic_list(
         )
 
 
+class SuspendDynamicListBody(BaseModel):
+    dynamic_list_ids: List[int] = Field(default=[])
+
+
 @router.put("/suspend", response_model=CreateDynamicListResponse)
 def suspend_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
-    dynamic_list_ids: List[int] = Body(default=[], embed=True),
+    body: SuspendDynamicListBody,
     has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
-    return update_dynamic_lists(db, current_user, dynamic_list_ids, "suspend")
+    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "suspend")
+
+
+
+class ResumeDynamicListBody(BaseModel):
+    dynamic_list_ids: List[int] = Field(default=[])
 
 
 @router.put("/resume", response_model=CreateDynamicListResponse)
@@ -391,10 +407,10 @@ def resume_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
-    dynamic_list_ids: List[int] = Body(default=[], embed=True),
+    body: ResumeDynamicListBody,
     has_permission=Depends(deps.has_check_list_edit_permission),
 ) -> Any:
-    return update_dynamic_lists(db, current_user, dynamic_list_ids, "resume")
+    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "resume")
 
 
 def update_dynamic_lists(

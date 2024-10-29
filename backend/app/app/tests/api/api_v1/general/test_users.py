@@ -60,7 +60,6 @@ def test_update_user_me_validation_error(
         "last_name": last_name,
         "middle_name": middle_name,
         "email": email,
-        "password": "11AAaa!!",
         "phone": phone,
         "position": position,
         "departments": [],
