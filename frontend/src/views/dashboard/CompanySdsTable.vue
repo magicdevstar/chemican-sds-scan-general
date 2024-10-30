@@ -202,7 +202,7 @@
             :key="tag.id"
             :tag="tag"
             add-class="my-1 mx-1"
-            @clickEvent="emits('onClickTag', tag)"
+            @clickEvent="onClickTag(tag)"
           />
         </div>
       </template>
