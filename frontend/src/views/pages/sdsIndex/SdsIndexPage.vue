@@ -483,8 +483,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            filters: getSdsFilters(),
-            includes: getSdsIncludes(),
+            // filters: getSdsFilters(),
+            // includes: getSdsIncludes(),
           },
         });
 
@@ -755,8 +755,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            filters: getSdsFilters(),
-            includes: getSdsIncludes(),
+            // filters: getSdsFilters(),
+            // includes: getSdsIncludes(),
           },
         });
         if (res && res.data) {
