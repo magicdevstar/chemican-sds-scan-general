@@ -862,7 +862,8 @@ def update_company_sdses(
                 with_tags=True,
             )
         else:
-            if len(body.status_id_list) == 0:
+            status_id_list = body.status_id_list
+            if len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
             keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
@@ -1043,9 +1044,10 @@ def delete_company_sdses(
         if not body.is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=body.sds_uuid_list,)
         else:
-            if len(body.status_id_list) == 0:
+            status_id_list = body.status_id_list
+            if len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
