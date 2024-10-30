@@ -784,9 +784,8 @@ export default defineComponent({
     };
 
     const fetchSdses = async () => {
-      const requestFilterParams = convertFilterParamsToRequest(
-        currentFilterParams.value
-      );
+      const { filters, includes, ...requestFilterParams } =
+        convertFilterParamsToRequest(currentFilterParams.value);
 
       await Promise.all([
         //TODO: useSdsのanyが取れたら外す
@@ -795,8 +794,10 @@ export default defineComponent({
         )({
           companyId: store.state.main.company.uuid,
           data: {
+            ...requestFilterParams,
+            ...filters,
+            ...includes,
             keyword_list: keywordList.value,
-            is_latest_only: false,
           },
         }),
 
@@ -804,6 +805,8 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...requestFilterParams,
+            ...filters,
+            ...includes,
             limit: limit.value,
             page: page.value - 1,
             sortState: sortState.value,
@@ -817,6 +820,8 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...requestFilterParams,
+            ...filters,
+            ...includes,
             keyword_list: keywordList.value,
           },
         }),
