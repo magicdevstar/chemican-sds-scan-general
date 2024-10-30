@@ -48,6 +48,7 @@
           :tags="tags"
           :departments="companyDepartments"
           :current-filter-params="currentFilterParams"
+          :reset-filters="resetFilters"
           @update="removeFilterParams"
         />
 
@@ -846,6 +847,21 @@ export default defineComponent({
       }
     };
 
+    const resetFilters = (): void => {
+      updateFormFilterParam('tagIds', []);
+      updateFormFilterParam('statusGroupId', []);
+      updateFormFilterParam('uploadUsers', []);
+      updateFormFilterParam('departmentUuids', []);
+      updateFormFilterParam('sdsName', '');
+      updateFormFilterParam('productName', '');
+      updateFormFilterParam('revisedAtStartDate', '');
+      updateFormFilterParam('revisedAtEndDate', '');
+      updateFormFilterParam('createdAtStartDate', '');
+      updateFormFilterParam('createdAtEndDate', '');
+      updateFormFilterParam('isLatestOnly', false);
+      applyFilterParams();
+    };
+
     onMounted(async (): Promise<void> => {
       //export queryがあればダウンロード処理を行う
       await downloadExportSdses();
@@ -875,6 +891,7 @@ export default defineComponent({
     });
 
     return {
+      resetFilters,
       sortState,
       toggleSort,
       companyUploadUsers,
