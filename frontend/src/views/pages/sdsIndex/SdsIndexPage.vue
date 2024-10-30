@@ -35,6 +35,8 @@
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
             :current-filter-params="formFilterParams"
+            :get-sds-filters="getSdsFilters"
+            :get-sds-includes="getSdsIncludes"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
@@ -65,7 +67,11 @@
           class="fill-height mt-2"
           :sort-state="sortState"
           :toggle-sort="toggleSort"
+          :toggle-selected-sds="toggleSelectedSds"
+          :toggle-all-selected-sdses="toggleAllSelectedSdses"
+          :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           :on-click-product-name="handleClickProductName"
+          :on-click-department="handleDepartment"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
           :items-per-page.sync="limit"
@@ -79,9 +85,6 @@
           :is-selected-all-sdses="isSelectedAllSdses"
           :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
           :is-selected-whole-sdses="isSelectedWholeSdses"
-          :toggle-selected-sds="toggleSelectedSds"
-          :toggle-all-selected-sdses="toggleAllSelectedSdses"
-          :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           @showSdsDetail="showSdsDetail"
           @fetchItems="fetchSdses"
           @exportCreateSimple="exportCreateSimple"
@@ -195,6 +198,7 @@ import {
   SortState,
   ActualUseSdsComposable,
 } from '@/composables/useSds';
+import { useSdsFilters } from '@/composables/useSdsFilters';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
@@ -322,6 +326,17 @@ export default defineComponent({
       applyFilterParams();
     };
 
+    const handleClickDepartment = (department: Department): void => {
+      if (
+        !filterCriteria.value.departments.some(
+          (item: Department) => item.uuid === department.uuid
+        )
+      ) {
+        filterCriteria.value.departments.push(department);
+        applyFilterParams();
+      }
+    };
+
     const handleClickStatus = (statusGroupId: string): void => {
       const newParams = Array.from(
         new Set([...formFilterParams.value.statusGroupId, statusGroupId])
@@ -374,7 +389,7 @@ export default defineComponent({
       return currentIndex.value < sdses.value.length - 1;
     });
 
-    const showPrevSds = async (): Promise<void> => {
+    const showPrevSds = (): void => {
       const index = currentIndex.value - 1;
 
       showSdsDetail(sdses.value[index], index);
@@ -468,6 +483,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
+            filters: getSdsFilters(),
+            includes: getSdsIncludes(),
           },
         });
 
@@ -721,6 +738,8 @@ export default defineComponent({
     const toggleSdsFilter = (): void => {
       isSdsFilterOpen.value = !isSdsFilterOpen.value;
     };
+    const { getSdsIncludes, getSdsFilters, filterCriteria } =
+      useSdsFilters(keywordList);
 
     const updateSelectedSdses = async (
       form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
@@ -736,6 +755,8 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
+            filters: getSdsFilters(),
+            includes: getSdsIncludes(),
           },
         });
         if (res && res.data) {
@@ -926,6 +947,7 @@ export default defineComponent({
       P,
       handleClickProductName,
       handleClickTag,
+      handleClickDepartment,
       handleClickStatus,
     };
   },

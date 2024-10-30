@@ -15,6 +15,17 @@ jobs:
       # コードのチェックアウト
       - uses: actions/checkout@v4
 
+      # dependenciesキャッシュ
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            public/pdfjsexpress
+          key: ${{ runner.os }}-dependencies-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-dependencies-
+
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
         id: auth_slack_webhook
@@ -64,8 +75,8 @@ jobs:
         run: |
           echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
           echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
-          echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://file.sdsocr.com/how_to_use_chemican.pdf" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://goodmoneyger.zendesk.com/hc/ja/requests/new" >> $GITHUB_ENV
+          echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE=https://support.chemican.com/hc/ja/requests/new" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_URL')
@@ -81,7 +92,10 @@ jobs:
       - name: Build frontend
         run: |
           cd frontend
-          npm install
+          npm ci
+          if [ ! -d "public/pdfjsexpress" ]; then
+            npm run move-pdfjs-express-static
+          fi
           npm run build:stg
 
       # Netlifyデプロイ

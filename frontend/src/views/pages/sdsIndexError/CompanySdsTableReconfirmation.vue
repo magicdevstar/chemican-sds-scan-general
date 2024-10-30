@@ -112,7 +112,6 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: ReconfirmationSds, index: number): void;
-  (e: 'showPdf', item: ReconfirmationSds);
   (e: 'update:safetyDataSheets', event: Array<ReconfirmationSds>): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;

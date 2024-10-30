@@ -124,10 +124,9 @@
           <UploadFileTable
             v-if="files.length"
             :files="files"
-            :is-change="isChange"
-            @update:files="(val) => (files = val)"
             @showPdf="showPdf"
-            @addTag="addTag"
+            @updateTags="updateTags"
+            @removeTag="removeTag"
           />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
@@ -198,20 +197,6 @@
           >
           </PdfViewer>
         </div>
-
-        <div
-          :class="{
-            'd-none': !openTagEditDialog,
-            'col-4': openTagEditDialog && files.length,
-          }"
-        >
-          <TagOption
-            v-if="openTagEditDialog && files.length"
-            :file="fileMetas[idSelect]"
-            @closebutton="closeTagEdit"
-            @submitTag="updateTags"
-          />
-        </div>
       </div>
       <v-dialog :value="uploadDialog" width="550">
         <v-card>
@@ -261,13 +246,10 @@ import {
 import BaseButtonOutlined from '@/views/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
-import TagOption from '@/views/dashboard/TagOption.vue';
-import UploadFileTable, {
-  UploadFile,
-} from '@/views/pages/sdsUpload/UploadFileTable.vue';
+import UploadFileTable from '@/views/pages/sdsUpload/UploadFileTable.vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
-import { TagResponse } from '@/interfaces/model/general/tag';
+import { Tag } from '@/interfaces/model/general/tag';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -279,21 +261,27 @@ const { companyDepartments, getCompanyDepartments, ownDepartments } =
   useDepartmentComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-interface FileWithTag extends File {
-  tags: TagResponse[];
+export interface FileWithTag extends File {
+  tags: Tag[];
+}
+
+interface UploadFile {
+  lastModified: number;
+  lastModifiedDate: unknown;
+  name: string;
+  size: number;
+  type: string;
+  webkitRelativePath: string;
 }
 
 const helpPageUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const selectedPdfDisplayOption = ref<string>('none');
-const openTagEditDialog = ref<boolean>(false);
 const pdfBlob = ref<string>('');
 const files = ref<Array<FileWithTag>>([]);
 const fileMetas = ref<Array<CreateCompanySdsRequestUnit>>([]);
-let prevTagTemp: Array<TagResponse> = [];
 const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
 const uploaded = ref<number>(0);
-const idSelect = ref<number>(0);
 
 const pdfFile = reactive<UploadFile>({
   lastModified: 0,
@@ -315,7 +303,6 @@ const selectableDepartments = computed(() => {
 });
 
 const selectedDepartments = ref<Department[]>([...ownDepartments.value]);
-const isChange = ref<number>(0);
 
 const showPdf = async (file): Promise<void> => {
   pdfFile.name = file.name;
@@ -329,40 +316,36 @@ const showPdf = async (file): Promise<void> => {
   selectedPdfDisplayOption.value = 'max';
 };
 
-const addTag = async (file): Promise<void> => {
-  const index = fileMetas.value.findIndex(
-    (meta) => meta.filename === file.name
-  );
-  if (index !== -1) {
-    prevTagTemp.splice(0);
-    idSelect.value = index;
-    fileMetas.value[index].tags.map((tag) => {
-      prevTagTemp.push(tag);
-    });
-  }
-  openTagEditDialog.value = true;
+const getTargetFileIndex = (fileName: string): number => {
+  return fileMetas.value.findIndex((meta) => meta.filename === fileName);
 };
 
-const closeTagEdit = async (): Promise<void> => {
-  openTagEditDialog.value = false;
-  fileMetas.value[idSelect.value].tags.splice(0);
-  prevTagTemp.map((tag) => {
-    fileMetas.value[idSelect.value].tags.push(tag);
-  });
+const updateTags = (tags: Tag[], fileName: string): void => {
+  const targetFileIndex = getTargetFileIndex(fileName);
+
+  if (0 <= targetFileIndex) {
+    fileMetas.value[targetFileIndex].tags = tags;
+    files.value[targetFileIndex].tags = tags;
+
+    // filesの変更を検知させる
+    files.value = [...files.value];
+  }
 };
 
-const updateTags = (tags: TagResponse[]): void => {
-  fileMetas.value[idSelect.value].tags = tags;
+const removeTag = (tagId: number, fileName: string): void => {
+  const targetFileIndex = getTargetFileIndex(fileName);
 
-  const index = files.value.findIndex(
-    (file) => file.name === fileMetas.value[idSelect.value].filename
-  );
-  if (index !== -1) {
-    files.value[index].tags = tags;
+  if (0 <= targetFileIndex) {
+    fileMetas.value[targetFileIndex].tags = fileMetas.value[
+      targetFileIndex
+    ].tags.filter((tag) => tag.id !== tagId);
+    files.value[targetFileIndex].tags = files.value[
+      targetFileIndex
+    ].tags.filter((tag) => tag.id !== tagId);
+
+    // filesの変更を検知させる
+    files.value = [...files.value];
   }
-
-  isChange.value += 1;
-  openTagEditDialog.value = false;
 };
 
 const pdpageScalefApp = computed((): string => {

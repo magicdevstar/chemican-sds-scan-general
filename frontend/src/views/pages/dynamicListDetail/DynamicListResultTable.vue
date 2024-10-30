@@ -15,7 +15,7 @@
       @update:items-per-page="updateItemsPerPage($event)"
     >
       <template #[`header.name`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.name === 'asc'" small>mdi-arrow-up</v-icon>
           <v-icon v-if="sortState.name === 'desc'" small>mdi-arrow-down</v-icon>
@@ -26,7 +26,7 @@
       </template>
 
       <template #[`header.revised_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.revised_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -41,7 +41,7 @@
       </template>
 
       <template #[`header.updated_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.updated_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -56,7 +56,7 @@
       </template>
 
       <template #[`header.created_at`]="{ header }">
-        <span class="action-icon" @click="toggleSort(header.value)">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.created_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -115,7 +115,7 @@
           class="date-orber-chip mx-1"
           x-small
           style="font-family: Roboto; display: flexbox"
-          @click="onClickProductName(product.name)"
+          @click="emits('onClickProductName', product.name)"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -162,45 +162,45 @@
       </template>
       <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
-          <div>
-            {{ item.created_user.last_name }}
-            {{ item.created_user.middle_name }}
-            {{ item.created_user.first_name }}
-          </div>
-          <div>
+          <v-tooltip right>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on">
+                {{ item.created_user.last_name }}
+                {{ item.created_user.middle_name }}
+                {{ item.created_user.first_name }}
+              </span>
+            </template>
             <span
               >部署:
               {{
-                getJoinedDepartmentName(item.created_user?.departments)
+                getJoinedDepartmentName(item.created_user?.departments) ||
+                'なし'
               }}</span
             >
-          </div>
+          </v-tooltip>
         </div>
       </template>
       <template #[`item.departments`]="{ item }">
-        <div>
-          {{ getJoinedDepartmentName(item.departments) }}
-        </div>
+        <v-chip
+          v-for="(department, index) in item.departments"
+          :key="index"
+          label
+          small
+          class="my-1"
+          @click="emits('onClickDepartment', department)"
+        >
+          {{ department.name }}
+        </v-chip>
       </template>
       <template #[`item.tags`]="{ item }">
         <div>
-          <v-chip
-            v-for="(tag, index) in item.tags"
-            :key="index"
-            :style="{
-              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
-              color: `rgba(${getTagColor(tag.color)}, 1)`,
-              borderRadius: '4px',
-            }"
-            class="my-1 mx-1"
-            density="compact"
-            size="x-small"
-            small
-            rounded
-            @click="onClickTag(tag)"
-          >
-            {{ tag.name }}
-          </v-chip>
+          <TagChip
+            v-for="tag in item.tags"
+            :key="tag.id"
+            :tag="tag"
+            add-class="my-1 mx-1"
+            @clickEvent="emits('onClickTag', tag)"
+          />
         </div>
       </template>
       <template #[`footer.page-text`]> </template>
@@ -213,11 +213,11 @@ import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/composables/useSds';
 import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
-
 import { Sds } from '@/interfaces/model/general/sds';
 import { formatToDate, omitString } from '@/lib/formatter';
-import { getTagColor } from '@/lib/tag';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { Department } from '@/interfaces/model/general/department';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -274,22 +274,14 @@ const props = defineProps({
       updated_at: 'none',
     }),
   },
-  toggleSort: {
-    type: Function as PropType<(column: string) => void>,
-    required: true,
-  },
-  onClickProductName: {
-    type: Function as PropType<(name: string) => void>,
-    required: true,
-  },
-  onClickTag: {
-    type: Function as PropType<(tag: TagResponse) => void>,
-    required: true,
-  },
 });
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: Sds, index: number): void;
+  (e: 'onClickProductName', name: string): void;
+  (e: 'onClickDepartment', department: Department): void;
+  (e: 'onClickTag', tag: TagResponse): void;
+  (e: 'toggleSort', columnName: string): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
 }>();

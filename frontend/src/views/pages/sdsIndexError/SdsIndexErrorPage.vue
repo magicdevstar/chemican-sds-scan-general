@@ -51,67 +51,21 @@
             リセット
           </v-btn>
           <v-spacer></v-spacer>
-          <div
-            class="d-flex flex-row align-start text-start pdf-display-selector"
-          >
-            <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-            <v-select
-              v-model="selectedPdfDisplayOption"
-              class="custom-form-item overflow-visible"
-              :items="pdfDisplayOptions"
-              item-text="name"
-              item-value="value"
-              hide-details
-              dense
-              outlined
-            >
-            </v-select>
-          </div>
         </div>
 
-        <div class="d-flex flex-row fill-height">
-          <div
-            class="col sds-list-table mr-2"
-            :class="{
-              'col-12': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-8': selectedPdfDisplayOption === 'min',
-              'col-5': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <CompanySdsTable
-              class="mt-2"
-              :items-per-page.sync="limit"
-              :page.sync="page"
-              :total="total"
-              :safety-data-sheets.sync="reconfirmationSds"
-              :all-sds-check.sync="allSdsCheck"
-              :active-sds-id="activeSds.uuid"
-              @showSdsDetail="showSdsDetail"
-              @showPdf="showPdf"
-              @fetchItems="
-                fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
-              "
-            />
-          </div>
-          <v-card
-            class="mt-4 ml-2"
-            :class="{
-              'd-none': selectedPdfDisplayOption === 'none',
-              'col-6': selectedPdfDisplayOption === 'default',
-              'col-4': selectedPdfDisplayOption === 'min',
-              'col-7': selectedPdfDisplayOption === 'max',
-            }"
-          >
-            <PdfViewer
-              v-if="selectedPdfDisplayOption != 'none'"
-              class="sds-pdf-container"
-              :pdf="pdfBlob"
-              :file-name="pdfName"
-              :pdpage-scalef-app="pdpageScalefApp"
-            />
-          </v-card>
-        </div>
+        <CompanySdsTable
+          class="mt-2"
+          :items-per-page.sync="limit"
+          :page.sync="page"
+          :total="total"
+          :safety-data-sheets.sync="reconfirmationSds"
+          :all-sds-check.sync="allSdsCheck"
+          :active-sds-id="activeSds.uuid"
+          @showSdsDetail="showSdsDetail"
+          @fetchItems="
+            fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
+          "
+        />
       </div>
 
       <SdsBottomSheet
@@ -212,7 +166,6 @@ import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/pages/sdsIndexError/CompanySdsTableReconfirmation.vue';
-import PdfViewer from '@/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
@@ -274,7 +227,6 @@ export default defineComponent({
     SdsBottomSheet,
     CompanySdsTable,
     SdsTableDrawer,
-    PdfViewer,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -291,7 +243,6 @@ export default defineComponent({
   setup() {
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
-    const selectedPdfDisplayOption = ref<string>('none');
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const reconfirmationSds = ref<ReconfirmationSds[]>([]); // SDS一覧表示用データ
@@ -318,12 +269,6 @@ export default defineComponent({
 
     watch(allSdsCheck, (next) => {
       reconfirmationSds.value.forEach((row) => (row.check = next));
-    });
-
-    watch(selectedPdfDisplayOption, (next) => {
-      if (next === 'none') {
-        activeSds.value = DefaultReconfirmationSds;
-      }
     });
 
     watch(showSdsDetailView, (next) => {
@@ -379,7 +324,6 @@ export default defineComponent({
       await fetchCompanySds(item.uuid);
       await fetchPdfData(item.uuid);
 
-      selectedPdfDisplayOption.value = 'none';
       currentIndex.value = index;
 
       productFormItems.value.splice(0);
@@ -394,21 +338,6 @@ export default defineComponent({
 
       isLoadingSds.value = false;
     };
-
-    const showPdf = async (item: ReconfirmationSds): Promise<void> => {
-      await fetchPdfData(item.uuid);
-
-      selectedPdfDisplayOption.value = 'max';
-      showSdsDetailView.value = false;
-      pdfName.value = item.name;
-      activeSds.value = item;
-    };
-
-    const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max'
-        ? 'page-width'
-        : 'page-fit';
-    });
 
     const fetchPdfData = async (fileUuid: string): Promise<void> => {
       const res = await dispatchGetCompanySdsPdf(store, {
@@ -729,10 +658,8 @@ export default defineComponent({
                 sds_id: s9.sds_id,
                 sds_product_id: s9.sds_product_id,
                 condition: s9.condition,
-                flash_point: s9.flash_point,
                 physical_condition: s9.physical_condition,
                 form: s9.form,
-                measurement_method: s9.measurement_method,
                 created_at: s9.created_at,
                 updated_at: s9.updated_at,
                 deleted_at: s9.deleted_at,
@@ -748,9 +675,7 @@ export default defineComponent({
                   flash_point_max: f.flash_point_max,
                   flash_point_inequality_sign: f.flash_point_inequality_sign,
                   unit_id: f.unit_id,
-                  flash_point: f.flash_point,
                   measurement_method: f.measurement_method,
-                  note: f.note,
                   created_at: f.created_at,
                   updated_at: f.updated_at,
                   deleted_at: f.deleted_at,
@@ -768,9 +693,7 @@ export default defineComponent({
                   boiling_point_inequality_sign:
                     f.boiling_point_inequality_sign,
                   unit_id: f.unit_id,
-                  boiling_point: f.boiling_point,
                   measurement_method: f.measurement_method,
-                  note: f.note,
                   created_at: f.created_at,
                   updated_at: f.updated_at,
                   deleted_at: f.deleted_at,
@@ -1008,14 +931,11 @@ export default defineComponent({
       isLoadingSds,
       isEditing,
       showSdsDetailView,
-      pdpageScalefApp,
       productFormItems,
-      selectedPdfDisplayOption,
       showPrevSds,
       showNextSds,
       hasPrevSds,
       hasNextSds,
-      showPdf,
       showSdsDetail,
       deleteSelectedSds,
       deleteSds,

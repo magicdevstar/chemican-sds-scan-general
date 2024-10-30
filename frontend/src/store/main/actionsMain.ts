@@ -9,8 +9,8 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
-  GetCompanySdsesRequestBody,
-  GetCompanySdsesAsExcelRequestBody,
+  GetCompanySdsesRequestQuery,
+  GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
@@ -729,7 +729,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId;
-      data: GetCompanySdsesRequestBody;
+      data: GetCompanySdsesRequestQuery;
     }
   ) {
     try {
@@ -754,7 +754,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesAsExcelRequestBody;
+      data: GetCompanySdsesAsExcelRequestQuery;
     }
   ) {
     if (payload.data.export_type === 'csv') {
@@ -780,8 +780,8 @@ export const actionsMain = {
           axiosError.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => s.name)
-            .join(', ')}`,
+            .map((s: { name: string }) => `● ${s.name}`)
+            .join('\n')}`,
           color: 'error',
         });
       }

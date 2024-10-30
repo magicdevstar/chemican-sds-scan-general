@@ -137,17 +137,10 @@
               onClickStatus(StatusId.fromStatusId(item.status_id).groupId)
             "
           >
-            {{
-              StatusId.fromStatusId(item.status_id).text.replace(
-                '(削除不可)',
-                ''
-              )
-            }}
+            {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
           <span
-            v-if="
-              StatusId.fromStatusId(item.status_id).text.includes('(削除不可)')
-            "
+            v-if="StatusId.fromStatusId(item.status_id).text.includes('分析中')"
             class="red--text text--accent-2"
             >削除不可</span
           >
@@ -171,46 +164,46 @@
       </template>
       <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
-          <div>
-            {{ item.created_user.last_name }}
-            {{ item.created_user.middle_name }}
-            {{ item.created_user.first_name }}
-          </div>
-          <div>
+          <v-tooltip top>
+            <template #activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on">
+                {{ item.created_user.last_name }}
+                {{ item.created_user.middle_name }}
+                {{ item.created_user.first_name }}
+              </span>
+            </template>
             <span
               >部署:
               {{
-                getJoinedDepartmentName(item.created_user?.departments)
+                getJoinedDepartmentName(item.created_user?.departments) ||
+                'なし'
               }}</span
             >
-          </div>
+          </v-tooltip>
         </div>
       </template>
       <template #[`item.departments`]="{ item }">
-        <div>
-          {{ getJoinedDepartmentName(item.departments) }}
-        </div>
+        <v-chip
+          v-for="department in item.departments"
+          :key="department.uuid"
+          label
+          small
+          class="my-1"
+          @click="onClickDepartment(department)"
+        >
+          {{ department.name }}
+        </v-chip>
       </template>
       <template #[`item.tags`]="{ item }">
         <div>
           <span style="display: none">{{ isChange }}</span>
-          <v-chip
-            v-for="(tag, index) in item.tags"
-            :key="index"
-            class="my-1 mx-1"
-            :style="{
-              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
-              color: `rgba(${getTagColor(tag.color)}, 1)`,
-              borderRadius: '4px',
-            }"
-            density="compact"
-            size="x-small"
-            small
-            rounded
-            @click="onClickTag(tag)"
-          >
-            {{ tag.name }}
-          </v-chip>
+          <TagChip
+            v-for="tag in item.tags"
+            :key="tag.id"
+            :tag="tag"
+            add-class="my-1 mx-1"
+            @clickEvent="emits('onClickTag', tag)"
+          />
         </div>
       </template>
       <template #[`item.actions`]="{ item }">
@@ -318,10 +311,11 @@ import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
-import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import TagChip from '@/components/TagChip.vue';
+import { Department } from '@/interfaces/model/general/department';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -416,6 +410,10 @@ const props = defineProps({
   },
   onClickStatus: {
     type: Function as PropType<(statusId: string) => void>,
+    required: true,
+  },
+  onClickDepartment: {
+    type: Function as PropType<(department: string) => void>,
     required: true,
   },
   isChange: {
