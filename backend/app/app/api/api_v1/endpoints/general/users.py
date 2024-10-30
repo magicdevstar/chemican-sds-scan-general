@@ -31,7 +31,44 @@ class UpdateUserMeBody(BaseModel):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
+        value = excape_html(value)
         return value
+
+    @field_validator("first_name")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
+    @field_validator("last_name")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
+    @field_validator("middle_name")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
+    @field_validator("middle_name")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
+    @field_validator("middle_name")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
+    @field_validator("position")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
+    @field_validator("phone")
+    def first_name_validator(cls, value):
+        value = escape_html(value)
+        return value
+
 
 @router.put("/me", response_model=schemas.user.UserResponse)
 def update_user_me(
