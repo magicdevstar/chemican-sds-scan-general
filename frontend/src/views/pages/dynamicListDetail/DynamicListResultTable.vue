@@ -163,7 +163,7 @@
       <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
           <v-tooltip right>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 {{ item.created_user.last_name }}
                 {{ item.created_user.middle_name }}

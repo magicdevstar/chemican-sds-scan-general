@@ -125,7 +125,6 @@ import { commitSetCompany } from '@/store/main/mutations';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/pages/sdsIndexError/CompanySdsTableReconfirmation.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
-import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';
