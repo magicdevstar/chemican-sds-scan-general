@@ -24,10 +24,10 @@ from app.schemas import DepartmentUserCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.regex import disallow_characters
 from chardet import UniversalDetector
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 from phonenumbers import PhoneNumberFormat, format_number, parse
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -55,19 +55,23 @@ def get_company_users(
         return JSONResponse(status_code=400, content="Bad Request", )
 
 
+class CreateCompanyUserBody(BaseModel):
+    first_name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+    last_name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+    middle_name: str = Field(default="", pattern=disallow_characters([","]))
+    email: EmailStr = Field(default=None)
+    departments: List[str] = Field(default=[])
+    position: str = Field(default="", pattern=POSITION_PATTERN)
+    phone: str = Field(default="", pattern=PHONE_NUMBER_PATTERN)
+    role_id: int = Field(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
+
+
 @router.post("", response_model=schemas.user.UserResponse)
 def create_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    first_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
-    last_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
-    middle_name: str = Body(default="", pattern=disallow_characters([","])),
-    email: EmailStr = Body(None),
-    departments: List[str] = Body([]),
-    position: str = Body(default="", pattern=POSITION_PATTERN),
-    phone: str = Body(default="", pattern=PHONE_NUMBER_PATTERN),
-    role_id: int = Body(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
+    body: CreateCompanyUserBody,
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -88,7 +92,7 @@ def create_company_user(
         None
     """
     try:
-        user = crud.user.get_by_email(db, email=email)
+        user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
                 status_code=400,
@@ -99,23 +103,23 @@ def create_company_user(
         password = get_random_password_string(10)
         user_in = UserCreate(
             uuid=user_id,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            email=email,
-            position=position,
-            phone=phone,
+            first_name=body.first_name,
+            last_name=body.last_name,
+            middle_name=body.middle_name,
+            email=body.email,
+            position=body.position,
+            phone=body.phone,
             company_id=company_id,
             password=password,
             is_active=False,
-            role_id=role_id,
+            role_id=body.role_id,
         )
         user = crud.user.create(db, obj_in=user_in)
 
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         # 企業に紐づく部署が存在しない場合はエラー
-        for d_in in departments:
+        for d_in in body.departments:
             if d_in not in company_department_id_set:
                 return JSONResponse(
                     status_code=400,
@@ -124,13 +128,13 @@ def create_company_user(
         # Slack 通知用に所属する部署名を保持
         join_department_names = []
         for d in company_departments:
-            if d.uuid in departments:
+            if d.uuid in body.departments:
                 join_department_names.append(d.name)
 
         department_user_in_list = [schemas.department_user.DepartmentUserCreate(
             department_id=d,
             user_id=user_id
-        ) for d in departments]
+        ) for d in body.departments]
         if department_user_in_list:
             crud.department_user.bulk_create(db, list_obj_in=department_user_in_list)
 
@@ -138,10 +142,10 @@ def create_company_user(
             uuid=user_id, delta=datetime.timedelta(hours=24))
 
         send_email(
-            toList=[email],
+            toList=[body.email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
             mime_type="plain",
-            content=generate_create_user_mail_body(last_name, password, activation_token),
+            content=generate_create_user_mail_body(body.last_name, password, activation_token),
         )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -149,7 +153,7 @@ def create_company_user(
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
         try:
-            contact = api_search_contact_by_email(email)
+            contact = api_search_contact_by_email(body.email)
             contact_exists = contact.total > 0
 
             if contact_exists:
@@ -164,7 +168,7 @@ def create_company_user(
                 if department is None or department == "":
                     properties["busyo"] = "/".join(join_department_names)
                 if jobtitle is None or jobtitle == "":
-                    properties["jobtitle"] = position
+                    properties["jobtitle"] = body.position
 
                 if properties:
                     contact = api_update_contact_properties(contact_id=contact_id, properties=properties)
@@ -175,13 +179,13 @@ def create_company_user(
             else:
                 service_name = "無料プラン"
                 contact = create_new_contact(
-                    mail=email,
+                    mail=body.email,
                     company=company.name,
-                    phone=phone,
-                    firstname=first_name,
-                    lastname=last_name,
+                    phone=body.phone,
+                    firstname=body.first_name,
+                    lastname=body.last_name,
                     department="/".join(join_department_names),
-                    position=position,
+                    position=body.position,
                     service_name=service_name,
                 )
 
@@ -214,7 +218,7 @@ def create_company_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {last_name + middle_name + first_name}\nEmail: {email}\n部署名: {','.join(join_department_names)}\n役職: {position}\n電話番号: {phone}\n権限: {RoleId(role_id).to_name()}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {body.last_name + body.middle_name + body.first_name}\nEmail: {body.email}\n部署名: {','.join(join_department_names)}\n役職: {body.position}\n電話番号: {body.phone}\n権限: {RoleId(body.role_id).to_name()}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
         db.commit()
@@ -243,19 +247,23 @@ def create_company_user(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class UpdateCompanyUserBody(BaseModel):
+    first_name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+    last_name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+    middle_name: str = Field(default="", pattern=disallow_characters([","]))
+    position: str = Field(default="", pattern=POSITION_PATTERN)
+    phone: str = Field(default="", pattern=PHONE_NUMBER_PATTERN)
+    department_id_list: List[str] = Field(default=[])
+    role_id: int = Field(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
+
+
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def update_company_user(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     user_id: str = "",
-    first_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
-    last_name: str = Body(default="", min_length=1, pattern=disallow_characters([","])),
-    middle_name: str = Body(default="", pattern=disallow_characters([","])),
-    position: str = Body(default="", pattern=POSITION_PATTERN),
-    phone: str = Body(default="", pattern=PHONE_NUMBER_PATTERN),
-    department_id_list: List[str] = Body(default=[]),
-    role_id: int = Body(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN),
+    body: UpdateCompanyUserBody,
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_user_edit_permission),
@@ -266,12 +274,12 @@ def update_company_user(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         user_in = schemas.UserUpdate(
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            position=position,
-            phone=phone,
-            role_id=role_id,
+            first_name=body.first_name,
+            last_name=body.last_name,
+            middle_name=body.middle_name,
+            position=body.position,
+            phone=body.phone,
+            role_id=body.role_id,
             # 以下の項目は更新しない
             uuid=user.uuid,
             company_id=user.company_id,
@@ -290,7 +298,7 @@ def update_company_user(
         crud.department_user.update(db, user_id=user_id, list_obj_in=[schemas.department_user.DepartmentUserCreate(
             department_id=d,
             user_id=user_id
-        ) for d in department_id_list])
+        ) for d in body.department_id_list])
 
         db.commit()
         return user
@@ -743,7 +751,7 @@ def generate_create_user_mail_body(
     2. データ化したいSDSをアップロード（無料プランは上限10件）
     
     ケミカンの詳しい使い方については、以下のリンクをご参照ください。
-    https://file.sdsocr.com/how_to_use_chemican.pdf
+    https://support.chemican.com/hc/ja
     
     なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
     そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。

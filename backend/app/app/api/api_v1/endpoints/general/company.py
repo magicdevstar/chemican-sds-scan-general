@@ -34,7 +34,7 @@ from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
 
@@ -182,23 +182,26 @@ def get_company_departments(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class CreateCompanyDepartmentBody(BaseModel):
+    name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+
 @router.post("/{company_id}/departments", response_model=schemas.DepartmentResponse)
 def create_company_department(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    name: str = Body(default="", embed=True, min_length=1, pattern=disallow_characters([","])),
+    body: CreateCompanyDepartmentBody,
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_department_create_permission),
 ) -> Any:
     try:
-        same_department = crud.department.get_by_name(db=db, name=name, company_id=company_id)
+        same_department = crud.department.get_by_name(db=db, name=body.name, company_id=company_id)
         if same_department:
             return JSONResponse(status_code=400, content={"detail": "同名の部署がすでに存在します"},)
 
         dept = DepartmentCreate(
-            name=name,
+            name=body.name,
             company_id=company_id,
         )
 
@@ -213,13 +216,17 @@ def create_company_department(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class UpdateCompanyDepartmentBody(BaseModel):
+    name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+
+
 @router.put("/{company_id}/departments/{department_id}", response_model=schemas.DepartmentResponse)
 def update_company_department(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     department_id: str = "",
-    name: str = Body(default="", embed=True, min_length=1, pattern=disallow_characters([","])),
+    body: UpdateCompanyDepartmentBody,
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_department_edit_permission),
@@ -229,13 +236,13 @@ def update_company_department(
         if dept is None:
             return JSONResponse(status_code=400, content="Bad Request", )
 
-        same_department = crud.department.get_by_name(db=db, name=name, company_id=company_id)
+        same_department = crud.department.get_by_name(db=db, name=body.name, company_id=company_id)
         if same_department:
             return JSONResponse(status_code=400, content={"detail": "同名の部署がすでに存在します"}, )
 
         obj_in = schemas.DepartmentUpdate(
             uuid=department_id,
-            name=name,
+            name=body.name,
             company_id=company_id,
         )
 
@@ -304,6 +311,11 @@ def get_company_whitelist_ips(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class UpdateCompanyBody(BaseModel):
+    name: str = Field(min_length=1)
+    phone: str = Field(min_length=1)
+
+
 @router.put(
     "/{company_id}", response_model=schemas.company.CompanyResponse,
 )
@@ -311,8 +323,7 @@ def update_company(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = Path(...),
-    name: str = Body(..., min_length=1),
-    phone: str = Body(..., min_length=1),
+    body: UpdateCompanyBody,
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_company_edit_permission),
@@ -336,8 +347,8 @@ def update_company(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         obj_in_company = CompanyUpdate(
-            name=name,
-            phone=phone,
+            name=body.name,
+            phone=body.phone,
             uuid=prev_company.uuid,
             customer_id=prev_company.customer_id,
             plan_id=prev_company.plan_id,
@@ -364,13 +375,17 @@ def update_company(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class CreateCompanyWhitelistIpBody(BaseModel):
+    name: str = Field(default="")
+    ip_address: IPvAnyAddress = Field(...)
+
+
 @router.post("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
 def create_company_whitelist_ip(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    ip_address: IPvAnyAddress = Body("", embed=True),
-    name: str = Body("", embed=True),
+    body: CreateCompanyWhitelistIpBody,
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_allowed_ip_address_create_permission),
@@ -384,12 +399,12 @@ def create_company_whitelist_ip(
     """
     try:
         whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
-            company_id=company_id, ip_address=ip_address.exploded, db=db
+            company_id=company_id, ip_address=body.ip_address.exploded, db=db
         )
         if whitelist_ip:
             return JSONResponse(status_code=400, content="このIPアドレスは既に登録されています。",)
         elif (
-            client_ip != ip_address.exploded
+            client_ip != body.ip_address.exploded
             and len(
                 crud.whitelist_ip.get_multi_by_company_id(
                     company_id=company_id, db=db)
@@ -400,7 +415,7 @@ def create_company_whitelist_ip(
                 status_code=400, content="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
             )
         whitelist_ip_in = WhitelistIpCreate(
-            ip_address=ip_address.exploded, company_id=company_id, name=name,
+            ip_address=body.ip_address.exploded, company_id=company_id, name=body.name,
         )
         whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
 
@@ -526,14 +541,19 @@ def delete_company(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+
+class PostSdsBody(BaseModel):
+    department_id_list: List[str] = Field(default=[])
+    sds_list: List[schemas.SdsFileWithTag] = Field(default=[])
+
+
 @router.post("/{company_id}/sdses", response_model=CreateCompanySdsesResponse)
 async def post_sdses(
     *,
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    department_id_list: list[str] = Body([]),
-    sds_list: list[schemas.SdsFileWithTag] = Body([]),
+    body: PostSdsBody,
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -554,13 +574,13 @@ async def post_sdses(
         # ファイルの数をカウントする
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
-        if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
+        if count_sdses + len(body.sds_list) > PlanId(company.plan_id).to_max_upload():
             return JSONResponse(status_code=400, content="Bad Request",)
 
         # 他部署を登録する場合は他部署SDS編集権限をもっていなければエラー
         current_user_department_id_list = [d.uuid for d in current_user.departments]
         is_other_department = any(
-            [department_id not in current_user_department_id_list for department_id in department_id_list]
+            [department_id not in current_user_department_id_list for department_id in body.department_id_list]
         )
         user_permissions = [p.id for p in current_user.role.permissions]
         if is_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
@@ -571,7 +591,7 @@ async def post_sdses(
 
         obj_in_list: list[SdsCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
-        for sdsItem in sds_list:
+        for sdsItem in body.sds_list:
             # アップロードするデータを初期化
             sds_uuid: str = sdsItem.sds_uuid
             timestamp: int = sdsItem.timestamp
@@ -629,14 +649,14 @@ async def post_sdses(
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
         company_departments = []
-        if department_id_list:
+        if body.department_id_list:
             # 部署に紐づける
             company_departments = crud.department.get_by_company_id(db, company_id=company_id)
             company_department_id_set = {d.uuid for d in company_departments}
-            if not department_id_list:
+            if not body.department_id_list:
                 return JSONResponse(status_code=400, content="Bad Request",)
 
-            for d_in in department_id_list:
+            for d_in in body.department_id_list:
                 if d_in not in company_department_id_set:
                     return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -646,7 +666,7 @@ async def post_sdses(
                         department_id=department_id,
                         sds_id=sds.uuid,
                     )
-                    for department_id in department_id_list
+                    for department_id in body.department_id_list
                 ]
                 crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
@@ -697,7 +717,7 @@ async def post_sdses(
                 ),
         )
 
-        text = f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
+        text = f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(body.sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
 
         # 無料プランの場合はアップロードされたSDSを通知する
         if company.plan_id == PlanId.FREE:
@@ -771,107 +791,113 @@ async def post_sds_get_signed_url(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class UpdateCompanySdsesBody(BaseModel):
+    sds_uuid_list: List[str] = Field(...)
+    add_department_id_list: List[str] = Field(default=[])
+    add_tag_id_list: List[int] = Field(default=[])
+    delete_department_id_list: List[str] = Field(default=[])
+    delete_tag_id_list: List[int] = Field(default=[])
+    is_selected_whole_sdses: bool = Field(default=False)
+    order_by_created_at: str = Field(default='')
+    order_by_revised_at: str = Field(default='')
+    order_by_name: str = Field(default='')
+    order_by_status: str = Field(default='')
+    is_selected_whole_sdses: bool = Field(default=False)
+    keyword_list: List[str] = Field(default=[])
+    status_id_list: List[int] = Field(default=[])
+    order_by_created_at: str = Field(default='')
+    order_by_revised_at: str = Field(default='')
+    order_by_name: str = Field(default='')
+    order_by_status: str = Field(default='')
+    user_id_list: List[str] = Field(default=[])
+    tag_id_list: List[int] = Field(default=[])
+    department_id_list: List[str] = Field(default=[])
+    sds_name: str = Field(default='')
+    product_name: str = Field(default='')
+    revised_at_start_date: str = Field(default='')
+    revised_at_end_date: str = Field(default='')
+    created_at_start_date: str = Field(default='')
+    created_at_end_date: str = Field(default='')
+    has_product: bool = Field(default=False)
+    has_section1: bool = Field(default=False)
+    has_section2: bool = Field(default=False)
+    has_section3: bool = Field(default=False)
+    has_section8: bool = Field(default=False)
+    has_section8_acgih: bool = Field(default=False)
+    has_section8_jsoh: bool = Field(default=False)
+    has_section8_dnel_dmel: bool = Field(default=False)
+    has_section9: bool = Field(default=False)
+    has_section14: bool = Field(default=False)
+    has_section15: bool = Field(default=False)
+    has_assistant_log_cannot_analysis: bool = Field(default=False)
+    has_assistant_log_reconfirmation: bool = Field(default=False)
+    is_latest_only: bool = Field(default=False)
+
 @router.put("/{company_id}/sdses")
 def update_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    sds_uuid_list: list[str] = Body(...),
-    add_department_id_list: list[str] = Body(default=[]),
-    add_tag_id_list: list[int] = Body(default=[]),
-    delete_department_id_list: list[str] = Body(default=[]),
-    delete_tag_id_list: list[int] = Body(default=[]),
+    body: UpdateCompanySdsesBody,
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
     has_permission=Depends(deps.has_sds_read_permission),
-
-    # filter
-    is_selected_whole_sdses: bool = Body(default=False),
-    keyword_list: List[str] = Body(default=[]),
-    status_id_list: List[int] = Body(default=[]),
-    order_by_created_at: str = Body(default=''),
-    order_by_revised_at: str = Body(default=''),
-    order_by_name: str = Body(default=''),
-    order_by_status: str = Body(default=''),
-    user_id_list: List[str] = Body(default=[]),
-    tag_id_list: List[int] = Body(default=[]),
-    department_id_list: List[str] = Body(default=[]),
-    sds_name: str = Body(default=''),
-    product_name: str = Body(default=''),
-    revised_at_start_date: str = Body(default=''),
-    revised_at_end_date: str = Body(default=''),
-    created_at_start_date: str = Body(default=''),
-    created_at_end_date: str = Body(default=''),
-    has_product: bool = Body(default=False),
-    has_section1: bool = Body(default=False),
-    has_section2: bool = Body(default=False),
-    has_section3: bool = Body(default=False),
-    has_section8: bool = Body(default=False),
-    has_section8_acgih: bool = Body(default=False),
-    has_section8_jsoh: bool = Body(default=False),
-    has_section8_dnel_dmel: bool = Body(default=False),
-    has_section9: bool = Body(default=False),
-    has_section14: bool = Body(default=False),
-    has_section15: bool = Body(default=False),
-    has_assistant_log_cannot_analysis: bool = Body(default=False),
-    has_assistant_log_reconfirmation: bool = Body(default=False),
-    is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
         # 追加と削除は同時には行わないため、どちらも値がある場合はエラー
         if (
-            add_department_id_list and delete_department_id_list
+            body.add_department_id_list and body.delete_department_id_list
         ) or (
-            add_tag_id_list and delete_tag_id_list
+            body.add_tag_id_list and body.delete_tag_id_list
         ):
             return JSONResponse(status_code=400, content="Bad Request",)
-        if not is_selected_whole_sdses and not sds_uuid_list:
+        if not body.is_selected_whole_sdses and not body.sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if not is_selected_whole_sdses:
+        if not body.is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
-                uuid_list=sds_uuid_list,
+                uuid_list=body.sds_uuid_list,
                 with_departments=True,
                 with_tags=True,
             )
         else:
-            if len(status_id_list) == 0:
+            if len(body.status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
                 status_id_list=status_id_list,
-                user_id_list=user_id_list,
-                department_id_list=department_id_list,
-                tag_id_list=tag_id_list,
-                order_by_created_at=order_by_created_at,
-                order_by_revised_at=order_by_revised_at,
-                order_by_name=order_by_name,
-                order_by_status=order_by_status,
+                user_id_list=body.user_id_list,
+                department_id_list=body.department_id_list,
+                tag_id_list=body.tag_id_list,
+                order_by_created_at=body.order_by_created_at,
+                order_by_revised_at=body.order_by_revised_at,
+                order_by_name=body.order_by_name,
+                order_by_status=body.order_by_status,
                 keyword_list=keyword_list,
-                sds_name=sds_name,
-                product_name=product_name,
-                revised_at_start_date=revised_at_start_date,
-                revised_at_end_date=revised_at_end_date,
-                created_at_start_date=created_at_start_date,
-                created_at_end_date=created_at_end_date,
-                has_product=has_product,
-                has_section1=has_section1,
-                has_section2=has_section2,
-                has_section3=has_section3,
-                has_section8=has_section8,
-                has_section8_acgih=has_section8_acgih,
-                has_section8_jsoh=has_section8_jsoh,
-                has_section8_dnel_dmel=has_section8_dnel_dmel,
-                has_section9=has_section9,
-                has_section14=has_section14,
-                has_section15=has_section15,
-                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
-                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
+                sds_name=body.sds_name,
+                product_name=body.product_name,
+                revised_at_start_date=body.revised_at_start_date,
+                revised_at_end_date=body.revised_at_end_date,
+                created_at_start_date=body.created_at_start_date,
+                created_at_end_date=body.created_at_end_date,
+                has_product=body.has_product,
+                has_section1=body.has_section1,
+                has_section2=body.has_section2,
+                has_section3=body.has_section3,
+                has_section8=body.has_section8,
+                has_section8_acgih=body.has_section8_acgih,
+                has_section8_jsoh=body.has_section8_jsoh,
+                has_section8_dnel_dmel=body.has_section8_dnel_dmel,
+                has_section9=body.has_section9,
+                has_section14=body.has_section14,
+                has_section15=body.has_section15,
+                has_assistant_log_cannot_analysis=body.has_assistant_log_cannot_analysis, # noqa E501
+                has_assistant_log_reconfirmation=body.has_assistant_log_reconfirmation, # noqa E501
                 is_order_by_desc=True,
-                is_latest_only=is_latest_only,
+                is_latest_only=body.is_latest_only,
                 limit=None,
             )
         if not sdses:
@@ -880,7 +906,7 @@ def update_company_sdses(
         # current_user.role becomes None without db.refresh
         db.refresh(current_user)
 
-        request_department_id_list = add_department_id_list + delete_department_id_list
+        request_department_id_list = body.add_department_id_list + body.delete_department_id_list
         current_user_department_id_list = [d.uuid for d in current_user.departments]
         has_other_department = any(
             [department_id not in current_user_department_id_list for department_id in request_department_id_list]
@@ -895,24 +921,24 @@ def update_company_sdses(
         sds_ids = [s.uuid for s in sdses]
 
         # 担当部署の削除
-        if delete_department_id_list:
-            delete_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=delete_department_id_list)
+        if body.delete_department_id_list:
+            delete_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=body.delete_department_id_list)
             if delete_departments:
                 crud.sds_department.delete_by_sds_id_list_and_department_id_list(
                     db, sds_id_list=sds_ids, department_id_list=[d.uuid for d in delete_departments]
                 )
 
         # タグの削除
-        if delete_tag_id_list:
-            delete_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=delete_tag_id_list)
+        if body.delete_tag_id_list:
+            delete_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=body.delete_tag_id_list)
             if delete_tags:
                 crud.sdsTag.delete_by_sds_id_list_and_tag_id_list(
                     db, sds_id_list=sds_ids, tag_id_list=[t.id for t in delete_tags]
                 )
 
         # 担当部署の追加
-        if add_department_id_list:
-            add_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=add_department_id_list)
+        if body.add_department_id_list:
+            add_departments = crud.department.get_by_uuid_list(db=db, company_id=company_id, department_id_list=body.add_department_id_list)
             add_department_ids = [d.uuid for d in add_departments]
             sds_department_create_list = []
             for sds in sdses:
@@ -928,8 +954,8 @@ def update_company_sdses(
                 crud.sds_department.create_bulk(db, list_obj_in=sds_department_create_list)
 
         # タグの追加
-        if add_tag_id_list:
-            add_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=add_tag_id_list)
+        if body.add_tag_id_list:
+            add_tags = crud.tag.get_by_id_list(db, company_id=company_id, id_list=body.add_tag_id_list)
             add_tag_ids = [t.id for t in add_tags]
             sds_tag_create_list = []
             for sds in sdses:
@@ -955,47 +981,54 @@ def update_company_sdses(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class DeleteCompanySdsesBody(BaseModel):
+    sds_uuid_list: List[str] = Field(...)
+    is_selected_whole_sdses: bool = Field(default=False)
+    order_by_created_at: str = Field(default='')
+    order_by_revised_at: str = Field(default='')
+    order_by_name: str = Field(default='')
+    order_by_status: str = Field(default='')
+    # filter
+    is_selected_whole_sdses: bool = Field(default=False)
+    keyword_list: List[str] = Field(default=[])
+    status_id_list: List[int] = Field(default=[])
+    order_by_created_at: str = Field(default='')
+    order_by_revised_at: str = Field(default='')
+    order_by_name: str = Field(default='')
+    order_by_status: str = Field(default='')
+    user_id_list: List[str] = Field(default=[])
+    tag_id_list: List[int] = Field(default=[])
+    department_id_list: List[str] = Field(default=[])
+    sds_name: str = Field(default='')
+    product_name: str = Field(default='')
+    revised_at_start_date: str = Field(default='')
+    revised_at_end_date: str = Field(default='')
+    created_at_start_date: str = Field(default='')
+    created_at_end_date: str = Field(default='')
+    has_product: bool = Field(default=False)
+    has_section1: bool = Field(default=False)
+    has_section2: bool = Field(default=False)
+    has_section3: bool = Field(default=False)
+    has_section8: bool = Field(default=False)
+    has_section8_acgih: bool = Field(default=False)
+    has_section8_jsoh: bool = Field(default=False)
+    has_section8_dnel_dmel: bool = Field(default=False)
+    has_section9: bool = Field(default=False)
+    has_section14: bool = Field(default=False)
+    has_section15: bool = Field(default=False)
+    has_assistant_log_cannot_analysis: bool = Field(default=False)
+    has_assistant_log_reconfirmation: bool = Field(default=False)
+    is_latest_only: bool = Field(default=False)
+
 @router.put("/{company_id}/sdses/delete", response_model=DeleteCompanySdsesResponse)
 def delete_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    sds_uuid_list: list[str] = Body(...),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_delete_permission),
-
-    # filter
-    is_selected_whole_sdses: bool = Body(default=False),
-    keyword_list: List[str] = Body(default=[]),
-    status_id_list: List[int] = Body(default=[]),
-    order_by_created_at: str = Body(default=''),
-    order_by_revised_at: str = Body(default=''),
-    order_by_name: str = Body(default=''),
-    order_by_status: str = Body(default=''),
-    user_id_list: List[str] = Body(default=[]),
-    tag_id_list: List[int] = Body(default=[]),
-    department_id_list: List[str] = Body(default=[]),
-    sds_name: str = Body(default=''),
-    product_name: str = Body(default=''),
-    revised_at_start_date: str = Body(default=''),
-    revised_at_end_date: str = Body(default=''),
-    created_at_start_date: str = Body(default=''),
-    created_at_end_date: str = Body(default=''),
-    has_product: bool = Body(default=False),
-    has_section1: bool = Body(default=False),
-    has_section2: bool = Body(default=False),
-    has_section3: bool = Body(default=False),
-    has_section8: bool = Body(default=False),
-    has_section8_acgih: bool = Body(default=False),
-    has_section8_jsoh: bool = Body(default=False),
-    has_section8_dnel_dmel: bool = Body(default=False),
-    has_section9: bool = Body(default=False),
-    has_section14: bool = Body(default=False),
-    has_section15: bool = Body(default=False),
-    has_assistant_log_cannot_analysis: bool = Body(default=False),
-    has_assistant_log_reconfirmation: bool = Body(default=False),
-    is_latest_only: bool = Body(default=False),
+    body: DeleteCompanySdsesBody,
 ) -> Any:
     """
     Args:
@@ -1005,46 +1038,46 @@ def delete_company_sdses(
         None
     """
     try:
-        if not is_selected_whole_sdses and not sds_uuid_list:
+        if not body.is_selected_whole_sdses and not body.sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if not is_selected_whole_sdses:
-            sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        if not body.is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=body.sds_uuid_list,)
         else:
-            if len(status_id_list) == 0:
+            if len(body.status_id_list) == 0:
                 status_id_list = StatusId.to_list()
             keyword_list = [re.escape(k.lower()) for k in keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
                 status_id_list=status_id_list,
-                user_id_list=user_id_list,
-                department_id_list=department_id_list,
-                tag_id_list=tag_id_list,
-                order_by_created_at=order_by_created_at,
-                order_by_revised_at=order_by_revised_at,
-                order_by_name=order_by_name,
-                order_by_status=order_by_status,
+                user_id_list=body.user_id_list,
+                department_id_list=body.department_id_list,
+                tag_id_list=body.tag_id_list,
+                order_by_created_at=body.order_by_created_at,
+                order_by_revised_at=body.order_by_revised_at,
+                order_by_name=body.order_by_name,
+                order_by_status=body.order_by_status,
                 keyword_list=keyword_list,
-                sds_name=sds_name,
-                product_name=product_name,
-                revised_at_start_date=revised_at_start_date,
-                revised_at_end_date=revised_at_end_date,
-                created_at_start_date=created_at_start_date,
-                created_at_end_date=created_at_end_date,
-                has_product=has_product,
-                has_section1=has_section1,
-                has_section2=has_section2,
-                has_section3=has_section3,
-                has_section8=has_section8,
-                has_section8_acgih=has_section8_acgih,
-                has_section8_jsoh=has_section8_jsoh,
-                has_section8_dnel_dmel=has_section8_dnel_dmel,
-                has_section9=has_section9,
-                has_section14=has_section14,
-                has_section15=has_section15,
-                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
-                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation, # noqa E501
-                is_latest_only=is_latest_only,
+                sds_name=body.sds_name,
+                product_name=body.product_name,
+                revised_at_start_date=body.revised_at_start_date,
+                revised_at_end_date=body.revised_at_end_date,
+                created_at_start_date=body.created_at_start_date,
+                created_at_end_date=body.created_at_end_date,
+                has_product=body.has_product,
+                has_section1=body.has_section1,
+                has_section2=body.has_section2,
+                has_section3=body.has_section3,
+                has_section8=body.has_section8,
+                has_section8_acgih=body.has_section8_acgih,
+                has_section8_jsoh=body.has_section8_jsoh,
+                has_section8_dnel_dmel=body.has_section8_dnel_dmel,
+                has_section9=body.has_section9,
+                has_section14=body.has_section14,
+                has_section15=body.has_section15,
+                has_assistant_log_cannot_analysis=body.has_assistant_log_cannot_analysis, # noqa E501
+                has_assistant_log_reconfirmation=body.has_assistant_log_reconfirmation, # noqa E501
+                is_latest_only=body.is_latest_only,
                 is_order_by_desc=True,
                 limit=None,
             )
@@ -1084,6 +1117,22 @@ def delete_company_sdses(
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
 
 
+class UpdateSdsBody(BaseModel):
+    name: str = Field(default="")
+    department_id_list: List[str] = Field(default=[])
+    tag_id_list: List[str] = Field(default=[])
+    note: str = Field(default="")
+    status_id: int = Field(default=0)
+    published_at: Optional[datetime.date] = Field(default=None)
+    revised_at: Optional[datetime.date] = Field(default=None)
+    supplier_confirmed_at: Optional[datetime.date] = Field(default=None)
+    assessed_at: Optional[datetime.date] = Field(default=None)
+    sds_section14: schemas.sds_section14.SdsSection14Update = Field(default="")
+    updated_by: str = Field(default="")
+    sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Field(default=[])
+    products: List[schemas.sds_product.SdsProductUpdate] = Field(default=[])
+
+
 @router.put(
     "/{company_id}/sdses/{sds_id}",
     response_model=UpdateSdsResponse,
@@ -1093,20 +1142,7 @@ async def update_sds(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_id: str = "",
-    name: str = Body(default=""),
-    department_id_list: list[str] = Body([]),
-    tag_id_list: list[str] = Body([]),
-    note: str = Body(default=""),
-    status_id: int = Body(default=0),
-    published_at: datetime.date = Body(default=None),
-    revised_at: datetime.date = Body(default=None),
-    supplier_confirmed_at: datetime.date = Body(default=None),
-    assessed_at: datetime.date = Body(default=None),
-    sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
-    updated_by: str = Body(default=""),
-    sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[
-    ]),
-    products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
+    body: UpdateSdsBody,
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -1150,8 +1186,8 @@ async def update_sds(
         sds_department_id_list = [d.uuid for d in prev_sds.departments]
         current_user_department_id_list = [d.uuid for d in current_user.departments]
         # 元データとリクエストの部署変更の差分を取得
-        diff_list = (list(set(department_id_list) - set(sds_department_id_list)) if len(department_id_list) >= len(sds_department_id_list)
-                     else list(set(sds_department_id_list) - set(department_id_list)))
+        diff_list = (list(set(body.department_id_list) - set(sds_department_id_list)) if len(body.department_id_list) >= len(sds_department_id_list)
+                     else list(set(sds_department_id_list) - set(body.department_id_list)))
         has_other_department = any(
             [diff not in current_user_department_id_list for diff in diff_list]
         )
@@ -1166,7 +1202,7 @@ async def update_sds(
         department_in_list = [SdsDepartmentCreate(
             sds_id=sds_id,
             department_id=d,
-        ) for d in department_id_list]
+        ) for d in body.department_id_list]
         crud.sds_department.update(db, sds_id=sds_id, list_obj_in=department_in_list)
 
         # 紐づくタグを更新
@@ -1174,17 +1210,17 @@ async def update_sds(
             company_id=company_id,
             sds_id=sds_id,
             tag_id=t,
-        ) for t in tag_id_list]
+        ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
 
-        if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or status_id <= StatusId.SECOND_CHECK_PROCESSING:
+        if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(
                 db=db,
                 sds_id=sds_id,
-                name=name,
-                note=note,
-                assessed_at=assessed_at,
-                supplier_confirmed_at=supplier_confirmed_at
+                name=body.name,
+                note=body.note,
+                assessed_at=body.assessed_at,
+                supplier_confirmed_at=body.supplier_confirmed_at
             )
             db.commit()
             return JSONResponse(status_code=200, content="successful",)
@@ -1195,20 +1231,20 @@ async def update_sds(
             obj_in=schemas.SdsUpdate(
                 id=prev_sds.id,
                 deleted_at=None,
-                name=name,
-                updated_by=updated_by,
-                published_at=published_at,
-                revised_at=revised_at,
-                supplier_confirmed_at=supplier_confirmed_at,
-                assessed_at=assessed_at,
-                status_id=status_id,
-                note=note,
+                name=body.name,
+                updated_by=body.updated_by,
+                published_at=body.published_at,
+                revised_at=body.revised_at,
+                supplier_confirmed_at=body.supplier_confirmed_at,
+                assessed_at=body.assessed_at,
+                status_id=body.status_id,
+                note=body.note,
                 admin_note=prev_sds.admin_note,
                 sds_section8_list=[],
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
                     sds_id=sds_id,
-                    un_number=sds_section14.un_number,
+                    un_number=body.sds_section14.un_number,
                 ),
                 sds_products=[],
             ),
@@ -1255,7 +1291,7 @@ async def update_sds(
                     sds_section9_list=[],
                     deleted_at=product.deleted_at,
                 )
-                for product in products
+                for product in body.products
             ],
         )
         crud.sds_section.update_section1_importers(
@@ -1272,7 +1308,7 @@ async def update_sds(
                     email=importer.email,
                     deleted_at=importer.deleted_at,
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for importer in product.sds_section1_importers
             ],
         )
@@ -1291,7 +1327,7 @@ async def update_sds(
                     email=manufacturer.email,
                     deleted_at=manufacturer.deleted_at,
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for manufacturer in product.sds_section1_manufacturers
             ],
         )
@@ -1318,7 +1354,7 @@ async def update_sds(
                         for hazard in section2.sds_section2_hazard_list
                     ]
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for j, section2 in enumerate(product.sds_section2_list)
             ],
         )
@@ -1343,7 +1379,7 @@ async def update_sds(
                     environment=product.sds_section2_label.environment,
                     signal_words=product.sds_section2_label.signal_words,
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
             ],
         )
 
@@ -1386,7 +1422,7 @@ async def update_sds(
                         for material in product.sds_section3.material_list
                     ],
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
             ]
         )
 
@@ -1400,7 +1436,7 @@ async def update_sds(
                     skin_protection=section8.skin_protection,
                     deleted_at=section8.deleted_at,
                 )
-                for section8 in sds_section8_list
+                for section8 in body.sds_section8_list
             ],
         )
 
@@ -1442,7 +1478,7 @@ async def update_sds(
                         for material in section8.material_list
                     ],
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for section8 in product.sds_section8_acgih_list
             ],
         )
@@ -1487,7 +1523,7 @@ async def update_sds(
                         for material in section8.material_list
                     ],
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for section8 in product.sds_section8_jsoh_list
             ],
         )
@@ -1533,7 +1569,7 @@ async def update_sds(
                         for material in section8.material_list
                     ],
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for section8 in product.sds_section8_dnel_dmel_list
             ],
         )
@@ -1551,7 +1587,7 @@ async def update_sds(
                     form=section9.form,
                     deleted_at=section9.deleted_at,
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for section9 in product.sds_section9_list
             ],
         )
@@ -1571,7 +1607,7 @@ async def update_sds(
                     measurement_method=flash_point.measurement_method,
                     deleted_at=flash_point.deleted_at,
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for flash_point in product.sds_section9_flash_point_list
             ],
         )
@@ -1591,7 +1627,7 @@ async def update_sds(
                     measurement_method=boiling_point.measurement_method,
                     deleted_at=boiling_point.deleted_at,
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for boiling_point in product.sds_section9_boiling_point_list
             ]
         )
@@ -1600,10 +1636,10 @@ async def update_sds(
             db=db,
             sds_id=sds_id,
             obj_in=schemas.SdsSection14Update(
-                id=sds_section14.id,
+                id=body.sds_section14.id,
                 sds_id=sds_id,
                 deleted_at=None,
-                un_number=sds_section14.un_number,
+                un_number=body.sds_section14.un_number,
             ),
         )
 
@@ -1645,7 +1681,7 @@ async def update_sds(
                         for material in section15.material_list
                     ],
                 )
-                for i, product in enumerate(products)
+                for i, product in enumerate(body.products)
                 for section15 in product.sds_section15_list
             ],
         )
@@ -1680,6 +1716,14 @@ async def update_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
+class UpdateReconfirmationSdsBody(BaseModel):
+    supplier_confirmed_at: Optional[datetime.date] = Field(default=None)
+    assessed_at: Optional[datetime.date] = Field(default=None)
+    department_id_list: List[str] = Field(default=[])
+    tag_id_list: List[int] = Field(default=[])
+    note: str = Field(default="")
+
+
 # 要確認SDSからのSDS更新リクエスト
 @router.put("/{company_id}/sdses/{sds_id}/reconfirmation_sds")
 def update_reconfirmation_sds(
@@ -1687,11 +1731,7 @@ def update_reconfirmation_sds(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_id: str = "",
-    supplier_confirmed_at: datetime.date = Body(default=None),
-    assessed_at: datetime.date = Body(default=None),
-    department_id_list: list[str] = Body([]),
-    tag_id_list: list[int] = Body([]),
-    note: str = Body(default=""),
+    body: UpdateReconfirmationSdsBody,
     current_user: User = Depends(deps.get_current_active_user),
     _company=Depends(deps.is_company_user),
     _client_ip=Depends(deps.is_whitelist_ip),
@@ -1727,8 +1767,8 @@ def update_reconfirmation_sds(
         sds_department_id_list = [d.uuid for d in prev_sds.departments]
         current_user_department_id_list = [d.uuid for d in current_user.departments]
         # 元データとリクエストの部署変更の差分を取得
-        diff_list = (list(set(department_id_list) - set(sds_department_id_list)) if len(department_id_list) >= len(sds_department_id_list)
-                     else list(set(sds_department_id_list) - set(department_id_list)))
+        diff_list = (list(set(body.department_id_list) - set(sds_department_id_list)) if len(body.department_id_list) >= len(sds_department_id_list)
+                     else list(set(sds_department_id_list) - set(body.department_id_list)))
         has_other_department = any(
             [diff not in current_user_department_id_list for diff in diff_list]
         )
@@ -1742,7 +1782,7 @@ def update_reconfirmation_sds(
         department_in_list = [SdsDepartmentCreate(
             sds_id=sds_id,
             department_id=d,
-        ) for d in department_id_list]
+        ) for d in body.department_id_list]
         crud.sds_department.update(db, sds_id=sds_id, list_obj_in=department_in_list)
 
         tag_obj_in = [
@@ -1751,7 +1791,7 @@ def update_reconfirmation_sds(
                 sds_id=sds_id,
                 tag_id=t,
             )
-            for t in tag_id_list
+            for t in body.tag_id_list
         ]
         crud.sdsTag.update_tags(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
@@ -1761,9 +1801,9 @@ def update_reconfirmation_sds(
             db=db,
             sds_id=sds_id,
             name=prev_sds.name,
-            note=note,
-            assessed_at=assessed_at,
-            supplier_confirmed_at=supplier_confirmed_at
+            note=body.note,
+            assessed_at=body.assessed_at,
+            supplier_confirmed_at=body.supplier_confirmed_at
         )
         db.commit()
         return JSONResponse(
@@ -2287,7 +2327,7 @@ def create_company_tag(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    update_data: schemas.tag.TagUpdateRequest = Body(...),
+    update_data: schemas.tag.TagUpdateRequest,
     has_permission=Depends(deps.has_tag_create_permission),
 ) -> Any:
     name = update_data.name
@@ -2392,7 +2432,7 @@ def update_tag(
     *,
     db: Session = Depends(deps.get_db),
     id: int = Path(...),
-    update_data: schemas.tag.TagUpdateRequest = Body(...),
+    update_data: schemas.tag.TagUpdateRequest,
     has_permission=Depends(deps.has_tag_edit_permission),
 ) -> Any:
     try:
