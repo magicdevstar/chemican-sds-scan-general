@@ -43,7 +43,7 @@
         </div>
 
         <SdsCurrentFilter
-          v-if="!isLoading && hasFilterParams"
+          v-if="hasFilterParams"
           :upload-users="uploadUsers"
           :tags="tags"
           :departments="companyDepartments"
