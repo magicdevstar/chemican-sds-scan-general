@@ -72,7 +72,7 @@
           :toggle-all-selected-sdses="toggleAllSelectedSdses"
           :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           :on-click-product-name="handleClickProductName"
-          :on-click-department="handleDepartment"
+          :on-click-department="handleClickDepartment"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
           :items-per-page.sync="limit"
@@ -328,14 +328,12 @@ export default defineComponent({
     };
 
     const handleClickDepartment = (department: Department): void => {
-      if (
-        !filterCriteria.value.departments.some(
-          (item: Department) => item.uuid === department.uuid
-        )
-      ) {
-        filterCriteria.value.departments.push(department);
-        applyFilterParams();
-      }
+      const newParams = Array.from(
+        new Set([...formFilterParams.value.departmentUuids, department.uuid])
+      );
+      updateFormFilterParam('departmentUuids', newParams);
+
+      applyFilterParams();
     };
 
     const handleClickStatus = (statusGroupId: string): void => {
