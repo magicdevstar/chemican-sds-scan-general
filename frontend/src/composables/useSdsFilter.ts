@@ -64,7 +64,7 @@ export const convertFilterParamsToRequest = (
   user_id_list: filterParams.uploadUsers,
   department_id_list: filterParams.departmentUuids,
   tag_id_list: filterParams.tagIds,
-  is_latest_only: filterParams.isLatestOnly,
+  is_latest_only: filterParams.isLatestOnly || false,
   //以下固定値
   has_product: true,
   has_section1: false,
