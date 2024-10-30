@@ -368,6 +368,7 @@ export default defineComponent({
           sortState.value[key] = 'none';
         }
       });
+      applyFilterParams();
     };
 
     const cancelExportCreateSimple = (): void => {
