@@ -49,16 +49,6 @@ class UpdateUserMeBody(BaseModel):
         value = escape_html(value)
         return value
 
-    @field_validator("middle_name")
-    def first_name_validator(cls, value):
-        value = escape_html(value)
-        return value
-
-    @field_validator("middle_name")
-    def first_name_validator(cls, value):
-        value = escape_html(value)
-        return value
-
     @field_validator("position")
     def first_name_validator(cls, value):
         value = escape_html(value)
