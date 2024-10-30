@@ -35,8 +35,6 @@
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
             :current-filter-params="formFilterParams"
-            :get-sds-filters="getSdsFilters"
-            :get-sds-includes="getSdsIncludes"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
@@ -199,7 +197,6 @@ import {
   SortState,
   ActualUseSdsComposable,
 } from '@/composables/useSds';
-import { useSdsFilters } from '@/composables/useSdsFilters';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
@@ -483,8 +480,6 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            // filters: getSdsFilters(),
-            // includes: getSdsIncludes(),
           },
         });
 
@@ -738,8 +733,6 @@ export default defineComponent({
     const toggleSdsFilter = (): void => {
       isSdsFilterOpen.value = !isSdsFilterOpen.value;
     };
-    const { getSdsIncludes, getSdsFilters, filterCriteria } =
-      useSdsFilters(keywordList);
 
     const updateSelectedSdses = async (
       form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
@@ -755,8 +748,6 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            // filters: getSdsFilters(),
-            // includes: getSdsIncludes(),
           },
         });
         if (res && res.data) {
@@ -784,8 +775,7 @@ export default defineComponent({
     };
 
     const fetchSdses = async () => {
-      const { filters, includes, ...requestFilterParams } =
-        convertFilterParamsToRequest(currentFilterParams.value);
+      const requestFilterParams = convertFilterParamsToRequest(currentFilterParams.value);
 
       await Promise.all([
         //TODO: useSdsのanyが取れたら外す
@@ -795,8 +785,6 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...requestFilterParams,
-            ...filters,
-            ...includes,
             keyword_list: keywordList.value,
           },
         }),
@@ -805,8 +793,6 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...requestFilterParams,
-            ...filters,
-            ...includes,
             limit: limit.value,
             page: page.value - 1,
             sortState: sortState.value,
@@ -820,8 +806,6 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...requestFilterParams,
-            ...filters,
-            ...includes,
             keyword_list: keywordList.value,
           },
         }),

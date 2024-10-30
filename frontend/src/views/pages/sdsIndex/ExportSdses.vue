@@ -132,15 +132,10 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import axios from 'axios';
 
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import {
-  SdsFilters,
-  SdsAttributeIncludes,
-} from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -159,8 +154,6 @@ const props = defineProps<{
   selectedSdses: Sds[];
   keywordList: string[];
   currentFilterParams: SdsesFilterParams;
-  getSdsFilters: () => SdsFilters;
-  getSdsIncludes: () => SdsAttributeIncludes;
   isSelectedWholeSdses: boolean;
   total?: number;
 }>();
@@ -223,9 +216,7 @@ const handleSubmitExport = async () => {
   try {
     const response = await exportSdses(
       props.selectedSdses,
-      //...convertFilterParamsToRequest(props.currentFilterParams),
-      props.getSdsFilters(),
-      props.getSdsIncludes(),
+      convertFilterParamsToRequest(props.currentFilterParams),
       props.isSelectedWholeSdses
     );
 

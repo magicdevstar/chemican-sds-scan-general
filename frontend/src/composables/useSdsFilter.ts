@@ -1,9 +1,9 @@
 import { User } from '@/interfaces/vuex/user';
 import { computed, ref, onMounted, Ref } from 'vue';
 import { StatusId } from '@/lib/enum';
-import { CompanySdsesFilter } from '@/interfaces/api/general/company';
 import { useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
+import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
 
 const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
 
@@ -47,45 +47,40 @@ const selectableStatusList = StatusId.getDropdownOptions();
 
 export const convertFilterParamsToRequest = (
   filterParams: SdsesFilterParams
-): Omit<CompanySdsesFilter, 'keyword_list'> => ({
-  filters: {
-    sds_name: filterParams.sdsName,
-    product_name: filterParams.productName,
-    revised_at_start_date: filterParams.revisedAtStartDate,
-    revised_at_end_date: filterParams.revisedAtEndDate,
-    created_at_start_date: filterParams.createdAtStartDate,
-    created_at_end_date: filterParams.createdAtEndDate,
-    status_id_list: filterParams.statusGroupId.length
-      ? selectableStatusList
-          .filter((statusId) =>
-            filterParams.statusGroupId.includes(statusId.groupId)
-          )
-          .map((statusId) => statusId.value)
-      : StatusId.values(),
-    user_id_list: filterParams.uploadUsers,
-    department_id_list: filterParams.departmentUuids,
-    tag_id_list: filterParams.tagIds,
-    is_latest_only: filterParams.isLatestOnly || false,
-  },
+): SdsFiltersAndIncludes => ({
+  sds_name: filterParams.sdsName,
+  product_name: filterParams.productName,
+  revised_at_start_date: filterParams.revisedAtStartDate,
+  revised_at_end_date: filterParams.revisedAtEndDate,
+  created_at_start_date: filterParams.createdAtStartDate,
+  created_at_end_date: filterParams.createdAtEndDate,
+  status_id_list: filterParams.statusGroupId.length
+    ? selectableStatusList
+        .filter((statusId) =>
+          filterParams.statusGroupId.includes(statusId.groupId)
+        )
+        .map((statusId) => statusId.value)
+    : StatusId.values(),
+  user_id_list: filterParams.uploadUsers,
+  department_id_list: filterParams.departmentUuids,
+  tag_id_list: filterParams.tagIds,
+  is_latest_only: filterParams.isLatestOnly,
   //以下固定値
-  includes: {
-    has_product: true,
-    has_section1: false,
-    has_section2: false,
-    has_section3: true,
-    has_section8: false,
-    has_section8_acgih: false,
-    has_section8_jsoh: false,
-    has_section8_dnel_dmel: false,
-    has_section9: false,
-    has_section14: true,
-    has_section15: false,
+  has_product: true,
+  has_section1: false,
+  has_section2: false,
+  has_section3: true,
+  has_section8: false,
+  has_section8_acgih: false,
+  has_section8_jsoh: false,
+  has_section8_dnel_dmel: false,
+  has_section9: false,
+  has_section14: true,
+  has_section15: false,
 
-    //要確認
-    has_assistant_log_cannot_analysis: false,
-    has_assistant_log_reconfirmation: false,
-  },
-  is_selected_whole_sdses: false,
+  //要確認
+  has_assistant_log_cannot_analysis: false,
+  has_assistant_log_reconfirmation: false,
 });
 
 export const useSdsFilter = (
