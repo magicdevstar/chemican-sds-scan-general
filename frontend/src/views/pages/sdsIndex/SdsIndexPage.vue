@@ -775,7 +775,9 @@ export default defineComponent({
     };
 
     const fetchSdses = async () => {
-      const requestFilterParams = convertFilterParamsToRequest(currentFilterParams.value);
+      const requestFilterParams = convertFilterParamsToRequest(
+        currentFilterParams.value
+      );
 
       await Promise.all([
         //TODO: useSdsのanyが取れたら外す

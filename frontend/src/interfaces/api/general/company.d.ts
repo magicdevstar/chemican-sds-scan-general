@@ -604,5 +604,6 @@ export interface GetCompanySdsesAsExcelRequestQuery
 }
 export interface GetCompanySdsesCountRequestQuery extends SdsFilters {}
 
-
-export interface SdsFiltersAndIncludes extends SdsFilters, SdsAttributeIncludes {}
+export interface SdsFiltersAndIncludes
+  extends SdsFilters,
+    SdsAttributeIncludes {}
