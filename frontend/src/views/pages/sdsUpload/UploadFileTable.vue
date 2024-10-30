@@ -10,28 +10,29 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="file in files" :key="file.name">
+        <tr v-for="file in props.files" :key="file.name">
           <td>
-            <v-icon @click.stop="$emit('showPdf', file)"
+            <v-icon @click.stop="emits('showPdf', file)"
               >mdi-file-document-outline</v-icon
             >
           </td>
           <td>{{ file.name }}</td>
-          <td @click="$emit('showPdf', file)">
+          <td @click="emits('showPdf', file)">
             {{ formatByteToMB(file.size) }} MB
           </td>
           <td>
-            <v-icon @click.stop="$emit('addTag', file)">mdi-server-plus</v-icon>
-            <span style="display: none">{{ isChange }}</span>
-            <v-chip
+            <SelectedTagsAutocomplete
+              :file-name="file.name"
+              :selected-tag-ids="file.tags?.map((tag) => tag.id)"
+              @updateTags="updateTags"
+            />
+            <TagChip
               v-for="tag in file.tags"
               :key="tag.id"
-              color="primary"
-              class="ma-1"
-              small
-            >
-              {{ tag.name }}
-            </v-chip>
+              :tag="tag"
+              add-class="mx-1"
+              @closeEvent="emits('removeTag', tag.id, file.name)"
+            />
           </td>
         </tr>
       </tbody>
@@ -40,51 +41,31 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, onMounted, ref, watch } from 'vue';
+import { PropType } from 'vue';
 import { formatByteToMB } from '@/lib/formatter';
-import { TagResponse } from '@/interfaces/model/general/tag';
-
-export interface UploadFile {
-  lastModified: number;
-  lastModifiedDate: unknown;
-  name: string;
-  size: number;
-  type: string;
-  webkitRelativePath: string;
-}
-
-interface FileWithTag extends File {
-  tags: TagResponse[];
-}
+import SelectedTagsAutocomplete from '@/views/dashboard/SelectedTagsAutocomplete.vue';
+import { FileWithTag } from './SdsUploadPage.vue';
+import { Tag } from '@/interfaces/model/general/tag';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   files: {
     type: Array as PropType<Array<FileWithTag>>,
     default: () => [],
   },
-  isChange: {
-    type: Number,
-    default: 0,
-  },
 });
 
-const localFiles = ref<FileWithTag[]>([]);
-const localIsChange = ref(0);
+const emits = defineEmits<{
+  (e: 'showPdf', file: File): void;
+  (e: 'updateTags', tags: Tag[], ileName: string): void;
+  (e: 'removeTag', tagId: number, ileName: string): void;
+}>();
 
-watch(
-  () => props.isChange,
-  (value) => {
-    localIsChange.value = value;
-  },
-  { flush: 'sync' }
-);
-
-onMounted(async () => {
-  localFiles.value = [...props.files];
-});
+const updateTags = (tags: Tag[], fileName: string) =>
+  emits('updateTags', tags, fileName);
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .files-table {
   td:nth-child(3) {
     min-width: 70px;
