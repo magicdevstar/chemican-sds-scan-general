@@ -96,7 +96,7 @@ def create_company_user(
         if user:
             return JSONResponse(
                 status_code=400,
-                content="The user with this username already exists in the system.",
+                content="Bad Request",
             )
 
         user_id = str(uuid.uuid4())
