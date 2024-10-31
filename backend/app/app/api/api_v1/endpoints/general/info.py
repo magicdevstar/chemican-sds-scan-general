@@ -160,10 +160,7 @@ https://support.chemican.com/hc/ja<br>
 ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
 <br>
-（30min）<br>
-https://timerex.net/s/n-mogi.r9i_465f/17d58d5a<br>
-（60min）<br>
-https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
+https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
@@ -179,7 +176,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>
 """,
         )
