@@ -130,7 +130,7 @@ def send_document(
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン][概要資料]の送付 - {body.last_name}様",
+            subject=f"[ケミカン]概要資料の送付 - {body.last_name}様",
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             mime_type="html",
             content=f"""
