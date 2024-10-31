@@ -121,6 +121,10 @@ https://support.chemican.com/hc/ja<br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
 <br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
@@ -136,7 +140,7 @@ https://support.chemican.com/hc/ja<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>
             """,
         )
@@ -251,7 +255,7 @@ URLの有効期限は24時間です。<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>
 """,
         )
@@ -324,7 +328,7 @@ URLの有効期限は24時間です。<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>"""
             )
             count += 1
@@ -393,7 +397,7 @@ def delete_expired_unactivated_users(
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>"""
             )
             db.commit()

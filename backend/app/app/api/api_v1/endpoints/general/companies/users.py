@@ -759,10 +759,7 @@ def generate_create_user_mail_body(
     ケミカンについて、オンラインで詳しくご説明することも可能です。
     以下の日程調整ツールでご都合の良い日時を1つお選びください。
     
-    （30min）
-    https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
-    （60min）
-    https://timerex.net/s/n-mogi.r9i_465f/21a5a557
+    https://timerex.net/s/t-shimizu_3545_314c/20de3168
     
     どうぞよろしくお願いいたします。
     
@@ -778,6 +775,6 @@ def generate_create_user_mail_body(
     
     会社ウェブサイト： https://chemican.com/corporate
     ケミカンウェブサイト： https://chemican.com
-    お問い合わせ： n-mogi.r9i@chemican.com
+    お問い合わせ： https://support.chemican.com/hc/ja/requests/new
     ===================================
     """)
