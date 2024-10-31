@@ -90,7 +90,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
             delta=timedelta(
-                days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
 
         send_email(
@@ -106,6 +106,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 パスワード変更画面はこちらです。<br>
 {settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}<br>
 <br>
+URLの有効期限は15分です。<br>
 <br>
 <br>
 <br>
