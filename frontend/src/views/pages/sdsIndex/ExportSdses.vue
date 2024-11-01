@@ -136,10 +136,6 @@ import { ref } from 'vue';
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import {
-  SdsFilters,
-  SdsAttributeIncludes,
-} from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -149,13 +145,17 @@ import {
   ExportSdsesCharacterCode,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
+import {
+  convertFilterParamsToRequest,
+  SdsesFilterParams,
+} from '@/composables/useSdsFilter';
 
 const props = defineProps<{
   selectedSdses: Sds[];
-  getSdsFilters: () => SdsFilters;
-  getSdsIncludes: () => SdsAttributeIncludes;
+  keywordList: string[];
+  currentFilterParams: SdsesFilterParams;
   isSelectedWholeSdses: boolean;
-  total: number;
+  total?: number;
 }>();
 
 const isDialogOpen = ref<boolean>(false);
@@ -216,8 +216,7 @@ const handleSubmitExport = async () => {
   try {
     const response = await exportSdses(
       props.selectedSdses,
-      props.getSdsFilters(),
-      props.getSdsIncludes(),
+      convertFilterParamsToRequest(props.currentFilterParams),
       props.isSelectedWholeSdses
     );
 
