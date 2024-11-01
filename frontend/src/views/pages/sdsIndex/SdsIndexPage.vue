@@ -35,19 +35,18 @@
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
             :current-filter-params="formFilterParams"
-            :get-sds-filters="getSdsFilters"
-            :get-sds-includes="getSdsIncludes"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
         </div>
 
         <SdsCurrentFilter
-          v-if="!isLoading && hasFilterParams"
+          v-if="hasFilterParams"
           :upload-users="uploadUsers"
           :tags="tags"
           :departments="companyDepartments"
           :current-filter-params="currentFilterParams"
+          :reset-filters="resetFilters"
           @update="removeFilterParams"
         />
 
@@ -71,7 +70,7 @@
           :toggle-all-selected-sdses="toggleAllSelectedSdses"
           :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           :on-click-product-name="handleClickProductName"
-          :on-click-department="handleDepartment"
+          :on-click-department="handleClickDepartment"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
           :items-per-page.sync="limit"
@@ -198,7 +197,6 @@ import {
   SortState,
   ActualUseSdsComposable,
 } from '@/composables/useSds';
-import { useSdsFilters } from '@/composables/useSdsFilters';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
@@ -327,14 +325,12 @@ export default defineComponent({
     };
 
     const handleClickDepartment = (department: Department): void => {
-      if (
-        !filterCriteria.value.departments.some(
-          (item: Department) => item.uuid === department.uuid
-        )
-      ) {
-        filterCriteria.value.departments.push(department);
-        applyFilterParams();
-      }
+      const newParams = Array.from(
+        new Set([...formFilterParams.value.departmentUuids, department.uuid])
+      );
+      updateFormFilterParam('departmentUuids', newParams);
+
+      applyFilterParams();
     };
 
     const handleClickStatus = (statusGroupId: string): void => {
@@ -368,6 +364,7 @@ export default defineComponent({
           sortState.value[key] = 'none';
         }
       });
+      applyFilterParams();
     };
 
     const cancelExportCreateSimple = (): void => {
@@ -483,8 +480,6 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            filters: getSdsFilters(),
-            includes: getSdsIncludes(),
           },
         });
 
@@ -738,8 +733,6 @@ export default defineComponent({
     const toggleSdsFilter = (): void => {
       isSdsFilterOpen.value = !isSdsFilterOpen.value;
     };
-    const { getSdsIncludes, getSdsFilters, filterCriteria } =
-      useSdsFilters(keywordList);
 
     const updateSelectedSdses = async (
       form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
@@ -755,8 +748,6 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            filters: getSdsFilters(),
-            includes: getSdsIncludes(),
           },
         });
         if (res && res.data) {
@@ -795,8 +786,8 @@ export default defineComponent({
         )({
           companyId: store.state.main.company.uuid,
           data: {
+            ...requestFilterParams,
             keyword_list: keywordList.value,
-            is_latest_only: false,
           },
         }),
 
@@ -845,6 +836,21 @@ export default defineComponent({
       }
     };
 
+    const resetFilters = (): void => {
+      updateFormFilterParam('tagIds', []);
+      updateFormFilterParam('statusGroupId', []);
+      updateFormFilterParam('uploadUsers', []);
+      updateFormFilterParam('departmentUuids', []);
+      updateFormFilterParam('sdsName', '');
+      updateFormFilterParam('productName', '');
+      updateFormFilterParam('revisedAtStartDate', '');
+      updateFormFilterParam('revisedAtEndDate', '');
+      updateFormFilterParam('createdAtStartDate', '');
+      updateFormFilterParam('createdAtEndDate', '');
+      updateFormFilterParam('isLatestOnly', false);
+      applyFilterParams();
+    };
+
     onMounted(async (): Promise<void> => {
       //export queryがあればダウンロード処理を行う
       await downloadExportSdses();
@@ -874,6 +880,7 @@ export default defineComponent({
     });
 
     return {
+      resetFilters,
       sortState,
       toggleSort,
       companyUploadUsers,

@@ -202,7 +202,7 @@
             :key="tag.id"
             :tag="tag"
             add-class="my-1 mx-1"
-            @clickEvent="emits('onClickTag', tag)"
+            @clickEvent="onClickTag(tag)"
           />
         </div>
       </template>
@@ -315,7 +315,6 @@ import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
-import { Department } from '@/interfaces/model/general/department';
 
 const props = defineProps({
   safetyDataSheets: {

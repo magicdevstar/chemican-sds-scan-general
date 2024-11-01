@@ -179,7 +179,7 @@
 
         <v-spacer></v-spacer>
 
-        <v-btn text class="text-decoration-underline">
+        <v-btn text class="text-decoration-underline" @click="resetFilters">
           フィルターをクリアする
         </v-btn>
       </div>
@@ -202,6 +202,7 @@ const props = defineProps<{
   tags: TagResponse[];
   departments: Department[];
   currentFilterParams: SdsesFilterParams;
+  resetFilters;
 }>();
 
 const emits = defineEmits<{

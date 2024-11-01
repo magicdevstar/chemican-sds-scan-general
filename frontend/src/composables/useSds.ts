@@ -20,6 +20,7 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
   dispatchUpdateCompanySdses,
 } from '@/store/main/actionsMain';
@@ -95,6 +96,19 @@ export const useSdsComposable = (): UseSdsComposable => {
     }
   };
 
+  const fetchCompanyUploadUsers = async (data: {
+    companyId: string;
+  }): Promise<void> => {
+    companyUploadUsers.value.splice(0);
+
+    const res = await dispatchGetCompanyUploadUsers(store, data);
+
+    if (!res) {
+      return;
+    }
+
+    companyUploadUsers.value.push(...res.data);
+  };
   const fetchSdsPdf = async (data: {
     companyId: string;
     sdsId: string;
@@ -517,6 +531,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     total,
     pdfBlob,
     companyUploadUsers,
+    fetchCompanyUploadUsers,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
