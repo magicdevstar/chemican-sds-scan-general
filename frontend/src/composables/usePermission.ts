@@ -48,6 +48,20 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
       actions: ['閲覧'],
     },
   ],
+  [RoleId.USER_DOWNLOADABLE_VIEWER.value]: [
+    {
+      feature: 'SDS',
+      actions: ['閲覧', 'エクスポート'],
+    },
+    {
+      feature: 'チェックリスト',
+      actions: ['閲覧'],
+    },
+    {
+      feature: 'CREATE SIMPLE',
+      actions: ['ダウンロード'],
+    },
+  ],
   [RoleId.USER_EDITOR.value]: [
     {
       feature: 'SDS',

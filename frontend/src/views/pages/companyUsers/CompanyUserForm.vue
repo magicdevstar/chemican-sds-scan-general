@@ -146,6 +146,27 @@
               </li>
             </ul>
           </div>
+          <div
+            v-if="
+              localUserForm.roleId === RoleId.USER_DOWNLOADABLE_VIEWER.value
+            "
+          >
+            <span class="font-weight-bold">{{
+              RoleId.USER_DOWNLOADABLE_VIEWER.text
+            }}</span>
+            <ul
+              v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
+                RoleId.USER_DOWNLOADABLE_VIEWER.value
+              ]"
+              :key="permission.feature"
+              class="permission"
+            >
+              <li>
+                <div class="feature">{{ permission.feature }}</div>
+                <div class="action">{{ permission.actions.join(', ') }}</div>
+              </li>
+            </ul>
+          </div>
           <div v-if="localUserForm.roleId === RoleId.USER_EDITOR.value">
             <span class="role">{{ RoleId.USER_EDITOR.text }}</span>
             <ul
