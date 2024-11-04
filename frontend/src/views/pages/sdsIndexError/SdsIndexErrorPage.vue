@@ -43,7 +43,7 @@
           <v-spacer></v-spacer>
         </div>
 
-        <CompanySdsTable
+        <SdsReconfirmationTable
           class="mt-2"
           :items-per-page.sync="limit"
           :page.sync="page"
@@ -123,7 +123,7 @@ import {
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
-import CompanySdsTable from '@/views/pages/sdsIndexError/CompanySdsTableReconfirmation.vue';
+import SdsReconfirmationTable from '@/views/pages/sdsIndexError/SdsReconfirmationTable.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
@@ -183,7 +183,7 @@ const DefaultReconfirmationSds: ReconfirmationSds = {
 export default defineComponent({
   components: {
     SdsBottomSheet,
-    CompanySdsTable,
+    SdsReconfirmationTable,
     SdsTableDrawer,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
