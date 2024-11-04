@@ -10,7 +10,9 @@
       :loading="isLoading"
       :footer-props="footerProps"
       @update:page="emits('update:page', $event), emits('fetchItems')"
-      @update:items-per-page="emits('update:itemsPerPage', $event), emits('fetchItems')"
+      @update:items-per-page="
+        emits('update:itemsPerPage', $event), emits('fetchItems')
+      "
     >
       <template #[`header.check`]>
         <v-simple-checkbox
@@ -92,15 +94,15 @@ const footerProps = {
 };
 
 const props = defineProps<{
-  isLoading: boolean,
-  safetyDataSheets: ReconfirmationSds[],
-  selectedSdses: ReconfirmationSds[],
-  isSelectedAllSdses: boolean,
-  isSelectedIndeterminateSdses: boolean,
-  total: number,
-  page: number,
-  itemsPerPage: number,
-  activeSdsId?: string,
+  isLoading: boolean;
+  safetyDataSheets: ReconfirmationSds[];
+  selectedSdses: ReconfirmationSds[];
+  isSelectedAllSdses: boolean;
+  isSelectedIndeterminateSdses: boolean;
+  total: number;
+  page: number;
+  itemsPerPage: number;
+  activeSdsId?: string;
 }>();
 
 const emits = defineEmits<{
@@ -115,7 +117,6 @@ const emits = defineEmits<{
 
 const isSelectedSds = (targetUuid: ReconfirmationSds['uuid']) =>
   props.selectedSdses.some((sds) => sds.uuid === targetUuid);
-
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSdsId;

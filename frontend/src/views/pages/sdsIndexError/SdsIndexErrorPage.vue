@@ -10,7 +10,7 @@
             :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
-              resetSelectedSdses(),
+                resetSelectedSdses(),
                 fetchCompanySdses(),
                 fetchCompanySdsesCountWithCondition()
             "
@@ -22,7 +22,7 @@
             :disabled="isLoadingSdses"
             @click="
               resetPagenation(),
-              resetSelectedSdses(),
+                resetSelectedSdses(),
                 fetchCompanySdses(),
                 fetchCompanySdsesCountWithCondition()
             "
