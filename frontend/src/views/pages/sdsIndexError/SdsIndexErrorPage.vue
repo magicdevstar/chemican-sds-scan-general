@@ -122,6 +122,7 @@ import {
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
+import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/pages/sdsIndexError/CompanySdsTableReconfirmation.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
@@ -185,6 +186,7 @@ export default defineComponent({
     SdsBottomSheet,
     CompanySdsTable,
     SdsTableDrawer,
+    SdsSearchForm,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
