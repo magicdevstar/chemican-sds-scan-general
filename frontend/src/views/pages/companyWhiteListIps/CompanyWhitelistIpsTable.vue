@@ -79,7 +79,7 @@ interface WhitelistIp {
 }
 
 defineProps<{
-  whitelistIps: WhitelistIp[],
+  whitelistIps: WhitelistIp[];
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

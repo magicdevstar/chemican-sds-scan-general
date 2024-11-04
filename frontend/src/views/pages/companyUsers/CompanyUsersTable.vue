@@ -128,8 +128,8 @@ import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivat
 import { useUserComposable } from '@/composables/useUser';
 
 defineProps<{
-  users: User[],
-  selectableDepartments: Department[]
+  users: User[];
+  selectableDepartments: Department[];
 }>();
 
 const emits = defineEmits<{

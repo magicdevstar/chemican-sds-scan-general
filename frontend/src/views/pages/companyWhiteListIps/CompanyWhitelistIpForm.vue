@@ -37,9 +37,9 @@ export interface CompanyWhitelistIpFormData {
 }
 
 defineProps<{
-  ipAddress: string,
-  name: string,
-  clientIp?: string
+  ipAddress: string;
+  name: string;
+  clientIp?: string;
 }>();
 
 const isValidForm = ref<boolean>(false);

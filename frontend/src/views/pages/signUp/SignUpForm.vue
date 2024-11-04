@@ -169,16 +169,16 @@ export interface SignUpFormData {
 }
 
 defineProps<{
-  isValidForm: boolean,
-  email: string,
-  phone: string,
-  department: string,
-  position: string,
-  firstName: string,
-  lastName: string,
-  middleName: string,
-  companyName: string,
-  password: string,
+  isValidForm: boolean;
+  email: string;
+  phone: string;
+  department: string;
+  position: string;
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  companyName: string;
+  password: string;
 }>();
 
 const emits = defineEmits<{

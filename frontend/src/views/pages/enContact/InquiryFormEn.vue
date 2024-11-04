@@ -113,15 +113,15 @@ import {
 } from '@/lib/rule';
 
 defineProps<{
-  isValidForm: boolean,
-  email: string,
-  phone: string,
-  department: string,
-  position: string,
-  firstName: string,
-  lastName: string,
-  middleName: string,
-  companyName: string,
+  isValidForm: boolean;
+  email: string;
+  phone: string;
+  department: string;
+  position: string;
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  companyName: string;
 }>();
 
 const formRef = ref(null);
