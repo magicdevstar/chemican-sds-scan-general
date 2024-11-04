@@ -73,42 +73,33 @@
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
 import { ReconfirmationSds } from '@/interfaces/api/general/sds';
 
-// 要確認SDS用のSDS一覧ビュー
-const props = defineProps({
-  safetyDataSheets: {
-    type: Array as PropType<Array<ReconfirmationSds>>,
-    required: true,
-  },
-  total: {
-    type: Number,
-    required: true,
-  },
-  allSdsCheck: {
-    type: Boolean,
-    default: false,
-  },
-  page: {
-    type: Number,
-    default: 1,
-  },
-  itemsPerPage: {
-    type: Number,
-    default: 50,
-  },
-  isLoading: {
-    type: Boolean,
-    default: false,
-  },
-  activeSdsId: {
-    type: String,
-    default: undefined,
-  },
-});
+const headers = [
+  { text: '', value: 'check', sortable: false },
+  { text: 'PDF名', value: 'name', sortable: false },
+  { text: 'ステータス', value: 'status_id', sortable: false },
+  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
+  { text: 'ユーザーへの確認事項', value: 'comment', sortable: false },
+  { text: 'コメント日', value: 'comment_created_at', sortable: false },
+];
+
+const footerProps = {
+  'items-per-page-options': [50, 100, 200],
+  'items-per-page-text': '行/ページ:',
+};
+
+const props = defineProps<{
+  safetyDataSheets: ReconfirmationSds[],
+  total: number,
+  allSdsCheck: boolean,
+  page: number,
+  itemsPerPage: number,
+  isLoading: boolean,
+  activeSdsId?: string,
+}>();
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: ReconfirmationSds, index: number): void;
@@ -140,20 +131,6 @@ const updateAllSdsCheck = (e: boolean) => {
 
 const fetchItems = () => {
   emits('fetchItems');
-};
-
-const headers = [
-  { text: '', value: 'check', sortable: false },
-  { text: 'PDF名', value: 'name', sortable: false },
-  { text: 'ステータス', value: 'status_id', sortable: false },
-  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
-  { text: 'ユーザーへの確認事項', value: 'comment', sortable: false },
-  { text: 'コメント日', value: 'comment_created_at', sortable: false },
-];
-
-const footerProps = {
-  'items-per-page-options': [50, 100, 200],
-  'items-per-page-text': '行/ページ:',
 };
 
 const isActiveSds = (uuid: string): boolean => {
