@@ -10,6 +10,7 @@
             :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
+              resetSelectedSdses(),
                 fetchCompanySdses(),
                 fetchCompanySdsesCountWithCondition()
             "
@@ -21,6 +22,7 @@
             :disabled="isLoadingSdses"
             @click="
               resetPagenation(),
+              resetSelectedSdses(),
                 fetchCompanySdses(),
                 fetchCompanySdsesCountWithCondition()
             "
@@ -34,6 +36,7 @@
             @click="
               resetSearchForm(),
                 resetPagenation(),
+                resetSelectedSdses(),
                 fetchCompanySdses(),
                 fetchCompanySdsesCountWithCondition()
             "
@@ -46,11 +49,16 @@
         <SdsReconfirmationTable
           class="mt-2"
           :items-per-page.sync="limit"
+          :is-loading="isLoadingSdses"
           :page.sync="page"
           :total="total"
           :safety-data-sheets.sync="reconfirmationSds"
-          :all-sds-check.sync="allSdsCheck"
+          :selected-sdses="selectedSdses"
+          :is-selected-all-sdses="isSelectedAllSdses"
+          :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
           :active-sds-id="activeSds.uuid"
+          @toggleSelectedSds="toggleSelectedSds"
+          @toggleAllSelectedSdses="toggleAllSelectedSdses"
           @showSdsDetail="showSdsDetail"
           @fetchItems="
             fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
@@ -129,9 +137,9 @@ import { useDepartmentComposable } from '@/composables/useDepartment';
 import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 
 const DefaultReconfirmationSds: ReconfirmationSds = {
-  check: false,
   comment: '',
   comment_created_at: '',
   departments: [],
@@ -199,7 +207,6 @@ export default defineComponent({
     }
   },
   setup() {
-    const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
@@ -217,18 +224,26 @@ export default defineComponent({
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
 
-    watch(allSdsCheck, (next) => {
-      reconfirmationSds.value.forEach((row) => (row.check = next));
-    });
+    const [
+      selectedSdses,
+      isSelectedAllSdses,
+      isSelectedIndeterminateSdses,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _isSelectedWholeSdses,
+      toggleSelectedSds,
+      toggleAllSelectedSdses,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _toggleWholeSelectedSdses,
+      resetSelectedSdses,
+    ] = useSelectedItemsComposable<ReconfirmationSds>(
+      reconfirmationSds.value,
+      (sds1, sds2) => sds1.uuid === sds2.uuid
+    );
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
         activeSds.value = DefaultReconfirmationSds;
       }
-    });
-
-    const selectedSdses = computed(() => {
-      return reconfirmationSds.value.filter((row) => row.check === true);
     });
 
     const bindSdsData = (item: ReconfirmationSds): void => {
@@ -333,7 +348,6 @@ export default defineComponent({
           updated_at: '',
           deleted_at: null,
         }, // TODO:nullが返ってくることがあるが、型を直すと影響が大きすぎるため初期値設定としている
-        check: false,
         comment: comment,
         comment_created_at: comment_created_at,
       };
@@ -850,10 +864,14 @@ export default defineComponent({
       total,
       page,
       statusList,
-      allSdsCheck,
-      selectedSdses,
       pdfDisplayOptions,
       reconfirmationSds,
+      selectedSdses,
+      isSelectedAllSdses,
+      isSelectedIndeterminateSdses,
+      toggleSelectedSds,
+      toggleAllSelectedSdses,
+      resetSelectedSdses,
       isLoadingSdses,
       isLoadingSds,
       isEditing,
