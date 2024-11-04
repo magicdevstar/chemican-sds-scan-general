@@ -41,19 +41,13 @@
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
 import { formatByteToMB } from '@/lib/formatter';
 import SelectedTagsAutocomplete from '@/views/dashboard/SelectedTagsAutocomplete.vue';
 import { FileWithTag } from './SdsUploadPage.vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
 
-const props = defineProps({
-  files: {
-    type: Array as PropType<Array<FileWithTag>>,
-    default: () => [],
-  },
-});
+const props = defineProps<{ files: FileWithTag[] }>();
 
 const emits = defineEmits<{
   (e: 'showPdf', file: File): void;

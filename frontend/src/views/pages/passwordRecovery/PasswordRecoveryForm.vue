@@ -23,16 +23,7 @@ import { ref } from 'vue';
 
 import { required } from '@/lib/rule';
 
-export interface ResetPasswordFormData {
-  email: string;
-}
-
-defineProps({
-  email: {
-    type: String,
-    required: true,
-  },
-});
+defineProps<{ email: string }>();
 
 const isValidForm = ref<boolean>(false);
 

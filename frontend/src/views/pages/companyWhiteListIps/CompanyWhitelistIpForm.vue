@@ -36,20 +36,11 @@ export interface CompanyWhitelistIpFormData {
   clientIp: string;
 }
 
-defineProps({
-  ipAddress: {
-    type: String,
-    required: true,
-  },
-  name: {
-    type: String,
-    default: '',
-  },
-  clientIp: {
-    type: String,
-    default: '',
-  },
-});
+defineProps<{
+  ipAddress: string,
+  name: string,
+  clientIp?: string
+}>();
 
 const isValidForm = ref<boolean>(false);
 

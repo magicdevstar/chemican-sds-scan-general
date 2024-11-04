@@ -112,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref } from 'vue';
+import { ref } from 'vue';
 import { DateTime } from 'luxon';
 
 import { store } from '@/store/index';
@@ -127,18 +127,10 @@ import UserDeleteDialog from '@/views/pages/companyUsers/UserDeleteDialog.vue';
 import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivationDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
 
-defineProps({
-  users: {
-    type: Array as PropType<User[]>,
-    default: () => [],
-    required: true,
-  },
-  selectableDepartments: {
-    type: Array as PropType<Department[]>,
-    default: () => [],
-    required: true,
-  },
-});
+defineProps<{
+  users: User[],
+  selectableDepartments: Department[]
+}>();
 
 const emits = defineEmits<{
   (
