@@ -319,6 +319,14 @@ class RequestDynamicListBody(BaseModel):
     description: str = Field(...)
     law_regulation_text: List[str] = Field(default=[])
 
+    @field_validator("company_name")
+    def validate_company_name(cls, value):
+        return escape_html(value)
+
+    @field_validator("description")
+    def validate_description(cls, value):
+        return escape_html(value)
+
 
 @router.post("/request", response_model=RequestDynamicListResponse)
 def request_dynamic_list(
