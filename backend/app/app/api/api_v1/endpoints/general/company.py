@@ -30,11 +30,12 @@ from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
 from app.utils.regex import disallow_characters
+from app.utils.sanatizer import escape_html
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
 
@@ -184,6 +185,10 @@ def get_company_departments(
 
 class CreateCompanyDepartmentBody(BaseModel):
     name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
 
 @router.post("/{company_id}/departments", response_model=schemas.DepartmentResponse)
 def create_company_department(
