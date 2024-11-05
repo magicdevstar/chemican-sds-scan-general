@@ -155,6 +155,10 @@ class PasswordSchema(BaseModel):
     new_password: str = Field(...)
     token: str = Field(...)
 
+    @field_validator("token")
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
     @validator('new_password')  
     def password_complexity(cls, v):  
         if not (  
