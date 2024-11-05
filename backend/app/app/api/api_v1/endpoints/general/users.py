@@ -20,7 +20,7 @@ cloud_logger = CloudLogger()
 
 
 class UpdateUserMeBody(BaseModel):
-    first_name: str = Field(..., min_sength=1, pattern=disallow_characters([","]))
+    first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     middle_name: str = Field(pattern=disallow_characters([","]))
     email: EmailStr = Field(...)
