@@ -14,8 +14,9 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
+from app.utils.sanatizer import escape_html
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -111,11 +112,20 @@ def replace_special_characters(value):
     special_characters_pattern = re.compile(r"[^\w\s]", re.UNICODE)
     return special_characters_pattern.sub(" ", value)
 
+
 class CreateDynamicListBody(BaseModel):
     law_regulation_ids: List[str] = Field(default=[])
     extraction_targets: List[str] = Field(default=[])
     title: str = Field(default="", min_length=1)
     description: str = Field(default="", min_length=1)
+
+    @field_validator("title")
+    def validate_title(cls, value):
+        return escape_html(value)
+
+    @field_validator("description")
+    def validate_description(cls, value):
+        return escape_html(value)
 
 
 @router.post("", response_model=CreateDynamicListResponse)
