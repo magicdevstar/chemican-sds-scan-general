@@ -84,8 +84,8 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(
-                status_code=404,
-                content="The user with this username does not exist in the system.",
+                status_code=400,
+                content="Bad Request",
             )
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
@@ -184,7 +184,7 @@ def reset_password(
         if not user:
             return JSONResponse(
                 status_code=404,
-                content="The user with this username does not exist in the system.",
+                content="Bad Request",
             )
 
         elif not user.is_active:
