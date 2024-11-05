@@ -20,9 +20,10 @@ from fastapi.responses import JSONResponse
 from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
                               OAuth2PasswordRequestForm)
 from jose import jwt
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, validator, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.utils.sanatizer import escape_html
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -207,6 +208,14 @@ def reset_password(
 
 class RegenerateActivationEmailBody(BaseModel):  
     email: str = Field(...)
+
+    @field_validator("email")
+    def email_validator(self, value):
+        regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
+        if not regex.match(value):
+            raise ValueError("invalid email")
+        return escape_html(value)
+
 
 @router.post("/activation/regeneration")
 def regenerate_activation_email(
