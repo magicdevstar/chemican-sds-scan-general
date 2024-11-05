@@ -11,7 +11,6 @@ from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.role import RoleResponse
 from app.utils.regex import disallow_characters
-from app.utils.sanatizer import escape_html
 
 
 # Shared properties
@@ -29,31 +28,10 @@ class UserBase(BaseSchema):
 
     @field_validator("email")
     def validate_email(cls, value):
-        value = escape_html(value)
         # カスタムのメールアドレス検証ロジックを追加
         if not is_valid_email(value):
             raise ValueError("Invalid email address")
         return value
-
-    @field_validator("first_name")
-    def first_name_validator(cls, value):
-        return escape_html(value)
-
-    @field_validator("last_name")
-    def last_name_validator(cls, value):
-        return escape_html(value)
-
-    @field_validator("middle_name")
-    def middle_name_validator(cls, value):
-        return escape_html(value)
-
-    @field_validator("position")
-    def position_validator(cls, value):
-        return escape_html(value)
-
-    @field_validator("first_name")
-    def first_name_validator(cls, value):
-        return escape_html(value)
 
     @field_validator("role_id")
     def validate_role_id(cls, value):
