@@ -13,12 +13,14 @@ from app.api import deps
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
+from app.utils.sanatizer import escape_html
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
+
 class UpdateUserMeBody(BaseModel):
-    first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    first_name: str = Field(..., min_sength=1, pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     middle_name: str = Field(pattern=disallow_characters([","]))
     email: EmailStr = Field(...)
@@ -31,32 +33,32 @@ class UpdateUserMeBody(BaseModel):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
-        value = excape_html(value)
+        value = escape_html(value)
         return value
 
     @field_validator("first_name")
     def first_name_validator(cls, value):
-        value = excape_html(value)
+        value = escape_html(value)
         return value
 
     @field_validator("last_name")
     def last_name_validator(cls, value):
-        value = excape_html(value)
+        value = escape_html(value)
         return value
 
     @field_validator("middle_name")
     def middle_name_validator(cls, value):
-        value = excape_html(value)
+        value = escape_html(value)
         return value
 
     @field_validator("position")
     def position_validator(cls, value):
-        value = excape_html(value)
+        value = escape_html(value)
         return value
 
     @field_validator("phone")
     def phone_validator(cls, value):
-        value = excape_html(value)
+        value = escape_html(value)
         return value
 
 
