@@ -17,10 +17,13 @@
         {{ titleText }}
       </v-card-title>
 
-      <v-card-text class="py-5">
-        ケミカンからログアウトされ、<strong
-          >二要素認証を使用して再度ログインする必要があります</strong
+      <v-card-text v-if="forActivation" class="py-5">
+        二要素認証を設定完了した後に、<strong
+          >ログアウトされ、再度ログインする必要があります</strong
         >
+      </v-card-text>
+      <v-card-text v-else class="py-5">
+        二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？
       </v-card-text>
 
       <v-divider></v-divider>
@@ -36,12 +39,22 @@
           キャンセル
         </v-btn>
         <v-btn
+          v-if="forActivation"
           color="primary"
           class="font-weight-bold"
           text
           @click="handleOpenAction"
         >
           有効にする
+        </v-btn>
+        <v-btn
+          v-else
+          color="error"
+          class="font-weight-bold"
+          text
+          @click="handleOpenAction"
+        >
+          無効にする
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -52,6 +65,10 @@
 import { computed } from 'vue';
 
 const props = defineProps({
+  forActivation: {
+    type: Boolean,
+    required: true,
+  },
   isOpen: {
     type: Boolean,
     required: true,

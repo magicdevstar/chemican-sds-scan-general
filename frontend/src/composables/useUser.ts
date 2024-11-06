@@ -7,6 +7,7 @@ import { readCompany } from '@/store/main/getters';
 import {
   dispatchGetCurrentUser,
   dispatchUpdateCurrentUser,
+  dispatchUpdateCurrentUser2Fa,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
@@ -58,6 +59,8 @@ export const useUserComposable = () => {
             created_at: x.created_at,
             is_active: x.is_active,
             is_subscribe: x.is_subscribe,
+            is_tfa: x.is_tfa,
+            is_sms: x.is_sms,
           };
         })
       );
@@ -125,6 +128,29 @@ export const useUserComposable = () => {
     });
   };
 
+  const updateCurrentUser2Fa = async (data: {
+    patch: {
+      is_tfa: boolean;
+      is_sms: boolean;
+      is_authenticator: boolean;
+      tfa_phone_number: string;
+    };
+    noNotification?: boolean;
+  }) => {
+    isLoading.value = true;
+    await dispatchUpdateCurrentUser2Fa(store, {
+      noNotification: data.noNotification,
+      patch: {
+        is_tfa: data.patch.is_tfa,
+        is_sms: data.patch.is_sms,
+        is_authenticator: data.patch.is_authenticator,
+        tfa_phone_number: data.patch.tfa_phone_number,
+      },
+    });
+    await dispatchGetCurrentUser(store);
+    isLoading.value = false;
+  };
+
   const updateUser = async (
     userId: string,
     form: Omit<CompanyUserFormData, 'email'>
@@ -162,6 +188,7 @@ export const useUserComposable = () => {
     resetCompanyUserPassword,
     createCompanyUser,
     updateCurrentUser,
+    updateCurrentUser2Fa,
     deleteCompanyUser,
     updateUser,
   };

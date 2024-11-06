@@ -20,4 +20,6 @@ export const NewUser: User = {
   departments: [],
   position: '',
   created_at: '',
+  is_tfa: false,
+  is_sms: false,
 };

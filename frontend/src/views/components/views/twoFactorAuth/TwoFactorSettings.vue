@@ -8,33 +8,7 @@
     </v-col>
 
     <v-col cols="12">
-      <v-row align="center">
-        <v-col cols="12">
-          <v-switch
-            v-model="isAppAuthEnabled"
-            inset
-            @change="handleToggle('app')"
-          >
-            <template #label>
-              <div>
-                <div class="sub-title">
-                  認証アプリを使う
-                  <v-chip class="sub-tag ma-1" color="#D3F0E6" label small
-                    >推奨</v-chip
-                  >
-                </div>
-                <div class="text">
-                  Google AuthenticatorやMicrosoft
-                  Authenticatorなどの認証アプリを使って二要素認証を行います。
-                </div>
-              </div>
-            </template>
-          </v-switch>
-        </v-col>
-      </v-row>
-
       <v-divider />
-
       <v-row align="center">
         <v-col cols="12">
           <v-switch
@@ -53,34 +27,13 @@
           </v-switch>
         </v-col>
       </v-row>
-      <v-divider />
-
-      <v-row align="center">
-        <v-col cols="12">
-          <v-switch
-            v-model="isEmailAuthEnabled"
-            inset
-            @change="handleToggle('email')"
-          >
-            <template #label>
-              <div>
-                <div class="sub-title">メールアドレスを使う</div>
-                <div class="text mt-2">
-                  メールに送信されるコードで二要素認証を行います。
-                </div>
-              </div>
-            </template>
-          </v-switch>
-        </v-col>
-      </v-row>
-
-      <v-divider />
     </v-col>
     <ConfirmDialog
       :is-open="isOpenDialog"
       :title-text="title"
+      :for-activation="isSmsAuthEnabled"
       @closeDialog="resetToggle"
-      @openDialog="moveToNext"
+      @openDialog="handleConfirmation"
     />
   </v-row>
 </template>
@@ -89,42 +42,51 @@
 import { ref } from 'vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
+import { useUserComposable } from '@/composables/useUser';
 
+const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
-const isAppAuthEnabled = ref(false);
-const isSmsAuthEnabled = ref(false);
-const isEmailAuthEnabled = ref(false);
+const isSmsAuthEnabled = ref(user.is_sms);
 const title = ref('no');
 const currentType = ref('');
 
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
-  if (type === 'app' && isAppAuthEnabled.value) {
-    title.value = '認証アプリを有効にする';
-    isOpenDialog.value = true;
-  } else if (type === 'sms' && isSmsAuthEnabled.value) {
-    title.value = 'SMS認証を有効にする';
-    isOpenDialog.value = true;
-  } else if (type === 'email' && isEmailAuthEnabled.value) {
-    title.value = 'メール認証を有効にする';
-    isOpenDialog.value = true;
+  if (type === 'sms') {
+    if (isSmsAuthEnabled.value) {
+      title.value = 'SMS認証を有効にする';
+      isOpenDialog.value = true;
+    } else {
+      title.value = 'SMS認証を無効にする';
+      isOpenDialog.value = true;
+    }
   }
 };
 
 const resetToggle = (): void => {
-  if (currentType.value === 'app') {
-    isAppAuthEnabled.value = false;
-  } else if (currentType.value === 'sms') {
-    isSmsAuthEnabled.value = false;
-  } else if (currentType.value === 'email') {
-    isEmailAuthEnabled.value = false;
+  if (currentType.value === 'sms') {
+    isSmsAuthEnabled.value = !isSmsAuthEnabled.value;
   }
   isOpenDialog.value = false;
 };
 
-const moveToNext = (): void => {
-  router.push({ name: 'twoFactorSetup', query: { type: currentType.value } });
+const moveToNext = async (): Promise<void> => {
+  router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
   isOpenDialog.value = false;
+};
+
+const handleConfirmation = (): void => {
+  if (currentType.value === 'sms') {
+    if (isSmsAuthEnabled.value) {
+      moveToNext();
+    } else {
+      updateCurrentUser2Fa({
+        patch: { is_sms: false, is_tfa: false, tfa_phone_number: '' },
+        noNotification: false,
+      });
+      isOpenDialog.value = false;
+    }
+  }
 };
 </script>
 

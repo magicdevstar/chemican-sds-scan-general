@@ -14,6 +14,10 @@ module.exports = {
   module: {
     rules: [
       {
+        test: /\.vue$/,
+        loader: 'vue-loader',
+      },
+      {
         test: /\.m?js$/,
         exclude: /node_modules\/(?!pdfjs-dist)/, // pdfjs-distと@pdftron/pdfjs-express-viewerを除外しないように更新
         use: {

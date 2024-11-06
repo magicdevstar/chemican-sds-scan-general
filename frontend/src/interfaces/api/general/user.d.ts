@@ -31,6 +31,8 @@ export type UserResponse = {
   created_at: string | null;
   updated_at: string | null;
   deleted_at: string | null;
+  is_tfa: boolean;
+  is_sms: boolean;
   hashed_password: string;
 };
 

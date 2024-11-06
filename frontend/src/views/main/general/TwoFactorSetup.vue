@@ -15,59 +15,50 @@
       </v-btn>
 
       <div class="text-title display-2">
-        <span v-if="type === 'app'">認識アプリを確認してください</span>
-        <span v-else-if="type === 'sms'">電話番号を入力してください</span>
-        <span v-else-if="type === 'email'"
+        <span v-if="mode === 'totp'">認識アプリを確認してください</span>
+        <span v-else-if="mode === 'sms'">電話番号を入力してください</span>
+        <span v-else-if="mode === 'email'"
           >メールアドレスを確認してください</span
         >
-        <span v-else-if="type === 'confirm'"
-          >リカバリーコードを保存してください</span
-        >
+        <span v-else-if="confirm">リカバリーコードを保存してください</span>
       </div>
 
       <div class="description subtitle-1">
-        <span v-if="type === 'sms'"
+        <span v-if="mode === 'sms'"
           >確認コードが記載されたテキストメッセージを受け取ります</span
         >
-        <span v-else-if="type === 'email'"
+        <span v-else-if="mode === 'email'"
           >確認コードが記載されたメールを受け取ります</span
         >
-        <span v-else-if="type === 'confirm'"
+        <span v-else-if="confirm"
           >確認コードが記載されたテキストメッセージを受け取ります</span
         >
       </div>
     </div>
 
     <div class="auth-right">
-      <AppAuth v-if="type === 'app'" @submitOtpCode="moveToRecoveryCode()" />
-      <SmsAuth v-else-if="type === 'sms'" @sendCode="moveToRecoveryCode()" />
-      <EmailAuth
-        v-else-if="type === 'email'"
-        @sendVerificationEmailCode="moveToRecoveryCode()"
-      />
-      <RecoveryCodes v-else-if="type === 'confirm'" />
+      <SmsAuth if="mode === 'sms'" @sendCode="moveToRecoveryCode()" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, getCurrentInstance } from 'vue';
-import AppAuth from '@/views/components/views/twoFactorAuth/AppAuth.vue';
+import { ref } from 'vue';
 import SmsAuth from '@/views/components/views/twoFactorAuth/SmsAuth.vue';
-import EmailAuth from '@/views/components/views/twoFactorAuth/EmailAuth.vue';
-import RecoveryCodes from '@/views/components/views/twoFactorAuth/RecoveryCodes.vue';
 import router from '@/router';
 
-const instance = getCurrentInstance();
-const route = instance?.proxy.$route;
-const type = ref(route?.query.type || 'app');
+defineProps<{
+  mode: 'app' | 'sms' | 'email';
+}>();
+
+const confirm = ref(false);
 
 const goBack = () => {
   router.back();
 };
 
 const moveToRecoveryCode = () => {
-  type.value = 'confirm';
+  confirm.value = true;
 };
 </script>
 

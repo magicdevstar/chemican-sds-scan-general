@@ -1,6 +1,6 @@
 <template>
   <v-col class="phone-auth-board">
-    <v-row class="phone-number-input">
+    <v-row v-if="!codeSent" class="phone-number-input">
       <label for="phone" class="label">電話番号</label>
       <div class="phone-input-group">
         <v-select
@@ -10,12 +10,14 @@
           label="国コード"
           hide-details
           item-value="code"
-          item-text="dial_code"
+          item-text="name"
           return-object
         >
           <template #selection="{ item }">
             <span v-if="item">
-              <vue-country-flag :country="item.code" />
+              <span class="selection-flag-emoji">{{
+                getFlagEmoji(item.code)
+              }}</span>
               {{ item.dial_code }}
             </span>
             <span v-else> Select Country </span>
@@ -25,9 +27,11 @@
             <v-list-item v-bind="attrs" v-on="on">
               <v-list-item-content>
                 <v-list-item-title>
-                  <v-row no-gutters>
-                    <vue-country-flag :country="item.code" />
-                    {{ item.name }} ({{ item.dial_code }})
+                  <v-row no-gutters class="align-center">
+                    <span class="item-flag-emoji">{{
+                      getFlagEmoji(item.code)
+                    }}</span>
+                    <span> {{ item.name }} ({{ item.dial_code }}) </span>
                   </v-row>
                 </v-list-item-title>
               </v-list-item-content>
@@ -39,34 +43,170 @@
           v-model="phoneNumber"
           class="phone"
           placeholder="電話番号"
+          autofocus
           hide-details="auto"
           :error="phoneNumberError"
-          :error-messages="phoneNumberError ? '無効な電話番号です' : ''"
+          :error-messages="
+            phoneNumberError &&
+            '無効な電話番号です。10から15桁の数字を入力してください。'
+          "
+          @keypress="handleKeypressPhone"
         ></v-text-field>
       </div>
       <p class="disclaimer">税金やデータ料金が適用される場合があります</p>
+      <v-btn
+        color="primary"
+        :loading="sendingCode"
+        :disabled="!phoneNumber"
+        @click="validateAndSendCode"
+      >
+        コードを送信
+      </v-btn>
     </v-row>
-
-    <v-row class="auth-submit">
-      <v-btn color="primary" @click="validateAndSendCode"> コードを送信 </v-btn>
+    <v-row v-if="sendingCode">
+      <v-progress-linear indeterminate color="primary"></v-progress-linear>
     </v-row>
+    <v-row v-if="codeSent" class="otp-input">
+      <div class="mb-4">
+        お客様のアカウントに関連付けられている電話番号に送信した認証コードを入力してください。(認証コードは15分間有効です)
+      </div>
+      <div class="otp-container">
+        <v-otp-input
+          ref="otpInput"
+          v-model="otp"
+          length="6"
+          plain
+          @input="submitIfComplete"
+          @keypress="handleKeypressOtp"
+        ></v-otp-input>
+      </div>
+      <div class="button-container">
+        <v-btn
+          color="primary"
+          :disabled="otp.length < 6 || resendingCode"
+          :loading="verificationPending"
+          @click="verifyPhoneNumber"
+        >
+          <span>SMS認証を有効にする</span>
+        </v-btn>
+        <v-btn
+          id="resendButton"
+          variant="text"
+          :loading="resendingCode"
+          :disabled="waitForCooldown"
+          @click="resendCode(fullPhoneNumber)"
+        >
+          <span v-if="waitForCooldown">再送信まで{{ cooldownTimeLeft }}秒</span>
+          <span v-else>コードを再送信</span>
+        </v-btn>
+      </div>
+      <a
+        href="#"
+        class="change-number"
+        @click="
+          codeSent = false;
+          errorAlert = '';
+          codeResent = false;
+        "
+        >電話番号を変更</a
+      >
+    </v-row>
+    <v-row v-if="codeResent">
+      <v-alert type="success" class="error-alert"
+        >コードが再送信されました</v-alert
+      >
+    </v-row>
+    <v-row v-if="errorAlert">
+      <v-alert type="error" class="error-alert">{{ errorAlert }}</v-alert>
+    </v-row>
+    <div id="recaptcha-container"><div id="recaptcha-element"></div></div>
+    <LogoutConfirmDialog
+      :is-open="isOpenDialog"
+      title-text="ログアウト中です"
+      @openDialog="handleLogoutConfirmation"
+    />
   </v-col>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import VueCountryFlag from 'vue-country-flag';
+import { ref, onBeforeUnmount } from 'vue';
+import LogoutConfirmDialog from './LogoutConfirmDialog.vue';
+import { useUserComposable } from '@/composables/useUser';
+import { RecaptchaVerifier, signInWithPhoneNumber } from '@firebase/auth';
+import { auth } from '@/lib/firebase';
+import { dispatchLogOut } from '@/store/main/actionsMain';
+import { store } from '@/store/index';
 
-const emits = defineEmits(['sendCode']);
-
-// State management for the selected country and phone number
+const getFlagEmoji = (countryCode) => {
+  return countryCode
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt()));
+};
 const selectedCountry = ref({
   name: 'Japan',
   code: 'JP',
   dial_code: '+81',
 });
 const phoneNumber = ref('');
+const fullPhoneNumber = ref('');
+const otp = ref('');
 const phoneNumberError = ref(false);
+const sendingCode = ref(false);
+const verificationPending = ref(false);
+const codeSent = ref(false);
+const waitForCooldown = ref(false);
+const codeResent = ref(false);
+const cooldownInterval = ref<number | null>(null);
+const cooldownTimeLeft = ref(RESEND_DELAY / 1000);
+const resendingCode = ref(false);
+const isOpenDialog = ref(false);
+const errorAlert = ref('');
+const otpInput = ref(null);
+
+let resendCooldown = false; // Variable to manage cooldown state
+const RESEND_DELAY = 30000; // 30 seconds cooldown (adjust as needed)
+
+const { updateCurrentUser2Fa } = useUserComposable();
+
+const handlePhoneVerificationErrors = (error) => {
+  if (error.code === 'auth/invalid-phone-number') {
+    errorAlert.value = '無効な電話番号です';
+  } else if (error.code === 'auth/too-many-requests') {
+    errorAlert.value =
+      'リクエストが多すぎます。しばらくしてから再試行してください';
+  } else {
+    errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+  }
+  sendingCode.value = false;
+};
+
+const setupRecaptcha = () => {
+  window.recaptchaVerifier?.clear();
+  // Fully reset the container to allow consecutive reCAPTCHA requests if needed.
+  document.getElementById('recaptcha-container').innerHTML =
+    '<div id="recaptcha-element"></div>';
+  window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-element', {
+    size: 'invisible',
+  });
+};
+
+const startPhoneVerification = (phoneNumber) => {
+  errorAlert.value = '';
+  sendingCode.value = true;
+  setupRecaptcha();
+  const appVerifier = window.recaptchaVerifier;
+
+  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+    .then((confirmationResult) => {
+      window.confirmationResult = confirmationResult;
+      codeSent.value = true;
+      sendingCode.value = false;
+      setTimeout(() => {
+        otpInput?.value?.focus();
+      });
+    })
+    .catch(handlePhoneVerificationErrors);
+};
 
 // List of countries with their respective codes
 const countryCodes = ref([
@@ -100,17 +240,139 @@ const countryCodes = ref([
 // Function to validate the phone number
 const validatePhoneNumber = () => {
   const phoneRegex = /^[0-9]{10,15}$/;
-  phoneNumberError.value = !phoneRegex.test(phoneNumber.value);
-  return !phoneNumberError.value;
+  if (!phoneRegex.test(phoneNumber.value)) {
+    phoneNumberError.value = true;
+    return false;
+  }
+  phoneNumberError.value = false;
+  return true;
 };
 
 // Function to handle sending the code with validation
 const validateAndSendCode = () => {
   if (validatePhoneNumber()) {
-    const fullPhoneNumber = `${selectedCountry.value.dial_code}${phoneNumber.value}`;
-    emits('sendCode', fullPhoneNumber);
+    otp.value = '';
+    fullPhoneNumber.value = `${selectedCountry.value.dial_code}${phoneNumber.value}`;
+    startPhoneVerification(fullPhoneNumber.value);
   }
 };
+
+const verifyPhoneNumber = () => {
+  errorAlert.value = '';
+  verificationPending.value = true;
+  window.confirmationResult
+    .confirm(otp.value)
+    .then(async (otpConfirmResult) => {
+      const solvedPhoneNumber = otpConfirmResult?.user?.phoneNumber;
+      await updateCurrentUser2Fa({
+        noNotification: true,
+        patch: {
+          is_tfa: true,
+          is_sms: true,
+          tfa_phone_number: solvedPhoneNumber,
+        },
+      });
+      // Open the dialog to confirm the logout
+      isOpenDialog.value = true;
+    })
+    .catch((error) => {
+      if (error.code === 'auth/invalid-verification-code') {
+        errorAlert.value = '無効なコードです。もう一度お試しください';
+      } else if (error.code === 'auth/code-expired') {
+        errorAlert.value =
+          'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください';
+      } else if (error?.response?.data?.detail) {
+        errorAlert.value = error.response.data.detail;
+      } else {
+        errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+      }
+    })
+    .finally(() => {
+      verificationPending.value = false;
+    });
+};
+
+const handleLogoutConfirmation = (): void => {
+  dispatchLogOut(store, {
+    messageText: '2要素認証が有効化されました。再度ログインしてください。',
+    messageType: 'success',
+  });
+};
+
+const resendCode = (phoneNumber) => {
+  if (resendCooldown) {
+    alert('再送信は30秒後に可能です');
+    return;
+  }
+
+  errorAlert.value = '';
+  resendingCode.value = true;
+  otp.value = '';
+  setupRecaptcha(); // Reset reCAPTCHA to prevent abuse
+  const appVerifier = window.recaptchaVerifier;
+
+  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+    .then((result) => {
+      codeResent.value = true;
+      window.confirmationResult = result; // Save new confirmation result
+      startResendCooldown(); // Restart cooldown
+    })
+    .catch(handlePhoneVerificationErrors)
+    .finally(() => {
+      resendingCode.value = false;
+    });
+};
+
+const submitIfComplete = () => {
+  if (otp.value.length === 6) {
+    verifyPhoneNumber();
+  }
+};
+
+const handleKeypressOtp = (event: KeyboardEvent) => {
+  const charCode = event.charCode ? event.charCode : event.keyCode;
+  if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+};
+
+const handleKeypressPhone = (event: KeyboardEvent) => {
+  const charCode = event.charCode ? event.charCode : event.keyCode;
+  if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+  if (charCode === 13) {
+    validateAndSendCode();
+  }
+};
+
+// Start the cooldown timer
+const startResendCooldown = () => {
+  waitForCooldown.value = true;
+
+  cooldownTimeLeft.value = RESEND_DELAY / 1000;
+  cooldownInterval.value = setInterval(() => {
+    cooldownTimeLeft.value -= 1;
+    if (cooldownTimeLeft.value <= 0) {
+      waitForCooldown.value = false;
+      clearInterval(cooldownInterval.value);
+      cooldownInterval.value = null;
+    }
+  }, 1000);
+};
+
+onBeforeUnmount(() => {
+  if (cooldownInterval.value !== null) {
+    clearInterval(cooldownInterval.value);
+  }
+  if (window.recaptchaVerifier) {
+    window.recaptchaVerifier.clear();
+    window.recaptchaVerifier = null;
+    if (document.getElementById('recaptcha-container')) {
+      document.getElementById('recaptcha-container').innerHTML = '';
+    }
+  }
+});
 </script>
 
 <style scoped lang="scss">
@@ -152,8 +414,13 @@ const validateAndSendCode = () => {
   gap: 8px;
 }
 
-.vue-country-flag {
-  width: 20px;
+.selection-flag-emoji {
+  font-size: 1.5em;
+  margin-left: 8px;
+}
+
+.item-flag-emoji {
+  font-size: 1.5em;
   margin-right: 8px;
 }
 
@@ -173,5 +440,18 @@ const validateAndSendCode = () => {
   padding: 0px !important;
   margin: 0px !important;
   flex: 0;
+}
+.error-alert {
+  margin-top: 10px;
+}
+.button-container {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.change-number {
+  display: block;
+  margin-top: 20px;
 }
 </style>

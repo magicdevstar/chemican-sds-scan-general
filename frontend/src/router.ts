@@ -106,6 +106,23 @@ export default new Router({
             import(
               /* webpackChunkName: "login" */ './views/pages/login/LoginPage.vue'
             ),
+          props: (route) => ({
+            messageText: route.params.messageText,
+            messageType: route.params.messageType,
+          }),
+        },
+        {
+          path: '/login/verify/:mode(totp|sms)',
+          name: 'loginVerify',
+          component: () =>
+            import(
+              /* webpackChunkName: "two-factor-verify" */ './views/main/general/LoginVerifyPageComponent.vue'
+            ),
+          props: (route) => ({
+            mode: route.params.mode,
+            tfaPhoneNumber: route.params.tfaPhoneNumber,
+            tfaToken: route.params.tfaToken,
+          }),
         },
         {
           path: 'signup/activation',
@@ -311,12 +328,13 @@ export default new Router({
       ],
     },
     {
-      path: '/two-factor-setup',
+      path: '/2fa/enroll/:mode(totp|sms)',
       name: 'twoFactorSetup',
       component: () =>
         import(
           /* webpackChunkName: "two-factor-setup" */ './views/main/general/TwoFactorSetup.vue'
         ),
+      props: (route) => ({ mode: route.params.mode }), // pass the mode as a prop
     },
     {
       path: '/*',
