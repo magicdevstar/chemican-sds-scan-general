@@ -509,6 +509,7 @@ async def post_company_users_csv(
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
     has_permission=Depends(deps.has_user_csv_permission),
+    is_active_user_permission_feature=Depends(deps.is_active_user_permission_feature),
 ) -> Any:
     start_row = 2
     try:
@@ -568,6 +569,9 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
+                if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
+                    errors.append(f"{index + start_row}行目: 権限が不正です。")
+                    continue
 
                 departments = row["departments"].split(",") if row["departments"] else []
                 department_in_list = []
