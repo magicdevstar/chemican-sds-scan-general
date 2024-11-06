@@ -214,7 +214,7 @@ class RegenerateActivationEmailBody(BaseModel):
     email: str = Field(...)
 
     @field_validator("email")
-    def email_validator(self, value):
+    def email_validator(cls, value):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
