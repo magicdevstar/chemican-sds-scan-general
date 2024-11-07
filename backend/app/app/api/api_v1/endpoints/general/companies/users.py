@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.models.company import Company
 from app.models.user import User
+from app.utils.sanatizer import escape_html
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
@@ -27,7 +28,7 @@ from chardet import UniversalDetector
 from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 from fastapi.responses import JSONResponse, Response
 from phonenumbers import PhoneNumberFormat, format_number, parse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -64,6 +65,30 @@ class CreateCompanyUserBody(BaseModel):
     position: str = Field(default="", pattern=POSITION_PATTERN)
     phone: str = Field(default="", pattern=PHONE_NUMBER_PATTERN)
     role_id: int = Field(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
+
+    @field_validator("first_name")
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("last_name")
+    def last_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("middle_name")
+    def middle_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("email")
+    def email_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("position")
+    def position_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
 
 
 @router.post("", response_model=schemas.user.UserResponse)
