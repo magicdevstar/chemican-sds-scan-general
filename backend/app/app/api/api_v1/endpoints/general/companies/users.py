@@ -281,6 +281,26 @@ class UpdateCompanyUserBody(BaseModel):
     department_id_list: List[str] = Field(default=[])
     role_id: int = Field(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
 
+    @field_validator("first_name")
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("last_name")
+    def last_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("middle_name")
+    def middle_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("position")
+    def position_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
+
 
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def update_company_user(
