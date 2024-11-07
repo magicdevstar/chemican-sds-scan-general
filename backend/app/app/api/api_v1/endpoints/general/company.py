@@ -224,6 +224,10 @@ def create_company_department(
 class UpdateCompanyDepartmentBody(BaseModel):
     name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
 
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
+
 
 @router.put("/{company_id}/departments/{department_id}", response_model=schemas.DepartmentResponse)
 def update_company_department(
