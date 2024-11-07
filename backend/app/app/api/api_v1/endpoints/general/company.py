@@ -1744,6 +1744,10 @@ class UpdateReconfirmationSdsBody(BaseModel):
     tag_id_list: List[int] = Field(default=[])
     note: str = Field(default="")
 
+    @field_validator("note")
+    def note_validator(cls, value):
+        return escape_html(value)
+
 
 # 要確認SDSからのSDS更新リクエスト
 @router.put("/{company_id}/sdses/{sds_id}/reconfirmation_sds")
