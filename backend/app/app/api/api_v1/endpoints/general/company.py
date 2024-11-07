@@ -396,6 +396,10 @@ class CreateCompanyWhitelistIpBody(BaseModel):
     name: str = Field(default="")
     ip_address: IPvAnyAddress = Field(...)
 
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
+
 
 @router.post("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
 def create_company_whitelist_ip(
