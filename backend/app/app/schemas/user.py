@@ -62,6 +62,7 @@ class UserResponse(UserBase):
     is_sms: bool
     is_email: bool
     tfa_secret: str
+    tfa_phone_number: str
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
@@ -97,6 +98,7 @@ class UserUpdate(UserRequest):
     is_authenticator: bool
     is_sms: bool
     is_email: bool
+    tfa_phone_number: str
     tfa_secret: str
     deleted_at: Optional[datetime] = None
 

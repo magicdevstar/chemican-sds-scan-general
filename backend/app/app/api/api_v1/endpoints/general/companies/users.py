@@ -405,6 +405,7 @@ def update_company_user(
             is_sms=user.is_sms,
             is_email=user.is_email,
             tfa_secret=user.tfa_secret,
+            tfa_phone_number=user.tfa_phone_number,
             email=user.email,
         )
 
@@ -730,6 +731,7 @@ async def post_company_users_csv(
                         is_sms=user.is_sms,
                         is_email=user.is_email,
                         tfa_secret=user.tfa_secret,
+                        tfa_phone_number=user.tfa_phone_number,
                     )
 
                     if is_changed_user(
