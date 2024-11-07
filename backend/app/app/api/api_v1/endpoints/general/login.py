@@ -218,7 +218,7 @@ class RegenerateActivationEmailBody(BaseModel):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
-        return escape_html(value)
+        return value
 
 
 @router.post("/activation/regeneration")
