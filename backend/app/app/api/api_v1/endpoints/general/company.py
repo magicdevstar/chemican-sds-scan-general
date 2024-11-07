@@ -324,6 +324,14 @@ class UpdateCompanyBody(BaseModel):
     name: str = Field(min_length=1)
     phone: str = Field(min_length=1)
 
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
+
 
 @router.put(
     "/{company_id}", response_model=schemas.company.CompanyResponse,
