@@ -38,7 +38,11 @@ def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
                     SdsProduct.name,
                     SdsSection1Manufacturer.name
                 ),
-                order_by=[Sds.revised_at.desc(), Sds.id.desc()]
+                order_by=[
+                    case([(Sds.revised_at.is_(None), 1)], else_=0).asc(),
+                    Sds.revised_at.desc(),
+                    Sds.id.desc()
+                ]
             ).label('sort'),
         )
         # only group entries with complete relationship and names
