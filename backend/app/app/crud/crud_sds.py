@@ -39,8 +39,7 @@ def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
                     SdsSection1Manufacturer.name
                 ),
                 order_by=[
-                    case([(Sds.revised_at.is_(None), 1)], else_=0).asc(),
-                    Sds.revised_at.desc(),
+                    Sds.revised_at.desc().nullslast(),
                     Sds.id.desc()
                 ]
             ).label('sort'),
