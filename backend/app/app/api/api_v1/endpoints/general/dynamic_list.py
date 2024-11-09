@@ -322,12 +322,19 @@ def request_dynamic_list(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_request_permission),
+    is_active_create_checklist_feature=Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
     """
 
     """
 
     try:
+        if not is_active_create_checklist_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         now = datetime.today().strftime("%Y.%m.%d %H:%M:%S")
         name = f"{now} ケミカンに依頼中"
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
@@ -417,9 +424,16 @@ def update_dynamic_lists(
     db: Session,
     current_user: User,
     dynamic_list_ids: List[int],
-    action: str
+    action: str,
+    is_active_create_checklist_feature = Depends(deps.is_active_create_checklist_feature),
 ):
     try:
+        if not is_active_create_checklist_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         if action not in ["suspend", "resume"]:
             raise ValueError("不正なリクエストです。")
 
