@@ -90,6 +90,7 @@
       <v-tooltip
         top
         :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_USER_PERMISSION)"
+        close-delay="1000"
       >
         <template #activator="tooltipActivator">
           <div
@@ -113,6 +114,10 @@
         </template>
         <div class="text-pre-line">
           {{ generateInactiveMessage('ユーザー権限管理') }}
+          <copy-button
+            text="メールアドレスをコピー"
+            copy-value="chemican-sales@chemican.net"
+          />
         </div>
       </v-tooltip>
       <v-tooltip top>
@@ -191,6 +196,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import CopyButton from '@/views/dashboard/CopyButton.vue';
 
 const props = defineProps<{
   isEdit?: boolean;

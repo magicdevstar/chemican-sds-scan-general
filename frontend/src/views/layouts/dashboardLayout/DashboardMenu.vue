@@ -32,7 +32,7 @@
             >
               <v-list-item-title>{{ page.title }}</v-list-item-title>
             </v-list-item>
-            <v-tooltip v-else :key="page.to.name" bottom>
+            <v-tooltip v-else :key="page.to.name" bottom close-delay="1000">
               <template #activator="tooltipActivator">
                 <span
                   v-bind="{ ...tooltipActivator.attrs }"
@@ -45,6 +45,10 @@
               </template>
               <div class="text-pre-line">
                 {{ generateInactiveMessage('セキュリティ強化') }}
+                <copy-button
+                  text="メールアドレスをコピー"
+                  copy-value="chemican-sales@chemican.net"
+                />
               </div>
             </v-tooltip>
           </template>
@@ -59,6 +63,7 @@
 
 <script setup lang="ts">
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import CopyButton from '@/views/dashboard/CopyButton.vue';
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
