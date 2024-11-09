@@ -72,11 +72,14 @@
             }"
           >
             <v-simple-checkbox
-              v-if="item.is_query_ready"
+              v-if="
+                item.is_query_ready &&
+                (isFeatureActive(COMPANY_FEATURES.CREATE_CHECKLIST) ||
+                  EXCLUDE_CHECKLISTS.includes(item.name))
+              "
               :value="
                 !!selectedDynamicLists.find((list) => list.id === item.id)
               "
-              :disabled="!isFeatureActive(COMPANY_FEATURES.CREATE_CHECKLIST)"
               @input="handleCheckDynamicLists(item, $event)"
             />
           </td>
@@ -252,7 +255,8 @@ const filteredDynamicLists = ref<DynamicList[]>([...props.dynamicLists]);
 const updateFilteredDynamicLists = (dynamicLists) => {
   filteredDynamicLists.value = dynamicLists;
 };
-const { isFeatureActive, COMPANY_FEATURES } = useCompanyFeatureComposable();
+const { isFeatureActive, COMPANY_FEATURES, EXCLUDE_CHECKLISTS } =
+  useCompanyFeatureComposable();
 
 watch(
   () => props.isFilterPanelVisible,
