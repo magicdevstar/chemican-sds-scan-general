@@ -24,6 +24,7 @@
         <v-simple-checkbox
           :indeterminate="isIndeterminate"
           :value="isAllChecked"
+          :disabled="!isFeatureActive(COMPANY_FEATURES.CREATE_CHECKLIST)"
           @input="handleClickAllCheck"
         />
       </template>
@@ -75,6 +76,7 @@
               :value="
                 !!selectedDynamicLists.find((list) => list.id === item.id)
               "
+              :disabled="!isFeatureActive(COMPANY_FEATURES.CREATE_CHECKLIST)"
               @input="handleCheckDynamicLists(item, $event)"
             />
           </td>
@@ -181,6 +183,7 @@ import router from '@/router';
 import CheckListFilterPanel from '@/views/pages/dynamicList/CheckListFilterPanel.vue';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { SortState } from '@/composables/useSds';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 
 export interface DynamicList {
   name: string;
@@ -249,6 +252,7 @@ const filteredDynamicLists = ref<DynamicList[]>([...props.dynamicLists]);
 const updateFilteredDynamicLists = (dynamicLists) => {
   filteredDynamicLists.value = dynamicLists;
 };
+const { isFeatureActive, COMPANY_FEATURES } = useCompanyFeatureComposable();
 
 watch(
   () => props.isFilterPanelVisible,
