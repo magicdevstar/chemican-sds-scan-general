@@ -10,9 +10,9 @@ const COMPANY_FEATURES = {
 export type CompanyFeature =
   (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
 
-const inactiveMessage = `追加オプションを購入頂いたお客様がご利用になれます。
-お求めの場合は、こちらにお問い合わせください。
-chemican-sales@chemican.net`;
+const generateInactiveMessage = (feature: string) => {
+  return `${feature}オプションを購入頂いたお客様がご利用になれます。\nお求めの場合は、こちらにお問い合わせください。`;
+};
 
 const EXCLUDE_CHECKLISTS = [
   '毒物及び劇物取締法の規制対象物質を含む可能性のあるSDS',
@@ -40,7 +40,7 @@ export const useCompanyFeatureComposable = () => {
   return {
     isFeatureActive,
     COMPANY_FEATURES,
-    inactiveMessage,
+    generateInactiveMessage,
     EXCLUDE_CHECKLISTS,
   };
 };

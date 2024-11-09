@@ -54,7 +54,9 @@
                   </v-btn>
                 </span>
               </template>
-              <div class="text-pre-wrap">{{ inactiveMessage }}</div>
+              <div class="text-pre-line">
+                {{ generateInactiveMessage('チェックリストカスタマイズ') }}
+              </div>
             </v-tooltip>
           </template>
 
@@ -122,7 +124,7 @@ import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomS
 import { SortState } from '@/composables/useSds';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } =
+const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();
 
 const nextUpdateDate = () => {

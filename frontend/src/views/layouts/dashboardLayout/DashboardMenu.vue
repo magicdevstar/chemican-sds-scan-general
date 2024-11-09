@@ -43,7 +43,9 @@
                   </v-list-item>
                 </span>
               </template>
-              <div class="text-pre-wrap">{{ inactiveMessage }}</div>
+              <div class="text-pre-line">
+                {{ generateInactiveMessage('セキュリティ強化') }}
+              </div>
             </v-tooltip>
           </template>
           <v-list-item link @click="$emit('logout')">
@@ -61,7 +63,7 @@ import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
 
-const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } =
+const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();
 
 type Page = {

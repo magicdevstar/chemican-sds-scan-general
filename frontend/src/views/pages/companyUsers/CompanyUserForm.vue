@@ -111,7 +111,9 @@
             />
           </div>
         </template>
-        <div class="text-pre-wrap">{{ inactiveMessage }}</div>
+        <div class="text-pre-line">
+          {{ generateInactiveMessage('ユーザー権限管理') }}
+        </div>
       </v-tooltip>
       <v-tooltip top>
         <template #activator="{ on, attrs }">
@@ -200,7 +202,7 @@ const emits = defineEmits<{
   (e: 'update:userForm', data: CompanyUserFormData): void;
 }>();
 
-const { isFeatureActive, COMPANY_FEATURES, inactiveMessage } =
+const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();
 const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 
