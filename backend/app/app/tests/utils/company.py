@@ -90,11 +90,7 @@ def create_company_v2(
     next_paid_at: Optional[str] = None,
     renewed_at: Optional[str] = None,
     subscribed_at: Optional[str] = None,
-    active_features: Optional[List[str]] = (
-        CompanyFeatureId.MANAGE_IP_ADDRESS.value,
-        CompanyFeatureId.MANAGE_USER_PERMISSION.value,
-        CompanyFeatureId.CREATE_CHECKLIST.value
-    )
+    active_features: Optional[List[str]] = []
 ) -> Company:
     company = crud.company.create(db=db, obj_in=CompanyCreate(
         uuid=company_id if company_id is not None else str(uuid.uuid4()),

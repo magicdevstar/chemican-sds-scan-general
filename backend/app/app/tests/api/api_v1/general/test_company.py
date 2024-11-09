@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from app import crud, models, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import (LanguageId, PlanId, RoleId,
+from app.constant.enum import (CompanyFeatureId, LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
 from app.core.config import settings
@@ -2954,7 +2954,7 @@ def test_get_company_whitelist_ips(
     db: Session,
     teardown,
 ) -> None:
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_IP_ADDRESS.value])
     user_info = create_user_v2(
         db=db,
         client=client,
@@ -3021,7 +3021,7 @@ def test_create_company_whitelist_ip(
     db: Session,
     teardown,
 ) -> None:
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_IP_ADDRESS.value])
     user_info = create_user_v2(
         db=db,
         client=client,
@@ -3083,7 +3083,7 @@ def test_delete_company_whitelist_ip(
     db: Session,
     teardown,
 ) -> None:
-    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_IP_ADDRESS.value])
     user_info = create_user_v2(
         db=db,
         client=client,

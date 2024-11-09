@@ -7,7 +7,7 @@ import pandas
 import pytest
 from app import crud, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import (PlanId, RoleId)
+from app.constant.enum import (CompanyFeatureId, PlanId, RoleId)
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.crud import department
@@ -218,7 +218,7 @@ def test_create_company_user(
         ),
     )
 
-    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     department = create_department_v2(db=db, company_id=company.uuid, name="開発部門")
     user = create_user_v2(
         db=db,
@@ -373,7 +373,7 @@ def test_update_company_user(
     expected_status,
     mocker,
 ) -> None:
-    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     department = create_department_v2(db=db, company_id=company.uuid, name="開発部")
     user1_info = create_user_v2(
         db=db,
@@ -522,7 +522,7 @@ def test_post_company_user_csv(
     role_id,
     expected_status
 ):
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     user_info = create_user_v2(
         db=db,
         client=client,

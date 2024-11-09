@@ -1,19 +1,17 @@
-import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
-from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import PlanId, RoleId
+from app import crud
+from app.constant.enum import CompanyFeatureId, RoleId
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.tests.utils.company import create_company_v2, create_user_v2
 from app.tests.utils.dynamic_list import create_dynamic_list_v2
-from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+
+from app.tests.utils.company import create_department_v2
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -92,57 +90,11 @@ def test_request_dynamic_list(
             )]
         ),
     )
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
-
-    department_id = str(uuid.uuid4())
-    obj_in_department = schemas.DepartmentCreate(
-        uuid=department_id,
-        name="開発部門",
-        company_id=company_uuid,
-    )
-    crud.department.create(db, obj_in=obj_in_department)
-
-    obj_in_department_user = schemas.DepartmentUserCreate(
-        department_id=department_id,
-        user_id=user_uuid,
-    )
-    crud.department_user.create(db, obj_in=obj_in_department_user)
-
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.CREATE_CHECKLIST.value])
+    department = create_department_v2(db=db, company_id=company.uuid)
+    user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=role_id, departments=[department])
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     body = dict(
         company_name="株式会社ケミカン",
         description="作って欲しいです",
@@ -150,7 +102,7 @@ def test_request_dynamic_list(
     )
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/dynamic_lists/request",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
         json=body,
     )
 
