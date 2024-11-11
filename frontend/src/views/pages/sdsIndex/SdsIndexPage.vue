@@ -34,7 +34,7 @@
           <ExportSdses
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
-            :current-filter-params="formFilterParams"
+            :current-filter-params="currentFilterParams"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
