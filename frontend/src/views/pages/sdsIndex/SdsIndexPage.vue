@@ -480,6 +480,7 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
           },
         });
 
@@ -748,6 +749,7 @@ export default defineComponent({
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
           },
         });
         if (res && res.data) {
