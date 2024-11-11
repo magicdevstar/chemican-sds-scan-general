@@ -17,7 +17,7 @@
             :disabled="isLoading"
             @change="handleChangeKeywords"
           >
-            検索する
+            {{ $t(sharedMessages.search) }}
           </v-btn>
 
           <v-btn
@@ -27,7 +27,7 @@
             @click="toggleSdsFilter"
           >
             <v-icon left>mdi-filter</v-icon>
-            フィルター
+            {{ $t(sharedMessages.filter) }}
           </v-btn>
 
           <v-spacer></v-spacer>
@@ -213,6 +213,16 @@ import {
   useSdsFilter,
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const locale = i18n.locale;
+
+const m = defineMessages({
+  updateSuccess: '選択したSDSを更新しました。',
+});
 
 export default defineComponent({
   components: {
@@ -228,7 +238,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        '編集中の作業は保存されませんが、よろしいですか？'
+        $t(sharedMessages.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -572,7 +582,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
+        event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
@@ -598,7 +608,7 @@ export default defineComponent({
           const now = new Date();
 
           // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat('ja-JP', {
+          const japanTime = new Intl.DateTimeFormat(locale, {
             timeZone: 'Asia/Tokyo',
             year: 'numeric',
             month: '2-digit',
@@ -649,7 +659,7 @@ export default defineComponent({
           const now = new Date();
 
           // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat('ja-JP', {
+          const japanTime = new Intl.DateTimeFormat(locale, {
             timeZone: 'Asia/Tokyo',
             year: 'numeric',
             month: '2-digit',
@@ -754,7 +764,7 @@ export default defineComponent({
         });
         if (res && res.data) {
           commitAddNotification(store, {
-            content: '選択したSDSを更新しました。',
+            content: $t(m.updateSuccess),
             color: 'success',
           });
         }
@@ -957,6 +967,8 @@ export default defineComponent({
       handleClickTag,
       handleClickDepartment,
       handleClickStatus,
+      sharedMessages,
+      m,
     };
   },
 });

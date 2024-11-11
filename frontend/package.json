@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",
+    "@firebase/auth": "^1.7.9",
     "@pdftron/pdfjs-express-viewer": "^8.4.0",
     "axios": "^1.7.7",
     "core-js": "^3.38.1",

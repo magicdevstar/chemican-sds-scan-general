@@ -4,13 +4,13 @@
       <v-sheet class="pa-5" rounded="lg">
         <v-card-title class="d-flex justify-start">
           <span class="py-1 rounded accent-font"
-            ><v-icon>mdi-filter</v-icon> フィルター</span
+            ><v-icon>mdi-filter</v-icon> {{ $t(sharedMessages.filter) }}</span
           >
         </v-card-title>
         <v-card-text>
           <v-row>
             <v-col cols="3" class="p-2">
-              <span class="subtitle-2">SDS名</span>
+              <span class="subtitle-2">{{ $t(sharedMessages.sdsName) }}</span>
               <v-text-field
                 :value="formFilterParams.sdsName"
                 class="pt-2 pb-2"
@@ -21,7 +21,9 @@
               />
             </v-col>
             <v-col cols="3" class="p-2">
-              <span class="subtitle-2">製品名</span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.productName)
+              }}</span>
               <v-text-field
                 :value="formFilterParams.productName"
                 class="pt-2 pb-2"
@@ -32,9 +34,13 @@
               />
             </v-col>
             <v-col cols="3" class="p-2">
-              <span class="subtitle-2">SDS改訂日</span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.sdsRevisedAt)
+              }}</span>
               <div class="d-flex pt-2 pb-2" style="height: 48px">
-                <span class="subtitle-2 pt-1">開始</span>
+                <span class="subtitle-2 pt-1">{{
+                  $t(sharedMessages.start)
+                }}</span>
                 <v-dialog
                   ref="dialog"
                   v-model="isOpenRevisedAtStartDatePicker"
@@ -58,19 +64,24 @@
                     :value="formFilterParams.revisedAtStartDate"
                     no-title
                     dense
-                    locale="ja-jp"
+                    :locale="locale"
                     :max="formFilterParams.revisedAtEndDate"
                     @change="handleChangeInput('revisedAtStartDate', $event)"
                   >
                     <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="handleCloseDatePicker"
-                      >OK</v-btn
+                    <v-btn
+                      text
+                      color="primary"
+                      @click="handleCloseDatePicker"
+                      >{{ $t(sharedMessages.ok) }}</v-btn
                     >
                   </v-date-picker>
                 </v-dialog>
               </div>
               <div class="d-flex pt-2 pb-2">
-                <span class="subtitle-2 pt-1">終了</span>
+                <span class="subtitle-2 pt-1">{{
+                  $t(sharedMessages.end)
+                }}</span>
                 <v-dialog
                   ref="dialog"
                   v-model="isOpenRevisedAtEndDatePicker"
@@ -94,22 +105,29 @@
                     :value="formFilterParams.revisedAtEndDate"
                     no-title
                     dense
-                    locale="ja-jp"
+                    :locale="locale"
                     :min="formFilterParams.revisedAtStartDate"
                     @change="handleChangeInput('revisedAtEndDate', $event)"
                   >
                     <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="handleCloseDatePicker"
-                      >OK</v-btn
+                    <v-btn
+                      text
+                      color="primary"
+                      @click="handleCloseDatePicker"
+                      >{{ $t(sharedMessages.ok) }}</v-btn
                     >
                   </v-date-picker>
                 </v-dialog>
               </div>
             </v-col>
             <v-col cols="3" class="p-2">
-              <span class="subtitle-2">PDFアップロード日</span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.pdfUploadDate)
+              }}</span>
               <div class="d-flex pt-2 pb-2" style="height: 48px">
-                <span class="subtitle-2 pt-1">開始</span>
+                <span class="subtitle-2 pt-1">{{
+                  $t(sharedMessages.start)
+                }}</span>
                 <v-dialog
                   ref="dialog1"
                   v-model="isOpenCreatedAtStartDatePicker"
@@ -133,19 +151,24 @@
                     :value="formFilterParams.createdAtStartDate"
                     no-title
                     dense
-                    locale="ja-jp"
+                    :locale="locale"
                     :max="formFilterParams.createdAtEndDate"
                     @change="handleChangeInput('createdAtStartDate', $event)"
                   >
                     <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="handleCloseDatePicker"
-                      >OK</v-btn
+                    <v-btn
+                      text
+                      color="primary"
+                      @click="handleCloseDatePicker"
+                      >{{ $t(sharedMessages.ok) }}</v-btn
                     >
                   </v-date-picker>
                 </v-dialog>
               </div>
               <div class="d-flex pt-2 pb-2" style="height: 48px">
-                <span class="subtitle-2 pt-1">終了</span>
+                <span class="subtitle-2 pt-1">{{
+                  $t(sharedMessages.end)
+                }}</span>
                 <v-dialog
                   ref="dialog1"
                   v-model="isOpenCreatedAtEndDatePicker"
@@ -169,13 +192,16 @@
                     :value="formFilterParams.createdAtEndDate"
                     no-title
                     dense
-                    locale="ja-jp"
+                    :locale="locale"
                     :min="formFilterParams.createdAtStartDate"
                     @change="handleChangeInput('createdAtEndDate', $event)"
                   >
                     <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="handleCloseDatePicker"
-                      >OK</v-btn
+                    <v-btn
+                      text
+                      color="primary"
+                      @click="handleCloseDatePicker"
+                      >{{ $t(sharedMessages.ok) }}</v-btn
                     >
                   </v-date-picker>
                 </v-dialog>
@@ -184,7 +210,7 @@
           </v-row>
           <v-row>
             <v-col cols="3">
-              <span class="subtitle-2"> ステータス</span>
+              <span class="subtitle-2">{{ $t(sharedMessages.status) }}</span>
               <v-select
                 :value="formFilterParams.statusGroupId"
                 :items="statusOptions"
@@ -192,7 +218,6 @@
                 multiple
                 @input="handleChangeInput('statusGroupId', $event)"
               >
-                >
                 <template #selection="{ item }">
                   <v-chip :class="item.state" text-color="white" small>
                     {{ item.value }}
@@ -215,7 +240,9 @@
               </v-select>
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2"> アップロードユーザー</span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.uploadUser)
+              }}</span>
               <v-select
                 :value="formFilterParams.uploadUsers"
                 :items="filteredUserOptions"
@@ -223,7 +250,7 @@
                 item-text="title"
                 multiple
                 hide-details
-                no-data-text="ユーザーが見つかりませんでした。"
+                :no-data-text="$t(m.noUserFound)"
                 @input="handleChangeInput('uploadUsers', $event)"
               >
                 <template #prepend-item>
@@ -239,7 +266,7 @@
               </v-select>
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2"> タグ</span>
+              <span class="subtitle-2">{{ $t(sharedMessages.tag) }}</span>
               <v-select
                 :value="formFilterParams.tagIds"
                 :items="filteredTagOptions"
@@ -247,7 +274,7 @@
                 item-text="title"
                 multiple
                 hide-details
-                no-data-text="タグが見つかりませんでした。"
+                :no-data-text="$t(m.noTagFound)"
                 @input="handleChangeInput('tagIds', $event)"
               >
                 <template #prepend-item>
@@ -263,14 +290,16 @@
               </v-select>
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2"> 部署 </span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.department)
+              }}</span>
               <v-select
                 :value="formFilterParams.departmentUuids"
                 :items="filteredDepartmentOptions"
                 :label="departmentSelectLabel"
                 item-text="title"
                 multiple
-                no-data-text="部署が見つかりませんでした。"
+                :no-data-text="$t(m.noDepartmentFound)"
                 @input="handleChangeInput('departmentUuids', $event)"
               >
                 <template #prepend-item>
@@ -294,7 +323,7 @@
               >
                 <template #label>
                   <div class="grey--text text--darken-4">
-                    同一判定された商品のSDSは最新版のみ表示する
+                    {{ $t(sharedMessages.latestOnly) }}
                   </div>
                 </template>
               </v-checkbox>
@@ -302,8 +331,12 @@
           </v-row>
         </v-card-text>
         <v-card-actions class="justify-end">
-          <v-btn color="cancel" text @click="onClose">閉じる</v-btn>
-          <v-btn color="primary" text @click="onApplyFilter">適用する</v-btn>
+          <v-btn color="cancel" text @click="onClose">{{
+            $t(sharedMessages.close)
+          }}</v-btn>
+          <v-btn color="primary" text @click="onApplyFilter">{{
+            $t(sharedMessages.apply)
+          }}</v-btn>
         </v-card-actions>
       </v-sheet>
     </div>
@@ -311,12 +344,24 @@
 </template>
 
 <script lang="ts" setup>
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
 import {
   UseSdsFilter,
   SdsesFilterParamsKeys,
   SdsesFilterParamsValue,
 } from '@/composables/useSdsFilter';
 import { computed, ref, UnwrapRef } from 'vue';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const locale = i18n.locale;
+
+const m = defineMessages({
+  noUserFound: 'ユーザーが見つかりませんでした。',
+  noTagFound: 'タグが見つかりませんでした。',
+  noDepartmentFound: '部署が見つかりませんでした。',
+});
 
 type Props = {
   onApplyFilter: () => void;
@@ -348,16 +393,24 @@ const searchTagKeyword = ref<string>('');
 const searchDepartmentKeyword = ref<string>('');
 
 const userSelectLabel = computed(() =>
-  props.formFilterParams.uploadUsers.length === 0 ? '選択してください' : ''
+  props.formFilterParams.uploadUsers.length === 0
+    ? $t(sharedMessages.selectPlease)
+    : ''
 );
 const departmentSelectLabel = computed(() =>
-  props.formFilterParams.departmentUuids.length === 0 ? '選択してください' : ''
+  props.formFilterParams.departmentUuids.length === 0
+    ? $t(sharedMessages.selectPlease)
+    : ''
 );
 const tagSelectLabel = computed(() =>
-  props.formFilterParams.tagIds.length === 0 ? '選択してください' : ''
+  props.formFilterParams.tagIds.length === 0
+    ? $t(sharedMessages.selectPlease)
+    : ''
 );
 const statusSelectLabel = computed(() =>
-  props.formFilterParams.statusGroupId.length === 0 ? '選択してください' : ''
+  props.formFilterParams.statusGroupId.length === 0
+    ? $t(sharedMessages.selectPlease)
+    : ''
 );
 
 const handleCloseDatePicker = () => {

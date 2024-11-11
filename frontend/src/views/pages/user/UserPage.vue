@@ -20,7 +20,7 @@
       <v-col cols="12" md="6" lg="4" xl="3">
         <v-row>
           <BaseButtonSubmit
-            text="更新する"
+            :text="$t(sharedMessages.update)"
             :disabled="!isValidForm"
             :is-loading="isLoading"
             @click="updateCurrentUser"
@@ -42,6 +42,7 @@ import {
 import UserProfileEditForm from '@/views/pages/user/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/composables/useUser';
+import sharedMessages from '@/lib/shared-messages';
 
 const isValidForm = ref(false);
 const selectableDepartments = computed(() => readDepartments(store));

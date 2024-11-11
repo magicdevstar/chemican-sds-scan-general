@@ -1,11 +1,15 @@
 <template>
   <div>
-    <a :href="serviceHelpUrl" target="_blank"
-      ><div class="right-menu text-caption">使い方ガイド</div></a
-    >
-    <a :href="contactPageUrl" target="_blank"
-      ><div class="right-menu text-caption">お問い合わせ</div></a
-    >
+    <a :href="serviceHelpUrl" target="_blank">
+      <div class="right-menu text-caption">
+        {{ $t(sharedMessages.usageGuide) }}
+      </div>
+    </a>
+    <a :href="contactPageUrl" target="_blank">
+      <div class="right-menu text-caption">
+        {{ $t(sharedMessages.contactUs) }}
+      </div>
+    </a>
     <div class="right-menu">
       <v-menu offset-y absolute>
         <template #activator="{ attrs, on }">
@@ -39,7 +43,7 @@
                   v-on="{ ...tooltipActivator.on }"
                 >
                   <v-list-item disabled>
-                    <v-list-item-title>{{ page.title }}</v-list-item-title>
+                    <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
                   </v-list-item>
                 </span>
               </template>
@@ -49,7 +53,7 @@
             </v-tooltip>
           </template>
           <v-list-item link @click="$emit('logout')">
-            <v-list-item-title>ログアウト</v-list-item-title>
+            <v-list-item-title>{{ $t(m.logout) }}<</v-list-item-title>
           </v-list-item>
         </v-list>
       </v-menu>
@@ -59,6 +63,17 @@
 
 <script setup lang="ts">
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  logout: 'ログアウト',
+  companyPage: '企業ページ',
+  whitelistIps: 'ホワイトリストIP一覧',
+  departments: '部署一覧',
+  users: 'ユーザー一覧',
+  userPage: 'ユーザーページ',
+});
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
@@ -75,38 +90,38 @@ type Page = {
 };
 const pages: Page[] = [
   {
-    title: '企業ページ',
+    title: m.companyPage,
     to: { name: 'company' },
     exact: true,
     disabled: false,
   },
   {
-    title: 'ホワイトリストIP一覧',
+    title: m.whitelistIps,
     to: { name: 'companyWhitelistIps' },
     exact: true,
     disabled: false,
     requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,
   },
   {
-    title: '部署一覧',
+    title: m.departments,
     to: { name: 'companyDepartments' },
     exact: true,
     disabled: false,
   },
   {
-    title: 'ユーザー一覧',
+    title: m.users,
     to: { name: 'companyUsers' },
     exact: true,
     disabled: false,
   },
   {
-    title: 'ユーザーページ',
+    title: m.userPage,
     to: { name: 'user' },
     exact: true,
     disabled: false,
   },
   {
-    title: 'タグ一覧',
+    title: sharedMessages.tagListLink,
     to: { name: 'companyTags' },
     exact: true,
     disabled: false,

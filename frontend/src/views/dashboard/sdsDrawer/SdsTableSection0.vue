@@ -8,7 +8,7 @@
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
-          <td class="content-item-title col-4">SDS作成日</td>
+          <td class="content-item-title col-4">{{ $t(m.creationDate) }}</td>
           <td v-if="!isEditing">
             <div>{{ !!publishedAt ? formatToDate(publishedAt) : '' }}</div>
           </td>
@@ -16,13 +16,13 @@
             <v-dialog
               ref="dialog"
               v-model="modalPublishedAt"
-              label="SDS作成日"
+              :label="$t(m.creationDate)"
               width="290px"
             >
               <template #activator="{ on, attrs }">
                 <v-text-field
                   :value="publishedAt ? formatToDate(publishedAt) : ''"
-                  label="SDS作成日"
+                  :label="$t(m.creationDate)"
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
@@ -38,13 +38,17 @@
                 @input="updatePublishedAt"
               >
                 <v-spacer></v-spacer>
-                <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
+                <v-btn text color="primary" @click="closeDatePicker">{{
+                  $t(sharedMessages.ok)
+                }}</v-btn>
               </v-date-picker>
             </v-dialog>
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">SDS改訂日</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.sdsRevisedAt) }}
+          </td>
           <td v-if="!isEditing">
             <div>{{ !!revisedAt ? formatToDate(revisedAt) : '' }}</div>
           </td>
@@ -52,13 +56,13 @@
             <v-dialog
               ref="dialog"
               v-model="modalRevisedAt"
-              label="SDS改訂日"
+              :label="$t(sharedMessages.sdsRevisedAt)"
               width="290px"
             >
               <template #activator="{ on, attrs }">
                 <v-text-field
                   :value="revisedAt ? formatToDate(revisedAt) : ''"
-                  label="SDS改訂日"
+                  :label="$t(sharedMessages.sdsRevisedAt)"
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
@@ -74,19 +78,23 @@
                 @input="updateRevisedAt"
               >
                 <v-spacer></v-spacer>
-                <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
+                <v-btn text color="primary" @click="closeDatePicker">{{
+                  $t(sharedMessages.ok)
+                }}</v-btn>
               </v-date-picker>
             </v-dialog>
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">製品情報</td>
+          <td class="content-item-title col-4">
+            {{ $t(m.productInformation) }}
+          </td>
           <td>
             <v-combobox
               :value="selectedItem"
               :items="productFormItems"
               :disabled="!products.length"
-              label="製品名の変更(製品名を入力してください)"
+              :label="$t(sharedMessages.productNameChange)"
               :rules="[hasNoNullTextItem]"
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"
@@ -103,21 +111,21 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          製品を削除しますか
+          {{ $t(sharedMessages.confirmDeleteProduct) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          製品名:
+          {{ $t(sharedMessages.deleteWarning) }}<br />
+          <p>{{ $t(sharedMessages.deleteData) }}</p>
+          {{ $t(sharedMessages.productName) }}:
           {{ products[selectedProductIndex].name }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="gray" text @click="closeDeleteProductModal">
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -125,7 +133,7 @@
             text
             @click="deleteProduct(), closeDeleteProductModal()"
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -140,6 +148,14 @@ import { formatToDate, now } from '@/utils/datetime';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  creationDate: 'SDS作成日',
+  productInformation: '製品情報',
+  productNameChange: '製品名の変更(製品名を入力してください)',
+});
 
 const props = defineProps({
   productFormItems: {

@@ -1,6 +1,6 @@
 <template>
   <v-form ref="form" v-model="isValidForm" @input="updateIsValidForm">
-    <p class="mb-0">パスワード</p>
+    <p class="mb-0">{{ $t(sharedMessages.password) }}</p>
     <v-text-field
       id="password"
       name="password"
@@ -15,7 +15,7 @@
       @input="updatePassword"
       @click:append="showPassword = !showPassword"
     />
-    <p class="mb-0">パスワード(確認用)</p>
+    <p class="mb-0">{{ $t(sharedMessages.passwordConfirmation) }}</p>
     <v-text-field
       id="passwordComfirmation"
       :type="showPasswordConfirmation ? 'text' : 'password'"
@@ -23,7 +23,11 @@
       :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
       :value="passwordComfirmation"
       :rules="[
-        isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
+        isComfirmed(
+          password,
+          passwordComfirmation,
+          $t(sharedMessages.passwordMismatch)
+        ),
       ]"
       :hint="passwordHint"
       outlined
@@ -36,9 +40,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-
 import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
 import { passwordHint } from '@/lib/constant';
+import sharedMessages from '@/lib/shared-messages';
 
 defineProps<{
   password: string;

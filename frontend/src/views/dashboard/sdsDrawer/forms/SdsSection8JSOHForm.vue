@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            label="化学物質名 / Chemical Name"
+            :label="$t(sharedMessages.chemicalName)"
             outlined
             hide-details
             @change="updateMaterialName($event, index)"
@@ -32,7 +32,7 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            label="CAS番号 / CAS Number・CAS RN"
+            :label="$t(sharedMessages.casNumber)"
             outlined
             multiple
             chips
@@ -53,7 +53,7 @@
             width="100%"
             @click="addMaterial"
           >
-            <v-icon> mdi-plus </v-icon>化学物質を追加
+            <v-icon> mdi-plus </v-icon>{{ $t(sharedMessages.addChemical) }}
           </v-btn>
         </v-col>
       </v-row>
@@ -63,7 +63,7 @@
             :readonly="!isEditing"
             :items="section8JSOHCategoryConcentrationList"
             :value="categoryConcentrationId"
-            label="区分 / Class"
+            :label="$t(m.category)"
             outlined
             hide-details
             @change="updateCategoryConcentrationId"
@@ -76,7 +76,7 @@
             :readonly="!isEditing"
             :value="categoryDustId"
             :items="section8JSOHCategoryDustList"
-            label="粉塵の区分 / JSOH Dust Class"
+            :label="$t(m.dustCategory)"
             outlined
             hide-details
             @input="updateCategoryDustId"
@@ -89,7 +89,7 @@
             :readonly="!isEditing"
             :value="categoryDustRespirableId"
             :items="section8JSOHCategoryDustRespirableList"
-            label="吸引性区分"
+            :label="$t(m.respirableCategory)"
             outlined
             hide-details
             @input="updateCategoryDustRespirableId"
@@ -101,7 +101,7 @@
           <v-text-field
             :value="concentration"
             :rules="[isFloatOrNull]"
-            label="ppm"
+            :label="$t(m.ppm)"
             clearable
             outlined
             type="number"
@@ -114,7 +114,7 @@
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            label="mg/m3"
+            :label="$t(m.mgPerM3)"
             clearable
             outlined
             type="number"
@@ -129,7 +129,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            label="その他"
+            :label="$t(sharedMessages.other)"
             outlined
             hide-details
             @input="updateOther"
@@ -143,6 +143,7 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -160,6 +161,15 @@ import {
 } from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  category: '区分 / Class',
+  dustCategory: '粉塵の区分 / JSOH Dust Class',
+  respirableCategory: '吸引性区分',
+  ppm: 'ppm',
+  mgPerM3: 'mg/m3',
+});
 
 const props = defineProps({
   isEditing: {

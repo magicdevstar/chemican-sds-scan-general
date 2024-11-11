@@ -12,7 +12,7 @@
         indeterminate
       ></v-progress-circular>
       {{ notificationContent }}
-      <v-btn text @click="handleClose">閉じる</v-btn>
+      <v-btn text @click="handleClose">{{ $t(sharedMessages.close) }}</v-btn>
     </v-snackbar>
   </div>
 </template>
@@ -23,6 +23,10 @@ import { store } from '@/store/index';
 import { dispatchRemoveNotification } from '@/store/main/actionsMain';
 import { commitRemoveNotification } from '@/store/main/mutations';
 import { AppNotification } from '@/store/main/state';
+import sharedMessages from '@/lib/shared-messages';
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 
 // State
 const show = ref(false);
@@ -54,10 +58,13 @@ const updateNotification = (notification: AppNotification | null): void => {
   snackbarKey.value += 1; // Increment key to force re-render
 };
 
-// Computed properties
-const notificationContent = computed(
-  () => currentNotification.value?.content || ''
-);
+const notificationContent = computed(() => {
+  const content = currentNotification.value?.content;
+  if (typeof content === 'object' && content !== null && 'id' in content) {
+    return $t(content);
+  }
+  return content || '';
+});
 const notificationColor = computed(
   () => currentNotification.value?.color || 'info'
 );

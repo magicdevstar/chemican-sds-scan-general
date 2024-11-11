@@ -8,7 +8,7 @@
             :items="boilingPointList"
             :items-per-page="boilingPointList.length"
             hide-default-footer
-            no-data-text="データが登録されていません"
+            :no-data-text="$t(sharedMessages.noDataText)"
             data-cy="sds_table_section3_admin_section9_data-table"
             class="primary-bg"
           >
@@ -89,7 +89,8 @@
                     width="100%"
                     @click="openNewBoilingPointModal"
                   >
-                    <v-icon> mdi-plus </v-icon>沸点を追加
+                    <v-icon> mdi-plus </v-icon
+                    >{{ $t(sharedMessages.addBoilingPoint) }}
                   </v-btn>
                 </td>
               </tr>
@@ -101,13 +102,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteBoilingPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}
         </v-card-text>
 
         <v-card-actions>
@@ -119,11 +120,11 @@
               closeDeleteBoilingPointModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -131,18 +132,18 @@
     <v-dialog v-if="isEditing" v-model="modalRescueBoilingPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -153,7 +154,7 @@
               closeRescueBoilingPointModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -161,7 +162,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditBoilingPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -182,7 +183,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -194,7 +195,7 @@
               closeEditBoilingPointModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -202,7 +203,7 @@
     <v-dialog v-if="isEditing" v-model="modalNewBoilingPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          沸点のデータを登録してください
+          {{ $t(m.registerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -223,7 +224,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeNewBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -236,7 +237,7 @@
               closeNewBoilingPointModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -247,6 +248,7 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { SdsSection9BoilingPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds';
@@ -254,6 +256,11 @@ import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9BoilingPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9BoilingPointForm.vue';
 import { TemparatureUnitId } from '@/lib/enum';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  registerData: '沸点のデータを登録してください',
+});
 
 const props = defineProps({
   isEditing: {

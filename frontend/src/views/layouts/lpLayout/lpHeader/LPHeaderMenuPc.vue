@@ -2,27 +2,29 @@
   <nav class="navigation">
     <ul class="link-list">
       <li class="link">
-        <router-link :to="{ name: 'top', hash: '' }"> トップ </router-link>
+        <router-link :to="{ name: 'top', hash: '' }">
+          {{ $t(m.top) }}
+        </router-link>
       </li>
       <li class="link">
         <router-link :to="{ name: 'top', hash: '#s03' }">{{
-          $t('header.features')
+          $t(sharedMessages.features)
         }}</router-link>
       </li>
       <li class="link">
         <router-link :to="{ name: 'top', hash: '#s05' }">{{
-          $t('header.pricing')
+          $t(sharedMessages.pricing)
         }}</router-link>
       </li>
       <li class="link">
         <router-link :to="{ name: 'corporate' }">{{
-          $t('header.company')
+          $t(sharedMessages.company)
         }}</router-link>
       </li>
       <ul class="button-wrapper">
         <li v-if="$i18n.locale === 'ja'" class="link">
           <router-link to="/login" class="button button_line">{{
-            $t('header.login')
+            $t(sharedMessages.login)
           }}</router-link>
         </li>
         <!-- 2024/02/17コメントアウト ICCのため -->
@@ -30,20 +32,20 @@
           <v-menu class="change-locale-wrap" offset-y>
             <template v-slot:activator="{ on, attrs }">
               <div class="change-locale-btn" v-bind="attrs" v-on="on">
-                {{ $t('header.language') }}
+                Language
                 <v-icon right>mdi-chevron-down</v-icon>
               </div>
             </template>
 <v-list style="cursor: pointer">
   <v-list-item>
-    <v-list-item-title @click="changeLocale('ja')">{{
-      $t('header.japanese')
-      }}</v-list-item-title>
+    <v-list-item-title @click="changeLocale('ja')">
+      日本語
+      </v-list-item-title>
   </v-list-item>
   <v-list-item>
-    <v-list-item-title @click="changeLocale('en')">{{
-      $t('header.english')
-      }}</v-list-item-title>
+    <v-list-item-title @click="changeLocale('en')">
+      English
+      </v-list-item-title>
   </v-list-item>
 </v-list>
 </v-menu>
@@ -53,14 +55,14 @@
 
           <template v-if="$i18n.locale === 'ja'">
             <router-link to="/signup" class="button">{{
-              $t('header.register')
+              $t(sharedMessages.register)
             }}</router-link>
           </template>
           <!-- その他の言語で表示 -->
 
           <template v-else>
             <router-link to="/en/contact" class="button">{{
-              $t('header.contact')
+              $t(sharedMessages.contactUs)
             }}</router-link>
           </template>
         </li>
@@ -68,6 +70,15 @@
     </ul>
   </nav>
 </template>
+
+<script setup lang="ts">
+import sharedMessages from '@/lib/shared-messages';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  top: 'トップ',
+});
+</script>
 
 <style lang="scss" scoped>
 .navigation {

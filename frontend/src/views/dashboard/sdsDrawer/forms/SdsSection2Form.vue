@@ -12,7 +12,7 @@
             :disabled="!isEditing"
             :value="itemId"
             :rules="[required]"
-            label="物理化学的危険性 / Physical and Chemical Hazards"
+            :label="$t(m.physicalChemicalHazards)"
             outlined
             :items="section2GHSItemList"
             data-cy="sds-table-section2-ghs__general__item"
@@ -26,7 +26,7 @@
             :items="categoryList"
             :value="categoryId"
             class="sds-input"
-            label="区分"
+            :label="$t(m.category)"
             single-line
             outlined
             data-cy="sds-table-section2-ghs__general__classification"
@@ -40,7 +40,7 @@
             :items="hazardList"
             :value="parseSection2HazardList"
             class="sds-input"
-            label="毒性情報"
+            :label="$t(m.toxicityInformation)"
             single-line
             outlined
             multiple
@@ -57,6 +57,7 @@
 
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
+import { defineMessages } from '@/lib/i18n';
 import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { SdsSection2Hazard } from '@/interfaces/model/general/sds';
@@ -68,6 +69,12 @@ import {
 import { required } from '@/lib/rule';
 import { Section2GHSItemId } from '@/lib/enum';
 import { VForm } from 'vuetify/lib/components';
+
+const m = defineMessages({
+  physicalChemicalHazards: '物理化学的危険性 / Physical and Chemical Hazards',
+  category: '区分',
+  toxicityInformation: '毒性情報',
+});
 
 const props = defineProps({
   isEditing: {

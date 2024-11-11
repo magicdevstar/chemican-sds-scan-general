@@ -1,7 +1,7 @@
 <template>
   <div class="d-flex justify-center temporary-main">
     <div class="d-flex flex-column pt-5 col-10">
-      アクセスいただきありがとうございます。10秒後にトップページに移動します。
+      {{ $t(m.thankYouMessage) }}
     </div>
   </div>
 </template>
@@ -9,6 +9,12 @@
 <script setup lang="ts">
 import router from '@/router';
 import { onMounted } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  thankYouMessage:
+    'アクセスいただきありがとうございます。10秒後にトップページに移動します。',
+});
 
 onMounted(async () => {
   // 初回のみ実行

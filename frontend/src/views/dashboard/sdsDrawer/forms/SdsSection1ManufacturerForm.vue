@@ -12,7 +12,7 @@
             :value="name"
             :readonly="!isEditing"
             :rules="[required]"
-            label="社名 / Compnay Name・Company Identification"
+            :label="$t(sharedMessages.companyIdentification)"
             outlined
             class="sds-input"
             @input="updateName"
@@ -20,7 +20,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="address"
-            label="住所 / Address"
+            :label="$t(sharedMessages.address)"
             outlined
             class="sds-input"
             @input="updateAddress"
@@ -28,7 +28,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="email"
-            label="メールアドレス / Email Address"
+            :label="$t(sharedMessages.emailLabel)"
             outlined
             class="sds-input"
             @input="updateEmail"
@@ -40,8 +40,8 @@
             :rules="[requiredSelection, isNumberAndHyphenArray]"
             style="min-height: 0px"
             name="phone"
-            label="連絡先（電話）/ Phone・TEL・Emergency TEL(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
-            hint="連絡先（電話）/ Phone・TEL・Emergency TEL(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
+            :label="$t(sharedMessages.phoneLabel)"
+            :hint="$t(sharedMessages.phoneHint)"
             chips
             outlined
             multiple
@@ -66,6 +66,7 @@ import {
   requiredSelection,
 } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
 
 defineProps({
   isEditing: {

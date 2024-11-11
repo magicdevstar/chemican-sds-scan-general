@@ -4,18 +4,19 @@
       <v-chip label class="status">
         <div v-if="plan === PlanId.FREE">
           <span class="accent-font">{{ plan.text }}</span
-          >を利用中
+          >{{ $t(m.using) }}
         </div>
         <div v-else>
           <span class="accent-font">{{ role }}</span
-          >権限で利用中
+          >{{ $t(m.roleUsing) }}
         </div>
       </v-chip>
       <v-spacer></v-spacer>
       <v-chip label class="status">
-        登録SDS件数
+        {{ $t(m.registeredSdsCount) }}
         <span class="pl-3 accent-font">
-          {{ total }}件（データ化完了 {{ done }}件） / {{ plan.maxUploadText }}
+          {{ total }}{{ $t(sharedMessages.more) }}（{{ $t(m.dataCompleted) }}
+          {{ done }}{{ $t(sharedMessages.more) }}） / {{ plan.maxUploadText }}
         </span>
       </v-chip>
     </div>
@@ -28,6 +29,15 @@ import { dispatchGetCompanySdsesCount } from '@/store/main/actionsMain';
 import { PlanId, RoleId, StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  using: 'を利用中',
+  roleUsing: '権限で利用中',
+  registeredSdsCount: '登録SDS件数',
+  dataCompleted: 'データ化完了',
+});
 
 const total = ref(0);
 const done = ref(0);

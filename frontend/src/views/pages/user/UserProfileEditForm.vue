@@ -10,7 +10,7 @@
         <v-text-field
           :value="lastName"
           :rules="[required, hasNoComma]"
-          label="姓"
+          :label="$t(sharedMessages.lastName)"
           name="lastName"
           type="text"
           outlined
@@ -22,7 +22,7 @@
         <v-text-field
           :value="firstName"
           :rules="[required, hasNoComma]"
-          label="名"
+          :label="$t(sharedMessages.firstName)"
           name="firstName"
           type="text"
           outlined
@@ -34,7 +34,7 @@
         <v-text-field
           :value="middleName"
           :rules="[hasNoComma]"
-          label="ミドルネーム"
+          :label="$t(sharedMessages.middleName)"
           name="middleName"
           type="text"
           outlined
@@ -48,7 +48,7 @@
       :value="email"
       :rules="[required]"
       name="email"
-      label="メールアドレス"
+      :label="$t(sharedMessages.email)"
       type="text"
       outlined
       dense
@@ -58,7 +58,7 @@
     <v-autocomplete
       :items="selectableDepartments"
       :value="departments"
-      label="部署"
+      :label="$t(sharedMessages.department)"
       dense
       outlined
       item-text="name"
@@ -72,7 +72,7 @@
       :value="position"
       :rules="[isPositionName]"
       name="position"
-      label="役職"
+      :label="$t(sharedMessages.position)"
       type="text"
       outlined
       dense
@@ -82,7 +82,7 @@
     <v-text-field
       :value="parsePhone(phone, 'JP')"
       name="phone"
-      label="電話番号"
+      :label="$t(sharedMessages.phone)"
       type="text"
       :rules="[phoneNumber]"
       outlined
@@ -90,21 +90,21 @@
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
-    <p class="mb-1 text-caption">分析結果メールの配信希望</p>
+    <p class="mb-1 text-caption">{{ $t(m.newsletterPreference) }}</p>
     <v-radio-group
       class="mt-0 mb-2"
       row
       :value="isSubscribe ? 'subscribe' : 'unsubscribe'"
       @change="updateIsSubscribe"
     >
-      <v-radio label="配信する" value="subscribe"></v-radio>
-      <v-radio label="配信しない" value="unsubscribe"></v-radio>
+      <v-radio :label="$t(m.subscribe)" value="subscribe"></v-radio>
+      <v-radio :label="$t(m.unsubscribe)" value="unsubscribe"></v-radio>
     </v-radio-group>
 
     <v-text-field
       :value="RoleId.fromRoleId(role.id).text"
       name="role"
-      label="権限"
+      :label="$t(sharedMessages.role)"
       type="text"
       outlined
       dense
@@ -116,11 +116,19 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 import { Department } from '@/interfaces/model/general/department';
 import { Role } from '@/interfaces/api/general/user';
 import { RoleId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  newsletterPreference: '分析結果メールの配信希望',
+  subscribe: '配信する',
+  unsubscribe: '配信しない',
+});
 
 defineProps<{
   firstName: string;

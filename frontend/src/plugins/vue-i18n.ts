@@ -1,5 +1,5 @@
-import en from '@/locales/en.json';
-import ja from '@/locales/ja.json';
+import en from '@/locales/en-US.json';
+import ja from '@/locales/ja-JP.json';
 import { store } from '@/store/index';
 import Vue from 'vue';
 import VueI18n from 'vue-i18n';
@@ -7,6 +7,10 @@ import VueI18n from 'vue-i18n';
 Vue.use(VueI18n);
 
 const messages = {
+  'en-US': en,
+  'ja-JP': ja,
+  // Fallback, in case only the language code is passed
+  // to avoid warnings (please always use the full locale).
   en,
   ja,
 };

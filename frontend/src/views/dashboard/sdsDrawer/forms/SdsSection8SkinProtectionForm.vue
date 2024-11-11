@@ -6,8 +6,8 @@
       :rules="[hasNoNullText, required]"
       :readonly="!isEditing"
       name="skinProtection"
-      label="皮膚の保護具"
-      hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+      :label="$t(sharedMessages.skinProtectionLabel)"
+      :hint="$t(sharedMessages.selectionHint)"
       @change="updateSkinProtection"
     />
   </v-form>
@@ -20,6 +20,7 @@ import { skinProtectionList } from '@/lib/formItem';
 import { required, hasNoNullText } from '@/lib/rule';
 import { FormItem } from '@/interfaces/lib/model';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
 
 defineProps({
   skinProtection: {

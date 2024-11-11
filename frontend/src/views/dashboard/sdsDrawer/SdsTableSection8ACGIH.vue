@@ -5,7 +5,7 @@
       :items="acgihs"
       :items-per-page="acgihs.length || 1"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
       <template #item.materialName="{ item }">
@@ -126,7 +126,8 @@
               width="100%"
               @click="openAddACGIHModal"
             >
-              <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addExposureLimit) }}
             </v-btn>
           </td>
         </tr>
@@ -135,13 +136,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteACGIH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -153,11 +154,11 @@
               closeDeleteACGIHModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteACGIHModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -165,18 +166,18 @@
     <v-dialog v-if="modalRescueACGIH" v-model="modalRescueACGIH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第8章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueACGIHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -187,7 +188,7 @@
               closeRescueACGIHModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -195,7 +196,7 @@
     <v-dialog v-if="isEditing" v-model="modalAddACGIH" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          暴露限界値に追加するデータを入力してください
+          {{ $t(m.addDataTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -219,7 +220,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddACGIHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -232,7 +233,7 @@
               closeAddACGIHModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -240,7 +241,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditACGIH" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -264,7 +265,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditACGIHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -276,7 +277,7 @@
               editACGIH();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -295,6 +296,13 @@ import { NewSdsSection8ACGIH } from '@/lib/constructor/model/general/sds';
 import SdsSection8ACGIHForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8ACGIHForm.vue';
 import { section8ACGIHCateoryList } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
+
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  addDataTitle: '暴露限界値に追加するデータを入力してください',
+});
 
 const props = defineProps({
   isEditing: {

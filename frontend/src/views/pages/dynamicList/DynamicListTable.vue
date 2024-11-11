@@ -16,7 +16,7 @@
       :server-items-length="total"
       :loading="isLoading"
       :footer-props="footerProps"
-      no-data-text="該当するデータがありません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
@@ -90,7 +90,9 @@
             }"
           >
             <div class="font-bold d-flex flex-row align-start">
-              <div v-if="item.is_new" class="new-label">NEW</div>
+              <div v-if="item.is_new" class="new-label">
+                {{ $t(m.newLabel) }}
+              </div>
               <div style="color: black">
                 {{ item.name }}
               </div>
@@ -111,7 +113,7 @@
               class="primary--text text-caption"
               :style="{ lineHeight: '16px' }"
             >
-              新規追加
+              {{ $t(sharedMessages.newAddition) }}
               <br />
               ({{ item.new_sds_count }})
             </div>
@@ -146,19 +148,19 @@
           >
             <div>{{ formatToDate(item.updated_at) }}</div>
             <div>
-              <v-chip v-if="!item.is_query_ready" class="chip" outlined small
-                >作成中</v-chip
-              >
+              <v-chip v-if="!item.is_query_ready" class="chip" outlined small>{{
+                $t(m.creating)
+              }}</v-chip>
               <v-chip
                 v-else-if="item.suspended_at !== null"
                 class="chip"
                 color="error"
                 small
-                >更新中止</v-chip
+                >{{ $t(sharedMessages.updateSuspended) }}</v-chip
               >
-              <v-chip v-else color="primary" class="chip" small
-                >作成済み</v-chip
-              >
+              <v-chip v-else color="primary" class="chip" small>{{
+                $t(m.created)
+              }}</v-chip>
             </div>
           </td>
           <td
@@ -175,13 +177,13 @@
               paddingBottom: '20px !important',
             }"
           >
-            {{ getFullName(item.created_user, 'ケミカン運営') }}
+            {{ getFullName(item.created_user, $t(sharedMessages.defaultUser)) }}
           </td>
         </tr>
       </template>
       <template #footer.page-text>
         <v-select
-          label="ページ選択"
+          :label="$t(sharedMessages.pageSelect)"
           :items="pageSelectItems"
           :value="page"
           @input="updatePage"
@@ -192,6 +194,7 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
 import { FormItem } from '@/interfaces/lib/model';
 import { PropType, computed, ref, onMounted, watch } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
@@ -202,6 +205,16 @@ import CheckListFilterPanel from '@/views/pages/dynamicList/CheckListFilterPanel
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { SortState } from '@/composables/useSds';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  newLabel: 'NEW',
+  creating: '作成中',
+  created: '作成済み',
+});
 
 export interface DynamicList {
   name: string;
@@ -345,27 +358,41 @@ const fetchItems = () => {
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   {
-    text: 'リスト名',
+    text: $t(m.listName),
     sortable: false,
     value: 'name',
     width: '200px',
   },
-  { text: '対象SDS', value: 'total', sortable: false, width: '65px' },
-  { text: '概要', value: 'description', sortable: false, width: '400px' },
+  { text: $t(m.targetSDS), value: 'total', sortable: false, width: '65px' },
   {
-    text: '抽出条件更新日',
+    text: $t(m.overview),
     value: 'description',
     sortable: false,
-    width: '120px',
+    width: '400px',
   },
-  { text: '最終更新日', value: 'updated_at', sortable: false, width: '100px' },
-  { text: '作成日', value: 'created_at', sortable: false, width: '100px' },
-  { text: '作成者', value: 'created_user', sortable: false, width: '90px' },
+  {
+    text: $t(m.lastUpdate),
+    value: 'updated_at',
+    sortable: false,
+    width: '100px',
+  },
+  {
+    text: $t(m.creationDate),
+    value: 'created_at',
+    sortable: false,
+    width: '100px',
+  },
+  {
+    text: $t(m.creator),
+    value: 'created_user',
+    sortable: false,
+    width: '90px',
+  },
 ];
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
-  'items-per-page-text': '行/ページ:',
+  'items-per-page-text': $t(sharedMessages.itemsPerPageText),
 };
 
 const navigate = (id) => {

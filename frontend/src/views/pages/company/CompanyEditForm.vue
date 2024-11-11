@@ -6,7 +6,7 @@
       :rules="[required]"
       prepend-icon="domain"
       name="name"
-      label="企業名"
+      :label="$t(sharedMessages.companyName)"
       type="text"
       @input="updateName"
     />
@@ -16,7 +16,7 @@
       :value="parsePhone(phone, 'JP')"
       prepend-icon="call"
       name="phone"
-      label="連絡先"
+      :label="$t(m.contactNumber)"
       type="text"
       :rules="[phoneNumber]"
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
@@ -25,7 +25,7 @@
     <v-text-field
       v-if="planId > PlanId.FREE.value"
       :value="formatSubscribedAt"
-      label="契約日"
+      :label="$t(m.subscriptionDate)"
       prepend-inner-icon="mdi-calendar"
       disabled
     />
@@ -33,7 +33,7 @@
     <v-text-field
       v-if="planId > PlanId.FREE.value"
       :value="formatRenewedAt"
-      label="契約更新日"
+      :label="$t(m.renewalDate)"
       prepend-inner-icon="mdi-calendar"
       disabled
     />
@@ -43,10 +43,18 @@
 <script setup lang="ts">
 import { formatToDateTime } from '@/utils/datetime';
 import { computed } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { PlanId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { phoneNumber, required } from '@/lib/rule';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  contactNumber: '連絡先',
+  subscriptionDate: '契約日',
+  renewalDate: '契約更新日',
+});
 
 const props = defineProps<{
   name: string;

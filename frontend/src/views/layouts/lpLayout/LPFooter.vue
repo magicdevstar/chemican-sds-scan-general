@@ -4,7 +4,7 @@
       <div class="main-content">
         <div class="about-company">
           <router-link to="/" class="logo">
-            <template v-if="$i18n.locale === 'ja'">
+            <template v-if="$i18n.locale.startsWith('ja')">
               <img
                 src="/img/top/logo_white.min.svg"
                 alt="ケミカン - SDSを正確にデータ化"
@@ -23,93 +23,102 @@
             </template>
           </router-link>
           <p class="description">
-            {{ $t('footer.aboutChemican1') }}
+            {{ $t(m.aboutChemican1) }}
             <br />
-            {{ $t('footer.aboutChemican2') }}
+            {{ $t(m.aboutChemican2) }}
           </p>
         </div>
         <div class="link-list">
           <ul class="link-wrapper">
             <li class="link">
               <router-link to="/">
-                {{ $t('footer.about') }}
+                {{ $t(m.about) }}
               </router-link>
             </li>
             <li class="link">
               <router-link :to="{ name: 'top', hash: '#s03' }">
-                {{ $t('footer.features') }}
+                {{ $t(sharedMessages.features) }}
               </router-link>
             </li>
             <li class="link">
               <router-link :to="{ name: 'top', hash: '#s05' }">
-                {{ $t('footer.pricing') }}
+                {{ $t(m.pricing) }}
               </router-link>
             </li>
           </ul>
-          <ul v-if="$i18n.locale === 'ja'" class="link-wrapper">
+          <ul v-if="$i18n.locale.startsWith('ja')" class="link-wrapper">
             <li class="link">
               <router-link to="/signup">
-                {{ $t('footer.freeTrial') }}
+                {{ $t(sharedMessages.freeTrial) }}
               </router-link>
             </li>
             <li class="link">
               <router-link to="/inquiry">
-                {{ $t('footer.downloadMaterials') }}
+                {{ $t(m.downloadMaterials) }}
               </router-link>
             </li>
             <li class="link">
               <router-link to="/login">
-                {{ $t('footer.login') }}
+                {{ $t(sharedMessages.login) }}
               </router-link>
             </li>
           </ul>
           <ul class="link-wrapper">
             <li class="link">
               <router-link :to="{ name: 'corporate' }">
-                {{ $t('footer.company') }}
+                {{ $t(sharedMessages.company) }}
               </router-link>
             </li>
-            <li v-if="$i18n.locale === 'ja'" class="link">
+            <li v-if="$i18n.locale.startsWith('ja')" class="link">
               <a
                 href="https://support.chemican.com/hc/ja/requests/new"
                 target="_blank"
               >
-                {{ $t('footer.contact') }}
+                {{ $t(sharedMessages.contactUs) }}
               </a>
             </li>
             <!--
               <li v-else class="link">
                 <router-link to="/en/contact">
-                  {{$t('footer.contact')}}
+                  {{$t(sharedMessages.contactUs)}}
                 </router-link>
               </li>
             -->
           </ul>
         </div>
       </div>
-      <p class="copy-right">{{ $t('footer.copyright') }}</p>
+      <p class="copy-right">{{ $t(m.copyright) }}</p>
     </div>
     <div class="bg-circle circle-1"></div>
   </footer>
 </template>
 
-<script>
-export default {
-  data() {
-    return {
-      isNotTop: false,
-    };
-  },
-  watch: {
-    '$route.path': function (newPath) {
-      this.isNotTop = newPath !== '/' && newPath !== '/corporate';
-    },
-  },
-  created() {
-    this.isNotTop =
-      this.$route.path !== '/' && this.$route.path !== '/corporate';
-  },
+<script setup lang="ts">
+import { ref, watch, onMounted, getCurrentInstance } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  aboutChemican1: '化学物質管理の第一歩はSDS管理から、',
+  aboutChemican2: 'ケミカンならSDSを正確にデータ化できます',
+  about: 'ケミカンとは',
+  pricing: '料金',
+  downloadMaterials: '資料ダウンロード',
+  copyright: 'Chemican, Inc. All Rights Reserved',
+  altLogoEn: 'Chemical - Accurate SDS Data',
+});
+
+const isNotTop = ref(false);
+const { proxy } = getCurrentInstance();
+
+const updateIsNotTop = () => {
+  isNotTop.value =
+    proxy.$route.path !== '/' && proxy.$route.path !== '/corporate';
 };
+
+watch(() => proxy.$route.path, updateIsNotTop);
+
+onMounted(updateIsNotTop);
 </script>
 
 <style lang="scss" scoped>

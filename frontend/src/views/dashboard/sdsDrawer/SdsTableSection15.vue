@@ -9,21 +9,26 @@
             <v-data-table
               outlined
               :headers="[
-                { text: '法令', value: 'law', width: '30%', sortable: false },
                 {
-                  text: '細則',
+                  text: $t(sharedMessages.law),
+                  value: 'law',
+                  width: '30%',
+                  sortable: false,
+                },
+                {
+                  text: $t(m.regulations),
                   value: 'regulations',
                   width: '30%',
                   sortable: false,
                 },
                 {
-                  text: 'フラグ (該当/非該当)',
+                  text: $t(m.flag),
                   value: 'flag',
                   width: '10%',
                   sortable: false,
                 },
                 {
-                  text: '該当する記述',
+                  text: $t(m.description),
                   value: 'text',
                   width: '20%',
                   sortable: false,
@@ -35,7 +40,7 @@
               class="elevation-1"
               :items-per-page="section15.length"
               hide-default-footer
-              no-data-text="データが登録されていません"
+              :no-data-text="$t(sharedMessages.noDataText)"
             >
               <template #item.law="{ item }">
                 <div v-if="item.law_id">
@@ -60,10 +65,12 @@
                 </div>
               </template>
               <template #item.flag="{ item }">
-                <v-chip v-if="item.applicable" color="primary" label
-                  >該当</v-chip
-                >
-                <v-chip v-else color="error" label>非該当</v-chip>
+                <v-chip v-if="item.applicable" color="primary" label>
+                  {{ $t(sharedMessages.match) }}
+                </v-chip>
+                <v-chip v-else color="error" label>
+                  {{ $t(sharedMessages.noMatch) }}
+                </v-chip>
               </template>
               <template #item.text="{ item }">
                 {{ item.text }}
@@ -129,7 +136,7 @@
               openAddSection15Modal();
             "
           >
-            <v-icon>mdi-plus</v-icon>該当する法令を追加
+            <v-icon>mdi-plus</v-icon>{{ $t(m.addLaw) }}
           </v-btn>
         </v-expansion-panel-content>
       </v-expansion-panel>
@@ -143,12 +150,11 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第15章のデータを削除しますか
+          {{ $t(sharedMessages.deleteConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text>
-          「削除する」をクリックすると、データに削除フラグが付与されます。<br />
-          付与された削除フラグは、画面上部の「保存」をクリックすることでデータベースに反映されます。<br />
+          {{ $t(sharedMessages.deleteInstruction) }}
         </v-card-text>
         <v-card-actions>
           <v-btn
@@ -159,12 +165,12 @@
               closeDeleteSection15Modal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="cancel" text @click="closeDeleteSection15Modal()"
-            >戻る</v-btn
-          >
+          <v-btn color="cancel" text @click="closeDeleteSection15Modal()">
+            {{ $t(sharedMessages.back) }}
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -175,16 +181,16 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第15章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.removeDeleteFlagInstruction) }}
         </v-card-text>
         <v-card-actions>
-          <v-btn color="cancel" text @click="closeRescueSection15Modal()"
-            >戻る</v-btn
-          >
+          <v-btn color="cancel" text @click="closeRescueSection15Modal()">
+            {{ $t(sharedMessages.back) }}
+          </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             color="primary"
@@ -194,7 +200,7 @@
               closeRescueSection15Modal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -206,7 +212,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
         <v-divider></v-divider>
         <SdsSection15Form
@@ -230,7 +236,7 @@
               clearNewSection15Form();
             "
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -243,7 +249,7 @@
               clearNewSection15Form();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -251,7 +257,7 @@
     <v-dialog v-if="isEditing && modalAddSection15" v-model="modalAddSection15">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          法令の入力を行なってください
+          {{ $t(m.addPrompt) }}
         </v-card-title>
         <v-divider></v-divider>
         <template v-if="isEditing">
@@ -276,7 +282,7 @@
               clearNewSection15Form();
             "
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -289,7 +295,7 @@
               clearNewSection15Form();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -312,6 +318,22 @@ import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { LawId, RegulationId } from '@/lib/enum';
 import SdsSection15Form from '@/views/dashboard/sdsDrawer/forms/SdsSection15Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  regulations: '細則',
+  flag: 'フラグ (該当/非該当)',
+  description: '該当する記述',
+  addLaw: '該当する法令を追加',
+  deleteConfirmation: '第15章のデータを削除しますか',
+  deleteInstruction:
+    '「削除する」をクリックすると、データに削除フラグが付与されます。<br />付与された削除フラグは、画面上部の「保存」をクリックすることでデータベースに反映されます。<br />',
+  rescueConfirmation: '第15章のデータの削除フラグを外しますか',
+  rescueInstruction:
+    '「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />',
+  addPrompt: '法令の入力を行なってください',
+});
 
 const props = defineProps({
   isEditing: {

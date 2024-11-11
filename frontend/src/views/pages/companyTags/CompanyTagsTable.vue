@@ -2,7 +2,7 @@
   <v-simple-table class="table-content">
     <thead>
       <tr>
-        <th class="text-left">タグ名</th>
+        <th class="text-left">{{ $t(sharedMessages.tagName) }}</th>
         <th class="text-left"></th>
       </tr>
     </thead>
@@ -45,12 +45,12 @@
                       <v-icon>mdi-square-edit-outline</v-icon>
                     </v-btn>
                   </template>
-                  <span>このタグを編集します。</span>
+                  <span>{{ $t(m.editTag) }}</span>
                 </v-tooltip>
               </template>
               <v-card>
                 <v-card-title class="text-h5 lighten-2">
-                  タグを更新する
+                  {{ $t(sharedMessages.updateTag) }}
                 </v-card-title>
                 <v-divider></v-divider>
                 <v-card-text>
@@ -69,11 +69,11 @@
                   <v-text-field
                     v-model="editTagName"
                     :rules="[required]"
-                    label="タグ名"
+                    :label="$t(sharedMessages.tagName)"
                     type="text"
                   />
                   <div>
-                    <span>カラー</span>
+                    <span>{{ $t(sharedMessages.color) }}</span>
                     <v-row>
                       <v-col
                         v-for="(color, cIndex) in colors"
@@ -92,7 +92,7 @@
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn color="cancel" text @click="closeUpdateDialog(index)">
-                    キャンセル
+                    {{ $t(sharedMessages.cancel) }}
                   </v-btn>
                   <v-btn
                     color="primary"
@@ -100,7 +100,7 @@
                     :disabled="!editTagName"
                     @click="submitUpdate(tag.id, index)"
                   >
-                    更新する
+                    {{ $t(sharedMessages.update) }}
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -129,26 +129,28 @@
                       <v-icon>mdi-delete</v-icon>
                     </v-btn>
                   </template>
-                  <span>このタグを削除します</span>
+                  <span>{{ $t(sharedMessages.deleteTag) }}</span>
                 </v-tooltip>
               </template>
 
               <v-card>
                 <v-card-title class="text-h5 lighten-2">
-                  タグを削除しますか?
+                  {{ $t(m.confirmDeleteTag) }}
                 </v-card-title>
-                <v-card-text> この操作は取り消すことができません </v-card-text>
+                <v-card-text>
+                  {{ $t(sharedMessages.operationIrreversible) }}
+                </v-card-text>
                 <v-card-actions>
                   <v-btn
                     color="error"
                     text
                     @click="() => deleteCompanyTag(tag.id)"
                   >
-                    削除する
+                    {{ $t(sharedMessages.delete) }}
                   </v-btn>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" text @click="closeDeleteDialog(index)">
-                    キャンセル
+                    {{ $t(sharedMessages.cancel) }}
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -163,9 +165,18 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { required } from '@/lib/rule';
+import { defineMessages } from '@/lib/i18n';
 
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  editTag: 'このタグを編集します。',
+  updateTag: 'タグを更新する',
+  deleteTag: 'このタグを削除します',
+  confirmDeleteTag: 'タグを削除しますか?',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 

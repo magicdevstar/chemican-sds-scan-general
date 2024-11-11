@@ -4,10 +4,10 @@
       <thead>
         <tr>
           <th class="text-left"></th>
-          <th class="text-left">ファイル名</th>
-          <th class="text-left">サイズ</th>
-          <th class="text-left">タグ</th>
-          <th class="text-left">Tags</th>
+          <th class="text-left">{{ $t(m.fileName) }}</th>
+          <th class="text-left">{{ $t(m.size) }}</th>
+          <th class="text-left">{{ $t(m.tag) }}</th>
+          <th class="text-left">{{ $t(m.tags) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -39,6 +39,14 @@
 import { PropType } from 'vue';
 import { formatByteToMB } from '@/lib/formatter';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  fileName: 'ファイル名',
+  size: 'サイズ',
+  tag: 'タグ',
+  tags: 'Tags',
+});
 
 export interface UploadFile {
   lastModified: number;

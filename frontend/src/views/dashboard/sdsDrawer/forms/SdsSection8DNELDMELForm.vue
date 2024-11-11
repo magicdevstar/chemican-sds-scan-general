@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            label="化学物質名 / Chemical Name"
+            :label="$t(sharedMessages.chemicalName)"
             outlined
             hide-details
             @change="updateMaterialName($event, index)"
@@ -32,7 +32,7 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            label="CAS番号 / CAS Number・CAS RN"
+            :label="$t(sharedMessages.casNumber)"
             outlined
             multiple
             chips
@@ -53,7 +53,7 @@
             width="100%"
             @click="addMaterial"
           >
-            <v-icon> mdi-plus </v-icon>化学物質を追加
+            <v-icon>mdi-plus</v-icon>{{ $t(sharedMessages.addChemical) }}
           </v-btn>
         </v-col>
       </v-row>
@@ -63,7 +63,7 @@
             :readonly="!isEditing"
             :value="categoryUserId"
             :items="section8DNELDMELCateoryUserList"
-            label="対象者 / DNEL/DMEL Concerned"
+            :label="$t(m.concerned)"
             outlined
             hide-details
             @input="updateCategoryUserId"
@@ -76,7 +76,7 @@
             :readonly="!isEditing"
             :value="categoryTermId"
             :items="section8DNELDMELCateoryTermList"
-            label="期間 / DNEL/DMEL Term"
+            :label="$t(m.term)"
             outlined
             hide-details
             @input="updateCategoryTermId"
@@ -89,7 +89,7 @@
             :readonly="!isEditing"
             :value="categoryDustRouteId"
             :items="section8DNELDMELCateoryDustRouteList"
-            label="経路 / DNEL/DMEL Path"
+            :label="$t(m.path)"
             outlined
             hide-details
             @input="updateCategoryDustRouteId"
@@ -103,9 +103,9 @@
             :value="categoryMeasurementId"
             :readonly="!isEditing"
             name="categoryMeasurement"
-            label="計測区分 / DNEL/DMEL Measurement"
+            :label="$t(m.measurement)"
             type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             hide-details
             @input="updateCategoryMeasurementId"
@@ -145,7 +145,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            label="その他"
+            :label="$t(sharedMessages.other)"
             outlined
             class="sds-input"
             @input="updateOther"
@@ -159,6 +159,7 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -177,6 +178,14 @@ import {
 } from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  concerned: '対象者 / DNEL/DMEL Concerned',
+  term: '期間 / DNEL/DMEL Term',
+  path: '経路 / DNEL/DMEL Path',
+  measurement: '計測区分 / DNEL/DMEL Measurement',
+});
 
 const props = defineProps({
   isEditing: {

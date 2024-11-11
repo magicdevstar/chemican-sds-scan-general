@@ -5,7 +5,7 @@
       :items="jsohs"
       :items-per-page="jsohs.length || 1"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
       <template #item.materialName="{ item }">
@@ -149,7 +149,8 @@
               width="100%"
               @click="openAddJSOHModal"
             >
-              <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addExposureLimit) }}
             </v-btn>
           </td>
         </tr>
@@ -158,13 +159,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteJSOH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -176,11 +177,11 @@
               closeDeleteJSOHModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteJSOHModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -189,18 +190,18 @@
     <v-dialog v-if="modalRescueJSOH" v-model="modalRescueJSOH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第8章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueJSOHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -211,7 +212,7 @@
               closeRescueJSOHModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -220,7 +221,7 @@
     <v-dialog v-if="isEditing" v-model="modalAddJSOH" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          追加する暴露限界値を入力してください
+          {{ $t(sharedMessages.enterExposureLimit) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -247,7 +248,9 @@
           :material-list.sync="newSection8JSOH.material_list"
         />
         <v-card-actions>
-          <v-btn color="cancel" text @click="closeAddJSOHModal()"> 戻る </v-btn>
+          <v-btn color="cancel" text @click="closeAddJSOHModal()">
+            {{ $t(sharedMessages.back) }}
+          </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             color="primary"
@@ -259,7 +262,7 @@
               clearNewJSOH();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -268,7 +271,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditJSOH" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -298,7 +301,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditJSOHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -310,7 +313,7 @@
               editJSOH();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -321,7 +324,6 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { onMounted, PropType, ref, reactive } from 'vue';
-
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct, SdsSection8JSOH } from '@/interfaces/model/general/sds';
 import { NewSdsSection8JSOH } from '@/lib/constructor/model/general/sds';
@@ -332,6 +334,7 @@ import {
   section8JSOHCategoryDustRespirableList,
 } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps({
   isEditing: {

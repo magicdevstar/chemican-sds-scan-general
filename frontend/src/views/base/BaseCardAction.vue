@@ -7,10 +7,12 @@
       :disabled="!valid"
       @click="postDelete"
     >
-      実行する
+      {{ $t(sharedMessages.execute) }}
     </v-btn>
     <v-spacer />
-    <v-btn color="cancel" text @click="deactivate"> キャンセル </v-btn>
+    <v-btn color="cancel" text @click="deactivate">
+      {{ $t(sharedMessages.cancel) }}
+    </v-btn>
     <v-btn
       v-if="isSubmittable"
       color="primary"
@@ -18,12 +20,14 @@
       :disabled="!valid"
       @click="submit"
     >
-      実行する
+      {{ $t(sharedMessages.execute) }}
     </v-btn>
   </v-card-actions>
 </template>
 
 <script setup lang="ts">
+import sharedMessages from '@/lib/shared-messages';
+
 defineProps({
   isSubmittable: {
     type: Boolean,

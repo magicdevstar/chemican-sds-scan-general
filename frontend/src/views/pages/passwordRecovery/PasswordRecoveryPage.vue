@@ -3,7 +3,7 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
-          <BaseFormCard header="パスワード再発行">
+          <BaseFormCard :header="$t(m.passwordRecoveryTitle)">
             <template #content>
               <v-card-text>
                 <PasswordRecoveryForm
@@ -16,7 +16,7 @@
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2 mb-2"
-                  text="パスワードを再発行"
+                  :text="$t(m.reissuePassword)"
                   :disabled="!isValidForm"
                   :is-loading="isLoading"
                   @click="submit"
@@ -32,12 +32,18 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { store } from '@/store/index';
 import { dispatchPasswordRecovery } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import PasswordRecoveryForm from '@/views/pages/passwordRecovery/PasswordRecoveryForm.vue';
+
+const m = defineMessages({
+  passwordRecoveryTitle: 'パスワード再発行',
+  reissuePassword: 'パスワードを再発行',
+});
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);

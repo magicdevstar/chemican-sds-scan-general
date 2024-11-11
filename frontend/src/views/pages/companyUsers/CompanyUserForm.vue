@@ -9,7 +9,7 @@
       v-model="localUserForm.email"
       :rules="[required]"
       name="email"
-      label="メールアドレス"
+      :label="$t(sharedMessages.email)"
       type="text"
       outlined
       dense
@@ -22,7 +22,7 @@
         <v-text-field
           v-model="localUserForm.lastName"
           :rules="[required, hasNoComma]"
-          label="姓"
+          :label="$t(sharedMessages.lastName)"
           name="lastName"
           type="text"
           outlined
@@ -33,7 +33,7 @@
         <v-text-field
           v-model="localUserForm.firstName"
           :rules="[required, hasNoComma]"
-          label="名"
+          :label="$t(sharedMessages.firstName)"
           name="firstName"
           type="text"
           outlined
@@ -44,7 +44,7 @@
         <v-text-field
           v-model="localUserForm.middleName"
           :rules="[hasNoComma]"
-          label="ミドルネーム"
+          :label="$t(sharedMessages.middleName)"
           name="middleName"
           type="text"
           outlined
@@ -56,7 +56,7 @@
     <v-autocomplete
       v-model="localUserForm.departments"
       :items="selectableDepartments"
-      label="部署"
+      :label="$t(sharedMessages.department)"
       dense
       outlined
       item-text="name"
@@ -69,7 +69,7 @@
       v-model="localUserForm.position"
       :rules="[isPositionName]"
       name="position"
-      label="役職"
+      :label="$t(sharedMessages.position)"
       type="text"
       outlined
       dense
@@ -78,7 +78,7 @@
     <v-text-field
       :value="parsePhone(localUserForm.phone, 'JP')"
       name="phone"
-      label="電話番号"
+      :label="$t(sharedMessages.phone)"
       type="text"
       :rules="[phoneNumber]"
       outlined
@@ -103,7 +103,7 @@
               :items="roleList"
               :rules="[required]"
               name="roleId"
-              label="権限"
+              :label="$t(sharedMessages.role)"
               outlined
               dense
               :disabled="
@@ -127,7 +127,7 @@
             <v-icon class="mr-1" color="primary" dark small>
               mdi-information-outline
             </v-icon>
-            選択中の権限詳細を確認
+            {{ $t(m.checkSelectedRoleDetails) }}
           </span>
         </template>
         <div>
@@ -212,6 +212,12 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  checkSelectedRoleDetails: '選択中の権限詳細を確認',
+});
 
 const props = defineProps<{
   isEdit?: boolean;

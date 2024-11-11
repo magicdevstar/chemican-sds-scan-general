@@ -2,7 +2,7 @@
   <div>
     <div v-if="step === 2" class="d-flex">
       <div class="select-area">
-        <div class="mb-6">対象法令 / 細則を選択してください</div>
+        <div class="mb-6">{{ $t(m.selectLawRegulation) }}</div>
         <v-autocomplete
           v-model="lawRegulationIds"
           :rules="[requiredSelection]"
@@ -12,7 +12,7 @@
           dense
           label=""
           multiple
-          placeholder="該当法令なし"
+          :placeholder="$t(sharedMessages.noLawRegulation)"
           clearable
         />
       </div>
@@ -28,7 +28,7 @@
         </svg>
       </div>
       <div v-if="lawRegulationIds.length > 0" class="checkbox-area">
-        <div class="mb-6">詳細条件を選択してください</div>
+        <div class="mb-6">{{ $t(m.selectDetailedConditions) }}</div>
         <div>
           <v-checkbox
             v-if="includesShowSection3Cas(lawRegulationIds)"
@@ -61,41 +61,43 @@
     </div>
     <div v-if="step === 3">
       <div class="input-area">
-        <div class="mb-6">タイトルと概要を記入してください</div>
+        <div class="mb-6">{{ $t(m.enterTitleAndDescription) }}</div>
         <div>
-          <div class="black--text font-weight-bold font-size-12">タイトル</div>
+          <div class="black--text font-weight-bold font-size-12">
+            {{ $t(m.title) }}
+          </div>
           <v-text-field
             v-model="title"
             :rules="[required]"
             outlined
             dense
             background-color="#F5F5F5"
-            placeholder="タイトルを入力..."
+            :placeholder="$t(m.enterTitle)"
           >
           </v-text-field>
         </div>
         <div>
-          <div class="black--text font-weight-bold font-size-12">概要</div>
+          <div class="black--text font-weight-bold font-size-12">
+            {{ $t(sharedMessages.summary) }}
+          </div>
           <v-textarea
             v-model="description"
             :rules="[required]"
             outlined
             dense
             background-color="#F5F5F5"
-            placeholder="概要を入力..."
+            :placeholder="$t(m.enterDescription)"
           >
           </v-textarea>
         </div>
       </div>
     </div>
     <div v-if="step === 4">
-      <div class="mb-6">
-        「実行する」をクリックすると、以下の項目でチェックリストを作成します。
-      </div>
+      <div class="mb-6">{{ $t(m.clickToCreateChecklist) }}</div>
       <div class="d-flex mb-6">
         <div class="law-regulation-area">
           <div class="black--text font-weight-bold font-size-12">
-            対象法令 / 細則
+            {{ $t(sharedMessages.targetLawRegulation) }}
           </div>
           <div class="law-regulation-list">
             <ul class="px-1">
@@ -109,7 +111,9 @@
           </div>
         </div>
         <div class="extraction-target-area">
-          <div class="black--text font-weight-bold font-size-12">詳細条件</div>
+          <div class="black--text font-weight-bold font-size-12">
+            {{ $t(m.detailedConditions) }}
+          </div>
           <div>
             <ul class="px-1">
               <li v-for="target in extractionTargets" :key="target">
@@ -120,12 +124,14 @@
         </div>
       </div>
       <div class="mb-6">
-        <div class="black--text font-weight-bold font-size-12">タイトル</div>
+        <div class="black--text font-weight-bold font-size-12">
+          {{ $t(m.title) }}
+        </div>
         <div>{{ title }}</div>
       </div>
       <div class="mb-6">
         <div class="text-subtitle-1 black--text font-weight-bold font-size-12">
-          概要
+          {{ $t(sharedMessages.summary) }}
         </div>
         <div class="description">{{ description }}</div>
       </div>
@@ -137,6 +143,20 @@
 import { ref, watch } from 'vue';
 import { required, requiredSelection } from '@/lib/rule';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  selectLawRegulation: '対象法令 / 細則を選択してください',
+  selectDetailedConditions: '詳細条件を選択してください',
+  enterTitleAndDescription: 'タイトルと概要を記入してください',
+  title: 'タイトル',
+  enterTitle: 'タイトルを入力...',
+  enterDescription: '概要を入力...',
+  clickToCreateChecklist:
+    '「実行する」をクリックすると、以下の項目でチェックリストを作成します。',
+  detailedConditions: '詳細条件',
+});
 
 export type LawsAndRegulationsForm = {
   lawRegulationIds: string[];

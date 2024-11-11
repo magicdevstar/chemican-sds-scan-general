@@ -8,7 +8,7 @@
         >
           <img
             src="/img/top/logo.min.svg"
-            alt="ケミカン - SDSを正確にデータ化"
+            :alt="$t(sharedMessages.logoAlt)"
             width="150"
             height="44"
           />
@@ -16,7 +16,7 @@
         <router-link v-else :to="{ name: 'sdsList' }">
           <img
             src="/img/top/logo.min.svg"
-            alt="ケミカン - SDSを正確にデータ化"
+            :alt="$t(sharedMessages.logoAlt)"
             width="150"
             height="44"
           />
@@ -26,15 +26,17 @@
         <v-tab
           :to="{ name: 'sdsUpload' }"
           :disabled="!hasPermission(P.SDS_UPLOAD)"
-          >SDS登録</v-tab
+          >{{ $t(m.sdsUpload) }}</v-tab
         >
-        <v-tab :to="{ name: 'sdsList' }" exact>SDS一覧</v-tab>
+        <v-tab :to="{ name: 'sdsList' }" exact>{{ $t(m.sdsList) }}</v-tab>
         <v-tab
           :to="{ name: 'sdsDynamicList', exact: false }"
           :disabled="!hasPermission(P.CHECK_LIST_READ)"
-          >チェックリスト</v-tab
+          >{{ $t(sharedMessages.checklist) }}</v-tab
         >
-        <v-tab class="v-tab-end" :to="{ name: 'sdsError' }">要確認SDS</v-tab>
+        <v-tab class="v-tab-end" :to="{ name: 'sdsError' }">{{
+          $t(m.sdsError)
+        }}</v-tab>
       </v-tabs>
     </div>
 
@@ -47,6 +49,14 @@
 <script setup lang="ts">
 import DashboardMenu from '@/views/layouts/dashboardLayout/DashboardMenu.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
+const m = defineMessages({
+  sdsUpload: 'SDS登録',
+  sdsList: 'SDS一覧',
+  sdsError: '要確認SDS',
+});
 </script>

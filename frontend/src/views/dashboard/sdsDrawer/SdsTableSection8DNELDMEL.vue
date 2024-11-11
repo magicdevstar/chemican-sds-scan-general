@@ -5,7 +5,7 @@
       :items="dnelDmels"
       :items-per-page="dnelDmels.length || 1"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
       <template #item.materialName="{ item }">
@@ -160,7 +160,8 @@
               width="100%"
               @click="openAddDNELDMELModal"
             >
-              <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addExposureLimit) }}
             </v-btn>
           </td>
         </tr>
@@ -169,13 +170,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteDNELDMEL" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -187,11 +188,11 @@
               closeDeleteDNELDMELModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteDNELDMELModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -203,18 +204,18 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第8章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlag) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueDNELDMELModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -225,7 +226,7 @@
               closeRescueDNELDMELModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -233,7 +234,7 @@
     <v-dialog v-if="isEditing" v-model="modalAddDNELDMEL" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          追加する暴露限界値を入力してください
+          {{ $t(sharedMessages.enterExposureLimit) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -264,7 +265,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddDNELDMELModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -277,7 +278,7 @@
               closeAddDNELDMELModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -285,7 +286,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditDNELDMEL" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -320,7 +321,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditDNELDMELModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -332,7 +333,7 @@
               closeEditDNELDMELModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -359,6 +360,8 @@ import {
   section8DNELDMELCateoryUserList,
 } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
+
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps({
   isEditing: {

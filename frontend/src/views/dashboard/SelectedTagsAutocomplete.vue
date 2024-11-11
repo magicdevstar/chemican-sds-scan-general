@@ -18,7 +18,7 @@
         hide-details
         dense
         outlined
-        label="タグを検索"
+        :label="$t(m.searchTags)"
         prepend-inner-icon="mdi-magnify"
         multiple
         return-object
@@ -38,9 +38,11 @@
       </v-autocomplete>
 
       <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-        登録されているタグがありません。<br />
-        タグの登録は、<a :href="tagListUrl" target="_blank">タグー覧</a
-        >&nbsp;&nbsp;から行うことができます。
+        {{ $t(m.noTagsMessage) }}<br />
+        {{ $t(m.registerTagsMessage) }}
+        <a :href="tagListUrl" target="_blank">{{
+          $t(sharedMessages.tagListLink)
+        }}</a>
       </p>
     </v-card>
   </v-menu>
@@ -51,6 +53,14 @@ import { onBeforeMount, ref, watch } from 'vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  searchTags: 'タグを検索',
+  noTagsMessage: '登録されているタグがありません。',
+  registerTagsMessage: 'タグの登録は、',
+});
 
 interface CustomTag extends Tag {
   selected?: boolean;

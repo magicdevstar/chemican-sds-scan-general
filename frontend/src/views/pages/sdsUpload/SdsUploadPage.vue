@@ -17,7 +17,9 @@
         <div
           class="d-flex flex-row align-center text-center pdf-display-selector"
         >
-          <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
+          <v-subheader class="text-no-wrap">{{
+            $t(sharedMessages.pdfDisplay)
+          }}</v-subheader>
           <v-select
             v-model="selectedPdfDisplayOption"
             class="custom-form-item overflow-visible"
@@ -44,25 +46,25 @@
             <v-card-text>
               <div class="text-body1 text-left my-2">
                 <v-icon large color="black">mdi-information</v-icon>
-                SDS登録時の注意事項
+                {{ $t(m.sdsUploadNotice) }}
               </div>
               <ul>
                 <li>
-                  ファイル形式はPDF(.pdf)です。Excel, Word, PNG, ZIP,
-                  docx等のファイル形式は正常に登録できません。
+                  {{ $t(m.fileFormatNotice) }}
                 </li>
                 <li>
-                  アップロードできるファイル容量は、1ファイルあたり最大10MBです。超過するとアップロードできません。
+                  {{ $t(m.fileSizeNotice) }}
                 </li>
                 <li>
-                  パスワードで保護されたPDFファイルは解析することができません。
-                  パスワード保護を解除した上でアップロードしてください。
+                  {{ $t(m.passwordProtectedNotice) }}
                 </li>
-                <li>PDFは複数件まとめて(上限50件まで)アップロードできます。</li>
+                <li>{{ $t(m.multiplePdfNotice) }}</li>
               </ul>
               <div class="text-h5 text-left my-5">
-                詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a
-                >をご確認ください。
+                {{ $t(m.detailGuide) }}
+                <a :href="helpPageUrl" target="_blank">{{
+                  $t(sharedMessages.usageGuide)
+                }}</a>
               </div>
             </v-card-text>
           </v-card>
@@ -71,11 +73,11 @@
             v-if="!files.length"
             class="text-body1 text-left font-weight-bold mt-4"
           >
-            PDFをアップロード
+            {{ $t(m.uploadPdf) }}
           </div>
           <div v-if="!files.length" class="text-body1 text-left my-2">
             <v-icon color="black">mdi-alert</v-icon>
-            PDFは複数件まとめてアップロードできます。
+            {{ $t(m.multiplePdfUploadNotice) }}
           </div>
           <v-card
             v-if="!files.length"
@@ -99,16 +101,16 @@
             <v-card-text>
               <div class="text-body1 text-center my-2">
                 <v-icon large color="primary">mdi-file-document-outline</v-icon>
-                ここにドラッグ&ドロップ
+                {{ $t(m.dragDropHere) }}
               </div>
 
-              <div class="text-body1 text-center my-2">または</div>
+              <div class="text-body1 text-center my-2">{{ $t(m.or) }}</div>
 
               <div class="text-body1 text-center my-2">
                 <v-icon large color="primary"
                   >mdi-arrow-up-circle-outline</v-icon
                 >
-                ファイルを選択してアップロード
+                {{ $t(m.selectFileToUpload) }}
               </div>
             </v-card-text>
           </v-card>
@@ -116,10 +118,10 @@
             v-if="files.length"
             class="text-body1 text-left font-weight-bold mt-4"
           >
-            登録するSDS
+            {{ $t(m.registerSds) }}
           </div>
           <div v-if="files.length" class="text-body1 text-left my-2">
-            下記ファイルをアップロードしてよろしいですか？
+            {{ $t(m.confirmFilesToUpload) }}
           </div>
           <UploadFileTable
             v-if="files.length"
@@ -129,7 +131,9 @@
             @removeTag="removeTag"
           />
           <div v-if="files.length">
-            <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
+            <div class="text-body1 text-left my-2">
+              {{ $t(m.totalFiles, { count: files.length }) }}
+            </div>
             <div class="form my-4">
               <v-form ref="form" v-model="isValidForm">
                 <v-autocomplete
@@ -137,7 +141,7 @@
                   :rules="[]"
                   :items="selectableDepartments"
                   :value="selectedDepartments"
-                  label="担当部署"
+                  :label="$t(sharedMessages.department)"
                   dense
                   outlined
                   item-text="name"
@@ -149,9 +153,9 @@
                 ></v-autocomplete>
               </v-form>
               <div class="caution">
-                <p>SDSに登録できるのは、自分が所属している部署のみです。</p>
+                <p>{{ $t(m.departmentRestrictionNotice) }}</p>
                 <p>
-                  登録したい部署が選択できない場合は、ユーザーページから、自分が所属している部署を追加してください。
+                  {{ $t(m.departmentSelectionGuide) }}
                 </p>
               </div>
             </div>
@@ -159,7 +163,7 @@
               <BaseButtonOutlined
                 style="width: 150px"
                 class="mr-2"
-                text="キャンセル"
+                :text="$t(sharedMessages.cancel)"
                 :is-loading="isUploading"
                 data-cy="upload-button-cancel"
                 @click="reset"
@@ -168,7 +172,7 @@
               <BaseButtonSubmit
                 style="width: 150px"
                 class=""
-                text="登録"
+                :text="$t(m.register)"
                 :is-loading="isUploading"
                 data-cy="upload-button"
                 :disabled="!isValidForm"
@@ -177,7 +181,9 @@
             </div>
           </div>
           <div v-if="isUploading" class="text-body1 text-left my-2">
-            {{ uploaded }} / {{ files.length }}件のファイルアップロード中
+            {{
+              $t(m.uploadingFiles, { uploaded: uploaded, total: files.length })
+            }}
           </div>
         </div>
 
@@ -201,13 +207,13 @@
       <v-dialog :value="uploadDialog" width="550">
         <v-card>
           <v-card-title class="text-h5 lighten-2">
-            （エラー）ファイルをご確認ください
+            {{ $t(m.errorCheckFiles) }}
           </v-card-title>
 
           <v-card-text>
             <p>
-              アップロードできるファイル容量は、1ファイルあたり最大10MBです。
-              <br />アップロードできるファイル数の上限は50件までです。
+              {{ $t(m.fileSizeLimitNotice) }}
+              <br />{{ $t(m.fileCountLimitNotice) }}
             </p>
           </v-card-text>
 
@@ -215,8 +221,12 @@
 
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="cancel" text @click="closeUploadDialog">
-              キャンセル
+            <v-btn
+              :color="$t(sharedMessages.cancel)"
+              text
+              @click="closeUploadDialog"
+            >
+              {{ $t(sharedMessages.cancel) }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -226,6 +236,8 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_FILE_SIZE } from '@/lib/constant';
@@ -258,8 +270,41 @@ import PdfjsWorkerUrl from 'file-loader?esModule=false&name=[name].[contenthash]
 const PdfjsWorker = () => {
   return new Worker(PdfjsWorkerUrl);
 };
+import sharedMessages from '@/lib/shared-messages';
 
 pdfjsLib.GlobalWorkerOptions.workerPort = new PdfjsWorker();
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  sdsUploadNotice: 'SDS登録時の注意事項',
+  fileFormatNotice:
+    'ファイル形式はPDF(.pdf)です。Excel, Word, PNG, ZIP, docx等のファイル形式は正常に登録できません。',
+  fileSizeNotice:
+    'アップロードできるファイル容量は、1ファイルあたり最大10MBです。超過するとアップロードできません。',
+  passwordProtectedNotice:
+    'パスワードで保護されたPDFファイルは解析することができません。パスワード保護を解除した上でアップロードしてください。',
+  multiplePdfNotice: 'PDFは複数件まとめて(上限50件まで)アップロードできます。',
+  detailGuide: '詳細は',
+  uploadPdf: 'PDFをアップロード',
+  multiplePdfUploadNotice: 'PDFは複数件まとめてアップロードできます。',
+  dragDropHere: 'ここにドラッグ&ドロップ',
+  or: 'または',
+  selectFileToUpload: 'ファイルを選択してアップロード',
+  registerSds: '登録するSDS',
+  confirmFilesToUpload: '下記ファイルをアップロードしてよろしいですか？',
+  totalFiles: '全{count}件',
+  departmentRestrictionNotice:
+    'SDSに登録できるのは、自分が所属している部署のみです。',
+  departmentSelectionGuide:
+    '登録したい部署が選択できない場合は、ユーザーページから、自分が所属している部署を追加してください。',
+  register: '登録',
+  uploadingFiles: '{uploaded} / {total}件のファイルアップロード中',
+  errorCheckFiles: '（エラー）ファイルをご確認ください',
+  fileSizeLimitNotice:
+    'アップロードできるファイル容量は、1ファイルあたり最大10MBです。',
+  fileCountLimitNotice: 'アップロードできるファイル数の上限は50件までです。',
+});
 
 const { companyDepartments, getCompanyDepartments, ownDepartments } =
   useDepartmentComposable();
@@ -449,27 +494,22 @@ const selectFile = async (e: Event): Promise<void> => {
   }
 
   let res = targetFiles.filter((file: FileWithTag) => {
-    // アップロードバイト上限
     if (file.size > MAX_FILE_SIZE) return showUploadDialog();
     return file.size <= MAX_FILE_SIZE;
   });
 
-  //  アップロード数上限
   if (res.length > 50) return showUploadDialog();
   res = res.filter((file: FileWithTag) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
 
-  // PDFが暗号化されているかどうかを確認する
   alertVisible.value = false;
   alertMessages.value = [];
   for (const file of res) {
     try {
       const isEncrypted = await isPDFEncrypted(file);
       if (isEncrypted) {
-        alertMessages.value.push(
-          `${file.name} はパスワードで保護されています。`
-        );
+        alertMessages.value.push(`${file.name} ${$t(m.passwordProtected)}`);
       }
     } catch (error) {
       console.error(`Failed to check ${file.name}`, error);
@@ -548,8 +588,7 @@ const createFiles = async () => {
     });
 
     commitAddNotification(store, {
-      content:
-        'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+      content: $t(m.uploadAccepted),
       color: 'success',
     });
 

@@ -7,7 +7,7 @@
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
-    <BaseFormCard header="ユーザー情報を変更">
+    <BaseFormCard :header="$(m.userInformationChange)">
       <template #content>
         <v-card-text class="mt-2">
           <CompanyUserForm
@@ -31,7 +31,7 @@
             :loading="isLoading"
             @click="handleCancelClick"
           >
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-btn
             color="primary"
@@ -39,7 +39,7 @@
             :loading="isLoading"
             @click="handleUpdateClick"
           >
-            更新する
+            {{ $t(sharedMessages.update) }}
           </v-btn>
         </v-card-actions>
       </template>
@@ -57,6 +57,12 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import CompanyUserForm from '@/views/pages/companyUsers/CompanyUserForm.vue';
 import { CompanyUserFormData, useUserComposable } from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  userInformationChange: 'ユーザー情報を変更',
+});
 
 const { updateUser } = useUserComposable();
 

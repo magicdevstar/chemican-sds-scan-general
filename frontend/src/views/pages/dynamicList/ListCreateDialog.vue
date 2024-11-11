@@ -13,7 +13,7 @@
             <v-form ref="formRef" v-model="isValidForm">
               <div v-if="current.mode === ''">
                 <div class="mb-6">
-                  チェックリストの作成モードを選択してください
+                  {{ $t(m.selectMode) }}
                 </div>
                 <div class="button-area">
                   <v-btn
@@ -25,7 +25,7 @@
                     @click="handleCreateByLawsAndRegulationsClick"
                   >
                     <v-icon left>mdi-plus</v-icon>
-                    法令から作成する
+                    {{ $t(sharedMessages.createFromLaws) }}
                   </v-btn>
                   <v-btn
                     class="flex-grow-1 custom-form-item"
@@ -34,7 +34,7 @@
                     @click="handleCreateByMaterialsClick"
                   >
                     <v-icon left>mdi-plus</v-icon>
-                    物質から作成する
+                    {{ $t(sharedMessages.createFromMaterials) }}
                   </v-btn>
                 </div>
                 <div v-if="hasSubscription" class="request-area">
@@ -43,18 +43,19 @@
                     class="request-button"
                     @click="handleCreateByRequestsClick"
                   >
-                    対象法令がない、または細かい条件をケミカンに依頼する
+                    {{ $t(m.requestChemican) }}
                   </button>
                 </div>
                 <div v-else class="red--text mt-8">
                   <p>
-                    ※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。
+                    {{ $t(m.paidPlanInfo) }}
                   </p>
                   <p class="mb-0">
-                    ※有料プランへのアップグレードは<a
+                    {{ $t(m.upgradeInfo)
+                    }}<a
                       href="https://support.chemican.com/hc/ja/requests/new"
                       target="_blank"
-                      >こちら</a
+                      >{{ $t(m.here) }}</a
                     >
                   </p>
                 </div>
@@ -92,7 +93,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -101,7 +102,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -113,7 +114,7 @@
               :loading="isLoading"
               @click="handleNextStepClick"
             >
-              次へ進む
+              {{ $t(m.next) }}
             </v-btn>
           </v-card-actions>
           <v-card-actions v-else-if="current.step === 3">
@@ -123,7 +124,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -132,7 +133,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -145,7 +146,7 @@
               :loading="isLoading"
               @click="handleNextStepClick"
             >
-              作成する
+              {{ $t(sharedMessages.create) }}
             </v-btn>
           </v-card-actions>
           <v-card-actions v-else-if="current.step === 4">
@@ -155,7 +156,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -164,7 +165,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -173,7 +174,7 @@
               :loading="isLoading"
               @click="handleSubmitByLawsAndRegulations"
             >
-              実行する
+              {{ $t(sharedMessages.execute) }}
             </v-btn>
           </v-card-actions>
         </template>
@@ -186,7 +187,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -195,7 +196,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -205,7 +206,7 @@
               :loading="isLoading"
               @click="handleNextStepClick"
             >
-              ケミカンへ依頼を送信する
+              {{ $t(m.sendToChemican) }}
             </v-btn>
           </v-card-actions>
           <v-card-actions v-if="current.step === 3">
@@ -215,7 +216,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -224,7 +225,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -232,7 +233,7 @@
               text
               :loading="isLoading"
               @click="handleSubmitByRequests"
-              >実行する</v-btn
+              >{{ $t(sharedMessages.execute) }}</v-btn
             >
           </v-card-actions>
         </template>
@@ -261,6 +262,24 @@ import {
 } from '@/store/main/actionsMain';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  selectMode: 'チェックリストの作成モードを選択してください',
+  createFromLaws: '法令から作成する',
+  createFromMaterials: '物質から作成する',
+  requestChemican: '対象法令がない、または細かい条件をケミカンに依頼する',
+  paidPlanInfo:
+    '※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。',
+  upgradeInfo: '※有料プランへのアップグレードは',
+  here: 'こちら',
+  next: '次へ進む',
+  sendToChemican: 'ケミカンへ依頼を送信する',
+});
 
 const props = defineProps<{
   value: boolean;
@@ -310,11 +329,11 @@ const { getLawText, getLawRegulationText, getRegulationText } =
 
 const dialogTitle = computed(() => {
   if (current.value.mode === '') {
-    return '作成モードの選択';
+    return $t(m.selectMode);
   }
   if (current.value.mode === 'byLawsAndRegulations') {
     if (current.value.step === 1) {
-      return '法令から作成する';
+      return $t(sharedMessages.createFromLaws);
     }
     if (current.value.step === 2) {
       return '対象法令 / 細則の選択';
@@ -328,7 +347,7 @@ const dialogTitle = computed(() => {
   }
 
   if (current.value.mode === 'byMaterials') {
-    return '物質から作成する';
+    return $t(sharedMessages.createFromMaterials);
   }
   if (current.value.mode === 'byRequests') {
     if (current.value.step === 2) {

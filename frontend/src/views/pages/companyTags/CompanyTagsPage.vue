@@ -16,15 +16,17 @@
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
               >
                 <v-icon left>mdi-plus</v-icon>
-                タグを追加する
+                {{ $t(m.addTag) }}
               </v-btn>
             </template>
-            <span>タグ名の追加</span>
+            <span>{{ $t(m.addTagName) }}</span>
           </v-tooltip>
         </template>
 
         <v-card>
-          <v-card-title class="text-h5 lighten-2"> タグ名の追加 </v-card-title>
+          <v-card-title class="text-h5 lighten-2">
+            {{ $t(m.addTagName) }}
+          </v-card-title>
           <v-card-text>
             <CompanyTagForm
               :form-data.sync="newTagForm"
@@ -37,7 +39,7 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="cancel" text @click="dialog = false">
-              キャンセル
+              {{ $t(sharedMessages.cancel) }}
             </v-btn>
             <v-btn
               color="primary"
@@ -45,7 +47,7 @@
               :disabled="!newTagForm.name"
               @click="createCompanyTag"
             >
-              作成する
+              {{ $t(sharedMessages.create) }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -68,6 +70,13 @@ import CompanyTagForm from '@/views/pages/companyTags/CompanyTagForm.vue';
 import CompanyTagsTable from '@/views/pages/companyTags/CompanyTagsTable.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useTagComposable } from '@/composables/useTag';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  addTag: 'タグを追加する',
+  addTagName: 'タグ名の追加',
+});
 
 const {
   dialog,

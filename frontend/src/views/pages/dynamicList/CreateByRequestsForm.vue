@@ -1,11 +1,11 @@
 <template>
   <div v-if="step === 2">
-    <div>依頼内容を記入してください</div>
+    <div>{{ $t(m.enterRequestDetails) }}</div>
     <div class="mb-6 red--text text--accent-2">
-      ※ケミカンへ依頼する場合、5営業日〜15営業日のお時間いただく場合がございます
+      {{ $t(m.requestWarning) }}
     </div>
     <div class="mb-2 black--text font-weight-bold font-size-12">
-      企業名：{{ company.name }}
+      {{ $t(sharedMessages.companyName) }}：{{ company.name }}
     </div>
     <div>
       <div class="half-width">
@@ -17,12 +17,12 @@
           dense
           label=""
           multiple
-          placeholder="該当法令なし"
+          :placeholder="$t(sharedMessages.noLawRegulation)"
           clearable
         />
       </div>
       <div class="black--text font-weight-bold font-size-12">
-        説明（作成したいリストの詳細を記載してください）
+        {{ $t(m.descriptionLabel) }}
       </div>
       <div>
         <v-textarea
@@ -31,7 +31,7 @@
           outlined
           dense
           background-color="#F5F5F5"
-          placeholder="説明を入力..."
+          :placeholder="$t(m.enterDescription)"
           @input="emit('update:form', { description })"
         >
         </v-textarea>
@@ -40,15 +40,17 @@
   </div>
   <div v-else-if="step === 3">
     <div class="mb-6">
-      「実行する」をクリックすると、以下の項目でケミカンにチェクリストの依頼をします。
+      {{ $t(m.clickToRequestChecklist) }}
     </div>
     <div class="mb-6">
-      <div class="black--text font-weight-bold font-weight-12">会社名</div>
+      <div class="black--text font-weight-bold font-weight-12">
+        {{ $t(sharedMessages.companyName) }}
+      </div>
       <div class="description">{{ company.name }}</div>
     </div>
     <div class="mb-6">
       <div class="black--text font-weight-bold font-weight-12">
-        対象法令 / 細則
+        {{ $t(sharedMessages.targetLawRegulation) }}
       </div>
       <div class="law-regulation-list">
         <ul class="px-1">
@@ -62,7 +64,9 @@
       </div>
     </div>
     <div class="mb-6">
-      <div class="black--text font-weight-bold font-weight-12">説明</div>
+      <div class="black--text font-weight-bold font-weight-12">
+        {{ $t(m.descriptionLabel) }}
+      </div>
       <div class="description">{{ description }}</div>
     </div>
   </div>
@@ -73,6 +77,18 @@ import { ref, watch } from 'vue';
 import { Company } from '@/interfaces/vuex/company';
 import { required } from '@/lib/rule';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  enterRequestDetails: '依頼内容を記入してください',
+  requestWarning:
+    '※ケミカンへ依頼する場合、5営業日〜15営業日のお時間いただく場合がございます',
+  descriptionLabel: '説明（作成したいリストの詳細を記載してください）',
+  enterDescription: '説明を入力...',
+  clickToRequestChecklist:
+    '「実行する」をクリックすると、以下の項目でケミカンにチェクリストの依頼をします。',
+});
 
 export type RequestsForm = {
   lawRegulationIds: string[];

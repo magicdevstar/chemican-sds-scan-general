@@ -3,19 +3,21 @@
     <v-simple-table class="table-content">
       <thead>
         <tr>
-          <th class="text-left">氏名</th>
-          <th class="text-left">Email</th>
-          <th class="text-left">部署</th>
-          <th class="text-left">役職</th>
-          <th class="text-left">電話番号</th>
-          <th class="text-left">権限</th>
-          <th class="text-left">作成日</th>
+          <th class="text-left">{{ $t(sharedMessages.fullName) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.email) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.department) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.position) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.phone) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.role) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th class="text-left"></th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="users.length === 0">
-          <td colspan="8" class="text-center">該当するデータがありません</td>
+          <td colspan="8" class="text-center">
+            {{ $t(sharedMessages.noDataText) }}
+          </td>
         </tr>
         <tr
           v-for="user in users"
@@ -30,7 +32,7 @@
                   mdi-account-check
                 </v-icon>
               </template>
-              <span>アクティベート済みのユーザー</span>
+              <span>{{ $t(m.activatedUser) }}</span>
             </v-tooltip>
             <v-tooltip v-else bottom>
               <template #activator="{ on, attrs }">
@@ -38,7 +40,7 @@
                   mdi-alert
                 </v-icon>
               </template>
-              <span>アカウント登録完了が必要です</span>
+              <span>{{ $t(m.activationNeeded) }}</span>
             </v-tooltip>
 
             {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
@@ -67,7 +69,7 @@
                     <v-icon>mdi-account-sync</v-icon>
                   </v-btn>
                 </template>
-                <span>このユーザーにアカウント登録完了メールを再送信する</span>
+                <span>{{ $t(m.resendActivationEmail) }}</span>
               </v-tooltip>
               <v-tooltip bottom>
                 <template #activator="tooltipActivator">
@@ -85,7 +87,7 @@
                     <v-icon>mdi-delete</v-icon>
                   </v-btn>
                 </template>
-                <span>このユーザーを削除</span>
+                <span>{{ $t(m.deleteUser) }}</span>
               </v-tooltip>
             </div>
           </td>
@@ -114,6 +116,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { formatToDate } from '@/utils/datetime';
+import { defineMessages } from '@/lib/i18n';
+
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
@@ -125,6 +129,14 @@ import UserUpdateDialog from '@/views/pages/companyUsers/UserUpdateDialog.vue';
 import UserDeleteDialog from '@/views/pages/companyUsers/UserDeleteDialog.vue';
 import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivationDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  activatedUser: 'アクティベート済みのユーザー',
+  activationNeeded: 'アカウント登録完了が必要です',
+  resendActivationEmail: 'このユーザーにアカウント登録完了メールを再送信する',
+  deleteUser: 'このユーザーを削除',
+});
 
 defineProps<{
   users: User[];

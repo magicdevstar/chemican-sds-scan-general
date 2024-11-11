@@ -16,7 +16,7 @@
     >
       <template #[`header.name`]="{ header }">
         <span class="action-icon" @click="emits('toggleSort', header.value)">
-          {{ header.text }}
+          {{ $t(sharedMessages.pdfName) }}
           <v-icon v-if="sortState.name === 'asc'" small>mdi-arrow-up</v-icon>
           <v-icon v-if="sortState.name === 'desc'" small>mdi-arrow-down</v-icon>
           <v-icon v-if="sortState.name === 'none'" small
@@ -42,7 +42,7 @@
 
       <template #[`header.updated_at`]="{ header }">
         <span class="action-icon" @click="emits('toggleSort', header.value)">
-          {{ header.text }}
+          {{ $t(sharedMessages.checklistAddDate) }}
           <v-icon v-if="sortState.updated_at === 'asc'" small
             >mdi-arrow-up</v-icon
           >
@@ -104,7 +104,7 @@
               mdi-file-document-remove-outline
             </v-icon>
           </template>
-          <span>ユーザー側で削除済みのSDS</span>
+          <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
       <template #[`item.uuid`]="{ item }">
@@ -125,7 +125,7 @@
           class="date-orber-chip mx-1"
           x-small
         >
-          +{{ item.sds_products.length - 3 }}件
+          +{{ item.sds_products.length - 3 }}{{ $t(sharedMessages.more) }}
         </v-chip>
       </template>
       <template #[`item.revised_at`]="{ item }">
@@ -143,9 +143,9 @@
         <div>
           {{ formatToDate(item.upload_at) }}
         </div>
-        <v-chip v-if="item.is_new_sds" color="primary" class="chip" small
-          >新規SDS</v-chip
-        >
+        <v-chip v-if="item.is_new_sds" color="primary" class="chip" small>{{
+          $t(sharedMessages.newSds)
+        }}</v-chip>
       </template>
       <template #[`item.updated_at`]="{ item }">
         <div>
@@ -156,7 +156,7 @@
             text-color="white"
             class="chip"
             small
-            >新規追加</v-chip
+            >{{ $t(sharedMessages.newAddition) }}</v-chip
           >
         </div>
       </template>
@@ -170,11 +170,11 @@
                 {{ item.created_user.first_name }}
               </span>
             </template>
-            <span
-              >部署:
+            <span>
+              {{ $t(sharedMessages.departments) }}:
               {{
                 getJoinedDepartmentName(item.created_user?.departments) ||
-                'なし'
+                $t(sharedMessages.none)
               }}</span
             >
           </v-tooltip>
@@ -218,6 +218,14 @@ import { formatToDate, fromISO } from '@/utils/datetime';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Department } from '@/interfaces/model/general/department';
 import TagChip from '@/components/TagChip.vue';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = {
+  overageWarning: '5年以上経過しています',
+};
 
 const props = defineProps({
   safetyDataSheets: {
@@ -303,7 +311,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'PDF名',
+    text: $t(sharedMessages.pdfName),
     value: 'name',
     sortable: false,
     width: '200px',
@@ -311,7 +319,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '製品名',
+    text: $t(sharedMessages.sdsRevisedAt),
     value: 'uuid',
     sortable: false,
     width: '280px',
@@ -319,7 +327,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'メモ',
+    text: $t(sharedMessages.deletedSdsWarning),
     value: 'note',
     sortable: false,
     width: '100px',
@@ -327,7 +335,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '要因',
+    text: $t(sharedMessages.more),
     value: 'cause',
     sortable: false,
     width: '200px',
@@ -335,7 +343,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'SDS改訂日',
+    text: $t(sharedMessages.sdsRevisedAt),
     value: 'revised_at',
     sortable: false,
     width: '140px',
@@ -343,7 +351,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'PDFアップロード日',
+    text: $t(sharedMessages.pdfUploadDate),
     value: 'created_at',
     sortable: false,
     width: '160px',
@@ -351,7 +359,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'チェックリスト追加日',
+    text: $t(sharedMessages.checklistAddDate),
     value: 'updated_at',
     sortable: false,
     width: '180px',
@@ -359,7 +367,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'アップロードユーザー',
+    text: $t(sharedMessages.departments),
     value: 'created_user',
     sortable: false,
     width: '155px',
@@ -367,7 +375,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '担当部署',
+    text: $t(sharedMessages.none),
     value: 'departments',
     sortable: false,
     width: '120px',
@@ -375,7 +383,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'タグ',
+    text: $t(sharedMessages.none),
     value: 'tags',
     sortable: false,
     width: '60px',
@@ -389,7 +397,9 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return fromISO(reviseDate).diffNow('years').years <= -5 ? '5年経過' : '';
+  return fromISO(reviseDate).diffNow('years').years <= -5
+    ? $t(m.overageWarning)
+    : '';
 };
 
 const isActiveSds = (uuid: string): boolean => {

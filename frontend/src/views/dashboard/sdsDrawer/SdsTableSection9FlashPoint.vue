@@ -8,7 +8,7 @@
             :items="flashPointList"
             :items-per-page="flashPointList.length"
             hide-default-footer
-            no-data-text="データが登録されていません"
+            :no-data-text="$t(sharedMessages.noDataText)"
             data-cy="sds_table_section3_admin_section9_data-table"
             class="primary-bg"
           >
@@ -89,7 +89,8 @@
                     width="100%"
                     @click="openNewFlashPointModal"
                   >
-                    <v-icon> mdi-plus </v-icon>沸点を追加
+                    <v-icon> mdi-plus </v-icon
+                    >{{ $t(sharedMessages.addBoilingPoint) }}
                   </v-btn>
                 </td>
               </tr>
@@ -101,13 +102,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteFlashPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -119,11 +120,11 @@
               closeDeleteFlashPointModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -131,18 +132,18 @@
     <v-dialog v-if="isEditing" v-model="modalRescueFlashPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -153,7 +154,7 @@
               closeRescueFlashPointModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -161,7 +162,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditFlashPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -182,7 +183,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -194,7 +195,7 @@
               closeEditFlashPointModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -202,7 +203,7 @@
     <v-dialog v-if="isEditing" v-model="modalNewFlashPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          引火点のデータを作成してください
+          {{ $t(m.createFlashPoint) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -229,7 +230,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeNewFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -242,7 +243,7 @@
               clearNewForm();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -258,6 +259,12 @@ import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import SdsSection9FlashPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9FlashPointForm.vue';
 import { TemparatureUnitId } from '@/lib/enum';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  createFlashPoint: '引火点のデータを作成してください',
+});
 
 const props = defineProps({
   isEditing: {

@@ -4,7 +4,7 @@
       :headers="headerSection3"
       :items="[section3]"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
       class="pa-5"
     >
@@ -47,7 +47,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -60,7 +60,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditSection3Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -72,7 +72,7 @@
               closeEditSection3Modal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -88,6 +88,7 @@ import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 
 import SdsSection3Form from '@/views/dashboard/sdsDrawer/forms/SdsSection3Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps({
   isEditing: {

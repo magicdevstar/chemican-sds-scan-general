@@ -3,7 +3,7 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
-          <BaseFormCard header="パスワードを変更">
+          <BaseFormCard :header="$t(m.changePassword)">
             <template #content>
               <v-card-text>
                 <ResetPasswordForm
@@ -17,7 +17,7 @@
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2 mb-2"
-                  text="パスワードを変更"
+                  :text="$t(m.changePassword)"
                   :disabled="!isValidForm"
                   :is-loading="isLoading"
                   @click="submit"
@@ -40,6 +40,13 @@ import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import ResetPasswordForm from '@/views/pages/resetPassword/ResetPasswordForm.vue';
 import { onMounted, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  changePassword: 'パスワードを変更',
+  tokenMissing:
+    '必要なトークンがセットされていません。再度パスワードの再発行を行ってください。',
+});
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
@@ -50,8 +57,7 @@ const checkToken = () => {
   const token = router.currentRoute.query.token as string;
   if (!token) {
     commitAddNotification(store, {
-      content:
-        '必要なトークンがセットされていません。再度パスワードの再発行を行ってください。',
+      content: m.tokenMissing,
       color: 'error',
     });
 

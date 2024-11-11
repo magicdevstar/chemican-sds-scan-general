@@ -6,12 +6,12 @@
     >
       <div class="py-2 pl-4">
         <div class="d-flex flex-column justify-content-start">
-          <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
-            >現在の検索条件 :</span
-          >
+          <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2">
+            {{ $t(sharedMessages.currentSearchCriteria) }} :
+          </span>
           <div class="d-flex align-left justify-content-start chip-container">
             <div v-if="filterCriteria.listName">
-              リスト名:
+              {{ $t(m.listName) }}:
               <v-chip
                 close
                 small
@@ -23,7 +23,7 @@
             </div>
 
             <div v-if="filterCriteria.summary">
-              概要:
+              {{ $t(sharedMessages.summary) }}:
               <v-chip
                 close
                 small
@@ -40,7 +40,7 @@
               "
               style="display: flex; align-items: center"
             >
-              最終更新日:
+              {{ $t(sharedMessages.lastUpdatedDate) }}:
               <div v-if="filterCriteria.updatedStartDate">
                 <v-chip
                   close
@@ -48,7 +48,11 @@
                   class="mr-2"
                   @click:close="removeFilter('updatedStartDate')"
                 >
-                  {{ '開始:' + formatToDate(filterCriteria.updatedStartDate) }}
+                  {{
+                    $t(sharedMessages.start) +
+                    ':' +
+                    formatToDate(filterCriteria.updatedStartDate)
+                  }}
                 </v-chip>
               </div>
 
@@ -59,7 +63,11 @@
                   class="mr-2"
                   @click:close="removeFilter('updatedEndDate')"
                 >
-                  {{ '終了:' + formatToDate(filterCriteria.updatedEndDate) }}
+                  {{
+                    $t(sharedMessages.end) +
+                    ':' +
+                    formatToDate(filterCriteria.updatedEndDate)
+                  }}
                 </v-chip>
               </div>
             </div>
@@ -70,7 +78,7 @@
               "
               style="display: flex; align-items: center"
             >
-              作成日:
+              {{ $t(sharedMessages.creationDate) }}:
               <div v-if="filterCriteria.createdStartDate">
                 <v-chip
                   close
@@ -78,7 +86,11 @@
                   class="mr-2"
                   @click:close="removeFilter('createdStartDate')"
                 >
-                  {{ '開始:' + formatToDate(filterCriteria.createdStartDate) }}
+                  {{
+                    $t(sharedMessages.start) +
+                    ':' +
+                    formatToDate(filterCriteria.createdStartDate)
+                  }}
                 </v-chip>
               </div>
 
@@ -89,13 +101,17 @@
                   class="mr-2"
                   @click:close="removeFilter('createdEndDate')"
                 >
-                  {{ '終了:' + formatToDate(filterCriteria.createdEndDate) }}
+                  {{
+                    $t(sharedMessages.end) +
+                    ':' +
+                    formatToDate(filterCriteria.createdEndDate)
+                  }}
                 </v-chip>
               </div>
             </div>
 
             <div v-if="filterCriteria.status && filterCriteria.status.length">
-              ステータス:
+              {{ $t(sharedMessages.status) }}:
               <v-chip
                 v-for="(status, index) in filterCriteria.status"
                 :key="index"
@@ -109,7 +125,7 @@
             </div>
 
             <div v-if="filterCriteria.creator && filterCriteria.creator.length">
-              作成者:
+              {{ $t(sharedMessages.creator) }}:
               <v-chip
                 v-for="(creator, index) in filterCriteria.creator"
                 :key="index"
@@ -118,7 +134,7 @@
                 class="mr-2"
                 @click:close="removeArrayFilterItem('creator', creator)"
               >
-                {{ creator === '' ? 'ケミカン運営' : creator }}
+                {{ creator === '' ? $t(sharedMessages.defaultUser) : creator }}
               </v-chip>
             </div>
           </div>
@@ -129,8 +145,9 @@
         class="text-decoration-underline"
         text
         @click="resetFilters"
-        >フィルターをクリアする</v-btn
       >
+        {{ $t(sharedMessages.clearFilters) }}
+      </v-btn>
     </div>
 
     <v-expand-transition>
@@ -138,13 +155,13 @@
         <v-sheet class="pa-5" rounded="lg">
           <v-card-title class="d-flex justify-start">
             <span class="py-1 rounded accent-font">
-              <v-icon>mdi-filter</v-icon> フィルター
+              <v-icon>mdi-filter</v-icon> {{ $t(sharedMessages.filter) }}
             </span>
           </v-card-title>
           <v-card-text>
             <v-row>
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">リスト名</span>
+                <span class="subtitle-2">{{ $t(m.listName) }}</span>
                 <v-text-field
                   v-model="filterCriteriaTemp.listName"
                   class="pt-2 pb-2"
@@ -154,7 +171,7 @@
                 ></v-text-field>
               </v-col>
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">概要</span>
+                <span class="subtitle-2">{{ $t(sharedMessages.summary) }}</span>
                 <v-text-field
                   v-model="filterCriteriaTemp.summary"
                   class="pt-2 pb-2"
@@ -165,11 +182,13 @@
               </v-col>
 
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">最終更新日</span>
+                <span class="subtitle-2">{{
+                  $t(sharedMessages.lastUpdatedDate)
+                }}</span>
 
                 <v-row class="d-flex align-center pt-2 pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>開始</span>
+                    <span>{{ $t(sharedMessages.start) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -196,7 +215,7 @@
                         v-model="filterCriteriaTemp.updatedStartDate"
                         scrollable
                         no-title
-                        locale="ja-jp"
+                        :locale="locale"
                         @input="menuUpdatedStartDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -205,7 +224,7 @@
 
                 <v-row class="d-flex align-center pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>終了</span>
+                    <span>{{ $t(sharedMessages.end) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -232,7 +251,7 @@
                         v-model="filterCriteriaTemp.updatedEndDate"
                         scrollable
                         no-title
-                        locale="ja-jp"
+                        :locale="locale"
                         @input="menuUpdatedEndDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -241,11 +260,13 @@
               </v-col>
 
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">作成日</span>
+                <span class="subtitle-2">{{
+                  $t(sharedMessages.creationDate)
+                }}</span>
 
                 <v-row class="d-flex align-center pt-2 pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>開始</span>
+                    <span>{{ $t(sharedMessages.start) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -272,7 +293,7 @@
                         v-model="filterCriteriaTemp.createdStartDate"
                         scrollable
                         no-title
-                        locale="ja-jp"
+                        :locale="locale"
                         @input="menuCreatedStartDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -281,7 +302,7 @@
 
                 <v-row class="d-flex align-center pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>終了</span>
+                    <span>{{ $t(sharedMessages.end) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -308,7 +329,7 @@
                         v-model="filterCriteriaTemp.createdEndDate"
                         scrollable
                         no-title
-                        locale="ja-jp"
+                        :locale="locale"
                         @input="menuCreatedEndDate = false"
                       ></v-date-picker>
                     </v-menu>
@@ -316,11 +337,11 @@
                 </v-row>
               </v-col>
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">ステータス</span>
+                <span class="subtitle-2">{{ $t(sharedMessages.status) }}</span>
                 <v-select
                   v-model="filterCriteriaTemp.status"
                   :items="filteredStatusOptions"
-                  placeholder="選択してください"
+                  :placeholder="$t(sharedMessages.selectPlease)"
                   multiple
                   class="underline-only-select"
                   :search-input.sync="searchStatusText"
@@ -333,18 +354,18 @@
                       hide-details
                       class="mr-2 ml-2"
                       dense
-                      placeholder="ステータスを検索"
+                      :placeholder="$t(m.searchStatus)"
                     ></v-text-field>
                   </template>
                 </v-select>
               </v-col>
 
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">作成者</span>
+                <span class="subtitle-2">{{ $t(sharedMessages.creator) }}</span>
                 <v-select
                   v-model="filterCriteriaTemp.creator"
                   :items="filteredCreatorOptions"
-                  placeholder="選択してください"
+                  :placeholder="$t(sharedMessages.selectPlease)"
                   multiple
                   class="underline-only-select"
                   :search-input.sync="searchCreatorText"
@@ -357,7 +378,7 @@
                       hide-details
                       class="mr-2 ml-2"
                       dense
-                      placeholder="作成者を検索"
+                      :placeholder="$t(m.searchCreator)"
                     ></v-text-field>
                   </template>
                 </v-select>
@@ -365,8 +386,12 @@
             </v-row>
           </v-card-text>
           <v-card-actions class="justify-end">
-            <v-btn color="cancel" text @click="cancelFilters">閉じる</v-btn>
-            <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
+            <v-btn color="cancel" text @click="cancelFilters">{{
+              $t(sharedMessages.close)
+            }}</v-btn>
+            <v-btn color="primary" text @click="applyFilters">{{
+              $t(sharedMessages.apply)
+            }}</v-btn>
           </v-card-actions>
         </v-sheet>
       </div>
@@ -380,6 +405,17 @@ import { formatToDate, fromISO } from '@/utils/datetime';
 import { PropType } from 'vue';
 import { DynamicList } from '@/views/dashboard/DynamicListTable.vue';
 import { getFullName } from '@/utils/string';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const locale = i18n.locale;
+
+const m = defineMessages({
+  listName: 'リスト名',
+  searchStatus: 'ステータスを検索',
+  searchCreator: '作成者を検索',
+});
 
 const props = defineProps({
   dynamicLists: {
@@ -403,7 +439,6 @@ const searchCreatorText = ref('');
 
 const filterCriteria = ref({
   listName: '',
-  summary: '',
   updatedStartDate: null,
   updatedEndDate: null,
   createdStartDate: null,
@@ -414,7 +449,6 @@ const filterCriteria = ref({
 
 const filterCriteriaTemp = ref({
   listName: '',
-  summary: '',
   updatedStartDate: null,
   updatedEndDate: null,
   createdStartDate: null,
@@ -478,7 +512,6 @@ const applyFilters = () => {
 const resetFilters = () => {
   filterCriteria.value = {
     listName: '',
-    summary: '',
     updatedStartDate: null,
     updatedEndDate: null,
     createdStartDate: null,

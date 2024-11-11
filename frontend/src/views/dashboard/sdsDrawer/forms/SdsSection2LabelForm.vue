@@ -16,7 +16,7 @@
             :width="width"
             @click="updateBomb(!bomb)"
           />
-          <p class="content-item-title">爆弾の爆発</p>
+          <p class="content-item-title">{{ $t(m.bombExplosion) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -27,7 +27,7 @@
             :width="width"
             @click="updateFire(!fire)"
           />
-          <p class="content-item-title">炎</p>
+          <p class="content-item-title">{{ $t(m.fire) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -38,7 +38,7 @@
             :width="width"
             @click="updateFireCircle(!fireCircle)"
           />
-          <p class="content-item-title">円上の炎</p>
+          <p class="content-item-title">{{ $t(m.fireCircle) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -49,7 +49,7 @@
             :width="width"
             @click="updateGas(!gas)"
           />
-          <p class="content-item-title">ガスボンベ</p>
+          <p class="content-item-title">{{ $t(m.gasCylinder) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -60,7 +60,7 @@
             :width="width"
             @click="updateCorrosion(!corrosion)"
           />
-          <p class="content-item-title">腐食性</p>
+          <p class="content-item-title">{{ $t(m.corrosive) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -71,7 +71,7 @@
             :width="width"
             @click="updateToxic(!toxic)"
           />
-          <p class="content-item-title">どくろ</p>
+          <p class="content-item-title">{{ $t(m.skull) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -82,7 +82,7 @@
             :width="width"
             @click="updateExclamation(!exclamation)"
           />
-          <p class="content-item-title">感嘆符</p>
+          <p class="content-item-title">{{ $t(m.exclamation) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -93,7 +93,7 @@
             :width="width"
             @click="updateHealth(!health)"
           />
-          <p class="content-item-title">健康有害性</p>
+          <p class="content-item-title">{{ $t(m.healthHazard) }}</p>
         </v-col>
         <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
           <v-img
@@ -104,7 +104,7 @@
             :width="width"
             @click="updateEnvironment(!environment)"
           />
-          <p class="content-item-title">環境</p>
+          <p class="content-item-title">{{ $t(m.environment) }}</p>
         </v-col>
       </v-row>
     </v-container>
@@ -114,6 +114,19 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { VForm } from 'vuetify/lib/components';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  bombExplosion: '爆弾の爆発',
+  fire: '炎',
+  fireCircle: '円上の炎',
+  gasCylinder: 'ガスボンベ',
+  corrosive: '腐食性',
+  skull: 'どくろ',
+  exclamation: '感嘆符',
+  healthHazard: '健康有害性',
+  environment: '環境',
+});
 
 const props = defineProps({
   isEditing: {
