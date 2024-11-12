@@ -97,7 +97,7 @@ def create_company_with_user(
         if user:
             return JSONResponse(
                 status_code=400,
-                content="The user with this username already exists in the system.",
+                content="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
@@ -293,7 +293,7 @@ def activate_user(
         if not user:
             return JSONResponse(
                 status_code=400,
-                content="The user with this username already exists in the system.",
+                content="Bad Request",
             )
 
         obj_in_user = UserUpdate(
