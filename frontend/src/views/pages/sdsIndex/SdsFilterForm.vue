@@ -289,7 +289,7 @@
           <v-row>
             <v-col>
               <v-checkbox
-                :value="formFilterParams.isLatestOnly"
+                :input-value="formFilterParams.isLatestOnly"
                 @change="handleChangeInput('isLatestOnly', $event)"
               >
                 <template #label>
