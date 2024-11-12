@@ -2,7 +2,7 @@
   <v-dialog
     v-model="model"
     width="500"
-    keydown.esc="closeDialog"
+    @keydown.esc="closeDialog"
     @click:outside="closeDialog"
   >
     <BaseFormCard
