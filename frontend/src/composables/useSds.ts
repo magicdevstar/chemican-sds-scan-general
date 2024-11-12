@@ -49,6 +49,23 @@ type UseSdsComposable = {
   [key: string]: any;
 };
 
+//TODO: ↑のtypeとマージするか型推論ベースにする
+// anyを回避するためのtype、useSdsが複数箇所で利用されているためそれぞれで型をつけられるようにしている
+export type ActualUseSdsComposable = UseSdsComposable & {
+  fetchCompanySdsesCount: (data: {
+    companyId: string;
+    data: GetCompanySdsesCountRequestQuery;
+  }) => Promise<void>;
+  fetchCompanySdsesCountWithCondition: (data: {
+    companyId: string;
+    data: GetCompanySdsesCountRequestQuery;
+  }) => Promise<void>;
+  fetchCompanySdses: (data: {
+    companyId: string;
+    data: GetCompanySdsesRequestQuery;
+  }) => Promise<void>;
+};
+
 export const useSdsComposable = (): UseSdsComposable => {
   const sds = ref<Sds>({ ...NewSds });
   const sdses = ref<Array<Sds>>([]);
@@ -79,19 +96,6 @@ export const useSdsComposable = (): UseSdsComposable => {
     }
   };
 
-  const fetchSdsPdf = async (data: {
-    companyId: string;
-    sdsId: string;
-  }): Promise<void> => {
-    const res = await dispatchGetCompanySdsPdf(store, {
-      companyId: data.companyId,
-      fileUuid: data.sdsId,
-    });
-    if (res) {
-      pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
-    }
-  };
-
   const fetchCompanyUploadUsers = async (data: {
     companyId: string;
   }): Promise<void> => {
@@ -104,6 +108,18 @@ export const useSdsComposable = (): UseSdsComposable => {
     }
 
     companyUploadUsers.value.push(...res.data);
+  };
+  const fetchSdsPdf = async (data: {
+    companyId: string;
+    sdsId: string;
+  }): Promise<void> => {
+    const res = await dispatchGetCompanySdsPdf(store, {
+      companyId: data.companyId,
+      fileUuid: data.sdsId,
+    });
+    if (res) {
+      pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+    }
   };
 
   const fetchCompanySdses = async (data: {

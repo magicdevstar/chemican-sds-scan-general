@@ -17,23 +17,17 @@
 </template>
 
 <script setup lang="ts">
-defineProps({
-  keywordList: {
-    type: Array,
-    required: true,
-  },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-});
+defineProps<{
+  keywordList: string[];
+  disabled?: boolean;
+}>();
 
 const emits = defineEmits<{
-  (e: 'update:keywordList', data: Array<string>): void;
+  (e: 'update:keywordList', data: string[]): void;
   (e: 'change'): void;
 }>();
 
-const updateKeywordList = (e: Array<string>): void => {
+const updateKeywordList = (e: string[]): void => {
   emits('update:keywordList', e);
 };
 
