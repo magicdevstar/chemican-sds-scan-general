@@ -84,13 +84,13 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(
-                status_code=404,
-                content="The user with this username does not exist in the system.",
+                status_code=400,
+                content="Bad Request",
             )
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
             delta=timedelta(
-                days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
 
         send_email(
@@ -106,6 +106,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 パスワード変更画面はこちらです。<br>
 {settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}<br>
 <br>
+URLの有効期限は15分です。<br>
 <br>
 <br>
 <br>
@@ -187,7 +188,7 @@ def reset_password(
         if not user:
             return JSONResponse(
                 status_code=404,
-                content="The user with this username does not exist in the system.",
+                content="Bad Request",
             )
 
         elif not user.is_active:
