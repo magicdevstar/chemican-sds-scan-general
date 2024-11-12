@@ -71,7 +71,7 @@
             </li>
             <li v-if="$i18n.locale === 'ja'" class="link">
               <a
-                href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
+                href="https://support.chemican.com/hc/ja/requests/new"
                 target="_blank"
               >
                 {{ $t('footer.contact') }}

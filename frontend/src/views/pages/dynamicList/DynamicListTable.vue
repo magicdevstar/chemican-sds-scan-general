@@ -85,9 +85,7 @@
             }"
           >
             <div class="font-bold d-flex flex-row align-start">
-              <div v-if="item.is_new || item.new_sds_count" class="new-label">
-                NEW
-              </div>
+              <div v-if="item.is_new" class="new-label">NEW</div>
               <div style="color: black">
                 {{ item.name }}
               </div>
