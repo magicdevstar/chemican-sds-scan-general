@@ -1,6 +1,5 @@
 def escape_html(text):
     html_escape_table = {
-        "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         "'": "&#39;",
