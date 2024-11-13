@@ -23,6 +23,7 @@ export interface DynamicList {
   total: number;
   last_count: number;
   updated_at: string;
+  version_updated_at: string | null;
 }
 
 export type CreateDynamicListRequestBody = {

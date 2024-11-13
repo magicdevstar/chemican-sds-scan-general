@@ -131,6 +131,14 @@
               paddingBottom: '20px !important',
             }"
           >
+            {{ item.version_updated_at }}
+          </td>
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
             <div>{{ formatToDate(item.updated_at) }}</div>
             <div>
               <v-chip v-if="!item.is_query_ready" class="chip" outlined small
@@ -200,6 +208,7 @@ export interface DynamicList {
   is_query_ready: boolean;
   id: number;
   created_at: string;
+  version_updated_at: string;
 }
 
 const props = defineProps({
@@ -338,6 +347,7 @@ const headers = [
   },
   { text: '対象SDS', value: 'total', sortable: false, width: '65px' },
   { text: '概要', value: 'description', sortable: false, width: '400px' },
+  { text: '抽出条件更新日', value: 'description', sortable: false, width: '120px' },
   { text: '最終更新日', value: 'updated_at', sortable: false, width: '100px' },
   { text: '作成日', value: 'created_at', sortable: false, width: '100px' },
   { text: '作成者', value: 'created_user', sortable: false, width: '90px' },
@@ -373,6 +383,10 @@ watch(
   (newValue) => {
     if (newValue && newValue.length > 0) {
       filteredDynamicLists.value = [...newValue];
+
+      filteredDynamicLists.value.forEach((item) => {
+        console.log(`item: ${item.version_updated_at}`);
+      });
     }
   },
   { immediate: true }
