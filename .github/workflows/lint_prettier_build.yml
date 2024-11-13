@@ -41,9 +41,14 @@ jobs:
         run: npm run ci:check-types
         working-directory: frontend
 
-      - name: Build Application
-        run: npm run ci:build
-        working-directory: frontend
+      - name: Set environment variables for frontend build
+        run: |
+          echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
+
+      - name: Build frontend
+        uses: ./.github/actions/build_frontend
+        with:
+          target: stg
 
     permissions:
       contents: read
