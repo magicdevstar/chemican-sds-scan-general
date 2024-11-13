@@ -5,6 +5,8 @@ import uuid
 from typing import Any, List, TypedDict
 
 import pandas
+from sqlalchemy.sql.functions import current_user
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
@@ -264,6 +266,7 @@ def update_company_user(
     company_id: str = "",
     user_id: str = "",
     body: UpdateCompanyUserBody,
+    current_user: User = Depends(deps.get_current_active_user),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_user_edit_permission),
@@ -271,6 +274,9 @@ def update_company_user(
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        if current_user.uuid == user_id and body.role_id != user.role_id:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         user_in = schemas.UserUpdate(
