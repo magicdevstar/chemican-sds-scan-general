@@ -37,6 +37,7 @@ class ReadDynamicListsItem(BaseSchema):
     suspended_at: Optional[datetime] = None
     last_count: int = 0
     created_at: Optional[datetime] = None
+    version_updated_at: Optional[datetime] = None
 
 
 class ReadDynamicLists(BaseSchema):
@@ -92,10 +93,17 @@ def read_dynamic_lists(
         for dl in dynamic_lists:
             last_updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(
                 db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
+            
+             # dynamic_list_versionから最新のupdated_atを取得
+            latest_version = crud.dynamic_list_version.get_latest_update_by_dynamic_list_id(
+                db=db, dynamic_list_id=dl.id)
 
             # updated_at を設定
             if last_updated_at:
                 dl.updated_at = last_updated_at
+
+            if latest_version:
+                dl.version_updated_at = latest_version.updated_at
 
         total = crud.dynamic_list.count(
             db=db, company_id=current_user.company_id)
