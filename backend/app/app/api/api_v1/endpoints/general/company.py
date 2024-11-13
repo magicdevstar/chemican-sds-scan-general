@@ -30,11 +30,12 @@ from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
 from app.utils.regex import disallow_characters
+from app.utils.sanatizer import escape_html
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
 
@@ -185,6 +186,10 @@ def get_company_departments(
 class CreateCompanyDepartmentBody(BaseModel):
     name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
 
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
+
 @router.post("/{company_id}/departments", response_model=schemas.DepartmentResponse)
 def create_company_department(
     *,
@@ -218,6 +223,10 @@ def create_company_department(
 
 class UpdateCompanyDepartmentBody(BaseModel):
     name: str = Field(default="", min_length=1, pattern=disallow_characters([","]))
+
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
 
 
 @router.put("/{company_id}/departments/{department_id}", response_model=schemas.DepartmentResponse)
@@ -315,6 +324,14 @@ class UpdateCompanyBody(BaseModel):
     name: str = Field(min_length=1)
     phone: str = Field(min_length=1)
 
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
+
 
 @router.put(
     "/{company_id}", response_model=schemas.company.CompanyResponse,
@@ -378,6 +395,10 @@ def update_company(
 class CreateCompanyWhitelistIpBody(BaseModel):
     name: str = Field(default="")
     ip_address: IPvAnyAddress = Field(...)
+
+    @field_validator("name")
+    def name_validator(cls, value):
+        return escape_html(value)
 
 
 @router.post("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
@@ -1725,6 +1746,10 @@ class UpdateReconfirmationSdsBody(BaseModel):
     tag_id_list: List[int] = Field(default=[])
     note: str = Field(default="")
 
+    @field_validator("note")
+    def note_validator(cls, value):
+        return escape_html(value)
+
 
 # 要確認SDSからのSDS更新リクエスト
 @router.put("/{company_id}/sdses/{sds_id}/reconfirmation_sds")
@@ -2181,7 +2206,7 @@ async def get_sds_export(
             return JSONResponse(
                 content={
                     "detail": "分析完了していないデータはエクスポートできません",
-                    "denied_sds_list": denied_sds_list,
+                    "denied_sds_list": denied_sds_list[0:10],
                 },
                 status_code=400,
             )

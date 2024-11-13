@@ -20,9 +20,10 @@ from fastapi.responses import JSONResponse
 from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
                               OAuth2PasswordRequestForm)
 from jose import jwt
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, validator, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.utils.sanatizer import escape_html
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -158,6 +159,10 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 class PasswordSchema(BaseModel):  
     new_password: str = Field(...)
     token: str = Field(...)
+
+    @field_validator("token")
+    def first_name_validator(cls, value):
+        return escape_html(value)
 
     @validator('new_password')  
     def password_complexity(cls, v):  

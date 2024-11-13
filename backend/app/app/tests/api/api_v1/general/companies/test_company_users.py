@@ -556,6 +556,37 @@ def test_update_company_user_validation_fail(
     assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
 
+def test_update_user_failure_by_change_own_role(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+):
+    company = create_company_v2(db=db)
+    user_admin = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    data = {
+        "first_name": user_admin["user"].first_name,
+        "last_name": user_admin["user"].last_name,
+        "middle_name": user_admin["user"].middle_name,
+        "phone": user_admin["user"].phone,
+        "position": user_admin["user"].position,
+        "departments": [],
+        "role_id": RoleId.USER_VIEWER,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_admin['user'].uuid}",
+        headers=user_admin["token_headers"],
+        json=data,
+    )
+    assert r.status_code == status.HTTP_400_BAD_REQUEST
+
+
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
