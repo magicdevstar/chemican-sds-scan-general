@@ -74,7 +74,15 @@ def test_post_dynamic_list_results_success_with_normal_user(
     assert r.json()["source"] == SourceTypeId.USER.value
     # cause=f"{today} {current_user.last_name} {current_user.middle_name} {current_user.first_name} 追加"
     assert r.json()["cause"] == f"2022-09-10 {create_user.last_name} {create_user.middle_name} {create_user.first_name} 追加"
+    assert r.json()["dynamic_list_version_id"] is not None
 
+    dynamic_list_version = crud.dynamic_list_version.get_by_dynamic_list_id(
+        db=db, dynamic_list_id=create_dynamic_lists.id
+    )
+
+    # dynamic_list_version_idが存在するか確認
+    assert dynamic_list_version is not None
+    assert dynamic_list_version.id == r.json()["dynamic_list_version_id"]
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_post_dynamic_list_results_fail_with_already_dynamic_list_result(
