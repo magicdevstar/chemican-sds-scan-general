@@ -45,10 +45,6 @@
               </template>
               <div class="text-pre-line">
                 {{ generateInactiveMessage('セキュリティ強化') }}
-                <copy-button
-                  text="メールアドレスをコピー"
-                  copy-value="chemican-sales@chemican.net"
-                />
               </div>
             </v-tooltip>
           </template>
@@ -63,7 +59,6 @@
 
 <script setup lang="ts">
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
-import CopyButton from '@/views/dashboard/CopyButton.vue';
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;

@@ -56,10 +56,6 @@
               </template>
               <div class="text-pre-line">
                 {{ generateInactiveMessage('チェックリストカスタマイズ') }}
-                <copy-button
-                  text="メールアドレスをコピー"
-                  copy-value="chemican-sales@chemican.net"
-                />
               </div>
             </v-tooltip>
           </template>
@@ -126,7 +122,6 @@ import DynamicListTable from '@/views/pages/dynamicList/DynamicListTable.vue';
 import ListCreateDialog from '@/views/pages/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomSheet.vue';
 import { SortState } from '@/composables/useSds';
-import CopyButton from '@/views/dashboard/CopyButton.vue';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =

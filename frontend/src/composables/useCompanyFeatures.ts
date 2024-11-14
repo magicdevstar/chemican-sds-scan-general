@@ -11,7 +11,7 @@ export type CompanyFeature =
   (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
 
 const generateInactiveMessage = (feature: string) => {
-  return `${feature}オプションを購入頂いたお客様がご利用になれます。\nお求めの場合は、こちらにお問い合わせください。`;
+  return `「${feature}」を追加購入いただいたお客様がご利用になれる機能です。\nお求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。`;
 };
 
 const EXCLUDE_CHECKLISTS = [
