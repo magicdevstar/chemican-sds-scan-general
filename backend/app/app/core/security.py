@@ -12,7 +12,7 @@ ALGORITHM = "HS256"
 
 def generate_jwt_token(
     uuid: str,
-    delta: timedelta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS),
+    delta: timedelta = timedelta(minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES),
     token_type: str = "access_token",  # or "refresh_token"
     issuer: str = settings.ORIGIN_URL,
 ) -> str:

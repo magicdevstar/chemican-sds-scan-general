@@ -72,7 +72,7 @@ class Settings(BaseSettings):
             return values.data.get("PROJECT_NAME")
         return v
 
-    EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 48
+    EMAIL_RESET_TOKEN_EXPIRE_MINUTES: int = 15
 
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str

@@ -5,6 +5,8 @@ import uuid
 from typing import Any, List, TypedDict
 
 import pandas
+from sqlalchemy.sql.functions import current_user
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
@@ -13,6 +15,7 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.models.company import Company
 from app.models.user import User
+from app.utils.sanatizer import escape_html
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
@@ -27,7 +30,7 @@ from chardet import UniversalDetector
 from fastapi import APIRouter, BackgroundTasks, Depends, File, status, UploadFile
 from fastapi.responses import JSONResponse, Response
 from phonenumbers import PhoneNumberFormat, format_number, parse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -64,6 +67,30 @@ class CreateCompanyUserBody(BaseModel):
     position: str = Field(default="", pattern=POSITION_PATTERN)
     phone: str = Field(default="", pattern=PHONE_NUMBER_PATTERN)
     role_id: int = Field(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
+
+    @field_validator("first_name")
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("last_name")
+    def last_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("middle_name")
+    def middle_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("email")
+    def email_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("position")
+    def position_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
 
 
 @router.post("", response_model=schemas.user.UserResponse)
@@ -103,7 +130,7 @@ def create_company_user(
         if user:
             return JSONResponse(
                 status_code=400,
-                content="The user with this username already exists in the system.",
+                content="Bad Request",
             )
 
         user_id = str(uuid.uuid4())
@@ -263,6 +290,26 @@ class UpdateCompanyUserBody(BaseModel):
     department_id_list: List[str] = Field(default=[])
     role_id: int = Field(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
 
+    @field_validator("first_name")
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("last_name")
+    def last_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("middle_name")
+    def middle_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("position")
+    def position_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
+
 
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def update_company_user(
@@ -271,6 +318,7 @@ def update_company_user(
     company_id: str = "",
     user_id: str = "",
     body: UpdateCompanyUserBody,
+    current_user: User = Depends(deps.get_current_active_user),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_user_edit_permission),
@@ -285,6 +333,9 @@ def update_company_user(
 
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        if current_user.uuid == user_id and body.role_id != user.role_id:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         user_in = schemas.UserUpdate(
@@ -777,10 +828,7 @@ def generate_create_user_mail_body(
     ケミカンについて、オンラインで詳しくご説明することも可能です。
     以下の日程調整ツールでご都合の良い日時を1つお選びください。
     
-    （30min）
-    https://timerex.net/s/n-mogi.r9i_465f/17d58d5a
-    （60min）
-    https://timerex.net/s/n-mogi.r9i_465f/21a5a557
+    https://timerex.net/s/t-shimizu_3545_314c/20de3168
     
     どうぞよろしくお願いいたします。
     
@@ -796,6 +844,6 @@ def generate_create_user_mail_body(
     
     会社ウェブサイト： https://chemican.com/corporate
     ケミカンウェブサイト： https://chemican.com
-    お問い合わせ： n-mogi.r9i@chemican.com
+    お問い合わせ： https://support.chemican.com/hc/ja/requests/new
     ===================================
     """)

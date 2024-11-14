@@ -25,6 +25,7 @@ from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
+from app.utils.sanatizer import escape_html
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
@@ -48,6 +49,34 @@ class CreateCompanyWithUserBody(BaseModel):
     g_recaptcha_response: str = Field(...)
     password: str = Field(...)
 
+    @field_validator('first_name')
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator('last_name')
+    def last_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator('middle_name')
+    def middle_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator('department')
+    def department_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator('position')
+    def position_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator('phone')
+    def phone_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator('company_name')
+    def company_name_validator(cls, value):
+        return escape_html(value)
+
     @field_validator('password')
     def password_complexity(cls, v):
         if not (
@@ -66,14 +95,14 @@ class CreateCompanyWithUserBody(BaseModel):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
-        return value
+        return escape_html(value)
 
     @field_validator("company_name")
     def company_name_validator(cls, value):
         disallow_words = ["-", "ー", "なし", "個人"]
         if value in disallow_words:
             raise ValueError("company_name is invalid")
-        return value
+        return escape_html(value)
 
 
 @router.post("", response_model=schemas.company.CompanyResponse)
@@ -97,7 +126,7 @@ def create_company_with_user(
         if user:
             return JSONResponse(
                 status_code=400,
-                content="The user with this username already exists in the system.",
+                content="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
@@ -244,7 +273,7 @@ URLの有効期限は24時間です。<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>
 """,
         )
@@ -293,7 +322,7 @@ def activate_user(
         if not user:
             return JSONResponse(
                 status_code=400,
-                content="The user with this username already exists in the system.",
+                content="Bad Request",
             )
 
         obj_in_user = UserUpdate(
@@ -355,10 +384,7 @@ https://support.chemican.com/hc/ja<br>
 ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
 <br>
-（30min）<br>
-https://timerex.net/s/n-mogi.r9i_465f/17d58d5a<br>
-（60min）<br>
-https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
+https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
@@ -374,7 +400,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： n-mogi.r9i@chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
 ===================================<br>
 """,
         )
