@@ -43,6 +43,7 @@
             </li>
             <li>チェックは1日1回、深夜に行われます。</li>
           </ul>
+          {{ dynamicList.version_details }}
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">

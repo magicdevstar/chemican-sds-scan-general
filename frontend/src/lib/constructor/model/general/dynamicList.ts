@@ -1,4 +1,4 @@
-import { DynamicList } from '@/interfaces/model/general/dynamicList';
+import { DynamicList, VersionDetail } from '@/interfaces/model/general/dynamicList';
 
 export const NewDynamicList: DynamicList = {
   id: 0,
@@ -10,4 +10,5 @@ export const NewDynamicList: DynamicList = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
+  version_details: [] as VersionDetail[],
 };
