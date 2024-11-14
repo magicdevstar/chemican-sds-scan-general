@@ -44,6 +44,11 @@ class ReadDynamicLists(BaseSchema):
     total: int
     items: list[ReadDynamicListsItem]
 
+class VersionDetail(BaseModel):
+    version_name: str
+    update_content: Optional[str] = None
+    updated_company_name: Optional[str] = None
+    updated_user_name: Optional[str] = None
 
 class ReadDynamicList(BaseSchema):
     id: int
@@ -53,6 +58,7 @@ class ReadDynamicList(BaseSchema):
     total: int
     updated_at: Optional[datetime] = None
     last_count: int = 0
+    version_details: Optional[List[VersionDetail]] = []  # バージョン情報のリストを追加
 
 class CreateDynamicListResponse(BaseSchema):
     id: int
@@ -93,7 +99,7 @@ def read_dynamic_lists(
         for dl in dynamic_lists:
             last_updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(
                 db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
-            
+
              # dynamic_list_versionから最新のupdated_atを取得
             latest_version = crud.dynamic_list_version.get_latest_update_by_dynamic_list_id(
                 db=db, dynamic_list_id=dl.id)
@@ -318,6 +324,39 @@ def read_dynamic_list(
 
         if not dynamic_list:
             raise ValueError("指定されたIDのDynamicListは存在しません。")
+
+         # dynamic_list_versionが複数ある場合を処理
+        dynamic_list_versions = crud.dynamic_list_version.get_by_dynamic_list_id(
+            db=db, dynamic_list_id=dynamic_list.id)
+
+        if dynamic_list_versions:
+            # 複数のバージョンをdynamic_listに追加
+            dynamic_list.version_details = []
+            for version in dynamic_list_versions:
+                version_info = {
+                    "version_name": version.version_name,
+                    "updated_company_id": version.updated_company_id,
+                    "updated_user_id": version.updated_user_id,
+                    "update_content": version.update_content
+                }
+
+                # updated_company_idに対応するcompanyテーブルのnameを取得
+                updated_company = crud.company.get_by_uuid(
+                    db=db, uuid=version.updated_company_id  # company_id -> uuid に変更
+                )
+                version_info["updated_company_name"] = updated_company.name if updated_company else None
+
+                # updated_user_idに対応するuserテーブルの情報（first_name, last_name, middle_name）を取得
+                updated_user = crud.user.get_by_uuid(db=db, uuid=version.updated_user_id)
+                if updated_user:
+                    version_info["updated_user_name"] = f"{updated_user.first_name} {updated_user.middle_name} {updated_user.last_name}"
+                else:
+                    version_info["updated_user_name"] = None
+
+                # version情報をリストに追加
+                dynamic_list.version_details.append(version_info)
+
+
         dynamic_list.updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(
             db=db, dynamic_list_id=dynamic_list.id, company_id=current_user.company_id) or None
 
