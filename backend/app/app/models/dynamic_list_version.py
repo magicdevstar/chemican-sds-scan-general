@@ -1,6 +1,5 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Sequence
 from sqlalchemy.orm import relationship
-from app.models.dynamic_list import DynamicList  # DynamicListモデルをインポート
 from app.models.base_model import BaseModel
 from datetime import datetime, timezone
 
@@ -17,7 +16,7 @@ class DynamicListVersion(BaseModel):
     created_at = Column(DateTime, nullable=False, default=datetime.now(timezone.utc))
     deleted_at = Column(DateTime, nullable=True)
 
-    # DynamicListとのリレーションを追加
     dynamic_list = relationship("DynamicList", back_populates="versions")
-
     dynamic_list_results = relationship("DynamicListResult", back_populates="dynamic_list_version")
+    updated_company = relationship("Company", back_populates="dynamic_list_versions")
+    updated_user = relationship("User", back_populates="dynamic_list_versions")
