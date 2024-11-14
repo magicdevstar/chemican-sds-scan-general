@@ -480,7 +480,7 @@ def test_update_user_failure_by_change_own_role(
     db: Session,
     teardown,
 ):
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     user_admin = create_user_v2(
         db=db,
         client=client,

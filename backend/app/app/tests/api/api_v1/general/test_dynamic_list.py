@@ -126,7 +126,7 @@ def test_resume_dynamic_list(
     teardown,
     db: Session,
 ) -> None:
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.CREATE_CHECKLIST.value])
     user_info = create_user_v2(
         db=db,
         client=client,
@@ -165,7 +165,7 @@ def test_suspend_dynamic_list(
     teardown,
     db: Session,
 ) -> None:
-    company = create_company_v2(db=db)
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.CREATE_CHECKLIST.value])
     user_info = create_user_v2(
         db=db,
         client=client,
