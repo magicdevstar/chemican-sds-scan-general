@@ -18,5 +18,3 @@ class DynamicListVersion(BaseModel):
 
     dynamic_list = relationship("DynamicList", back_populates="versions")
     dynamic_list_results = relationship("DynamicListResult", back_populates="dynamic_list_version")
-    updated_company = relationship("Company", back_populates="dynamic_list_versions")
-    updated_user = relationship("User", back_populates="dynamic_list_versions")
