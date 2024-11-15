@@ -49,6 +49,7 @@ class VersionDetail(BaseModel):
     update_content: Optional[str] = None
     updated_company_name: Optional[str] = None
     updated_user_name: Optional[str] = None
+    updated_at: Optional[datetime] = None
 
 class ReadDynamicList(BaseSchema):
     id: int
@@ -337,7 +338,8 @@ def read_dynamic_list(
                     "version_name": version.version_name,
                     "updated_company_id": version.updated_company_id,
                     "updated_user_id": version.updated_user_id,
-                    "update_content": version.update_content
+                    "update_content": version.update_content,
+                    "updated_at": version.updated_at
                 }
 
                 # updated_company_idに対応するcompanyテーブルのnameを取得
@@ -349,7 +351,7 @@ def read_dynamic_list(
                 # updated_user_idに対応するuserテーブルの情報（first_name, last_name, middle_name）を取得
                 updated_user = crud.user.get_by_uuid(db=db, uuid=version.updated_user_id)
                 if updated_user:
-                    version_info["updated_user_name"] = f"{updated_user.first_name} {updated_user.middle_name} {updated_user.last_name}"
+                    version_info["updated_user_name"] = f"{updated_user.last_name} {updated_user.middle_name} {updated_user.first_name}"
                 else:
                     version_info["updated_user_name"] = None
 
