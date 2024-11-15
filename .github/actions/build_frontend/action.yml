@@ -41,8 +41,8 @@ runs:
       # Set static environment variables
       env:
         VUE_APP_NAME: "ケミカンSDS-OCR"
-        VUE_APP_SERVICE_HELP_DOCUMENT: "https://file.sdsocr.com/how_to_use_chemican.pdf"
-        VUE_APP_CONTACT_PAGE: "https://goodmoneyger.zendesk.com/hc/ja/requests/new"
+        VUE_APP_SERVICE_HELP_DOCUMENT: "https://support.chemican.com/hc/ja"
+        VUE_APP_CONTACT_PAGE: "https://support.chemican.com/hc/ja/requests/new"
       run: |
         cd frontend
         npm run build:${{ inputs.target }}
