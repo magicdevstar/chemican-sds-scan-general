@@ -131,7 +131,10 @@
               paddingBottom: '20px !important',
             }"
           >
-            {{ item.version_updated_at }}
+            {{ formatToDate(item.version_updated_at) }}
+            <div v-if="isWithinTwoWeeks(item.version_updated_at)">
+              <v-chip text-color="white" color="orange" small>条件更新あり</v-chip>
+            </div>
           </td>
           <td
             :style="{
@@ -377,6 +380,21 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const isWithinTwoWeeks = (date: string) => {
+  const currentDate = new Date();
+  const jstOffset = 9 * 60; // 日本はUTC+9時間
+  currentDate.setMinutes(currentDate.getMinutes() + currentDate.getTimezoneOffset() + jstOffset);
+
+  const targetDate = new Date(date);
+  targetDate.setMinutes(targetDate.getMinutes() + targetDate.getTimezoneOffset() + jstOffset);
+
+  // 2週間（14日）以内かどうかを比較
+  const timeDifference = currentDate.getTime() - targetDate.getTime();
+  const twoWeeksInMs = 14 * 24 * 60 * 60 * 1000;
+
+  return timeDifference <= twoWeeksInMs && timeDifference >= 0;
+};
 
 watch(
   () => props.dynamicLists,
