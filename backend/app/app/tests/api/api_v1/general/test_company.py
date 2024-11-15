@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from app import crud, models, schemas
 from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.constant.enum import (LanguageId, PlanId, RoleId,
+from app.constant.enum import (CompanyFeatureId, LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
 from app.core.config import settings
@@ -32,7 +32,7 @@ from app.tests.utils.company import (create_company_v2,
                                      create_department_v2,
                                      create_sds_v2,
                                      create_user_v2,
-                                     user_authentication_headers,
+                                     create_whitelist_ip_v2, user_authentication_headers,
                                      )
 from app.tests.utils.utils import random_email
 
@@ -2951,24 +2951,29 @@ def test_get_company_sds_fail_from_other_company_id(
 def test_get_company_whitelist_ips(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_user,
-    create_whitelist_ip,
-    normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
-    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_IP_ADDRESS.value])
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    whitelist_ip = create_whitelist_ip_v2(db=db, company=company, ip_address="127.0.0.1")
+    db.commit()
+    user_info["token_headers"]["X-Forwarded-For"] = "127.0.0.1"
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
-        headers=normal_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/whitelist_ips",
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == 200
 
     response = r.json()
 
-    assert response[0]["ip_address"] == create_whitelist_ip.ip_address
+    assert response[0]["ip_address"] == whitelist_ip.ip_address
 
 
 def test_get_company_whitelist_ips_fail(
@@ -3016,39 +3021,16 @@ def test_create_company_whitelist_ip(
     db: Session,
     teardown,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_IP_ADDRESS.value])
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     whitelist_ip_in = schemas.WhitelistIpCreate(
-        company_id=company_uuid,
+        company_id=company.uuid,
         ip_address=exist_ip_address,
         name="自宅用"
     )
@@ -3056,32 +3038,25 @@ def test_create_company_whitelist_ip(
         db=db,
         obj_in=whitelist_ip_in,
     )
-
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
+    user_info["token_headers"]["X-Forwarded-For"] = request_ip_address
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/whitelist_ips",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/whitelist_ips",
         json={"ip_address": create_ip_address},
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "X-Forwarded-For": request_ip_address,
-        },
+        headers=user_info["token_headers"],
     )
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
         created_whitelist_ip = r.json()
         whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
             db=db,
-            company_id=company_uuid,
+            company_id=company.uuid,
             ip_address=created_whitelist_ip["ip_address"],
         )
         assert whitelist_ip
         assert whitelist_ip.ip_address == created_whitelist_ip["ip_address"]
-        assert whitelist_ip.company_id == company_uuid
+        assert whitelist_ip.company_id == company.uuid
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -3108,39 +3083,16 @@ def test_delete_company_whitelist_ip(
     db: Session,
     teardown,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_IP_ADDRESS.value])
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     whitelist_ip_in = schemas.WhitelistIpCreate(
-        company_id=company_uuid,
+        company_id=company.uuid,
         ip_address=exist_ip_address,
         name="自宅用"
     )
@@ -3148,24 +3100,18 @@ def test_delete_company_whitelist_ip(
         db=db,
         obj_in=whitelist_ip_in,
     )
-
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
+    user_info["token_headers"]["X-Forwarded-For"] = request_ip_address
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/whitelist_ips/{delete_ip_address}",
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "X-Forwarded-For": request_ip_address,
-        },
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/whitelist_ips/{delete_ip_address}",
+        headers=user_info["token_headers"],
     )
+
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
         whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
-            db=db, company_id=company_uuid, ip_address=delete_ip_address
+            db=db, company_id=company.uuid, ip_address=delete_ip_address
         )
         assert whitelist_ip is None
 
