@@ -10,6 +10,7 @@ export interface VersionDetail {
   update_content: string | null;
   updated_company_name: string | null;
   updated_user_name: string | null;
+  updated_at: string;
 }
 
 export interface GetDynamicList {
