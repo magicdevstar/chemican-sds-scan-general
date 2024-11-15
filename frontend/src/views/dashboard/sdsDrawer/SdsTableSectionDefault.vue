@@ -263,6 +263,38 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">製品コード情報</td>
+          <td>
+            <template>
+              <div>
+                <v-text-field
+                  v-if="isEditing"
+                  v-model="productCode"
+                  dense
+                  clearable
+                  clear-icon="mdi-close-circle"
+                  placeholder="入力してください"
+                  hint="入力後にEnterキーを押すと複数の値を入力できます"
+                  @click:clear="clearProductCode"
+                  @keyup.enter="updateProductCode"
+                ></v-text-field>
+
+                <v-chip
+                  v-for="(item, index) in productCodes"
+                  :key="index"
+                  class="ma-2"
+                  label
+                  small
+                  :close="isEditing"
+                  @click:close="removeProductCode(index)"
+                >
+                  {{ item }}
+                </v-chip>
+              </div>
+            </template>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">ケミカンからのコメント</td>
           <td>
             <div>{{ adminNote }}</div>
@@ -507,6 +539,23 @@ const modalDeleteProduct = ref<boolean>(false);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
+const productCode = ref<string>();
+const productCodes = ref<string[]>([]);
+
+const clearProductCode = () => {
+  productCode.value = '';
+};
+
+const updateProductCode = () => {
+  if (productCode.value) {
+    productCodes.value.push(productCode.value);
+    productCode.value = '';
+  }
+};
+
+const removeProductCode = (index: number) => {
+  productCodes.value.splice(index, 1);
+};
 
 const closeAssessedAtModal = () => {
   modalAssessedAt.value = false;
