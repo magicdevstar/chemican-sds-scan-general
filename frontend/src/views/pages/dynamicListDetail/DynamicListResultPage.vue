@@ -32,7 +32,7 @@
         >
           {{ dynamicList.description }}
         </div>
-        <div class="text-left mt-5 text-subtitle-1">
+        <div v-if="dynamicList.version_details.length > 0" class="text-left mt-5 text-subtitle-1">
           <div class="update-history-title">抽出条件更新履歴</div>
           <div v-for="(d, index) in dynamicList.version_details" :key="index" class="update-item">
             <div class="update-header">
