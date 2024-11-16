@@ -2,8 +2,8 @@
   <v-form
     ref="form"
     v-model="isValidForm"
-    @input="updateIsValidForm"
     class="pt-4"
+    @input="updateIsValidForm"
   >
     <v-text-field
       v-model="localUserForm.email"
@@ -107,6 +107,7 @@
               outlined
               dense
               :disabled="
+                isMe ||
                 !isFeatureActive(COMPANY_FEATURES.MANAGE_USER_PERMISSION)
               "
             />
@@ -195,6 +196,7 @@ import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 
 const props = defineProps<{
   isEdit?: boolean;
+  isMe?: boolean;
   userForm: CompanyUserFormData;
   selectableDepartments: Department[];
 }>();

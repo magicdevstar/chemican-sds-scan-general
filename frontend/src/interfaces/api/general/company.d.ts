@@ -589,7 +589,6 @@ export interface SdsFilters {
 export interface GetCompanySdsesRequestQuery
   extends SdsFilters,
     SdsAttributeIncludes {
-  is_selected_whole_sdses?: boolean;
   page: number;
   limit: number;
   sortState: SortState | null;
@@ -605,6 +604,8 @@ export interface GetCompanySdsesAsExcelRequestQuery
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;
 }
-export interface GetCompanySdsesCountRequestQuery extends SdsFilters {
-  is_selected_whole_sdses?: boolean;
-}
+export interface GetCompanySdsesCountRequestQuery extends SdsFilters {}
+
+export interface SdsFiltersAndIncludes
+  extends SdsFilters,
+    SdsAttributeIncludes {}

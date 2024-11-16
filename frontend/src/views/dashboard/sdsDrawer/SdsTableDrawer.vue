@@ -1297,7 +1297,7 @@ const lastCrossCheckEndedAt = computed(() => {
     .filter(nonNullable);
   return DateTime.max(
     ...endedAtList.map((x) => DateTime.fromISO(x))
-  ).toString();
+  )?.toString();
 });
 
 const lastUpdatedAt = computed(() => {
@@ -1361,7 +1361,7 @@ const lastUpdatedAt = computed(() => {
     ...updatedAtList.map((x) => DateTime.fromISO(x))
   );
 
-  return formatToDateTime(maxUpdatedAt.toString());
+  return formatToDateTime(maxUpdatedAt?.toString());
 });
 
 onBeforeMount(() => {

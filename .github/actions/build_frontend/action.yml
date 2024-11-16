@@ -1,0 +1,49 @@
+name: Build frontend
+description: A composite action to build the frontend
+inputs:
+  target:
+    description: 'Target environment'
+    required: true
+  os:
+    description: 'Operating system of the runner'
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    # Make sure to run @actions/setup-node before this action in the consuming workflow
+    # to benefit from caching
+    - name: Install dependencies
+      run: |
+        cd frontend
+        npm ci
+      shell: bash
+    - name: Get modules cache key
+      run: echo "CACHE_KEY=$(sha256sum frontend/package-lock.json | cut -d ' ' -f 1)" >> $GITHUB_ENV
+      shell: bash
+    # Cache DLL libs and manifest file
+    - name: Cache DLLs
+      id: cache
+      uses: actions/cache@v3
+      with:
+        path: |
+          frontend/vendor-manifest.json
+          frontend/dist/dll
+        key: ${{ env.CACHE_KEY }}
+    # Build DLLs only if cache miss
+    - name: Build DLLs
+      if: steps.cache.outputs.cache-hit != 'true'
+      run: |
+        cd frontend
+        npm run build:dll
+      shell: bash
+    - name: Build frontend
+      # Set static environment variables
+      env:
+        VUE_APP_NAME: "ケミカンSDS-OCR"
+        VUE_APP_SERVICE_HELP_DOCUMENT: "https://support.chemican.com/hc/ja"
+        VUE_APP_CONTACT_PAGE: "https://support.chemican.com/hc/ja/requests/new"
+      run: |
+        cd frontend
+        npm run build:${{ inputs.target }}
+      shell: bash

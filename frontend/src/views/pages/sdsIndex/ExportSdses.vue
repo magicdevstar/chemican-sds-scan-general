@@ -136,10 +136,6 @@ import { ref } from 'vue';
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Sds } from '@/interfaces/model/general/sds';
-import {
-  SdsFilters,
-  SdsAttributeIncludes,
-} from '@/interfaces/api/general/company';
 
 import {
   useSdsesExport,
@@ -149,14 +145,17 @@ import {
   ExportSdsesCharacterCode,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
-import axios from 'axios';
+import {
+  convertFilterParamsToRequest,
+  SdsesFilterParams,
+} from '@/composables/useSdsFilter';
 
 const props = defineProps<{
   selectedSdses: Sds[];
-  getSdsFilters: () => SdsFilters;
-  getSdsIncludes: () => SdsAttributeIncludes;
+  keywordList: string[];
+  currentFilterParams: SdsesFilterParams;
   isSelectedWholeSdses: boolean;
-  total: number;
+  total?: number;
 }>();
 
 const isDialogOpen = ref<boolean>(false);
@@ -217,8 +216,8 @@ const handleSubmitExport = async () => {
   try {
     const response = await exportSdses(
       props.selectedSdses,
-      props.getSdsFilters(),
-      props.getSdsIncludes()
+      convertFilterParamsToRequest(props.currentFilterParams),
+      props.isSelectedWholeSdses
     );
 
     if (response && response.data) {
@@ -229,17 +228,6 @@ const handleSubmitExport = async () => {
       });
     }
   } catch (e) {
-    let errorMessage = 'サーバーでエラーが発生しました';
-    if (axios.isAxiosError?.(e) && e.response?.data.detail) {
-      errorMessage = e.response.data.detail;
-    } else if ((e as Error).message) {
-      errorMessage = (e as Error).message;
-    }
-
-    commitAddNotification(store, {
-      content: errorMessage,
-      color: 'error',
-    });
     return;
   } finally {
     isExporting.value = false;

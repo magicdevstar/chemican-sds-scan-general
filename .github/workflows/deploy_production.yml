@@ -68,6 +68,14 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
+      # Setup node and npm cache
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
       # Netlify CLIのインストール
       - name: Install Netlify CLI
         run: npm install -g netlify-cli
@@ -75,10 +83,10 @@ jobs:
       # 環境変数の設定（プロダクション用）
       - name: Set environment variables
         run: |
-          echo "VUE_APP_NAME=ケミカンSDS-OCR" >> $GITHUB_ENV
           echo "VUE_APP_ENV=production" >> $GITHUB_ENV
-          echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://file.sdsocr.com/how_to_use_chemican.pdf" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://goodmoneyger.zendesk.com/hc/ja/requests/new" >> $GITHUB_ENV
+
+          echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE=https://support.chemican.com/hc/ja/requests/new" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='PROD_BACKEND_API_URL')
@@ -90,12 +98,10 @@ jobs:
           VUE_APP_SITE_KEY=$(gcloud secrets versions access latest --secret='PROD_GENERAL_RECAPTCHA_KEY')
           echo "VUE_APP_SITE_KEY=${VUE_APP_SITE_KEY}" >> $GITHUB_ENV
 
-      # フロントエンドのビルド
       - name: Build frontend
-        run: |
-          cd frontend
-          npm install
-          npm run build:prod
+        uses: ./.github/actions/build_frontend
+        with:
+          target: prod
 
       # Netlifyデプロイ
       - name: Deploy to Netlify

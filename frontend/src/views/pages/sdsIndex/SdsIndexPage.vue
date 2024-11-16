@@ -7,25 +7,15 @@
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
             :keyword-list.sync="keywordList"
-            :disabled="isLoadingSdses"
-            @change="
-              resetSelectedSdses(),
-                resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
-            "
+            :disabled="isLoading"
+            @change="handleChangeKeywords"
           />
 
           <v-btn
             class="ml-5 custom-form-item primary--text"
             outlined
-            :disabled="isLoadingSdses"
-            @click="
-              resetSelectedSdses(),
-                resetPagenation(),
-                doFetchCompanySdses(),
-                doFetchCompanySdsesCountWithCondition()
-            "
+            :disabled="isLoading"
+            @change="handleChangeKeywords"
           >
             検索する
           </v-btn>
@@ -33,8 +23,8 @@
           <v-btn
             outlined
             class="ml-5 custom-form-item primary--text"
-            :disabled="isLoadingSdses"
-            @click="toggleFilterPane"
+            :disabled="isLoading"
+            @click="toggleSdsFilter"
           >
             <v-icon left>mdi-filter</v-icon>
             フィルター
@@ -43,539 +33,59 @@
           <v-spacer></v-spacer>
           <ExportSdses
             :selected-sdses="selectedSdses"
-            :get-sds-filters="getSdsFilters"
-            :get-sds-includes="getSdsIncludes"
+            :keyword-list="keywordList"
+            :current-filter-params="currentFilterParams"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
           />
         </div>
 
-        <div class="py-2">
-          <div class="d-flex flex-column justify-content-start">
-            <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
-              >現在の検索条件 :</span
-            >
-            <div class="d-flex align-center justify-content-start">
-              <div>
-                <div
-                  v-if="filterCriteria.sdsName || filterCriteria.productName"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <v-chip
-                    v-if="filterCriteria.sdsName"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeSdsName()"
-                  >
-                    SDS名:
-                    {{ filterCriteria.sdsName }}
-                  </v-chip>
-                  <v-chip
-                    v-if="filterCriteria.productName"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeProductName()"
-                  >
-                    製品名:
-                    {{ filterCriteria.productName }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="
-                    filterCriteria.revisedAtStartDate ||
-                    filterCriteria.revisedAtEndDate
-                  "
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="mr-2 mb-1 body-2">SDS改訂日 :</span>
-                  <v-chip
-                    v-if="filterCriteria.revisedAtStartDate"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeRevisedAtStartDate()"
-                  >
-                    開始:
-                    {{ filterCriteria.revisedAtStartDate }}
-                  </v-chip>
-                  <v-chip
-                    v-if="filterCriteria.revisedAtEndDate"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeRevisedAtEndDate()"
-                  >
-                    終了:
-                    {{ filterCriteria.revisedAtEndDate }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="
-                    filterCriteria.createdAtStartDate ||
-                    filterCriteria.createdAtEndDate
-                  "
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="mr-2 mb-1 body-2">PDFアップロード日 :</span>
-                  <v-chip
-                    v-if="filterCriteria.createdAtStartDate"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeCreatedAtStartDate()"
-                  >
-                    開始:
-                    {{ filterCriteria.createdAtStartDate }}
-                  </v-chip>
-                  <v-chip
-                    v-if="filterCriteria.createdAtEndDate"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeCreatedAtEndDate()"
-                  >
-                    終了:
-                    {{ filterCriteria.createdAtEndDate }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="filterCriteria.statusGroupId.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">ステータス : </span>&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(statusId, index) in filterCriteria.statusGroupId"
-                    :key="`status-${index}`"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeStatusGroupId(statusId)"
-                  >
-                    {{ statusId }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="filterCriteria.uploadUsers.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">アップロードユーザー : </span
-                  >&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(userId, index) in filterCriteria.uploadUsers"
-                    :key="`user-${index}`"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeUploadUserId(userId)"
-                  >
-                    {{ getFullName(userId) }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="filterCriteria.tags.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">タグ : </span>&nbsp;&nbsp;
-                  <v-chip
-                    v-for="(tag, index) in filterCriteria.tags"
-                    :key="index"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeTagsId(tag.id)"
-                  >
-                    {{ tag.name }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="filterCriteria.departments.length"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
-                  <v-chip
-                    v-for="department in filterCriteria.departments"
-                    :key="department.uuid"
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeDepartmentsId(department.uuid)"
-                  >
-                    {{ department.name }}
-                  </v-chip>
-                </div>
-                <div
-                  v-if="filterCriteria.isLatestOnly"
-                  class="d-flex align-center justify-content-start mb-1"
-                >
-                  <v-chip
-                    close
-                    small
-                    class="mr-2"
-                    @click:close="removeIsLatestOnly()"
-                  >
-                    同一判定された商品のSDSは最新版のみ表示する
-                  </v-chip>
-                </div>
-              </div>
+        <SdsCurrentFilter
+          v-if="hasFilterParams"
+          :upload-users="uploadUsers"
+          :tags="tags"
+          :departments="companyDepartments"
+          :current-filter-params="currentFilterParams"
+          :reset-filters="resetFilters"
+          @update="removeFilterParams"
+        />
 
-              <v-spacer></v-spacer>
-
-              <v-btn
-                v-if="hasFilterCriteria"
-                text
-                :disabled="isLoadingSdses"
-                class="text-decoration-underline"
-                @click="resetFilters()"
-              >
-                フィルターをクリアする
-              </v-btn>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <v-expand-transition>
-            <div v-if="isFilterPanelVisible" class="filter-pane">
-              <v-sheet class="pa-5" rounded="lg">
-                <v-card-title class="d-flex justify-start">
-                  <span class="py-1 rounded accent-font"
-                    ><v-icon>mdi-filter</v-icon> フィルター</span
-                  >
-                </v-card-title>
-                <v-card-text>
-                  <v-row>
-                    <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">SDS名</span>
-                      <v-text-field
-                        v-model="tempfilterCriteria.sdsName"
-                        class="pt-2 pb-2"
-                        type="plain"
-                        outlined
-                        dense
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">製品名</span>
-                      <v-text-field
-                        v-model="tempfilterCriteria.productName"
-                        class="pt-2 pb-2"
-                        type="plain"
-                        outlined
-                        dense
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">SDS改訂日</span>
-                      <div class="d-flex pt-2 pb-2" style="height: 48px">
-                        <span class="subtitle-2 pt-1">開始</span>
-                        <v-dialog
-                          ref="dialog"
-                          v-model="isDialogVisibleRevisedAtStartDate"
-                          width="290px"
-                        >
-                          <template #activator="{ on, attrs }">
-                            <v-text-field
-                              v-model="tempfilterCriteria.revisedAtStartDate"
-                              append-icon="mdi-calendar"
-                              v-bind="attrs"
-                              outlined
-                              dense
-                              clearable
-                              readonly
-                              class="ml-2 h-10"
-                              v-on="on"
-                              @change="saveDate(1)"
-                            ></v-text-field>
-                          </template>
-                          <v-date-picker
-                            v-model="tempfilterCriteria.revisedAtStartDate"
-                            no-title
-                            dense
-                            locale="ja-jp"
-                            :max="tempfilterCriteria.revisedAtEndDate"
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(1)"
-                              >OK</v-btn
-                            >
-                          </v-date-picker>
-                        </v-dialog>
-                      </div>
-                      <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">終了</span>
-                        <v-dialog
-                          ref="dialog"
-                          v-model="isDialogVisibleRevisedAtEndDate"
-                          width="290px"
-                        >
-                          <template #activator="{ on, attrs }">
-                            <v-text-field
-                              v-model="tempfilterCriteria.revisedAtEndDate"
-                              append-icon="mdi-calendar"
-                              v-bind="attrs"
-                              outlined
-                              dense
-                              clearable
-                              readonly
-                              class="ml-2 h-10"
-                              v-on="on"
-                              @change="saveDate(2)"
-                            ></v-text-field>
-                          </template>
-                          <v-date-picker
-                            v-model="tempfilterCriteria.revisedAtEndDate"
-                            no-title
-                            dense
-                            locale="ja-jp"
-                            :min="tempfilterCriteria.revisedAtStartDate"
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(2)"
-                              >OK</v-btn
-                            >
-                          </v-date-picker>
-                        </v-dialog>
-                      </div>
-                    </v-col>
-                    <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">PDFアップロード日</span>
-                      <div class="d-flex pt-2 pb-2" style="height: 48px">
-                        <span class="subtitle-2 pt-1">開始</span>
-                        <v-dialog
-                          ref="dialog1"
-                          v-model="isDialogVisibleCreatedAtStartDate"
-                          width="290px"
-                        >
-                          <template #activator="{ on, attrs }">
-                            <v-text-field
-                              v-model="tempfilterCriteria.createdAtStartDate"
-                              append-icon="mdi-calendar"
-                              readonly
-                              v-bind="attrs"
-                              outlined
-                              dense
-                              clearable
-                              class="ml-2 h-10"
-                              v-on="on"
-                              @change="saveDate(3)"
-                            ></v-text-field>
-                          </template>
-                          <v-date-picker
-                            v-model="tempfilterCriteria.createdAtStartDate"
-                            no-title
-                            dense
-                            locale="ja-jp"
-                            :max="tempfilterCriteria.createdAtEndDate"
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(3)"
-                              >OK</v-btn
-                            >
-                          </v-date-picker>
-                        </v-dialog>
-                      </div>
-                      <div class="d-flex pt-2 pb-2" style="height: 48px">
-                        <span class="subtitle-2 pt-1">終了</span>
-                        <v-dialog
-                          ref="dialog1"
-                          v-model="isDialogVisibleCreatedAtEndDate"
-                          width="290px"
-                        >
-                          <template #activator="{ on, attrs }">
-                            <v-text-field
-                              v-model="tempfilterCriteria.createdAtEndDate"
-                              append-icon="mdi-calendar"
-                              readonly
-                              v-bind="attrs"
-                              outlined
-                              dense
-                              clearable
-                              class="ml-2 h-10"
-                              v-on="on"
-                              @change="saveDate(4)"
-                            ></v-text-field>
-                          </template>
-                          <v-date-picker
-                            v-model="tempfilterCriteria.createdAtEndDate"
-                            no-title
-                            dense
-                            locale="ja-jp"
-                            :min="tempfilterCriteria.createdAtStartDate"
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(4)"
-                              >OK</v-btn
-                            >
-                          </v-date-picker>
-                        </v-dialog>
-                      </div>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col cols="3">
-                      <span class="subtitle-2"> ステータス</span>
-                      <v-select
-                        v-model="tempfilterCriteria.statusGroupId"
-                        :items="statusTextList"
-                        item-value="groupId"
-                        :label="statusLabel"
-                        multiple
-                      >
-                        <template #selection="{ item }">
-                          <v-chip :class="item.state" text-color="white" small>
-                            {{ item.groupId }}
-                          </v-chip>
-                        </template>
-                        <template #item="{ item, attrs, on }">
-                          <v-list-item
-                            v-slot="{ active }"
-                            v-bind="attrs"
-                            v-on="on"
-                          >
-                            <v-list-item-action>
-                              <v-checkbox :input-value="active"> </v-checkbox>
-                            </v-list-item-action>
-                            <v-list-item-content>
-                              <v-list-item-title>
-                                <v-row no-gutters align="center">
-                                  <v-chip
-                                    :class="item.state"
-                                    text-color="white"
-                                    small
-                                  >
-                                    {{ item.groupId }}
-                                  </v-chip>
-                                </v-row>
-                              </v-list-item-title>
-                            </v-list-item-content>
-                          </v-list-item>
-                        </template>
-                      </v-select>
-                    </v-col>
-                    <v-col cols="3">
-                      <span class="subtitle-2"> アップロードユーザー</span>
-                      <v-select
-                        v-model="tempfilterCriteria.uploadUsers"
-                        :items="filteredUsers"
-                        item-value="uuid"
-                        item-text="full_name"
-                        :label="uploadUsersLabel"
-                        multiple
-                        hide-details
-                      >
-                        <template #prepend-item>
-                          <v-text-field
-                            v-model="searchUserText"
-                            prepend-inner-icon="mdi-magnify"
-                            outlined
-                            hide-details
-                            class="mr-2 ml-2"
-                            dense
-                          ></v-text-field>
-                        </template>
-                      </v-select>
-                    </v-col>
-                    <v-col cols="3">
-                      <span class="subtitle-2"> タグ</span>
-                      <v-select
-                        v-model="tempfilterCriteria.tags"
-                        :items="filteredTags"
-                        :label="tagsLabel"
-                        multiple
-                        item-value="uuid"
-                        item-text="name"
-                        hide-details
-                        return-object
-                      >
-                        <template #prepend-item>
-                          <v-text-field
-                            v-model="searchTagText"
-                            prepend-inner-icon="mdi-magnify"
-                            outlined
-                            hide-details
-                            class="mr-2 ml-2"
-                            dense
-                          ></v-text-field>
-                        </template>
-                      </v-select>
-                    </v-col>
-                    <v-col cols="3">
-                      <span class="subtitle-2"> 部署 </span>
-                      <v-select
-                        v-model="tempfilterCriteria.departments"
-                        :items="filteredDepartments"
-                        item-value="uuid"
-                        item-text="name"
-                        :label="departmentsLabel"
-                        multiple
-                        return-object
-                      >
-                        <template #prepend-item>
-                          <v-text-field
-                            v-model="searchDepartmentText"
-                            prepend-inner-icon="mdi-magnify"
-                            outlined
-                            hide-details
-                            class="mr-2 ml-2"
-                            dense
-                          ></v-text-field>
-                        </template>
-                      </v-select>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-checkbox v-model="tempfilterCriteria.isLatestOnly">
-                        <template #label>
-                          <div class="grey--text text--darken-4">
-                            同一判定された商品のSDSは最新版のみ表示する
-                          </div>
-                        </template>
-                      </v-checkbox>
-                    </v-col>
-                  </v-row>
-                </v-card-text>
-                <v-card-actions class="justify-end">
-                  <v-btn color="cancel" text @click="cancelFilters"
-                    >閉じる</v-btn
-                  >
-                  <v-btn color="primary" text @click="setFilters"
-                    >適用する</v-btn
-                  >
-                </v-card-actions>
-              </v-sheet>
-            </div>
-          </v-expand-transition>
-        </div>
+        <SdsFilterForm
+          :is-open="isSdsFilterOpen"
+          :form-filter-params="formFilterParams"
+          :status-options="statusOptions"
+          :user-options="userOptions"
+          :tag-options="tagOptions"
+          :department-options="departmentOptions"
+          :on-apply-filter="applyFilterParams"
+          :on-close="toggleSdsFilter"
+          @update="updateFormFilterParam"
+        />
 
         <CompanySdsTable
           class="fill-height mt-2"
           :sort-state="sortState"
+          :toggle-sort="toggleSort"
+          :toggle-selected-sds="toggleSelectedSds"
+          :toggle-all-selected-sdses="toggleAllSelectedSdses"
+          :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
+          :on-click-product-name="handleClickProductName"
+          :on-click-department="handleClickDepartment"
+          :on-click-tag="handleClickTag"
+          :on-click-status="handleClickStatus"
           :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
           :safety-data-sheets.sync="sdses"
           :is-change="isChange"
-          :is-loading="isLoadingSdses"
+          :is-loading="isLoading"
           :active-sds="activeSds"
           :selected-sdses="selectedSdses"
           :is-selected-all-sdses="isSelectedAllSdses"
           :is-selected-indeterminate-sdses="isSelectedIndeterminateSdses"
           :is-selected-whole-sdses="isSelectedWholeSdses"
           @showSdsDetail="showSdsDetail"
-          @onClickProductName="onClickProductName"
-          @onClickDepartment="onClickDepartment"
-          @onClickTag="onClickTag"
-          @onClickStatus="onClickStatus"
-          @toggleSort="toggleSort"
-          @toggleSelectedSds="toggleSelectedSds"
-          @toggleAllSelectedSdses="toggleAllSelectedSdses"
-          @toggleWholeSelectedSdses="toggleWholeSelectedSdses"
-          @fetchItems="
-            doFetchCompanySdses(), doFetchCompanySdsesCountWithCondition()
-          "
+          @fetchItems="fetchSdses"
           @exportCreateSimple="exportCreateSimple"
           @exportCreateSimpleV3="exportCreateSimpleV3"
         />
@@ -586,8 +96,8 @@
         :selected-sdses="selectedSdses"
         :is-selected-all-sdses="isSelectedAllSdses"
         :is-selected-whole-sdses="isSelectedWholeSdses"
-        :is-loading-update="isLoadingUpdate"
-        :is-loading-delete="isLoadingDelete"
+        :is-loading-update="isLoading"
+        :is-loading-delete="isLoading"
         :total="total"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
@@ -598,7 +108,7 @@
     <SdsTableDrawer
       v-if="showSdsDetailView"
       :is-editing.sync="isEditing"
-      :is-loading-sds="isLoadingSds"
+      :is-loading-sds="isLoading"
       :status-list="statusList"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
@@ -616,8 +126,8 @@
       :un-number.sync="activeSds.sds_section14.un_number"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
       :assessed-at.sync="activeSds.assessed_at"
-      :has-prev-sds="hasPrevSds"
-      :has-next-sds="hasNextSds"
+      :has-prev-sds="!isLoading && hasPrevSds"
+      :has-next-sds="!isLoading && hasNextSds"
       :product-form-items.sync="productFormItems"
       :material-form-items.sync="materialFormItems"
       :cas-form-items.sync="casFormItems"
@@ -652,21 +162,18 @@
 
 <script lang="ts">
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
-import { FormItem, Status } from '@/interfaces/lib/model';
+import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
-import { FilterCriteria } from '@/lib/filterCriteria';
 import { MAX_LIMIT } from '@/lib/constant';
-import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
-import { readDepartments } from '@/store/main/getters';
 import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchDeleteDynamicListResult,
@@ -676,23 +183,36 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
+  dispatchGetCompanyUploadUsers,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
+import SdsFilterForm from '@/views/pages/sdsIndex/SdsFilterForm.vue';
+import SdsCurrentFilter from '@/views/pages/sdsIndex/SdsCurrentFilter.vue';
 import SdsTableDrawer from '@/views/dashboard/sdsDrawer/SdsTableDrawer.vue';
-import { useSdsComposable, SortState } from '@/composables/useSds';
-import { useSdsFilters } from '@/composables/useSdsFilters';
+import {
+  useSdsComposable,
+  SortState,
+  ActualUseSdsComposable,
+} from '@/composables/useSds';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
-import { useTagComposable } from '@/composables/useTag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { useTagComposable } from '@/composables/useTag';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { useDownloadExportSdses } from '@/composables/useDownloadExportSdses';
+import {
+  convertFilterParamsToRequest,
+  SdsesFilterParamsKeys,
+  SdsesFilterParamsValue,
+  useSdsFilter,
+} from '@/composables/useSdsFilter';
+import { User } from '@/interfaces/vuex/user';
 
 export default defineComponent({
   components: {
@@ -700,6 +220,8 @@ export default defineComponent({
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
+    SdsFilterForm,
+    SdsCurrentFilter,
     DownloadProgress,
     ExportSdses,
   },
@@ -724,71 +246,25 @@ export default defineComponent({
     const casFormItems = ref<Array<FormItem>>([]);
     const page = ref<number>(1);
     const limit = ref<number>(50);
-    const isLoadingSdses = ref<boolean>(false);
-    const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const isLoadingUpdate = ref<boolean>(false);
-    const isLoadingDelete = ref<boolean>(false);
+    const isLoading = ref<boolean>(false);
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
 
     const isChange = ref<number>(0);
-
-    const searchUserText = ref<string>('');
-    const searchTagText = ref<string>('');
-    const searchDepartmentText = ref<string>('');
-
-    const isDialogVisibleRevisedAtStartDate = ref(false);
-    const isDialogVisibleRevisedAtEndDate = ref(false);
-    const isDialogVisibleCreatedAtStartDate = ref(false);
-    const isDialogVisibleCreatedAtEndDate = ref(false);
-
-    const saveDate = (state) => {
-      if (state == 1) {
-        isDialogVisibleRevisedAtStartDate.value = false;
-      }
-      if (state == 2) {
-        isDialogVisibleRevisedAtEndDate.value = false;
-      }
-      if (state == 3) {
-        isDialogVisibleCreatedAtStartDate.value = false;
-      }
-      if (state == 4) {
-        isDialogVisibleCreatedAtEndDate.value = false;
-      }
-    };
+    const isSdsFilterOpen = ref(false);
     const dynamicLists = ref<Array<DynamicList>>([]);
+    const uploadUsers = ref<User[]>([]);
     const activeSds = ref<Sds>(NewSds);
-    const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
-    const statusTextList: Array<Status> = Array.from(
-      new Set(
-        selectableStatusList.map((status) => ({
-          value: status.value,
-          groupId: status.groupId,
-          state: StatusId.getStatusFromStatusId(status.value),
-        }))
-      )
-    );
+    const currentIndex = ref(0);
 
-    const isTagSelected = (item) => {
-      return filterCriteria.value.tags.some((tag) => tag.id === item.id);
-    };
-
-    const isUserSelected = (item) => {
-      return filterCriteria.value.uploadUsers.some(
-        (user) => user === item.uuid
-      );
-    };
-
-    const departments = computed(() => readDepartments(store));
     const {
       sds,
       sdses,
       total,
       pdfBlob,
       companyUploadUsers,
-      fetchCompanyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -799,6 +275,7 @@ export default defineComponent({
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
+    const { tags, getCompanyTag } = useTagComposable();
     const [
       selectedSdses,
       isSelectedAllSdses,
@@ -813,7 +290,17 @@ export default defineComponent({
       (sds1, sds2) => sds1.uuid === sds2.uuid
     );
     const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-    const { tags, getCompanyTag } = useTagComposable();
+    const {
+      currentFilterParams,
+      updateFormFilterParam,
+      applyFormFilterParams,
+      formFilterParams,
+      statusOptions,
+      userOptions,
+      departmentOptions,
+      tagOptions,
+      hasFilterParams,
+    } = useSdsFilter(uploadUsers, tags, companyDepartments);
     const { downloadExportSdses } = useDownloadExportSdses();
 
     const sortState = ref<SortState>({
@@ -822,54 +309,46 @@ export default defineComponent({
       created_at: 'none',
     });
 
-    const getFullName = (userId: string): string => {
-      const user = companyUploadUsers.value.find(
-        (user) => user.uuid === userId
+    const handleClickProductName = (name: string): void => {
+      updateFormFilterParam('productName', name);
+
+      applyFilterParams();
+    };
+
+    const handleClickTag = (tag: TagResponse): void => {
+      const newParams = Array.from(
+        new Set([...formFilterParams.value.tagIds, tag.id])
       );
-      return user
-        ? `${user.last_name || 'Unknown'} ${user.first_name || ''}`
-        : '';
+      updateFormFilterParam('tagIds', newParams);
+
+      applyFilterParams();
     };
 
-    const onClickProductName = (name: string): void => {
-      filterCriteria.value.productName = name;
-      applyFilters();
-    };
-
-    const onClickDepartment = (department: Department): void => {
-      if (
-        !filterCriteria.value.departments.some(
-          (item: Department) => item.uuid === department.uuid
-        )
-      ) {
-        filterCriteria.value.departments.push(department);
-        applyFilters();
-      }
-    };
-
-    const onClickTag = (tag: TagResponse): void => {
-      if (
-        !filterCriteria.value.tags.some(
-          (item: TagResponse) => item.id === tag.id
-        )
-      ) {
-        filterCriteria.value.tags.push(tag);
-        applyFilters();
-      }
-    };
-
-    const onClickStatus = (status: number): void => {
-      const selectedStatus: StatusId | undefined = selectableStatusList.find(
-        (item) => item.value === status
+    const handleClickDepartment = (department: Department): void => {
+      const newParams = Array.from(
+        new Set([...formFilterParams.value.departmentUuids, department.uuid])
       );
+      updateFormFilterParam('departmentUuids', newParams);
 
-      if (
-        selectedStatus != null &&
-        !filterCriteria.value.statusGroupId.includes(selectedStatus.groupId)
-      ) {
-        filterCriteria.value.statusGroupId.push(selectedStatus.groupId);
-        applyFilters();
-      }
+      applyFilterParams();
+    };
+
+    const handleClickStatus = (statusGroupId: string): void => {
+      const newParams = Array.from(
+        new Set([...formFilterParams.value.statusGroupId, statusGroupId])
+      );
+      updateFormFilterParam('statusGroupId', newParams);
+
+      applyFilterParams();
+    };
+
+    const removeFilterParams = (
+      key: SdsesFilterParamsKeys,
+      value: SdsesFilterParamsValue
+    ) => {
+      updateFormFilterParam(key, value);
+
+      applyFilterParams();
     };
 
     const toggleSort = (column: string): void => {
@@ -885,8 +364,7 @@ export default defineComponent({
           sortState.value[key] = 'none';
         }
       });
-
-      applyFilters();
+      applyFilterParams();
     };
 
     const cancelExportCreateSimple = (): void => {
@@ -900,7 +378,6 @@ export default defineComponent({
       }
     });
 
-    const currentIndex = ref(0);
     const hasPrevSds = computed((): boolean => {
       return currentIndex.value > 0;
     });
@@ -931,7 +408,7 @@ export default defineComponent({
 
       showSdsDetailView.value = true;
       activeSds.value = sds.value;
-      isLoadingSds.value = true;
+      isLoading.value = true;
 
       canExportCreateSimpleCount.value = 0;
       canExportCreateSimpleCountV3.value = 0;
@@ -976,7 +453,7 @@ export default defineComponent({
         }
       }
 
-      isLoadingSds.value = false;
+      isLoading.value = false;
     };
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
@@ -989,81 +466,30 @@ export default defineComponent({
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
       await fetchCompanySds({
         sdsId: sdsId,
-        companyId: store.state.main.company.uuid,
       });
-    };
-
-    const doFetchCompanyUploadUsers = async (): Promise<void> => {
-      //fetch users from the same company with the current user
-      await fetchCompanyUploadUsers({
-        companyId: store.state.main.company.uuid,
-      });
-    };
-
-    const doFetchCompanySdses = async (): Promise<void> => {
-      isLoadingSdses.value = true;
-      await fetchCompanySdses({
-        companyId: store.state.main.company.uuid,
-        data: {
-          limit: limit.value,
-          page: page.value - 1,
-          sortState: sortState.value,
-          ...getSdsFilters(),
-          ...getSdsIncludes(),
-        },
-      });
-
-      isLoadingSdses.value = false;
-    };
-
-    const doFetchCompanySdsesCountWithCondition = async (): Promise<void> => {
-      isLoadingSdses.value = true;
-
-      await fetchCompanySdsesCountWithCondition({
-        companyId: store.state.main.company.uuid,
-        data: {
-          ...getSdsFilters(),
-        },
-      });
-
-      isLoadingSdses.value = false;
-    };
-
-    const doFetchCompanySdsesCount = async (): Promise<void> => {
-      isLoadingSdses.value = true;
-
-      await fetchCompanySdsesCount({
-        companyId: store.state.main.company.uuid,
-        data: {
-          keyword_list: keywordList.value,
-        },
-      });
-
-      isLoadingSdses.value = false;
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
-      isLoadingDelete.value = true;
+      isLoading.value = true;
       try {
         await deleteCompanySdses({
           companyId: store.state.main.company.uuid,
           data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            filters: getSdsFilters(),
-            includes: getSdsIncludes(),
+            keyword_list: keywordList.value,
           },
         });
-        await doFetchCompanySdses();
-        await doFetchCompanySdsesCount();
-        await doFetchCompanySdsesCountWithCondition();
-        resetSelectedSdses();
+
+        resetStatuses();
+        await fetchSdses();
       } catch (error) {
         console.log(error);
       } finally {
-        isLoadingDelete.value = false;
+        isLoading.value = false;
       }
     };
 
@@ -1082,9 +508,7 @@ export default defineComponent({
         store.state.main.userProfile
       );
       await doFetchCompanySds(data.uuid);
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
+      await fetchSdses();
     };
 
     const fetchDynamicLists = async () => {
@@ -1100,38 +524,49 @@ export default defineComponent({
       }
     };
 
-    const cancelEdit = async (sdsId: string): Promise<void> => {
-      isLoadingSds.value = true;
-      isChange.value++;
-      await doFetchCompanySds(sdsId);
+    const fetchUploadUsers = async () => {
+      const res = await dispatchGetCompanyUploadUsers(store, {
+        companyId: store.state.main.company.uuid,
+      });
 
-      productFormItems.value.splice(0);
-      productFormItems.value.push(
-        ...sds.value.sds_products.map((x, idx) => {
-          return {
-            text: x.name,
-            value: idx,
-          };
-        })
-      );
-      materialFormItems.value.splice(0);
-      casFormItems.value.splice(0);
-      for (const product of sds.value.sds_products) {
-        for (const material of product.sds_section3.material_list) {
-          materialFormItems.value.push({
-            text: material.material_name,
-            value: material.material_name,
-          });
-          for (const cas of material.cas_list) {
-            casFormItems.value.push({
-              text: cas.cas_number,
-              value: cas.cas_number,
+      uploadUsers.value = [...res.data];
+    };
+
+    const cancelEdit = async (sdsId: string): Promise<void> => {
+      isLoading.value = true;
+      isChange.value++;
+      try {
+        await doFetchCompanySds(sdsId);
+
+        productFormItems.value.splice(0);
+        productFormItems.value.push(
+          ...sds.value.sds_products.map((x, idx) => {
+            return {
+              text: x.name,
+              value: idx,
+            };
+          })
+        );
+        materialFormItems.value.splice(0);
+        casFormItems.value.splice(0);
+        for (const product of sds.value.sds_products) {
+          for (const material of product.sds_section3.material_list) {
+            materialFormItems.value.push({
+              text: material.material_name,
+              value: material.material_name,
             });
+            for (const cas of material.cas_list) {
+              casFormItems.value.push({
+                text: cas.cas_number,
+                value: cas.cas_number,
+              });
+            }
           }
         }
+      } finally {
+        isChange.value++;
+        isLoading.value = false;
       }
-      isChange.value++;
-      isLoadingSds.value = false;
     };
 
     const confirmSave = (event): void => {
@@ -1296,181 +731,25 @@ export default defineComponent({
       }
     };
 
-    const { getSdsIncludes, getSdsFilters, filterCriteria } =
-      useSdsFilters(keywordList);
-
-    const tempfilterCriteria: Ref<FilterCriteria> = ref({
-      statusGroupId: [], // Keep the status filter
-      uploadUsers: [], // Add a filter for the upload user
-      tags: [], //Add a filter for the tags
-      departments: [], // Add a filter for the department
-      sdsName: '',
-      productName: '',
-      revisedAtStartDate: '',
-      revisedAtEndDate: '',
-      createdAtStartDate: '',
-      createdAtEndDate: '',
-      isLatestOnly: false,
-    });
-
-    const hasFilterCriteria = computed(() => {
-      return (
-        filterCriteria.value.statusGroupId.length ||
-        filterCriteria.value.uploadUsers.length ||
-        filterCriteria.value.tags.length ||
-        filterCriteria.value.departments.length ||
-        filterCriteria.value.sdsName ||
-        filterCriteria.value.productName ||
-        filterCriteria.value.revisedAtStartDate ||
-        filterCriteria.value.revisedAtEndDate ||
-        filterCriteria.value.createdAtStartDate ||
-        filterCriteria.value.createdAtEndDate ||
-        filterCriteria.value.isLatestOnly
-      );
-    });
-
-    const isFilterPanelVisible = ref(false);
-
-    const toggleFilterPane = (): void => {
-      isFilterPanelVisible.value = !isFilterPanelVisible.value;
-    };
-
-    const removeStatusGroupId = (index: string): void => {
-      filterCriteria.value.statusGroupId =
-        filterCriteria.value.statusGroupId.filter((value) => value !== index);
-      tempfilterCriteria.value.statusGroupId = [
-        ...filterCriteria.value.statusGroupId,
-      ];
-      applyFilters();
-    };
-
-    const removeUploadUserId = (index: string): void => {
-      filterCriteria.value.uploadUsers =
-        filterCriteria.value.uploadUsers.filter((value) => value !== index);
-      tempfilterCriteria.value.uploadUsers = [
-        ...filterCriteria.value.uploadUsers,
-      ];
-      applyFilters();
-    };
-
-    const removeTagsId = (index: number): void => {
-      filterCriteria.value.tags = filterCriteria.value.tags.filter(
-        (value) => value.id !== index
-      );
-      tempfilterCriteria.value.tags = [...filterCriteria.value.tags];
-      applyFilters();
-    };
-
-    const removeDepartmentsId = (index: string): void => {
-      filterCriteria.value.departments =
-        filterCriteria.value.departments.filter(
-          (value) => value.uuid !== index
-        );
-      tempfilterCriteria.value.departments = [
-        ...filterCriteria.value.departments,
-      ];
-      applyFilters();
-    };
-
-    const removeIsLatestOnly = (): void => {
-      filterCriteria.value.isLatestOnly = false;
-      tempfilterCriteria.value.isLatestOnly = false;
-      applyFilters();
-    };
-
-    const removeSdsName = (): void => {
-      filterCriteria.value.sdsName = '';
-      tempfilterCriteria.value.sdsName = '';
-      applyFilters();
-    };
-
-    const removeProductName = (): void => {
-      filterCriteria.value.productName = '';
-      tempfilterCriteria.value.productName = '';
-      applyFilters();
-    };
-
-    const removeRevisedAtStartDate = (): void => {
-      filterCriteria.value.revisedAtStartDate = '';
-      tempfilterCriteria.value.revisedAtStartDate = '';
-      applyFilters();
-    };
-
-    const removeRevisedAtEndDate = (): void => {
-      filterCriteria.value.revisedAtEndDate = '';
-      tempfilterCriteria.value.revisedAtEndDate = '';
-      applyFilters();
-    };
-
-    const removeCreatedAtStartDate = (): void => {
-      filterCriteria.value.createdAtStartDate = '';
-      tempfilterCriteria.value.createdAtStartDate = '';
-      applyFilters();
-    };
-
-    const removeCreatedAtEndDate = (): void => {
-      filterCriteria.value.createdAtEndDate = '';
-      tempfilterCriteria.value.createdAtEndDate = '';
-      applyFilters();
-    };
-
-    const applyFilters = (): void => {
-      resetSelectedSdses();
-      resetPagenation();
-      doFetchCompanySdses();
-      doFetchCompanySdsesCountWithCondition();
-    };
-
-    const resetFilters = (): void => {
-      filterCriteria.value.statusGroupId = [];
-      filterCriteria.value.uploadUsers = [];
-      filterCriteria.value.tags = [];
-      filterCriteria.value.departments = [];
-      filterCriteria.value.sdsName = '';
-      filterCriteria.value.productName = '';
-      filterCriteria.value.revisedAtStartDate = '';
-      filterCriteria.value.revisedAtEndDate = '';
-      filterCriteria.value.createdAtStartDate = '';
-      filterCriteria.value.createdAtEndDate = '';
-      filterCriteria.value.isLatestOnly = false;
-      tempfilterCriteria.value = { ...filterCriteria.value };
-      applyFilters();
-    };
-
-    const setFilters = (): void => {
-      filterCriteria.value = { ...tempfilterCriteria.value };
-      applyFilters();
-    };
-
-    const cancelFilters = (): void => {
-      isFilterPanelVisible.value = false;
-    };
-
-    const checkLocalStorageAvailable = (): boolean => {
-      try {
-        localStorage.setItem('test', 'test');
-        localStorage.removeItem('test');
-        return true;
-      } catch (error) {
-        return false;
-      }
+    const toggleSdsFilter = (): void => {
+      isSdsFilterOpen.value = !isSdsFilterOpen.value;
     };
 
     const updateSelectedSdses = async (
       form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
     ) => {
-      isLoadingUpdate.value = true;
+      isLoading.value = true;
       try {
         const res = await dispatchUpdateCompanySdses(store, {
           companyId: store.state.main.company.uuid,
           data: {
             ...form,
+            ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
-            filters: getSdsFilters(),
-            includes: getSdsIncludes(),
+            keyword_list: keywordList.value,
           },
         });
         if (res && res.data) {
@@ -1479,127 +758,130 @@ export default defineComponent({
             color: 'success',
           });
         }
-        await doFetchCompanySdses();
+        await fetchSdses();
       } catch (error) {
         console.log(error);
       } finally {
-        isLoadingUpdate.value = false;
+        isLoading.value = false;
       }
     };
 
-    const statusLabel = computed(() => {
-      return tempfilterCriteria.value.statusGroupId.length === 0
-        ? '選択してください'
-        : '';
-    });
-    const uploadUsersLabel = computed(() => {
-      return tempfilterCriteria.value.uploadUsers.length === 0
-        ? '選択してください'
-        : '';
-    });
-    const tagsLabel = computed(() => {
-      return tempfilterCriteria.value.tags.length === 0
-        ? '選択してください'
-        : '';
-    });
-    const departmentsLabel = computed(() => {
-      return tempfilterCriteria.value.departments.length === 0
-        ? '選択してください'
-        : '';
-    });
+    const resetStatuses = () => {
+      resetSelectedSdses();
+      resetPagenation();
+    };
 
-    const filteredUsers = computed(() => {
-      const usersWithFullName = companyUploadUsers.value.map((user) => ({
-        ...user,
-        full_name:
-          `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase(),
-      }));
+    const handleChangeKeywords = async () => {
+      resetStatuses();
+      await fetchSdses();
+    };
 
-      if (searchUserText.value === '') {
-        return usersWithFullName;
+    const fetchSdses = async () => {
+      const requestFilterParams = convertFilterParamsToRequest(
+        currentFilterParams.value
+      );
+
+      await Promise.all([
+        //TODO: useSdsのanyが取れたら外す
+        (
+          fetchCompanySdsesCount as ActualUseSdsComposable['fetchCompanySdsesCount']
+        )({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...requestFilterParams,
+            keyword_list: keywordList.value,
+          },
+        }),
+
+        (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...requestFilterParams,
+            limit: limit.value,
+            page: page.value - 1,
+            sortState: sortState.value,
+            keyword_list: keywordList.value,
+          },
+        }),
+
+        (
+          fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
+        )({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...requestFilterParams,
+            keyword_list: keywordList.value,
+          },
+        }),
+      ]);
+    };
+
+    const fetchSds = async (uuid: string) => {
+      await doFetchCompanySds(uuid);
+      keywordList.value.push(sds.value.name);
+
+      currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
+      const item = sdses.value.find((x) => x.uuid === uuid);
+      if (item) {
+        showSdsDetail(item, sdses.value.indexOf(item));
       }
+    };
 
-      return usersWithFullName.filter((user) => {
-        return user.full_name.includes(searchUserText.value.toLowerCase());
-      });
-    });
-
-    const filteredTags = computed(() => {
-      if (searchTagText.value === '') {
-        return tags.value;
+    const applyFilterParams = async () => {
+      applyFormFilterParams();
+      resetStatuses();
+      isLoading.value = true;
+      try {
+        await fetchSdses();
+      } finally {
+        isLoading.value = false;
       }
-      return tags.value.filter((item) => {
-        const tag_name = `${item.name}`.toLowerCase();
-        return tag_name.includes(searchTagText.value.toLowerCase());
-      });
-    });
+    };
 
-    const filteredDepartments = computed(() => {
-      if (searchDepartmentText.value === '') {
-        return departments.value;
-      }
-      return departments.value.filter((item) => {
-        const departments_name = `${item.name}`.toLowerCase();
-        return departments_name.includes(
-          searchDepartmentText.value.toLowerCase()
-        );
-      });
-    });
+    const resetFilters = (): void => {
+      updateFormFilterParam('tagIds', []);
+      updateFormFilterParam('statusGroupId', []);
+      updateFormFilterParam('uploadUsers', []);
+      updateFormFilterParam('departmentUuids', []);
+      updateFormFilterParam('sdsName', '');
+      updateFormFilterParam('productName', '');
+      updateFormFilterParam('revisedAtStartDate', '');
+      updateFormFilterParam('revisedAtEndDate', '');
+      updateFormFilterParam('createdAtStartDate', '');
+      updateFormFilterParam('createdAtEndDate', '');
+      updateFormFilterParam('isLatestOnly', false);
+      applyFilterParams();
+    };
 
     onMounted(async (): Promise<void> => {
-      if (!checkLocalStorageAvailable())
-        console.log('Unable to access LocalStorage.');
-      if (checkLocalStorageAvailable()) {
-        const savedCriteria = localStorage.getItem('sdsFilterCriteria');
-        filterCriteria.value = savedCriteria
-          ? JSON.parse(savedCriteria)
-          : filterCriteria.value;
-      }
       //export queryがあればダウンロード処理を行う
       await downloadExportSdses();
+
       window.onbeforeunload = confirmSave;
-      await getCompanyTag();
-      await doFetchCompanyUploadUsers();
-      await getCompanyDepartments();
 
-      if (
-        router.currentRoute.query.uuid &&
-        typeof router.currentRoute.query.uuid === 'string'
-      ) {
+      isLoading.value = true;
+
+      try {
         const uuid = router.currentRoute.query.uuid;
-        await doFetchCompanySds(uuid);
-        keywordList.value.push(sds.value.name);
 
-        await doFetchCompanySdses();
-        await doFetchCompanySdsesCount();
-        await doFetchCompanySdsesCountWithCondition();
-        fetchDynamicLists();
-
-        currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
-        const item = sdses.value.find((x) => x.uuid === uuid);
-        if (item) {
-          showSdsDetail(item, sdses.value.indexOf(item));
+        if (uuid && typeof uuid === 'string') {
+          await fetchSds(uuid);
         }
-      } else {
-        await doFetchCompanySdses();
-        await doFetchCompanySdsesCount();
-        await doFetchCompanySdsesCountWithCondition();
-        fetchDynamicLists();
-      }
+        await Promise.all([
+          getCompanyDepartments(),
+          fetchDynamicLists(),
+          fetchUploadUsers(),
+          getCompanyTag(),
+        ]);
 
-      watch(
-        filterCriteria,
-        (newValue) => {
-          if (!checkLocalStorageAvailable())
-            console.log('Unable to access LocalStorage.');
-          if (checkLocalStorageAvailable())
-            localStorage.setItem('sdsFilterCriteria', JSON.stringify(newValue));
-        },
-        { deep: true, immediate: true }
-      );
+        await fetchSdses();
+      } finally {
+        isLoading.value = false;
+      }
     });
 
     return {
+      resetFilters,
       sortState,
       toggleSort,
       companyUploadUsers,
@@ -1608,11 +890,21 @@ export default defineComponent({
       pdfName,
       limit,
       total,
-      checkLocalStorageAvailable,
       page,
       statusList,
       pdfDisplayOptions,
       sds,
+      currentFilterParams,
+      formFilterParams,
+      hasFilterParams,
+      statusOptions,
+      userOptions,
+      tagOptions,
+      departmentOptions,
+      updateFormFilterParam,
+      removeFilterParams,
+      applyFilterParams,
+      handleChangeKeywords,
       sdses,
       selectedSdses,
       isSelectedAllSdses,
@@ -1622,13 +914,8 @@ export default defineComponent({
       toggleAllSelectedSdses,
       toggleWholeSelectedSdses,
       resetSelectedSdses,
-      isLoadingDelete,
-      isLoadingUpdate,
-      isLoadingSdses,
-      isLoadingSds,
+      isLoading,
       isEditing,
-      isTagSelected,
-      isUserSelected,
       showSdsDetailView,
       productFormItems,
       materialFormItems,
@@ -1642,9 +929,7 @@ export default defineComponent({
       doUpdateCompanySds,
       cancelEdit,
       resetPagenation,
-      doFetchCompanySdses,
-      doFetchCompanySdsesCount,
-      doFetchCompanySdsesCountWithCondition,
+      fetchSdses,
       doFetchCompanySds,
       doFetchPdf,
       exportCreateSimple,
@@ -1654,84 +939,25 @@ export default defineComponent({
       canExportCreateSimpleCount,
       canExportCreateSimpleCountV3,
       dynamicLists,
+      uploadUsers,
+      tags,
+      companyDepartments,
       fetchDynamicLists,
       editDynamicListResult,
       addDynamicListResult,
       deleteDynamicListResult,
       activeSds,
-      selectableStatusList,
-      statusTextList,
-      isFilterPanelVisible,
-      filterCriteria,
-      tempfilterCriteria,
-      toggleFilterPane,
-      removeIsLatestOnly,
-      removeStatusGroupId,
-      removeUploadUserId,
-      removeTagsId,
-      removeDepartmentsId,
-      applyFilters,
-      resetFilters,
-      setFilters,
-      cancelFilters,
-      getFullName,
-      getSdsFilters,
-      getSdsIncludes,
-      tags,
-      departments,
-      removeSdsName,
-      removeProductName,
-      removeRevisedAtStartDate,
-      removeRevisedAtEndDate,
-      removeCreatedAtStartDate,
-      removeCreatedAtEndDate,
-      hasFilterCriteria,
+      isSdsFilterOpen,
+      toggleSdsFilter,
       isChange,
       updateSelectedSdses,
       hasPermission,
       P,
-      isDialogVisibleRevisedAtStartDate,
-      isDialogVisibleRevisedAtEndDate,
-      isDialogVisibleCreatedAtStartDate,
-      isDialogVisibleCreatedAtEndDate,
-      searchUserText,
-      searchTagText,
-      searchDepartmentText,
-      filteredUsers,
-      filteredTags,
-      filteredDepartments,
-      statusLabel,
-      uploadUsersLabel,
-      tagsLabel,
-      departmentsLabel,
-      saveDate,
-      onClickProductName,
-      onClickDepartment,
-      onClickTag,
-      onClickStatus,
-      companyDepartments,
+      handleClickProductName,
+      handleClickTag,
+      handleClickDepartment,
+      handleClickStatus,
     };
   },
 });
 </script>
-
-<style scoped lang="scss">
-::v-deep .v-chip.before {
-  background: #616161 !important;
-}
-::v-deep .v-chip.analyzing {
-  background: #1976d2 !important;
-}
-::v-deep .v-chip.complete {
-  background: #4caf50 !important;
-}
-::v-deep .v-chip.impossible {
-  background: #ff5252 !important;
-}
-::v-deep .v-chip.check {
-  background: #fb8c00 !important;
-}
-.export-btn {
-  font-weight: 700;
-}
-</style>

@@ -160,3 +160,6 @@ dist
 pdfjsexpress
 
 cypress/config
+
+vendor-manifest.json
+public/dll

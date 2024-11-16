@@ -523,7 +523,7 @@ export const actionsMain = {
       commitAddNotification(context, {
         color: 'error',
         content:
-          'パスワードのリセット処理中にエラーが発生しました。時間をおいて再度リセットをお願いいたします。',
+          'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
       });
     }
   },
@@ -769,8 +769,8 @@ export const actionsMain = {
           axiosError.response.data;
         commitAddNotification(context, {
           content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => s.name)
-            .join(', ')}`,
+            .map((s: { name: string }) => `● ${s.name}`)
+            .join('\n')}`,
           color: 'error',
         });
       }

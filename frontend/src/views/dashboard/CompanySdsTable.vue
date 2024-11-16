@@ -12,9 +12,7 @@
       :footer-props="footerProps"
       fixed-header
       @update:page="
-        emits('toggleWholeSelectedSdses', false),
-          updatePage($event),
-          fetchItems()
+        toggleWholeSelectedSdses(false), updatePage($event), fetchItems()
       "
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
     >
@@ -22,12 +20,12 @@
         <v-simple-checkbox
           :indeterminate="isSelectedIndeterminateSdses"
           :value="isSelectedAllSdses"
-          @input="emits('toggleAllSelectedSdses', $event)"
+          @input="toggleAllSelectedSdses"
         />
       </template>
 
       <template #[`header.name`]="{ header }">
-        <span class="action-icon" @click="emits('toggleSort', header.value)">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.name === 'asc'" small>mdi-arrow-up</v-icon>
           <v-icon v-if="sortState.name === 'desc'" small>mdi-arrow-down</v-icon>
@@ -38,7 +36,7 @@
       </template>
 
       <template #[`header.revised_at`]="{ header }">
-        <span class="action-icon" @click="emits('toggleSort', header.value)">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.revised_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -53,7 +51,7 @@
       </template>
 
       <template #[`header.created_at`]="{ header }">
-        <span class="action-icon" @click="emits('toggleSort', header.value)">
+        <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
           <v-icon v-if="sortState.created_at === 'asc'" small
             >mdi-arrow-up</v-icon
@@ -69,7 +67,7 @@
       <template #[`item.check`]="{ item }">
         <v-simple-checkbox
           :value="isSelectedSds(item.uuid)"
-          @input="emits('toggleSelectedSds', item)"
+          @input="toggleSelectedSds(item)"
         />
       </template>
       <template #[`item.name`]="{ item, index }">
@@ -115,7 +113,7 @@
           label
           class="date-orber-chip mx-1"
           x-small
-          @click="emits('onClickProductName', product.name)"
+          @click="onClickProductName(product.name)"
         >
           {{ omitString(product.name, 10) }}
         </v-chip>
@@ -135,14 +133,14 @@
               'action-icon',
               StatusId.getClassFromStatusId(item.status_id),
             ]"
-            @click="emits('onClickStatus', item.status_id)"
+            @click="
+              onClickStatus(StatusId.fromStatusId(item.status_id).groupId)
+            "
           >
             {{ StatusId.fromStatusId(item.status_id).text }}
           </span>
           <span
-            v-if="
-              StatusId.fromStatusId(item.status_id).text.includes('(削除不可)')
-            "
+            v-if="StatusId.fromStatusId(item.status_id).text.includes('分析中')"
             class="red--text text--accent-2"
             >削除不可</span
           >
@@ -166,8 +164,8 @@
       </template>
       <template #[`item.created_user`]="{ item }">
         <div v-if="item.created_user">
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
+          <v-tooltip right>
+            <template #activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 {{ item.created_user.last_name }}
                 {{ item.created_user.middle_name }}
@@ -191,7 +189,7 @@
           label
           small
           class="my-1"
-          @click="emits('onClickDepartment', department)"
+          @click="onClickDepartment(department)"
         >
           {{ department.name }}
         </v-chip>
@@ -199,23 +197,13 @@
       <template #[`item.tags`]="{ item }">
         <div>
           <span style="display: none">{{ isChange }}</span>
-          <v-chip
-            v-for="(tag, index) in item.tags"
-            :key="index"
-            class="my-1 mx-1"
-            :style="{
-              backgroundColor: `rgba(${getTagColor(tag.color)}, 0.24)`,
-              color: `rgba(${getTagColor(tag.color)}, 1)`,
-              borderRadius: '4px',
-            }"
-            density="compact"
-            size="x-small"
-            small
-            rounded
-            @click="emits('onClickTag', tag)"
-          >
-            {{ tag.name }}
-          </v-chip>
+          <TagChip
+            v-for="tag in item.tags"
+            :key="tag.id"
+            :tag="tag"
+            add-class="my-1 mx-1"
+            @clickEvent="onClickTag(tag)"
+          />
         </div>
       </template>
       <template #[`item.actions`]="{ item }">
@@ -323,11 +311,10 @@ import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
-import { getTagColor } from '@/lib/tag';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { Department } from '@/interfaces/model/general/department';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -396,6 +383,38 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  toggleSelectedSds: {
+    type: Function as PropType<(sds: Sds) => void>,
+    required: true,
+  },
+  toggleAllSelectedSdses: {
+    type: Function as PropType<(check: boolean) => void>,
+    required: true,
+  },
+  toggleWholeSelectedSdses: {
+    type: Function as PropType<(check: boolean) => void>,
+    required: true,
+  },
+  toggleSort: {
+    type: Function as PropType<(column: string) => void>,
+    required: true,
+  },
+  onClickProductName: {
+    type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickTag: {
+    type: Function as PropType<(tag: TagResponse) => void>,
+    required: true,
+  },
+  onClickStatus: {
+    type: Function as PropType<(statusId: string) => void>,
+    required: true,
+  },
+  onClickDepartment: {
+    type: Function as PropType<(department: string) => void>,
+    required: true,
+  },
   isChange: {
     type: Number,
     default: 0,
@@ -404,14 +423,6 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: Sds, index: number): void;
-  (e: 'onClickProductName', productName: string): void;
-  (e: 'onClickDepartment', department: Department): void;
-  (e: 'onClickTag', tag: TagResponse): void;
-  (e: 'onClickStatus', statusId: number): void;
-  (e: 'toggleSort', columnName: string): void;
-  (e: 'toggleSelectedSds', sds: Sds): void;
-  (e: 'toggleAllSelectedSdses', event: boolean): void;
-  (e: 'toggleWholeSelectedSdses', event: boolean): void;
   (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
