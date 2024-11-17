@@ -6,15 +6,14 @@ export const fromISO = (datetime: string) => {
   return DateTime.fromISO(datetime, { zone: 'UTC' });
 };
 
-export const formatToDate = (dateTime: string, format = 'yyyy年MM月dd日'): string => {
-  const date = DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).toFormat(
-    format
-  );
+export const formatToDate = (dateTime: string | null,  { zone = 'Asia/Tokyo', format = 'yyyy年MM月dd日'} = {}): string => {
+  if (!dateTime) {
+    return '';
+  }
+  const date = fromISO(dateTime).setZone(zone).toFormat(format);
   return date == 'Invalid DateTime' ? '' : date;
 };
 
-export const formatToDateTime = (dateTime: string, format = 'yyyy年MM月dd日 HH時mm分'): string => {
-  return DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).toFormat(
-    format
-  );
+export const formatToDateTime = (dateTime: string, { zone= 'Asia/Tokyo', format = 'yyyy年MM月dd日 HH時mm分'} = {}): string => {
+  return fromISO(dateTime).setZone(zone).toFormat(format);
 };
