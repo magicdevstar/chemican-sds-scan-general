@@ -21,6 +21,10 @@ export const utc = () => {
   return DateTime.utc();
 };
 
+export const latest = (...dateTimes: Parameters<typeof DateTime.max>) => {
+  return DateTime.max(...dateTimes);
+};
+
 export const formatToDate = (dateTime: string | null,  { zone = 'Asia/Tokyo', format = 'yyyy年MM月dd日'} = {}): string => {
   if (!dateTime) {
     return '';
