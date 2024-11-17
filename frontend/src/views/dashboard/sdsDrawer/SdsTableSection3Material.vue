@@ -532,8 +532,7 @@ const rescueSection3 = (): void => {
 
 const deleteSection3 = (): void => {
   const data = props.section3;
-  data.material_list[section3Index.value].deleted_at =
-    utc().toString();
+  data.material_list[section3Index.value].deleted_at = utc().toString();
   for (const cas of data.material_list[section3Index.value].cas_list) {
     cas.deleted_at = utc().toString();
   }

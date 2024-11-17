@@ -1294,9 +1294,7 @@ const lastCrossCheckEndedAt = computed(() => {
     .filter((item) => !item.deleted_at)
     .map((item) => item.ended_at)
     .filter(nonNullable);
-  return latest(
-    ...endedAtList.map((x) => fromISO(x))
-  )?.toString();
+  return latest(...endedAtList.map((x) => fromISO(x)))?.toString();
 });
 
 const lastUpdatedAt = computed(() => {
@@ -1356,9 +1354,7 @@ const lastUpdatedAt = computed(() => {
     }
   }
   updatedAtList.push(...props.sdsSection8List.map((x) => x.updated_at));
-  const maxUpdatedAt = latest(
-    ...updatedAtList.map((x) => fromISO(x))
-  );
+  const maxUpdatedAt = latest(...updatedAtList.map((x) => fromISO(x)));
 
   return formatToDateTime(maxUpdatedAt?.toString());
 });

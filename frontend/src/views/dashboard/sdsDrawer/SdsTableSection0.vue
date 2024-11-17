@@ -238,8 +238,7 @@ const updateProductIndex = (e: FormItem) => {
 
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
-  updatedData[selectedProductIndex.value].deleted_at =
-    now().toString();
+  updatedData[selectedProductIndex.value].deleted_at = now().toString();
   updatedData[selectedProductIndex.value].sds_section2_label.deleted_at =
     now().toString();
   for (const x of updatedData[selectedProductIndex.value]

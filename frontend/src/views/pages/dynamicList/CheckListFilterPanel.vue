@@ -506,9 +506,7 @@ const filteredDynamicLists = computed(() => {
     const matchesUpdatedDate =
       (!filterCriteria.value.updatedStartDate ||
         fromISO(item.updated_at).startOf('day') >=
-          fromISO(filterCriteria.value.updatedStartDate).startOf(
-            'day'
-          )) &&
+          fromISO(filterCriteria.value.updatedStartDate).startOf('day')) &&
       (!filterCriteria.value.updatedEndDate ||
         fromISO(item.updated_at).startOf('day') <=
           fromISO(filterCriteria.value.updatedEndDate).startOf('day'));
@@ -516,9 +514,7 @@ const filteredDynamicLists = computed(() => {
     const matchesCreatedDate =
       (!filterCriteria.value.createdStartDate ||
         fromISO(item.created_at).startOf('day') >=
-          fromISO(filterCriteria.value.createdStartDate).startOf(
-            'day'
-          )) &&
+          fromISO(filterCriteria.value.createdStartDate).startOf('day')) &&
       (!filterCriteria.value.createdEndDate ||
         fromISO(item.created_at).startOf('day') <=
           fromISO(filterCriteria.value.createdEndDate).startOf('day'));

@@ -389,9 +389,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return fromISO(reviseDate).diffNow('years').years <= -5
-    ? '5年経過'
-    : '';
+  return fromISO(reviseDate).diffNow('years').years <= -5 ? '5年経過' : '';
 };
 
 const isActiveSds = (uuid: string): boolean => {
