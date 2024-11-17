@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { local } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { SdsSection2Hazard } from '@/interfaces/model/general/sds';
@@ -146,8 +146,8 @@ const updateHazard = (e: Array<number>) => {
       sds_id: '',
       sds_section2_id: 0,
       hazard_id: hazardId,
-      created_at: DateTime.local().toISO(),
-      updated_at: DateTime.local().toISO(),
+      created_at: local().toISO(),
+      updated_at: local().toISO(),
       deleted_at: null,
     });
   });

@@ -254,7 +254,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { local } from '@/utils/datetime';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { NewSdsSection1Manufacturer } from '@/lib/constructor/model/general/sds';
@@ -371,7 +371,7 @@ const editManufacturer = () => {
 
 const deleteManufacturerData = (): void => {
   const data = structuredClone(props.manufacturers);
-  data[manufacturerIndex.value].deleted_at = DateTime.local().toString();
+  data[manufacturerIndex.value].deleted_at = local().toString();
 
   emits('update:manufacturers', data);
 };
