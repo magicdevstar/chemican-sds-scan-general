@@ -1,5 +1,4 @@
 import { CountryCode, parsePhoneNumberFromString } from 'libphonenumber-js';
-import { DateTime } from 'luxon';
 
 export const parsePhone = (phone: string, country?: CountryCode): string => {
   const phoneNumber = parsePhoneNumberFromString(phone, country);
@@ -28,31 +27,6 @@ export const formatPhoneNumber = (
 
 export const formatByteToMB = (byte: number): number => {
   return Math.ceil((byte / (1024 * 1024)) * 10) / 10;
-};
-
-export const remainingDate = (dateTime: string | undefined): string => {
-  if (!dateTime) {
-    return '';
-  }
-
-  const remain = DateTime.fromISO(dateTime)
-    .plus({ days: 7 })
-    .diffNow('days').days;
-  return (
-    DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' })
-      .plus({ days: 7 })
-      .toFormat('yyyy年MM月dd日') + `（残 ${Math.ceil(remain)}日）`
-  );
-};
-
-export const remainingDateWarning = (dateTime: string | undefined): string => {
-  if (!dateTime) {
-    return '';
-  }
-  const remaining = DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).diffNow(
-    'days'
-  ).days;
-  return remaining <= 3 ? 'red--text' : '';
 };
 
 export const formatToHtml = (text: string): string => {
