@@ -253,7 +253,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { utc } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
 
 import { SdsProduct, SdsSection9 } from '@/interfaces/model/general/sds';
@@ -379,7 +379,7 @@ const editSection9 = () => {
 
 const deleteSection9 = (): void => {
   const data = props.section9;
-  data[section9Index.value].deleted_at = DateTime.utc().toString();
+  data[section9Index.value].deleted_at = utc().toString();
 
   emits('update:section9', data);
 };

@@ -299,7 +299,7 @@
 
 <script setup lang="ts">
 import { cloneDeep } from 'lodash';
-import { DateTime } from 'luxon';
+import { utc } from '@/utils/datetime';
 import { onMounted, onUpdated, PropType, reactive, ref } from 'vue';
 
 import {
@@ -397,8 +397,8 @@ const addSection15 = () => {
     regulation5_id: newSection15.regulation5_id,
     text: newSection15.text,
     applicable: newSection15.applicable,
-    created_at: DateTime.utc().toString(),
-    updated_at: DateTime.utc().toString(),
+    created_at: utc().toString(),
+    updated_at: utc().toString(),
     deleted_at: null,
     material_list: [],
   });
@@ -421,12 +421,12 @@ const clearNewSection15Form = () => {
 
 const deleteSection15Data = (): void => {
   const data = props.section15;
-  data[section15Index.value].deleted_at = DateTime.utc().toString();
+  data[section15Index.value].deleted_at = utc().toString();
   data[section15Index.value].material_list.forEach(
     (material: SdsSection15Material) => {
-      material.deleted_at = DateTime.utc().toString();
+      material.deleted_at = utc().toString();
       material.cas_list.forEach((cas: SdsSection15Cas) => {
-        cas.deleted_at = DateTime.utc().toString();
+        cas.deleted_at = utc().toString();
       });
     }
   );

@@ -291,7 +291,7 @@
 
 <script setup lang="ts">
 import { cloneDeep } from 'lodash';
-import { DateTime } from 'luxon';
+import { utc } from '@/utils/datetime';
 import { PropType, ref, reactive, onMounted } from 'vue';
 
 import {
@@ -533,9 +533,9 @@ const rescueSection3 = (): void => {
 const deleteSection3 = (): void => {
   const data = props.section3;
   data.material_list[section3Index.value].deleted_at =
-    DateTime.utc().toString();
+    utc().toString();
   for (const cas of data.material_list[section3Index.value].cas_list) {
-    cas.deleted_at = DateTime.utc().toString();
+    cas.deleted_at = utc().toString();
   }
 
   emits('update:section3', data);
