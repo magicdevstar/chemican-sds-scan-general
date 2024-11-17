@@ -681,7 +681,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
-import { formatToDateTime } from '@/utils/datetime';
+import { formatToDateTime, fromISO } from '@/utils/datetime';
 
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
 import ReAnalysisSds from '@/views/dashboard/sdsDrawer/ReAnalysisSds.vue';
@@ -1296,7 +1296,7 @@ const lastCrossCheckEndedAt = computed(() => {
     .map((item) => item.ended_at)
     .filter(nonNullable);
   return DateTime.max(
-    ...endedAtList.map((x) => DateTime.fromISO(x))
+    ...endedAtList.map((x) => fromISO(x))
   )?.toString();
 });
 
@@ -1358,7 +1358,7 @@ const lastUpdatedAt = computed(() => {
   }
   updatedAtList.push(...props.sdsSection8List.map((x) => x.updated_at));
   const maxUpdatedAt = DateTime.max(
-    ...updatedAtList.map((x) => DateTime.fromISO(x))
+    ...updatedAtList.map((x) => fromISO(x))
   );
 
   return formatToDateTime(maxUpdatedAt?.toString());

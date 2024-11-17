@@ -211,11 +211,10 @@
 <script setup lang="ts">
 import { getJoinedDepartmentName } from '@/utils/string';
 import { SortState } from '@/composables/useSds';
-import { DateTime } from 'luxon';
 import { PropType, ref } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { omitString } from '@/lib/formatter';
-import { formatToDate } from '@/utils/datetime';
+import { formatToDate, fromISO } from '@/utils/datetime';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Department } from '@/interfaces/model/general/department';
 import TagChip from '@/components/TagChip.vue';
@@ -390,7 +389,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return DateTime.fromISO(reviseDate).diffNow('years').years <= -5
+  return fromISO(reviseDate).diffNow('years').years <= -5
     ? '5年経過'
     : '';
 };

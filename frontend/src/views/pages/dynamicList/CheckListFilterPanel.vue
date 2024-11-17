@@ -376,11 +376,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { formatToDate } from '@/utils/datetime';
+import { formatToDate, fromISO } from '@/utils/datetime';
 import { PropType } from 'vue';
 import { DynamicList } from '@/views/dashboard/DynamicListTable.vue';
 import { getFullName } from '@/utils/string';
-import { DateTime } from 'luxon';
 
 const props = defineProps({
   dynamicLists: {
@@ -506,23 +505,23 @@ const filteredDynamicLists = computed(() => {
 
     const matchesUpdatedDate =
       (!filterCriteria.value.updatedStartDate ||
-        DateTime.fromISO(item.updated_at).startOf('day') >=
-          DateTime.fromISO(filterCriteria.value.updatedStartDate).startOf(
+        fromISO(item.updated_at).startOf('day') >=
+          fromISO(filterCriteria.value.updatedStartDate).startOf(
             'day'
           )) &&
       (!filterCriteria.value.updatedEndDate ||
-        DateTime.fromISO(item.updated_at).startOf('day') <=
-          DateTime.fromISO(filterCriteria.value.updatedEndDate).startOf('day'));
+        fromISO(item.updated_at).startOf('day') <=
+          fromISO(filterCriteria.value.updatedEndDate).startOf('day'));
 
     const matchesCreatedDate =
       (!filterCriteria.value.createdStartDate ||
-        DateTime.fromISO(item.created_at).startOf('day') >=
-          DateTime.fromISO(filterCriteria.value.createdStartDate).startOf(
+        fromISO(item.created_at).startOf('day') >=
+          fromISO(filterCriteria.value.createdStartDate).startOf(
             'day'
           )) &&
       (!filterCriteria.value.createdEndDate ||
-        DateTime.fromISO(item.created_at).startOf('day') <=
-          DateTime.fromISO(filterCriteria.value.createdEndDate).startOf('day'));
+        fromISO(item.created_at).startOf('day') <=
+          fromISO(filterCriteria.value.createdEndDate).startOf('day'));
 
     const matchesCreator = filterCriteria.value.creator.length
       ? filterCriteria.value.creator.includes(getFullName(item.created_user))

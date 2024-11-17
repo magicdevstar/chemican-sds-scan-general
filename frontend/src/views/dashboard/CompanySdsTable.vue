@@ -305,13 +305,12 @@ import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { SortState } from '@/composables/useSds';
-import { DateTime } from 'luxon';
 import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { omitString } from '@/lib/formatter';
-import { formatToDate } from '@/utils/datetime';
+import { formatToDate, fromISO } from '@/utils/datetime';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -553,7 +552,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return DateTime.fromISO(reviseDate).diffNow('years').years <= -5
+  return fromISO(reviseDate).diffNow('years').years <= -5
     ? '5年経過'
     : '';
 };
