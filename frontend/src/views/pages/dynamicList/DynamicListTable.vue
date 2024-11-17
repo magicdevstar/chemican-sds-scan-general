@@ -183,7 +183,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { PropType, computed, ref, onMounted, watch } from 'vue';
 import { CreatedUser } from '@/interfaces/api/general/user';
 import { getFullName } from '@/utils/string';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate } from '@/utils/datetime';
 import router from '@/router';
 import CheckListFilterPanel from '@/views/pages/dynamicList/CheckListFilterPanel.vue';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';

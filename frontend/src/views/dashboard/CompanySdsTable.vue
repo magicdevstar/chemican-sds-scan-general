@@ -310,7 +310,8 @@ import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
-import { formatToDate, omitString } from '@/lib/formatter';
+import { omitString } from '@/lib/formatter';
+import { formatToDate } from '@/utils/datetime';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';

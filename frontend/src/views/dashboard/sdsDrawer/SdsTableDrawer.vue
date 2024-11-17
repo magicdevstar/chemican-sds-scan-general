@@ -681,7 +681,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
-import { formatToDateTime } from '@/lib/formatter';
+import { formatToDateTime } from '@/utils/datetime';
 
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
 import ReAnalysisSds from '@/views/dashboard/sdsDrawer/ReAnalysisSds.vue';

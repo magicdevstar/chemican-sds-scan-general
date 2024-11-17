@@ -26,19 +26,6 @@ export const formatPhoneNumber = (
   return '';
 };
 
-export const formatToDate = (dateTime: string): string => {
-  const date = DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).toFormat(
-    'yyyy年MM月dd日'
-  );
-  return date == 'Invalid DateTime' ? '' : date;
-};
-
-export const formatToDateTime = (dateTime: string): string => {
-  return DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).toFormat(
-    'yyyy年MM月dd日 HH時mm分'
-  );
-};
-
 export const formatByteToMB = (byte: number): number => {
   return Math.ceil((byte / (1024 * 1024)) * 10) / 10;
 };

@@ -137,7 +137,7 @@
 import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref } from 'vue';
 import { hasNoNullTextItem } from '@/lib/rule';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate } from '@/utils/datetime';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';

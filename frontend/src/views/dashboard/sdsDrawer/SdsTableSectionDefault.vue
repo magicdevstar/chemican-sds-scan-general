@@ -394,7 +394,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { useTagComposable } from '@/composables/useTag';
-import { formatToDate, formatToDateTime } from '@/lib/formatter';
+import { formatToDate, formatToDateTime } from '@/utils/datetime';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';

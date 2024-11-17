@@ -376,7 +376,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate } from '@/utils/datetime';
 import { PropType } from 'vue';
 import { DynamicList } from '@/views/dashboard/DynamicListTable.vue';
 import { getFullName } from '@/utils/string';
