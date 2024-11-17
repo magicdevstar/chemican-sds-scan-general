@@ -6,6 +6,21 @@ export const fromISO = (datetime: string) => {
   return DateTime.fromISO(datetime, { zone: 'UTC' });
 };
 
+// TODO: timezone 考慮してまとめる
+export const now = () => {
+  return DateTime.now();
+};
+
+// TODO: timezone 考慮してまとめる
+export const local = () => {
+  return DateTime.local();
+};
+
+// TODO: timezone 考慮してまとめる
+export const utc = () => {
+  return DateTime.utc();
+};
+
 export const formatToDate = (dateTime: string | null,  { zone = 'Asia/Tokyo', format = 'yyyy年MM月dd日'} = {}): string => {
   if (!dateTime) {
     return '';
