@@ -247,7 +247,7 @@
 </template>
 
 <script setup lang="ts">
-import { local } from '@/utils/datetime';
+import { now } from '@/utils/datetime';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { NewSdsSection1Importer } from '@/lib/constructor/model/general/sds';
@@ -369,7 +369,7 @@ const editImporter = () => {
 
 const deleteImporterData = (): void => {
   const data = structuredClone(props.importers);
-  data[importerIndex.value].deleted_at = local().toString();
+  data[importerIndex.value].deleted_at = now().toString();
 
   emits('update:importers', data);
 };

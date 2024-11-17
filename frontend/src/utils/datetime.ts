@@ -6,17 +6,12 @@ export const fromISO = (datetime: string) => {
   return DateTime.fromISO(datetime, { zone: 'UTC' });
 };
 
-// TODO: now, local, utc を timezone を考慮してまとめる
+// TODO: now, utc を timezone を考慮してまとめる
 export const now = () => {
   return DateTime.now();
 };
 
-// TODO: now, local, utc を timezone を考慮してまとめる
-export const local = () => {
-  return DateTime.local();
-};
-
-// TODO: now, local, utc を timezone を考慮してまとめる
+// TODO: now, utc を timezone を考慮してまとめる
 export const utc = () => {
   return DateTime.utc();
 };
