@@ -276,7 +276,7 @@
                   placeholder="入力してください"
                   hint="入力後にEnterキーを押すと複数の値を入力できます"
                   @click:clear="clearProductCode"
-                  @keyup.enter="updateProductCode"
+                  @keyup.enter="updateProductCodes"
                 ></v-text-field>
 
                 <v-chip
@@ -506,6 +506,10 @@ const props = defineProps({
     type: Array as PropType<Array<SdsProduct>>,
     default: () => [],
   },
+  productCodes: {
+    type: Array as PropType<Array<String>>,
+    default: () => [],
+  },
   fileTags: {
     type: Array as PropType<Array<TagResponse>>,
     required: true,
@@ -540,21 +544,26 @@ const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
 const productCode = ref<string>();
-const productCodes = ref<string[]>([]);
+const productCodes = ref<string[]>([...props.productCodes]);
 
 const clearProductCode = () => {
   productCode.value = '';
 };
 
-const updateProductCode = () => {
+const updateProductCodes = () => {
   if (productCode.value) {
-    productCodes.value.push(productCode.value);
+    const updatedProductCodes = [...productCodes.value, productCode.value];
     productCode.value = '';
+    productCodes.value = updatedProductCodes; // Update the reactive reference with the new array
+    emits('update:productCodes', updatedProductCodes);
   }
 };
 
-const removeProductCode = (index: number) => {
-  productCodes.value.splice(index, 1);
+const removeProductCode = (index) => {
+  if (index >= 0 && index < productCodes.value.length) {
+    productCodes.value.splice(index, 1); // Correctly use splice on the reactive reference
+    emits('update:productCodes', productCodes.value); // Emit the updated array if needed
+  }
 };
 
 const closeAssessedAtModal = () => {
@@ -578,6 +587,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:productCodes', data: Array<String>): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
   (e: 'update:departments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;

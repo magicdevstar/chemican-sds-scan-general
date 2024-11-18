@@ -8,6 +8,7 @@ export interface Sds {
   uuid: string;
   replaced_name: string;
   name: string;
+  product_code: string[];
   note: string;
   admin_note: string;
   status_id: number;

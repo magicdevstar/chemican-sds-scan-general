@@ -120,6 +120,7 @@
       :updated-at="activeSds.updated_at"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
+      :product-codes.sync="activeSds.product_code"
       :note.sync="activeSds.note"
       :admin-note="activeSds.admin_note"
       :sds-section8-list.sync="activeSds.sds_section8_list"

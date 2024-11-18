@@ -150,6 +150,7 @@
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
                       :status-id="statusId"
                       :note="note"
+                      :product-codes="productCodes"
                       :admin-note="adminNote"
                       :is-editing="isEditing"
                       :product-form-items="productFormItems"
@@ -167,6 +168,7 @@
                       "
                       @update:name="updateName"
                       @update:note="updateNote"
+                      @update:productCodes="updateProductCodes"
                       @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                       @update:assessedAt="updateAssessedAt"
                       @update:productFormItems="updateProductFormItems"
@@ -851,6 +853,10 @@ const props = defineProps({
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
     default: () => [],
   },
+  productCodes: {
+    type: Array as PropType<Array<String>>,
+    default: () => [],
+  },
   fileTags: {
     type: Array as PropType<Array<TagResponse>>,
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
@@ -889,6 +895,7 @@ const emits = defineEmits<{
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
+  (e: 'update:productCodes', data: Array<String>): void;
   (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'cancelEdit'): void;
   (
@@ -1228,6 +1235,10 @@ const updateNote = (e: string) => {
 const updatePdf = (e: string) => {
   emits('update:pdf', e);
 };
+
+const updateProductCodes = (e: Array<String>) => {
+  emits('update:productCodes', e);
+}
 
 const updateFileTags = (e: Array<TagResponse>) => {
   emits('update:fileTags', e);
