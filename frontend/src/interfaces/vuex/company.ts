@@ -9,4 +9,10 @@ export interface Company {
   next_paid_at: Date | null;
   renewed_at: Date | null;
   subscribed_at: Date | null;
+  active_features: ActiveFeature[];
 }
+
+export type ActiveFeature = {
+  id: string;
+  name: string;
+};
