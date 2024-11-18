@@ -161,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref } from 'vue';
+import { ref } from 'vue';
 import { required } from '@/lib/rule';
 
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -169,13 +169,7 @@ import { Tag } from '@/interfaces/model/general/tag';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-const props = defineProps({
-  tags: {
-    type: Array as PropType<Array<Tag>>,
-    default: () => [],
-    required: true,
-  },
-});
+const props = defineProps<{ tags: Tag[] }>();
 
 const editTagName = ref('');
 const selectedColor = ref(0);
