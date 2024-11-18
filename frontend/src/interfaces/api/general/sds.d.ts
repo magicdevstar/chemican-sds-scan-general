@@ -34,7 +34,6 @@ export interface CompanySds extends SdsResponse {
 
 // 要確認SDSのデータ型
 export interface ReconfirmationSds extends SdsResponse {
-  check: boolean;
   comment: string;
   comment_created_at: string;
 }
