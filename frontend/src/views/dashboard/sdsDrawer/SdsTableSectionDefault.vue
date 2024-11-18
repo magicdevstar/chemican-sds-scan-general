@@ -507,7 +507,7 @@ const props = defineProps({
     default: () => [],
   },
   productCodes: {
-    type: Array as PropType<Array<String>>,
+    type: Array as PropType<Array<string>>,
     default: () => [],
   },
   fileTags: {
@@ -587,7 +587,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
-  (e: 'update:productCodes', data: Array<String>): void;
+  (e: 'update:productCodes', data: Array<string>): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
   (e: 'update:departments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;
