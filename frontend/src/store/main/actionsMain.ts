@@ -1246,7 +1246,6 @@ export const actionsMain = {
   },
 
   actionSetUserLocale(context: MainContext, locale: string) {
-    console.log(locale);
     commitSetUserLocale(context, locale);
   },
 

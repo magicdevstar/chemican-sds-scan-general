@@ -54,7 +54,7 @@
           </v-list-item>
           <v-list-item class="list-item">
             <router-link to="signup" class="button">
-              {{ $t(sharedMessages.register') }}
+              {{ $t('sharedMessages.register') }}
             </router-link>
           </v-list-item>
         </v-list-item-group>

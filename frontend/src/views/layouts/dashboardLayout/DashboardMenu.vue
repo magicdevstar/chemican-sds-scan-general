@@ -1,15 +1,30 @@
 <template>
   <div>
-    <a :href="serviceHelpUrl" target="_blank">
-      <div class="right-menu text-caption">
+    <a :href="serviceHelpUrl" target="_blank"
+      ><div class="right-menu text-caption">
         {{ $t(sharedMessages.usageGuide) }}
-      </div>
-    </a>
-    <a :href="contactPageUrl" target="_blank">
-      <div class="right-menu text-caption">
+      </div></a
+    >
+    <a :href="contactPageUrl" target="_blank"
+      ><div class="right-menu text-caption">
         {{ $t(sharedMessages.contactUs) }}
-      </div>
-    </a>
+      </div></a
+    >
+    <v-menu offset-y>
+      <template v-slot:activator="{ on, attrs }">
+        <v-btn v-bind="attrs" v-on="on">
+          {{ $t(m.language) }}
+        </v-btn>
+      </template>
+      <v-list>
+        <v-list-item link @click="changeLocale('ja-JP')">
+          <v-list-item-title>日本語</v-list-item-title>
+        </v-list-item>
+        <v-list-item link @click="changeLocale('en-US')">
+          <v-list-item-title>English</v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-menu>
     <div class="right-menu">
       <v-menu offset-y absolute>
         <template #activator="{ attrs, on }">
@@ -26,7 +41,7 @@
               :exact="page.exact"
               :disabled="page.disabled"
             >
-              <v-list-item-title>{{ page.title }}</v-list-item-title>
+              <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
             </v-list-item>
             <v-list-item
               v-else-if="isFeatureActive(page.requiredActiveFeature)"
@@ -34,7 +49,7 @@
               :to="page.to"
               :exact="page.exact"
             >
-              <v-list-item-title>{{ page.title }}</v-list-item-title>
+              <v-list-item-title>{{ $(page.title) }}</v-list-item-title>
             </v-list-item>
             <v-tooltip v-else :key="page.to.name" bottom close-delay="1000">
               <template #activator="tooltipActivator">
@@ -53,7 +68,7 @@
             </v-tooltip>
           </template>
           <v-list-item link @click="$emit('logout')">
-            <v-list-item-title>{{ $t(m.logout) }}<</v-list-item-title>
+            <v-list-item-title>{{ $t(m.logout) }}</v-list-item-title>
           </v-list-item>
         </v-list>
       </v-menu>
@@ -65,6 +80,12 @@
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { store } from '@/store/index';
+import { dispatchSetUserLocale } from '@/store/main/actionsMain';
+
+const changeLocale = (locale: string) => {
+  dispatchSetUserLocale(store, locale);
+};
 
 const m = defineMessages({
   logout: 'ログアウト',
@@ -73,6 +94,7 @@ const m = defineMessages({
   departments: '部署一覧',
   users: 'ユーザー一覧',
   userPage: 'ユーザーページ',
+  language: '言語',
 });
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
