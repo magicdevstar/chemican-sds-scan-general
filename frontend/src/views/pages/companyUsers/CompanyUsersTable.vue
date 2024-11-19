@@ -10,6 +10,9 @@
           <th class="text-left">電話番号</th>
           <th class="text-left">権限</th>
           <th class="text-left">作成日</th>
+          <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
+            二要素認証
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -68,6 +71,11 @@
           <td>{{ user.phone }}</td>
           <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
           <td>{{ formatToDate(user.created_at) }}</td>
+          <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
+            <span v-if="user.tfa_phone_number" class="text-active d-flex"
+              ><v-icon start>mdi-check</v-icon>設定済み</span
+            ><span v-else class="text-inactive">未設定</span>
+          </td>
 
           <!-- Action buttons overlay (absolutely positioned) -->
           <div class="hover-buttons-overlay">
@@ -331,5 +339,13 @@ const showUserUpdateDialog = (user: User) => {
 .red-btn {
   background-color: var(--standart-theme-error, #ff5252);
   color: white;
+}
+
+.text-active {
+  color: green;
+}
+
+.text-inactive {
+  color: rgba(0, 0, 0, 0.38);
 }
 </style>
