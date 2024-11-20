@@ -30,11 +30,11 @@ const EXCLUDE_CHECKLISTS = [
 
 export const useCompanyFeatureComposable = () => {
   const companyActiveFeatures = computed(() => {
-    return readCompany(store).active_features.map((f) => f.id);
+    return readCompany(store).active_features?.map((f) => f.id);
   });
 
   const isFeatureActive = (required: CompanyFeature) => {
-    return companyActiveFeatures.value.includes(required);
+    return companyActiveFeatures.value?.includes(required);
   };
 
   return {
