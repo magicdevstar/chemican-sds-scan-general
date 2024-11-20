@@ -15,7 +15,7 @@ from app.schemas import DynamicListCreate
 from app.schemas.base import BaseSchema
 from app.schemas.sds import CreatedUser
 from app.utils.sanatizer import escape_html
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, Field, field_validator
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -134,8 +134,14 @@ def create_dynamic_list(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     body: CreateDynamicListBody,
+    is_active_create_checklist_feature=Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
     try:
+        if not is_active_create_checklist_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
         law_id_set = set()
         regulation_id_set = set()
         law_regulation_map = {}
@@ -334,12 +340,19 @@ def request_dynamic_list(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     has_permission=Depends(deps.has_check_list_request_permission),
+    is_active_create_checklist_feature=Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
     """
 
     """
 
     try:
+        if not is_active_create_checklist_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         now = datetime.today().strftime("%Y.%m.%d %H:%M:%S")
         name = f"{now} ケミカンに依頼中"
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
@@ -405,8 +418,9 @@ def suspend_dynamic_lists(
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     body: SuspendDynamicListBody,
     has_permission=Depends(deps.has_check_list_edit_permission),
+    is_active_create_checklist_feature = Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
-    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "suspend")
+    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "suspend", is_active_create_checklist_feature)
 
 
 
@@ -421,15 +435,17 @@ def resume_dynamic_lists(
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
     body: ResumeDynamicListBody,
     has_permission=Depends(deps.has_check_list_edit_permission),
+    is_active_create_checklist_feature = Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
-    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "resume")
+    return update_dynamic_lists(db, current_user, body.dynamic_list_ids, "resume", is_active_create_checklist_feature)
 
 
 def update_dynamic_lists(
     db: Session,
     current_user: User,
     dynamic_list_ids: List[int],
-    action: str
+    action: str,
+    is_active_create_checklist_feature: bool
 ):
     try:
         if action not in ["suspend", "resume"]:
@@ -440,6 +456,23 @@ def update_dynamic_lists(
         )
         if len(dynamic_list_ids) == 0 or len(dynamic_list_ids) != len(dynamic_lists):
             raise ValueError("不正なリクエストです。")
+        if not is_active_create_checklist_feature:
+            exclude_dynamic_list_name = [
+                "毒物及び劇物取締法の規制対象物質を含む可能性のあるSDS",
+                "安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS",
+                "安衛法：皮膚等障害化学物質（労働安全衛生規則第594条の２（令和６年４月１日施行））及び特別規則に基づく不浸透性の保護具等の使用義務物質を含む可能性のあるSDS",
+                "安衛法：濃度基準値が設定されている対象物質を含む可能性のあるSDSのリスト（2025年10月施行分を含む）",
+                "安衛法：濃度基準値が設定されている対象物質を含む可能性のあるSDSのリスト",
+                "安衛法：強い変異原性が認められた化学物質を含む可能性のあるSDS",
+                "安衛法：「がん原性物質」及び「がん原性に係る指針対象物質に該当する物質」を含む可能性のあるSDS",
+                "化管法対象物質：令和４年度分までの排出量等の把握や令和４年度末までのSDS提供の対象",
+                "化管法対象物質：令和５年度分以降の排出量等の把握や令和５年度以降のSDS提供の対象",
+                "SDSの最終更新日・改訂日（作成日しか記載がない場合は作成日）から5年以上経過している可能性のあるSDS",
+                "REACH規則 SVHC対象物質（第31次まで）を含む可能性のあるSDS",
+            ]
+            for dynamic_list in dynamic_lists:
+                if not dynamic_list.name in exclude_dynamic_list_name:
+                    raise ValueError("不正なリクエストです。")
 
         crud.dynamic_list.bulk_update(
             db=db,

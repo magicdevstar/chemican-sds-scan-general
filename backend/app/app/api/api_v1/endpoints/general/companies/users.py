@@ -27,7 +27,7 @@ from app.schemas import DepartmentUserCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.regex import disallow_characters
 from chardet import UniversalDetector
-from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, status, UploadFile
 from fastapi.responses import JSONResponse, Response
 from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -103,6 +103,7 @@ def create_company_user(
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_user_invite_permission),
+    is_active_user_permission_feature=Depends(deps.is_active_user_permission_feature),
 ) -> Any:
     """
     Args:
@@ -119,6 +120,12 @@ def create_company_user(
         None
     """
     try:
+        if not is_active_user_permission_feature and body.role_id != RoleId.USER_ADMIN:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
@@ -315,8 +322,15 @@ def update_company_user(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_user_edit_permission),
+    is_active_user_permission_feature=Depends(deps.is_active_user_permission_feature),
 ) -> Any:
     try:
+        if not is_active_user_permission_feature and body.role_id != RoleId.USER_ADMIN:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -546,6 +560,7 @@ async def post_company_users_csv(
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
     has_permission=Depends(deps.has_user_csv_permission),
+    is_active_user_permission_feature=Depends(deps.is_active_user_permission_feature),
 ) -> Any:
     start_row = 2
     try:
@@ -605,6 +620,9 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
+                if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
+                    errors.append(f"{index + start_row}行目: 権限が不正です。")
+                    continue
 
                 departments = row["departments"].split(",") if row["departments"] else []
                 department_in_list = []
