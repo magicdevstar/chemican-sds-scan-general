@@ -48,45 +48,25 @@ import { PlanId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { phoneNumber, required } from '@/lib/rule';
 
-export interface UserProfileEditFormData {
-  email: string;
-  name: string;
-}
-const props = defineProps({
-  name: {
-    type: String,
-    default: '株式会社ケミカン',
-    required: true,
-  },
-  phone: {
-    type: String,
-    default: '+81122223333',
-    required: true,
-  },
-  planId: {
-    type: Number,
-    default: PlanId.FREE.value,
-    required: true,
-  },
-  disabled: {
-    type: Boolean,
-    default: true,
-    required: false,
-  },
-  isValidForm: {
-    type: Boolean,
-    default: false,
-    required: false,
-  },
-  subscribedAt: {
-    type: String,
-    default: '2022-10-03T06:40:48.580289',
-  },
-  renewedAt: {
-    type: String,
-    default: '2023-10-04T06:40:48.580289',
-  },
-});
+const props = withDefaults(
+  defineProps<{
+    name: string;
+    phone: string;
+    planId: number;
+    disabled?: boolean;
+    isValidForm: boolean;
+    subscribedAt: string;
+    renewedAt: string;
+  }>(),
+  {
+    name: '株式会社ケミカン',
+    phone: '+81122223333',
+    planId: PlanId.FREE.value,
+    disabled: true,
+    subscribedAt: '2022-10-03T06:40:48.580289',
+    renewedAt: '2023-10-04T06:40:48.580289',
+  }
+);
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
@@ -114,5 +94,3 @@ const updatePhone = (e: string) => {
   emits('update:phone', e);
 };
 </script>
-
-<style></style>

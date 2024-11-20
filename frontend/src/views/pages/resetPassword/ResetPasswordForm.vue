@@ -40,21 +40,10 @@ import { ref } from 'vue';
 import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
 import { passwordHint } from '@/lib/constant';
 
-export interface ResetPasswordFormData {
+defineProps<{
   password: string;
   passwordComfirmation: string;
-}
-
-defineProps({
-  password: {
-    type: String,
-    required: true,
-  },
-  passwordComfirmation: {
-    type: String,
-    required: true,
-  },
-});
+}>();
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;

@@ -87,17 +87,36 @@
     />
 
     <div class="d-flex align-start">
-      <v-select
-        v-model="localUserForm.roleId"
-        :disabled="isMe"
-        class="role-select"
-        :items="roleList"
-        :rules="[required]"
-        name="roleId"
-        label="権限"
-        outlined
-        dense
-      />
+      <v-tooltip
+        top
+        :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_USER_PERMISSION)"
+        close-delay="1000"
+      >
+        <template #activator="tooltipActivator">
+          <div
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+          >
+            <v-select
+              v-model="localUserForm.roleId"
+              class="role-select"
+              :items="roleList"
+              :rules="[required]"
+              name="roleId"
+              label="権限"
+              outlined
+              dense
+              :disabled="
+                isMe ||
+                !isFeatureActive(COMPANY_FEATURES.MANAGE_USER_PERMISSION)
+              "
+            />
+          </div>
+        </template>
+        <div class="text-pre-line">
+          {{ generateInactiveMessage('ユーザー権限管理') }}
+        </div>
+      </v-tooltip>
       <v-tooltip top>
         <template #activator="{ on, attrs }">
           <span
@@ -113,7 +132,7 @@
         </template>
         <div>
           <div v-if="localUserForm.roleId === RoleId.USER_VIEWER.value">
-            <span class="font-weight-bold">{{ RoleId.USER_VIEWER.text }}</span>
+            <span class="role">{{ RoleId.USER_VIEWER.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_VIEWER.value
@@ -128,7 +147,7 @@
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_EDITOR.value">
-            <span class="font-weight-bold">{{ RoleId.USER_EDITOR.text }}</span>
+            <span class="role">{{ RoleId.USER_EDITOR.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_EDITOR.value
@@ -143,7 +162,7 @@
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_ADMIN.value">
-            <span class="font-weight-bold">{{ RoleId.USER_ADMIN.text }}</span>
+            <span class="role">{{ RoleId.USER_ADMIN.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_ADMIN.value
@@ -173,6 +192,7 @@ import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 
 const props = defineProps<{
   isEdit?: boolean;
@@ -185,6 +205,8 @@ const emits = defineEmits<{
   (e: 'update:userForm', data: CompanyUserFormData): void;
 }>();
 
+const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
+  useCompanyFeatureComposable();
 const { ROLE_PERMISSIONS_DESCRIPTION } = usePermissionComposable();
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
@@ -231,6 +253,9 @@ defineExpose({
   font-size: 14px;
 }
 
+.role {
+  font-weight: bold;
+}
 .permission {
   margin-left: 8px;
   margin-bottom: 4px;

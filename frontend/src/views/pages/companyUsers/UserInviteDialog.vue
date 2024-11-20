@@ -83,7 +83,7 @@ const userForm = reactive<CompanyUserFormData>({
   departments: [],
   position: '',
   phone: '',
-  roleId: RoleId.USER_VIEWER.value,
+  roleId: RoleId.USER_ADMIN.value,
 });
 
 const resetForm = () => {

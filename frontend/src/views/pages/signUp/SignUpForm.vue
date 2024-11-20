@@ -168,48 +168,18 @@ export interface SignUpFormData {
   passwordComfirmation: string;
 }
 
-defineProps({
-  isValidForm: {
-    type: Boolean,
-    required: true,
-  },
-  email: {
-    type: String,
-    required: true,
-  },
-  phone: {
-    type: String,
-    required: true,
-  },
-  department: {
-    type: String,
-    required: true,
-  },
-  position: {
-    type: String,
-    required: true,
-  },
-  firstName: {
-    type: String,
-    required: true,
-  },
-  lastName: {
-    type: String,
-    required: true,
-  },
-  middleName: {
-    type: String,
-    required: true,
-  },
-  companyName: {
-    type: String,
-    required: true,
-  },
-  password: {
-    type: String,
-    required: true,
-  },
-});
+defineProps<{
+  isValidForm: boolean;
+  email: string;
+  phone: string;
+  department: string;
+  position: string;
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  companyName: string;
+  password: string;
+}>();
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;

@@ -20,7 +20,7 @@ import {
 } from '@/interfaces/api/general/info';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { generalApi } from '@/lib/api/general';
-import { NewCompany } from '@/lib/constructor/vuex/company';
+import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
 import {
@@ -187,6 +187,7 @@ export const actionsMain = {
           next_paid_at: response.data.next_paid_at,
           subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
+          active_features: response.data.active_features,
         });
       }
     } catch (error) {
@@ -216,18 +217,6 @@ export const actionsMain = {
         commitAddNotification(context, {
           content: '企業情報の更新が完了しました',
           color: 'success',
-        });
-        commitSetCompany(context, {
-          uploaded_file_number: context.state.company.uploaded_file_number,
-          name: response.data.name,
-          uuid: response.data.uuid,
-          phone: response.data.phone,
-          plan_id: response.data.plan_id,
-          customer_id: response.data.customer_id,
-          subscription_id: response.data.subscription_id,
-          next_paid_at: response.data.next_paid_at,
-          subscribed_at: response.data.subscribed_at,
-          renewed_at: response.data.renewed_at,
         });
       }
     } catch (error) {
@@ -392,7 +381,7 @@ export const actionsMain = {
     commitSetToken(context, '');
     commitSetLoggedIn(context, false);
     commitSetCurrentUser(context, { ...NewUser });
-    commitSetCompany(context, { ...NewCompany });
+    commitSetCompany(context, { ...initialCompanyState });
     commitSetDepartments(context, []);
   },
   async actionLogOut(context: MainContext) {

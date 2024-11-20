@@ -9,20 +9,22 @@
       :server-items-length="total"
       :loading="isLoading"
       :footer-props="footerProps"
-      @update:page="updatePage($event), fetchItems()"
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      @update:page="emits('update:page', $event), emits('fetchItems')"
+      @update:items-per-page="
+        emits('update:itemsPerPage', $event), emits('fetchItems')
+      "
     >
       <template #[`header.check`]>
         <v-simple-checkbox
-          :indeterminate="allSdsCheck"
-          :value="allSdsCheck"
-          @input="updateAllSdsCheck"
+          :indeterminate="isSelectedIndeterminateSdses"
+          :value="isSelectedAllSdses"
+          @input="emits('toggleAllSelectedSdses', $event)"
         />
       </template>
-      <template #[`item.check`]="{ item, index }">
+      <template #[`item.check`]="{ item }">
         <v-simple-checkbox
-          :value="item.check"
-          @input="updatesafetyDataSheets(index, $event)"
+          :value="isSelectedSds(item.uuid)"
+          @input="emits('toggleSelectedSds', item)"
         />
       </template>
       <template #[`item.name`]="{ item, index }">
@@ -73,74 +75,9 @@
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
 import { ReconfirmationSds } from '@/interfaces/api/general/sds';
-
-// 要確認SDS用のSDS一覧ビュー
-const props = defineProps({
-  safetyDataSheets: {
-    type: Array as PropType<Array<ReconfirmationSds>>,
-    required: true,
-  },
-  total: {
-    type: Number,
-    required: true,
-  },
-  allSdsCheck: {
-    type: Boolean,
-    default: false,
-  },
-  page: {
-    type: Number,
-    default: 1,
-  },
-  itemsPerPage: {
-    type: Number,
-    default: 50,
-  },
-  isLoading: {
-    type: Boolean,
-    default: false,
-  },
-  activeSdsId: {
-    type: String,
-    default: undefined,
-  },
-});
-
-const emits = defineEmits<{
-  (e: 'showSdsDetail', item: ReconfirmationSds, index: number): void;
-  (e: 'update:safetyDataSheets', event: Array<ReconfirmationSds>): void;
-  (e: 'update:allSdsCheck', event: boolean): void;
-  (e: 'update:page', page: number): void;
-  (e: 'update:itemsPerPage', itemsPerPage: number): void;
-  (e: 'fetchItems'): void;
-}>();
-
-const updatesafetyDataSheets = (index: number, e: boolean) => {
-  const data = [...props.safetyDataSheets];
-  data[index].check = e;
-
-  emits('update:safetyDataSheets', data);
-};
-
-const updatePage = (e: number) => {
-  emits('update:page', e);
-};
-
-const updateItemsPerPage = (e: number) => {
-  emits('update:itemsPerPage', e);
-};
-
-const updateAllSdsCheck = (e: boolean) => {
-  emits('update:allSdsCheck', e);
-};
-
-const fetchItems = () => {
-  emits('fetchItems');
-};
 
 const headers = [
   { text: '', value: 'check', sortable: false },
@@ -155,6 +92,31 @@ const footerProps = {
   'items-per-page-options': [50, 100, 200],
   'items-per-page-text': '行/ページ:',
 };
+
+const props = defineProps<{
+  isLoading: boolean;
+  safetyDataSheets: ReconfirmationSds[];
+  selectedSdses: ReconfirmationSds[];
+  isSelectedAllSdses: boolean;
+  isSelectedIndeterminateSdses: boolean;
+  total: number;
+  page: number;
+  itemsPerPage: number;
+  activeSdsId?: string;
+}>();
+
+const emits = defineEmits<{
+  (e: 'showSdsDetail', item: ReconfirmationSds, index: number): void;
+  (e: 'update:page', page: number): void;
+  (e: 'update:itemsPerPage', itemsPerPage: number): void;
+  (e: 'toggleSelectedSds', sds: ReconfirmationSds): void;
+  (e: 'toggleAllSelectedSdses', checked: boolean): void;
+  (e: 'toggleWholeSelectedSds'): void;
+  (e: 'fetchItems'): void;
+}>();
+
+const isSelectedSds = (targetUuid: ReconfirmationSds['uuid']) =>
+  props.selectedSdses.some((sds) => sds.uuid === targetUuid);
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSdsId;

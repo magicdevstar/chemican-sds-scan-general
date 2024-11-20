@@ -69,22 +69,18 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { PropType, ref } from 'vue';
+import { ref } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 
-export interface WhitelistIp {
+interface WhitelistIp {
   ipAddress: string;
   name: string;
   created_at: string;
 }
 
-defineProps({
-  whitelistIps: {
-    type: Array as PropType<Array<WhitelistIp>>,
-    default: () => [],
-    required: true,
-  },
-});
+defineProps<{
+  whitelistIps: WhitelistIp[];
+}>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 

@@ -33,21 +33,10 @@ import { ref } from 'vue';
 import { isRightLengthPasswordForLogin, required } from '@/lib/rule';
 import { passwordHintForLogin } from '@/lib/constant';
 
-export interface LoginFormData {
+defineProps<{
   email: string;
   password: string;
-}
-
-defineProps({
-  email: {
-    type: String,
-    required: true,
-  },
-  password: {
-    type: String,
-    required: true,
-  },
-});
+}>();
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
