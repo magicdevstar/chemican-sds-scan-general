@@ -9,7 +9,7 @@ from gcloud.aio.pubsub import PubsubMessage, PublisherClient
 import aiohttp
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
-
+import json 
 
 BATCH_SIZE = settings.ACCESS_LOG_BATCH_SIZE
 BATCH_INTERVAL = settings.ACCESS_LOG_BATCH_INTERVAL
@@ -31,9 +31,9 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         response: Response = await call_next(request)
 
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
-        request_size = request.headers.get("content-length")
-        response_size = response.headers.get("content-length")
-        route = request.scope['root_path'] + request.scope['route'].path
+        request_size = request.headers.get("content-length", 0)
+        response_size = response.headers.get("content-length", 0)
+        route = (request.scope.get('root_path', '') + request.scope.get('path', '')) or None
 
         log_entry = {
             "timestamp": int(time.time() * 1_000_000),
@@ -42,7 +42,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "ip": request.client.host,
             "userAgent": request.headers.get("user-agent"),
             "method": request.method,
-            "route": route if route else None,
+            "route": route,
             "path": request.url.path,
             "query": str(request.query_params),
             "status": response.status_code,
@@ -72,9 +72,12 @@ async def log_batch_processor():
             try:
                 # batch processing of queued logs
                 batch_size = min(queue.qsize(), BATCH_SIZE)
-                batch = [
-                    PubsubMessage(await queue.get()) for _ in range(batch_size)
-                ]
+                batch = []
+                for _ in range(batch_size):
+                    log_entry = await queue.get()
+                    # Serialize to JSON and encode to bytes
+                    message_data = json.dumps(log_entry).encode('utf-8')
+                    batch.append(PubsubMessage(data=message_data))
                 if batch:
                     await pubsub_client.publish(topic, batch)
                 await asyncio.sleep(BATCH_INTERVAL)
