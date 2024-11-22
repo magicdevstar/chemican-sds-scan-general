@@ -63,6 +63,13 @@ schema = {
             ]
         },
         {
+            "name": "body",
+            "type": [
+                "null",
+                "string"
+            ]
+        },
+        {
             "name": "query",
             "type": [
                 "null",

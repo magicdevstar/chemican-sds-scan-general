@@ -11,6 +11,12 @@ from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
 import json 
 
+import logging
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("AccessLogMiddleware")
+
 BATCH_SIZE = settings.ACCESS_LOG_BATCH_SIZE
 BATCH_INTERVAL = settings.ACCESS_LOG_BATCH_INTERVAL
 SHUTDOWN_TIMEOUT = settings.ACCESS_LOG_SHUTDOWN_TIMEOUT
@@ -30,6 +36,8 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         start_time = time.time()
         response: Response = await call_next(request)
 
+        body_bytes = await request.body()  # Get the body as bytes
+        body_text = body_bytes.decode('utf-8')  # Decode bytes to string if needed
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
         request_size = request.headers.get("content-length", 0)
         response_size = response.headers.get("content-length", 0)
@@ -44,12 +52,15 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "method": request.method,
             "route": route,
             "path": request.url.path,
+            "body": body_text,
             "query": str(request.query_params),
             "status": response.status_code,
             "duration": process_time,
             "requestSize": int(request_size) if request_size else None,
             "responseSize": int(response_size) if response_size else None,
         }
+
+        logger.info(f"Log entry queued successfully for {log_entry}")
 
         if validate(log_entry, schema):
             await queue.put(log_entry)
