@@ -52,11 +52,6 @@ if settings.BACKEND_CORS_ORIGINS:
     )
 app.add_middleware(I18nMiddleware)
 
-# Add new test API endpoint
-@app.get("/test/test-api")
-async def test_api():
-    return {"message": "Test API is working!"}
-
 # Set Middleware For Access Logging
 app.add_middleware(AccessLogMiddleware)
 
