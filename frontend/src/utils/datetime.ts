@@ -6,14 +6,8 @@ export const fromISO = (datetime: string) => {
   return DateTime.fromISO(datetime, { zone: 'UTC' });
 };
 
-// TODO: now, utc を timezone を考慮してまとめる
 export const now = () => {
   return DateTime.now();
-};
-
-// TODO: now, utc を timezone を考慮してまとめる
-export const utc = () => {
-  return DateTime.utc();
 };
 
 export const latest = (...dateTimes: Parameters<typeof DateTime.max>) => {

@@ -245,7 +245,7 @@
 </template>
 
 <script setup lang="ts">
-import { utc } from '@/utils/datetime';
+import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
 
 import { SdsSection9BoilingPoint } from '@/interfaces/model/general/sds';
@@ -434,7 +434,7 @@ const editBoilingPoint = () => {
 
 const deleteBoilingPoint = (): void => {
   const data: Array<SdsSection9BoilingPoint> = [...props.boilingPointList];
-  data[boilingPointIndex.value].deleted_at = utc().toString();
+  data[boilingPointIndex.value].deleted_at = now().toString();
 
   emits('update:boilingPointList', data);
 };
