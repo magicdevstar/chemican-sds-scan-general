@@ -419,7 +419,10 @@ export const actionsMain = {
         break;
       }
       case 400: {
-        const errorType = payload.config?.method === 'get' ? 'データ取得エラーです。' : '入力内容に誤りがあります。';
+        const errorType =
+          payload.config?.method === 'get'
+            ? 'データ取得エラーです。'
+            : '入力内容に誤りがあります。';
 
         commitAddNotification(context, {
           content: errorType + errorDetail,
@@ -429,8 +432,7 @@ export const actionsMain = {
       }
       case 404: {
         commitAddNotification(context, {
-          content:
-            'リソースが見つかりませんでした。' + errorDetail,
+          content: 'リソースが見つかりませんでした。' + errorDetail,
           color: 'error',
         });
         break;
