@@ -1,3 +1,4 @@
+import os
 import time
 from fastapi import FastAPI, Request, Response
 from contextlib import asynccontextmanager
@@ -20,7 +21,7 @@ logger = logging.getLogger("AccessLogMiddleware")
 BATCH_SIZE = settings.ACCESS_LOG_BATCH_SIZE
 BATCH_INTERVAL = settings.ACCESS_LOG_BATCH_INTERVAL
 SHUTDOWN_TIMEOUT = settings.ACCESS_LOG_SHUTDOWN_TIMEOUT
-PROJECT_ID = settings.PROJECT_NAME
+PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT_ID")
 PUBSUB_TOPIC_ID = settings.ACCESS_LOG_PUBSUB_TOPIC_ID
 
 cloud_logger = CloudLogger()
