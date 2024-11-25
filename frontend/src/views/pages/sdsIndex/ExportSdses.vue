@@ -11,7 +11,9 @@
     </v-btn>
     <v-dialog
       v-model="isDialogOpen"
-      width="500"
+      class="dialog-container"
+      width="752"
+      scrollable
       @click:outside="handleCloseDialog"
       @keydown.esc="handleCloseDialog"
     >
@@ -23,24 +25,37 @@
             indeterminate
           ></v-progress-linear>
         </template>
-        <v-card-title class="text-h5 lighten-2 title">
-          分析済みのデータをエクスポートしますか？
+        <v-card-title class="header">
+          <span class="header-title"
+            >分析済みのデータをエクスポートしますか？</span
+          >
+          <img
+            class="header-close"
+            src="/img/icons/icon_close.svg"
+            alt="close"
+            width="30"
+            height="30"
+          />
         </v-card-title>
 
-        <v-card-text class="py-5">
+        <v-card-text class="contents py-5">
           ご希望のエクスポート対象と種別を選択し「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。
 
-          <v-form ref="exportForm" class="mt-6">
-            <div>
-              <p class="mb-0 font-weight-bold">エクスポート対象</p>
+          <v-form ref="exportForm" class="mt-6 export-form">
+            <div class="selectable-card">
+              <p class="mb-2">エクスポート対象</p>
               <v-radio-group
-                row
                 :value="exportSdsesTarget"
                 class="mt-0"
                 @change="handleChangeExportTarget"
               >
-                <v-radio value="all" label="全てのSDS"></v-radio>
                 <v-radio
+                  active-class="selected"
+                  value="all"
+                  label="全てのSDS"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
                   value="selected"
                   :disabled="selectedSdses.length === 0"
                 >
@@ -52,77 +67,103 @@
                 >
               </v-radio-group>
             </div>
-            <div>
-              <p class="mb-0 font-weight-bold">エクスポート種別</p>
+            <div class="selectable-card">
+              <p class="mb-2">エクスポート種別</p>
               <v-radio-group
-                row
                 :value="exportSdsesType"
                 class="mt-0"
                 @change="handleChangeExportType"
               >
-                <v-radio value="normal" label="Excelエクスポート"></v-radio>
-                <v-radio value="csv" label="標準CSVエクスポート"></v-radio>
                 <v-radio
-                  class="mt-2"
+                  active-class="selected"
+                  value="normal"
+                  label="Excelエクスポート"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="csv"
+                  label="標準CSVエクスポート"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
                   value="simple"
                   label="CREATE SIMPLEエクスポート"
                 ></v-radio>
               </v-radio-group>
             </div>
-            <div v-if="exportSdsesType === 'csv'">
-              <p class="mb-0 font-weight-bold">エクスポート形式</p>
+            <div v-if="exportSdsesType === 'csv'" class="selectable-card">
+              <p class="mb-2">エクスポート形式</p>
               <v-radio-group
-                row
                 :value="exportSdsesFormat"
                 class="mt-0 d-flex ga-2"
                 @change="handleChangeExportFormat"
               >
-                <v-radio value="sds" label="SDS単位"></v-radio>
-                <v-radio value="product" label="製品単位"></v-radio>
-                <v-radio value="chemical" label="化学物質単位"></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="sds"
+                  label="SDS単位"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="product"
+                  label="製品単位"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="chemical"
+                  label="化学物質単位"
+                ></v-radio>
               </v-radio-group>
             </div>
             <div
               v-if="exportSdsesType === 'csv' || exportSdsesType === 'simple'"
+              class="selectable-card"
             >
-              <p class="mb-0 font-weight-bold">エクスポート文字コード</p>
+              <p class="mb-2">エクスポート文字コード</p>
               <v-radio-group
-                row
                 :value="exportSdsesCharacterCode"
                 class="mt-0"
                 @change="handleChangeExportCharacterCode"
               >
-                <v-radio value="utf-8" label="UTF-8"></v-radio>
-                <v-radio value="shift-jis" label="Shift-JIS"></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="shift-jis"
+                  label="Shift-JIS（Windows推奨）"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="utf-8"
+                  label="UTF-8"
+                ></v-radio>
               </v-radio-group>
             </div>
           </v-form>
-          <p class="caution">
-            ※ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）
-            <br />
-            ※データ出力には最大で60分程度かかる可能性があります。
-          </p>
+          <ul class="caution">
+            <li>ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）</li>
+            <li>データ出力には最大で60分程度かかる可能性があります。</li>
+          </ul>
         </v-card-text>
 
         <v-divider></v-divider>
 
-        <v-card-actions>
+        <v-card-actions class="my-4 mx-2">
           <v-spacer></v-spacer>
           <v-btn
-            class="font-weight-bold"
+            class="cancel-button"
             color="cancel"
             text
+            outlined
             @click="handleCloseDialog"
           >
             キャンセル
           </v-btn>
           <v-btn
             color="primary"
-            class="font-weight-bold"
-            text
+            class="execute-button"
+            depressed
             @click="handleSubmitExport"
           >
-            実行する
+            エクスポートを実行
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -235,3 +276,7 @@ const handleSubmitExport = async () => {
   handleCloseDialog();
 };
 </script>
+
+<style lang="scss">
+@import './ExportSdses.scss';
+</style>
