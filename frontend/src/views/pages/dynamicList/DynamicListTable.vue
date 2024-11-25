@@ -358,32 +358,37 @@ const fetchItems = () => {
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
   {
-    text: $t(m.listName),
+    text: $t(sharedMessages.listName),
     sortable: false,
     value: 'name',
     width: '200px',
   },
-  { text: $t(m.targetSDS), value: 'total', sortable: false, width: '65px' },
   {
-    text: $t(m.overview),
+    text: $t(sharedMessages.targetSDS),
+    value: 'total',
+    sortable: false,
+    width: '65px',
+  },
+  {
+    text: $t(sharedMessages.summary),
     value: 'description',
     sortable: false,
     width: '400px',
   },
   {
-    text: $t(m.lastUpdate),
+    text: $t(sharedMessages.lastUpdatedDate),
     value: 'updated_at',
     sortable: false,
     width: '100px',
   },
   {
-    text: $t(m.creationDate),
+    text: $t(sharedMessages.creationDate),
     value: 'created_at',
     sortable: false,
     width: '100px',
   },
   {
-    text: $t(m.creator),
+    text: $t(sharedMessages.creator),
     value: 'created_user',
     sortable: false,
     width: '90px',

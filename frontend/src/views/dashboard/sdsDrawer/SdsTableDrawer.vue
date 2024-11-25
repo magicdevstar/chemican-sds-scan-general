@@ -95,7 +95,7 @@
           :disabled="!hasSdsEditPermission(departments)"
           @click="startEdit"
         >
-          {{ $t(m.edit) }}
+          {{ $t(sharedMessages.edit) }}
         </v-btn>
       </div>
     </v-toolbar>
@@ -721,7 +721,6 @@ const $t = i18n.t.bind(i18n);
 const m = defineMessages({
   loadingData: 'データを読み込んでいます',
   save: '保存',
-  edit: '編集',
   sdsInfo: 'SDS情報',
   checkItems: 'チェック項目',
   basicInfo: '0. 基礎情報',

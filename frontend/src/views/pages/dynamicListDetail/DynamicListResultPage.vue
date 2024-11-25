@@ -77,7 +77,7 @@
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
-            {{ $t(m.targetSds) }}
+            {{ $t(sharedMessages.targetSDS) }}
             <div class="font-bold" style="color: #0f8277; font-size: 30px">
               {{ dynamicList.total }}
             </div>
@@ -208,7 +208,7 @@
                     class="mr-2"
                     @click:close="removeRevisedAtEndDate()"
                   >
-                    {{ $t(m.end) }}:
+                    {{ $t(sharedMessages.end) }}:
                     {{ filterCriteria.revisedAtEndDate }}
                   </v-chip>
                 </div>
@@ -239,7 +239,7 @@
                     class="mr-2"
                     @click:close="removeCreatedAtEndDate()"
                   >
-                    {{ $t(m.end) }}:
+                    {{ $t(sharedMessages.end) }}:
                     {{ filterCriteria.createdAtEndDate }}
                   </v-chip>
                 </div>
@@ -270,7 +270,7 @@
                     class="mr-2"
                     @click:close="removeUpdatedAtEndDate()"
                   >
-                    {{ $t(m.end) }}:
+                    {{ $t(sharedMessages.end) }}:
                     {{ filterCriteria.updatedAtEndDate }}
                   </v-chip>
                 </div>
@@ -445,7 +445,9 @@
                         </v-dialog>
                       </div>
                       <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">{{ $t(m.end) }}</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.end)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleRevisedAtEndDate"
@@ -522,7 +524,9 @@
                         </v-dialog>
                       </div>
                       <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">{{ $t(m.end) }}</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.end)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleCreatedAtEndDate"
@@ -599,7 +603,9 @@
                         </v-dialog>
                       </div>
                       <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">{{ $t(m.end) }}</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.end)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleUpdatedAtEndDate"
@@ -869,10 +875,8 @@ const locale = i18n.locale;
 
 const m = defineMessages({
   backToList: '一覧に戻る',
-  targetSds: '対象SDS',
   bulkExport: '一括エクスポート',
   cause: '要因',
-  end: '終了',
 });
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
@@ -2052,6 +2056,8 @@ export default defineComponent({
       P,
       companyDepartments,
       sharedMessages,
+      m,
+      locale,
     };
   },
 });

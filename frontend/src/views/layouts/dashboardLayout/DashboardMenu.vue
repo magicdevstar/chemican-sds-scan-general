@@ -63,7 +63,7 @@
                 </span>
               </template>
               <div class="text-pre-line">
-                {{ generateInactiveMessage('セキュリティ強化') }}
+                {{ generateInactiveMessage($t(m.enhancedSecurity)) }}
               </div>
             </v-tooltip>
           </template>
@@ -95,6 +95,7 @@ const m = defineMessages({
   users: 'ユーザー一覧',
   userPage: 'ユーザーページ',
   language: '言語',
+  enhancedSecurity: 'セキュリティ強化',
 });
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;

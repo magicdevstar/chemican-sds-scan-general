@@ -129,7 +129,7 @@
                       <v-icon>mdi-delete</v-icon>
                     </v-btn>
                   </template>
-                  <span>{{ $t(sharedMessages.deleteTag) }}</span>
+                  <span>{{ $t(m.deleteTag) }}</span>
                 </v-tooltip>
               </template>
 

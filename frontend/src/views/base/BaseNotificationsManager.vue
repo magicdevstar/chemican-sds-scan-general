@@ -24,9 +24,9 @@ import { dispatchRemoveNotification } from '@/store/main/actionsMain';
 import { commitRemoveNotification } from '@/store/main/mutations';
 import { AppNotification } from '@/store/main/state';
 import sharedMessages from '@/lib/shared-messages';
-import { useI18n } from 'vue-i18n';
+import { i18n } from '@/plugins/vue-i18n';
 
-const { t: $t } = useI18n();
+const $t = i18n.t.bind(i18n);
 
 // State
 const show = ref(false);

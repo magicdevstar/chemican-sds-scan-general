@@ -114,7 +114,7 @@
           </div>
         </template>
         <div class="text-pre-line">
-          {{ generateInactiveMessage('ユーザー権限管理') }}
+          {{ generateInactiveMessage($t(m.userRoleManagement)) }}
         </div>
       </v-tooltip>
       <v-tooltip top>
@@ -132,7 +132,7 @@
         </template>
         <div>
           <div v-if="localUserForm.roleId === RoleId.USER_VIEWER.value">
-            <span class="role">{{ RoleId.USER_VIEWER.text }}</span>
+            <span class="role">{{ $t(RoleId.USER_VIEWER.messageId) }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_VIEWER.value
@@ -141,8 +141,10 @@
               class="permission"
             >
               <li>
-                <div class="feature">{{ permission.feature }}</div>
-                <div class="action">{{ permission.actions.join(', ') }}</div>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
               </li>
             </ul>
           </div>
@@ -166,7 +168,7 @@
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_EDITOR.value">
-            <span class="role">{{ RoleId.USER_EDITOR.text }}</span>
+            <span class="role">{{ $t(RoleId.USER_EDITOR.messageId) }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_EDITOR.value
@@ -175,13 +177,15 @@
               class="permission"
             >
               <li>
-                <div class="feature">{{ permission.feature }}</div>
-                <div class="action">{{ permission.actions.join(', ') }}</div>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
               </li>
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_ADMIN.value">
-            <span class="role">{{ RoleId.USER_ADMIN.text }}</span>
+            <span class="role">{{ $t(RoleId.USER_ADMIN.messageId) }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_ADMIN.value
@@ -190,8 +194,10 @@
               class="permission"
             >
               <li>
-                <div class="feature">{{ permission.feature }}</div>
-                <div class="action">{{ permission.actions.join(', ') }}</div>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
               </li>
             </ul>
           </div>
@@ -217,6 +223,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   checkSelectedRoleDetails: '選択中の権限詳細を確認',
+  userRoleManagement: 'ユーザー権限管理',
 });
 
 const props = defineProps<{

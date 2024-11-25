@@ -137,13 +137,12 @@
               onClickStatus(StatusId.fromStatusId(item.status_id).groupId)
             "
           >
-            {{ StatusId.fromStatusId(item.status_id).text }}
+            {{ $t(StatusId.fromStatusId(item.status_id).messageId) }}
           </span>
           <span
             v-if="
-              StatusId.fromStatusId(item.status_id).text.includes(
-                $t(m.analyzing)
-              )
+              StatusId.fromStatusId(item.status_id).value >= 30000 &&
+              StatusId.fromStatusId(item.status_id).value <= 50000
             "
             class="red--text text--accent-2"
             >{{ $t(m.nonDeletable) }}</span
@@ -326,7 +325,6 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  analyzing: '分析中',
   nonDeletable: '削除不可',
   exportSimple: 'CREATE SIMPLEを出力',
   noPermission: 'する権限がありません',

@@ -11,6 +11,47 @@ import {
   StatusId,
   TemparatureUnitId,
 } from '@/lib/enum';
+import { i18n } from '@/plugins/vue-i18n';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.tc.bind(i18n);
+const locale = i18n.locale;
+
+const localeSuffix = locale === 'en-US' ? 'En' : '';
+
+const m = defineMessages({
+  default: '標準',
+  max: '拡大',
+  min: '縮小',
+  warning: '警告 ; Warning',
+  danger: '危険 ; Danger',
+  notSelected: '物質選択なし',
+  worker: '作業者 ; Worker',
+  consumer: '消費者 ; Consumer',
+  other: 'その他 ; Other',
+  longTerm: 'Long-term',
+  shortTerm: 'Short-term',
+  dermal: '経皮 ; Dermal',
+  inhalation: '吸入 ; Inhalation',
+  oral: '経口 ; Oral',
+  systemic: 'Systemic',
+  local: 'Local',
+  allowableConcentration: '許容濃度 ; Allowable Concentration',
+  maxPermissibleConcentration:
+    '最大許容濃度 ; Maximum Permissible Concentration ; Ceiling',
+  class1: '第1種粉塵 ; Class1',
+  class2: '第2種粉塵 ; Class2',
+  class3: '第3種粉塵 ; Class3',
+  respirableDust: '吸入性粉じん ; Respirable dust',
+  total: '総粉じん ; Total',
+  greaterOrEqualLessOrEqual: '以上(≧)、以下(≦)',
+  greaterOrEqualLess: '以上(≧)、未満(<)',
+  greaterLessOrEqual: 'より大きい(>)、以下(≦)',
+  greaterLess: 'より大きい(>)、未満(<)',
+  applicable: '該当する',
+  notApplicable: '該当しない（非該当）',
+});
 
 export const unitList = [
   { text: '%', value: '%' },
@@ -30,33 +71,37 @@ export const prices: Array<FormItem> = PlanId.values().map((x: PlanId) => {
 export const statusList: Array<FormItem> = [
   {
     value: StatusId.UPLOADING.value,
-    text: StatusId.UPLOADING.text,
+    text: $t(StatusId.UPLOADING.messageId),
     disabled: true,
   },
   {
     value: StatusId.ASSORT_DONE.value,
-    text: StatusId.ASSORT_DONE.text,
+    text: $t(StatusId.ASSORT_DONE.messageId),
     disabled: true,
   },
   {
     value: StatusId.FIRST_CHECK_PROCESSING.value,
-    text: StatusId.FIRST_CHECK_PROCESSING.text,
+    text: $t(StatusId.FIRST_CHECK_PROCESSING.messageId),
     disabled: true,
   },
   {
     value: StatusId.SECOND_CHECK_PROCESSING.value,
-    text: StatusId.SECOND_CHECK_PROCESSING.text,
+    text: $t(StatusId.SECOND_CHECK_PROCESSING.messageId),
     disabled: true,
   },
   {
     value: StatusId.SECOND_CHECK_DONE.value,
-    text: StatusId.SECOND_CHECK_DONE.text,
+    text: $t(StatusId.SECOND_CHECK_DONE.messageId),
     disabled: true,
   },
-  { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
+  {
+    value: StatusId.ERROR.value,
+    text: $t(StatusId.ERROR.messageId),
+    disabled: true,
+  },
   {
     value: StatusId.ERROR_RECONFIRMATION.value,
-    text: StatusId.ERROR_RECONFIRMATION.text,
+    text: $t(StatusId.ERROR_RECONFIRMATION.messageId),
     disabled: true,
   },
 ];
@@ -66,26 +111,35 @@ export const pdfDisplayOptions: Array<{
   value: PdfDisplayOptionValue;
   name: string;
 }> = [
-  { value: 'none', name: 'なし' },
-  { value: 'default', name: '標準' },
-  { value: 'max', name: '拡大' },
-  { value: 'min', name: '縮小' },
+  { value: 'none', name: $t(m.none) },
+  { value: 'default', name: $t(m.default) },
+  { value: 'max', name: $t(m.max) },
+  { value: 'min', name: $t(m.min) },
 ];
 
 export const roleList: Array<FormItem> = [
-  { value: RoleId.USER_VIEWER.value, text: RoleId.USER_VIEWER.text },
+  {
+    value: RoleId.USER_VIEWER.value,
+    text: $t(RoleId.USER_VIEWER.messageId),
+  },
   {
     value: RoleId.USER_DOWNLOADABLE_VIEWER.value,
-    text: RoleId.USER_DOWNLOADABLE_VIEWER.text,
+    text: $t(RoleId.USER_DOWNLOADABLE_VIEWER.messageId),
   },
-  { value: RoleId.USER_EDITOR.value, text: RoleId.USER_EDITOR.text },
-  { value: RoleId.USER_ADMIN.value, text: RoleId.USER_ADMIN.text },
+  {
+    value: RoleId.USER_EDITOR.value,
+    text: $t(RoleId.USER_EDITOR.messageId),
+  },
+  {
+    value: RoleId.USER_ADMIN.value,
+    text: $t(RoleId.USER_ADMIN.messageId),
+  },
 ];
 
 export const signalWordsList: Array<FormItem> = [
-  { value: 'なし', text: 'なし' },
-  { value: '警告 ; Warning', text: '警告 ; Warning' },
-  { value: '危険 ; Danger', text: '危険 ; Danger' },
+  { value: $t(m.none), text: $t(m.none) },
+  { value: $t(m.warning), text: $t(m.warning) },
+  { value: $t(m.danger), text: $t(m.danger) },
 ];
 
 export const textFormList: Array<FormItem> = [{ value: '-', text: '-' }];
@@ -112,7 +166,7 @@ export const skinProtectionList: Array<FormItem> = [
 ];
 
 export const materialNameList: Array<FormItem> = [
-  { value: '物質選択なし', text: '物質選択なし' },
+  { value: $t(m.notSelected), text: $t(m.notSelected) },
 ];
 
 export const section8ACGIHCateoryList: Array<FormItem> = [
@@ -124,40 +178,40 @@ export const section8ACGIHCateoryList: Array<FormItem> = [
 
 export const section8DNELDMELCateoryUserList: Array<FormItem> = [
   { value: 0, text: '-' },
-  { value: 200, text: '作業者 ; Worker' },
-  { value: 201, text: '消費者 ; Consumer' },
-  { value: 202, text: 'その他 ; Other' },
+  { value: 200, text: $t(m.worker) },
+  { value: 201, text: $t(m.consumer) },
+  { value: 202, text: $t(m.other) },
 ];
 
 export const section8DNELDMELCateoryTermList: Array<FormItem> = [
   { value: 0, text: '-' },
-  { value: 300, text: 'Long-term' },
-  { value: 301, text: 'Short-term' },
+  { value: 300, text: $t(m.longTerm) },
+  { value: 301, text: $t(m.shortTerm) },
 ];
 
 export const section8DNELDMELCateoryDustRouteList: Array<FormItem> = [
   { value: 0, text: '-' },
-  { value: 400, text: '経皮 ; Dermal' },
-  { value: 401, text: '吸入 ; Inhalation' },
-  { value: 402, text: '経口 ; Oral' },
-  { value: 403, text: 'その他 ; Other' },
+  { value: 400, text: $t(m.dermal) },
+  { value: 401, text: $t(m.inhalation) },
+  { value: 402, text: $t(m.oral) },
+  { value: 403, text: $t(m.other) },
 ];
 
 export const section8DNELDMELCateoryMeasurementList: Array<FormItem> = [
   { value: 0, text: '-' },
-  { value: 500, text: 'Systemic' },
-  { value: 501, text: 'Local' },
+  { value: 500, text: $t(m.systemic) },
+  { value: 501, text: $t(m.local) },
 ];
 
 export const section8JSOHCategoryConcentrationList: Array<FormItem> = [
   { value: 0, text: '-' },
   {
     value: 600,
-    text: '許容濃度 ; Allowable Concentration',
+    text: $t(m.allowableConcentration),
   },
   {
     value: 601,
-    text: '最大許容濃度 ; Maximum Permissible Concentration ; Ceiling',
+    text: $t(m.maxPermissibleConcentration),
   },
 ];
 
@@ -165,15 +219,15 @@ export const section8JSOHCategoryDustList: Array<FormItem> = [
   { value: 0, text: '-' },
   {
     value: 701,
-    text: '第1種粉塵 ; Class1',
+    text: $t(m.class1),
   },
   {
     value: 702,
-    text: '第2種粉塵 ; Class2',
+    text: $t(m.class2),
   },
   {
     value: 703,
-    text: '第3種粉塵 ; Class3',
+    text: $t(m.class3),
   },
 ];
 
@@ -181,15 +235,15 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
   { value: 0, text: '-' },
   {
     value: 800,
-    text: '吸入性粉じん ; Respirable dust',
+    text: $t(m.respirableDust),
   },
   {
     value: 801,
-    text: '総粉じん ; Total',
+    text: $t(m.total),
   },
   {
     value: 802,
-    text: 'その他 ; Other',
+    text: $t(m.other),
   },
 ];
 
@@ -200,26 +254,26 @@ export const temparatureUnitList: Array<{
   ...TemparatureUnitId.values()
     .filter((item) => item.value != 0)
     .map((item) => ({
-      text: item.text,
+      text: item[`text${localeSuffix}`],
       value: item.value,
     })),
 ];
 
 export const section9InequalityList: Array<FormItem> = [
-  { value: 1, text: 'と等しい(=)' },
-  { value: 2, text: '以上(≧)' },
-  { value: 3, text: 'より大きい(>)' },
-  { value: 4, text: '以下(≦)' },
-  { value: 5, text: '未満(<)' },
-  { value: 6, text: '以上(≧)、以下(≦)' },
-  { value: 7, text: '以上(≧)、未満(<)' },
-  { value: 8, text: 'より大きい(>)、以下(≦)' },
-  { value: 9, text: 'より大きい(>)、未満(<)' },
+  { value: 1, text: $t(m.equal) },
+  { value: 2, text: $t(sharedMessages.greaterThanOrEqual) },
+  { value: 3, text: $t(sharedMessages.greaterThan) },
+  { value: 4, text: $t(m.lessOrEqual) },
+  { value: 5, text: $t(sharedMessages.less) },
+  { value: 6, text: $t(sharedMessages.greaterThanOrEqualLessOrEqual) },
+  { value: 7, text: $t(sharedMessages.greaterThanOrEqualLess) },
+  { value: 8, text: $t(sharedMessages.greaterThanLessOrEqual) },
+  { value: 9, text: $t(sharedMessages.greaterThanLess) },
 ];
 
 export const section15TypeList: Array<FormItem> = [
-  { value: true, text: '該当する' },
-  { value: false, text: '該当しない（非該当）' },
+  { value: true, text: $t(m.applicable) },
+  { value: false, text: $t(m.notApplicable) },
 ];
 
 export const concentrationUnitList: Array<FormItem> = [
@@ -227,15 +281,15 @@ export const concentrationUnitList: Array<FormItem> = [
 ];
 
 export const concentrationInequalityList: Array<FormItem> = [
-  { value: 1, text: 'と等しい(=)' },
-  { value: 2, text: '以上(≧)' },
-  { value: 3, text: 'より大きい(>)' },
-  { value: 4, text: '以下(≦)' },
-  { value: 5, text: '未満(<)' },
-  { value: 6, text: '以上(≧)、以下(≦)' },
-  { value: 7, text: '以上(≧)、未満(<)' },
-  { value: 8, text: 'より大きい(>)、以下(≦)' },
-  { value: 9, text: 'より大きい(>)、未満(<)' },
+  { value: 1, text: $t(m.equal) },
+  { value: 2, text: $t(sharedMessages.greaterThanOrEqual) },
+  { value: 3, text: $t(sharedMessages.greaterThan) },
+  { value: 4, text: $t(m.lessOrEqual) },
+  { value: 5, text: $t(sharedMessages.less) },
+  { value: 6, text: $t(sharedMessages.greaterThanOrEqualLessOrEqual) },
+  { value: 7, text: $t(sharedMessages.greaterThanOrEqualLess) },
+  { value: 8, text: $t(sharedMessages.greaterThanLessOrEqual) },
+  { value: 9, text: $t(sharedMessages.greaterThanLess) },
 ];
 
 export const section2HazardList: Array<{
@@ -244,7 +298,7 @@ export const section2HazardList: Array<{
   itemId: number;
 }> = [
   ...Section2GHSHazardId.values().map((item) => ({
-    text: item.text,
+    text: item[`text${localeSuffix}`],
     value: item.value,
     itemId: item.itemId,
   })),
@@ -256,7 +310,7 @@ export const section2GHSCategoryList: Array<{
   itemId: number;
 }> = [
   ...Section2GHSCategoryId.values().map((item) => ({
-    text: item.text,
+    text: item[`text${localeSuffix}`],
     value: item.value,
     itemId: item.itemId,
   })),
@@ -267,7 +321,7 @@ export const section2GHSItemList: Array<{
   text: string;
 }> = [
   ...Section2GHSItemId.values().map((item) => ({
-    text: item.text,
+    text: item[`text${localeSuffix}`],
     value: item.value,
   })),
 ];
@@ -275,7 +329,7 @@ export const section2GHSItemList: Array<{
 export const lawList = LawId.values().map((x: LawId) => {
   return {
     value: x.value,
-    text: x.text,
+    text: x[`text${localeSuffix}`],
   };
 });
 
@@ -284,7 +338,7 @@ export const regulation1List = RegulationId.values()
   .map((x: RegulationId) => {
     return {
       value: x.value,
-      text: x.text,
+      text: x[`text${localeSuffix}`],
       lawId: x.lawId,
     };
   });
@@ -294,7 +348,7 @@ export const regulation2List = RegulationId.values()
   .map((x: RegulationId) => {
     return {
       value: x.value,
-      text: x.text,
+      text: x[`text${localeSuffix}`],
       lawId: x.lawId,
     };
   });
@@ -304,7 +358,7 @@ export const regulation3List = RegulationId.values()
   .map((x: RegulationId) => {
     return {
       value: x.value,
-      text: x.text,
+      text: x[`text${localeSuffix}`],
       lawId: x.lawId,
     };
   });
@@ -314,7 +368,7 @@ export const regulation4List = RegulationId.values()
   .map((x: RegulationId) => {
     return {
       value: x.value,
-      text: x.text,
+      text: x[`text${localeSuffix}`],
       lawId: x.lawId,
     };
   });

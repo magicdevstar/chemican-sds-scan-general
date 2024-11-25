@@ -10,7 +10,9 @@
         <v-card-text class="mt-2">
           <v-tabs v-model="activeTab" @change="handleTabChange">
             <v-tab>{{ $t(m.add) }}</v-tab>
-            <v-tab active-class="delete-active">{{ $t(m.delete) }}</v-tab>
+            <v-tab active-class="delete-active">{{
+              $t(sharedMessages.delete)
+            }}</v-tab>
           </v-tabs>
           <v-tabs-items v-model="activeTab">
             <v-tab-item>
@@ -130,10 +132,10 @@
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
                   <p class="mb-0">
-                    {{ $t(m.deleteInstructions1) }}
+                    {{ $t(sharedMessages.deleteInstructions1) }}
                   </p>
                   <p class="mb-0">
-                    {{ $t(m.deleteInstructions2) }}
+                    {{ $t(sharedMessages.deleteInstructions2) }}
                   </p>
                   <p class="mb-4">{{ $t(sharedMessages.departmentInfo) }}</p>
                   <v-row>
@@ -186,7 +188,11 @@
                 </div>
                 <div v-else class="my-4">
                   <p class="mb-4">
-                    {{ $t(m.deleteConfirmation, { count: selectedSdsCount }) }}
+                    {{
+                      $t(sharedMessages.deleteConfirmation, {
+                        count: selectedSdsCount,
+                      })
+                    }}
                   </p>
                   <v-row>
                     <v-col cols="12">
@@ -233,7 +239,7 @@
               :color="isDeleteMode ? 'error' : 'primary'"
               text
               @click="handleNextStepClick"
-              >{{ isDeleteMode ? $t(m.delete) : $t(m.add)
+              >{{ isDeleteMode ? $t(sharedMessages.delete) : $t(m.add)
               }}{{ $t(m.action) }}</v-btn
             >
           </template>
@@ -269,7 +275,6 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   add: '追加',
-  delete: '削除',
   enterDepartment: '部署を入力...',
   enterTag: 'タグを入力...',
   addInstructions1:
@@ -426,7 +431,9 @@ const dialogTitle = computed(() => {
   if (currentStep.value === 'select') {
     return $t(sharedMessages.bulkEdit);
   }
-  return $t(isDeleteMode.value ? m.deleteConfirmation : m.addConfirmation);
+  return $t(
+    isDeleteMode.value ? sharedMessages.deleteConfirmation : m.addConfirmation
+  );
 });
 
 const handleDepartmentItemDisabled = (item: Department) => {

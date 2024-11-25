@@ -335,19 +335,21 @@
           </td>
           <td v-if="!isEditing">
             <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
-              {{ StatusId.fromStatusId(statusId).text }}{{ $t(m.noEditBelow) }}
+              {{ $t(StatusId.fromStatusId(statusId).messageId)
+              }}{{ $t(m.noEditBelow) }}
             </div>
             <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
-              {{ StatusId.fromStatusId(statusId).text }}
+              {{ $t(StatusId.fromStatusId(statusId).messageId) }}
             </div>
             <div v-else style="color: red">
-              {{ StatusId.fromStatusId(statusId).text
+              {{ $t(StatusId.fromStatusId(statusId).messageId)
               }}{{ $t(m.noEditBelowUntilAnalysis) }}
             </div>
           </td>
           <td v-else>
             <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
-              {{ StatusId.fromStatusId(statusId).text }}{{ $t(m.noEditBelow) }}
+              {{ $t(StatusId.fromStatusId(statusId).messageId)
+              }}{{ $t(m.noEditBelow) }}
             </div>
             <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
               <v-select
@@ -359,7 +361,7 @@
               />
             </div>
             <div v-else style="color: red">
-              {{ StatusId.fromStatusId(statusId).text
+              {{ $t(StatusId.fromStatusId(statusId).messageId)
               }}{{ $t(m.noEditBelowUntilAnalysis) }}
             </div>
           </td>

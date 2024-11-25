@@ -2,7 +2,7 @@
   <v-simple-table class="table-content">
     <thead>
       <tr>
-        <th class="text-left">{{ $t(m.whitelistIpAddress) }}</th>
+        <th class="text-left">{{ $t(sharedMessages.whitelistIpAddress) }}</th>
         <th class="text-left">{{ $t(sharedMessages.nameForManagement) }}</th>
         <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
         <th class="text-left">{{ $t(sharedMessages.deleteButton) }}</th>
@@ -77,7 +77,6 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  whitelistIpAddress: 'ホワイトリストIPアドレス',
   confirmDeleteIpAddress: 'IPアドレスを削除しますか？',
 });
 

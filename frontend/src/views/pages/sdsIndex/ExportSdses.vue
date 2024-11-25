@@ -7,7 +7,7 @@
       :disabled="!hasPermission(P.SDS_EXPORT)"
       @click="handleToggleDialog"
     >
-      {{ $t(m.export) }}
+      {{ $t(sharedMessages.export) }}
     </v-btn>
     <v-dialog
       v-model="isDialogOpen"
@@ -24,15 +24,17 @@
           ></v-progress-linear>
         </template>
         <v-card-title class="text-h5 lighten-2 title">
-          {{ $t(m.exportDialogTitle) }}
+          {{ $t(sharedMessages.exportDialogTitle) }}
         </v-card-title>
 
         <v-card-text class="py-5">
-          {{ $t(m.exportInstructions) }}
+          {{ $t(sharedMessages.exportInstructions) }}
 
           <v-form ref="exportForm" class="mt-6">
             <div>
-              <p class="mb-0 font-weight-bold">{{ $t(m.exportTarget) }}</p>
+              <p class="mb-0 font-weight-bold">
+                {{ $t(sharedMessages.exportTarget) }}
+              </p>
               <v-radio-group
                 row
                 :value="exportSdsesTarget"
@@ -57,7 +59,9 @@
               </v-radio-group>
             </div>
             <div>
-              <p class="mb-0 font-weight-bold">{{ $t(m.exportType) }}</p>
+              <p class="mb-0 font-weight-bold">
+                {{ $t(sharedMessages.exportType) }}
+              </p>
               <v-radio-group
                 row
                 :value="exportSdsesType"
@@ -74,7 +78,9 @@
               </v-radio-group>
             </div>
             <div v-if="exportSdsesType === 'csv'">
-              <p class="mb-0 font-weight-bold">{{ $t(m.exportFormat) }}</p>
+              <p class="mb-0 font-weight-bold">
+                {{ $t(sharedMessages.exportFormat) }}
+              </p>
               <v-radio-group
                 row
                 :value="exportSdsesFormat"
@@ -90,7 +96,7 @@
               v-if="exportSdsesType === 'csv' || exportSdsesType === 'simple'"
             >
               <p class="mb-0 font-weight-bold">
-                {{ $t(m.exportCharacterCode) }}
+                {{ $t(sharedMessages.exportCharacterCode) }}
               </p>
               <v-radio-group
                 row
@@ -104,7 +110,7 @@
             </div>
           </v-form>
           <p class="caution">
-            {{ $t(m.exportCaution) }}
+            {{ $t(sharedMessages.exportCaution) }}
           </p>
         </v-card-text>
 
@@ -157,7 +163,6 @@ import {
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  export: 'エクスポート',
   exportDialogTitle: '分析済みのデータをエクスポートしますか？',
   exportInstructions:
     'ご希望のエクスポート対象と種別を選択し「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。',
@@ -253,7 +258,7 @@ const handleSubmitExport = async () => {
 
     if (response && response.data) {
       commitAddNotification(store, {
-        content: m.exportSuccess,
+        content: sharedMessages.exportSuccess,
         color: 'success',
       });
     }

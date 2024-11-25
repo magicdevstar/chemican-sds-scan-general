@@ -50,7 +50,7 @@
       </template>
       <template #[`item.status_id`]="{ item }">
         <div>
-          {{ StatusId.fromStatusId(item.status_id).text }}
+          {{ $t(StatusId.fromStatusId(item.status_id).messageId) }}
         </div>
       </template>
       <template #[`item.created_at`]="{ item }">

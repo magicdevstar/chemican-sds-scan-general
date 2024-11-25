@@ -3,6 +3,22 @@ import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { RoleId } from '@/lib/enum';
 import { Department } from '@/interfaces/model/general/department';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  view: '閲覧',
+  editOwnDepartment: '編集(自部署)',
+  editOtherDepartment: '編集(他部署)',
+  upload: 'アップロード',
+  requestOwnDepartment: '再データ化依頼(自部署)',
+  requestOtherDepartment: '再データ化依頼(他部署)',
+  download: 'ダウンロード',
+  companyEdit: '会社編集',
+  sds: 'SDS',
+  createSimple: '簡易作成',
+  user: 'ユーザー',
+});
 
 const PERMISSIONS = {
   ALL_PRIVILEGES: 'ALL_PRIVILEGES',
@@ -40,12 +56,12 @@ export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 const ROLE_PERMISSIONS_DESCRIPTION = {
   [RoleId.USER_VIEWER.value]: [
     {
-      feature: 'SDS',
-      actions: ['閲覧'],
+      feature: m.sds,
+      actions: [m.view],
     },
     {
-      feature: 'チェックリスト',
-      actions: ['閲覧'],
+      feature: sharedMessages.checklist,
+      actions: [m.view],
     },
   ],
   [RoleId.USER_DOWNLOADABLE_VIEWER.value]: [
@@ -64,70 +80,70 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
   ],
   [RoleId.USER_EDITOR.value]: [
     {
-      feature: 'SDS',
+      feature: m.sds,
       actions: [
-        '閲覧',
-        '編集(自部署)',
-        '削除',
-        'アップロード',
-        'エクスポート',
-        '再データ化依頼(自部署)',
+        m.view,
+        m.editOwnDepartment,
+        m.delete,
+        m.upload,
+        sharedMessages.export,
+        m.requestOwnDepartment,
       ],
     },
     {
-      feature: 'チェックリスト',
-      actions: ['閲覧', 'エクスポート'],
+      feature: sharedMessages.checklist,
+      actions: [m.view, sharedMessages.export],
     },
     {
-      feature: 'CREATE SIMPLE',
-      actions: ['ダウンロード'],
+      feature: m.createSimple,
+      actions: [m.download],
     },
     {
-      feature: 'タグ',
-      actions: ['作成', '編集', '削除'],
+      feature: sharedMessages.tag,
+      actions: [m.create, m.userEdit, m.delete],
     },
   ],
   [RoleId.USER_ADMIN.value]: [
     {
-      feature: 'SDS',
+      feature: m.sds,
       actions: [
-        '閲覧',
-        '編集(自部署)',
-        '編集(他部署)',
-        '削除',
-        'アップロード',
-        'エクスポート',
-        '再データ化依頼(自部署)',
-        '再データ化依頼(他部署)',
+        m.view,
+        m.editOwnDepartment,
+        m.editOtherDepartment,
+        m.delete,
+        m.upload,
+        sharedMessages.export,
+        m.requestOwnDepartment,
+        m.requestOtherDepartment,
       ],
     },
     {
-      feature: 'チェックリスト',
-      actions: ['閲覧', '編集', 'エクスポート', 'リクエスト'],
+      feature: sharedMessages.checklist,
+      actions: [m.view, m.userEdit, sharedMessages.export, m.request],
     },
     {
-      feature: 'CREATE SIMPLE',
-      actions: ['ダウンロード'],
+      feature: m.createSimple,
+      actions: [m.download],
     },
     {
-      feature: 'タグ',
-      actions: ['作成', '編集', '削除'],
+      feature: sharedMessages.tag,
+      actions: [m.create, m.userEdit, m.delete],
     },
     {
-      feature: 'ホワイトリストIPアドレス',
-      actions: ['作成', '削除'],
+      feature: m.whitelistIpAddress,
+      actions: [m.whitelistCreate, m.whitelistDelete],
     },
     {
-      feature: '部署',
-      actions: ['作成', '編集', '削除'],
+      feature: sharedMessages.department,
+      actions: [m.departmentCreate, m.departmentEdit, m.departmentDelete],
     },
     {
-      feature: 'ユーザー',
-      actions: ['招待', '編集', '削除'],
+      feature: m.user,
+      actions: [m.userInvite, m.userEdit, m.userDelete],
     },
     {
-      feature: '会社',
-      actions: ['編集'],
+      feature: sharedMessages.company,
+      actions: [m.companyEdit],
     },
   ],
 } as const;
@@ -142,7 +158,6 @@ export const usePermissionComposable = () => {
       return true;
     }
 
-    // 配列で渡された場合はすべての権限を持っているかをチェック
     if (Array.isArray(required)) {
       return required.every((p) => userPermissions.value.includes(p));
     }

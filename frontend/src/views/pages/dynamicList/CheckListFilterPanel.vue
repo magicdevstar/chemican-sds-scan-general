@@ -11,7 +11,7 @@
           </span>
           <div class="d-flex align-left justify-content-start chip-container">
             <div v-if="filterCriteria.listName">
-              {{ $t(m.listName) }}:
+              {{ $t(sharedMessages.listName) }}:
               <v-chip
                 close
                 small
@@ -161,7 +161,9 @@
           <v-card-text>
             <v-row>
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">{{ $t(m.listName) }}</span>
+                <span class="subtitle-2">{{
+                  $t(sharedMessages.listName)
+                }}</span>
                 <v-text-field
                   v-model="filterCriteriaTemp.listName"
                   class="pt-2 pb-2"
@@ -412,7 +414,6 @@ import { i18n } from '@/plugins/vue-i18n';
 const locale = i18n.locale;
 
 const m = defineMessages({
-  listName: 'リスト名',
   searchStatus: 'ステータスを検索',
   searchCreator: '作成者を検索',
 });

@@ -7,7 +7,7 @@
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
-    <BaseFormCard :header="$(m.userInformationChange)">
+    <BaseFormCard :header="$t(m.userInformationChange)">
       <template #content>
         <v-card-text class="mt-2">
           <CompanyUserForm
