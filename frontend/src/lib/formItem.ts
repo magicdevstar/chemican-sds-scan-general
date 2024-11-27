@@ -16,6 +16,7 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.tc.bind(i18n);
+const $n = i18n.n.bind(i18n);
 const locale = i18n.locale;
 
 const localeSuffix = locale === 'en-US' ? 'En' : '';
@@ -63,7 +64,12 @@ export const unitList = [
 export const prices: Array<FormItem> = PlanId.values().map((x: PlanId) => {
   return {
     value: x.value,
-    text: x.text,
+    text:
+      x.maxUpload !== null
+        ? x.maxUpload === Infinity
+          ? $t(sharedMessages.unlimited)
+          : $n(x.maxUpload, 'decimal')
+        : $t(sharedMessages.freePlan),
     disabled: x.value === PlanId.FREE.value ? true : false,
   };
 });

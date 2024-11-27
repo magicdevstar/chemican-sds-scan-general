@@ -7,7 +7,15 @@ import {
   MainContext,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
+import { defineMessages } from '@/lib/i18n';
 import { AxiosError } from 'axios';
+
+const m = defineMessages({
+  companyUserCreated: 'ユーザーを招待しました',
+  companyUserUpdated: 'ユーザー情報を更新しました',
+  companyUserDeleted: 'ユーザーを削除しました',
+  csvUploadCompleted: 'CSVアップロードが完了しました。{details}',
+});
 
 export const actionGetCompanyUser = async (
   context: MainContext,
@@ -45,7 +53,7 @@ export const actionCreateCompanyUser = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: 'ユーザーを招待しました',
+        messageKey: m.companyUserCreated,
         color: 'success',
       });
     }
@@ -92,7 +100,7 @@ export const actionUpdateCompanyUser = async (
     );
     if (response.data) {
       commitAddNotification(context, {
-        content: 'ユーザー情報を更新しました。',
+        messageKey: m.companyUserUpdated,
         color: 'success',
       });
     }
@@ -121,7 +129,7 @@ export const actionDeleteCompanyUser = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: 'ユーザーを削除しました',
+        messageKey: m.companyUserDeleted,
         color: 'success',
       });
     }
@@ -173,7 +181,8 @@ export const actionPostCompanyUserCsv = async (
     );
     if (response.data) {
       commitAddNotification(context, {
-        content: `CSVアップロードが完了しました。${response.data}`,
+        messageKey: m.csvUploadCompleted,
+        messageValues: { details: response.data },
         color: 'success',
       });
     }

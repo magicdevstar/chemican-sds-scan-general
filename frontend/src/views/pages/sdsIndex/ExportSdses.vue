@@ -24,16 +24,16 @@
           ></v-progress-linear>
         </template>
         <v-card-title class="text-h5 lighten-2 title">
-          {{ $t(sharedMessages.exportDialogTitle) }}
+          {{ $t(m.exportDialogTitle) }}
         </v-card-title>
 
         <v-card-text class="py-5">
-          {{ $t(sharedMessages.exportInstructions) }}
+          {{ $t(m.exportInstructions) }}
 
           <v-form ref="exportForm" class="mt-6">
             <div>
               <p class="mb-0 font-weight-bold">
-                {{ $t(sharedMessages.exportTarget) }}
+                {{ $t(m.exportTarget) }}
               </p>
               <v-radio-group
                 row
@@ -60,7 +60,7 @@
             </div>
             <div>
               <p class="mb-0 font-weight-bold">
-                {{ $t(sharedMessages.exportType) }}
+                {{ $t(m.exportType) }}
               </p>
               <v-radio-group
                 row
@@ -79,7 +79,7 @@
             </div>
             <div v-if="exportSdsesType === 'csv'">
               <p class="mb-0 font-weight-bold">
-                {{ $t(sharedMessages.exportFormat) }}
+                {{ $t(m.exportFormat) }}
               </p>
               <v-radio-group
                 row
@@ -96,7 +96,7 @@
               v-if="exportSdsesType === 'csv' || exportSdsesType === 'simple'"
             >
               <p class="mb-0 font-weight-bold">
-                {{ $t(sharedMessages.exportCharacterCode) }}
+                {{ $t(m.exportCharacterCode) }}
               </p>
               <v-radio-group
                 row
@@ -110,7 +110,7 @@
             </div>
           </v-form>
           <p class="caution">
-            {{ $t(sharedMessages.exportCaution) }}
+            {{ $t(m.exportCaution) }}
           </p>
         </v-card-text>
 
@@ -242,7 +242,7 @@ const handleSubmitExport = async () => {
 
   if (errorMessage) {
     commitAddNotification(store, {
-      content: errorMessage,
+      messageKey: errorMessage,
       color: 'error',
     });
     return;
@@ -258,7 +258,7 @@ const handleSubmitExport = async () => {
 
     if (response && response.data) {
       commitAddNotification(store, {
-        content: sharedMessages.exportSuccess,
+        messageKey: m.exportSuccess,
         color: 'success',
       });
     }

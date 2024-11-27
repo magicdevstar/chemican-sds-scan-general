@@ -60,8 +60,10 @@ const updateNotification = (notification: AppNotification | null): void => {
 
 const notificationContent = computed(() => {
   const content = currentNotification.value?.content;
-  if (typeof content === 'object' && content !== null && 'id' in content) {
-    return $t(content);
+  const messageKey = currentNotification.value?.messageKey;
+  if (messageKey) {
+    const values = currentNotification.value?.messageValues;
+    return $t(messageKey, values);
   }
   return content || '';
 });

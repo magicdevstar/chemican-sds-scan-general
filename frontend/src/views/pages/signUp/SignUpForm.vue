@@ -79,7 +79,7 @@
       @input="updateDepartment"
     />
 
-    <p class="mb-0">{{ $t(m.position) }}</p>
+    <p class="mb-0">{{ $t(sharedMessages.position) }}</p>
     <v-text-field
       :value="position"
       :rules="[required, isPositionName]"

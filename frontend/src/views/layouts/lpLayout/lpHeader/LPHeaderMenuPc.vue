@@ -22,7 +22,7 @@
         }}</router-link>
       </li>
       <ul class="button-wrapper">
-        <li v-if="$i18n.locale === 'ja'" class="link">
+        <li v-if="$i18n.locale === 'ja-JP'" class="link">
           <router-link to="/login" class="button button_line">{{
             $t(sharedMessages.login)
           }}</router-link>
@@ -53,7 +53,7 @@
         <li class="link">
           <!-- 日本語の時だけ表示 -->
 
-          <template v-if="$i18n.locale === 'ja'">
+          <template v-if="$i18n.locale === 'ja-JP'">
             <router-link to="/signup" class="button">{{
               $t(sharedMessages.register)
             }}</router-link>

@@ -57,7 +57,7 @@ const checkToken = () => {
   const token = router.currentRoute.query.token as string;
   if (!token) {
     commitAddNotification(store, {
-      content: m.tokenMissing,
+      messageKey: m.tokenMissing,
       color: 'error',
     });
 

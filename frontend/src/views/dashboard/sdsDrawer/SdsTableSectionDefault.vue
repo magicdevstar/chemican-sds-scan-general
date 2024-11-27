@@ -301,9 +301,12 @@
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
             >
-              <a @click.stop="exportCreateSimpleV3(uuid)"
-                >{{ canExportCreateSimpleCountV3
-                }}{{ $t(m.filesCanBeGenerated) }}</a
+              <a @click.stop="exportCreateSimpleV3(uuid)">
+                {{
+                  $t(m.filesCanBeGenerated, {
+                    count: canExportCreateSimpleCountV3,
+                  })
+                }}</a
               >
             </span>
           </td>
@@ -318,10 +321,9 @@
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
             >
-              <a @click.stop="exportCreateSimple(uuid)"
-                >{{ canExportCreateSimpleCount
-                }}{{ $t(m.filesCanBeGenerated) }}</a
-              >
+              <a @click.stop="exportCreateSimple(uuid)">{{
+                $t(m.filesCanBeGenerated, { count: canExportCreateSimpleCount })
+              }}</a>
             </span>
           </td>
         </tr>
@@ -436,7 +438,7 @@ const m = defineMessages({
   remarks: '備考',
   createSimpleV3: 'CREATE SIMPLE v3.0.3',
   createSimpleV2: 'CREATE SIMPLE v2.5.1',
-  filesCanBeGenerated: '件ファイルを生成できます',
+  filesCanBeGenerated: '{count}件ファイルを生成できます',
   noFilesCanBeGenerated: 'ファイルを生成できる対象がありません',
   noEditBelow: '(以下の情報は編集できません)',
   noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',

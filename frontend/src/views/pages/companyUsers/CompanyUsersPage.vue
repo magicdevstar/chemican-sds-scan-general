@@ -378,7 +378,7 @@ const handleChangeInput = async (e: Event) => {
     }
     if (file.type !== 'text/csv') {
       commitAddNotification(store, {
-        content: m.csvFileError,
+        messageKey: m.csvFileError,
         color: 'error',
       });
       return;

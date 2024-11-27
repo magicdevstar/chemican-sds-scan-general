@@ -304,6 +304,7 @@ const m = defineMessages({
   fileSizeLimitNotice:
     'アップロードできるファイル容量は、1ファイルあたり最大10MBです。',
   fileCountLimitNotice: 'アップロードできるファイル数の上限は50件までです。',
+  uploadAccepted: 'アップロードを受け付けました',
 });
 
 const { companyDepartments, getCompanyDepartments, ownDepartments } =
@@ -588,7 +589,7 @@ const createFiles = async () => {
     });
 
     commitAddNotification(store, {
-      content: $t(m.uploadAccepted),
+      messageKey: m.uploadAccepted,
       color: 'success',
     });
 

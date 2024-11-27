@@ -16,28 +16,36 @@ export class StatusId {
   static readonly DEFAULT = new StatusId(0, '', m.default);
   static readonly UPLOADING = new StatusId(10000, m.preAnalysis, m.preAnalysis);
   static readonly ASSORT = new StatusId(15000, m.preAnalysis, m.preAnalysis);
-  static readonly ASSORT_DONE = new StatusId(20000, m.preAnalysis, '分析前');
+  static readonly ASSORT_DONE = new StatusId(
+    20000,
+    m.preAnalysis,
+    m.preAnalysis
+  );
   static readonly FIRST_CHECK_PROCESSING = new StatusId(
     30000,
     sharedMessages.analyzing,
-    '分析中'
+    sharedMessages.analyzing
   );
-  static readonly FIRST_CHECK_DONE = new StatusId(40000, m.analyzing, '分析中');
+  static readonly FIRST_CHECK_DONE = new StatusId(
+    40000,
+    sharedMessages.analyzing,
+    sharedMessages.analyzing
+  );
   static readonly SECOND_CHECK_PROCESSING = new StatusId(
     50000,
     sharedMessages.analyzing,
-    '分析中'
+    sharedMessages.analyzing
   );
   static readonly SECOND_CHECK_DONE = new StatusId(
     60000,
     m.completed,
-    '分析完了'
+    m.completed
   );
   static readonly ERROR = new StatusId(90000, m.impossible, m.impossible);
   static readonly ERROR_RECONFIRMATION = new StatusId(
     91000,
     m.reconfirmation,
-    '要確認'
+    m.reconfirmation
   );
 
   private constructor(

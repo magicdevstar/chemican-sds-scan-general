@@ -17,5 +17,19 @@ const messages = {
 
 export const i18n = new VueI18n({
   locale: store.state.main.locale, // set locale
+  numberFormats: {
+    'en-US': {
+      currency: {
+        style: 'currency',
+        currency: 'USD',
+      },
+    },
+    'ja-JP': {
+      currency: {
+        style: 'currency',
+        currency: 'JPY',
+      },
+    },
+  },
   messages,
 });

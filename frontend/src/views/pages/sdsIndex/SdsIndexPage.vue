@@ -311,6 +311,7 @@ export default defineComponent({
       tagOptions,
       hasFilterParams,
     } = useSdsFilter(uploadUsers, tags, companyDepartments);
+    console.log(statusOptions);
     const { downloadExportSdses } = useDownloadExportSdses();
 
     const sortState = ref<SortState>({
@@ -764,7 +765,7 @@ export default defineComponent({
         });
         if (res && res.data) {
           commitAddNotification(store, {
-            content: $t(m.updateSuccess),
+            messageKey: $t(m.updateSuccess),
             color: 'success',
           });
         }

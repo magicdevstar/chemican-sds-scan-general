@@ -65,6 +65,58 @@ import {
   commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  documentSent:
+    '入力されたメールアドレスに資料を送信しました。メールボックスをご確認ください。',
+  inquiryAcknowledgement:
+    'お問い合わせいただきありがとうございます。2〜3営業日以内にご返信いたします。',
+  estimateAcknowledgement: 'お見積頂きありがとうございます。',
+  loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
+  companyInfoUpdated: '企業情報の更新が完了しました',
+  userInfoUpdated: 'ユーザー情報を更新しました。',
+  logoutSuccess: 'ログアウトしました',
+  tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
+  noPermission: '権限がありません。',
+  resourceNotFound: 'リソースが見つかりませんでした。{details}',
+  invalidFileFormat: 'ファイル形式が不正です。{details}',
+  serverError: 'サーバーエラーです。{details}',
+  unknownError: '不明なエラーです。{details}',
+  checkingEmail: '入力されたメールアドレスをチェックしています。',
+  passwordRecoveryEmailSent: 'パスワード再設定メールを送信しました。',
+  invalidEmail: 'メールアドレスが正しくありません。',
+  passwordResetComplete: 'パスワードのリセット処理が完了しました',
+  passwordResetFailed:
+    'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+  processingError:
+    '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+  ipAddressAdded: 'IPアドレスを追加しました',
+  ipAddressDeleted: 'IPアドレスを削除しました',
+  uploadFailed:
+    'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
+  fileDeleted: '選択したファイルを削除しました。',
+  updateSuccess: '更新しました',
+  redataRequested: '再データ化依頼を行いました',
+  checklistUpdated: 'チェックリストを更新しました',
+  checklistAdded: 'チェックリストに追加しました',
+  processFailed:
+    '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+  checklistRemoved: 'チェックリストから削除しました',
+  tagAdded: 'タグが追加されました。',
+  tagExists: 'タグは既に存在します。',
+  tagDeleted: 'タグが削除されました',
+  tagUpdated: 'タグが更新されました',
+  notificationActivating: 'アカウント登録完了しています。',
+  accountRegistrationComplete:
+    'アカウント登録完了が完了しました。ログインをお願いいたします。',
+  accountActivationMailSent: 'アカウント登録完了メールを送信しています。',
+  accountActivationReceived:
+    'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
+  pleaseCheck: '以下の{detail}\n{issues}',
+  errorReceivingData: 'データ取得エラーです。{details}',
+  errorUpdatingData: '入力内容に誤りがあります。{details}',
+});
 
 export type MainContext = ActionContext<MainState, State>;
 
@@ -79,8 +131,7 @@ export const actionsMain = {
       const response = await generalApi.inquiry(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
-          content:
-            '入力されたメールアドレスに資料を送信しました。メールボックスをご確認ください。',
+          messageKey: m.documentSent,
           color: 'success',
         });
       }
@@ -100,8 +151,7 @@ export const actionsMain = {
       const response = await generalApi.inquiryEn(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
-          content:
-            'Thank you for your inquiry, we will reply within 2-3 business days.',
+          messageKey: m.inquiryAcknowledgement,
           color: 'success',
         });
       }
@@ -121,7 +171,7 @@ export const actionsMain = {
       const response = await generalApi.quotation(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
-          content: 'お見積頂きありがとうございます。',
+          messageKey: m.estimateAcknowledgement,
           color: 'success',
         });
       }
@@ -153,7 +203,7 @@ export const actionsMain = {
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'ログインに成功しました。引き続きケミカンをご利用ください。',
+          messageKey: m.loginSuccess,
           color: 'success',
         });
       } else {
@@ -162,7 +212,7 @@ export const actionsMain = {
     } catch (err) {
       const axiosError = err as AxiosError<any>;
       commitAddNotification(context, {
-        content: axiosError?.response?.data?.detail,
+        messageKey: axiosError?.response?.data?.detail,
         color: 'error',
       });
       commitSetLogInError(context, true);
@@ -215,7 +265,7 @@ export const actionsMain = {
       );
       if (response.data) {
         commitAddNotification(context, {
-          content: '企業情報の更新が完了しました',
+          messageKey: m.companyInfoUpdated,
           color: 'success',
         });
       }
@@ -296,7 +346,10 @@ export const actionsMain = {
     payload: UserUpdateRequestBody
   ) {
     try {
-      const loadingNotification = { content: 'saving', showProgress: true };
+      const loadingNotification = {
+        messageKey: m.uptatingUserInfo,
+        showProgress: true,
+      };
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
@@ -322,7 +375,7 @@ export const actionsMain = {
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
-        content: 'ユーザー情報を更新しました。',
+        messageKey: m.userInfoUpdated,
         color: 'success',
       });
     } catch (error) {
@@ -391,7 +444,7 @@ export const actionsMain = {
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
     commitAddNotification(context, {
-      content: 'ログアウトしました',
+      messageKey: m.logoutSuccess,
       color: 'success',
     });
   },
@@ -405,7 +458,7 @@ export const actionsMain = {
     switch (errorStatus) {
       case 401: {
         commitAddNotification(context, {
-          content: 'トークンの有効期限が切れました再度ログインしてください。',
+          messageKey: m.tokenExpired,
           color: 'error',
         });
         await dispatchLogOut(context);
@@ -413,47 +466,54 @@ export const actionsMain = {
       }
       case 403: {
         commitAddNotification(context, {
-          content: errorDetail ? errorDetail : '権限がありません。',
+          messageKey: m.noPermission + payload.response?.data.detail,
           color: 'error',
         });
         break;
       }
       case 400: {
-        const errorType =
-          payload.config?.method === 'get'
-            ? 'データ取得エラーです。'
-            : '入力内容に誤りがあります。';
+        let errorMessage = '';
 
+        if (payload.config?.method === 'get') {
+          errorMessage = m.errorReceivingData;
+        } else {
+          errorMessage = m.errorUpdatingData;
+        }
         commitAddNotification(context, {
-          content: errorType + errorDetail,
+          messageKey: errorMessage,
+          messageValues: { details: payload.response?.data.detail },
           color: 'error',
         });
         break;
       }
       case 404: {
         commitAddNotification(context, {
-          content: 'リソースが見つかりませんでした。' + errorDetail,
+          messageKey: m.resourceNotFound,
+          messageValues: { details: payload.response?.data.detail },
           color: 'error',
         });
         break;
       }
       case 415: {
         commitAddNotification(context, {
-          content: 'ファイル形式が不正です。' + errorDetail,
+          messageKey: m.invalidFileFormat,
+          messageValues: { details: payload.response?.data.detail },
           color: 'error',
         });
         break;
       }
       case 500: {
         commitAddNotification(context, {
-          content: 'サーバーエラーです。' + errorDetail,
+          messageKey: m.serverError,
+          messageValues: { details: payload.response?.data.detail },
           color: 'error',
         });
         break;
       }
       default: {
         commitAddNotification(context, {
-          content: '不明なエラーです。' + errorDetail,
+          messageKey: m.unknownError,
+          messageValues: { details: payload.response?.data.detail },
           color: 'error',
         });
         break;
@@ -486,7 +546,7 @@ export const actionsMain = {
   },
   async passwordRecovery(context: MainContext, payload: { username: string }) {
     const loadingNotification = {
-      content: '入力されたメールアドレスをチェックしています。',
+      messageKey: m.checkingEmail,
       showProgress: true,
     };
 
@@ -496,8 +556,7 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
 
       commitAddNotification(context, {
-        content:
-          '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
+        messageKey: m.passwordRecoveryEmailSent,
         color: 'success',
       });
 
@@ -506,7 +565,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       commitAddNotification(context, {
         color: 'error',
-        content: 'メールアドレスが正しくありません。',
+        messageKey: m.invalidEmail,
       });
       throw axiosError;
     }
@@ -516,7 +575,7 @@ export const actionsMain = {
     payload: { password: string; token: string }
   ) {
     const loadingNotification = {
-      content: 'パスワードをリセットしています',
+      messageKey: m.resettingPassword,
       showProgress: true,
     };
     try {
@@ -527,7 +586,7 @@ export const actionsMain = {
       ]);
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
-        content: 'パスワードのリセット処理が完了しました',
+        messageKey: m.passwordResetComplete,
         color: 'success',
       });
       await dispatchLogOut(context);
@@ -536,18 +595,17 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+        messageKey: m.passwordResetFailed,
       });
     }
   },
   async actionActivateUser(context: MainContext, payload: { token: string }) {
     const notificationActivating = {
-      content: 'アカウント登録完了しています。',
+      messageKey: m.notificationActivating,
       showProgress: true,
     };
     const notificationActivated = {
-      content: 'アカウント登録完了が完了しました。ログインをお願いいたします。',
+      messageKey: m.accountRegistrationComplete,
       showProgress: false,
     };
     try {
@@ -559,8 +617,7 @@ export const actionsMain = {
       commitRemoveNotification(context, notificationActivating);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
+        messageKey: m.accountActivationExpired,
       });
     }
   },
@@ -569,12 +626,11 @@ export const actionsMain = {
     payload: { email: string }
   ) {
     const notificationActivating = {
-      content: 'アカウント登録完了メールを送信しています。',
+      messageKey: m.accountActivationMailSent,
       showProgress: true,
     };
     const notificationActivated = {
-      content:
-        'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
+      messageKey: m.accountActivationReceived,
       showProgress: false,
     };
     try {
@@ -586,8 +642,7 @@ export const actionsMain = {
       commitRemoveNotification(context, notificationActivating);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+        messageKey: m.processingError,
       });
     }
   },
@@ -638,7 +693,7 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: 'IPアドレスを追加しました',
+          messageKey: m.ipAddressAdded,
           color: 'success',
         });
       }
@@ -667,7 +722,7 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: 'IPアドレスを削除しました',
+          messageKey: m.ipAddressDeleted,
           color: 'success',
         });
       }
@@ -782,9 +837,13 @@ export const actionsMain = {
         const { detail, denied_sds_list: deniedSdsList } =
           axiosError.response.data;
         commitAddNotification(context, {
-          content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => `● ${s.name}`)
-            .join('\n')}`,
+          messageKey: m.pleaseCheck,
+          messageValues: {
+            detail,
+            issues: deniedSdsList
+              .map((s: { name: string }) => s.name)
+              .join(', '),
+          },
           color: 'error',
         });
       }
@@ -892,8 +951,7 @@ export const actionsMain = {
       console.log(axiosError);
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
+        messageKey: m.uploadFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -945,7 +1003,7 @@ export const actionsMain = {
         data
       );
       commitAddNotification(context, {
-        content: '選択したファイルを削除しました。',
+        messageKey: m.fileDeleted,
         color: 'success',
       });
 
@@ -958,9 +1016,13 @@ export const actionsMain = {
         const { detail, denied_sds_list: deniedSdsList } =
           axiosError.response.data;
         commitAddNotification(context, {
-          content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => s.name)
-            .join(', ')}`,
+          messageKey: m.pleaseCheck,
+          messageValues: {
+            detail,
+            issues: deniedSdsList
+              .map((s: { name: string }) => s.name)
+              .join(', '),
+          },
           color: 'error',
         });
       }
@@ -987,7 +1049,7 @@ export const actionsMain = {
         payload.form
       );
       commitAddNotification(context, {
-        content: '更新しました',
+        messageKey: m.updateSuccess,
         color: 'success',
       });
 
@@ -996,8 +1058,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1032,7 +1093,7 @@ export const actionsMain = {
         payload.form
       );
       commitAddNotification(context, {
-        content: '更新しました',
+        messageKey: m.updateSuccess,
         color: 'success',
       });
 
@@ -1041,8 +1102,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1130,7 +1190,7 @@ export const actionsMain = {
       );
 
       commitAddNotification(context, {
-        content: '再データ化依頼を行いました',
+        messageKey: m.redataRequested,
         color: 'success',
       });
 
@@ -1157,7 +1217,7 @@ export const actionsMain = {
         payload.dynamicListResult
       );
       commitAddNotification(context, {
-        content: 'チェックリストを更新しました',
+        messageKey: m.checklistUpdated,
         color: 'success',
       });
 
@@ -1166,8 +1226,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1191,7 +1250,7 @@ export const actionsMain = {
         payload.dynamicListId
       );
       commitAddNotification(context, {
-        content: 'チェックリストに追加しました',
+        messageKey: m.checklistAdded,
         color: 'success',
       });
 
@@ -1200,8 +1259,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1225,7 +1283,7 @@ export const actionsMain = {
         payload.dynamicListId
       );
       commitAddNotification(context, {
-        content: 'チェックリストから削除しました',
+        messageKey: m.checklistRemoved,
         color: 'success',
       });
 
@@ -1234,8 +1292,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1264,14 +1321,14 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: 'タグが追加されました。',
+          messageKey: m.tagAdded,
           color: 'success',
         });
       }
     } catch (error) {
       const axiosError = error as AxiosError;
       commitAddNotification(context, {
-        content: 'タグは既に存在します。',
+        messageKey: m.tagExists,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1315,7 +1372,7 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: 'タグが削除されました',
+          messageKey: m.tagDeleted,
           color: 'success',
         });
       }
@@ -1342,7 +1399,7 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: '更新に成功',
+          messageKey: m.tagUpdated,
           color: 'success',
         });
       }
