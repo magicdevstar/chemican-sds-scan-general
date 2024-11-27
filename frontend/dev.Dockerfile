@@ -6,12 +6,16 @@ WORKDIR /app
 
 # package.jsonとpackage-lock.jsonをコピーして依存関係をインストール
 COPY package*.json ./
+COPY webpack.dll.config.js ./
 
 # 依存関係のインストール
 RUN npm install
 
-# アプリケーションのソースコードをコピー
+# アプリケーションのソースコードを先にコピー
 COPY . .
+
+# build:dllを実行する
+RUN npm run build:dll
 
 # 開発サーバーを起動
 CMD ["npm", "run", "serve"]
