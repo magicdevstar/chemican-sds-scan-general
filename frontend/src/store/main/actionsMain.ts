@@ -269,7 +269,7 @@ export const actionsMain = {
     } catch (err) {
       const axiosError = err as AxiosError<any>;
       commitAddNotification(context, {
-        content: axiosError?.response?.data?.detail,
+        messageKey: axiosError?.response?.data?.detail,
         color: 'error',
       });
       commitSetLogInError(context, true);
