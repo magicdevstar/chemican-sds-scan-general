@@ -337,7 +337,7 @@ const handleSubmitExport = async () => {
     if (response && response.data) {
       commitAddNotification(store, {
         content:
-          'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
+          'エクスポートを受け付けました。お客様のメールアドレスにエクスポートしたファイルのURLが記載されたメールが届きますので、そちらのURLからファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
         color: 'success',
       });
     }
