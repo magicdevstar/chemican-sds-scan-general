@@ -12,7 +12,7 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
-from app.core.security import generate_jwt_token, get_random_password_string
+from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
 from app.models.company import Company
 from app.models.user import User
 from app.utils.sanatizer import escape_html
@@ -309,6 +309,65 @@ class UpdateCompanyUserBody(BaseModel):
     @field_validator("phone")
     def phone_validator(cls, value):
         return escape_html(value)
+
+@router.post("/{user_id}/reset-password", response_model=schemas.user.UserResponse)
+def reset_user_password(
+    *,
+    user_id: str,
+    db: Session = Depends(deps.get_db),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Admin reset user password.
+    """
+    try:
+        # Fetch the user by user_id
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=404, content={"detail": "User not found."})
+
+        # Verify the user belongs to the company
+        if user.company_id != company.uuid:
+            return JSONResponse(status_code=403, content={"detail": "Access denied to this user."})
+
+        # Generate a random password
+        random_password = get_random_password_string(12)
+        hashed_password = get_password_hash(random_password)
+
+        # Update user's password
+        user.hashed_password = hashed_password
+        db.add(user)
+        db.commit()
+
+        # Send email to the user notifying them of the password reset
+        send_email(
+            toList=[user.email],
+            subject="[ケミカン]パスワードがリセットされました",
+            mime_type="html",
+            content=f"""
+{user.last_name}様<br>
+<br>
+お世話になります。<br>
+管理者があなたのパスワードをリセットしました。以下の一時的なパスワードを使用してログインしてください。<br>
+<br>
+一時パスワード: {random_password}<br>
+<br>
+ログイン後、すぐにパスワードを変更してください。<br>
+<br>
+-----
+株式会社ケミカン<br>
+https://chemican.com<br>
+""",
+        )
+
+        return user
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "An error occurred while resetting the password."},
+        )
 
 
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
