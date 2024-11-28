@@ -60,50 +60,79 @@ export const actionCreateCompanyUser = async (
 };
 
 export const actionUpdateCompanyUser = async (
-  context: MainContext,
-  payload: {
-    companyId: string;
-    userId: string;
-    firstName: string;
-    lastName: string;
-    middleName: string;
-    position: string;
-    phone: string;
-    departments: Department[];
-    roleId: number;
-    is_subscribe: boolean;
-  }
+    context: MainContext,
+    payload: {
+        companyId: string;
+        userId: string;
+        firstName: string;
+        lastName: string;
+        middleName: string;
+        position: string;
+        phone: string;
+        departments: Department[];
+        roleId: number;
+        is_subscribe: boolean;
+    }
 ) => {
-  try {
-    const response = await generalApi.updateCompanyUser(
-      context.state.token,
-      payload.companyId,
-      payload.userId,
-      {
-        first_name: payload.firstName,
-        last_name: payload.lastName,
-        middle_name: payload.middleName,
-        position: payload.position,
-        phone: payload.phone,
-        department_id_list: payload.departments.map((d) => d.uuid),
-        role_id: payload.roleId,
-        is_subscribe: payload.is_subscribe,
-      }
-    );
-    if (response.data) {
-      commitAddNotification(context, {
-        content: 'ユーザー情報を更新しました。',
-        color: 'success',
-      });
+    try {
+        const response = await generalApi.updateCompanyUser(
+            context.state.token,
+            payload.companyId,
+            payload.userId,
+            {
+                first_name: payload.firstName,
+                last_name: payload.lastName,
+                middle_name: payload.middleName,
+                position: payload.position,
+                phone: payload.phone,
+                department_id_list: payload.departments.map((d) => d.uuid),
+                role_id: payload.roleId,
+                is_subscribe: payload.is_subscribe,
+            }
+        );
+        if (response.data) {
+            commitAddNotification(context, {
+                content: 'ユーザー情報を更新しました。',
+                color: 'success',
+            });
+        }
+    } catch (error) {
+        const axiosError = error as AxiosError;
+        await dispatchCheckApiError(context, axiosError);
+        if (axiosError?.response?.status === 403) {
+            await dispatchLogOut(context);
+        }
+        throw axiosError;
     }
-  } catch (error) {
-    const axiosError = error as AxiosError;
-    await dispatchCheckApiError(context, axiosError);
-    if (axiosError?.response?.status === 403) {
-      await dispatchLogOut(context);
+};
+
+export const actionResetCompanyUserPassword = async (
+    context: MainContext,
+    payload: {
+        companyId: string;
+        userId: string;
     }
-    throw axiosError;
-  }
+) => {
+    try {
+        const response = await generalApi.resetCompanyUserPassword(
+            context.state.token,
+            payload.companyId,
+            payload.userId
+        );
+        if (response.data) {
+            commitAddNotification(context, {
+                content: 'Password reset request sent!',
+                color: 'success',
+            });
+        }
+    } catch (error) {
+        const axiosError = error as AxiosError;
+        await dispatchCheckApiError(context, axiosError);
+        if (axiosError?.response?.status === 403) {
+            await dispatchLogOut(context);
+        }
+        throw axiosError;
+    }
 };
 
 export const actionDeleteCompanyUser = async (

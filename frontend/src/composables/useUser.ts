@@ -12,6 +12,7 @@ import {
   dispatchGetCompanyUser,
   dispatchRegenerateActivationMail,
   dispatchUpdateCompanyUser,
+  dispatchResetCompanyUserPassword,
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -117,6 +118,15 @@ export const useUserComposable = () => {
     }
   };
 
+  const resetCompanyUserPassword = async (
+      userId: string
+  ): Promise<void> => {
+    await dispatchResetCompanyUserPassword(store, {
+      companyId: readCompany(store)['uuid'],
+      userId: userId,
+    });
+  };
+
   const updateUser = async (
     userId: string,
     form: Omit<CompanyUserFormData, 'email'>
@@ -151,6 +161,7 @@ export const useUserComposable = () => {
     users,
     getCompanyUser,
     regenerateActivationMail,
+    resetCompanyUserPassword,
     createCompanyUser,
     updateCurrentUser,
     deleteCompanyUser,
