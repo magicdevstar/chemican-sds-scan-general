@@ -116,6 +116,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
                  .options(joinedload(Sds.tags))
+                 .options(joinedload(Sds.attachments))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
 
         if has_assistant_log is True:

@@ -99,4 +99,5 @@ from .user_reanalysis_comment import UserReanalysisCommentInDB
 from .whitelist_ip import (WhitelistIp, WhitelistIpCreate,  # noqa
                            WhitelistIpInDB)
 from .tag import Tag, TagCreate, TagUpdate, TagNameUpdate  #noqa
-from .sds_tag import SdsTagBase, SdsTagRequest
+from .sds_tag import SdsTagBase, SdsTagRequest  #noqa
+from .sds_attachment import SdsAttachmentCreate, SdsAttachmentUpdate, SdsAttachment #noqa
