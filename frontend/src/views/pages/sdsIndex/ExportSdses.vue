@@ -35,12 +35,12 @@
             alt="close"
             width="30"
             height="30"
+            @click="handleToggleDialog"
           />
         </v-card-title>
 
         <v-card-text class="contents py-5">
           ご希望のエクスポート対象と種別を選択し「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。
-
           <v-form ref="exportForm" class="mt-6 export-form">
             <div class="selectable-card">
               <p class="mb-2">エクスポート対象</p>
@@ -77,46 +77,107 @@
                 <v-radio
                   active-class="selected"
                   value="normal"
-                  label="Excelエクスポート"
+                  label="標準"
                 ></v-radio>
-                <v-radio
-                  active-class="selected"
-                  value="csv"
-                  label="標準CSVエクスポート"
-                ></v-radio>
-                <v-radio
-                  active-class="selected"
-                  value="simple"
-                  label="CREATE SIMPLEエクスポート"
-                ></v-radio>
+                <div class="export-custom">
+                  <v-radio
+                    disabled
+                    active-class="selected"
+                    value="custom"
+                    label="カスタム"
+                  ></v-radio>
+                  <v-tooltip right>
+                    <template #activator="{ on, attrs }">
+                      <img
+                        v-bind="attrs"
+                        class="help-icon"
+                        src="/img/icons/icon_help.svg"
+                        alt="カスタムとは？"
+                        width="30"
+                        height="30"
+                        v-on="on"
+                      />
+                    </template>
+                    <span class="tooltip-message">
+                      {{ generateInactiveMessage('データ形式カスタマイズ') }}
+                    </span>
+                  </v-tooltip>
+                </div>
               </v-radio-group>
             </div>
-            <div v-if="exportSdsesType === 'csv'" class="selectable-card">
-              <p class="mb-2">エクスポート形式</p>
-              <v-radio-group
-                :value="exportSdsesFormat"
-                class="mt-0 d-flex ga-2"
-                @change="handleChangeExportFormat"
-              >
-                <v-radio
-                  active-class="selected"
-                  value="sds"
-                  label="SDS単位"
-                ></v-radio>
-                <v-radio
-                  active-class="selected"
-                  value="product"
-                  label="製品単位"
-                ></v-radio>
-                <v-radio
-                  active-class="selected"
-                  value="chemical"
-                  label="化学物質単位"
-                ></v-radio>
-              </v-radio-group>
-            </div>
+            <template v-if="exportSdsesType === 'normal'">
+              <div class="selectable-card">
+                <p class="mb-2">ファイル形式</p>
+                <v-radio-group
+                  :value="exportFileType"
+                  class="mt-0"
+                  @change="handleChangeFileType"
+                >
+                  <v-radio
+                    active-class="selected"
+                    value="excel"
+                    label="Excel"
+                  ></v-radio>
+                  <v-radio
+                    active-class="selected"
+                    value="csv"
+                    label="標準CSV"
+                  ></v-radio>
+                  <v-radio
+                    active-class="selected"
+                    value="simple"
+                    label="標準CREATE SIMPLE製品DB"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+              <div v-if="exportFileType === 'csv'" class="selectable-card">
+                <p class="mb-2">エクスポート形式</p>
+                <v-radio-group
+                  :value="exportSdsesFormat"
+                  class="mt-0 d-flex ga-2"
+                  @change="handleChangeExportFormat"
+                >
+                  <v-radio
+                    active-class="selected"
+                    value="sds"
+                    label="SDS単位"
+                  ></v-radio>
+                  <v-radio
+                    active-class="selected"
+                    value="product"
+                    label="製品単位"
+                  ></v-radio>
+                  <v-radio
+                    active-class="selected"
+                    value="chemical"
+                    label="化学物質単位"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+            </template>
+            <template v-if="exportSdsesType === 'custom'">
+              <div class="selectable-card">
+                <p class="mb-2">ファイル形式</p>
+                <v-radio-group
+                  :value="exportFileType"
+                  class="mt-0"
+                  @change="handleChangeFileType"
+                >
+                  <v-radio
+                    active-class="selected"
+                    value="csv"
+                    label="カスタムCSV"
+                  ></v-radio>
+                  <v-radio
+                    active-class="selected"
+                    value="simple"
+                    label="カスタムCREATE SIMPLE"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+            </template>
             <div
-              v-if="exportSdsesType === 'csv' || exportSdsesType === 'simple'"
+              v-if="exportFileType === 'csv' || exportFileType === 'simple'"
               class="selectable-card"
             >
               <p class="mb-2">エクスポート文字コード</p>
@@ -139,7 +200,9 @@
             </div>
           </v-form>
           <ul class="caution">
-            <li>ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）</li>
+            <li>
+              ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）
+            </li>
             <li>データ出力には最大で60分程度かかる可能性があります。</li>
           </ul>
         </v-card-text>
@@ -184,12 +247,14 @@ import {
   ExportSdsesType,
   ExportSdsesFormat,
   ExportSdsesCharacterCode,
+  ExportFileType,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
 import {
   convertFilterParamsToRequest,
   SdsesFilterParams,
 } from '@/composables/useSdsFilter';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 
 const props = defineProps<{
   selectedSdses: Sds[];
@@ -206,11 +271,14 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const {
   exportSdsesTarget,
   exportSdsesType,
+  exportFileType,
   exportSdsesFormat,
   exportSdsesCharacterCode,
+  resetExportSdsesForm,
   validateExportSdses,
   exportSdses,
 } = useSdsesExport();
+const { generateInactiveMessage } = useCompanyFeatureComposable();
 
 const handleToggleDialog = () => {
   isDialogOpen.value = !isDialogOpen.value;
@@ -218,10 +286,7 @@ const handleToggleDialog = () => {
 
 const handleCloseDialog = () => {
   isDialogOpen.value = false;
-  exportSdsesTarget.value = undefined;
-  exportSdsesType.value = undefined;
-  exportSdsesFormat.value = undefined;
-  exportSdsesCharacterCode.value = 'utf-8';
+  resetExportSdsesForm();
 };
 
 const handleChangeExportTarget = (value: ExportSdsesTarget): void => {
@@ -229,7 +294,15 @@ const handleChangeExportTarget = (value: ExportSdsesTarget): void => {
 };
 
 const handleChangeExportType = (value: ExportSdsesType): void => {
+  if (exportSdsesType.value !== value) {
+    // エクスポート形式を変更した場合はファイル形式を選択し直しにする
+    exportFileType.value = undefined;
+  }
   exportSdsesType.value = value;
+};
+
+const handleChangeFileType = (value: ExportFileType): void => {
+  exportFileType.value = value;
 };
 
 const handleChangeExportFormat = (value: ExportSdsesFormat): void => {
@@ -269,6 +342,7 @@ const handleSubmitExport = async () => {
       });
     }
   } catch (e) {
+    console.error(e);
     return;
   } finally {
     isExporting.value = false;

@@ -5,13 +5,15 @@ import { dispatchGetCompanySdsesAsExcel } from '@/store/main/actionsMain';
 import { ref } from 'vue';
 
 export type ExportSdsesTarget = 'all' | 'selected';
-export type ExportSdsesType = 'normal' | 'csv' | 'simple';
+export type ExportSdsesType = 'normal' | 'custom';
+export type ExportFileType = 'excel' | 'csv' | 'simple';
 export type ExportSdsesFormat = 'sds' | 'product' | 'chemical';
 export type ExportSdsesCharacterCode = 'utf-8' | 'shift-jis';
 
 export const useSdsesExport = () => {
-  const exportSdsesTarget = ref<ExportSdsesTarget>();
-  const exportSdsesType = ref<ExportSdsesType>();
+  const exportSdsesTarget = ref<ExportSdsesTarget>('all');
+  const exportSdsesType = ref<ExportSdsesType>('normal');
+  const exportFileType = ref<ExportFileType>();
   const exportSdsesFormat = ref<ExportSdsesFormat>();
   const exportSdsesCharacterCode = ref<ExportSdsesCharacterCode>('utf-8');
 
@@ -28,6 +30,7 @@ export const useSdsesExport = () => {
         ...params,
         is_selected_whole_sdses,
         export_type: exportSdsesType.value as Required<ExportSdsesType>,
+        export_file: exportFileType.value as Required<ExportFileType>,
         export_format: exportSdsesFormat.value,
         character_code: exportSdsesCharacterCode.value,
         sds_uuid_list:
@@ -40,8 +43,9 @@ export const useSdsesExport = () => {
   };
 
   const resetExportSdsesForm = () => {
-    exportSdsesTarget.value = undefined;
-    exportSdsesType.value = undefined;
+    exportSdsesTarget.value = 'all';
+    exportSdsesType.value = 'normal';
+    exportFileType.value = undefined;
     exportSdsesFormat.value = undefined;
     exportSdsesCharacterCode.value = 'utf-8';
   };
@@ -53,11 +57,17 @@ export const useSdsesExport = () => {
     if (!exportSdsesType.value) {
       return 'エクスポート種別を指定してください';
     }
-    if (exportSdsesType.value === 'csv' && !exportSdsesFormat.value) {
+    if (!exportFileType.value) {
+      return 'ファイル形式を指定してください';
+    }
+    if (exportFileType.value === 'csv' && !exportSdsesFormat.value) {
+      return 'エクスポート形式を指定してください';
+    }
+    if (exportFileType.value === 'csv' && !exportSdsesFormat.value) {
       return 'エクスポート形式を指定してください';
     }
     if (
-      (exportSdsesType.value === 'csv' || exportSdsesType.value === 'simple') &&
+      (exportFileType.value === 'csv' || exportFileType.value === 'simple') &&
       !exportSdsesCharacterCode.value
     ) {
       return 'エクスポート文字コードを指定してください';
@@ -68,6 +78,7 @@ export const useSdsesExport = () => {
   return {
     exportSdsesTarget,
     exportSdsesType,
+    exportFileType,
     exportSdsesFormat,
     exportSdsesCharacterCode,
     resetExportSdsesForm,

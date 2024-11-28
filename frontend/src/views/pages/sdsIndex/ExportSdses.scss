@@ -48,6 +48,22 @@
   font-weight: bold;
 }
 
+.export-custom {
+  display: inline-flex;
+  gap: 8px;
+  > .v-radio {
+    margin-bottom: 0 !important;
+  }
+  .help-icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    cursor: pointer;
+  }
+}
+.tooltip-message {
+  white-space: pre-line;
+}
 .caution {
   color: #667a74;
   margin-top: 16px;
@@ -79,4 +95,14 @@
 // Vuetify設定の上書き
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 20px;
+}
+.v-radio--is-disabled {
+  .v-icon::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid #a4acaa;
+    border-radius: 50%;
+    background-color: #c7cccb;
+  }
 }
