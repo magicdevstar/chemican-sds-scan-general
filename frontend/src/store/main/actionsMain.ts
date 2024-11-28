@@ -29,6 +29,7 @@ import {
   actionGetCompanyUser,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
+  actionResetCompanyUserPassword,
   actionUpdateCompanyUser,
 } from '@/store/main/actions/actionCompanyUser';
 import {
@@ -257,6 +258,7 @@ export const actionsMain = {
   actionGetCompanyUser,
   actionCreateCompanyUser,
   actionUpdateCompanyUser,
+  actionResetCompanyUserPassword,
   actionDeleteCompanyUser,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
@@ -591,7 +593,6 @@ export const actionsMain = {
       });
     }
   },
-
   async actionGetCompanyWhitelistIp(
     context: MainContext,
     payload: {
@@ -1388,6 +1389,9 @@ export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
   actionsMain.actionRegenerateActivationMail
+);
+export const dispatchResetCompanyUserPassword = dispatch(
+  actionsMain.actionResetCompanyUserPassword
 );
 export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);

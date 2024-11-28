@@ -106,6 +106,35 @@ export const actionUpdateCompanyUser = async (
   }
 };
 
+export const actionResetCompanyUserPassword = async (
+  context: MainContext,
+  payload: {
+    companyId: string;
+    userId: string;
+  }
+) => {
+  try {
+    const response = await generalApi.resetCompanyUserPassword(
+      context.state.token,
+      payload.companyId,
+      payload.userId
+    );
+    if (response.data) {
+      commitAddNotification(context, {
+        content: 'Password reset request sent!',
+        color: 'success',
+      });
+    }
+  } catch (error) {
+    const axiosError = error as AxiosError;
+    await dispatchCheckApiError(context, axiosError);
+    if (axiosError?.response?.status === 403) {
+      await dispatchLogOut(context);
+    }
+    throw axiosError;
+  }
+};
+
 export const actionDeleteCompanyUser = async (
   context: MainContext,
   payload: {
