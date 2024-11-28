@@ -12,6 +12,7 @@ import {
   GetCompanySdsesRequestQuery,
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
+  CreateAttachmentRequestUnit,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -829,6 +830,33 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+
+  async actionGetCompanySdsAttachmentPdf(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      sdsUuid: string;
+      attachmentUuid: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanySdsAttachmentPdf(
+        context.state.token,
+        payload.companyId,
+        payload.sdsUuid,
+        payload.attachmentUuid
+      );
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
   async actionGetGcsSignedUrl(
     context: MainContext,
     payload: {
@@ -841,6 +869,32 @@ export const actionsMain = {
         context.state.token,
         payload.companyId,
         payload.sdsList
+      );
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+  async actionGetAttachmentGcsSignedUrl(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      sdsId: string;
+      attachments: Array<CreateAttachmentRequestUnit>;
+    }
+  ) {
+    try {
+      const response = await generalApi.getAttachmentGcsSignedUrl(
+        context.state.token,
+        payload.companyId,
+        payload.sdsId,
+        payload.attachments
       );
 
       return response;
@@ -1422,6 +1476,9 @@ export const dispatchGetCompanySdsesCount = dispatch(
 export const dispatchGetCompanySdsPdf = dispatch(
   actionsMain.actionGetCompanySdsPdf
 );
+export const dispatchGetCompanySdsAttachmentPdf = dispatch(
+  actionsMain.actionGetCompanySdsAttachmentPdf
+);
 export const dispatchCreateCompanySdses = dispatch(
   actionsMain.actionCreateCompanySdses
 );
@@ -1449,6 +1506,9 @@ export const dispatchDeleteCompanyWhitelistIp = dispatch(
 );
 export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl
+);
+export const dispatchGetAttachmentGcsSignedUrl = dispatch(
+  actionsMain.actionGetAttachmentGcsSignedUrl
 );
 export const dispatchGetClientIp = dispatch(actionsMain.actionGetClientIp);
 export const dispatchGetDynamicList = dispatch(

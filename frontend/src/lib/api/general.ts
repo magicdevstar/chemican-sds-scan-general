@@ -19,6 +19,7 @@ import {
   CompanyWhitelistIpCreateResponse,
   CreateCompanySdsRequestBody,
   CreateCompanySdsRequestUnit,
+  CreateAttachmentRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
   CompanyTagCreateRequestBody,
@@ -282,7 +283,17 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-
+  async getCompanySdsAttachmentPdf(
+    token: string,
+    companyId: string,
+    sdsUuid: string,
+    attachmentUuid: string
+  ) {
+    return axios.get<CompanySdsDataResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsUuid}/attachments/${attachmentUuid}/pdf`,
+      authHeaders(token)
+    );
+  },
   async getCompanySdsesExport(
     token: string,
     companyId: string,
@@ -304,6 +315,19 @@ export const generalApi = {
     return axios.post<Array<CreateCompanySdsRequestUnit>>(
       `${apiUrl}/api/v1/companies/${companyId}/get_signed_url`,
       sdsList,
+      authHeaders(token)
+    );
+  },
+
+  async getAttachmentGcsSignedUrl(
+    token: string,
+    companyId: string,
+    sdsId: string,
+    attachments: Array<CreateAttachmentRequestUnit>
+  ) {
+    return axios.post<Array<CreateAttachmentRequestUnit>>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/attachments/get_signed_url`,
+      attachments,
       authHeaders(token)
     );
   },

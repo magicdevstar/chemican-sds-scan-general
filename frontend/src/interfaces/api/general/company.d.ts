@@ -1,5 +1,6 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { Attachment } from '@/interfaces/model/general/attachment';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
@@ -220,6 +221,13 @@ export interface CreateCompanySdsRequestUnit {
   tags: TagResponse[];
 }
 
+export interface CreateAttachmentRequestUnit {
+  uuid: string;
+  sds_id: string;
+  name: string;
+  gcs_signed_url: string;
+}
+
 export interface CreateCompanySdsRequestBody {
   sds_list: CreateCompanySdsRequestUnit[];
   department_id_list: string[];
@@ -245,6 +253,7 @@ export interface UpdateCompanySdsSdsRequestBody {
 export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
+  attachments: Attachment[];
   status_id: number;
   published_at: string | null;
   revised_at: string | null;

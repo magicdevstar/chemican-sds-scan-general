@@ -1,4 +1,5 @@
 import { Department } from '@/interfaces/model/general/department';
+import { Attachment } from '@/interfaces/model/general/attachment';
 import { User } from '@/interfaces/model/general/user';
 import { TagResponse } from './tag';
 
@@ -30,6 +31,7 @@ export interface Sds {
   sds_products: Array<SdsProduct>;
   assistant_log_cross_checks: Array<AssistantLogCrossCheck>;
   tags: Array<TagResponse>;
+  attachments: Array<Attachment>;
   same_name_sds_info?: Array<{
     name: string;
     revised_at: string;
