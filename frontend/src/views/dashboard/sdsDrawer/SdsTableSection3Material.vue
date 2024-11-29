@@ -110,7 +110,7 @@
               @click="openAddSection3MaterialModal"
             >
               <v-icon> mdi-plus </v-icon
-              >{{ $t(sharedMessages.addMaterialInfo) }}
+              >{{ $t(sharedMessages.addComponentInfo) }}
             </v-btn>
           </td>
         </tr>
@@ -143,7 +143,7 @@
               closeDeleteSection3Modal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection3Modal">
@@ -234,7 +234,7 @@
               clearNewMaterial();
             "
           >
-            {{ $t(sharedMessages.addAction) }}
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -444,59 +444,61 @@ const concentrationText = (material: SdsSection3Material): string => {
       text =
         material.concentration_min +
         material.concentration_unit +
-        $t(m.greaterOrEqual);
+        $t(sharedMessages.greaterThanOrEqual);
       break;
     case 3:
       text =
         material.concentration_min +
         material.concentration_unit +
-        $t(m.greater);
+        $t(sharedMessages.greaterThan);
       break;
     case 4:
       text =
         material.concentration_max +
         material.concentration_unit +
-        $t(m.lessOrEqual);
+        $t(sharedMessages.lessThanOrEqual);
       break;
     case 5:
       text =
-        material.concentration_max + material.concentration_unit + $t(m.less);
+        material.concentration_max +
+        material.concentration_unit +
+        $t(m.lessThan);
       break;
     case 6:
       text =
         material.concentration_min +
         material.concentration_unit +
-        $t(m.greaterOrEqual) +
+        $t(sharedMessages.greaterThanOrEqual) +
         material.concentration_max +
         material.concentration_unit +
-        $t(m.lessOrEqual);
+        $t(sharedMessages.lessThanOrEqual);
       break;
     case 7:
       text =
         material.concentration_min +
         material.concentration_unit +
-        $t(m.greaterOrEqual) +
+        $t(sharedMessages.greaterThanOrEqual) +
         material.concentration_max +
         material.concentration_unit +
-        $t(m.less);
+        $t(sharedMessages.lessThan);
       break;
     case 8:
       text =
         material.concentration_min +
         material.concentration_unit +
-        $t(m.greater) +
+        $t(sharedMessages.greaterThan) +
         material.concentration_max +
         material.concentration_unit +
-        $t(m.lessOrEqual);
+        $t(sharedMessages.lessThanOrEqual);
       break;
     case 9:
       text =
         material.concentration_min +
         material.concentration_unit +
-        $t(m.greater) +
+        $t(sharedMessages.greaterThan) +
         material.concentration_max +
         material.concentration_unit +
-        $t(m.less);
+        $t(m.lessThan);
       break;
     default:
       text = $t(sharedMessages.nonenPublic);

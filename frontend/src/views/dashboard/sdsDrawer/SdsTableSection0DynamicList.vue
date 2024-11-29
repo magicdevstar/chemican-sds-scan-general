@@ -109,7 +109,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text color="white" @click="addDynamicListResult">{{
-            $t(sharedMessages.addAction)
+            $t(sharedMessages.add)
           }}</v-btn>
           <v-btn text color="white" @click="closeAddDynamicListModal">
             {{ $t(sharedMessages.cancel) }}</v-btn
@@ -133,7 +133,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text color="white" @click="deleteDynamicListResult">{{
-            $t(sharedMessages.deleteAction)
+            $t(sharedMessages.delete)
           }}</v-btn>
           <v-btn text color="white" @click="closeDeleteDynamicListModal">
             {{ $t(sharedMessages.cancel) }}</v-btn

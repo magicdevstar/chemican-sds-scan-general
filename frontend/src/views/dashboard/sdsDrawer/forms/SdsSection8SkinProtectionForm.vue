@@ -6,7 +6,7 @@
       :rules="[hasNoNullText, required]"
       :readonly="!isEditing"
       name="skinProtection"
-      :label="$t(sharedMessages.skinProtectionLabel)"
+      :label="$t(sharedMessages.skinProtection)"
       :hint="$t(sharedMessages.selectionHint)"
       @change="updateSkinProtection"
     />

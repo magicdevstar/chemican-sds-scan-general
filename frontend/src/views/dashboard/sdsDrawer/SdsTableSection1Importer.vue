@@ -96,7 +96,8 @@
               color="primary"
               @click="openAddImporterModal"
             >
-              <v-icon> mdi-plus </v-icon>{{ $t(m.addImporterInfo) }}
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addImporterInfo) }}
             </v-btn>
           </td>
         </tr>
@@ -111,7 +112,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteActionWarning) }}<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -123,7 +124,7 @@
               closeDeleteImporterModal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteImporterModal">
@@ -200,7 +201,7 @@
               closeAddImporterModal();
             "
           >
-            {{ $t(sharedMessages.addAction) }}
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -258,7 +259,6 @@ import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  addImporterInfo: '輸入者・販売者情報を追加',
   confirmRescue: '第1章輸入者・販売者のデータの削除フラグを外しますか',
   addImporterTitle: '第1章輸入者・販売者のデータを追加してください',
 });

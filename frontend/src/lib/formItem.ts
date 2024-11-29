@@ -46,10 +46,6 @@ const m = defineMessages({
   class3: '第3種粉塵 ; Class3',
   respirableDust: '吸入性粉じん ; Respirable dust',
   total: '総粉じん ; Total',
-  greaterOrEqualLessOrEqual: '以上(≧)、以下(≦)',
-  greaterOrEqualLess: '以上(≧)、未満(<)',
-  greaterLessOrEqual: 'より大きい(>)、以下(≦)',
-  greaterLess: 'より大きい(>)、未満(<)',
   applicable: '該当する',
   notApplicable: '該当しない（非該当）',
 });
@@ -266,11 +262,11 @@ export const temparatureUnitList: Array<{
 ];
 
 export const section9InequalityList: Array<FormItem> = [
-  { value: 1, text: $t(m.equal) },
+  { value: 1, text: $t(sharedMessages.equal) },
   { value: 2, text: $t(sharedMessages.greaterThanOrEqual) },
   { value: 3, text: $t(sharedMessages.greaterThan) },
-  { value: 4, text: $t(m.lessOrEqual) },
-  { value: 5, text: $t(sharedMessages.less) },
+  { value: 4, text: $t(sharedMessages.lessThanOrEqual) },
+  { value: 5, text: $t(sharedMessages.lessThan) },
   { value: 6, text: $t(sharedMessages.greaterThanOrEqualLessOrEqual) },
   { value: 7, text: $t(sharedMessages.greaterThanOrEqualLess) },
   { value: 8, text: $t(sharedMessages.greaterThanLessOrEqual) },
@@ -288,11 +284,11 @@ export const concentrationUnitList: Array<FormItem> = [
 ];
 
 export const concentrationInequalityList: Array<FormItem> = [
-  { value: 1, text: $t(m.equal) },
+  { value: 1, text: $t(sharedMessages.equal) },
   { value: 2, text: $t(sharedMessages.greaterThanOrEqual) },
   { value: 3, text: $t(sharedMessages.greaterThan) },
-  { value: 4, text: $t(m.lessOrEqual) },
-  { value: 5, text: $t(sharedMessages.less) },
+  { value: 4, text: $t(sharedMessages.lessThanOrEqual) },
+  { value: 5, text: $t(sharedMessages.lessThan) },
   { value: 6, text: $t(sharedMessages.greaterThanOrEqualLessOrEqual) },
   { value: 7, text: $t(sharedMessages.greaterThanOrEqualLess) },
   { value: 8, text: $t(sharedMessages.greaterThanLessOrEqual) },

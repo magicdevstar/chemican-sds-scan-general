@@ -337,23 +337,23 @@ const showInequalityMax = (concentrationInequalitySign: number): boolean => {
 const inequalityMin = (concentrationInequalitySign: number): string => {
   switch (concentrationInequalitySign) {
     case 1:
-      return $t(m.equalTo);
+      return $t(sharedMessages.equal);
     case 2:
-      return $t(m.greaterOrEqual);
+      return $t(sharedMessages.greaterThanOrEqual);
     case 3:
-      return $t(m.greaterThan);
+      return $t(sharedMessages.greaterThan);
     case 4:
       return '';
     case 5:
       return '';
     case 6:
-      return $t(m.greaterOrEqual);
+      return $t(sharedMessages.greaterThanOrEqual);
     case 7:
-      return $t(m.greaterOrEqual);
+      return $t(sharedMessages.greaterThanOrEqual);
     case 8:
-      return $t(m.greaterThan);
+      return $t(sharedMessages.greaterThan);
     case 9:
-      return $t(m.greaterThan);
+      return $t(sharedMessages.greaterThan);
     default:
       return '';
   }
@@ -368,17 +368,17 @@ const inequalityMax = (concentrationInequalitySign: number): string => {
     case 3:
       return '';
     case 4:
-      return $t(m.lessOrEqual);
+      return $t(sharedMessages.lessThanOrEqual);
     case 5:
-      return $t(m.lessThan);
+      return $t(sharedMessages.lessThan);
     case 6:
-      return $t(m.lessOrEqual);
+      return $t(sharedMessages.lessThanOrEqual);
     case 7:
-      return $t(m.lessThan);
+      return $t(sharedMessages.lessThan);
     case 8:
-      return $t(m.lessOrEqual);
+      return $t(sharedMessages.lessThanOrEqual);
     case 9:
-      return $t(m.lessThan);
+      return $t(sharedMessages.lessThan);
     default:
       return '';
   }

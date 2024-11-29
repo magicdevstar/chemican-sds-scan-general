@@ -80,9 +80,7 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   z-index: 1000;
-  transition:
-    padding 0.2s ease,
-    background-color 0.2s ease,
+  transition: padding 0.2s ease, background-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 

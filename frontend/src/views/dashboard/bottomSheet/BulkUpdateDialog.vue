@@ -183,7 +183,7 @@
                 <div v-else class="my-4">
                   <p class="mb-4">
                     {{
-                      $t(sharedMessages.deleteActionConfirmation, {
+                      $t(sharedMessages.deleteConfirmation, {
                         count: selectedSdsCount,
                       })
                     }}

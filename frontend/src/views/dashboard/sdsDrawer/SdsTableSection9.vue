@@ -109,7 +109,7 @@
                       @click="openAddSection9Modal"
                     >
                       <v-icon> mdi-plus </v-icon
-                      >{{ $t(m.addPhysicalChemicalProperties) }}
+                      >{{ $t(sharedMessages.addPhysicalChemicalProperties) }}
                     </v-btn>
                   </td>
                 </tr>
@@ -128,7 +128,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteActionWarning) }}<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -140,7 +140,7 @@
               closeDeleteSection9Modal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection9Modal">
@@ -212,7 +212,7 @@
               closeAddSection9Modal();
             "
           >
-            {{ $t(sharedMessages.addAction) }}
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -272,7 +272,6 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   physicalChemicalProperties: '{name}の物理的及び化学的性質',
-  addPhysicalChemicalProperties: '物理的・化学的性質を追加',
   enterNewData: '追加する第9章のデータを入力してください',
 });
 

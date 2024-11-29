@@ -110,13 +110,13 @@
                         <v-icon>mdi-delete</v-icon>
                       </v-btn>
                     </template>
-                    <span>{{ $t(sharedMessages.deleteActionDepartment) }}</span>
+                    <span>{{ $t(sharedMessages.deleteDepartment) }}</span>
                   </v-tooltip>
                 </template>
 
                 <v-card>
                   <v-card-title class="text-h5 lighten-2">{{
-                    $t(sharedMessages.deleteActionDepartmentTitle)
+                    $t(m.deleteDepartmentTitle)
                   }}</v-card-title>
                   <v-card-text>{{
                     $t(sharedMessages.operationIrreversible)
@@ -128,7 +128,7 @@
                       text
                       :loading="isDeleting"
                       @click="deleteDepartment(department)"
-                      >{{ $t(sharedMessages.deleteAction) }}</v-btn
+                      >{{ $t(sharedMessages.delete) }}</v-btn
                     >
                     <v-spacer></v-spacer>
                     <v-btn
@@ -161,7 +161,6 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   editDepartmentName: '部署名を編集します',
   editDepartmentNameTitle: '部署名を編集',
-  deleteDepartment: 'この部署を削除します',
   deleteDepartmentTitle: '部署を削除しますか？',
 });
 

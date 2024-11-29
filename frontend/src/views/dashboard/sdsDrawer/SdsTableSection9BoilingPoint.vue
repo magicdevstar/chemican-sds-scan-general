@@ -108,7 +108,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteActionWarning) }}
+          {{ $t(sharedMessages.deleteWarning) }}
         </v-card-text>
 
         <v-card-actions>
@@ -120,7 +120,7 @@
               closeDeleteBoilingPointModal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteBoilingPointModal">
@@ -237,7 +237,7 @@
               closeNewBoilingPointModal();
             "
           >
-            {{ $t(sharedMessages.addAction) }}
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>

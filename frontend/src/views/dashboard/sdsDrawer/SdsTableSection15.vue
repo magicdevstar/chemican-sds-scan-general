@@ -150,11 +150,11 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.deleteActionConfirmation) }}
+          {{ $t(sharedMessages.deleteConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text class="preline">
-          {{ $t(sharedMessages.deleteActionInstruction) }}
+          {{ $t(sharedMessages.deleteInstruction) }}
         </v-card-text>
         <v-card-actions>
           <v-btn
@@ -165,7 +165,7 @@
               closeDeleteSection15Modal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection15Modal()">
@@ -181,11 +181,11 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.removeDeleteFlagConfirmation) }}
+          {{ $t(m.rescueConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text>
-          {{ $t(sharedMessages.removeDeleteFlagInstruction) }}
+          {{ $t(sharedMessages.rescueWarning) }}
         </v-card-text>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueSection15Modal()">

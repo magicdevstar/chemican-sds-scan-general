@@ -146,7 +146,7 @@
                     text
                     @click="() => deleteCompanyTag(tag.id)"
                   >
-                    {{ $t(sharedMessages.deleteAction) }}
+                    {{ $t(sharedMessages.delete) }}
                   </v-btn>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" text @click="closeDeleteDialog(index)">
@@ -173,7 +173,6 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   editTag: 'このタグを編集します。',
-  updateTag: 'タグを更新する',
   deleteTag: 'このタグを削除します',
   confirmDeleteTag: 'タグを削除しますか?',
 });

@@ -97,7 +97,7 @@ import SignUpForm from '@/views/pages/signUp/SignUpForm.vue';
 import { useSignUpComposable } from '@/composables/useSignUp';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
-import { sharedMessages } from '@/lib/shared-messages';
+import sharedMessages from '@/lib/shared-messages';
 
 const locale = i18n.locale;
 const compatibleLocale = locale.split('-')[0];

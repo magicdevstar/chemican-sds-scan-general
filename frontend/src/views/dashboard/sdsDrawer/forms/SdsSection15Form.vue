@@ -20,7 +20,7 @@
             :rules="[required]"
             name="law"
             :label="$t(sharedMessages.law)"
-            :hint="$t(sharedMessages.lawHint)"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             :search-input.sync="searchLawValue"
             class="sds-input"

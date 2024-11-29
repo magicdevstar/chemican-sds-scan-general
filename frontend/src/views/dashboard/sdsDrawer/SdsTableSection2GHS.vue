@@ -193,13 +193,13 @@
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ parseSection2Item(sdsSection2List[section2Index])
-          }}{{ $t(sharedMessages.deleteActionConfirmation) }}
+          }}{{ $t(m.deleteConfirmation) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteActionWarning) }}<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
           <p>{{ $t(sharedMessages.dataToDelete) }}</p>
           {{ $t(m.item) }}:{{
             parseSection2Item(sdsSection2List[section2Index])
@@ -216,7 +216,7 @@
               closeDeleteSection2Modal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer />
           <v-btn color="cancel" text @click="closeDeleteSection2Modal">
@@ -320,7 +320,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(m.addSummaryInfo) }}
+          {{ $t(sharedMessages.addSummaryInfo) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -359,7 +359,7 @@
               clearForm();
             "
           >
-            {{ $t(sharedMessages.addAction) }}
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -398,7 +398,6 @@ const m = defineMessages({
   cancelDeleteFlagWarning:
     '「削除フラグを取り消す」をクリックすると、データの削除フラグが取り消されます。',
   dataToCancelDeleteFlag: '削除フラグを取り消しするデータ',
-  addSummaryInfo: '危険有害性の要約情報の追加',
 });
 
 const props = defineProps({

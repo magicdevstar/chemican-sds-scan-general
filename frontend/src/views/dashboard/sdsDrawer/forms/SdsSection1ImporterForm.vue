@@ -12,7 +12,7 @@
             :value="name"
             :readonly="!isEditing"
             :rules="[required]"
-            :label="$t(sharedMessages.companyName)"
+            :label="$t(sharedMessages.companyIdentification)"
             outlined
             class="sds-input"
             @input="updateName"
@@ -20,7 +20,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="address"
-            :label="$t(sharedMessages.addActionress)"
+            :label="$t(sharedMessages.address)"
             outlined
             class="sds-input"
             @input="updateAddress"
@@ -28,7 +28,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="email"
-            :label="$t(m.emailAddress)"
+            :label="$t(sharedMessages.emailLabel)"
             outlined
             class="sds-input"
             @input="updateEmail"
@@ -40,8 +40,8 @@
             :rules="[requiredSelection, isNumberAndHyphenArray]"
             style="min-height: 0px"
             name="phone"
-            :label="$t(sharedMessages.phone)"
-            :hint="$t(sharedMessages.phoneHint)"
+            :label="$t(sharedMessages.phoneLabel)"
+            :hint="$t(sharedMessages.phoneLabel)"
             chips
             outlined
             multiple

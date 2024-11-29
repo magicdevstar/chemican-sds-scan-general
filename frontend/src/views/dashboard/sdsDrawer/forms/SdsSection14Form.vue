@@ -10,7 +10,7 @@
       :items="textFormList"
       :value="unNumberValue"
       name="name"
-      :label="$t(sharedMessages.unNumberLabel)"
+      :label="$t(sharedMessages.unNumber)"
       type="text"
       :hint="$t(m.hint)"
       multiple

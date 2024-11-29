@@ -176,7 +176,7 @@ const inequalityMin = (inequalityMin: number): string => {
     case 2:
     case 6:
     case 7:
-      return $t(sharedMessages.greaterOrEqual);
+      return $t(sharedMessages.greaterThanOrEqual);
     case 3:
     case 8:
     case 9:

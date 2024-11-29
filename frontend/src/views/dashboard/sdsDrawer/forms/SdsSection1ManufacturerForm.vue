@@ -20,7 +20,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="address"
-            :label="$t(sharedMessages.addActionress)"
+            :label="$t(sharedMessages.address)"
             outlined
             class="sds-input"
             @input="updateAddress"
@@ -41,7 +41,7 @@
             style="min-height: 0px"
             name="phone"
             :label="$t(sharedMessages.phoneLabel)"
-            :hint="$t(sharedMessages.phoneHint)"
+            :hint="$t(sharedMessages.phoneLabel)"
             chips
             outlined
             multiple

@@ -32,7 +32,7 @@
                     deleteTarget = whitelistIp.ipAddress;
                   "
                 >
-                  {{ $t(sharedMessages.deleteAction) }}
+                  {{ $t(sharedMessages.delete) }}
                 </v-btn>
               </template>
               <span>{{ $t(sharedMessages.delete) }}</span>
@@ -76,6 +76,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   confirmDeleteIpAddress: 'IPアドレスを削除しますか？',
+  deleteButton: '削除ボタン',
 });
 
 interface WhitelistIp {

@@ -111,14 +111,14 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.confirmDeleteProduct) }}
+          {{ $t(sharedMessages.deleteProduct) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteActionWarning) }}<br />
-          <p>{{ $t(sharedMessages.deleteActionData) }}</p>
+          {{ $t(sharedMessages.deleteWarning) }}<br />
+          <p>{{ $t(sharedMessages.dataToDelete) }}</p>
           {{ $t(sharedMessages.productName) }}:
           {{ products[selectedProductIndex].name }}<br />
         </v-card-text>
@@ -133,7 +133,7 @@
             text
             @click="deleteProduct(), closeDeleteProductModal()"
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -154,7 +154,6 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   creationDate: 'SDS作成日',
   productInformation: '製品情報',
-  productNameChange: '製品名の変更(製品名を入力してください)',
 });
 
 const props = defineProps({

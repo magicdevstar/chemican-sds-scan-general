@@ -270,8 +270,6 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   selectMode: 'チェックリストの作成モードを選択してください',
-  createFromLaws: '法令から作成する',
-  createFromMaterials: '物質から作成する',
   requestChemican: '対象法令がない、または細かい条件をケミカンに依頼する',
   paidPlanInfo:
     '※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。',

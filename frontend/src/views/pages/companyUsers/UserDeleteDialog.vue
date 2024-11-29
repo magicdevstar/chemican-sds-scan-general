@@ -6,7 +6,7 @@
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
-    <BaseFormCard :header="$t(sharedMessages.deleteActionUser)">
+    <BaseFormCard :header="$t(sharedMessages.deleteUser)">
       <template #content>
         <v-card-text class="mt-4">
           {{ $t(sharedMessages.operationIrreversible) }}
@@ -15,7 +15,7 @@
       <template #action>
         <v-card-actions>
           <v-btn color="error" text @click="handleDeleteClick">
-            {{ $t(sharedMessages.deleteActionAction) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="primary" text @click="closeDialog">

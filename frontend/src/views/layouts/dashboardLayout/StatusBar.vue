@@ -4,7 +4,7 @@
       <v-chip label class="status">
         <div v-if="plan === PlanId.FREE">
           <i18n :path="m.using">
-            <span class="accent-font">{{ sharedMessages.freePlan }}</span>
+            <span class="accent-font">{{ $t(sharedMessages.freePlan) }}</span>
           </i18n>
         </div>
         <div v-else>
@@ -40,11 +40,11 @@ import { PlanId, RoleId, StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { defineMessages } from '@/lib/i18n';
-import { sharedMessages } from '@/lib/shared-messages';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   using: '{0}を利用中',
-  roleActive: '権限で利用中{0}',
+  roleActive: '{0}権限で利用中',
   registeredSdsCount: '登録SDS件数',
   dataCompleted: 'データ化完了',
   registrationSummary:

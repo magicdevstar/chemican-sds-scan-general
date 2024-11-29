@@ -96,7 +96,8 @@
               color="primary"
               @click="openAddManufacturerModal"
             >
-              <v-icon> mdi-plus </v-icon>{{ $t(m.addManufacturer) }}
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addManufacturer) }}
             </v-btn>
           </td>
         </tr>
@@ -111,7 +112,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteActionWarning) }}<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -123,7 +124,7 @@
               closeDeleteManufacturerModal();
             "
           >
-            {{ $t(sharedMessages.deleteAction) }}
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteManufacturerModal">
@@ -204,7 +205,7 @@
               closeAddManufacturerModal();
             "
           >
-            {{ $t(sharedMessages.addAction) }}
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -270,7 +271,6 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  addManufacturer: '製造者情報を追加',
   confirmRescue: '第1章製造者のデータの削除フラグを外しますか',
 });
 
@@ -288,7 +288,7 @@ const props = defineProps({
 
 const headerSection1 = [
   { text: $t(m.name), value: 'name', sortable: false },
-  { text: $t(sharedMessages.addActionress), value: 'address', sortable: false },
+  { text: $t(sharedMessages.address), value: 'address', sortable: false },
   { text: $t(m.phone), value: 'phone', sortable: false },
   { text: $t(m.email), value: 'email', sortable: false },
   { text: '', value: 'action', sortable: false },

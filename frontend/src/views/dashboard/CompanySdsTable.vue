@@ -103,7 +103,7 @@
               mdi-file-document-remove-outline
             </v-icon>
           </template>
-          <span>{{ $t(sharedMessages.deleteActiondSdsWarning) }}</span>
+          <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
       <template #[`item.uuid`]="{ item }">
