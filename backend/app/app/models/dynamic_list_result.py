@@ -42,7 +42,7 @@ class DynamicListResult(BaseModel):
 
     sds = relationship("Sds", back_populates="dynamic_list_result")
     dynamic_list_version_id = Column(
-        Integer, ForeignKey("dynamic_list_version.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("dynamic_list_version.id"), nullable=True
     )
     dynamic_list_version = relationship("DynamicListVersion", back_populates="dynamic_list_results")
 

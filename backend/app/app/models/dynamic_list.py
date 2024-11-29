@@ -59,7 +59,7 @@ class DynamicList(BaseModel):
             ")"
         )
     )
-    versions = relationship("DynamicListVersion", back_populates="dynamic_list", cascade="all, delete-orphan")
+    versions = relationship("DynamicListVersion", back_populates="dynamic_list")
 
 
     @hybrid_property

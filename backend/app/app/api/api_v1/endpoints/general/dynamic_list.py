@@ -336,17 +336,10 @@ def read_dynamic_list(
             for version in dynamic_list_versions:
                 version_info = {
                     "version_name": version.version_name,
-                    "updated_company_id": version.updated_company_id,
                     "updated_user_id": version.updated_user_id,
                     "update_content": version.update_content,
                     "updated_at": version.updated_at
                 }
-
-                # updated_company_idに対応するcompanyテーブルのnameを取得
-                updated_company = crud.company.get_by_uuid(
-                    db=db, uuid=version.updated_company_id  # company_id -> uuid に変更
-                )
-                version_info["updated_company_name"] = updated_company.name if updated_company else None
 
                 # updated_user_idに対応するuserテーブルの情報（first_name, last_name, middle_name）を取得
                 updated_user = crud.user.get_by_uuid(db=db, uuid=version.updated_user_id)
