@@ -32,16 +32,27 @@
         >
           {{ dynamicList.description }}
         </div>
-        <div v-if="dynamicList.version_details.length > 0" class="text-left mt-5 text-subtitle-1">
+        <div
+          v-if="dynamicList.version_details.length > 0"
+          class="text-left mt-5 text-subtitle-1"
+        >
           <div class="update-history-title">抽出条件更新履歴</div>
-          <div v-for="(d, index) in dynamicList.version_details" :key="index" class="update-item">
+          <div
+            v-for="(d, index) in dynamicList.version_details"
+            :key="index"
+            class="update-item"
+          >
             <div class="update-header">
               <span class="version-name">{{ d.version_name }}</span>
             </div>
             <div class="update-details">
               <div>
-                <span class="update-date">更新日:{{ formatToDate(d.updated_at) }}</span>
-                <span class="updated-user">更新者: {{ d.updated_user_name }}</span>
+                <span class="update-date"
+                  >更新日:{{ formatToDate(d.updated_at) }}</span
+                >
+                <span class="updated-user"
+                  >更新者: {{ d.updated_user_name }}</span
+                >
               </div>
               <p class="update-content">更新内容:{{ d.update_content }}</p>
             </div>
