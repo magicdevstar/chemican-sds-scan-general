@@ -104,7 +104,7 @@
               mdi-file-document-remove-outline
             </v-icon>
           </template>
-          <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
+          <span>{{ $t(sharedMessages.deleteActiondSdsWarning) }}</span>
         </v-tooltip>
       </template>
       <template #[`item.uuid`]="{ item }">
@@ -327,7 +327,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.deletedSdsWarning),
+    text: $t(sharedMessages.deleteActiondSdsWarning),
     value: 'note',
     sortable: false,
     width: '100px',

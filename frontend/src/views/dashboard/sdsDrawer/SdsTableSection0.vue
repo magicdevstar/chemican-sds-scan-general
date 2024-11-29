@@ -94,7 +94,7 @@
               :value="selectedItem"
               :items="productFormItems"
               :disabled="!products.length"
-              :label="$t(sharedMessages.productNameChange)"
+              :label="$t(m.productNameChange)"
               :rules="[hasNoNullTextItem]"
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"
@@ -117,8 +117,8 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteWarning) }}<br />
-          <p>{{ $t(sharedMessages.deleteData) }}</p>
+          {{ $t(sharedMessages.deleteActionWarning) }}<br />
+          <p>{{ $t(sharedMessages.deleteActionData) }}</p>
           {{ $t(sharedMessages.productName) }}:
           {{ products[selectedProductIndex].name }}<br />
         </v-card-text>
@@ -133,7 +133,7 @@
             text
             @click="deleteProduct(), closeDeleteProductModal()"
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
         </v-card-actions>
       </v-card>

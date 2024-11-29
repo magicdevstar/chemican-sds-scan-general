@@ -9,7 +9,7 @@
       <template #content>
         <v-card-text class="mt-2">
           <v-tabs v-model="activeTab" @change="handleTabChange">
-            <v-tab>{{ $t(m.add) }}</v-tab>
+            <v-tab>{{ $t(sharedMessages.add) }}</v-tab>
             <v-tab active-class="delete-active">{{
               $t(sharedMessages.delete)
             }}</v-tab>
@@ -18,11 +18,8 @@
             <v-tab-item>
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
-                  <p class="mb-0">
-                    {{ $t(m.addInstructions1) }}
-                  </p>
-                  <p class="mb-0">
-                    {{ $t(m.addInstructions2) }}
+                  <p class="mb-0 preline">
+                    {{ $t(m.addInstructions) }}
                   </p>
                   <p class="mb-4">{{ $t(sharedMessages.departmentInfo) }}</p>
                   <v-row>
@@ -131,11 +128,8 @@
             <v-tab-item>
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
-                  <p class="mb-0">
-                    {{ $t(sharedMessages.deleteInstructions1) }}
-                  </p>
-                  <p class="mb-0">
-                    {{ $t(sharedMessages.deleteInstructions2) }}
+                  <p class="mb-0 preline">
+                    {{ $t(m.deleteInstructions) }}
                   </p>
                   <p class="mb-4">{{ $t(sharedMessages.departmentInfo) }}</p>
                   <v-row>
@@ -189,7 +183,7 @@
                 <div v-else class="my-4">
                   <p class="mb-4">
                     {{
-                      $t(sharedMessages.deleteConfirmation, {
+                      $t(sharedMessages.deleteActionConfirmation, {
                         count: selectedSdsCount,
                       })
                     }}
@@ -239,8 +233,11 @@
               :color="isDeleteMode ? 'error' : 'primary'"
               text
               @click="handleNextStepClick"
-              >{{ isDeleteMode ? $t(sharedMessages.delete) : $t(m.add)
-              }}{{ $t(m.action) }}</v-btn
+              >{{
+                isDeleteMode
+                  ? $t(sharedMessages.deleteAction)
+                  : $t(sharedMessages.addAction)
+              }}</v-btn
             >
           </template>
           <template v-else>
@@ -274,22 +271,20 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  add: '追加',
   enterDepartment: '部署を入力...',
   enterTag: 'タグを入力...',
-  addInstructions1:
-    '追加したい項目を入力し、「追加する」ボタンを押してください。',
-  addInstructions2: '追加できるのは自分が所属している部署のみです。',
+  addConfirmationTitle: '選択した項目を一括追加しますか？',
+  addInstructions:
+    '追加したい項目を入力し、「追加する」ボタンを押してください。\n追加できるのは自分が所属している部署のみです。\n管理者はすべての部署が選択できます。',
   addConfirmation:
     '「実行する」をクリックすると、選択された{count}件のSDSファイルに以下の項目が追加されます。',
-  deleteInstructions1:
-    '削除したい項目を選択し、「削除する」ボタンを押してください。',
-  deleteInstructions2: '削除できるのは自分が所属している部署のみです。',
+  deleteInstructions:
+    '削除したい項目を選択し、「削除する」ボタンを押してください。\n削除できるのは自分が所属している部署のみです。\n管理者はすべての部署が選択できます。',
+  deleteConfirmationTitle: '選択した項目を一括削除しますか？',
   deleteConfirmation:
     '「実行する」をクリックすると、選択された{count}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。',
   noDeletableDepartment: '削除可能な部署がありません。',
   noDeletableTag: '削除可能なタグがありません。',
-  action: 'する',
 });
 
 const { getCompanyDepartments } = useDepartmentComposable();
@@ -432,7 +427,7 @@ const dialogTitle = computed(() => {
     return $t(sharedMessages.bulkEdit);
   }
   return $t(
-    isDeleteMode.value ? sharedMessages.deleteConfirmation : m.addConfirmation
+    isDeleteMode.value ? m.deleteConfirmationTitle : m.addConfirmationTitle
   );
 });
 
@@ -473,5 +468,8 @@ onBeforeMount(async () => {
     color: #757575 !important;
   }
   opacity: 0.3 !important;
+}
+.preline {
+  white-space: pre-line;
 }
 </style>

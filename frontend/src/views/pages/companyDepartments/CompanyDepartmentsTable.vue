@@ -110,13 +110,13 @@
                         <v-icon>mdi-delete</v-icon>
                       </v-btn>
                     </template>
-                    <span>{{ $t(sharedMessages.deleteDepartment) }}</span>
+                    <span>{{ $t(sharedMessages.deleteActionDepartment) }}</span>
                   </v-tooltip>
                 </template>
 
                 <v-card>
                   <v-card-title class="text-h5 lighten-2">{{
-                    $t(sharedMessages.deleteDepartmentTitle)
+                    $t(sharedMessages.deleteActionDepartmentTitle)
                   }}</v-card-title>
                   <v-card-text>{{
                     $t(sharedMessages.operationIrreversible)
@@ -128,7 +128,7 @@
                       text
                       :loading="isDeleting"
                       @click="deleteDepartment(department)"
-                      >{{ $t(sharedMessages.delete) }}</v-btn
+                      >{{ $t(sharedMessages.deleteAction) }}</v-btn
                     >
                     <v-spacer></v-spacer>
                     <v-btn

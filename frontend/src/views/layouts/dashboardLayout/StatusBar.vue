@@ -3,12 +3,14 @@
     <div class="status-bar wrap-container d-flex align-center">
       <v-chip label class="status">
         <div v-if="plan === PlanId.FREE">
-          <span class="accent-font">{{ plan.text }}</span
-          >{{ $t(m.using) }}
+          <i18n :path="m.using">
+            <span class="accent-font">{{ sharedMessages.freePlan }}</span>
+          </i18n>
         </div>
         <div v-else>
-          <span class="accent-font">{{ $t(role) }}</span
-          >{{ ' ' }}{{ $t(m.roleActive) }}
+          <i18n :path="m.roleActive">
+            <span class="accent-font">{{ $t(role) }}</span>
+          </i18n>
         </div>
       </v-chip>
       <v-spacer></v-spacer>
@@ -19,7 +21,10 @@
             $t(m.registrationSummary, {
               registered: $n(total),
               completed: $n(done),
-              max: $n(plan.maxUpload),
+              max:
+                plan.maxUpload === Infinity
+                  ? $t(sharedMessages.unlimited)
+                  : $n(plan.maxUpload),
             })
           }}
         </span>
@@ -35,10 +40,11 @@ import { PlanId, RoleId, StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { defineMessages } from '@/lib/i18n';
+import { sharedMessages } from '@/lib/shared-messages';
 
 const m = defineMessages({
-  using: 'を利用中',
-  roleActive: '権限で利用中',
+  using: '{0}を利用中',
+  roleActive: '権限で利用中{0}',
   registeredSdsCount: '登録SDS件数',
   dataCompleted: 'データ化完了',
   registrationSummary:

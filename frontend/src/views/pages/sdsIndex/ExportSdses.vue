@@ -109,7 +109,7 @@
               </v-radio-group>
             </div>
           </v-form>
-          <p class="caution">
+          <p class="caution preline">
             {{ $t(m.exportCaution) }}
           </p>
         </v-card-text>
@@ -181,7 +181,7 @@ const m = defineMessages({
   utf8: 'UTF-8',
   shiftJis: 'Shift-JIS',
   exportCaution:
-    '※ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）<br />※データ出力には最大で60分程度かかる可能性があります。',
+    '※ステータスが「分析完了」「編集中」「完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）\n※データ出力には最大で60分程度かかる可能性があります。',
   exportSuccess:
     'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
 });
@@ -270,3 +270,9 @@ const handleSubmitExport = async () => {
   handleCloseDialog();
 };
 </script>
+
+<style scoped lang="scss">
+.preline {
+  white-space: pre-line;
+}
+</style>

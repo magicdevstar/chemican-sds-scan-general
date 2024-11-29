@@ -47,7 +47,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.editPrompt) }}
+          {{ $t(m.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -89,6 +89,11 @@ import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 import SdsSection3Form from '@/views/dashboard/sdsDrawer/forms/SdsSection3Form.vue';
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  editPrompt: '編集を行なってください',
+});
 
 const props = defineProps({
   isEditing: {

@@ -193,13 +193,13 @@
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ parseSection2Item(sdsSection2List[section2Index])
-          }}{{ $t(sharedMessages.deleteConfirmation) }}
+          }}{{ $t(sharedMessages.deleteActionConfirmation) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteWarning) }}<br />
+          {{ $t(sharedMessages.deleteActionWarning) }}<br />
           <p>{{ $t(sharedMessages.dataToDelete) }}</p>
           {{ $t(m.item) }}:{{
             parseSection2Item(sdsSection2List[section2Index])
@@ -216,7 +216,7 @@
               closeDeleteSection2Modal();
             "
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer />
           <v-btn color="cancel" text @click="closeDeleteSection2Modal">
@@ -320,7 +320,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.addSummaryInfo) }}
+          {{ $t(m.addSummaryInfo) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -359,7 +359,7 @@
               clearForm();
             "
           >
-            {{ $t(sharedMessages.add) }}
+            {{ $t(sharedMessages.addAction) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -393,7 +393,6 @@ const m = defineMessages({
   healthHazard: '健康に対する有害性',
   environmentalHazard: '環境に対する有害性',
   allItems: '全ての項目',
-  deleteConfirmation: 'を削除しますか',
   item: '項目',
   cancelDeleteFlag: 'の削除フラグを取り消しますか',
   cancelDeleteFlagWarning:

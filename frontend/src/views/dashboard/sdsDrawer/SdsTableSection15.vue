@@ -150,11 +150,11 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.deleteConfirmation) }}
+          {{ $t(sharedMessages.deleteActionConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
-        <v-card-text>
-          {{ $t(sharedMessages.deleteInstruction) }}
+        <v-card-text class="preline">
+          {{ $t(sharedMessages.deleteActionInstruction) }}
         </v-card-text>
         <v-card-actions>
           <v-btn
@@ -165,7 +165,7 @@
               closeDeleteSection15Modal();
             "
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection15Modal()">
@@ -326,12 +326,6 @@ const m = defineMessages({
   flag: 'フラグ (該当/非該当)',
   description: '該当する記述',
   addLaw: '該当する法令を追加',
-  deleteConfirmation: '第15章のデータを削除しますか',
-  deleteInstruction:
-    '「削除する」をクリックすると、データに削除フラグが付与されます。<br />付与された削除フラグは、画面上部の「保存」をクリックすることでデータベースに反映されます。<br />',
-  rescueConfirmation: '第15章のデータの削除フラグを外しますか',
-  rescueInstruction:
-    '「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />',
   addPrompt: '法令の入力を行なってください',
 });
 
@@ -513,3 +507,8 @@ onUpdated((): void => {
   newSdsSection15Form.value;
 });
 </script>
+<style scoped lang="scss">
+.preline {
+  white-space: pre-line;
+}
+</style>

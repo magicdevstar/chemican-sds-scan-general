@@ -407,13 +407,13 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.deleteProduct) }}
+          {{ $t(sharedMessages.deleteActionProduct) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteWarning) }}<br />
+          {{ $t(sharedMessages.deleteActionWarning) }}<br />
           <p>{{ $t(sharedMessages.dataToDelete) }}</p>
           {{ $t(sharedMessages.productName) }}:
           {{ products[selectedProductIndex].name }}<br />
@@ -429,7 +429,7 @@
             text
             @click="deleteProduct(), closeDeleteProductModal()"
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
         </v-card-actions>
       </v-card>

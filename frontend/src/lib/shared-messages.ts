@@ -3,13 +3,15 @@ import { defineMessages } from '@/lib/i18n';
 // Keep these sorted alphabetically.
 
 export default defineMessages({
-  add: '追加する',
+  add: '追加',
+  addAction: '追加する',
   addBoilingPoint: '沸点を追加',
   addChemical: '化学物質を追加',
   addComponentInfo: '成分情報を追加',
   addExposureLimit: '暴露限界値・許容濃度を追加',
   address: '住所 / Address',
   analyzing: '分析中',
+  and: '及び',
   apply: '適用する',
   back: '戻る',
   bulkEdit: '一括編集',
@@ -37,7 +39,8 @@ export default defineMessages({
   currentSearchCriteria: '現在の検索条件',
   dataToDelete: '削除するデータ',
   defaultUser: 'ケミカン運営',
-  delete: '削除する',
+  delete: '削除',
+  deleteAction: '削除する',
   deleteWarning:
     '「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。',
   deletedSdsWarning: 'ユーザー側で削除済みのSDS',
@@ -101,6 +104,8 @@ export default defineMessages({
   position: '役職',
   positionOrTitle: '役職・職位（役職がない場合は「なし」と記載ください',
   pricing: '価格',
+  privacyPolicy: 'プライバシーポリシー',
+  termsOfService: '利用規約',
   productName: '製品名',
   reanalysisPrompt: '問題のあった項目、不足点を記入してください',
   reanalysisRequest: '再データ化依頼',

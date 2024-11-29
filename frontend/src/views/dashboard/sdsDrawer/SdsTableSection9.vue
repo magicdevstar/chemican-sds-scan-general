@@ -109,7 +109,7 @@
                       @click="openAddSection9Modal"
                     >
                       <v-icon> mdi-plus </v-icon
-                      >{{ $t(sharedMessages.addPhysicalChemicalProperties) }}
+                      >{{ $t(m.addPhysicalChemicalProperties) }}
                     </v-btn>
                   </td>
                 </tr>
@@ -128,7 +128,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteWarning) }}<br />
+          {{ $t(sharedMessages.deleteActionWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -140,7 +140,7 @@
               closeDeleteSection9Modal();
             "
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection9Modal">
@@ -212,7 +212,7 @@
               closeAddSection9Modal();
             "
           >
-            {{ $t(sharedMessages.add) }}
+            {{ $t(sharedMessages.addAction) }}
           </v-btn>
         </v-card-actions>
       </v-card>

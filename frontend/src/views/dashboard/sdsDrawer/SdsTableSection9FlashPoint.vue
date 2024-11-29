@@ -108,7 +108,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteWarning) }}<br />
+          {{ $t(sharedMessages.deleteActionWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -120,7 +120,7 @@
               closeDeleteFlashPointModal();
             "
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteFlashPointModal">
@@ -243,7 +243,7 @@
               clearNewForm();
             "
           >
-            {{ $t(sharedMessages.add) }}
+            {{ $t(sharedMessages.addAction) }}
           </v-btn>
         </v-card-actions>
       </v-card>

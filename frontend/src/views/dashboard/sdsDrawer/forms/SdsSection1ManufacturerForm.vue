@@ -20,7 +20,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="address"
-            :label="$t(sharedMessages.address)"
+            :label="$t(sharedMessages.addActionress)"
             outlined
             class="sds-input"
             @input="updateAddress"

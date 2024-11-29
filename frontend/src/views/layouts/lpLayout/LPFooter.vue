@@ -53,9 +53,9 @@
               </router-link>
             </li>
             <li class="link">
-              <router-link to="/inquiry">
+              <a href="https://support.chemican.com/hc/ja/requests/new">
                 {{ $t(m.downloadMaterials) }}
-              </router-link>
+              </a>
             </li>
             <li class="link">
               <router-link to="/login">

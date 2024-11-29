@@ -103,7 +103,7 @@
               mdi-file-document-remove-outline
             </v-icon>
           </template>
-          <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
+          <span>{{ $t(sharedMessages.deleteActiondSdsWarning) }}</span>
         </v-tooltip>
       </template>
       <template #[`item.uuid`]="{ item }">
@@ -511,7 +511,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.sdsRevisedAt),
+    text: $t(sharedMessages.productName),
     value: 'uuid',
     sortable: false,
     width: '100px',
@@ -519,7 +519,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(m.status),
+    text: $t(sharedMessages.status),
     value: 'status_id',
     sortable: false,
     width: '95px',

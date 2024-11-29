@@ -96,8 +96,7 @@
               color="primary"
               @click="openAddImporterModal"
             >
-              <v-icon> mdi-plus </v-icon
-              >{{ $t(sharedMessages.addImporterInfo) }}
+              <v-icon> mdi-plus </v-icon>{{ $t(m.addImporterInfo) }}
             </v-btn>
           </td>
         </tr>
@@ -112,7 +111,7 @@
         <v-divider></v-divider>
 
         <v-card-text>
-          {{ $t(sharedMessages.deleteWarning) }}<br />
+          {{ $t(sharedMessages.deleteActionWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -124,7 +123,7 @@
               closeDeleteImporterModal();
             "
           >
-            {{ $t(sharedMessages.delete) }}
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteImporterModal">
@@ -170,7 +169,7 @@
     <v-dialog v-if="modalAddImporter" v-model="modalAddImporter" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.addImporterTitle) }}
+          {{ $t(m.addImporterTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -201,7 +200,7 @@
               closeAddImporterModal();
             "
           >
-            {{ $t(sharedMessages.add) }}
+            {{ $t(sharedMessages.addAction) }}
           </v-btn>
         </v-card-actions>
       </v-card>

@@ -101,7 +101,7 @@
     <v-dialog v-model="modalAddDynamicList" hide-overlay persistent width="550">
       <v-card color="primary" dark>
         <v-card-text class="pt-5">
-          <div>{{ $t(sharedMessages.addToList) }}</div>
+          <div>{{ $t(m.addToList) }}</div>
           <div>
             {{ $t(m.target) }}：{{ dynamicLists[dynamicListIndex]?.name }}
           </div>
@@ -109,7 +109,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text color="white" @click="addDynamicListResult">{{
-            $t(sharedMessages.add)
+            $t(sharedMessages.addAction)
           }}</v-btn>
           <v-btn text color="white" @click="closeAddDynamicListModal">
             {{ $t(sharedMessages.cancel) }}</v-btn
@@ -133,7 +133,7 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn text color="white" @click="deleteDynamicListResult">{{
-            $t(sharedMessages.delete)
+            $t(sharedMessages.deleteAction)
           }}</v-btn>
           <v-btn text color="white" @click="closeDeleteDynamicListModal">
             {{ $t(sharedMessages.cancel) }}</v-btn

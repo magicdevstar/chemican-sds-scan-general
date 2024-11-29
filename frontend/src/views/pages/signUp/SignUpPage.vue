@@ -41,10 +41,10 @@
                       />
                       <div class="text-body-1 text-center">
                         <router-link to="/privacypolicy" target="_blank">
-                          {{ $t(m.privacyPolicy) }} </router-link
-                        >{{ $t(m.and) }}
+                          {{ $t(sharedMessages.privacyPolicy) }} </router-link
+                        >{{ $t(sharedMessages.and) }}
                         <router-link to="/terms" target="_blank">
-                          {{ $t(m.termsOfService) }} </router-link
+                          {{ $t(sharedMessages.termsOfService) }} </router-link
                         >{{ $t(m.agree) }}
                       </div>
                     </div>
@@ -55,10 +55,13 @@
                         :data-sitekey="siteKey"
                         data-action="signup"
                         data-callback="verifyRecaptchaCallback"
+                        :data-hl="compatibleLocale"
                       ></div>
                     </div>
 
-                    <div class="text-caption text-center red--text mt-3">
+                    <div
+                      class="text-caption text-center red--text mt-3 preline"
+                    >
                       {{ $t(m.kemikanDescription) }}
                     </div>
                   </v-card-text>
@@ -93,18 +96,21 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import SignUpForm from '@/views/pages/signUp/SignUpForm.vue';
 import { useSignUpComposable } from '@/composables/useSignUp';
 import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import { sharedMessages } from '@/lib/shared-messages';
+
+const locale = i18n.locale;
+const compatibleLocale = locale.split('-')[0];
 
 const m = defineMessages({
   freeTrial: '無料トライアルをお試しください',
   tryScanFeature: 'SDSスキャン機能を10件までお試しいただけます',
   fillForm: '以下のフォームを入力してください。',
   useImmediately: '登録後、すぐにお使いいただけます',
-  privacyPolicy: 'プライバシーポリシー',
-  termsOfService: '利用規約',
   agree: 'に同意に同意する',
-  and: '及び',
-  kemikanDescription:
-    'ケミカンは、SDSを一元管理する法人向けのツールです。<br /> SDSの一元管理以外の目的でケミカンを利用されていると弊社が判断したは、お客様の利用を断り、又はお客様としての登録を抹消する場合が有ります。<br /> お客様に事前に通知することなく、本サービスの利用の全部または一部を制限または停止、もしくはお客様としての登録を抹消することができるものとします。',
+  kemikanDescription: `ケミカンは、SDSを一元管理する法人向けのツールです。
+SDSの一元管理以外の目的でケミカンを利用されていると弊社が判断したは、お客様の利用を断り、又はお客様としての登録を抹消する場合が有ります。
+お客様に事前に通知することなく、本サービスの利用の全部または一部を制限または停止、もしくはお客様としての登録を抹消することができるものとします。`,
   useKemikanFree: 'ケミカンを無料で使う',
 });
 
@@ -149,6 +155,10 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+.preline {
+  white-space: pre-line;
+}
+
 .terms-wrapper {
   display: flex;
   justify-content: center;

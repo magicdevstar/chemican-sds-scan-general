@@ -6,7 +6,7 @@
     ]"
   >
     <router-link to="/">
-      <template v-if="$i18n.locale === 'ja'">
+      <template v-if="$i18n.locale === 'ja-JP'">
         <img
           src="/img/logo.min.svg"
           alt="ケミカン - SDSを正確にデータ化"
@@ -80,7 +80,9 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   z-index: 1000;
-  transition: padding 0.2s ease, background-color 0.2s ease,
+  transition:
+    padding 0.2s ease,
+    background-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
