@@ -8,7 +8,6 @@ export interface GetDynamicLists {
 export interface VersionDetail {
   version_name: string;
   update_content: string | null;
-  updated_company_name: string | null;
   updated_user_name: string | null;
   updated_at: string;
 }
