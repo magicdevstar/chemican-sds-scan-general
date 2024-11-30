@@ -263,7 +263,7 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">製品コード情報</td>
+          <td class="content-item-title col-4">製品コード</td>
           <td>
             <template>
               <div>
