@@ -46,8 +46,9 @@
 import { ref, watch, onMounted } from 'vue';
 import { required } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import { CompanyTagFormData } from '@/composables/useTag';
 
-const props = defineProps<{ formData: object }>();
+const props = defineProps<{ formData: CompanyTagFormData }>();
 
 const colors = [
   '#F44336',
