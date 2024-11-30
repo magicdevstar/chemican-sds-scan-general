@@ -265,33 +265,31 @@
         <tr>
           <td class="content-item-title col-4">製品コード</td>
           <td>
-            <template>
-              <div>
-                <v-text-field
-                  v-if="isEditing"
-                  v-model="productCode"
-                  dense
-                  clearable
-                  clear-icon="mdi-close-circle"
-                  placeholder="入力してください"
-                  hint="入力後にEnterキーを押すと複数の値を入力できます"
-                  @click:clear="clearProductCode"
-                  @keyup.enter="updateProductCodes"
-                ></v-text-field>
+            <div>
+              <v-text-field
+                v-if="isEditing"
+                v-model="productCode"
+                dense
+                clearable
+                clear-icon="mdi-close-circle"
+                placeholder="入力してください"
+                hint="入力後にEnterキーを押すと複数の値を入力できます"
+                @click:clear="clearProductCode"
+                @keyup.enter="updateProductCodes"
+              ></v-text-field>
 
-                <v-chip
-                  v-for="(item, index) in productCodes"
-                  :key="index"
-                  class="ma-2"
-                  label
-                  small
-                  :close="isEditing"
-                  @click:close="removeProductCode(index)"
-                >
-                  {{ item }}
-                </v-chip>
-              </div>
-            </template>
+              <v-chip
+                v-for="(item, index) in productCodes"
+                :key="index"
+                class="ma-2"
+                label
+                small
+                :close="isEditing"
+                @click:close="removeProductCode(index)"
+              >
+                {{ item }}
+              </v-chip>
+            </div>
           </td>
         </tr>
         <tr>
