@@ -858,22 +858,41 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+  // エクスポートモーダルで実行可能な操作情報を取得する
+  async actionGetCompanyExportOperations(context: MainContext,
+    payload: {
+      companyId: string;
+    }) {
+      try {
+        const response = await generalApi.getCompanyExportOperations(
+          context.state.token,
+          payload.companyId,
+        );
 
-  async actionGetCompanySdsesAsExcel(
+        return response;
+      } catch (error) {
+        // TODO
+        const axiosError = error as AxiosError<any>;
+        throw axiosError;
+      }
+  },
+
+  async actionExportCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
       data: GetCompanySdsesAsExcelRequestQuery;
     }
   ) {
-    if (payload.data.export_type === 'csv') {
+    // TODO: View側に処理移譲
+    if (payload.data.export_file === '標準CSV') {
       if (!payload.data.export_format) {
         throw new Error('エクスポート単位が設定されていません');
       }
     }
 
     try {
-      const response = await generalApi.getCompanySdsesExport(
+      const response = await generalApi.exportCompanySdses(
         context.state.token,
         payload.companyId,
         payload.data
@@ -1542,8 +1561,11 @@ export const dispatchGetCompanyUploadUsers = dispatch(
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );
-export const dispatchGetCompanySdsesAsExcel = dispatch(
-  actionsMain.actionGetCompanySdsesAsExcel
+export const dispatchGetCompanyExportOperations = dispatch(
+  actionsMain.actionGetCompanyExportOperations
+);
+export const dispatchExportSdses = dispatch(
+  actionsMain.actionExportCompanySdses
 );
 export const dispatchGetCompanySdsesCount = dispatch(
   actionsMain.actionGetCompanySdsesCount
