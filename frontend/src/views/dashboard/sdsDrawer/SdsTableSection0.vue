@@ -134,10 +134,9 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref } from 'vue';
 import { hasNoNullTextItem } from '@/lib/rule';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate, now } from '@/utils/datetime';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
@@ -239,80 +238,79 @@ const updateProductIndex = (e: FormItem) => {
 
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
-  updatedData[selectedProductIndex.value].deleted_at =
-    DateTime.local().toString();
+  updatedData[selectedProductIndex.value].deleted_at = now().toString();
   updatedData[selectedProductIndex.value].sds_section2_label.deleted_at =
-    DateTime.local().toString();
+    now().toString();
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section1_manufacturers) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
   }
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section1_importers) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section2_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
     for (const y of x.sds_section2_hazard_list) {
-      y.deleted_at = DateTime.local().toString();
+      y.deleted_at = now().toString();
     }
   }
   updatedData[selectedProductIndex.value].sds_section3.deleted_at =
-    DateTime.local().toString();
+    now().toString();
   for (const x of updatedData[selectedProductIndex.value].sds_section3
     .material_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
     for (const y of x.cas_list) {
-      y.deleted_at = DateTime.local().toString();
+      y.deleted_at = now().toString();
     }
   }
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section8_acgih_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
     for (const y of x.material_list) {
-      y.deleted_at = DateTime.local().toString();
+      y.deleted_at = now().toString();
       for (const z of y.cas_list) {
-        z.deleted_at = DateTime.local().toString();
+        z.deleted_at = now().toString();
       }
     }
   }
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section8_jsoh_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
     for (const y of x.material_list) {
-      y.deleted_at = DateTime.local().toString();
+      y.deleted_at = now().toString();
       for (const z of y.cas_list) {
-        z.deleted_at = DateTime.local().toString();
+        z.deleted_at = now().toString();
       }
     }
   }
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section8_dnel_dmel_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
     for (const y of x.material_list) {
-      y.deleted_at = DateTime.local().toString();
+      y.deleted_at = now().toString();
       for (const z of y.cas_list) {
-        z.deleted_at = DateTime.local().toString();
+        z.deleted_at = now().toString();
       }
     }
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
   }
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section9_flash_point_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
   }
   for (const x of updatedData[selectedProductIndex.value]
     .sds_section9_boiling_point_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {
-    x.deleted_at = DateTime.local().toString();
+    x.deleted_at = now().toString();
     for (const y of x.material_list) {
-      y.deleted_at = DateTime.local().toString();
+      y.deleted_at = now().toString();
       for (const z of y.cas_list) {
-        z.deleted_at = DateTime.local().toString();
+        z.deleted_at = now().toString();
       }
     }
   }

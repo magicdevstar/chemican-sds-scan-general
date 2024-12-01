@@ -76,7 +76,8 @@
 
 <script setup lang="ts">
 import { StatusId } from '@/lib/enum';
-import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
+import { omitString, formatToHtml } from '@/lib/formatter';
+import { formatToDate } from '@/utils/datetime';
 import { ReconfirmationSds } from '@/interfaces/api/general/sds';
 
 const headers = [

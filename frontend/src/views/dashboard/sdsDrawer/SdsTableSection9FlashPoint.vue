@@ -251,7 +251,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
 import { SdsSection9FlashPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
@@ -439,7 +439,7 @@ const editFlashPoint = () => {
 
 const deleteFlashPoint = (): void => {
   const data: Array<SdsSection9FlashPoint> = [...props.flashPointList];
-  data[flashPointIndex.value].deleted_at = DateTime.utc().toString();
+  data[flashPointIndex.value].deleted_at = now().toString();
 
   emits('update:flashPointList', data);
 };

@@ -48,7 +48,7 @@
           <td>{{ user.position }}</td>
           <td>{{ user.phone }}</td>
           <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
-          <td>{{ formatDate(user.created_at) }}</td>
+          <td>{{ formatToDate(user.created_at) }}</td>
           <td>
             <div class="d-flex align-center justify-end">
               <v-tooltip bottom>
@@ -113,8 +113,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { DateTime } from 'luxon';
-
+import { formatToDate } from '@/utils/datetime';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
@@ -148,10 +147,6 @@ const targetUser = ref<User>();
 
 const { deleteCompanyUser, regenerateActivationMail } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
-const formatDate = (dateTime: string): string => {
-  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
-};
 
 const isMyAccount = (email: string): boolean => {
   const myEmail = readUserProfile(store)['email'];
