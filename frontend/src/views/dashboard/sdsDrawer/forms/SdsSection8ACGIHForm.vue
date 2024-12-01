@@ -118,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -286,8 +286,8 @@ const updateCas = (e: Array<string | FormItem>, index: number): void => {
     sds_id: props.sdsId,
     sds_section8_acgih_material_id: materialList[index].id,
     cas_number: c,
-    created_at: DateTime.now().toISO(),
-    updated_at: DateTime.now().toISO(),
+    created_at: now().toISO(),
+    updated_at: now().toISO(),
     deleted_at: null,
   }));
 
@@ -304,9 +304,9 @@ const parseCasList = (casList: Array<SdsSection8ACGIHCas>): Array<string> => {
 
 const deleteMaterial = (index: number): void => {
   const materialList = structuredClone(props.materialList);
-  materialList[index].deleted_at = DateTime.now().toISO();
+  materialList[index].deleted_at = now().toISO();
   materialList[index].cas_list.forEach((cas) => {
-    cas.deleted_at = DateTime.now().toISO();
+    cas.deleted_at = now().toISO();
   });
 
   emits('update:materialList', materialList);
@@ -327,8 +327,8 @@ const addMaterial = (): void => {
     sds_section8_acgih_id: props.sdsSection8ACGIHId,
     material_name: '',
     cas_list: [],
-    created_at: DateTime.now().toISO(),
-    updated_at: DateTime.now().toISO(),
+    created_at: now().toISO(),
+    updated_at: now().toISO(),
     deleted_at: null,
   });
 

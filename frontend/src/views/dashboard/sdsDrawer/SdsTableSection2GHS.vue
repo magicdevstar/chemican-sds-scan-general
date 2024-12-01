@@ -367,7 +367,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { onMounted, PropType, ref, reactive, onUpdated } from 'vue';
 
 import { SdsSection2, SdsSection2Hazard } from '@/interfaces/model/general/sds';
@@ -520,7 +520,7 @@ const rescueSection2 = (): void => {
 
 const deleteSection2 = (): void => {
   const data = props.sdsSection2List;
-  data[section2Index.value].deleted_at = DateTime.now().toISO();
+  data[section2Index.value].deleted_at = now().toISO();
 
   emits('update:sdsSection2List', structuredClone(data));
 };
@@ -536,7 +536,7 @@ const addGHSAsHyphen = (): void => {
   for (const section2 of data) {
     section2.category_id = Section2GHSCategoryId.DEFAULT.value;
     for (const hazard of section2.sds_section2_hazard_list) {
-      hazard.deleted_at = DateTime.now().toISO();
+      hazard.deleted_at = now().toISO();
     }
   }
 
@@ -548,7 +548,7 @@ const addGHSAsNonClassified = (): void => {
   for (const section2 of data) {
     section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
     for (const hazard of section2.sds_section2_hazard_list) {
-      hazard.deleted_at = DateTime.now().toISO();
+      hazard.deleted_at = now().toISO();
     }
   }
 
