@@ -200,6 +200,7 @@
           <TagChip
             v-for="tag in item.tags"
             :key="tag.id"
+            is-label
             :tag="tag"
             add-class="my-1 mx-1"
             @clickEvent="onClickTag(tag)"
@@ -315,6 +316,7 @@ import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
+import { Department } from '@/interfaces/model/general/department';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -412,7 +414,7 @@ const props = defineProps({
     required: true,
   },
   onClickDepartment: {
-    type: Function as PropType<(department: string) => void>,
+    type: Function as PropType<(department: Department) => void>,
     required: true,
   },
   isChange: {

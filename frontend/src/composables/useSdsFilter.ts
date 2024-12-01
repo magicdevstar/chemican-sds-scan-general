@@ -25,6 +25,7 @@ export type SdsesFilterParamsKeys = keyof SdsesFilterParams;
 export type SdsesFilterParamsValue =
   | string
   | number
+  | boolean
   | string[]
   | number[]
   | undefined;
