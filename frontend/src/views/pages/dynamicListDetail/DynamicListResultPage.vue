@@ -32,6 +32,32 @@
         >
           {{ dynamicList.description }}
         </div>
+        <div
+          v-if="dynamicList.version_details.length > 0"
+          class="text-left mt-5 text-subtitle-1"
+        >
+          <div class="update-history-title">抽出条件更新履歴</div>
+          <div
+            v-for="(d, index) in dynamicList.version_details"
+            :key="index"
+            class="update-item"
+          >
+            <div class="update-header">
+              <span class="version-name">{{ d.version_name }}</span>
+            </div>
+            <div class="update-details">
+              <div>
+                <span class="update-date"
+                  >更新日:{{ formatToDate(d.updated_at) }}</span
+                >
+                <span class="updated-user"
+                  >更新者: {{ d.updated_user_name }}</span
+                >
+              </div>
+              <p class="update-content">更新内容:{{ d.update_content }}</p>
+            </div>
+          </div>
+        </div>
         <div class="text-left mt-5 text-subtitle-1">
           <v-icon color="info">mdi-information</v-icon>
           リストチェック完了：{{ lastCount }}/{{
@@ -804,7 +830,8 @@ import { MAX_LIMIT } from '@/lib/constant';
 import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
-import { formatToDate, removeLastPdfExtension } from '@/lib/formatter';
+import { removeLastPdfExtension } from '@/lib/formatter';
+import { formatToDate } from '@/utils/datetime';
 import router from '@/router';
 import { store } from '@/store/index';
 import { readDepartments } from '@/store/main/getters';
@@ -2013,5 +2040,48 @@ ul.checklist-info {
 .checklist-info li {
   font-size: 12px;
   list-style-type: disc;
+}
+
+.update-history-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.update-item {
+  display: flex;
+  color: #333;
+  border-bottom: 2px solid #ddd;
+  font-size: 14px;
+  padding: 5px 0;
+}
+
+.update-header {
+  color: #2c3e50;
+  text-align: left;
+}
+
+.version-name {
+  font-weight: bold;
+  margin-right: 20px;
+}
+
+.update-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.update-date {
+  margin-right: 15px;
+}
+
+.update-content {
+  white-space: normal;
+  word-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.6;
+  margin-bottom: 0;
 }
 </style>

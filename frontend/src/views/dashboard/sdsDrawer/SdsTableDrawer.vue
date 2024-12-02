@@ -647,7 +647,6 @@
 <script setup lang="ts">
 import { nonNullable } from '@/utils/nonNullable';
 import { usePermissionComposable } from '@/composables/usePermission';
-import { DateTime } from 'luxon';
 import {
   PropType,
   computed,
@@ -681,7 +680,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
-import { formatToDateTime } from '@/lib/formatter';
+import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
 
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
 import ReAnalysisSds from '@/views/dashboard/sdsDrawer/ReAnalysisSds.vue';
@@ -1295,9 +1294,7 @@ const lastCrossCheckEndedAt = computed(() => {
     .filter((item) => !item.deleted_at)
     .map((item) => item.ended_at)
     .filter(nonNullable);
-  return DateTime.max(
-    ...endedAtList.map((x) => DateTime.fromISO(x))
-  )?.toString();
+  return latest(...endedAtList.map((x) => fromISO(x)))?.toString();
 });
 
 const lastUpdatedAt = computed(() => {
@@ -1357,9 +1354,7 @@ const lastUpdatedAt = computed(() => {
     }
   }
   updatedAtList.push(...props.sdsSection8List.map((x) => x.updated_at));
-  const maxUpdatedAt = DateTime.max(
-    ...updatedAtList.map((x) => DateTime.fromISO(x))
-  );
+  const maxUpdatedAt = latest(...updatedAtList.map((x) => fromISO(x)));
 
   return formatToDateTime(maxUpdatedAt?.toString());
 });

@@ -74,6 +74,10 @@ export const pdfDisplayOptions: Array<{
 
 export const roleList: Array<FormItem> = [
   { value: RoleId.USER_VIEWER.value, text: RoleId.USER_VIEWER.text },
+  {
+    value: RoleId.USER_DOWNLOADABLE_VIEWER.value,
+    text: RoleId.USER_DOWNLOADABLE_VIEWER.text,
+  },
   { value: RoleId.USER_EDITOR.value, text: RoleId.USER_EDITOR.text },
   { value: RoleId.USER_ADMIN.value, text: RoleId.USER_ADMIN.text },
 ];

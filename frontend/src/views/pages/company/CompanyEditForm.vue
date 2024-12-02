@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { formatToDateTime } from '@/utils/datetime';
 import { computed } from 'vue';
 
 import { PlanId } from '@/lib/enum';
@@ -65,15 +65,15 @@ const emits = defineEmits<{
 }>();
 
 const formatRenewedAt = computed((): string => {
-  return props.renewedAt
-    ? DateTime.fromISO(props.renewedAt).toFormat('yyyy年MM月dd日 HH:mm')
-    : '';
+  return formatToDateTime(props.renewedAt, {
+    format: 'yyyy年MM月dd日 HH:mm',
+  });
 });
 
 const formatSubscribedAt = computed((): string => {
-  return props.subscribedAt
-    ? DateTime.fromISO(props.subscribedAt).toFormat('yyyy年MM月dd日 HH:mm')
-    : '';
+  return formatToDateTime(props.subscribedAt, {
+    format: 'yyyy年MM月dd日 HH:mm',
+  });
 });
 
 const updateIsValidForm = (e: boolean) => {

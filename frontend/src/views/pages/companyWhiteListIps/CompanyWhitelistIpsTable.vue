@@ -12,7 +12,7 @@
       <tr v-for="whitelistIp in whitelistIps" :key="whitelistIp.ipAddress">
         <td>{{ whitelistIp.ipAddress }}</td>
         <td>{{ whitelistIp.name }}</td>
-        <td>{{ formatDate(whitelistIp.created_at) }}</td>
+        <td>{{ formatToDate(whitelistIp.created_at) }}</td>
         <td>
           <v-dialog v-model="dialog" width="500" :retain-focus="false">
             <template #activator="dialogActivator">
@@ -68,9 +68,9 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
 import { ref } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { formatToDate } from '@/utils/datetime';
 
 interface WhitelistIp {
   ipAddress: string;
@@ -87,10 +87,6 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const emits = defineEmits<{
   (e: 'deleteCompanyWhitelistIp', ipAddress: string): void;
 }>();
-
-const formatDate = (dateTime: string): string => {
-  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
-};
 
 const dialog = ref<boolean>(false);
 const deleteCompanyWhitelistIp = (ipAddress: string): void => {
