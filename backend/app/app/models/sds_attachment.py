@@ -12,6 +12,7 @@ class SdsAttachment(BaseModel):
     uuid = Column(String, primary_key=True, index=True)
     sds_id = Column(String, ForeignKey('sds.uuid'))
     name = Column(String, nullable=False)
+    mime_type = Column(String, nullable=False)
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="attachments")

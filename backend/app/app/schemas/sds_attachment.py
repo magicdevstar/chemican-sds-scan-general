@@ -24,3 +24,4 @@ class SdsAttachment(BaseSchema):
     sds_id: str
     name: str
     gcs_signed_url: str
+    mime_type: str

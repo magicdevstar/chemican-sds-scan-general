@@ -850,6 +850,13 @@ async def post_sds_attachment_get_signed_url(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_upload_permission),
 ) -> Any:
+    if os.getenv("ENV") == "prod":
+        prefix = "prod-sds-attachment"
+    elif os.getenv("ENV") == "prod":
+        prefix = "stg-sds-attachment"
+    else:
+        prefix = "dev-sds-attachment"
+        
     try:
         res = []
         for attachment in attachments:
@@ -860,7 +867,7 @@ async def post_sds_attachment_get_signed_url(
             }
             gcs_signed_url = crud.crud_storage.put_signed_url(
                 metadata=metadata,
-                filepath=f"sds-attachments/{company_id}/{sds_id}/{attachment.uuid}",
+                filepath=f"{prefix}/{company_id}/{sds_id}/{attachment.uuid}",
                 filename=f"{attachment.uuid}",
             )
             attachment.gcs_signed_url = gcs_signed_url
@@ -1340,7 +1347,7 @@ async def update_sds(
                 admin_note=prev_sds.admin_note,
                 sds_section8_list=[],
                 sds_section14=schemas.SdsSection14Update(
-                    id=prev_sds.sds_section14.id,
+                    id=body.sds_section14.id,
                     sds_id=sds_id,
                     un_number=body.sds_section14.un_number,
                 ),
@@ -1973,7 +1980,14 @@ def get_company_sds_attachment_pdf(
         if attachment is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        filepath = f"sds-attachments/{company_id}/{sds_id}/{attachment_id}"
+        if os.getenv("ENV") == "prod":
+            prefix = "prod-sds-attachment"
+        elif os.getenv("ENV") == "prod":
+            prefix = "stg-sds-attachment"
+        else:
+            prefix = "dev-sds-attachment"
+
+        filepath = f"{prefix}/{company_id}/{sds_id}/{attachment_id}"
 
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath)
