@@ -151,7 +151,7 @@
               localUserForm.roleId === RoleId.USER_DOWNLOADABLE_VIEWER.value
             "
           >
-            <span class="font-weight-bold">{{
+            <span class="role">{{
               RoleId.USER_DOWNLOADABLE_VIEWER.text
             }}</span>
             <ul
