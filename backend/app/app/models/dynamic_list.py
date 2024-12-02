@@ -59,6 +59,8 @@ class DynamicList(BaseModel):
             ")"
         )
     )
+    versions = relationship("DynamicListVersion", back_populates="dynamic_list")
+
 
     @hybrid_property
     def is_new(self) -> bool:
