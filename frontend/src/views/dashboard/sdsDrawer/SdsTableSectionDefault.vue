@@ -790,6 +790,7 @@ const handleFileUpload = async (event) => {
           uuid: UUID.generate(),
           sds_id: props.uuid,
           name: file.name,
+          mime_type: file.type,
           gcs_signed_url: '',
         })),
       });
