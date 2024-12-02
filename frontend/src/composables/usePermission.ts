@@ -55,7 +55,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: 'チェックリスト',
-      actions: ['閲覧'],
+      actions: ['閲覧', 'エクスポート'],
     },
     {
       feature: 'CREATE SIMPLE',
