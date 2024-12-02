@@ -151,9 +151,7 @@
               localUserForm.roleId === RoleId.USER_DOWNLOADABLE_VIEWER.value
             "
           >
-            <span class="role">{{
-              RoleId.USER_DOWNLOADABLE_VIEWER.text
-            }}</span>
+            <span class="role">{{ RoleId.USER_DOWNLOADABLE_VIEWER.text }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_DOWNLOADABLE_VIEWER.value
