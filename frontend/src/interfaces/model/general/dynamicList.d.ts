@@ -1,3 +1,10 @@
+export interface VersionDetail {
+  version_name: string;
+  update_content: string | null;
+  updated_user_name: string | null;
+  updated_at: string;
+}
+
 export interface DynamicList {
   id: number;
   name: string;
@@ -8,6 +15,7 @@ export interface DynamicList {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
+  version_details: VersionDetail[];
 }
 
 export interface DynamicListResult {

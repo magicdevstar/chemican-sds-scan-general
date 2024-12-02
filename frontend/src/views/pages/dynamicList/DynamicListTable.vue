@@ -131,6 +131,19 @@
               paddingBottom: '20px !important',
             }"
           >
+            {{ formatToDate(item.version_updated_at) }}
+            <div v-if="isWithinTwoWeeks(item.version_updated_at)">
+              <v-chip text-color="white" color="orange" small
+                >条件更新あり</v-chip
+              >
+            </div>
+          </td>
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
             <div>{{ formatToDate(item.updated_at) }}</div>
             <div>
               <v-chip v-if="!item.is_query_ready" class="chip" outlined small
@@ -200,6 +213,7 @@ export interface DynamicList {
   is_query_ready: boolean;
   id: number;
   created_at: string;
+  version_updated_at: string;
 }
 
 const props = defineProps({
@@ -338,6 +352,12 @@ const headers = [
   },
   { text: '対象SDS', value: 'total', sortable: false, width: '65px' },
   { text: '概要', value: 'description', sortable: false, width: '400px' },
+  {
+    text: '抽出条件更新日',
+    value: 'description',
+    sortable: false,
+    width: '120px',
+  },
   { text: '最終更新日', value: 'updated_at', sortable: false, width: '100px' },
   { text: '作成日', value: 'created_at', sortable: false, width: '100px' },
   { text: '作成者', value: 'created_user', sortable: false, width: '90px' },
@@ -367,6 +387,25 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const isWithinTwoWeeks = (date: string) => {
+  const currentDate = new Date();
+  const jstOffset = 9 * 60; // 日本はUTC+9時間
+  currentDate.setMinutes(
+    currentDate.getMinutes() + currentDate.getTimezoneOffset() + jstOffset
+  );
+
+  const targetDate = new Date(date);
+  targetDate.setMinutes(
+    targetDate.getMinutes() + targetDate.getTimezoneOffset() + jstOffset
+  );
+
+  // 2週間（14日）以内かどうかを比較
+  const timeDifference = currentDate.getTime() - targetDate.getTime();
+  const twoWeeksInMs = 14 * 24 * 60 * 60 * 1000;
+
+  return timeDifference <= twoWeeksInMs && timeDifference >= 0;
+};
 
 watch(
   () => props.dynamicLists,
