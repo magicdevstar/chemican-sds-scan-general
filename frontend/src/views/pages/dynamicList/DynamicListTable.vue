@@ -131,7 +131,7 @@
               paddingBottom: '20px !important',
             }"
           >
-            {{ formatToDate(item.version_updated_at) }}
+            {{ formatToDate(item.version_updated_at || item.created_at) }}
             <div v-if="isWithinTwoWeeks(item.version_updated_at)">
               <v-chip text-color="white" color="orange" small
                 >条件更新あり</v-chip
