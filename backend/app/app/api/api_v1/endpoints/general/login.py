@@ -107,7 +107,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 パスワード変更画面はこちらです。<br>
 {settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}<br>
 <br>
-URLの有効期限は15分です。<br>
+URLの有効期限は24時間です。<br>
 <br>
 <br>
 <br>
