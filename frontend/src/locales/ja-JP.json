@@ -238,7 +238,7 @@
   "store.main.actionsMain.ipAddressDeleted": "IPアドレスを削除しました",
   "store.main.actionsMain.loginSuccess": "ログインに成功しました。引き続きケミカンをご利用ください。",
   "store.main.actionsMain.logoutSuccess": "ログアウトしました",
-  "store.main.actionsMain.noPermission": "権限がありません。",
+  "store.main.actionsMain.noPermission": "権限がありません。{details}",
   "store.main.actionsMain.notificationActivating": "アカウント登録完了しています。",
   "store.main.actionsMain.passwordRecoveryEmailSent": "パスワード再設定メールを送信しました。",
   "store.main.actionsMain.passwordResetComplete": "パスワードのリセット処理が完了しました",

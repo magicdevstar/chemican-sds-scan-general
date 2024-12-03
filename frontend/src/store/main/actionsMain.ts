@@ -79,7 +79,7 @@ const m = defineMessages({
   userInfoUpdated: 'ユーザー情報を更新しました。',
   logoutSuccess: 'ログアウトしました',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
-  noPermission: '権限がありません。',
+  noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
   invalidFileFormat: 'ファイル形式が不正です。{details}',
   serverError: 'サーバーエラーです。{details}',
