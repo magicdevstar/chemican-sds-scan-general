@@ -1,5 +1,6 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
 
@@ -243,6 +244,7 @@ export interface UpdateCompanySdsSdsRequestBody {
 export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
+  product_codes: ProductCode[];
   status_id: number;
   published_at: string | null;
   revised_at: string | null;
@@ -251,7 +253,6 @@ export interface UpdateCompanySdsRequestBody {
   updated_by: string;
   department_id_list: string[];
   tag_id_list: string[];
-  product_code: string[];
   deleted_at: string | null;
   sds_section8_list: Array<{
     id: number;

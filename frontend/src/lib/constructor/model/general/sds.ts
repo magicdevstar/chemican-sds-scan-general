@@ -49,7 +49,7 @@ export const NewSds: Sds = {
     deleted_at: null,
   },
   assistant_log_cross_checks: [],
-  product_code: [],
+  product_codes: [],
   tags: [],
 };
 

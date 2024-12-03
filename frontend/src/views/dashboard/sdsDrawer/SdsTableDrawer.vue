@@ -708,6 +708,7 @@ import SdsTableSection9BoilingPoint from '@/views/dashboard/sdsDrawer/SdsTableSe
 import SdsTableSection9FlashPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectionAccordion.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 
 const props = defineProps({
   activeSds: {
@@ -854,7 +855,7 @@ const props = defineProps({
     default: () => [],
   },
   productCodes: {
-    type: Array as PropType<Array<string>>,
+    type: Array as PropType<Array<ProductCode>>,
     default: () => [],
   },
   fileTags: {
@@ -895,7 +896,7 @@ const emits = defineEmits<{
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
-  (e: 'update:productCodes', data: Array<string>): void;
+  (e: 'update:productCodes', data: Array<ProductCode>): void;
   (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'cancelEdit'): void;
   (
@@ -1236,8 +1237,8 @@ const updatePdf = (e: string) => {
   emits('update:pdf', e);
 };
 
-const updateProductCodes = (e: Array<string>) => {
-  emits('update:productCodes', e);
+const updateProductCodes = (data: Array<ProductCode>) => {
+  emits('update:productCodes', data);
 };
 
 const updateFileTags = (e: Array<TagResponse>) => {

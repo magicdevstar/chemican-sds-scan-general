@@ -279,15 +279,15 @@
               ></v-text-field>
 
               <v-chip
-                v-for="(item, index) in productCodes"
-                :key="index"
+                v-for="item in productCodes"
+                :key="item.uuid"
                 class="ma-2"
                 label
                 small
                 :close="isEditing"
-                @click:close="removeProductCode(index)"
+                @click:close="removeProductCode(item.uuid)"
               >
-                {{ item }}
+                {{ item.product_code }}
               </v-chip>
             </div>
           </td>
@@ -428,10 +428,12 @@ import { formatToDate, formatToDateTime } from '@/lib/formatter';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import UUID from 'uuidjs';
 
 const props = defineProps({
   productFormItems: {
@@ -505,7 +507,7 @@ const props = defineProps({
     default: () => [],
   },
   productCodes: {
-    type: Array as PropType<Array<string>>,
+    type: Array as PropType<Array<ProductCode>>,
     default: () => [],
   },
   fileTags: {
@@ -541,27 +543,31 @@ const modalDeleteProduct = ref<boolean>(false);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
-const productCode = ref<string>();
-const productCodes = ref<string[]>([...props.productCodes]);
+const productCode = ref<string>('');
+const productCodes = ref<ProductCode[]>([...props.productCodes]);
 
 const clearProductCode = () => {
   productCode.value = '';
 };
 
 const updateProductCodes = () => {
-  if (productCode.value) {
-    const updatedProductCodes = [...productCodes.value, productCode.value];
-    productCode.value = '';
-    productCodes.value = updatedProductCodes; // Update the reactive reference with the new array
+  if (productCode.value.trim()) {
+    const newProductCode: ProductCode = {
+      uuid: UUID.generate(), 
+      sds_id: props.uuid, 
+      product_code: productCode.value.trim(),
+    };
+    const updatedProductCodes = [...productCodes.value, newProductCode];
+    productCode.value = ''; 
+    productCodes.value = updatedProductCodes; 
     emits('update:productCodes', updatedProductCodes);
   }
 };
 
-const removeProductCode = (index) => {
-  if (index >= 0 && index < productCodes.value.length) {
-    productCodes.value.splice(index, 1); // Correctly use splice on the reactive reference
-    emits('update:productCodes', productCodes.value); // Emit the updated array if needed
-  }
+const removeProductCode = (uuid: string) => {
+  const updatedProductCodes = productCodes.value.filter(item => item.uuid !== uuid);
+  productCodes.value = updatedProductCodes; 
+  emits('update:productCodes', updatedProductCodes); 
 };
 
 const closeAssessedAtModal = () => {
@@ -585,7 +591,7 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
-  (e: 'update:productCodes', data: Array<string>): void;
+  (e: 'update:productCodes', data: ProductCode[]): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
   (e: 'update:departments', data: Department[]): void;
   (e: 'exportCreateSimple', data: string): void;

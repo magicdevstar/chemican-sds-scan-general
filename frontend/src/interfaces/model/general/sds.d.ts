@@ -1,6 +1,7 @@
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/model/general/user';
 import { TagResponse } from './tag';
+import { ProductCode } from './product_code';
 
 // TODO: このSdsは今の役割をSdsResponseに委譲し、基本的な定義に縮退したい
 export interface Sds {
@@ -8,7 +9,7 @@ export interface Sds {
   uuid: string;
   replaced_name: string;
   name: string;
-  product_code: string[];
+  product_codes: Array<ProductCode>;
   note: string;
   admin_note: string;
   status_id: number;
