@@ -180,7 +180,7 @@
                   </template>
                 </SdsTableSectionAccordionDefault>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                  <template #title> 01. 基礎情報 </template>
+                  <template #title> 0. 基礎情報 </template>
                   <template #content>
                     <SdsTableSection0
                       :created-at="createdAt"

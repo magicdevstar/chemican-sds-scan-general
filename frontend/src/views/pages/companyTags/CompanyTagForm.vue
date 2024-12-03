@@ -47,12 +47,7 @@ import { ref, watch, onMounted } from 'vue';
 import { required } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 
-const props = defineProps({
-  formData: {
-    type: Object,
-    required: true,
-  },
-});
+const props = defineProps<{ formData: object }>();
 
 const colors = [
   '#F44336',

@@ -1,6 +1,7 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
 
@@ -9,6 +10,7 @@ export interface CompanyShowResponse {
   name: string;
   phone: string;
   customer_id: string;
+  active_features: ActiveFeature[];
   subscription_id: string;
   plan_id: number;
   next_paid_at: Date | null;

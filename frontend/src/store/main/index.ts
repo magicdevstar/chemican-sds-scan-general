@@ -1,4 +1,4 @@
-import { NewCompany } from '@/lib/constructor/vuex/company';
+import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import { actionsMain } from './actionsMain';
 import { getters } from './getters';
@@ -9,7 +9,7 @@ const defaultState: MainState = {
   isLoggedIn: null,
   token: '',
   logInError: false,
-  company: { ...NewCompany },
+  company: { ...initialCompanyState },
   departments: [],
   userProfile: { ...NewUser },
   dashboardMiniDrawer: false,
