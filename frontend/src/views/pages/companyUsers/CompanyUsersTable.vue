@@ -29,33 +29,48 @@
           {{ user.email }}
         </td>
 
-        <!-- Conditionally render the rest of the columns -->
-        <template v-if="highlightRow !== user.email">
-          <td>{{ getJoinedDepartmentName(user.departments) }}</td>
-          <td>{{ user.position }}</td>
-          <td>{{ user.phone }}</td>
-          <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
-          <td>{{ formatDate(user.created_at) }}</td>
-        </template>
+        <!-- Data cells or hover overlay -->
+        <!-- Show data cells if not hovering or if user lacks permissions -->
+        <td v-if="highlightRow !== user.email || !canShowActions()">
+          {{ getJoinedDepartmentName(user.departments) }}
+        </td>
+        <td v-if="highlightRow !== user.email || !canShowActions()">
+          {{ user.position }}
+        </td>
+        <td v-if="highlightRow !== user.email || !canShowActions()">
+          {{ user.phone }}
+        </td>
+        <td v-if="highlightRow !== user.email || !canShowActions()">
+          {{ RoleId.fromRoleId(user.role.id).text }}
+        </td>
+        <td v-if="highlightRow !== user.email || !canShowActions()">
+          {{ formatDate(user.created_at) }}
+        </td>
+
+        <!-- Hover overlay with buttons (only if user has permissions) -->
         <td
             v-else
             colspan="5"
             class="hover-buttons-cell"
         >
           <div class="row-buttons">
+            <!-- Only render buttons for which the user has permissions -->
             <button
+                v-if="hasPermission(P.USER_EDIT)"
                 class="action-btn green-btn"
                 @click.stop="showUserUpdateDialog(user)"
-              >
-                ユーザー情報の編集
-              </button>
-              <button
+            >
+              ユーザー情報の編集
+            </button>
+            <button
+                v-if="hasPermission(P.USER_EDIT)"
                 class="action-btn white-btn"
                 @click.stop="showPasswordResetDialog(user)"
-              >
-                パスワードの再発行
-              </button>
-              <button
+            >
+              パスワードの再発行
+            </button>
+            <button
+                v-if="hasPermission(P.USER_DELETE)"
                 class="action-btn red-btn"
                 @click.stop="showDeleteDialog(user)"
               >
@@ -67,7 +82,6 @@
       </tbody>
     </v-simple-table>
 
-    <!-- Dialog components remain the same -->
     <UserUpdateDialog
       v-model="isUserUpdateDialogVisible"
       :user="targetUser"
@@ -91,7 +105,6 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { RoleId } from '@/lib/enum';
@@ -157,6 +170,11 @@ const showUserUpdateDialog = (user: User) => {
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
 };
+
+// Function to check if any action buttons should be shown
+const canShowActions = () => {
+  return hasPermission(P.USER_EDIT) || hasPermission(P.USER_DELETE);
+};
 </script>
 
 <style scoped lang="scss">
@@ -164,21 +182,18 @@ const showUserUpdateDialog = (user: User) => {
   cursor: pointer;
   background-color: transparent;
 }
-
 .hover-buttons-cell {
   background-color: #d9f2ea;
   position: relative;
   text-align: right;
   padding-right: 1rem;
 }
-
 .row-buttons {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
 }
-
 .action-btn {
   font-size: 14px;
   padding: 7px 15px;
@@ -187,18 +202,23 @@ const showUserUpdateDialog = (user: User) => {
   cursor: pointer;
   transition: transform 0.3s ease, background-color 0.3s ease;
 }
-
 .green-btn {
+<<<<<<< HEAD
   background-color: var(--chemican-green, #0f8277);
+=======
+  background-color: var(--chemican-green, #0F8277);
+>>>>>>> 4a1ec333 (feat: disable update/edit/delete visibility for non admin users.)
   color: white;
 }
-
 .white-btn {
   background-color: #ffffff;
+<<<<<<< HEAD
   color: var(--chemican-green, #0f8277);
+=======
+  color: var(--chemican-green, #0F8277);
+>>>>>>> 4a1ec333 (feat: disable update/edit/delete visibility for non admin users.)
   border: 1px solid #ccc;
 }
-
 .red-btn {
   background-color: var(--standart-theme-error, #ff5252);
   color: white;
