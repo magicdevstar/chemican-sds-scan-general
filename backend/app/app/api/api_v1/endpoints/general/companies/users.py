@@ -33,6 +33,7 @@ from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from fastapi.encoders import jsonable_encoder
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -310,7 +311,7 @@ class UpdateCompanyUserBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
-@router.post("/{user_id}/reset-password", response_model=schemas.user.UserResponse)
+@router.post("/{user_id}/reset-password", response_model=schemas.Msg)
 def reset_user_password(
     *,
     user_id: str,
@@ -339,36 +340,73 @@ def reset_user_password(
         db.add(user)
         db.commit()
 
-        # Send email to the user notifying them of the password reset
+        password_reset_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=datetime.timedelta(
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+        )
+
         send_email(
             toList=[user.email],
-            subject="[ケミカン]パスワードがリセットされました",
+            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
             mime_type="html",
             content=f"""
 {user.last_name}様<br>
 <br>
-お世話になります。<br>
-管理者があなたのパスワードをリセットしました。以下の一時的なパスワードを使用してログインしてください。<br>
+お世話になります。ケミカンです。<br>
 <br>
-一時パスワード: {random_password}<br>
+下記URLよりパスワードの変更を行ってください。<br>
+パスワード変更画面はこちらです。<br>
+{settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}<br>
 <br>
-ログイン後、すぐにパスワードを変更してください。<br>
+URLの有効期限は15分です。<br>
 <br>
------
+<br>
+<br>
+<br>
+-----<br>
+SDSのデータ化は簡単２ステップです。<br>
+1. {settings.ORIGIN_URL}/#/login にログイン<br>
+2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
+<br>
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+https://support.chemican.com/hc/ja<br>
+<br>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
 株式会社ケミカン<br>
-https://chemican.com<br>
-""",
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+===================================<br>
+            """,
         )
 
-        return user
+        res = jsonable_encoder({"msg": "success"})
+        return JSONResponse(content=res)
     except Exception as e:
-        db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=500,
-            content={"detail": "An error occurred while resetting the password."},
+            status_code=400,
+            content="Bad Request",
         )
-
 
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def update_company_user(
