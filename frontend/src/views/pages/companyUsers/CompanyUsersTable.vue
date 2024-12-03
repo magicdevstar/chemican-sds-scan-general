@@ -19,36 +19,31 @@
           class="hover-row"
           @mouseover="highlightRow = user.email"
           @mouseleave="highlightRow = ''"
-        >
-          <td v-if="highlightRow !== user.email">
-            {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
-          </td>
-          <td
-            v-if="highlightRow !== user.email"
+      >
+        <!-- First two columns always visible -->
+        <td>{{ `${user.last_name}${user.middle_name}${user.first_name}` }}</td>
+        <td
             :class="{ clickable: hasPermission(P.USER_EDIT) }"
             @click.stop="showUserUpdateDialog(user)"
-          >
-            {{ user.email }}
-          </td>
-          <td v-if="highlightRow !== user.email">
-            {{ getJoinedDepartmentName(user.departments) }}
-          </td>
-          <td v-if="highlightRow !== user.email">{{ user.position }}</td>
-          <td v-if="highlightRow !== user.email">{{ user.phone }}</td>
-          <td v-if="highlightRow !== user.email">
-            {{ RoleId.fromRoleId(user.role.id).text }}
-          </td>
-          <td v-if="highlightRow !== user.email">
-            {{ formatDate(user.created_at) }}
-          </td>
+        >
+          {{ user.email }}
+        </td>
 
-          <td
-            v-if="highlightRow === user.email"
-            colspan="7"
+        <!-- Conditionally render the rest of the columns -->
+        <template v-if="highlightRow !== user.email">
+          <td>{{ getJoinedDepartmentName(user.departments) }}</td>
+          <td>{{ user.position }}</td>
+          <td>{{ user.phone }}</td>
+          <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
+          <td>{{ formatDate(user.created_at) }}</td>
+        </template>
+        <td
+            v-else
+            colspan="5"
             class="hover-buttons-cell"
-          >
-            <div class="row-buttons">
-              <button
+        >
+          <div class="row-buttons">
+            <button
                 class="action-btn green-btn"
                 @click.stop="showUserUpdateDialog(user)"
               >
@@ -72,6 +67,7 @@
       </tbody>
     </v-simple-table>
 
+    <!-- Dialog components remain the same -->
     <UserUpdateDialog
       v-model="isUserUpdateDialogVisible"
       :user="targetUser"
