@@ -207,6 +207,17 @@
           />
         </div>
       </template>
+      <template #[`item.product_codes`]="{ item }">
+        <v-chip
+          v-for="e in item.product_codes"
+          :key="e.uuid"
+          label
+          small
+          class="my-1"
+        >
+          {{ e.product_code }}
+        </v-chip>
+      </template>
       <template #[`item.actions`]="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
           <div v-if="disabledExportCreateSimple(item)">
@@ -530,6 +541,14 @@ const headers = [
     value: 'tags',
     sortable: false,
     width: '60px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: '製品コード',
+    value: 'product_codes',
+    sortable: false,
+    width: '120px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },
