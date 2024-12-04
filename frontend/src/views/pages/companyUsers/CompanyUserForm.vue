@@ -94,12 +94,12 @@
       >
         <template #activator="tooltipActivator">
           <div
+            class="flex-grow-1"
             v-bind="{ ...tooltipActivator.attrs }"
             v-on="{ ...tooltipActivator.on }"
           >
             <v-select
               v-model="localUserForm.roleId"
-              class="role-select"
               :items="roleList"
               :rules="[required]"
               name="roleId"
@@ -120,7 +120,7 @@
       <v-tooltip top>
         <template #activator="{ on, attrs }">
           <span
-            class="ml-2 mt-2 permission-detail d-flex align-center"
+            class="ml-2 mt-2 permission-detail d-flex align-center flex-shrink-0"
             v-bind="attrs"
             v-on="on"
           >
@@ -136,6 +136,25 @@
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_VIEWER.value
+              ]"
+              :key="permission.feature"
+              class="permission"
+            >
+              <li>
+                <div class="feature">{{ permission.feature }}</div>
+                <div class="action">{{ permission.actions.join(', ') }}</div>
+              </li>
+            </ul>
+          </div>
+          <div
+            v-if="
+              localUserForm.roleId === RoleId.USER_DOWNLOADABLE_VIEWER.value
+            "
+          >
+            <span class="role">{{ RoleId.USER_DOWNLOADABLE_VIEWER.text }}</span>
+            <ul
+              v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
+                RoleId.USER_DOWNLOADABLE_VIEWER.value
               ]"
               :key="permission.feature"
               class="permission"
@@ -246,9 +265,6 @@ defineExpose({
 </script>
 
 <style lang="scss">
-.role-select {
-  max-width: 200px;
-}
 .permission-detail {
   font-size: 14px;
 }

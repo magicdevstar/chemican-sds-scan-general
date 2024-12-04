@@ -341,7 +341,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { onMounted, PropType, ref, reactive } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -490,11 +490,11 @@ const editDNELDMEL = () => {
 
 const deleteDNELDMELData = (): void => {
   const data = props.dnelDmels;
-  data[section8DNELDMELIndex.value].deleted_at = DateTime.local().toString();
+  data[section8DNELDMELIndex.value].deleted_at = now().toString();
   data[section8DNELDMELIndex.value].material_list.forEach((material) => {
-    material.deleted_at = DateTime.local().toString();
+    material.deleted_at = now().toString();
     material.cas_list.forEach((cas) => {
-      cas.deleted_at = DateTime.local().toString();
+      cas.deleted_at = now().toString();
     });
   });
 

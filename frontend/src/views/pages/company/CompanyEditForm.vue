@@ -41,32 +41,22 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { formatToDateTime } from '@/utils/datetime';
 import { computed } from 'vue';
 
 import { PlanId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { phoneNumber, required } from '@/lib/rule';
 
-const props = withDefaults(
-  defineProps<{
-    name: string;
-    phone: string;
-    planId: number;
-    disabled?: boolean;
-    isValidForm: boolean;
-    subscribedAt: string;
-    renewedAt: string;
-  }>(),
-  {
-    name: '株式会社ケミカン',
-    phone: '+81122223333',
-    planId: PlanId.FREE.value,
-    disabled: true,
-    subscribedAt: '2022-10-03T06:40:48.580289',
-    renewedAt: '2023-10-04T06:40:48.580289',
-  }
-);
+const props = defineProps<{
+  name: string;
+  phone: string;
+  planId: number;
+  disabled?: boolean;
+  isValidForm: boolean;
+  subscribedAt?: string;
+  renewedAt?: string;
+}>();
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
@@ -75,11 +65,15 @@ const emits = defineEmits<{
 }>();
 
 const formatRenewedAt = computed((): string => {
-  return DateTime.fromISO(props.renewedAt).toFormat('yyyy年MM月dd日 HH:mm');
+  return formatToDateTime(props.renewedAt, {
+    format: 'yyyy年MM月dd日 HH:mm',
+  });
 });
 
 const formatSubscribedAt = computed((): string => {
-  return DateTime.fromISO(props.subscribedAt).toFormat('yyyy年MM月dd日 HH:mm');
+  return formatToDateTime(props.subscribedAt, {
+    format: 'yyyy年MM月dd日 HH:mm',
+  });
 });
 
 const updateIsValidForm = (e: boolean) => {
