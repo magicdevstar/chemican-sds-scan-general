@@ -146,7 +146,7 @@ def is_whitelist_ip(
     ):
         return client_ip
     else:
-        raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)
+        raise HTTPException(status_code=403, detail="ホワイトリストIPアドレスで設定しているIPアドレスとログイン時に使用しているIPアドレスが違う可能性がございます。管理者へ連絡をお願いいたします。")
 
 
 def is_whitelist_ip_return_user(
@@ -168,7 +168,7 @@ def is_whitelist_ip_return_user(
     ):
         return current_user
     else:
-        raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)
+        raise HTTPException(status_code=403, detail="ホワイトリストIPアドレスで設定しているIPアドレスとログイン時に使用しているIPアドレスが違う可能性がございます。管理者へ連絡をお願いいたします。")
 
 
 def is_user_editor_or_more(

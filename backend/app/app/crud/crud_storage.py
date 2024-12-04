@@ -48,6 +48,7 @@ def put_signed_url(
     metadata: Any,
     filepath: str = "path/to/file.pdf",
     filename: str = "timestamp.filename.pdf",
+    content_type: str = "application/pdf",
 ) -> str:
     storage_client = storage.Client()
     bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
@@ -60,6 +61,7 @@ def put_signed_url(
         method="PUT",
         response_type=f"content-disposition=inline;filename={filename}",
         headers=metadata,
+        content_type=content_type,
     )
     return url
 

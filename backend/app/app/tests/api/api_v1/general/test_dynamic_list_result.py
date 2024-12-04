@@ -1,25 +1,18 @@
-from datetime import datetime, timezone, timedelta, date
-from io import BytesIO
 import uuid
+from datetime import date, datetime, timedelta, timezone
+from io import BytesIO
 
-from app import crud, schemas
-from app.constant.enum import (
-    LanguageId,
-    SourceTypeId,
-    RoleId,
-    PlanId,
-    StatusId,
-    Section2GHSItemId,
-)
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.core.security import generate_jwt_token
-from app.core.config import settings
-from app.tests.utils.utils import random_email
-
-from openpyxl import load_workbook
 import pytest
+from app import crud, schemas
+from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
+from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSItemId,
+                               SourceTypeId, StatusId)
+from app.core.config import settings
+from app.core.security import generate_jwt_token
+from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -75,6 +68,9 @@ def test_post_dynamic_list_results_success_with_normal_user(
     # cause=f"{today} {current_user.last_name} {current_user.middle_name} {current_user.first_name} 追加"
     assert r.json()["cause"] == f"2022-09-10 {create_user.last_name} {create_user.middle_name} {create_user.first_name} 追加"
 
+    dynamic_list_version = crud.dynamic_list_version.get_by_dynamic_list_id(
+        db=db, dynamic_list_id=create_dynamic_lists.id
+    )
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_post_dynamic_list_results_fail_with_already_dynamic_list_result(
