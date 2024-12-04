@@ -28,7 +28,7 @@ from app.utils.email_templates import generate_password_reset_email_content
 import firebase_admin
 from firebase_admin import auth, credentials
 
-cred = credentials.Certificate(os.environ["GOOGLE_APPLICATION_CREDENTIALS"])
+cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])
 firebase_admin.initialize_app(cred)
 
 router = APIRouter()

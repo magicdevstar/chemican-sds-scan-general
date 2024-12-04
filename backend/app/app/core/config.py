@@ -98,6 +98,8 @@ class Settings(BaseSettings):
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
 
+    FIREBASE_CREDENTIALS: str
+
     BOT_USER_UUID: str
     model_config = SettingsConfigDict(case_sensitive=True)
 
