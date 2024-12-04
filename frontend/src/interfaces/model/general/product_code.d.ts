@@ -1,5 +1,5 @@
 export type ProductCode = {
-    uuid: string;
-    sds_id: string;
-    product_code: string;
-}
+  uuid: string;
+  sds_id: string;
+  product_code: string;
+};

@@ -273,13 +273,13 @@
                 clearable
                 clear-icon="mdi-close-circle"
                 placeholder="入力してください"
-                hint="入力後にEnterキーを押すと複数の値を入力できます"
+                hint="入力後はEnterを押して確定してください"
                 @click:clear="clearProductCode"
                 @keyup.enter="updateProductCodes"
               ></v-text-field>
 
               <v-chip
-                v-for="item in productCodes"
+                v-for="item in props.productCodes"
                 :key="item.uuid"
                 class="ma-2"
                 label
@@ -553,21 +553,23 @@ const clearProductCode = () => {
 const updateProductCodes = () => {
   if (productCode.value.trim()) {
     const newProductCode: ProductCode = {
-      uuid: UUID.generate(), 
-      sds_id: props.uuid, 
+      uuid: UUID.generate(),
+      sds_id: props.uuid,
       product_code: productCode.value.trim(),
     };
     const updatedProductCodes = [...productCodes.value, newProductCode];
-    productCode.value = ''; 
-    productCodes.value = updatedProductCodes; 
+    productCode.value = '';
+    productCodes.value = updatedProductCodes;
     emits('update:productCodes', updatedProductCodes);
   }
 };
 
 const removeProductCode = (uuid: string) => {
-  const updatedProductCodes = productCodes.value.filter(item => item.uuid !== uuid);
-  productCodes.value = updatedProductCodes; 
-  emits('update:productCodes', updatedProductCodes); 
+  const updatedProductCodes = productCodes.value.filter(
+    (item) => item.uuid !== uuid
+  );
+  productCodes.value = updatedProductCodes;
+  emits('update:productCodes', updatedProductCodes);
 };
 
 const closeAssessedAtModal = () => {
