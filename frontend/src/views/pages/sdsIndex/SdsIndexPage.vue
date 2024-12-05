@@ -43,6 +43,7 @@
         <SdsCurrentFilter
           v-if="hasFilterParams"
           :upload-users="uploadUsers"
+          :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
           :current-filter-params="currentFilterParams"

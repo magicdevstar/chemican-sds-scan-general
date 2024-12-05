@@ -1,7 +1,7 @@
 <template>
   <v-chip
-    label
     small
+    :label="props.isLabel"
     :color="tagColorStyles(tag.color).backgroundColor"
     :text-color="tagColorStyles(tag.color).textColor"
     :close="hasCloseEvent"
@@ -19,6 +19,7 @@ import { Tag } from '@/interfaces/model/general/tag';
 
 const props = defineProps<{
   tag: Tag;
+  isLabel?: boolean;
   addClass?: string;
 }>();
 
