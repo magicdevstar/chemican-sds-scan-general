@@ -15,6 +15,8 @@ from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -90,7 +92,7 @@ def update_user_me(
             if d_in not in company_department_id_set:
                 return JSONResponse(
                     status_code=400,
-                    content="Bad Request",
+                    content=Translator.t('messages.bad_request'),
                 )
 
         crud.department_user.update(db, user_id=current_user.uuid, list_obj_in=[schemas.department_user.DepartmentUserCreate(
@@ -109,7 +111,7 @@ def update_user_me(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -128,5 +130,5 @@ def read_user_me(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )

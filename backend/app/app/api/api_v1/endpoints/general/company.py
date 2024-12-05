@@ -41,6 +41,8 @@ from sqlalchemy.orm import Session
 from fastapi.responses import JSONResponse
 import os
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -167,7 +169,7 @@ def get_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.get("/{company_id}/departments", response_model=List[schemas.DepartmentResponse])
@@ -184,7 +186,7 @@ def get_company_departments(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class CreateCompanyDepartmentBody(BaseModel):
@@ -207,7 +209,7 @@ def create_company_department(
     try:
         same_department = crud.department.get_by_name(db=db, name=body.name, company_id=company_id)
         if same_department:
-            return JSONResponse(status_code=400, content={"detail": "同名の部署がすでに存在します"},)
+            return JSONResponse(status_code=400, content=Translator.t('messages.duplicate_department'),)
 
         dept = DepartmentCreate(
             name=body.name,
@@ -222,7 +224,7 @@ def create_company_department(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class UpdateCompanyDepartmentBody(BaseModel):
@@ -247,11 +249,11 @@ def update_company_department(
     try:
         dept = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
         if dept is None:
-            return JSONResponse(status_code=400, content="Bad Request", )
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'), )
 
         same_department = crud.department.get_by_name(db=db, name=body.name, company_id=company_id)
         if same_department:
-            return JSONResponse(status_code=400, content={"detail": "同名の部署がすでに存在します"}, )
+            return JSONResponse(status_code=400, content=Translator.t('messages.duplicate_department'), )
 
         obj_in = schemas.DepartmentUpdate(
             uuid=department_id,
@@ -267,7 +269,7 @@ def update_company_department(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete("/{company_id}/departments/{department_id}", response_model=schemas.DepartmentResponse)
@@ -283,13 +285,13 @@ def delete_company_department(
     try:
         department = crud.department.get_by_uuid(db=db, department_id=department_id, company_id=company_id)
         if department is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         belong_users = crud.user.get_active_user_by_department_id(db=db, company_id=company_id, department_id=department_id)
         belong_sdses = crud.sds.get_active_sdses_by_department_id(db=db, company_id=company_id, department_id=department_id)
 
         if belong_users or belong_sdses:
-            return JSONResponse(status_code=400, content={"detail": "部署に紐づくユーザーまたはSDSがあるため削除できません"},)
+            return JSONResponse(status_code=400, content=Translator.t('messages.department_delete_error'),)
 
         department = crud.department.delete(db=db, department_id=department_id, company_id=company_id)
         db.commit()
@@ -299,7 +301,7 @@ def delete_company_department(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.get("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
@@ -328,7 +330,7 @@ def get_company_whitelist_ips(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class UpdateCompanyBody(BaseModel):
@@ -372,7 +374,7 @@ def update_company(
         prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         obj_in_company = CompanyUpdate(
             name=body.name,
@@ -400,7 +402,7 @@ def update_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class CreateCompanyWhitelistIpBody(BaseModel):
@@ -441,7 +443,7 @@ def create_company_whitelist_ip(
             company_id=company_id, ip_address=body.ip_address.exploded, db=db
         )
         if whitelist_ip:
-            return JSONResponse(status_code=400, content="このIPアドレスは既に登録されています。",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.already_registered_ip'),)
         elif (
             client_ip != body.ip_address.exploded
             and len(
@@ -451,7 +453,7 @@ def create_company_whitelist_ip(
             == 0
         ):
             return JSONResponse(
-                status_code=400, content="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
+                status_code=400, content=Translator.t('messages.first_ip_mismatch'),
             )
         whitelist_ip_in = WhitelistIpCreate(
             ip_address=body.ip_address.exploded, company_id=company_id, name=body.name,
@@ -469,7 +471,7 @@ def create_company_whitelist_ip(
     except Exception:
         db.rollback()
         print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete(
@@ -500,7 +502,7 @@ def delete_company_whitelist_ip(
             )
 
         if ip_address is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         whitelist_ip = crud.whitelist_ip.delete(
             db, company_id=company_id, ip_address=ip_address
@@ -513,7 +515,7 @@ def delete_company_whitelist_ip(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete(
@@ -541,10 +543,10 @@ def delete_company(
         prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         # 有料アカウントならエラー
         if prev_company.plan_id >= PlanId.PAID_100:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         # companyテーブルのplan_idをFREEにして、deleted_atにフラグを立てる
         obj_in_company = CompanyUpdate(
@@ -585,7 +587,7 @@ def delete_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 
@@ -617,12 +619,12 @@ async def post_sdses(
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
-            return JSONResponse(status_code=400, content="Bad Request", )
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'), )
         # ファイルの数をカウントする
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(body.sds_list) > PlanId(company.plan_id).to_max_upload():
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         # 他部署を登録する場合は他部署SDS編集権限をもっていなければエラー
         current_user_department_id_list = [d.uuid for d in current_user.departments]
@@ -633,7 +635,7 @@ async def post_sdses(
         if is_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not Authorized Role",
+                detail=Translator.t('messages.unauthorized_role'),
             )
 
         obj_in_list: list[SdsCreate] = []
@@ -694,18 +696,18 @@ async def post_sdses(
         sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tag_list)
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         company_departments = []
         if body.department_id_list:
             # 部署に紐づける
             company_departments = crud.department.get_by_company_id(db, company_id=company_id)
             company_department_id_set = {d.uuid for d in company_departments}
             if not body.department_id_list:
-                return JSONResponse(status_code=400, content="Bad Request",)
+                return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
             for d_in in body.department_id_list:
                 if d_in not in company_department_id_set:
-                    return JSONResponse(status_code=400, content="Bad Request",)
+                    return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
             for sds in sdses:
                 list_obj_in = [
@@ -755,20 +757,13 @@ async def post_sdses(
         except:
             sendError(
                 url=settings.SLACK_WEBHOOK_URL_SDS,
-                text=(
-                    f"HubSpot APIの呼び出しに失敗しました"
-                    + "\n処理: SDSアップロード"
-                    + f"\n企業名: {company.name}"
-                    + f"\n企業ID: {company.uuid}"
-                    + f"\nSDS IDs: {', '.join([sds.uuid for sds in sdses])}"
-                ),
+                text=(Translator.t('messages.hubspot_sds_upload_failure').format(company.name, company.uuid, ', '.join([sds.uuid for sds in sdses])))
         )
 
-        text = f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(body.sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
-
+        text = Translator.t('messages.sds_upload_success').format(company.name, PlanId(company.plan_id).to_string(), len(body.sds_list), current_user.last_name + current_user.first_name, hubspot_url)
         # 無料プランの場合はアップロードされたSDSを通知する
         if company.plan_id == PlanId.FREE:
-            text += "\nアップロードされたSDS:"
+            text += Translator.t('messages.uploaded_sds')
             for sds in sdses:
                 text += f"  - {sds.name}"
 
@@ -784,7 +779,7 @@ async def post_sdses(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.post(
@@ -815,7 +810,7 @@ async def post_sds_get_signed_url(
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # If the number exceeds the plan limit, return an error
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
-            return JSONResponse(status_code=400, content="Upload limit exceeded")
+            return JSONResponse(status_code=400, content=Translator.t('messages.upload_limit_exceeded'),)
 
         res = []
         for sds in sds_list:
@@ -845,7 +840,7 @@ async def post_sds_get_signed_url(
     except Exception as e:
         print(e)
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request")
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class UpdateCompanySdsesBody(BaseModel):
@@ -908,9 +903,9 @@ def update_company_sdses(
         ) or (
             body.add_tag_id_list and body.delete_tag_id_list
         ):
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         if not body.is_selected_whole_sdses and not body.sds_uuid_list:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         if not body.is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
@@ -959,7 +954,7 @@ def update_company_sdses(
                 limit=None,
             )
         if not sdses:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         # current_user.role becomes None without db.refresh
         db.refresh(current_user)
@@ -973,7 +968,7 @@ def update_company_sdses(
         if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not Authorized Role",
+                detail=Translator.t('messages.unauthorized_role'),
             )
 
         sds_ids = [s.uuid for s in sdses]
@@ -1030,13 +1025,13 @@ def update_company_sdses(
                 crud.sdsTag.create_bulk(db, list_obj_in=sds_tag_create_list)
 
         db.commit()
-        res = jsonable_encoder({"message": "success"})
+        res = jsonable_encoder({"message": Translator.t('messages.success_message')})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class DeleteCompanySdsesBody(BaseModel):
@@ -1097,7 +1092,7 @@ def delete_company_sdses(
     """
     try:
         if not body.is_selected_whole_sdses and not body.sds_uuid_list:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         if not body.is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=body.sds_uuid_list,)
         else:
@@ -1153,7 +1148,7 @@ def delete_company_sdses(
 
         if denied_sds_list:
             return JSONResponse(content={
-                "detail": "分析中のデータは削除できません",
+                "detail": Translator.t('messages.data_analysis_deletion_error'),
                 "denied_sds_list": denied_sds_list,
             }, status_code=400)
 
@@ -1173,7 +1168,7 @@ def delete_company_sdses(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
+        return JSONResponse(content=Translator.t('messages.processing_error'), status_code=400)
 
 
 class UpdateSdsBody(BaseModel):
@@ -1240,7 +1235,7 @@ async def update_sds(
         )
 
         if prev_sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         sds_department_id_list = [d.uuid for d in prev_sds.departments]
         current_user_department_id_list = [d.uuid for d in current_user.departments]
@@ -1254,7 +1249,7 @@ async def update_sds(
         if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not Authorized Role",
+                detail=Translator.t('messages.unauthorized_role'),
             )
 
         # 紐づく部署を更新
@@ -1282,7 +1277,7 @@ async def update_sds(
                 supplier_confirmed_at=body.supplier_confirmed_at
             )
             db.commit()
-            return JSONResponse(status_code=200, content="successful",)
+            return JSONResponse(status_code=200, content=Translator.t('messages.success_message'),)
 
         crud.sds_section.update_section0(
             db=db,
@@ -1772,7 +1767,7 @@ async def update_sds(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class UpdateReconfirmationSdsBody(BaseModel):
@@ -1824,7 +1819,7 @@ def update_reconfirmation_sds(
         if prev_sds is None:
             return JSONResponse(
                 status_code=400,
-                content="Bad Request",
+                content=Translator.t('messages.bad_request'),
             )
 
         sds_department_id_list = [d.uuid for d in prev_sds.departments]
@@ -1839,7 +1834,7 @@ def update_reconfirmation_sds(
         if has_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not Authorized Role",
+                detail=Translator.T('messages.unauthorized_role'),
             )
 
         department_in_list = [SdsDepartmentCreate(
@@ -1871,7 +1866,7 @@ def update_reconfirmation_sds(
         db.commit()
         return JSONResponse(
             status_code=200,
-            content="Successful",
+            content=Translator.t('messages.success_message'),
         )
 
     except Exception as e:
@@ -1879,7 +1874,7 @@ def update_reconfirmation_sds(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -1897,7 +1892,7 @@ def get_company_sds_pdf(
         # 指定したファイルがDBになければエラー
         sds = crud.sds.get_sds(db, uuid=sds_id,)
         if sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}"
 
@@ -1910,7 +1905,7 @@ def get_company_sds_pdf(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.get("/{company_id}/sdses", response_model=GetCompanySdsesResponse)
@@ -2008,7 +2003,7 @@ def get_company_sdses(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.get("/{company_id}/sdses/count", response_model=GetCompanySdsesCount)
@@ -2062,7 +2057,7 @@ def get_company_sdses_count(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 # TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
@@ -2241,8 +2236,8 @@ async def get_sds_export(
         if denied_sds_list:
             return JSONResponse(
                 content={
-                    "detail": "分析完了していないデータはエクスポートできません",
-                    "denied_sds_list": denied_sds_list[0:10],
+                    "detail": Translator.t('messages.incomplete_analysis_export_error'),
+                    "denied_sds_list": denied_sds_list,
                 },
                 status_code=400,
             )
@@ -2253,7 +2248,7 @@ async def get_sds_export(
         if current_user.company_id != company_id:
             return JSONResponse(
                 status_code=400,
-                content="Bad Request",
+                content=Translator.t('messages.bad_request'),
             )
 
         # 通常エクスポート
@@ -2271,12 +2266,12 @@ async def get_sds_export(
             if export_format is None:
                 return JSONResponse(
                     status_code=400,
-                    content="Export format is required for normal csv export type",
+                    content=Translator.t('messages.export_format_required'),
                 )
             if character_code is None:
                 return JSONResponse(
                     status_code=400,
-                    content="Character code is required for normal csv export type",
+                    content=Translator.t('character_code_required_csv'),
                 )
 
             background_tasks.add_task(
@@ -2298,7 +2293,7 @@ async def get_sds_export(
             if character_code is None:
                 return JSONResponse(
                     status_code=400,
-                    content="Character code is required for simple export type",
+                    content=Translator.t('character_code_required_simple_export'),
                 )
 
             background_tasks.add_task(
@@ -2317,7 +2312,7 @@ async def get_sds_export(
         else:
             return JSONResponse(
                 status_code=400,
-                content="Invalid export type",
+                content=Translator.t('messages.invalid_export_type'),
             )
 
         res = jsonable_encoder(GetSdsExportResponse(sdses=[]))
@@ -2328,7 +2323,7 @@ async def get_sds_export(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -2364,10 +2359,10 @@ def get_company_sds(
             has_sds_type=False,
         )
         if sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
         if sds.created_user:
             sds.created_user.hashed_password = ""
@@ -2381,7 +2376,7 @@ def get_company_sds(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 @router.post("/{company_id}/tags", response_model=schemas.tag.TagResponse)
 
@@ -2398,7 +2393,7 @@ def create_company_tag(
 
     # Validate input length
     if len(name) > 45:
-        raise HTTPException(status_code=400, detail="Tag name is too long. Maximum length is 45 characters.")
+        raise HTTPException(status_code=400, detail=Translator.t('messages.long_tag_name_error'))
 
     try:
         # Check if tag with the same name and company_id already exists and is not deleted
@@ -2406,7 +2401,7 @@ def create_company_tag(
         if existing_tag:
             return JSONResponse(
                 status_code=400,
-                content={"detail": "The tag with this tag name already exists in the system."}
+                content={"detail": Translator.t('messages.existing_tag_error')}
             )
 
         # If tag exists but is deleted, restore it
@@ -2447,7 +2442,7 @@ def create_company_tag(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+        raise HTTPException(status_code=500, detail=Translator.t('messages.internal_server_error'))
 
 @router.get("/{company_id}/tags", response_model=List[schemas.tag.TagResponse],)
 def get_company_tags(
@@ -2464,7 +2459,7 @@ def get_company_tags(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete("/tags/{id}", response_model=schemas.tag.TagResponse)
@@ -2477,18 +2472,18 @@ def delete_tag(
     try:
         tag = crud.tag.get_by_id(db, id=id)
         if tag is None:
-            return JSONResponse(status_code=400, content="This tag doesn't exist in the database.",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.nonexistent_tag_error'),)
 
         tag = crud.tag.delete(db, id=id)
         crud.sdsTag.delete_tags_id(db, tag_id=id)
         db.commit()
 
-        return JSONResponse(status_code=200, content="succesful")
+        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'))
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 @router.put("/tags/{id}", response_model=schemas.tag.TagResponse)
 def update_tag(
@@ -2503,15 +2498,15 @@ def update_tag(
         color = update_data.color
         tag = crud.tag.get_by_id(db, id=id)
         if tag is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         tag = crud.tag.update(db, id=id, name=name, color=color)
 
         db.commit()
 
-        return JSONResponse(status_code=200, content="succesful")
+        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'))
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)

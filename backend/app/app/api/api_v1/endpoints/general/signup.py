@@ -32,6 +32,8 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 
 
@@ -117,8 +119,7 @@ def create_company_with_user(
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={
-                    "message": "Invalid or failed reCAPTCHA. Please try again."},
+                content={"message": Translator.t('recaptcha_failed_error')},
             )
 
         validated_password = body.password
@@ -126,7 +127,7 @@ def create_company_with_user(
         if user:
             return JSONResponse(
                 status_code=400,
-                content="Bad Request",
+                content=Translator.t('messages.username_already_exists'),
             )
 
         company_id = str(uuid.uuid4())
@@ -248,34 +249,9 @@ def create_company_with_user(
             uuid=user_id, delta=timedelta(hours=24))
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]アカウントの登録完了をお願いします - {body.last_name}様",
+            subject=Translator.t('messages.account_registration_reminder').format(body.last_name),
             mime_type="html",
-            content=f"""
-{body.last_name}様<br>
-<br>
-お世話になります。<br>
-この度はケミカンにご登録いただきありがとうございます。<br>
-以下のURLをクリックして、登録の完了をお願いいたします。<br>
-<br>
-{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
-<br>
-URLの有効期限は24時間です。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>
-""",
+            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token),
         )
 
         db.commit()
@@ -290,7 +266,7 @@ URLの有効期限は24時間です。<br>
         db.rollback()
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -307,7 +283,7 @@ def activate_user(
     try:
         decrypted_token = verify_jwt_token(body.token)
         if not decrypted_token:
-            return JSONResponse(status_code=400, content="不正なトークンです")
+            return JSONResponse(status_code=400, content=Translator.t('messages.incorrect_token'))
 
         uuid = decrypted_token["sub"]
         expired_at = datetime.fromtimestamp(
@@ -315,14 +291,14 @@ def activate_user(
         if expired_at < datetime.now(timezone.utc):
             return JSONResponse(
                 status_code=400,
-                content="トークンの有効期限が切れています。再度アカウント登録完了メールを送信してください。",
+                content=Translator.t('messages.token_expired_retry_registration'),
             )
 
         user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
             return JSONResponse(
                 status_code=400,
-                content="Bad Request",
+                content=Translator.t('messages.username_already_exists'),
             )
 
         obj_in_user = UserUpdate(
@@ -347,63 +323,10 @@ def activate_user(
 
         send_email(
             toList=[user.email],
-            subject=f"[ケミカン] 登録が完了しました - {user.last_name}様",
+            subject=Translator.t('messages.account_registration_completed').format(user.last_name),
             mime_type="html",
-            content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。<br>
-ケミカンのご登録が完了いたしました。<br>
-SDSは10件までなら無料でデータ化できます。<br>
-ログインして、ぜひSDSをスキャンしてみてください。<br>
-<br>
-——<br>
-ログイン画面はこちらです。<br>
-{settings.ORIGIN_URL}/#/login<br>
-<br>
-ログインメールアドレスはこちらです。<br>
-{user.email}<br>
-<br>
-ログインパスワードは、お客様が設定されたパスワードまたは招待メールに記載されております。<br>
-——<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-SDSのデータ化は簡単２ステップです。<br>
-1. {settings.ORIGIN_URL}/#/login にログイン<br>
-2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
-<br>
-ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://support.chemican.com/hc/ja<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>
-""",
-        )
+            content=Translator.t('messages.account_registration_completed_email').format(user.last_name, settings.ORIGIN_URL, user.email, settings.ORIGIN_URL),
+)
 
         db.commit()
 
@@ -448,5 +371,5 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
         db.rollback()
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )

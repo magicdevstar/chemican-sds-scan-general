@@ -20,6 +20,8 @@ from pydantic import BaseModel, Field, field_validator
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 BIGQUERY_DATASET = os.getenv("BIGQUERY_DATASET")
@@ -119,7 +121,7 @@ def read_dynamic_lists(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 def replace_special_characters(value):
@@ -308,7 +310,7 @@ def create_dynamic_list(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.get("/{dynamic_list_id}", response_model=ReadDynamicList)
@@ -359,7 +361,7 @@ def read_dynamic_list(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class RequestDynamicListBody(BaseModel):
@@ -445,7 +447,7 @@ def request_dynamic_list(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -524,9 +526,9 @@ def update_dynamic_lists(
             } for dynamic_list in dynamic_lists]
         )
         db.commit()
-        return JSONResponse(status_code=200, content="successful", )
+        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'), )
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request", )
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'), )
