@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from fastapi.encoders import jsonable_encoder
+from app.utils.email_templates import generate_password_reset_email_content
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -318,24 +319,16 @@ def reset_user_password(
     db: Session = Depends(deps.get_db),
     company=Depends(deps.is_company_user),
 ) -> Any:
-    """
-    Admin reset user password.
-    """
     try:
-        # Fetch the user by user_id
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
             return JSONResponse(status_code=404, content={"detail": "User not found."})
 
-        # Verify the user belongs to the company
         if user.company_id != company.uuid:
             return JSONResponse(status_code=403, content={"detail": "Access denied to this user."})
 
-        # Generate a random password
         random_password = get_random_password_string(12)
         hashed_password = get_password_hash(random_password)
-
-        # Update user's password
         user.hashed_password = hashed_password
         db.add(user)
         db.commit()
@@ -346,57 +339,17 @@ def reset_user_password(
                 days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
 
+        email_content = generate_password_reset_email_content(
+            user_name=user.last_name,
+            reset_token=password_reset_token,
+            origin_url=settings.ORIGIN_URL,
+        )
+
         send_email(
             toList=[user.email],
             subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
             mime_type="html",
-            content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。ケミカンです。<br>
-<br>
-下記URLよりパスワードの変更を行ってください。<br>
-パスワード変更画面はこちらです。<br>
-{settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}<br>
-<br>
-URLの有効期限は15分です。<br>
-<br>
-<br>
-<br>
-<br>
------<br>
-SDSのデータ化は簡単２ステップです。<br>
-1. {settings.ORIGIN_URL}/#/login にログイン<br>
-2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
-<br>
-ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://support.chemican.com/hc/ja<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>
-            """,
+            content=email_content,
         )
 
         res = jsonable_encoder({"msg": "success"})
