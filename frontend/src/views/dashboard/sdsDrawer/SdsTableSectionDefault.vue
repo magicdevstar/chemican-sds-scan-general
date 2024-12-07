@@ -544,7 +544,7 @@ const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
 const productCode = ref<string>('');
-const productCodes = ref<ProductCode[]>([...props.productCodes]);
+const localProductCodes = ref<ProductCode[]>([]);
 
 const clearProductCode = () => {
   productCode.value = '';
@@ -557,18 +557,18 @@ const updateProductCodes = () => {
       sds_id: props.uuid,
       product_code: productCode.value.trim(),
     };
-    const updatedProductCodes = [...productCodes.value, newProductCode];
+    const updatedProductCodes = [...localProductCodes.value, newProductCode];
     productCode.value = '';
-    productCodes.value = updatedProductCodes;
+    localProductCodes.value = updatedProductCodes;
     emits('update:productCodes', updatedProductCodes);
   }
 };
 
 const removeProductCode = (uuid: string) => {
-  const updatedProductCodes = productCodes.value.filter(
+  const updatedProductCodes = localProductCodes.value.filter(
     (item) => item.uuid !== uuid
   );
-  productCodes.value = updatedProductCodes;
+  localProductCodes.value = updatedProductCodes;
   emits('update:productCodes', updatedProductCodes);
 };
 
@@ -769,6 +769,14 @@ const handleDepartmentItemDisabled = (item: Department) => {
 watch(
   () => props.fileTags,
   () => (selectedTags.value = [...props.fileTags])
+);
+
+watch(
+  () => props.productCodes,
+  (newProductCodes) => {
+    localProductCodes.value = [...newProductCodes];
+  },
+  { immediate: true }
 );
 
 onMounted(async () => {
