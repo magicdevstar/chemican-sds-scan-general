@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <span class="subtitle-2">{{ props.label }}</span>
+  <div :class="props.addClass">
+    <span v-if="props.label" class="subtitle-2">{{ props.label }}</span>
     <div class="select-wrap">
       <span class="select-label">{{
         props.placeholder || '選択してください'
@@ -49,13 +49,14 @@ import { defineProps, defineEmits, ref, computed } from 'vue';
 type StateList = { value: string; title: string }[];
 
 const props = defineProps<{
-  label: string;
+  label?: string;
   placeholder?: string;
   textFieldPlaceholder?: string;
   noDataText?: string;
   selectList: StateList;
   selectValue: string[];
   currentFilteredItems: StateList;
+  addClass?: string;
 }>();
 
 const searchKeyword = ref<string>('');
