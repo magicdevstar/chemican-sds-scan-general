@@ -103,5 +103,8 @@ class Settings(BaseSettings):
     BOT_USER_UUID: str
     model_config = SettingsConfigDict(case_sensitive=True)
 
+    ZENDESK_SUBDOMAIN: str
+    ZENDESK_API_TOKEN: str
+
 
 settings = Settings()
