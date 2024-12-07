@@ -15,10 +15,10 @@ async def submit_form(
     first_name: str = Form(..., min_length=1),
     last_name: str = Form(..., min_length=1),
     email: EmailStr = Form(...),
-    company_name: Optional[str] = Form(None),  # `company_name` を活用
+    company_name: Optional[str] = Form(None),
     subject: str = Form(..., min_length=1),
     description: str = Form(..., min_length=1),
-    files: Optional[Union[UploadFile, List[UploadFile]]] = None,  # 単一またはリスト形式を受け入れる
+    files: Optional[Union[UploadFile, List[UploadFile]]] = None,
 ):
     """
     Zendeskフォームの処理エンドポイント
@@ -49,7 +49,7 @@ async def submit_form(
                 "email": email,
             }
             if organization:
-                user_data["organization_id"] = organization.id  # 組織を関連付け
+                user_data["organization_id"] = organization.id
             user = zenpy_client.users.create(user_data)
 
         # ファイルアップロード処理
