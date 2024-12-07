@@ -318,3 +318,8 @@ export const regulation4List = RegulationId.values()
       lawId: x.lawId,
     };
   });
+
+export const convertAnyListToSelectList = (list: Record<string, string>[]) =>
+  list
+    .map((item) => Object.values(item))
+    .map((item) => ({ value: item[0], title: item[1] }));
