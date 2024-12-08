@@ -137,25 +137,22 @@
                   label="部署"
                   text-field-placeholder="部署を検索"
                   :select-list="
-                    convertAnyListToSelectList(selectableDepartments)
+                    convertAnyListToSelectList(
+                      selectableDepartments,
+                      'uuid',
+                      'name'
+                    )
                   "
                   :select-value="selectedDepartments.map((d) => d.uuid)"
                   :current-filtered-items="
-                    convertAnyListToSelectList(selectedDepartments)
-                  "
-                  @handleInput="
-                    selectedDepartments = $event.map((d) => ({
-                      uuid: d,
-                      name:
-                        companyDepartments.find((c) => c.uuid === d)?.name ||
-                        '',
-                    }))
-                  "
-                  @handleRemove="
-                    selectedDepartments = selectedDepartments.filter(
-                      (d) => d.uuid !== $event
+                    convertAnyListToSelectList(
+                      selectedDepartments,
+                      'uuid',
+                      'name'
                     )
                   "
+                  @handleInput="updateDepartments($event)"
+                  @handleRemove="removeDepartment($event)"
                 />
               </v-form>
               <div class="caution mt-8">
@@ -361,6 +358,19 @@ const removeTag = (tagId: number, fileName: string): void => {
     // filesの変更を検知させる
     files.value = [...files.value];
   }
+};
+
+const updateDepartments = (departmentIds: string[]): void => {
+  selectedDepartments.value = departmentIds.map((id) => ({
+    uuid: id,
+    name: selectableDepartments.value.find((d) => d.uuid === id)?.name || '',
+  }));
+};
+
+const removeDepartment = (departmentId: string): void => {
+  selectedDepartments.value = selectedDepartments.value.filter(
+    (d) => d.uuid !== departmentId
+  );
 };
 
 const pdpageScalefApp = computed((): string => {
