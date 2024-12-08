@@ -1,5 +1,5 @@
 <template>
-  <div :class="props.addClass">
+  <div>
     <span v-if="props.label" class="subtitle-2">{{ props.label }}</span>
     <div class="select-wrap">
       <span class="select-label">{{
@@ -56,7 +56,6 @@ const props = defineProps<{
   selectList: StateList;
   selectValue: string[];
   currentFilteredItems: StateList;
-  addClass?: string;
 }>();
 
 const searchKeyword = ref<string>('');
