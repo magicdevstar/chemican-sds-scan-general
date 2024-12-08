@@ -58,7 +58,6 @@ const props = defineProps<{
   selectList: StateList;
   selectValue: string[];
   currentFilteredItems?: StateList;
-  addClass?: string;
 }>();
 
 const searchKeyword = ref<string>('');

@@ -26,22 +26,24 @@
                   <v-row>
                     <v-col cols="12">
                       <SelectInTextField
-                        add-class="mb-4"
+                        class="mb-4"
                         label="担当部署"
                         placeholder="選択してください"
                         text-field-placeholder="部署を検索"
                         :select-list="
-                          companyDepartments.map((d) => ({
-                            value: d.name,
-                            title: d.name,
-                          }))
+                          convertAnyListToSelectList(
+                            companyDepartments,
+                            'name',
+                            'name'
+                          )
                         "
                         :select-value="selectedDepartments.map((d) => d.name)"
                         :current-filtered-items="
-                          selectedDepartments.map((d) => ({
-                            value: d.name,
-                            title: d.name,
-                          }))
+                          convertAnyListToSelectList(
+                            selectedDepartments,
+                            'name',
+                            'name'
+                          )
                         "
                         @handleInput="updateSelectDepartments($event)"
                         @handleRemove="
@@ -218,6 +220,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import SelectInTextField from '@/components/SelectInTextField.vue';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
+import { convertAnyListToSelectList } from '@/lib/formItem';
 
 const { getCompanyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag } = useTagComposable();
