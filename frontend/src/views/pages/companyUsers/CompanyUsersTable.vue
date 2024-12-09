@@ -10,88 +10,76 @@
           <th class="text-left">電話番号</th>
           <th class="text-left">権限</th>
           <th class="text-left">作成日</th>
-          <th class="text-left"></th>
         </tr>
       </thead>
       <tbody>
-        <tr v-if="users.length === 0">
-          <td colspan="8" class="text-center">該当するデータがありません</td>
-        </tr>
         <tr
           v-for="user in users"
           :key="user.email"
-          :class="{ 'table-row': hasPermission(P.USER_EDIT) }"
-          @click.stop="showUserUpdateDialog(user)"
+          class="hover-row"
+          @mouseover="highlightRow = user.email"
+          @mouseleave="highlightRow = ''"
         >
+          <!-- First two columns always visible -->
           <td>
-            <v-tooltip v-if="user.is_active" bottom>
-              <template #activator="{ on, attrs }">
-                <v-icon color="primary" v-bind="attrs" small v-on="on">
-                  mdi-account-check
-                </v-icon>
-              </template>
-              <span>アクティベート済みのユーザー</span>
-            </v-tooltip>
-            <v-tooltip v-else bottom>
-              <template #activator="{ on, attrs }">
-                <v-icon color="error" v-bind="attrs" small v-on="on">
-                  mdi-alert
-                </v-icon>
-              </template>
-              <span>アカウント登録完了が必要です</span>
-            </v-tooltip>
-
             {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
           </td>
-          <td>{{ user.email }}</td>
-          <td>{{ getJoinedDepartmentName(user.departments) }}</td>
-          <td>{{ user.position }}</td>
-          <td>{{ user.phone }}</td>
-          <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
-          <td>{{ formatToDate(user.created_at) }}</td>
-          <td>
-            <div class="d-flex align-center justify-end">
-              <v-tooltip bottom>
-                <template #activator="tooltipActivator">
-                  <v-btn
-                    v-if="!isMyAccount(user.email) && !user.is_active"
-                    :disabled="!hasPermission(P.USER_INVITE)"
-                    class="ma-2"
-                    icon
-                    x-small
-                    color="primary"
-                    v-bind="{ ...tooltipActivator.attrs }"
-                    v-on="{ ...tooltipActivator.on }"
-                    @click.stop="showSendActivationDialog(user)"
-                  >
-                    <v-icon>mdi-account-sync</v-icon>
-                  </v-btn>
-                </template>
-                <span>このユーザーにアカウント登録完了メールを再送信する</span>
-              </v-tooltip>
-              <v-tooltip bottom>
-                <template #activator="tooltipActivator">
-                  <v-btn
-                    v-if="!isMyAccount(user.email)"
-                    :disabled="!hasPermission(P.USER_DELETE)"
-                    class="ma-2"
-                    icon
-                    x-small
-                    color="error"
-                    v-bind="{ ...tooltipActivator.attrs }"
-                    v-on="{ ...tooltipActivator.on }"
-                    @click.stop="showDeleteDialog(user)"
-                  >
-                    <v-icon>mdi-delete</v-icon>
-                  </v-btn>
-                </template>
-                <span>このユーザーを削除</span>
-              </v-tooltip>
+          <td
+            :class="{ clickable: hasPermission(P.USER_EDIT) }"
+            @click.stop="showUserUpdateDialog(user)"
+          >
+            {{ user.email }}
+          </td>
+
+          <!-- Data cells or hover overlay -->
+          <!-- Show data cells if not hovering or if user lacks permissions -->
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ getJoinedDepartmentName(user.departments) }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ user.position }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ user.phone }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ RoleId.fromRoleId(user.role.id).text }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ formatDate(user.created_at) }}
+          </td>
+
+          <!-- Hover overlay with buttons (only if user has permissions) -->
+          <td v-else colspan="5" class="hover-buttons-cell">
+            <div class="row-buttons">
+              <!-- Only render buttons for which the user has permissions -->
+              <button
+                v-if="hasPermission(P.USER_EDIT)"
+                class="action-btn green-btn"
+                @click.stop="showUserUpdateDialog(user)"
+              >
+                ユーザー情報の編集
+              </button>
+              <button
+                v-if="hasPermission(P.USER_EDIT)"
+                class="action-btn white-btn"
+                @click.stop="showPasswordResetDialog(user)"
+              >
+                パスワードの再発行
+              </button>
+              <button
+                v-if="hasPermission(P.USER_DELETE)"
+                class="action-btn red-btn"
+                @click.stop="showDeleteDialog(user)"
+              >
+                ユーザーの削除
+              </button>
             </div>
           </td>
         </tr>
       </tbody>
     </v-simple-table>
+
     <UserUpdateDialog
       v-model="isUserUpdateDialogVisible"
       :user="targetUser"
@@ -103,19 +91,18 @@
       :user="targetUser"
       @delete="deleteUser"
     />
-    <UserSendActivationDialog
-      v-model="isUserSendActivationDialogVisible"
-      :user="targetUser"
-      @send="sendActivationMail"
+    <UserPasswordResetDialog
+      v-model="isPasswordResetDialogVisible"
+      :user-id="targetUser?.uuid || ''"
+      :user-email="targetUser?.email || ''"
+      @reset="handlePasswordReset"
+      @input="isPasswordResetDialogVisible = false"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { formatToDate } from '@/utils/datetime';
-import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { RoleId } from '@/lib/enum';
@@ -123,7 +110,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
 import UserUpdateDialog from '@/views/pages/companyUsers/UserUpdateDialog.vue';
 import UserDeleteDialog from '@/views/pages/companyUsers/UserDeleteDialog.vue';
-import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivationDialog.vue';
+import UserPasswordResetDialog from '@/views/pages/companyUsers/UserPasswordResetDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
 
 defineProps<{
@@ -140,34 +127,30 @@ const emits = defineEmits<{
   (e: 'updated'): void;
 }>();
 
+const highlightRow = ref('');
 const isUserDeleteDialogVisible = ref(false);
 const isUserUpdateDialogVisible = ref(false);
-const isUserSendActivationDialogVisible = ref(false);
+const isPasswordResetDialogVisible = ref(false);
 const targetUser = ref<User>();
 
-const { deleteCompanyUser, regenerateActivationMail } = useUserComposable();
+const { deleteCompanyUser } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
-const isMyAccount = (email: string): boolean => {
-  const myEmail = readUserProfile(store)['email'];
-  return myEmail == email;
-};
-
-const sendActivationMail = async (email: string) => {
-  await regenerateActivationMail({ email });
-};
 
 const deleteUser = async (email: string) => {
   await deleteCompanyUser(email);
   emits('deleted');
 };
 
-const showSendActivationDialog = (user: User) => {
-  if (!hasPermission(P.USER_INVITE)) {
+const showPasswordResetDialog = (user: User) => {
+  if (!hasPermission(P.USER_EDIT)) {
     return;
   }
-  isUserSendActivationDialogVisible.value = true;
   targetUser.value = { ...user };
+  isPasswordResetDialogVisible.value = true;
+};
+
+const handlePasswordReset = (userId: string) => {
+  console.log('Password reset initiated for user ID:', userId);
 };
 
 const showDeleteDialog = (user: User) => {
@@ -185,9 +168,49 @@ const showUserUpdateDialog = (user: User) => {
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
 };
+
+// Function to check if any action buttons should be shown
+const canShowActions = () => {
+  return hasPermission(P.USER_EDIT) || hasPermission(P.USER_DELETE);
+};
 </script>
+
 <style scoped lang="scss">
-.table-row {
+.hover-row {
   cursor: pointer;
+  background-color: transparent;
+}
+.hover-buttons-cell {
+  background-color: #d9f2ea;
+  position: relative;
+  text-align: right;
+  padding-right: 1rem;
+}
+.row-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+.action-btn {
+  font-size: 14px;
+  padding: 7px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+.green-btn {
+  background-color: var(--chemican-green, #0f8277);
+  color: white;
+}
+.white-btn {
+  background-color: #ffffff;
+  color: var(--chemican-green, #0f8277);
+  border: 1px solid #ccc;
+}
+.red-btn {
+  background-color: var(--standart-theme-error, #ff5252);
+  color: white;
 }
 </style>
