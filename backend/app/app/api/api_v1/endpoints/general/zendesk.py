@@ -114,9 +114,19 @@ async def submit_form(
         # チケットを作成
         try:
             print("Creating ticket...")
+            file_info = "\n".join([f"- 添付ファイル: {file.filename}" for file in files]) if files else "添付ファイル: なし"
+            full_description = (
+                f"First Name: {first_name}\n"
+                f"Last Name: {last_name}\n"
+                f"Email: {email}\n"
+                f"Company Name: {company_name or 'なし'}\n"
+                f"Subject: {subject}\n"
+                f"Description: {description}\n"
+                f"{file_info}"
+            )
             ticket = Ticket(
                 subject=subject,
-                description=description,
+                description=full_description,
                 priority="normal",
                 requester_id=user.id,
             )

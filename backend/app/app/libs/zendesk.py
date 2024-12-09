@@ -12,7 +12,7 @@ def get_zenpy_client():
             raise ValueError("ZENDESK_SUBDOMAIN is not set in the configuration.")
         if not settings.ZENDESK_API_TOKEN:
             raise ValueError("ZENDESK_API_TOKEN is not set in the configuration.")
-        
+
         creds = {
             "email": settings.ZENDESK_EMAIL,
             "subdomain": settings.ZENDESK_SUBDOMAIN,
