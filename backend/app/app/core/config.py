@@ -105,6 +105,7 @@ class Settings(BaseSettings):
 
     ZENDESK_SUBDOMAIN: str
     ZENDESK_API_TOKEN: str
+    ZENDESK_EMAIL: str
 
 
 settings = Settings()

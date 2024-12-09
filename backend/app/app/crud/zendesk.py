@@ -3,42 +3,44 @@ from fastapi import HTTPException, UploadFile
 import requests
 from typing import List, Optional, Tuple
 from app.core.config import settings
-
+from zenpy.lib.exception import APIException
+from zenpy.lib.api_objects import Ticket
 
 def create_requester(name: str, email: str):
     """問い合わせ者（リクエスタ）を検索または作成"""
     zenpy_client = get_zenpy_client()
 
     try:
-        # メールでリクエスタを検索
-        user = zenpy_client.search(type="user", email=email)
-        if user:
-            return user[0]
+        # ユーザーを検索
+        users = zenpy_client.search(type="user", email=email)
+        if users:
+            return users[0]  # 最初の結果を返す
 
-        # 新規リクエスタを作成
+        # ユーザーが見つからない場合、新規作成
         new_user = zenpy_client.users.create({"name": name, "email": email})
         return new_user
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"リクエスタの作成に失敗しました: {str(e)}")
-
+    except APIException as e:
+        raise HTTPException(status_code=500, detail=f"リクエスタ作成に失敗しました: {e.response.json() if e.response else str(e)}")
 
 def upload_files(files: Optional[List[UploadFile]]) -> List[str]:
     """Zendeskにファイルをアップロードし、トークンを返す"""
     if not files:
         return []
 
-    subdomain = settings.ZENDESK_SUBDOMAIN
-    token = settings.ZENDESK_API_TOKEN
+    zenpy_client = get_zenpy_client()
     file_ids = []
 
     for file in files:
         try:
-            url = f"https://{subdomain}.zendesk.com/api/v2/uploads.json?filename={file.filename}"
+            # ファイルアップロード用のリクエストを直接送信
+            url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file.filename}"
+            auth = (f"{settings.ZENDESK_EMAIL}/token", settings.ZENDESK_API_TOKEN)
+
             with file.file as f:
                 response = requests.post(
                     url,
-                    headers={"Authorization": f"Bearer {token}"},
+                    auth=auth,  # Basic 認証形式
                     files={"file": (file.filename, f, file.content_type)},
                 )
 
@@ -51,8 +53,8 @@ def upload_files(files: Optional[List[UploadFile]]) -> List[str]:
                     detail=f"ファイル {file.filename} のアップロードに失敗しました: {response.text}",
                 )
 
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"ファイルアップロードに失敗しました: {str(e)}")
+        except requests.RequestException as e:
+            raise HTTPException(status_code=500, detail=f"ファイルアップロード中にエラーが発生しました: {str(e)}")
 
     return file_ids
 
@@ -68,27 +70,47 @@ def create_ticket(
     """Zendeskチケットを作成"""
     zenpy_client = get_zenpy_client()
 
-    # リクエスタを取得または作成
-    requester = create_requester(name, email)
-
-    # ファイルをアップロードしてIDを取得
-    file_ids = upload_files(file_uploads)
-
-    # チケットデータの作成
-    ticket_data = {
-        "subject": subject,
-        "description": description,
-        "priority": priority,
-        "requester_id": requester.id,
-    }
-
-    if file_ids:
-        ticket_data["uploads"] = file_ids
-
     try:
+        # リクエスタを取得または作成
+        requester = create_requester(name=name, email=email)
+
+        # ファイルをアップロードしてIDを取得
+        file_ids = upload_files(file_uploads)
+
+        # チケットデータの作成
+        ticket = Ticket(
+            subject=subject,
+            description=description,
+            priority=priority,
+            requester_id=requester.id,
+        )
+
+        if file_ids:
+            ticket.uploads = file_ids
+
         # チケットを作成
-        ticket = zenpy_client.tickets.create(ticket_data)
-        return {"ticket_id": ticket.id, "message": "Zendeskチケットが正常に作成されました"}
+        ticket_audit = zenpy_client.tickets.create(ticket)
+        print(f"TicketAudit object: {ticket_audit}")
+
+        # TicketAudit から Ticket オブジェクトを取得
+        created_ticket = ticket_audit.ticket
+        if not created_ticket:
+            raise HTTPException(
+                status_code=500,
+                detail="チケットの作成は成功しましたが、チケットIDを取得できませんでした。"
+            )
+        print(f"Ticket created successfully: {created_ticket}")
+
+        return {
+            "ticket_id": created_ticket.id,
+            "message": "Zendeskチケットが正常に作成されました",
+        }
+
+    except APIException as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Zendesk API エラー: {e.response.json() if e.response else str(e)}",
+        )
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"チケットの作成に失敗しました: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"チケット作成に失敗しました: {str(e)}")
