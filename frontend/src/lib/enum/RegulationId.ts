@@ -861,7 +861,15 @@ export class RegulationId {
       '輸出貿易管理令別表第二 輸出の承認',
       100050000
     );
-
+  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0002 =
+    new RegulationId(
+      200050002,
+      '輸出貿易管理令別表第1の1から15の項 リスト規制 ; Paragraphs 1-15 of Appended Table 1 of the Export Trade Control Order List Regulations',
+      '輸出貿易管理令別表第1の1から15の項 リスト規制',
+      'Paragraphs 1-15 of Appended Table 1 of the Export Trade Control Order List Regulations',
+      '輸出貿易管理令別表第1の1から15の項 リスト規制',
+      LawId.LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT.value
+    );
   static readonly REGULATION1_LAW_ACT_ON_THE_PROTECTION_OF_THE_OZONE_LAYER_0000 =
     new RegulationId(
       200060000,
