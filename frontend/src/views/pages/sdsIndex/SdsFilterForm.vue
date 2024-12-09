@@ -184,106 +184,39 @@
           </v-row>
           <v-row>
             <v-col cols="3">
-              <span class="subtitle-2"> ステータス</span>
-              <v-select
-                :value="formFilterParams.statusGroupId"
-                :items="statusOptions"
-                :label="statusSelectLabel"
-                multiple
-                @input="handleChangeInput('statusGroupId', $event)"
-              >
-                >
-                <template #selection="{ item }">
-                  <v-chip :class="item.state" text-color="white" small>
-                    {{ item.value }}
-                  </v-chip>
-                </template>
-                <template #item="{ item, attrs, on }">
-                  <v-list-item v-slot="{ active }" v-bind="attrs" v-on="on">
-                    <v-list-item-action>
-                      <v-checkbox :input-value="active"> </v-checkbox>
-                    </v-list-item-action>
-                    <v-list-item-content>
-                      <v-list-item-title>
-                        <v-chip :class="item.state" text-color="white" small>
-                          {{ item.value }}
-                        </v-chip>
-                      </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </template>
-              </v-select>
+              <SelectStatus
+                :select-list="statusOptions"
+                :select-value="formFilterParams.statusGroupId"
+                :current-filtered-status="currentFilterStatus"
+                @handleInput="handleChangeInput('statusGroupId', $event)"
+                @handleRemove="removeItem('statusGroupId', $event)"
+              />
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2"> アップロードユーザー</span>
-              <v-select
-                :value="formFilterParams.uploadUsers"
-                :items="filteredUserOptions"
-                :label="userSelectLabel"
-                item-text="title"
-                multiple
-                hide-details
-                no-data-text="ユーザーが見つかりませんでした。"
-                @input="handleChangeInput('uploadUsers', $event)"
-              >
-                <template #prepend-item>
-                  <v-text-field
-                    v-model="searchUserKeyword"
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                    hide-details
-                    class="mr-2 ml-2"
-                    dense
-                  ></v-text-field>
-                </template>
-              </v-select>
+              <SelectInTextField
+                label="アップロードユーザー"
+                :select-list="userOptions"
+                :select-value="formFilterParams.uploadUsers"
+                :current-filtered-items="currentFilteredUsers"
+                @handleInput="handleChangeInput('uploadUsers', $event)"
+                @handleRemove="removeItem('uploadUsers', $event)"
+              />
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2"> タグ</span>
-              <v-select
-                :value="formFilterParams.tagIds"
-                :items="filteredTagOptions"
-                :label="tagSelectLabel"
-                item-text="title"
-                multiple
-                hide-details
-                no-data-text="タグが見つかりませんでした。"
-                @input="handleChangeInput('tagIds', $event)"
-              >
-                <template #prepend-item>
-                  <v-text-field
-                    v-model="searchTagKeyword"
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                    hide-details
-                    class="mr-2 ml-2"
-                    dense
-                  ></v-text-field>
-                </template>
-              </v-select>
+              <SelectTags
+                :selected-tag-ids="props.formFilterParams.tagIds"
+                @updateTags="handleChangeInput('tagIds', $event)"
+              />
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2"> 部署 </span>
-              <v-select
-                :value="formFilterParams.departmentUuids"
-                :items="filteredDepartmentOptions"
-                :label="departmentSelectLabel"
-                item-text="title"
-                multiple
-                no-data-text="部署が見つかりませんでした。"
-                @input="handleChangeInput('departmentUuids', $event)"
-              >
-                <template #prepend-item>
-                  <v-text-field
-                    v-model="searchDepartmentKeyword"
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                    hide-details
-                    class="mr-2 ml-2"
-                    dense
-                  ></v-text-field>
-                </template>
-              </v-select>
+              <SelectInTextField
+                label="部署"
+                :select-list="departmentOptions"
+                :select-value="formFilterParams.departmentUuids"
+                :current-filtered-items="currentFilteredDepartments"
+                @handleInput="handleChangeInput('departmentUuids', $event)"
+                @handleRemove="removeItem('departmentUuids', $event)"
+              />
             </v-col>
           </v-row>
           <v-row>
@@ -311,6 +244,9 @@
 </template>
 
 <script lang="ts" setup>
+import SelectStatus from '@/components/SelectStatus.vue';
+import SelectTags from '@/components/SelectTags.vue';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 import {
   UseSdsFilter,
   SdsesFilterParamsKeys,
@@ -329,6 +265,11 @@ type Props = {
   departmentOptions: UnwrapRef<UseSdsFilter['departmentOptions']>;
 };
 
+type FilterKey = Extract<
+  SdsesFilterParamsKeys,
+  'statusGroupId' | 'uploadUsers' | 'departmentUuids'
+>;
+
 const props = defineProps<Props>();
 
 const emits = defineEmits<{
@@ -343,22 +284,6 @@ const isOpenRevisedAtStartDatePicker = ref<boolean>(false);
 const isOpenRevisedAtEndDatePicker = ref<boolean>(false);
 const isOpenCreatedAtStartDatePicker = ref<boolean>(false);
 const isOpenCreatedAtEndDatePicker = ref<boolean>(false);
-const searchUserKeyword = ref<string>('');
-const searchTagKeyword = ref<string>('');
-const searchDepartmentKeyword = ref<string>('');
-
-const userSelectLabel = computed(() =>
-  props.formFilterParams.uploadUsers.length === 0 ? '選択してください' : ''
-);
-const departmentSelectLabel = computed(() =>
-  props.formFilterParams.departmentUuids.length === 0 ? '選択してください' : ''
-);
-const tagSelectLabel = computed(() =>
-  props.formFilterParams.tagIds.length === 0 ? '選択してください' : ''
-);
-const statusSelectLabel = computed(() =>
-  props.formFilterParams.statusGroupId.length === 0 ? '選択してください' : ''
-);
 
 const handleCloseDatePicker = () => {
   isOpenRevisedAtStartDatePicker.value = false;
@@ -374,41 +299,53 @@ const handleChangeInput = (
   emits('update', key, value);
 };
 
-const filteredUserOptions = computed(() =>
-  props.userOptions.filter((user) =>
-    user.title.includes(searchUserKeyword.value.toLowerCase())
+const currentFilterStatus = computed(() =>
+  props.statusOptions
+    .filter((s) => props.formFilterParams.statusGroupId.includes(s.value))
+    .filter(
+      (option, index, self) =>
+        index === self.findIndex((o) => o.value === option.value)
+    )
+);
+
+const currentFilteredUsers = computed(() =>
+  props.userOptions.filter((u) =>
+    props.formFilterParams.uploadUsers.includes(u.value)
   )
 );
 
-const filteredTagOptions = computed(() =>
-  props.tagOptions.filter((user) =>
-    user.title.includes(searchTagKeyword.value.toLowerCase())
+const currentFilteredDepartments = computed(() =>
+  props.departmentOptions.filter((d) =>
+    props.formFilterParams.departmentUuids.includes(d.value)
   )
 );
 
-const filteredDepartmentOptions = computed(() =>
-  props.departmentOptions.filter((user) =>
-    user.title.includes(searchDepartmentKeyword.value.toLowerCase())
-  )
-);
+const filterType = (key: FilterKey) => {
+  switch (key) {
+    case 'statusGroupId':
+      return currentFilterStatus.value;
+    case 'uploadUsers':
+      return currentFilteredUsers.value;
+    case 'departmentUuids':
+      return currentFilteredDepartments.value;
+    default:
+      return [];
+  }
+};
+
+const removeItem = (key: FilterKey, value: SdsesFilterParamsValue) => {
+  const filterValue = filterType(key);
+  if (!filterValue.length) {
+    return;
+  }
+  handleChangeInput(
+    key,
+    filterValue.filter((item) => item.value !== value).map((item) => item.value)
+  );
+};
 </script>
 
 <style scoped lang="scss">
-::v-deep .v-chip.before {
-  background: #616161 !important;
-}
-::v-deep .v-chip.analyzing {
-  background: #1976d2 !important;
-}
-::v-deep .v-chip.complete {
-  background: #4caf50 !important;
-}
-::v-deep .v-chip.impossible {
-  background: #ff5252 !important;
-}
-::v-deep .v-chip.check {
-  background: #fb8c00 !important;
-}
 .export-btn {
   font-weight: 700;
 }
