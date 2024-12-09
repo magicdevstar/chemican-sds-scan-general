@@ -19,57 +19,55 @@
           class="hover-row"
           @mouseover="highlightRow = user.email"
           @mouseleave="highlightRow = ''"
-      >
-        <!-- First two columns always visible -->
-        <td>{{ `${user.last_name}${user.middle_name}${user.first_name}` }}</td>
-        <td
+        >
+          <!-- First two columns always visible -->
+          <td>
+            {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
+          </td>
+          <td
             :class="{ clickable: hasPermission(P.USER_EDIT) }"
             @click.stop="showUserUpdateDialog(user)"
-        >
-          {{ user.email }}
-        </td>
+          >
+            {{ user.email }}
+          </td>
 
-        <!-- Data cells or hover overlay -->
-        <!-- Show data cells if not hovering or if user lacks permissions -->
-        <td v-if="highlightRow !== user.email || !canShowActions()">
-          {{ getJoinedDepartmentName(user.departments) }}
-        </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
-          {{ user.position }}
-        </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
-          {{ user.phone }}
-        </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
-          {{ RoleId.fromRoleId(user.role.id).text }}
-        </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
-          {{ formatDate(user.created_at) }}
-        </td>
+          <!-- Data cells or hover overlay -->
+          <!-- Show data cells if not hovering or if user lacks permissions -->
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ getJoinedDepartmentName(user.departments) }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ user.position }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ user.phone }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ RoleId.fromRoleId(user.role.id).text }}
+          </td>
+          <td v-if="highlightRow !== user.email || !canShowActions()">
+            {{ formatDate(user.created_at) }}
+          </td>
 
-        <!-- Hover overlay with buttons (only if user has permissions) -->
-        <td
-            v-else
-            colspan="5"
-            class="hover-buttons-cell"
-        >
-          <div class="row-buttons">
-            <!-- Only render buttons for which the user has permissions -->
-            <button
+          <!-- Hover overlay with buttons (only if user has permissions) -->
+          <td v-else colspan="5" class="hover-buttons-cell">
+            <div class="row-buttons">
+              <!-- Only render buttons for which the user has permissions -->
+              <button
                 v-if="hasPermission(P.USER_EDIT)"
                 class="action-btn green-btn"
                 @click.stop="showUserUpdateDialog(user)"
-            >
-              ユーザー情報の編集
-            </button>
-            <button
+              >
+                ユーザー情報の編集
+              </button>
+              <button
                 v-if="hasPermission(P.USER_EDIT)"
                 class="action-btn white-btn"
                 @click.stop="showPasswordResetDialog(user)"
-            >
-              パスワードの再発行
-            </button>
-            <button
+              >
+                パスワードの再発行
+              </button>
+              <button
                 v-if="hasPermission(P.USER_DELETE)"
                 class="action-btn red-btn"
                 @click.stop="showDeleteDialog(user)"
@@ -203,20 +201,12 @@ const canShowActions = () => {
   transition: transform 0.3s ease, background-color 0.3s ease;
 }
 .green-btn {
-<<<<<<< HEAD
   background-color: var(--chemican-green, #0f8277);
-=======
-  background-color: var(--chemican-green, #0F8277);
->>>>>>> 4a1ec333 (feat: disable update/edit/delete visibility for non admin users.)
   color: white;
 }
 .white-btn {
   background-color: #ffffff;
-<<<<<<< HEAD
   color: var(--chemican-green, #0f8277);
-=======
-  color: var(--chemican-green, #0F8277);
->>>>>>> 4a1ec333 (feat: disable update/edit/delete visibility for non admin users.)
   border: 1px solid #ccc;
 }
 .red-btn {
