@@ -57,12 +57,12 @@ class UserResponse(UserBase):
     role: Optional[RoleResponse] = None
     is_active: bool
     is_subscribe: bool
-    is_tfa: bool
-    is_authenticator: bool
-    is_sms: bool
-    is_email: bool
-    tfa_secret: str
-    tfa_phone_number: str
+    is_tfa: Optional[bool]
+    is_authenticator: Optional[bool]
+    is_sms: Optional[bool]
+    is_email: Optional[bool]
+    tfa_secret: Optional[str]
+    tfa_phone_number: Optional[str] = Field(default=None)
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
@@ -98,7 +98,7 @@ class UserUpdate(UserRequest):
     is_authenticator: bool
     is_sms: bool
     is_email: bool
-    tfa_phone_number: str
+    tfa_phone_number: Optional[str] = None
     tfa_secret: str
     deleted_at: Optional[datetime] = None
 

@@ -98,6 +98,19 @@ def update_user_me(
         # Filter out keys with None values to avoid redundant updates
         update_data = {k: v for k, v in update_data.items() if v is not None}
 
+        # Check for unique constraint violation on tfa_phone_number
+        if "tfa_phone_number" in update_data:
+            existing_user = (
+                db.query(models.User)
+                .filter(models.User.tfa_phone_number == update_data["tfa_phone_number"])
+                .filter(models.User.uuid != current_user.uuid)  # Exclude current user
+                .first()
+            )
+            if existing_user:
+                return JSONResponse(
+                    status_code=400, content={"detail": "こちらの電話番号は既に別のアカウントに紐づけられています。別の番号をご利用いただくか、既存のアカウントにログインしてください。"}
+                )
+
         # Prepare the user update schema
         current_user_data = jsonable_encoder(current_user)
         user_in = schemas.UserUpdate(**{**current_user_data, **update_data})
