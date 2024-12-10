@@ -538,8 +538,11 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+        content: `パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\n${
+          process.env.VUE_APP_ENV === 'staging'
+            ? 'https://stg.sdsocr.com/#/password-recovery'
+            : 'https://sdsocr.com/#/password-recovery'
+        }`,
       });
     }
   },
