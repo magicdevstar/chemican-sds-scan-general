@@ -46,7 +46,7 @@
             {{ RoleId.fromRoleId(user.role.id).text }}
           </td>
           <td v-if="highlightRow !== user.email || !canShowActions()">
-            {{ formatDate(user.created_at) }}
+            {{ formatToDate(user.created_at) }}
           </td>
 
           <!-- Hover overlay with buttons (only if user has permissions) -->
@@ -105,6 +105,7 @@
 import { ref } from 'vue';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
+import { formatToDate } from '@/utils/datetime';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
