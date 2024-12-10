@@ -13,85 +13,141 @@
       </tr>
       </thead>
       <tbody>
+      <!-- Display message when there are no users -->
+      <tr v-if="users.length === 0">
+        <td colspan="7" class="text-center">該当するデータがありません</td>
+      </tr>
+      <!-- Iterate over users -->
       <tr
+          v-else
           v-for="user in users"
           :key="user.email"
           class="hover-row"
           @mouseover="highlightRow = user.email"
           @mouseleave="highlightRow = ''"
       >
-        <!-- First two columns always visible -->
-        <td>{{ `${user.last_name}${user.middle_name}${user.first_name}` }}</td>
+        <!-- Name Column with Activation Icon -->
+        <td>
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-icon
+                  v-if="user.is_active"
+                  color="primary"
+                  small
+                  v-on="on"
+                  v-bind="attrs"
+              >
+                mdi-account-check
+              </v-icon>
+              <v-icon
+                  v-else
+                  color="error"
+                  small
+                  v-on="on"
+                  v-bind="attrs"
+              >
+                mdi-alert
+              </v-icon>
+            </template>
+            <span v-if="user.is_active">アクティベート済みのユーザー</span>
+            <span v-else>アカウント登録完了が必要です</span>
+          </v-tooltip>
+          {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
+        </td>
+        <!-- Email Column -->
         <td
             :class="{ clickable: hasPermission(P.USER_EDIT) }"
-            @click.stop="showUserUpdateDialog(user)"
+            @click.stop="hasPermission(P.USER_EDIT) && showUserUpdateDialog(user)"
         >
           {{ user.email }}
         </td>
 
-        <!-- Data cells or hover overlay -->
-        <!-- Show data cells if not hovering or if user lacks permissions -->
-        <td v-if="highlightRow !== user.email || !canShowActions()">
+        <!-- Conditionally render the rest of the columns -->
+        <td v-if="highlightRow !== user.email">
           {{ getJoinedDepartmentName(user.departments) }}
         </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
+        <td v-if="highlightRow !== user.email">
           {{ user.position }}
         </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
+        <td v-if="highlightRow !== user.email">
           {{ user.phone }}
         </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
+        <td v-if="highlightRow !== user.email">
           {{ RoleId.fromRoleId(user.role.id).text }}
         </td>
-        <td v-if="highlightRow !== user.email || !canShowActions()">
+        <td v-if="highlightRow !== user.email">
           {{ formatDate(user.created_at) }}
         </td>
-
-        <!-- Hover overlay with buttons (only if user has permissions) -->
+        <!-- Hover Overlay with Conditional Action Buttons -->
         <td
             v-else
             colspan="5"
             class="hover-buttons-cell"
         >
           <div class="row-buttons">
-            <!-- Only render buttons for which the user has permissions -->
-            <button
-                v-if="hasPermission(P.USER_EDIT)"
-                class="action-btn green-btn"
-                @click.stop="showUserUpdateDialog(user)"
-            >
-              ユーザー情報の編集
-            </button>
-            <button
-                v-if="hasPermission(P.USER_EDIT)"
-                class="action-btn white-btn"
-                @click.stop="showPasswordResetDialog(user)"
-            >
-              パスワードの再発行
-            </button>
-            <button
-                v-if="hasPermission(P.USER_DELETE)"
-                class="action-btn red-btn"
-                @click.stop="showDeleteDialog(user)"
-            >
-              ユーザーの削除
-            </button>
+            <!-- For Deactivated Users -->
+            <template v-if="!user.is_active">
+              <button
+                  v-if="hasPermission(P.USER_INVITE)"
+                  class="action-btn white-btn"
+                  @click.stop="showSendActivationDialog(user)"
+              >
+                アクティベーションメールの再送信
+              </button>
+              <button
+                  v-if="hasPermission(P.USER_DELETE)"
+                  class="action-btn red-btn"
+                  @click.stop="showDeleteDialog(user)"
+              >
+                ユーザーの削除
+              </button>
+            </template>
+            <!-- For Activated Users -->
+            <template v-else>
+              <button
+                  v-if="hasPermission(P.USER_EDIT)"
+                  class="action-btn green-btn"
+                  @click.stop="showUserUpdateDialog(user)"
+              >
+                ユーザー情報の編集
+              </button>
+              <button
+                  v-if="hasPermission(P.USER_EDIT)"
+                  class="action-btn white-btn"
+                  @click.stop="showPasswordResetDialog(user)"
+              >
+                パスワードの再発行
+              </button>
+              <button
+                  v-if="hasPermission(P.USER_DELETE)"
+                  class="action-btn red-btn"
+                  @click.stop="showDeleteDialog(user)"
+              >
+                ユーザーの削除
+              </button>
+            </template>
           </div>
         </td>
       </tr>
       </tbody>
     </v-simple-table>
 
+    <!-- Dialog components -->
     <UserUpdateDialog
         v-model="isUserUpdateDialogVisible"
         :user="targetUser"
         :selectable-departments="selectableDepartments"
-        @updated="emits('updated')"
+        @updated="onUserUpdated"
     />
     <UserDeleteDialog
         v-model="isUserDeleteDialogVisible"
         :user="targetUser"
-        @delete="deleteUser"
+        @delete="onUserDeleted"
+    />
+    <UserSendActivationDialog
+        v-model="isUserSendActivationDialogVisible"
+        :user="targetUser"
+        @send="sendActivationMail"
     />
     <UserPasswordResetDialog
         v-model="isPasswordResetDialogVisible"
@@ -106,6 +162,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { DateTime } from 'luxon';
+
+import { store } from '@/store/index';
+import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { RoleId } from '@/lib/enum';
@@ -113,6 +172,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
 import UserUpdateDialog from '@/views/pages/companyUsers/UserUpdateDialog.vue';
 import UserDeleteDialog from '@/views/pages/companyUsers/UserDeleteDialog.vue';
+import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivationDialog.vue';
 import UserPasswordResetDialog from '@/views/pages/companyUsers/UserPasswordResetDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
 
@@ -133,19 +193,41 @@ const emits = defineEmits<{
 const highlightRow = ref('');
 const isUserDeleteDialogVisible = ref(false);
 const isUserUpdateDialogVisible = ref(false);
+const isUserSendActivationDialogVisible = ref(false);
 const isPasswordResetDialogVisible = ref(false);
-const targetUser = ref<User>();
+const targetUser = ref<User | null>(null);
 
-const { deleteCompanyUser } = useUserComposable();
+const { deleteCompanyUser, regenerateActivationMail } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const formatDate = (dateTime: string): string => {
   return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
 };
 
+const isMyAccount = (email: string): boolean => {
+  const myEmail = readUserProfile(store)['email'];
+  return myEmail == email;
+};
+
+const sendActivationMail = async (email: string) => {
+  await regenerateActivationMail({ email });
+};
+
 const deleteUser = async (email: string) => {
   await deleteCompanyUser(email);
   emits('deleted');
+};
+
+const handlePasswordReset = (userId: string) => {
+  console.log('Password reset initiated for user ID:', userId);
+};
+
+const showSendActivationDialog = (user: User) => {
+  if (!hasPermission(P.USER_INVITE)) {
+    return;
+  }
+  isUserSendActivationDialogVisible.value = true;
+  targetUser.value = { ...user };
 };
 
 const showPasswordResetDialog = (user: User) => {
@@ -156,12 +238,16 @@ const showPasswordResetDialog = (user: User) => {
   isPasswordResetDialogVisible.value = true;
 };
 
-const handlePasswordReset = (userId: string) => {
-  console.log('Password reset initiated for user ID:', userId);
+const onUserUpdated = () => {
+  emits('updated');
+};
+
+const onUserDeleted = () => {
+  emits('deleted');
 };
 
 const showDeleteDialog = (user: User) => {
-  if (!hasPermission(P.USER_DELETE)) {
+  if (!hasPermission(P.USER_DELETE) || isMyAccount(user.email)) {
     return;
   }
   isUserDeleteDialogVisible.value = true;
@@ -175,30 +261,37 @@ const showUserUpdateDialog = (user: User) => {
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
 };
-
-// Function to check if any action buttons should be shown
-const canShowActions = () => {
-  return hasPermission(P.USER_EDIT) || hasPermission(P.USER_DELETE);
-};
 </script>
 
 <style scoped lang="scss">
 .hover-row {
   cursor: pointer;
-  background-color: transparent;
 }
+
 .hover-buttons-cell {
   background-color: #d9f2ea;
   position: relative;
   text-align: right;
   padding-right: 1rem;
 }
+
 .row-buttons {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
 }
+
+/* Style for clickable email cells */
+.clickable {
+  cursor: pointer;
+  color: var(--chemican-green, #0F8277); /* Adjust color as needed */
+}
+
+.clickable:hover {
+  text-decoration: underline;
+}
+
 .action-btn {
   font-size: 14px;
   padding: 7px 15px;
@@ -207,15 +300,18 @@ const canShowActions = () => {
   cursor: pointer;
   transition: transform 0.3s ease, background-color 0.3s ease;
 }
+
 .green-btn {
   background-color: var(--chemican-green, #0F8277);
   color: white;
 }
+
 .white-btn {
   background-color: #ffffff;
   color: var(--chemican-green, #0F8277);
   border: 1px solid #ccc;
 }
+
 .red-btn {
   background-color: var(--standart-theme-error, #FF5252);
   color: white;
