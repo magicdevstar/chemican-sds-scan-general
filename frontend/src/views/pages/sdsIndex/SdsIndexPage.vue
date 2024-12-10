@@ -862,7 +862,6 @@ export default defineComponent({
       isLoading.value = true;
 
       try {
-
         await Promise.all([
           getCompanyDepartments(),
           fetchDynamicLists(),
