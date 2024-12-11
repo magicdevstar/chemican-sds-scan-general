@@ -8,7 +8,7 @@ def generate_password_reset_email_content(user_name: str, reset_token: str, orig
 パスワード変更画面はこちらです。<br>
 {origin_url}/#/reset-password?token={reset_token}<br>
 <br>
-URLの有効期限は15分です。<br>
+URLの有効期限は24時間です。<br>
 <br>
 <br>
 <br>
