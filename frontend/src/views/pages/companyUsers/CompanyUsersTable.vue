@@ -23,11 +23,12 @@
           v-for="user in users"
           :key="user.email"
           class="hover-row"
+          :class="{ hovered: highlightRow === user.email }"
           @mouseover="highlightRow = user.email"
           @mouseleave="highlightRow = ''"
       >
         <!-- Name Column with Activation Icon -->
-        <td>
+        <td class="first-two-cols">
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
               <v-icon
@@ -54,36 +55,26 @@
           </v-tooltip>
           {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
         </td>
+
         <!-- Email Column -->
         <td
+            class="first-two-cols"
             :class="{ clickable: hasPermission(P.USER_EDIT) }"
             @click.stop="hasPermission(P.USER_EDIT) && showUserUpdateDialog(user)"
         >
           {{ user.email }}
         </td>
 
-        <!-- Conditionally render the rest of the columns -->
-        <td v-if="highlightRow !== user.email">
-          {{ getJoinedDepartmentName(user.departments) }}
-        </td>
-        <td v-if="highlightRow !== user.email">
-          {{ user.position }}
-        </td>
-        <td v-if="highlightRow !== user.email">
-          {{ user.phone }}
-        </td>
-        <td v-if="highlightRow !== user.email">
-          {{ RoleId.fromRoleId(user.role.id).text }}
-        </td>
-        <td v-if="highlightRow !== user.email">
-          {{ formatDate(user.created_at) }}
-        </td>
-        <!-- Hover Overlay with Conditional Action Buttons -->
-        <td
-            v-else
-            colspan="5"
-            class="hover-buttons-cell"
-        >
+        <!-- The rest of the columns are always rendered.
+             We'll rely on CSS to make them transparent when hovered. -->
+        <td>{{ getJoinedDepartmentName(user.departments) }}</td>
+        <td>{{ user.position }}</td>
+        <td>{{ user.phone }}</td>
+        <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
+        <td>{{ formatDate(user.created_at) }}</td>
+
+        <!-- Action buttons overlay (absolutely positioned) -->
+        <div class="hover-buttons-overlay">
           <div class="row-buttons">
             <!-- For Deactivated Users -->
             <template v-if="!user.is_active">
@@ -127,7 +118,7 @@
               </button>
             </template>
           </div>
-        </td>
+        </div>
       </tr>
       </tbody>
     </v-simple-table>
@@ -266,26 +257,58 @@ const showUserUpdateDialog = (user: User) => {
 <style scoped lang="scss">
 .hover-row {
   cursor: pointer;
-}
-
-.hover-buttons-cell {
-  background-color: #d9f2ea;
   position: relative;
-  text-align: right;
-  padding-right: 1rem;
 }
 
+.hover-row.hovered {
+  /* Only make columns after the second one transparent */
+  td:nth-child(n+3) {
+    color: transparent;
+  }
+
+  /* Give the first two columns a greenish background on hover */
+  .first-two-cols {
+    background-color: #d9f2ea;
+  }
+}
+
+.first-two-cols {
+  position: relative;
+  z-index: 2;
+  background: #fff;
+}
+
+.hover-buttons-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #d9f2ea;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 1rem;
+  visibility: hidden;
+}
+
+.hover-row.hovered .hover-buttons-overlay {
+  visibility: visible;
+}
+
+/* Add spacing between buttons */
 .row-buttons {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 /* Style for clickable email cells */
 .clickable {
   cursor: pointer;
-  color: var(--chemican-green, #0F8277); /* Adjust color as needed */
+  color: var(--chemican-green, #0F8277);
 }
 
 .clickable:hover {
