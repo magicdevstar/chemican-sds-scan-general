@@ -86,7 +86,7 @@
                 アクティベーションメールの再送信
               </button>
               <button
-                  v-if="hasPermission(P.USER_DELETE)"
+                  v-if="hasPermission(P.USER_DELETE) && !isMyAccount(user.email)"
                   class="action-btn red-btn"
                   @click.stop="showDeleteDialog(user)"
               >
@@ -110,7 +110,7 @@
                 パスワードの再発行
               </button>
               <button
-                  v-if="hasPermission(P.USER_DELETE)"
+                  v-if="hasPermission(P.USER_DELETE) && !isMyAccount(user.email)"
                   class="action-btn red-btn"
                   @click.stop="showDeleteDialog(user)"
               >
@@ -238,6 +238,7 @@ const onUserDeleted = () => {
 };
 
 const showDeleteDialog = (user: User) => {
+  // If it's the current user's own account, don't show the delete dialog
   if (!hasPermission(P.USER_DELETE) || isMyAccount(user.email)) {
     return;
   }
