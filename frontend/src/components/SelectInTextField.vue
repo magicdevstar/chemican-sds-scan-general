@@ -67,7 +67,7 @@ const emits = defineEmits<{
 
 const filteredOptions = computed(() =>
   props.selectList.filter((item) =>
-    item.title.includes(searchKeyword.value.toLowerCase())
+    item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
 );
 </script>
