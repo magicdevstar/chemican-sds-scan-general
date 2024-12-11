@@ -200,9 +200,9 @@
           <TagChip
             v-for="tag in item.tags"
             :key="tag.id"
-            is-label
             :tag="tag"
-            add-class="my-1 mx-1"
+            is-label
+            class="my-1 mx-1"
             @clickEvent="onClickTag(tag)"
           />
         </div>

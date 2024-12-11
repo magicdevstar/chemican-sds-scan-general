@@ -81,7 +81,7 @@
                         v-for="tag in selectedTags"
                         :key="tag.id"
                         :tag="tags.find((t) => t.id === tag.id) || tags[0]"
-                        add-class="mr-2"
+                        class="mr-2"
                         is-label
                       />
                     </v-col>
