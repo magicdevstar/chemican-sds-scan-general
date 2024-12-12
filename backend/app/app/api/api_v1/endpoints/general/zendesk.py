@@ -57,7 +57,6 @@ class SubmitInquiryFormBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
-@router.post("/submit-form", response_model=dict)
 async def submit_form(
     form_data: SubmitInquiryFormBody,
     files: Optional[Union[UploadFile, List[UploadFile]]] = None,

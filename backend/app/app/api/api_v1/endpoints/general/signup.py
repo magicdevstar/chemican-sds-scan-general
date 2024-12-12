@@ -31,8 +31,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.api.api_v1.endpoints.general.zendesk import submit_form
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class CreateCompanyWithUserBody(BaseModel):
@@ -106,12 +108,30 @@ class CreateCompanyWithUserBody(BaseModel):
 
 
 @router.post("", response_model=schemas.company.CompanyResponse)
-def create_company_with_user(
+async def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
 ) -> Any:
     try:
+        # Zendesk 処理
+        try:
+            await submit_form(body)
+        except Exception as e:
+            # Zendesk 処理の失敗をSlackに通知
+            sendError(
+                url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+                text=(
+                    f"Zendesk APIの呼び出しに失敗しました"
+                    + f"\n処理: 資料請求(JA)"
+                    + f"\n企業名: {body.company_name}"
+                    + f"\n問い合わせした人: {body.last_name} {body.first_name}"
+                    + f"\nエラー内容: {str(e)}"
+                ),
+            )
+            cloud_logger.log_exception(e)
+            print(f"submit_form処理に失敗しました: {str(e)}")
+
         recaptcha_result = create_recaptcha_assessment(
             body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:

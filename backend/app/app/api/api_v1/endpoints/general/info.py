@@ -16,12 +16,12 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body, UploadFile
+from fastapi import APIRouter, Body, UploadFile, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
-from app.api.api_v1.endpoints.general.zendesk import SubmitInquiryFormBody
+from app.api.api_v1.endpoints.general.zendesk import SubmitInquiryFormBody, submit_form
 
 from app.utils.sanatizer import escape_html
 
@@ -79,12 +79,30 @@ class SendDocumentBody(BaseModel):
         return escape_html(value)
 
 @router.post("/inquiry", response_model=schemas.Msg, status_code=201)
-def send_document(
+async def send_document(
     body: SendDocumentBody,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
     try:
+        # Zendesk 処理
+        try:
+            await submit_form(body)
+        except Exception as e:
+            # Zendesk 処理の失敗をSlackに通知
+            sendError(
+                url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+                text=(
+                    f"Zendesk APIの呼び出しに失敗しました"
+                    + f"\n処理: 資料請求(JA)"
+                    + f"\n企業名: {body.company_name}"
+                    + f"\n問い合わせした人: {body.last_name} {body.first_name}"
+                    + f"\nエラー内容: {str(e)}"
+                ),
+            )
+            cloud_logger.log_exception(e)
+            print(f"submit_form処理に失敗しました: {str(e)}")
+
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
@@ -220,13 +238,40 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 
 ## お問い合わせ　お見積もり用
 @router.post("/new/inquiry", response_model=schemas.Msg, status_code=201)
-def send_document(
+async def send_document(
     body: SubmitInquiryFormBody,
     files: Optional[Union[UploadFile, List[UploadFile]]] = None,
+    page_type: str = "お問い合わせ",
 ) -> Any:
+    valid_page_types = ["お問い合わせ", "お見積もり"]
+    if page_type not in valid_page_types:
+        raise HTTPException(
+            status_code=400, detail=f"Invalid page_type. Allowed values are {valid_page_types}."
+        )
+
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
     try:
+        # Zendesk 処理
+        try:
+            await submit_form(body, files)
+        except Exception as e:
+            # Zendesk 処理の失敗をSlackに通知
+            sendError(
+                url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+                text=(
+                    f"Zendesk APIの呼び出しに失敗しました"
+                    + f"\n処理: {page_type}"
+                    + f"\n企業名: {body.company_name}"
+                    + f"\n問い合わせした人: {body.last_name} {body.first_name}"
+                    + f"\nエラー内容: {str(e)}"
+                ),
+            )
+            cloud_logger.log_exception(e)
+            print(f"submit_form処理に失敗しました: {str(e)}")
+
+
+
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
@@ -257,14 +302,13 @@ def send_document(
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
         else:
-            service_name = "お問い合わせ"
             contact = create_new_contact(
                 mail=body.email,
                 company=body.company_name,
                 phone=body.phone,
                 firstname=body.first_name,
                 lastname=body.last_name,
-                service_name=service_name,
+                service_name=page_type,
             )
 
             if contact is not None:
@@ -283,7 +327,7 @@ def send_document(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=(
                 f"HubSpot APIの呼び出しに失敗しました"
-                + "\n処理: お問い合わせ"
+                + "\n処理: {page_type}"
                 + f"\n企業名: {body.company_name}"
                 + f"\n問い合わせした人: {body.last_name} {body.first_name}"
             ),
@@ -292,23 +336,22 @@ def send_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"お問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"{page_type}がありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
         if files and not isinstance(files, list):
             files = [files]
 
-        # 添付ファイルの準備
         attachments = []
         if files:
+            if not isinstance(files, list):
+                files = [files]
             for file in files:
                 file_content = file.file.read()
                 attachments.append({"data": file_content, "name": file.filename})
 
-
-        file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=["admin@chemican.com", "support@chemican.com"],
-            subject=f"お問い合わせ - {body.company_name}: {body.last_name} {body.first_name}様",
+            subject=f"{page_type} - {body.company_name}: {body.last_name} {body.first_name}様",
             files=[{"data": files, "name": files.filename}],
             mime_type="html",
             content=f"""
