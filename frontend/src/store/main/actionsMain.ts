@@ -570,8 +570,8 @@ export const actionsMain = {
     }
   },
   async actionRegenerateActivationMail(
-      context: MainContext,
-      payload: { email: string }
+    context: MainContext,
+    payload: { email: string }
   ) {
     const notificationActivating = {
       content: 'アカウント登録完了メールを送信しています。',
@@ -579,7 +579,7 @@ export const actionsMain = {
     };
     const notificationActivated = {
       content:
-          'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
+        'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
       showProgress: false,
     };
     try {
@@ -592,7 +592,7 @@ export const actionsMain = {
       commitAddNotification(context, {
         color: 'error',
         content:
-            '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
       });
     }
   },
@@ -1391,10 +1391,7 @@ export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
 export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
-    actionsMain.actionRegenerateActivationMail
-);
-export const dispatchResetCompanyUserPassword = dispatch(
-    actionsMain.actionResetCompanyUserPassword
+  actionsMain.actionRegenerateActivationMail
 );
 export const dispatchResetCompanyUserPassword = dispatch(
   actionsMain.actionResetCompanyUserPassword
