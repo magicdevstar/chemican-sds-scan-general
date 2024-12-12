@@ -121,7 +121,7 @@ export const actionResetCompanyUserPassword = async (
     );
     if (response.data) {
       commitAddNotification(context, {
-        content: 'Password reset request sent!',
+        content: 'パスワード再発行のメールを送信しました。',
         color: 'success',
       });
     }
