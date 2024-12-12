@@ -764,7 +764,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             created_at_start_date_utc = jst_to_utc(created_at_start_date, "%Y-%m-%d")
             query = query.filter(Sds.created_at >= created_at_start_date_utc)
         if created_at_end_date:
-            created_at_end_date_utc = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d") + datetime.timedelta(days=1)
+            created_at_end_date_utc = jst_to_utc(created_at_end_date, "%Y-%m-%d") + datetime.timedelta(days=1)
             query = query.filter(Sds.created_at < created_at_end_date_utc)
 
         if tag_id_list:
