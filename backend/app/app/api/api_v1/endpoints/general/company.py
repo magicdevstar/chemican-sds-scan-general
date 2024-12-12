@@ -1281,11 +1281,11 @@ async def update_sds(
         to_add = [product_code for product_code in body.product_codes if product_code.uuid not in existing_product_code_uuids]
         to_remove = [product_code for product_code in existing_product_codes if product_code.uuid not in new_product_code_uuid]
 
-        for item in to_add:
-            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
-
         for item in to_remove:
             crud.sds_product_code.delete(db, uuid=item.uuid)
+
+        for item in to_add:
+            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
 
         if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(
