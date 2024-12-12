@@ -31,7 +31,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from app.api.api_v1.endpoints.general.zendesk import submit_form
+from app.crud.zendesk import submit_form
 
 router = APIRouter()
 cloud_logger = CloudLogger()

@@ -21,8 +21,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
-from app.api.api_v1.endpoints.general.zendesk import SubmitInquiryFormBody, submit_form
-
+from app.crud.zendesk import SubmitInquiryFormBody, submit_form
 from app.utils.sanatizer import escape_html
 
 router = APIRouter()
