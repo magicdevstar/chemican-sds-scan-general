@@ -218,6 +218,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
             content="Bad Request",
         )
 
+## お問い合わせ　お見積もり用
 @router.post("/new/inquiry", response_model=schemas.Msg, status_code=201)
 def send_document(
     body: SubmitInquiryFormBody,
