@@ -94,18 +94,18 @@
             class="d-flex align-center justify-content-start mb-1"
           >
             <span class="body-2">ステータス : </span>&nbsp;&nbsp;
-            <v-chip
-              v-for="(statusId, index) in currentFilterParams.statusGroupId"
-              :key="`status-${index}`"
-              close
-              small
-              class="mr-2"
-              @click:close="
+            <StateChip
+              v-for="statusId in currentFilterParams.statusGroupId"
+              :key="statusId"
+              :value="
+                props.status.find((state) => state.value === statusId)?.value ||
+                statusId
+              "
+              :add-class="`${statusChipClass(statusId)} mr-2`"
+              @closeEvent="
                 handleDeleteFilterFromArrayParam('statusGroupId', statusId)
               "
-            >
-              {{ statusId }}
-            </v-chip>
+            />
           </div>
           <div
             v-if="currentFilterParams.uploadUsers.length"
@@ -126,20 +126,22 @@
             </v-chip>
           </div>
           <div
-            v-if="currentFilterParams.tagIds.length"
+            v-if="
+              currentFilterParams.tagIds.length &&
+              props.tags.some((tag) =>
+                currentFilterParams.tagIds.includes(tag.id)
+              )
+            "
             class="d-flex align-center justify-content-start mb-1"
           >
             <span class="body-2">タグ : </span>&nbsp;&nbsp;
-            <v-chip
+            <TagChip
               v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
-              close
-              small
-              class="mr-2"
-              @click:close="handleDeleteFilterFromArrayParam('tagIds', tagId)"
-            >
-              {{ getTagName(tagId) }}
-            </v-chip>
+              :tag="tags.find((tag) => tag.id === tagId) || props.tags[0]"
+              add-class="mr-2"
+              @closeEvent="handleDeleteFilterFromArrayParam('tagIds', tagId)"
+            />
           </div>
           <div
             v-if="currentFilterParams.departmentUuids.length"
@@ -188,18 +190,23 @@
 </template>
 
 <script lang="ts" setup>
+import StateChip from '@/components/StateChip.vue';
+import TagChip from '@/components/TagChip.vue';
 import {
   SdsesFilterParams,
   SdsesFilterParamsKeys,
   SdsesFilterParamsValue,
+  UseSdsFilter,
 } from '@/composables/useSdsFilter';
 import { Department } from '@/interfaces/model/general/department';
-import { TagResponse } from '@/interfaces/model/general/tag';
+import { Tag } from '@/interfaces/model/general/tag';
 import { User } from '@/interfaces/vuex/user';
+import { UnwrapRef } from 'vue';
 
 const props = defineProps<{
   uploadUsers: User[];
-  tags: TagResponse[];
+  tags: Tag[];
+  status: UnwrapRef<UseSdsFilter['statusOptions']>;
   departments: Department[];
   currentFilterParams: SdsesFilterParams;
   resetFilters;
@@ -240,8 +247,10 @@ const getUserName = (userId: string): string => {
   return `${user.last_name || 'Unknown'} ${user.first_name || ''}`;
 };
 
-const getTagName = (tagId: number) =>
-  props.tags.find((tag) => tag.id === tagId)?.name ?? '';
+const statusChipClass = (stateValue: string): string => {
+  const state = props.status.find((state) => state.value === stateValue);
+  return state ? `${state.state} mr-2` : 'mr-2';
+};
 
 const getDepartmentName = (departmentUuid: string) =>
   props.departments.find((department) => department.uuid === departmentUuid)

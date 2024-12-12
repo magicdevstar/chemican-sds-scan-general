@@ -200,11 +200,23 @@
           <TagChip
             v-for="tag in item.tags"
             :key="tag.id"
+            is-label
             :tag="tag"
             add-class="my-1 mx-1"
             @clickEvent="onClickTag(tag)"
           />
         </div>
+      </template>
+      <template #[`item.product_codes`]="{ item }">
+        <v-chip
+          v-for="e in item.product_codes"
+          :key="e.uuid"
+          label
+          small
+          class="my-1"
+        >
+          {{ e.product_code }}
+        </v-chip>
       </template>
       <template #[`item.actions`]="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
@@ -315,6 +327,7 @@ import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
+import { Department } from '@/interfaces/model/general/department';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -412,7 +425,7 @@ const props = defineProps({
     required: true,
   },
   onClickDepartment: {
-    type: Function as PropType<(department: string) => void>,
+    type: Function as PropType<(department: Department) => void>,
     required: true,
   },
   isChange: {
@@ -528,6 +541,14 @@ const headers = [
     value: 'tags',
     sortable: false,
     width: '60px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: '製品コード',
+    value: 'product_codes',
+    sortable: false,
+    width: '120px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },

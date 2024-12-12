@@ -43,6 +43,7 @@
         <SdsCurrentFilter
           v-if="hasFilterParams"
           :upload-users="uploadUsers"
+          :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
           :current-filter-params="currentFilterParams"
@@ -120,6 +121,7 @@
       :updated-at="activeSds.updated_at"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
+      :product-codes.sync="activeSds.product_codes"
       :note.sync="activeSds.note"
       :admin-note="activeSds.admin_note"
       :sds-section8-list.sync="activeSds.sds_section8_list"

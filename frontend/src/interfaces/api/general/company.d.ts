@@ -1,5 +1,6 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
@@ -245,6 +246,7 @@ export interface UpdateCompanySdsSdsRequestBody {
 export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
+  product_codes: ProductCode[];
   status_id: number;
   published_at: string | null;
   revised_at: string | null;

@@ -29,6 +29,7 @@ import {
   actionGetCompanyUser,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
+  actionResetCompanyUserPassword,
   actionUpdateCompanyUser,
 } from '@/store/main/actions/actionCompanyUser';
 import {
@@ -257,6 +258,7 @@ export const actionsMain = {
   actionGetCompanyUser,
   actionCreateCompanyUser,
   actionUpdateCompanyUser,
+  actionResetCompanyUserPassword,
   actionDeleteCompanyUser,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
@@ -536,8 +538,11 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+        content: `パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\n${
+          process.env.VUE_APP_ENV === 'staging'
+            ? 'https://stg.sdsocr.com/#/password-recovery'
+            : 'https://sdsocr.com/#/password-recovery'
+        }`,
       });
     }
   },
@@ -591,7 +596,6 @@ export const actionsMain = {
       });
     }
   },
-
   async actionGetCompanyWhitelistIp(
     context: MainContext,
     payload: {
@@ -1388,6 +1392,9 @@ export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
   actionsMain.actionRegenerateActivationMail
+);
+export const dispatchResetCompanyUserPassword = dispatch(
+  actionsMain.actionResetCompanyUserPassword
 );
 export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);

@@ -132,23 +132,30 @@
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
             <div class="form my-4">
               <v-form ref="form" v-model="isValidForm">
-                <v-autocomplete
-                  style="width: 308px"
-                  :rules="[]"
-                  :items="selectableDepartments"
-                  :value="selectedDepartments"
-                  label="担当部署"
-                  dense
-                  outlined
-                  item-text="name"
-                  item-value="uuid"
-                  multiple
-                  return-object
-                  clearable
-                  @input="selectedDepartments = $event"
-                ></v-autocomplete>
+                <SelectInTextField
+                  class="department-select"
+                  label="部署"
+                  text-field-placeholder="部署を検索"
+                  :select-list="
+                    convertAnyListToSelectList(
+                      selectableDepartments,
+                      'uuid',
+                      'name'
+                    )
+                  "
+                  :select-value="selectedDepartments.map((d) => d.uuid)"
+                  :current-filtered-items="
+                    convertAnyListToSelectList(
+                      selectedDepartments,
+                      'uuid',
+                      'name'
+                    )
+                  "
+                  @handleInput="updateDepartments($event)"
+                  @handleRemove="removeDepartment($event)"
+                />
               </v-form>
-              <div class="caution">
+              <div class="caution mt-8">
                 <p>SDSに登録できるのは、自分が所属している部署のみです。</p>
                 <p>
                   登録したい部署が選択できない場合は、ユーザーページから、自分が所属している部署を追加してください。
@@ -229,7 +236,7 @@
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_FILE_SIZE } from '@/lib/constant';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { convertAnyListToSelectList, pdfDisplayOptions } from '@/lib/formItem';
 import { SYMBOL_REGEX, patternExtractFileExtension } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
@@ -254,6 +261,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
 import PdfjsWorkerUrl from 'file-loader?esModule=false&name=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.min.js';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 
 const PdfjsWorker = () => {
   return new Worker(PdfjsWorkerUrl);
@@ -350,6 +358,19 @@ const removeTag = (tagId: number, fileName: string): void => {
     // filesの変更を検知させる
     files.value = [...files.value];
   }
+};
+
+const updateDepartments = (departmentIds: string[]): void => {
+  selectedDepartments.value = departmentIds.map((id) => ({
+    uuid: id,
+    name: selectableDepartments.value.find((d) => d.uuid === id)?.name || '',
+  }));
+};
+
+const removeDepartment = (departmentId: string): void => {
+  selectedDepartments.value = selectedDepartments.value.filter(
+    (d) => d.uuid !== departmentId
+  );
 };
 
 const pdpageScalefApp = computed((): string => {
@@ -586,6 +607,10 @@ onMounted((): void => {
 .form {
   display: flex;
   flex-wrap: wrap;
+}
+
+.department-select {
+  min-width: 280px;
 }
 
 .caution {
