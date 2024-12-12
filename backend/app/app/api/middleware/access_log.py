@@ -1,3 +1,4 @@
+import io
 import os
 import time
 from fastapi import FastAPI, Request, Response
@@ -8,6 +9,7 @@ from app.api.middleware.access_log_schema import schema
 import asyncio
 from gcloud.aio.pubsub import PubsubMessage, PublisherClient
 import aiohttp
+import fastavro
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
 import json 
@@ -33,12 +35,18 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
     def __init__(self, app):
         super().__init__(app)
 
+    def serialize_avro(self, record, schema): 
+        bytes_writer = io.BytesIO() 
+        fastavro.schemaless_writer(bytes_writer, schema, record) 
+        return bytes_writer.getvalue()
+
     async def dispatch(self, request: Request, call_next) -> Response:
         start_time = time.time()
         response: Response = await call_next(request)
 
-        body_bytes = await request.body()  # Get the body as bytes
-        body_text = body_bytes.decode('utf-8')  # Decode bytes to string if needed
+        # body_bytes = await request.body()  # Get the body as bytes
+        body_bytes = {}
+        # body_text = body_bytes.decode('utf-8')  # Decode bytes to string if needed
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
         request_size = request.headers.get("content-length", 0)
         response_size = response.headers.get("content-length", 0)
@@ -53,7 +61,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "method": request.method,
             "route": route,
             "path": request.url.path,
-            "body": body_text,
+            "body": None,
             "query": str(request.query_params),
             "status": response.status_code,
             "duration": process_time,
@@ -64,11 +72,14 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         logger.info(f"Log entry queued successfully for {log_entry}")
 
         if validate(log_entry, schema):
-            await queue.put(log_entry)
+            print('here')
+            # Serialize to Avro 
+            serialized_data = self.serialize_avro(log_entry, schema) 
+            await queue.put(serialized_data) 
+        
+            return response
         else:
             cloud_logger.log("error", "Log entry validation failed")
-
-        return response
 
 
 async def start_log_processing():
