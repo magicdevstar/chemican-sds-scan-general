@@ -3,7 +3,7 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from app.crud.zendesk import create_requester, Customer, upload_files, create_ticket
 from app.plugin.cloud_logger import CloudLogger
 from typing import Optional, List, Union
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN)
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
 import re
@@ -17,6 +17,8 @@ class SubmitInquiryFormBody(BaseModel):
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     email: EmailStr = Field(...)
     company_name: str = Field(..., min_length=1)
+    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    position: str = Field(..., pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
     subject: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = Field(None, min_length=1, max_length=2000)
@@ -34,6 +36,14 @@ class SubmitInquiryFormBody(BaseModel):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
+        return escape_html(value)
+
+    @field_validator("department")
+    def department_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("position")
+    def position_validator(cls, value):
         return escape_html(value)
 
     @field_validator("company_name")
@@ -82,6 +92,8 @@ async def submit_form(
             subject=form_data.subject,
             description=form_data.description,
             phone=form_data.phone,
+            department=form_data.department,
+            position=form_data.position,
             priority="normal",
             file_uploads=file_ids,
             requester_id=user.id,

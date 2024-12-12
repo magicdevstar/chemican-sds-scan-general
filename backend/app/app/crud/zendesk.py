@@ -127,6 +127,8 @@ def create_ticket(
     subject: str,
     description: str,
     phone: Optional[str] = None,
+    department: Optional[str] = None,
+    position: Optional[str] = None,
     priority: str = "normal",
     file_uploads: Optional[List[str]] = None,
     requester_id: Optional[int] = None,
@@ -151,6 +153,8 @@ def create_ticket(
             f"Email: {email}\n"
             f"Company Name: {company_name or 'なし'}\n"
             + (f"Phone: {phone}\n" if phone else "")
+            + (f"Department: {department}\n" if department else "")
+            + (f"Position: {position}\n" if position else "")
             + f"Description: {description}\n"
         )
 
