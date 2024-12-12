@@ -118,9 +118,7 @@ export const useUserComposable = () => {
     }
   };
 
-  const resetCompanyUserPassword = async (
-      userId: string
-  ): Promise<void> => {
+  const resetCompanyUserPassword = async (userId: string): Promise<void> => {
     await dispatchResetCompanyUserPassword(store, {
       companyId: readCompany(store)['uuid'],
       userId: userId,

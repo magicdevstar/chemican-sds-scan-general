@@ -401,51 +401,65 @@ export const actionsMain = {
     router.push({ name: 'login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
-    if (payload.response?.status === 401) {
-      commitAddNotification(context, {
-        content: 'トークンの有効期限が切れました再度ログインしてください。',
-        color: 'error',
-      });
-      await dispatchLogOut(context);
-    } else if (payload.response?.status === 403) {
-      commitAddNotification(context, {
-        content: '権限がありません。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 400) {
-      let errorMessage = '';
+    const errorStatus = payload.response?.status || payload.status;
+    const errorDetail = payload.response?.data.detail || '';
 
-      if (payload.config?.method === 'get') {
-        errorMessage = 'データ取得エラーです。';
-      } else {
-        errorMessage = '入力内容に誤りがあります。';
+    switch (errorStatus) {
+      case 401: {
+        commitAddNotification(context, {
+          content: 'トークンの有効期限が切れました再度ログインしてください。',
+          color: 'error',
+        });
+        await dispatchLogOut(context);
+        break;
       }
+      case 403: {
+        commitAddNotification(context, {
+          content: errorDetail ? errorDetail : '権限がありません。',
+          color: 'error',
+        });
+        break;
+      }
+      case 400: {
+        const errorType =
+          payload.config?.method === 'get'
+            ? 'データ取得エラーです。'
+            : '入力内容に誤りがあります。';
 
-      commitAddNotification(context, {
-        content: errorMessage + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 404) {
-      commitAddNotification(context, {
-        content:
-          'リソースが見つかりませんでした。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 415) {
-      commitAddNotification(context, {
-        content: 'ファイル形式が不正です。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 500) {
-      commitAddNotification(context, {
-        content: 'サーバーエラーです。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else {
-      commitAddNotification(context, {
-        content: '不明なエラーです。' + payload.response?.data.detail,
-        color: 'error',
-      });
+        commitAddNotification(context, {
+          content: errorType + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 404: {
+        commitAddNotification(context, {
+          content: 'リソースが見つかりませんでした。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 415: {
+        commitAddNotification(context, {
+          content: 'ファイル形式が不正です。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 500: {
+        commitAddNotification(context, {
+          content: 'サーバーエラーです。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      default: {
+        commitAddNotification(context, {
+          content: '不明なエラーです。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
     }
   },
   actionRouteLoggedIn() {
@@ -524,8 +538,11 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+        content: `パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\n${
+          process.env.VUE_APP_ENV === 'staging'
+            ? 'https://stg.sdsocr.com/#/password-recovery'
+            : 'https://sdsocr.com/#/password-recovery'
+        }`,
       });
     }
   },
@@ -548,7 +565,7 @@ export const actionsMain = {
       commitAddNotification(context, {
         color: 'error',
         content:
-          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+          'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
       });
     }
   },
@@ -1378,6 +1395,9 @@ export const dispatchRegenerateActivationMail = dispatch(
 );
 export const dispatchResetCompanyUserPassword = dispatch(
     actionsMain.actionResetCompanyUserPassword
+);
+export const dispatchResetCompanyUserPassword = dispatch(
+  actionsMain.actionResetCompanyUserPassword
 );
 export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);

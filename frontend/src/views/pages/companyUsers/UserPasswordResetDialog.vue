@@ -1,22 +1,22 @@
 <template>
   <v-dialog
-      v-model="localValue"
-      width="500"
-      :retain-focus="false"
-      :persistent="isLoading"
-      @click:outside="closeDialog"
-      @keydown.esc="closeDialog"
+    v-model="localValue"
+    width="500"
+    :retain-focus="false"
+    :persistent="isLoading"
+    @click:outside="closeDialog"
+    @keydown.esc="closeDialog"
   >
     <BaseFormCard header="パスワードの再発行">
       <template #content>
         <v-card-text class="mt-6">
           <v-form ref="formRef" v-model="isValidForm">
             <v-text-field
-                v-model="email"
-                label="メールアドレス"
-                readonly
-                outlined
-                dense
+              v-model="email"
+              label="メールアドレス"
+              readonly
+              outlined
+              dense
             />
           </v-form>
         </v-card-text>
@@ -26,18 +26,18 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
-              color="cancel"
-              text
-              :loading="isLoading"
-              @click="handleCancelClick"
+            color="cancel"
+            text
+            :loading="isLoading"
+            @click="handleCancelClick"
           >
             キャンセル
           </v-btn>
           <v-btn
-              color="primary"
-              text
-              :loading="isLoading"
-              @click="handleResetClick"
+            color="primary"
+            text
+            :loading="isLoading"
+            @click="handleResetClick"
           >
             パスワードを再発行
           </v-btn>
@@ -99,17 +99,17 @@ const handleCancelClick = () => {
 };
 
 watch(
-    () => props.value,
-    (newValue) => {
-      localValue.value = newValue;
-    }
+  () => props.value,
+  (newValue) => {
+    localValue.value = newValue;
+  }
 );
 
 watch(
-    () => props.userEmail,
-    (newValue) => {
-      email.value = newValue;
-    }
+  () => props.userEmail,
+  (newValue) => {
+    email.value = newValue;
+  }
 );
 </script>
 

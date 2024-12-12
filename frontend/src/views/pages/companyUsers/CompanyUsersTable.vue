@@ -152,12 +152,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { DateTime } from 'luxon';
-
-import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
+import { formatToDate } from '@/utils/datetime';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
@@ -188,21 +185,8 @@ const isUserSendActivationDialogVisible = ref(false);
 const isPasswordResetDialogVisible = ref(false);
 const targetUser = ref<User | null>(null);
 
-const { deleteCompanyUser, regenerateActivationMail } = useUserComposable();
+const { deleteCompanyUser } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
-const formatDate = (dateTime: string): string => {
-  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
-};
-
-const isMyAccount = (email: string): boolean => {
-  const myEmail = readUserProfile(store)['email'];
-  return myEmail == email;
-};
-
-const sendActivationMail = async (email: string) => {
-  await regenerateActivationMail({ email });
-};
 
 const deleteUser = async (email: string) => {
   await deleteCompanyUser(email);
@@ -217,8 +201,8 @@ const showSendActivationDialog = (user: User) => {
   if (!hasPermission(P.USER_INVITE)) {
     return;
   }
-  isUserSendActivationDialogVisible.value = true;
   targetUser.value = { ...user };
+  isPasswordResetDialogVisible.value = true;
 };
 
 const showPasswordResetDialog = (user: User) => {
@@ -252,6 +236,11 @@ const showUserUpdateDialog = (user: User) => {
   }
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
+};
+
+// Function to check if any action buttons should be shown
+const canShowActions = () => {
+  return hasPermission(P.USER_EDIT) || hasPermission(P.USER_DELETE);
 };
 </script>
 

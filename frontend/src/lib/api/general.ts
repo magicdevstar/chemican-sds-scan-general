@@ -159,11 +159,16 @@ export const generalApi = {
     );
   },
 
-  async resetCompanyUserPassword(token: string, companyId: string, userId: string) {
+  async resetCompanyUserPassword(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
     return axios.post(
-        `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/reset-password`,
-        null,
-        authHeaders(token));
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/reset-password`,
+      null,
+      authHeaders(token)
+    );
   },
 
   async getMe(token: string) {

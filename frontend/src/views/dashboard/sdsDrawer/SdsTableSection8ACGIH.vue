@@ -285,7 +285,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { onMounted, PropType, ref, reactive } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -411,11 +411,11 @@ const editACGIH = () => {
 
 const deleteACGIHData = (): void => {
   const data = props.acgihs;
-  data[section8ACGIHIndex.value].deleted_at = DateTime.local().toString();
+  data[section8ACGIHIndex.value].deleted_at = now().toString();
   data[section8ACGIHIndex.value].material_list.forEach((material) => {
-    material.deleted_at = DateTime.local().toString();
+    material.deleted_at = now().toString();
     material.cas_list.forEach((cas) => {
-      cas.deleted_at = DateTime.local().toString();
+      cas.deleted_at = now().toString();
     });
   });
 
