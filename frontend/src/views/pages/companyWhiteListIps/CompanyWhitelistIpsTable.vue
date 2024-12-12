@@ -27,7 +27,10 @@
                     ...tooltipActivator.attrs,
                   }"
                   v-on="{ ...tooltipActivator.on }"
-                  @click.stop="dialog = true; deleteTarget = whitelistIp.ipAddress;"
+                  @click.stop="
+                    dialog = true;
+                    deleteTarget = whitelistIp.ipAddress;
+                  "
                 >
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
@@ -49,11 +52,7 @@
         <v-divider></v-divider>
 
         <v-card-actions>
-          <v-btn
-            color="error"
-            text
-            @click="deleteCompanyWhitelistIp()"
-          >
+          <v-btn color="error" text @click="deleteCompanyWhitelistIp()">
             削除する
           </v-btn>
           <v-spacer></v-spacer>
@@ -64,7 +63,6 @@
       </v-card>
     </v-dialog>
   </div>
-
 </template>
 
 <script setup lang="ts">
