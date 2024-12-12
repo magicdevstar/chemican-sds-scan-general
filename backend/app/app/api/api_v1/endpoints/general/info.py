@@ -1,6 +1,6 @@
 import os
 import re
-from typing import Any
+from typing import Any, Optional, List, Union
 
 import requests
 from app import schemas
@@ -16,11 +16,12 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
+from app.api.api_v1.endpoints.general.zendesk import SubmitInquiryFormBody
 
 from app.utils.sanatizer import escape_html
 
@@ -217,6 +218,119 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
             content="Bad Request",
         )
 
+@router.post("/new/inquiry", response_model=schemas.Msg, status_code=201)
+def send_document(
+    body: SubmitInquiryFormBody,
+    files: Optional[Union[UploadFile, List[UploadFile]]] = None,
+) -> Any:
+    hubspot_url = "Error：詳細を確認してください"
+    # HubSpot関連処理（業務エラーにしない）
+    try:
+        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
+        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+            return JSONResponse(
+                status_code=400,
+                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+            )
+
+        contact = api_search_contact_by_email(body.email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+
+            properties = {}
+            hs_department = contact.results[0].properties.get("busyo")
+            hs_position = contact.results[0].properties.get("jobtitle")
+
+            if hs_department is None or hs_department == "":
+                properties["busyo"] = body.department
+            if hs_position is None or hs_position == "":
+                properties["jobtitle"] = body.position
+            if properties:
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties
+                )
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            service_name = "お問い合わせ"
+            contact = create_new_contact(
+                mail=body.email,
+                company=body.company_name,
+                phone=body.phone,
+                firstname=body.first_name,
+                lastname=body.last_name,
+                service_name=service_name,
+            )
+
+            if contact is not None:
+                contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="PAPER"
+                    )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+    except:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=(
+                f"HubSpot APIの呼び出しに失敗しました"
+                + "\n処理: お問い合わせ"
+                + f"\n企業名: {body.company_name}"
+                + f"\n問い合わせした人: {body.last_name} {body.first_name}"
+            ),
+        )
+
+    try:
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=f"お問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
+        )
+        if files and not isinstance(files, list):
+            files = [files]
+
+        # 添付ファイルの準備
+        attachments = []
+        if files:
+            for file in files:
+                file_content = file.file.read()
+                attachments.append({"data": file_content, "name": file.filename})
+
+
+        file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
+        send_email(
+            toList=["admin@chemican.com", "support@chemican.com"],
+            subject=f"お問い合わせ - {body.company_name}: {body.last_name} {body.first_name}様",
+            files=[{"data": files, "name": files.filename}],
+            mime_type="html",
+            content=f"""
+- Name: {body.last_name} {body.first_name}<br>
+- Company: {body.company_name}<br>
+- Email: {body.email}<br>
+- Department: {body.department or 'なし'}<br>
+- Position: {body.position or 'なし'}<br>
+- Phone: {body.phone or 'なし'}<br>
+- Subject: {body.subject or 'なし'}<br>
+- Description: {body.description or 'なし'}<br>
+    """,
+)
+
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 ## TODO 利用箇所がないため削除する
 @router.post("/en/inquiry", response_model=schemas.Msg, status_code=201)

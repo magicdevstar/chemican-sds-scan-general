@@ -1,27 +1,55 @@
 from fastapi import APIRouter, UploadFile, HTTPException, Form
-from pydantic import BaseModel, EmailStr, Field
-from zenpy.lib.api_objects import Organization, Ticket
-from app.libs.zendesk import get_zenpy_client
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from app.crud.zendesk import create_requester, Customer, upload_files, create_ticket
 from app.plugin.cloud_logger import CloudLogger
 from typing import Optional, List, Union
-import requests
-from app.core.config import settings
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN)
+from app.utils.regex import disallow_characters
+from app.utils.sanatizer import escape_html
+import re
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
+class SubmitInquiryFormBody(BaseModel):
+    first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    email: EmailStr = Field(...)
+    company_name: str = Field(..., min_length=1)
+    phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
+    subject: Optional[str] = Field(None, min_length=1, max_length=100)
+    description: Optional[str] = Field(None, min_length=1, max_length=2000)
+
+    @field_validator("first_name")
+    def first_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("last_name")
+    def last_name_validator(cls, value):
+        return escape_html(value)
+
+    @field_validator("email")
+    def email_validator(cls, value):
+        regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
+        if not regex.match(value):
+            raise ValueError("invalid email")
+        return escape_html(value)
+
+    @field_validator("company_name")
+    def company_name_validator(cls, value):
+        disallow_words = ["-", "ー", "なし", "個人"]
+        if value in disallow_words:
+            raise ValueError("company_name is invalid")
+        return escape_html(value)
+
+    @field_validator("phone")
+    def phone_validator(cls, value):
+        return escape_html(value)
 
 @router.post("/submit-form", response_model=dict)
 async def submit_form(
-    first_name: str = Form(..., min_length=1),
-    last_name: str = Form(..., min_length=1),
-    email: EmailStr = Form(...),
-    phone: Optional[str] = Form(None),
-    company_name: Optional[str] = Form(None),
-    subject: str = Form(..., min_length=1),
-    description: str = Form(..., min_length=1),
+    form_data: SubmitInquiryFormBody,
     files: Optional[Union[UploadFile, List[UploadFile]]] = None,
 ):
     """
@@ -34,10 +62,10 @@ async def submit_form(
 
         # 顧客情報を作成
         customer = Customer(
-            name=f"{first_name} {last_name}",
-            email=email,
-            phone=phone,
-            company_name=company_name,
+            name=f"{form_data.first_name} {form_data.last_name}",
+            email=form_data.email,
+            phone=form_data.phone,
+            company_name=form_data.company_name,
         )
 
         # 顧客を検索または作成
@@ -49,15 +77,15 @@ async def submit_form(
 
         # チケットを作成
         ticket_data = create_ticket(
-            name=f"{first_name} {last_name}",
-            email=email,
-            subject=subject,
-            description=description,
-            phone=phone,
+            name=f"{form_data.first_name} {form_data.last_name}",
+            email=form_data.email,
+            subject=form_data.subject,
+            description=form_data.description,
+            phone=form_data.phone,
             priority="normal",
             file_uploads=file_ids,
             requester_id=user.id,
-            company_name=company_name,
+            company_name=form_data.company_name,
         )
 
         return {
