@@ -1,38 +1,91 @@
-from libs.zendesk import get_zenpy_client
+from app.libs.zendesk import get_zenpy_client
 from fastapi import HTTPException, UploadFile
 import requests
-from typing import List, Optional, Tuple
+from typing import List, Optional
 from app.core.config import settings
 from zenpy.lib.exception import APIException
-from zenpy.lib.api_objects import Ticket
+from zenpy.lib.api_objects import Ticket, Organization, User, Comment
 
-def create_requester(name: str, email: str):
-    """問い合わせ者（リクエスタ）を検索または作成"""
-    zenpy_client = get_zenpy_client()
+
+zenpy_client = get_zenpy_client()
+
+class Customer:
+    def __init__(self, name: str, email: str, phone: Optional[str] = None, company_name: Optional[str] = None):
+        if not email:
+            raise ValueError("Email is required for a Customer.")
+        self.name = name
+        self.email = email
+        self.phone = phone
+        self.company_name = company_name
+        self.organization_id = None
+
+def create_requester(customer: Customer) -> User:
+    """
+    顧客（Customer）を検索または作成する処理。
+    必要に応じて、組織も検索・作成する。
+    """
 
     try:
-        # ユーザーを検索
-        users = zenpy_client.search(type="user", email=email)
-        if users:
-            return users[0]  # 最初の結果を返す
+        print(f"Searching for user with email: {customer.email}")
 
-        # ユーザーが見つからない場合、新規作成
-        new_user = zenpy_client.users.create({"name": name, "email": email})
-        return new_user
+        # ユーザーを検索 (email が最も重要)
+        users = zenpy_client.search(type="user", email=customer.email)
+        user = next(iter(users), None)
 
-    except APIException as e:
-        raise HTTPException(status_code=500, detail=f"リクエスタ作成に失敗しました: {e.response.json() if e.response else str(e)}")
+        if user:
+            print(f"User found: {user.id} (Name: {user.name})")
+
+            # 既存ユーザーが見つかった場合、そのまま返す
+            return user
+
+        # ユーザーが見つからなければ組織の処理を開始
+        organization_id = None
+        if customer.company_name:
+            # 組織を検索または作成
+            print(f"Searching for organization with name: {customer.company_name}")
+
+            organizations = zenpy_client.search(type="organization", name=customer.company_name)
+            organization = next(iter(organizations), None)
+            if not organization:
+                # 組織が見つからない場合は新規作成
+                print(f"No organization found, creating new one: {customer.company_name}")
+                organization_data = Organization(name=customer.company_name)
+                organization = zenpy_client.organizations.create(organization_data)
+            organization_id = organization.id
+
+        # 新規ユーザーを作成
+        print(f"Creating new user for email: {customer.email}")
+
+        user_data = {
+            "name": customer.name,
+            "email": customer.email,
+        }
+        if customer.phone:
+            user_data["phone"] = customer.phone
+        if organization_id:
+            user_data["organization_id"] = organization_id
+
+        return zenpy_client.users.create(user_data)
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"リクエスタの作成中にエラーが発生しました: {str(e)}",
+        )
 
 def upload_files(files: Optional[List[UploadFile]]) -> List[str]:
     """Zendeskにファイルをアップロードし、トークンを返す"""
     if not files:
+        print("No files to upload.")
+
         return []
 
-    zenpy_client = get_zenpy_client()
     file_ids = []
 
     for file in files:
         try:
+            print(f"Uploading file: {file.filename}")
+
             # ファイルアップロード用のリクエストを直接送信
             url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file.filename}"
             auth = (f"{settings.ZENDESK_EMAIL}/token", settings.ZENDESK_API_TOKEN)
@@ -47,14 +100,21 @@ def upload_files(files: Optional[List[UploadFile]]) -> List[str]:
             if response.status_code == 201:
                 upload_token = response.json()["upload"]["token"]
                 file_ids.append(upload_token)
+                print(f"File uploaded successfully: {file.filename}, Token: {upload_token}")
+
             else:
+                print(f"Failed to upload file {file.filename}: {response.text}")
+
                 raise HTTPException(
                     status_code=response.status_code,
                     detail=f"ファイル {file.filename} のアップロードに失敗しました: {response.text}",
                 )
 
         except requests.RequestException as e:
+            print(f"Error during file upload for {file.filename}: {str(e)}")
+
             raise HTTPException(status_code=500, detail=f"ファイルアップロード中にエラーが発生しました: {str(e)}")
+    print(f"All files uploaded successfully. Tokens: {file_ids}")
 
     return file_ids
 
@@ -65,28 +125,45 @@ def create_ticket(
     subject: str,
     description: str,
     priority: str = "normal",
-    file_uploads: Optional[List[UploadFile]] = None,
+    file_uploads: Optional[List[str]] = None,
+    requester_id: Optional[int] = None,
+    company_name: Optional[str] = None,
+    files: Optional[List[UploadFile]] = None,
 ) -> dict:
     """Zendeskチケットを作成"""
-    zenpy_client = get_zenpy_client()
 
     try:
-        # リクエスタを取得または作成
-        requester = create_requester(name=name, email=email)
-
-        # ファイルをアップロードしてIDを取得
-        file_ids = upload_files(file_uploads)
-
         # チケットデータの作成
         ticket = Ticket(
             subject=subject,
             description=description,
             priority=priority,
-            requester_id=requester.id,
+        )
+        # リクエスタを設定
+        if requester_id:
+            ticket.requester_id = requester_id
+
+        # full_descriptionにすべての情報を集約
+        comment_body = (
+            f"First Name: {name.split()[0]}\n"
+            f"Last Name: {' '.join(name.split()[1:])}\n"
+            f"Email: {email}\n"
+            f"Company Name: {company_name or 'なし'}\n"
+            f"Priority: {priority}\n"
+            f"Description: {description}\n"
         )
 
-        if file_ids:
-            ticket.uploads = file_ids
+        comment = Comment(
+            body=comment_body,
+            public=False
+        )
+
+        # ファイルアップロードトークンを設定
+        if file_uploads:
+            comment.uploads = file_uploads
+
+        # コメントをチケットに追加
+        ticket.comment = comment
 
         # チケットを作成
         ticket_audit = zenpy_client.tickets.create(ticket)
