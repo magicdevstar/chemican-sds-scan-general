@@ -97,7 +97,7 @@ const { tags, getCompanyTag } = useTagComposable();
 
 const filteredTags = computed(() => {
   const searchedTags = defaultTags.value.filter((tag) =>
-    tag.name.includes(searchKeyword.value.toLowerCase())
+    tag.name.toLowerCase().includes(searchKeyword.value.toLowerCase())
   );
   return searchKeyword.value.length ? searchedTags : defaultTags.value;
 });
