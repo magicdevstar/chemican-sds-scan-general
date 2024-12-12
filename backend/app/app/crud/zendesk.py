@@ -65,7 +65,9 @@ def create_requester(customer: Customer) -> User:
         if organization_id:
             user_data["organization_id"] = organization_id
 
-        return zenpy_client.users.create(user_data)
+        user_object = User(**user_data)
+
+        return zenpy_client.users.create(user_object)
 
     except Exception as e:
         raise HTTPException(
@@ -124,11 +126,11 @@ def create_ticket(
     email: str,
     subject: str,
     description: str,
+    phone: Optional[str] = None,
     priority: str = "normal",
     file_uploads: Optional[List[str]] = None,
     requester_id: Optional[int] = None,
     company_name: Optional[str] = None,
-    files: Optional[List[UploadFile]] = None,
 ) -> dict:
     """Zendeskチケットを作成"""
 
@@ -145,12 +147,11 @@ def create_ticket(
 
         # full_descriptionにすべての情報を集約
         comment_body = (
-            f"First Name: {name.split()[0]}\n"
-            f"Last Name: {' '.join(name.split()[1:])}\n"
+            f"Name: {name}\n"
             f"Email: {email}\n"
             f"Company Name: {company_name or 'なし'}\n"
-            f"Priority: {priority}\n"
-            f"Description: {description}\n"
+            + (f"Phone: {phone}\n" if phone else "")
+            + f"Description: {description}\n"
         )
 
         comment = Comment(

@@ -18,6 +18,7 @@ async def submit_form(
     first_name: str = Form(..., min_length=1),
     last_name: str = Form(..., min_length=1),
     email: EmailStr = Form(...),
+    phone: Optional[str] = Form(None),
     company_name: Optional[str] = Form(None),
     subject: str = Form(..., min_length=1),
     description: str = Form(..., min_length=1),
@@ -35,7 +36,7 @@ async def submit_form(
         customer = Customer(
             name=f"{first_name} {last_name}",
             email=email,
-            phone=None,  # 必要に応じてフォームで受け取る
+            phone=phone,
             company_name=company_name,
         )
 
@@ -52,11 +53,11 @@ async def submit_form(
             email=email,
             subject=subject,
             description=description,
+            phone=phone,
             priority="normal",
             file_uploads=file_ids,
             requester_id=user.id,
             company_name=company_name,
-            files=files,
         )
 
         return {
