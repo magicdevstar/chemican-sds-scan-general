@@ -96,3 +96,8 @@ class Sds(BaseModel):
     )
     tags = relationship('Tag', secondary='sds_tag', back_populates='sds')
 
+    product_codes = relationship(
+        "SdsProductCode",
+        primaryjoin="and_(Sds.uuid==SdsProductCode.sds_id)",
+        lazy='joined'
+    )   

@@ -1181,6 +1181,7 @@ class UpdateSdsBody(BaseModel):
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
+    product_codes: List[schemas.sds_product_code.SdsProductCode] = Field(default=[])
     status_id: int = Field(default=0)
     published_at: Optional[datetime.date] = Field(default=None)
     revised_at: Optional[datetime.date] = Field(default=None)
@@ -1272,6 +1273,20 @@ async def update_sds(
         ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
 
+        existing_product_codes = crud.sds_product_code.get_by_sds_id(db, sds_id=sds_id)
+        existing_product_code_uuids = {product_code.uuid for product_code in existing_product_codes}
+
+        new_product_code_uuid = {product_code.uuid for product_code in body.product_codes}
+
+        to_add = [product_code for product_code in body.product_codes if product_code.uuid not in existing_product_code_uuids]
+        to_remove = [product_code for product_code in existing_product_codes if product_code.uuid not in new_product_code_uuid]
+
+        for item in to_add:
+            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+
+        for item in to_remove:
+            crud.sds_product_code.delete(db, uuid=item.uuid)
+
         if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(
                 db=db,
@@ -1301,7 +1316,7 @@ async def update_sds(
                 admin_note=prev_sds.admin_note,
                 sds_section8_list=[],
                 sds_section14=schemas.SdsSection14Update(
-                    id=prev_sds.sds_section14.id,
+                    id=body.sds_section14.id,
                     sds_id=sds_id,
                     un_number=body.sds_section14.un_number,
                 ),
