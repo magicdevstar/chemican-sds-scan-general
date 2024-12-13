@@ -27,12 +27,7 @@ class UpdateUserMeBody(BaseModel):
     position: Optional[str] = Field(None, pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
     is_subscribe: Optional[bool] = Field(None)
-    is_tfa: Optional[bool] = Field(None)
-    is_authenticator: Optional[bool] = Field(None)
-    is_sms: Optional[bool] = Field(None)
-    is_email: Optional[bool] = Field(None)
     tfa_phone_number: Optional[str] = Field(default=None, pattern=PHONE_NUMBER_PATTERN)
-    tfa_secret: Optional[str] = Field(default=None)
 
     @field_validator("email")
     def email_validator(cls, value):
