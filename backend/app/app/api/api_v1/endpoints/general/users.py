@@ -75,26 +75,10 @@ def update_user_me(
     """
     try:
         # Prepare data for update, ignoring None values automatically
-        update_data = {
-            "first_name": body.first_name,
-            "last_name": body.last_name,
-            "middle_name": body.middle_name,
-            "email": body.email,
-            "position": body.position,
-            "phone": body.phone,
-            "is_subscribe": body.is_subscribe,
-            "is_tfa": body.is_tfa,
-            "is_authenticator": body.is_authenticator,
-            "is_sms": body.is_sms,
-            "is_email": body.is_email,
-            "tfa_phone_number": body.tfa_phone_number,
-            "tfa_secret": body.tfa_secret,
-        }
-        # Filter out keys with None values to avoid redundant updates
-        update_data = {k: v for k, v in update_data.items() if v is not None}
+        update_data = body.dict(exclude_unset=True)
 
         # Check for unique constraint violation on tfa_phone_number
-        if "tfa_phone_number" in update_data:
+        if "tfa_phone_number" in update_data and update_data["tfa_phone_number"] is not None:
             existing_user = (
                 db.query(models.User)
                 .filter(models.User.tfa_phone_number == update_data["tfa_phone_number"])

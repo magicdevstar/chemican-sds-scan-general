@@ -61,7 +61,7 @@ def login_access_token(
             })
         elif not user.is_active:
             return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
-        elif user.is_tfa:
+        elif user.tfa_phone_number:
             # Generate a JwT token containing the user's UUID.
             tfa_token = generate_jwt_token(
                 uuid=user.uuid,
@@ -70,8 +70,6 @@ def login_access_token(
             )
             return {
                 "is_tfa": True,
-                "is_sms": user.is_sms,
-                "is_authenticator": user.is_authenticator,
                 "tfa_phone_number": user.tfa_phone_number,
                 "tfa_token": tfa_token,
             }

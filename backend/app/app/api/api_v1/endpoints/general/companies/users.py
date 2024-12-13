@@ -58,9 +58,7 @@ def get_company_users(
         res = crud.company.get_company_users(db=db, company_id=company_id)
         if not has_user_read_2fa_info_permission:
             for user in res:
-                del user.tfa_secret
                 del user.tfa_phone_number
-                del user.is_tfa
 
         return res
 
