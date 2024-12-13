@@ -57,13 +57,7 @@ class UserResponse(UserBase):
     role: Optional[RoleResponse] = None
     is_active: bool
     is_subscribe: bool
-<<<<<<< HEAD
     tfa_phone_number: Optional[str] = Field(default=None)
-=======
-    is_authenticator: bool
-    is_sms: bool
-    is_email: bool
->>>>>>> parent of 93ed78b5 (add is_tfa and tfa_secret to user model and schema)
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
