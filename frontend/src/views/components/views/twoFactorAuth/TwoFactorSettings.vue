@@ -46,7 +46,7 @@ import { useUserComposable } from '@/composables/useUser';
 
 const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
-const isSmsAuthEnabled = ref(user.is_sms);
+const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
 const title = ref('no');
 const currentType = ref('');
 
@@ -81,7 +81,7 @@ const handleConfirmation = (): void => {
       moveToNext();
     } else {
       updateCurrentUser2Fa({
-        patch: { is_sms: false, is_tfa: false, tfa_phone_number: '' },
+        patch: { tfa_phone_number: null },
         noNotification: false,
       });
       isOpenDialog.value = false;

@@ -143,13 +143,9 @@ export const actionsMain = {
         payload.password
       );
       // Check if 2FA is required.
-      if (!response.data.access_token && response.data.is_tfa) {
-        if (
-          !response.data.is_sms ||
-          !response.data.tfa_phone_number ||
-          !response.data.tfa_token
-        ) {
-          // Currently only SMS is supported, so the phone number and token must be present.
+      if (!response.data.access_token) {
+        if (!response.data.tfa_phone_number) {
+          // Currently only SMS is supported, so the phone number must be present.
           await dispatchRouteLogOut(context, {
             messageText:
               'エラーが発生しました。エラーが解決しない場合は、サポートにご連絡ください。',
@@ -341,8 +337,7 @@ export const actionsMain = {
           role_id: response.data.role_id,
           role: response.data.role,
           created_at: response.data.created_at,
-          is_tfa: response.data.is_tfa,
-          is_sms: response.data.is_sms,
+          tfa_phone_number: response.data.tfa_phone_number,
         });
       }
     } catch (error) {
@@ -382,8 +377,7 @@ export const actionsMain = {
         role_id: response.data.role_id,
         role: response.data.role,
         created_at: response.data.created_at,
-        is_tfa: response.data.is_tfa,
-        is_sms: response.data.is_sms,
+        tfa_phone_number: response.data.tfa_phone_number,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -405,9 +399,6 @@ export const actionsMain = {
     payload: {
       noNotification?: boolean;
       patch: {
-        is_tfa: boolean;
-        is_sms: boolean;
-        is_authenticator: boolean;
         tfa_phone_number: string;
       };
     }
@@ -460,8 +451,7 @@ export const actionsMain = {
             role_id: response.data.role_id,
             role: response.data.role,
             created_at: response.data.created_at,
-            is_tfa: response.data.is_tfa,
-            is_sms: response.data.is_sms,
+            tfa_phone_number: response.data.tfa_phone_number,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',

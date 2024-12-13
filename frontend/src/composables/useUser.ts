@@ -59,8 +59,7 @@ export const useUserComposable = () => {
             created_at: x.created_at,
             is_active: x.is_active,
             is_subscribe: x.is_subscribe,
-            is_tfa: x.is_tfa,
-            is_sms: x.is_sms,
+            tfa_phone_number: x.tfa_phone_number,
           };
         })
       );
@@ -130,9 +129,6 @@ export const useUserComposable = () => {
 
   const updateCurrentUser2Fa = async (data: {
     patch: {
-      is_tfa: boolean;
-      is_sms: boolean;
-      is_authenticator: boolean;
       tfa_phone_number: string;
     };
     noNotification?: boolean;
@@ -141,9 +137,6 @@ export const useUserComposable = () => {
     await dispatchUpdateCurrentUser2Fa(store, {
       noNotification: data.noNotification,
       patch: {
-        is_tfa: data.patch.is_tfa,
-        is_sms: data.patch.is_sms,
-        is_authenticator: data.patch.is_authenticator,
         tfa_phone_number: data.patch.tfa_phone_number,
       },
     });

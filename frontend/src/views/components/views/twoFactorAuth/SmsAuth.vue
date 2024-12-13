@@ -267,8 +267,6 @@ const verifyPhoneNumber = () => {
       await updateCurrentUser2Fa({
         noNotification: true,
         patch: {
-          is_tfa: true,
-          is_sms: true,
           tfa_phone_number: solvedPhoneNumber,
         },
       });

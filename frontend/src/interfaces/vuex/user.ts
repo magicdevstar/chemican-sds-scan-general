@@ -16,7 +16,5 @@ export interface User {
   role_id: number;
   role: Role;
   created_at: string | null;
-  is_tfa?: boolean;
-  is_sms?: boolean;
   tfa_phone_number?: string | null;
 }

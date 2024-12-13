@@ -113,9 +113,6 @@ export type UpdateCompanyUserRequestBody = {
 };
 
 export type UpdateMe2FaRequestBody = {
-  is_tfa?: boolean;
-  is_authenticator?: boolean;
-  is_sms?: boolean;
   tfa_phone_number?: string;
 };
 
