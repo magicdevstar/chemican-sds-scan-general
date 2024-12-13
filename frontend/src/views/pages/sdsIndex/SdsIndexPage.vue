@@ -864,11 +864,6 @@ export default defineComponent({
       isLoading.value = true;
 
       try {
-        const uuid = router.currentRoute.query.uuid;
-
-        if (uuid && typeof uuid === 'string') {
-          await fetchSds(uuid);
-        }
         await Promise.all([
           getCompanyDepartments(),
           fetchDynamicLists(),
@@ -876,7 +871,13 @@ export default defineComponent({
           getCompanyTag(),
         ]);
 
-        await fetchSdses();
+        const uuid = router.currentRoute.query.uuid;
+        if (uuid && typeof uuid === 'string') {
+          await fetchSdses();
+          await fetchSds(uuid);
+        } else {
+          await fetchSdses();
+        }
       } finally {
         isLoading.value = false;
       }
