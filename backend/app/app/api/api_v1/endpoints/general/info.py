@@ -1,6 +1,6 @@
 import os
 import re
-from typing import Any, Optional, List, Union
+from typing import Any, Optional, List, Union, Dict
 
 import requests
 from app import schemas
@@ -16,13 +16,14 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body, UploadFile, HTTPException
+from fastapi import APIRouter, Body, UploadFile, HTTPException, Form
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from app.crud.zendesk import SubmitInquiryFormBody, submit_form
 from app.utils.sanatizer import escape_html
+from app.utils.file_validation import validate_files
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -235,21 +236,93 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
             content="Bad Request",
         )
 
+
+async def process_files(files: Optional[Union[UploadFile, List[UploadFile]]]) -> List[Dict[str, bytes]]:
+    """
+    ファイルを処理し、添付ファイルの情報リストを返す関数。
+
+    Args:
+        files (Optional[Union[UploadFile, List[UploadFile]]]): 処理対象のファイル（単一または複数）
+
+    Returns:
+        List[Dict[str, bytes]]: {"name": ファイル名, "data": ファイル内容} のリスト
+    """
+    # Noneの場合は空リストを設定
+    files = files or []
+
+    # 単一ファイルをリストに変換
+    if not isinstance(files, list):
+        files = [files]
+
+    attachments = []
+    for file in files:
+        try:
+            # ファイルポインタを先頭に戻す
+            file.file.seek(0)
+
+            # ファイル内容を読み取る
+            file_content = await file.read()
+
+            # デバッグ出力で確認
+            print(f"Reading file: {file.filename}, size: {len(file_content)} bytes")
+
+            # 添付ファイル情報をリストに追加
+            attachments.append({"data": file_content, "name": file.filename})
+
+        except Exception as e:
+            # エラーログと例外スロー
+            cloud_logger.log_exception(e)
+            raise ValueError(f"ファイルの読み込みに失敗しました: {file.filename}")
+
+        finally:
+            try:
+                # ファイルを閉じる
+                await file.close()
+            except Exception as e:
+                print(f"Warning: Failed to close file {file.filename}. Error: {e}")
+
+    return attachments
+
 ## お問い合わせ
 @router.post("/new/inquiry", response_model=schemas.Msg, status_code=201)
 async def send_document(
-    body: SubmitInquiryFormBody,
-    files: Optional[Union[UploadFile, List[UploadFile]]] = None,
+    first_name: str = Form(..., min_length=1),
+    last_name: str = Form(..., min_length=1),
+    email: EmailStr = Form(...),
+    company_name: str = Form(..., min_length=1),
+    department: str = Form(..., min_length=1),
+    position: str = Form(...),
+    phone: Optional[str] = Form(None),
+    subject: Optional[str] = Form(None, min_length=1, max_length=100),
+    description: Optional[str] = Form(None, min_length=1, max_length=2000),
+    files: List[UploadFile] = Form(None),
 ) -> Any:
-
     hubspot_url = "Error：詳細を確認してください"
+
+    try:
+        validate_files(files)
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"error": str(e)})
+
+    attachments = await process_files(files)
+ 
+    body = SubmitInquiryFormBody(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        company_name=company_name,
+        department=department,
+        position=position,
+        phone=phone,
+        subject=subject,
+        description=description,
+    )
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
         try:
-            await submit_form(body, files)
+            await submit_form(body, attachments)
         except Exception as e:
-            # Zendesk 処理の失敗をSlackに通知
             sendError(
                 url=settings.SLACK_WEBHOOK_URL_INQUIRY,
                 text=(
@@ -262,8 +335,6 @@ async def send_document(
             )
             cloud_logger.log_exception(e)
             print(f"submit_form処理に失敗しました: {str(e)}")
-
-
 
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -331,21 +402,11 @@ async def send_document(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=f"お問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",
         )
-        if files and not isinstance(files, list):
-            files = [files]
-
-        attachments = []
-        if files:
-            if not isinstance(files, list):
-                files = [files]
-            for file in files:
-                file_content = file.file.read()
-                attachments.append({"data": file_content, "name": file.filename})
 
         send_email(
-            toList=["admin@chemican.com", "support@chemican.com"],
+            toList=["amos-buzo@chemican.net"],
             subject=f"お問い合わせ - {body.company_name}: {body.last_name} {body.first_name}様",
-            files=[{"data": files, "name": files.filename}],
+            files=attachments,
             mime_type="html",
             content=f"""
 - Name: {body.last_name} {body.first_name}<br>
@@ -376,6 +437,8 @@ async def send_document(
     files: Optional[Union[UploadFile, List[UploadFile]]] = None,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
+
+    validate_files(files)
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理

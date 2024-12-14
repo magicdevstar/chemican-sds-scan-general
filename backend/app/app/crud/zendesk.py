@@ -1,5 +1,5 @@
 from app.libs.zendesk import get_zenpy_client
-from fastapi import HTTPException, UploadFile
+from fastapi import HTTPException, UploadFile, Form
 import requests
 from typing import Optional, List, Union
 from app.core.config import settings
@@ -21,46 +21,60 @@ class SubmitInquiryFormBody(BaseModel):
     first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     email: EmailStr = Field(...)
-    company_name: str = Field(..., min_length=1)
-    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    position: str = Field(..., pattern=POSITION_PATTERN)
+    company_name: str = Field(None, min_length=1)
+    department: str = Field(None, min_length=1, pattern=disallow_characters([","]))
+    position: str = Field(None, pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
     subject: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = Field(None, min_length=1, max_length=2000)
 
     @field_validator("first_name")
     def first_name_validator(cls, value):
-        return escape_html(value)
+        if value is not None:
+            return escape_html(value)
+        return value
 
     @field_validator("last_name")
     def last_name_validator(cls, value):
-        return escape_html(value)
+        if value is not None:
+            return escape_html(value)
+        return value
 
     @field_validator("email")
     def email_validator(cls, value):
-        regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
-        if not regex.match(value):
-            raise ValueError("invalid email")
-        return escape_html(value)
+        if value is not None:
+            regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
+            if not regex.match(value):
+                raise ValueError("invalid email")
+            return escape_html(value)
+        return value
 
     @field_validator("department")
     def department_validator(cls, value):
-        return escape_html(value)
+        if value is not None:
+            return escape_html(value)
+        return value
 
     @field_validator("position")
     def position_validator(cls, value):
-        return escape_html(value)
+        if value is not None:
+            return escape_html(value)
+        return value
 
     @field_validator("company_name")
     def company_name_validator(cls, value):
-        disallow_words = ["-", "ー", "なし", "個人"]
-        if value in disallow_words:
-            raise ValueError("company_name is invalid")
-        return escape_html(value)
+        if value is not None:
+            disallow_words = ["-", "ー", "なし", "個人"]
+            if value in disallow_words:
+                raise ValueError("company_name is invalid")
+            return escape_html(value)
+        return value
 
     @field_validator("phone")
     def phone_validator(cls, value):
-        return escape_html(value)
+        if value is not None:
+            return escape_html(value)
+        return value
 
 class Customer:
     def __init__(self, name: str, email: str, phone: Optional[str] = None, company_name: Optional[str] = None):
@@ -128,49 +142,48 @@ def create_requester(customer: Customer) -> User:
             detail=f"リクエスタの作成中にエラーが発生しました: {str(e)}",
         )
 
-def upload_files(files: Optional[List[UploadFile]]) -> List[str]:
+def upload_files(files: Optional[List[dict]]) -> List[str]:
     """Zendeskにファイルをアップロードし、トークンを返す"""
     if not files:
         print("No files to upload.")
-
         return []
 
     file_ids = []
 
     for file in files:
         try:
-            print(f"Uploading file: {file.filename}")
+            # 辞書形式からデータを取得
+            file_name = file["name"]
+            file_data = file["data"]
+
+            print(f"Uploading file: {file_name}")
 
             # ファイルアップロード用のリクエストを直接送信
-            url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file.filename}"
+            url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file_name}"
             auth = (f"{settings.ZENDESK_EMAIL}/token", settings.ZENDESK_API_TOKEN)
 
-            with file.file as f:
-                response = requests.post(
-                    url,
-                    auth=auth,  # Basic 認証形式
-                    files={"file": (file.filename, f, file.content_type)},
-                )
+            response = requests.post(
+                url,
+                auth=auth,  # Basic 認証形式
+                files={"file": (file_name, file_data)},
+            )
 
             if response.status_code == 201:
                 upload_token = response.json()["upload"]["token"]
                 file_ids.append(upload_token)
-                print(f"File uploaded successfully: {file.filename}, Token: {upload_token}")
-
+                print(f"File uploaded successfully: {file_name}, Token: {upload_token}")
             else:
-                print(f"Failed to upload file {file.filename}: {response.text}")
-
+                print(f"Failed to upload file {file_name}: {response.text}")
                 raise HTTPException(
                     status_code=response.status_code,
-                    detail=f"ファイル {file.filename} のアップロードに失敗しました: {response.text}",
+                    detail=f"ファイル {file_name} のアップロードに失敗しました: {response.text}",
                 )
 
         except requests.RequestException as e:
-            print(f"Error during file upload for {file.filename}: {str(e)}")
-
+            print(f"Error during file upload for {file_name}: {str(e)}")
             raise HTTPException(status_code=500, detail=f"ファイルアップロード中にエラーが発生しました: {str(e)}")
-    print(f"All files uploaded successfully. Tokens: {file_ids}")
 
+    print(f"All files uploaded successfully. Tokens: {file_ids}")
     return file_ids
 
 
@@ -252,16 +265,12 @@ def create_ticket(
 
 async def submit_form(
     form_data: SubmitInquiryFormBody,
-    files: Optional[Union[UploadFile, List[UploadFile]]] = None,
+    attachments: List[dict],  # すでにロード済みのファイル内容
 ):
     """
     Zendeskフォームの処理エンドポイント
     """
     try:
-        # `files` をリスト形式に統一
-        if files and not isinstance(files, list):
-            files = [files]
-
         # 顧客情報を作成
         customer = Customer(
             name=f"{form_data.first_name} {form_data.last_name}",
@@ -274,7 +283,7 @@ async def submit_form(
         user = create_requester(customer)
 
         # ファイルアップロード
-        file_ids = upload_files(files)
+        file_ids = upload_files(attachments) if attachments else []
 
 
         # チケットを作成
