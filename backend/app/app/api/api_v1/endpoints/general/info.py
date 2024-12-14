@@ -334,7 +334,6 @@ async def send_document(
                 ),
             )
             cloud_logger.log_exception(e)
-            print(f"submit_form処理に失敗しました: {str(e)}")
 
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -404,7 +403,7 @@ async def send_document(
         )
 
         send_email(
-            toList=["amos-buzo@chemican.net"],
+            toList=[settings.EMAIL_RECIPIENTS],
             subject=f"お問い合わせ - {body.company_name}: {body.last_name} {body.first_name}様",
             files=attachments,
             mime_type="html",
@@ -433,19 +432,43 @@ async def send_document(
 ##　お見積もり
 @router.post("/estimate/inquiry", response_model=schemas.Msg, status_code=201)
 async def send_document(
-    body: SubmitInquiryFormBody,
-    files: Optional[Union[UploadFile, List[UploadFile]]] = None,
+    first_name: str = Form(..., min_length=1),
+    last_name: str = Form(..., min_length=1),
+    email: EmailStr = Form(...),
+    company_name: str = Form(..., min_length=1),
+    department: str = Form(..., min_length=1),
+    position: str = Form(...),
+    phone: Optional[str] = Form(None),
+    subject: Optional[str] = Form(None, min_length=1, max_length=100),
+    description: Optional[str] = Form(None, min_length=1, max_length=2000),
+    files: List[UploadFile] = Form(None),
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
 
-    validate_files(files)
+    try:
+        validate_files(files)
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"error": str(e)})
+
+    attachments = await process_files(files)
+
+    body = SubmitInquiryFormBody(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        company_name=company_name,
+        department=department,
+        position=position,
+        phone=phone,
+        subject=subject,
+        description=description,
+    )
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
         try:
-            await submit_form(body, files)
+            await submit_form(body, attachments)
         except Exception as e:
-            # Zendesk 処理の失敗をSlackに通知
             sendError(
                 url=settings.SLACK_WEBHOOK_URL_INQUIRY,
                 text=(
@@ -457,9 +480,6 @@ async def send_document(
                 ),
             )
             cloud_logger.log_exception(e)
-            print(f"submit_form処理に失敗しました: {str(e)}")
-
-
 
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -527,21 +547,11 @@ async def send_document(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=f"お見積もり依頼がありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",
         )
-        if files and not isinstance(files, list):
-            files = [files]
-
-        attachments = []
-        if files:
-            if not isinstance(files, list):
-                files = [files]
-            for file in files:
-                file_content = file.file.read()
-                attachments.append({"data": file_content, "name": file.filename})
 
         send_email(
-            toList=["admin@chemican.com", "support@chemican.com"],
+            toList=[settings.EMAIL_RECIPIENTS],
             subject=f"お見積もり - {body.company_name}: {body.last_name} {body.first_name}様",
-            files=[{"data": files, "name": files.filename}],
+            files=attachments,
             mime_type="html",
             content=f"""
 - Name: {body.last_name} {body.first_name}<br>

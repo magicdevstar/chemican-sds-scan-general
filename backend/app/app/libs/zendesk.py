@@ -23,9 +23,6 @@ def get_zenpy_client():
         return Zenpy(**creds)
 
     except Exception as e:
-        # エラー詳細をスタックトレース付きでログに記録
-        print("Zenpy client initialization failed:")
         print(f"Error: {str(e)}")
-        print("Traceback:")
         traceback.print_exc()
         raise
