@@ -577,6 +577,7 @@ export interface SdsFilters {
   is_latest_only?: boolean;
   keyword_list?: Array<string>;
   product_name?: string;
+  product_code?: string;
   revised_at_end_date?: string;
   revised_at_start_date?: string;
   sds_name?: string;

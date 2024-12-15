@@ -214,6 +214,7 @@
           label
           small
           class="my-1"
+          @click="onClickProductCode(e.product_code)"
         >
           {{ e.product_code }}
         </v-chip>
@@ -414,6 +415,10 @@ const props = defineProps({
   },
   onClickProductName: {
     type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickProductCode: {
+    type: Function as PropType<(code: string) => void>,
     required: true,
   },
   onClickTag: {
