@@ -300,12 +300,12 @@ async def send_document(
     hubspot_url = "Error：詳細を確認してください"
 
     try:
-        validate_files(files)
-    except ValueError as e:
-        return JSONResponse(status_code=400, content={"error": str(e)})
+        await validate_files(files)
+    except HTTPException as e:
+        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
 
     attachments = await process_files(files)
- 
+
     body = SubmitInquiryFormBody(
         first_name=first_name,
         last_name=last_name,

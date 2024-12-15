@@ -49,17 +49,15 @@ async def validate_files(files: Optional[Union[UploadFile, List[UploadFile]]]) -
                 detail=f"サポートされていないファイル形式です: {file.filename}（MIME タイプ: {file.content_type}）。",
             )
 
-        # ファイルサイズのバリデーション
-        try:
-            file.file.seek(0)  # ファイルポインタを先頭に戻す
-            content = await file.read()  # 非同期でファイル全体を読み取る
-            file_size_mb = len(content) / (1024 * 1024)  # バイトをMBに変換
+       # ファイルサイズを即座に取得
+        file.file.seek(0, 2)  # ファイルポインタを末尾に移動
+        file_size = file.file.tell()  # 現在の位置（バイト数）を取得
+        file.file.seek(0)  # ファイルポインタを先頭に戻す
 
-            if file_size_mb > MAX_FILE_SIZE_MB:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"ファイルサイズが上限を超えています（{file.filename}: {file_size_mb:.2f} MB, 上限: {MAX_FILE_SIZE_MB} MB）。",
-                )
-        finally:
-            # ファイルポインタを先頭に戻す（再利用のため）
-            file.file.seek(0)
+        file_size_mb = file_size / (1024 * 1024)  # バイトをMBに変換
+
+        if file_size_mb > MAX_FILE_SIZE_MB:
+            raise HTTPException(
+                status_code=400,
+                detail=f"ファイルサイズが上限を超えています（{file.filename}: {file_size_mb:.2f} MB, 上限: {MAX_FILE_SIZE_MB} MB）。",
+            )
