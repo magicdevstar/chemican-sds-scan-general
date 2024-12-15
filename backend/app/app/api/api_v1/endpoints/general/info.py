@@ -83,11 +83,16 @@ async def send_document(
     body: SendDocumentBody,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
+
+    # `subject` に "資料請求" を追加
+    body_with_subject = body.dict()
+    body_with_subject["subject"] = "資料請求"
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
         try:
-            await submit_form(body)
+            body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
+            await submit_form(body_with_subject_model)
         except Exception as e:
             # Zendesk 処理の失敗をSlackに通知
             sendError(

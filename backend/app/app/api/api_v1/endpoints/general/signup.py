@@ -109,10 +109,15 @@ async def create_company_with_user(
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
 ) -> Any:
+    # `subject` に "資料請求" を追加
+    body_with_subject = body.dict()
+    body_with_subject["subject"] = "無料トライアル"
+    # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
         try:
-            await submit_form(body)
+            body_with_subject_model = CreateCompanyWithUserBody(**body_with_subject)
+            await submit_form(body_with_subject_model)
         except Exception as e:
             # Zendesk 処理の失敗をSlackに通知
             sendError(
