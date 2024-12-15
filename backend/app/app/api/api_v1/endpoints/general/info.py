@@ -101,7 +101,6 @@ async def send_document(
                 ),
             )
             cloud_logger.log_exception(e)
-            print(f"submit_form処理に失敗しました: {str(e)}")
 
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -263,9 +262,6 @@ async def process_files(files: Optional[Union[UploadFile, List[UploadFile]]]) ->
             # ファイル内容を読み取る
             file_content = await file.read()
 
-            # デバッグ出力で確認
-            print(f"Reading file: {file.filename}, size: {len(file_content)} bytes")
-
             # 添付ファイル情報をリストに追加
             attachments.append({"data": file_content, "name": file.filename})
 
@@ -279,7 +275,7 @@ async def process_files(files: Optional[Union[UploadFile, List[UploadFile]]]) ->
                 # ファイルを閉じる
                 await file.close()
             except Exception as e:
-                print(f"Warning: Failed to close file {file.filename}. Error: {e}")
+                cloud_logger.log_warning(f"Warning: Failed to close file {file.filename}. Error: {e}")
 
     return attachments
 
@@ -446,9 +442,9 @@ async def send_document(
     hubspot_url = "Error：詳細を確認してください"
 
     try:
-        validate_files(files)
-    except ValueError as e:
-        return JSONResponse(status_code=400, content={"error": str(e)})
+        await validate_files(files)
+    except HTTPException as e:
+        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
 
     attachments = await process_files(files)
 

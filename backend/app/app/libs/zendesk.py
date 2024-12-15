@@ -19,10 +19,8 @@ def get_zenpy_client():
             "token": settings.ZENDESK_API_TOKEN,
         }
 
-        print(f"Zenpy client initialized with email: {settings.ZENDESK_EMAIL}, subdomain: {settings.ZENDESK_SUBDOMAIN}")
         return Zenpy(**creds)
 
     except Exception as e:
-        print(f"Error: {str(e)}")
         traceback.print_exc()
         raise

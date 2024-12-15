@@ -130,7 +130,6 @@ async def create_company_with_user(
                 ),
             )
             cloud_logger.log_exception(e)
-            print(f"submit_form処理に失敗しました: {str(e)}")
 
         recaptcha_result = create_recaptcha_assessment(
             body.g_recaptcha_response, "signup")

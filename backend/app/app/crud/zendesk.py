@@ -62,7 +62,7 @@ class SubmitInquiryFormBody(BaseModel):
         return value
 
     @field_validator("company_name")
-    def company_name_validator(cls, value):
+    def validate_company_name(cls, value):
         if value is not None:
             disallow_words = ["-", "ー", "なし", "個人"]
             if value in disallow_words:
@@ -93,15 +93,11 @@ def create_requester(customer: Customer) -> User:
     """
 
     try:
-        print(f"Searching for user with email: {customer.email}")
-
         # ユーザーを検索 (email が最も重要)
         users = zenpy_client.search(type="user", email=customer.email)
         user = next(iter(users), None)
 
         if user:
-            print(f"User found: {user.id} (Name: {user.name})")
-
             # 既存ユーザーが見つかった場合、そのまま返す
             return user
 
@@ -109,19 +105,13 @@ def create_requester(customer: Customer) -> User:
         organization_id = None
         if customer.company_name:
             # 組織を検索または作成
-            print(f"Searching for organization with name: {customer.company_name}")
-
             organizations = zenpy_client.search(type="organization", name=customer.company_name)
             organization = next(iter(organizations), None)
             if not organization:
                 # 組織が見つからない場合は新規作成
-                print(f"No organization found, creating new one: {customer.company_name}")
                 organization_data = Organization(name=customer.company_name)
                 organization = zenpy_client.organizations.create(organization_data)
             organization_id = organization.id
-
-        # 新規ユーザーを作成
-        print(f"Creating new user for email: {customer.email}")
 
         user_data = {
             "name": customer.name,
@@ -145,7 +135,6 @@ def create_requester(customer: Customer) -> User:
 def upload_files(files: Optional[List[dict]]) -> List[str]:
     """Zendeskにファイルをアップロードし、トークンを返す"""
     if not files:
-        print("No files to upload.")
         return []
 
     file_ids = []
@@ -237,7 +226,6 @@ def create_ticket(
 
         # チケットを作成
         ticket_audit = zenpy_client.tickets.create(ticket)
-        print(f"TicketAudit object: {ticket_audit}")
 
         # TicketAudit から Ticket オブジェクトを取得
         created_ticket = ticket_audit.ticket
@@ -246,7 +234,6 @@ def create_ticket(
                 status_code=500,
                 detail="チケットの作成は成功しましたが、チケットIDを取得できませんでした。"
             )
-        print(f"Ticket created successfully: {created_ticket}")
 
         return {
             "ticket_id": created_ticket.id,
@@ -308,6 +295,5 @@ async def submit_form(
 
     except Exception as e:
         # 予期しないエラーのログ
-        print(f"Unexpected error: {str(e)}")
         cloud_logger.log_exception(e)
         raise HTTPException(status_code=500, detail=f"予期しないエラーが発生しました: {str(e)}")
