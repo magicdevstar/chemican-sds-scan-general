@@ -11,7 +11,7 @@ from app.utils.regex import disallow_characters
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.utils.sanatizer import escape_html
 import re
-
+import mimetypes
 
 zenpy_client = get_zenpy_client()
 cloud_logger = CloudLogger()
@@ -156,7 +156,10 @@ def upload_files(files: Optional[List[dict]]) -> List[str]:
             file_name = file["name"]
             file_data = file["data"]
 
-            print(f"Uploading file: {file_name}")
+            # MIMEタイプを取得または明示的に指定
+            mime_type = file.get("type") or mimetypes.guess_type(file_name)[0] or "application/octet-stream"
+            if file_name.endswith(".xlsx"):
+                mime_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
             # ファイルアップロード用のリクエストを直接送信
             url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file_name}"
@@ -164,26 +167,22 @@ def upload_files(files: Optional[List[dict]]) -> List[str]:
 
             response = requests.post(
                 url,
-                auth=auth,  # Basic 認証形式
-                files={"file": (file_name, file_data)},
+                auth=auth,
+                files={"file": (file_name, file_data, mime_type)},
             )
 
             if response.status_code == 201:
                 upload_token = response.json()["upload"]["token"]
                 file_ids.append(upload_token)
-                print(f"File uploaded successfully: {file_name}, Token: {upload_token}")
             else:
-                print(f"Failed to upload file {file_name}: {response.text}")
                 raise HTTPException(
                     status_code=response.status_code,
                     detail=f"ファイル {file_name} のアップロードに失敗しました: {response.text}",
                 )
 
         except requests.RequestException as e:
-            print(f"Error during file upload for {file_name}: {str(e)}")
             raise HTTPException(status_code=500, detail=f"ファイルアップロード中にエラーが発生しました: {str(e)}")
 
-    print(f"All files uploaded successfully. Tokens: {file_ids}")
     return file_ids
 
 
