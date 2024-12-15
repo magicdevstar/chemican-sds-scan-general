@@ -72,7 +72,7 @@ class SendDocumentBody(BaseModel):
         return escape_html(value)
 
     @field_validator("company_name")
-    def company_name_validator(cls, value):
+    def validate_company_name(cls, value):
         disallow_words = ["-", "ー", "なし", "個人"]
         if value in disallow_words:
             raise ValueError("company_name is invalid")

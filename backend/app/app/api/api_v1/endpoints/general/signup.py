@@ -75,10 +75,6 @@ class CreateCompanyWithUserBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
-    @field_validator('company_name')
-    def company_name_validator(cls, value):
-        return escape_html(value)
-
     @field_validator('password')
     def password_complexity(cls, v):
         if not (
@@ -100,7 +96,7 @@ class CreateCompanyWithUserBody(BaseModel):
         return escape_html(value)
 
     @field_validator("company_name")
-    def company_name_validator(cls, value):
+    def validate_company_name(cls, value):
         disallow_words = ["-", "ー", "なし", "個人"]
         if value in disallow_words:
             raise ValueError("company_name is invalid")
