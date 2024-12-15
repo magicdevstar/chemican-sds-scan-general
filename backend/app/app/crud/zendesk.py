@@ -251,7 +251,7 @@ def create_ticket(
 
 async def submit_form(
     form_data: SubmitInquiryFormBody,
-    attachments: List[dict],  # すでにロード済みのファイル内容
+    attachments: Optional[List[dict]] = None,
 ):
     """
     Zendeskフォームの処理エンドポイント
@@ -259,10 +259,10 @@ async def submit_form(
     try:
         # 顧客情報を作成
         customer = Customer(
-            name=f"{form_data.first_name} {form_data.last_name}",
-            email=form_data.email,
-            phone=form_data.phone,
-            company_name=form_data.company_name,
+            name=f"{getattr(form_data, 'first_name', '')} {getattr(form_data, 'last_name', '')}".strip(),
+            email=form_data.email,  # email は必須
+            phone=getattr(form_data, "phone", ""),
+            company_name=getattr(form_data, "company_name", ""),
         )
 
         # 顧客を検索または作成
@@ -274,17 +274,17 @@ async def submit_form(
 
         # チケットを作成
         ticket_data = create_ticket(
-            name=f"{form_data.first_name} {form_data.last_name}",
-            email=form_data.email,
-            subject=form_data.subject,
-            description=form_data.description,
-            phone=form_data.phone,
-            department=form_data.department,
-            position=form_data.position,
+            name=f"{getattr(form_data, 'first_name', '')} {getattr(form_data, 'last_name', '')}".strip(),
+            email=form_data.email,  # email は必須なので直接参照
+            subject=getattr(form_data, "subject", "No Subject Provided"),
+            description=getattr(form_data, "description", "No Description Provided"),
+            phone=getattr(form_data, "phone", ""),
+            department=getattr(form_data, "department", ""),
+            position=getattr(form_data, "position", ""),
             priority="normal",
             file_uploads=file_ids,
             requester_id=user.id,
-            company_name=form_data.company_name,
+            company_name=getattr(form_data, "company_name", ""),
         )
 
         return {

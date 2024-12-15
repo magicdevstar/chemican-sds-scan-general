@@ -119,7 +119,7 @@ async def create_company_with_user(
                 url=settings.SLACK_WEBHOOK_URL_INQUIRY,
                 text=(
                     f"Zendesk APIの呼び出しに失敗しました"
-                    + f"\n処理: 資料請求(JA)"
+                    + f"\n処理: 無料トライアル"
                     + f"\n企業名: {body.company_name}"
                     + f"\n問い合わせした人: {body.last_name} {body.first_name}"
                     + f"\nエラー内容: {str(e)}"
