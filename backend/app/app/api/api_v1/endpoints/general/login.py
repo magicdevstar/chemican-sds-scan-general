@@ -124,6 +124,13 @@ def login_2fa_verify(
                 content="Invalid phone number",
             )
 
+        # Delete the Firebase user (since we don't actually need it)
+        try:
+            auth.delete_user(decoded_token["uid"])
+        except Exception as e:
+            # Log the error but continue since it's not critical
+            cloud_logger.log_exception(e)
+
         # After successful verification, create an access token and return it
         access_token = generate_jwt_token(
             uuid=user.uuid,
