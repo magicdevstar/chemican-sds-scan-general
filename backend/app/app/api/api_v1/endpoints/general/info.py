@@ -78,7 +78,7 @@ class SendDocumentBody(BaseModel):
             raise ValueError("company_name is invalid")
         return escape_html(value)
 
-@router.post("/inquiry", response_model=schemas.Msg, status_code=201)
+@router.post("/inquiry/document", response_model=schemas.Msg, status_code=201)
 async def send_document(
     body: SendDocumentBody,
 ) -> Any:
@@ -285,7 +285,7 @@ async def process_files(files: Optional[Union[UploadFile, List[UploadFile]]]) ->
     return attachments
 
 ## お問い合わせ
-@router.post("/new/inquiry", response_model=schemas.Msg, status_code=201)
+@router.post("/inquiry/contact", response_model=schemas.Msg, status_code=201)
 async def send_document(
     first_name: str = Form(..., min_length=1),
     last_name: str = Form(..., min_length=1),
@@ -431,7 +431,7 @@ async def send_document(
         )
 
 ##　お見積もり
-@router.post("/estimate/inquiry", response_model=schemas.Msg, status_code=201)
+@router.post("/inquiry/estimate", response_model=schemas.Msg, status_code=201)
 async def send_document(
     first_name: str = Form(..., min_length=1),
     last_name: str = Form(..., min_length=1),

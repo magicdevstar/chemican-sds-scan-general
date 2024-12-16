@@ -145,11 +145,6 @@ def upload_files(files: Optional[List[dict]]) -> List[str]:
             file_name = file["name"]
             file_data = file["data"]
 
-            # MIMEタイプを取得または明示的に指定
-            mime_type = file.get("type") or mimetypes.guess_type(file_name)[0] or "application/octet-stream"
-            if file_name.endswith(".xlsx"):
-                mime_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-
             # ファイルアップロード用のリクエストを直接送信
             url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file_name}"
             auth = (f"{settings.ZENDESK_EMAIL}/token", settings.ZENDESK_API_TOKEN)
@@ -157,7 +152,7 @@ def upload_files(files: Optional[List[dict]]) -> List[str]:
             response = requests.post(
                 url,
                 auth=auth,
-                files={"file": (file_name, file_data, mime_type)},
+                files={"file": (file_name, file_data)},
             )
 
             if response.status_code == 201:
