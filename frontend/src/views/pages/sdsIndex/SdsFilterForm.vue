@@ -189,6 +189,17 @@
                 </v-dialog>
               </div>
             </v-col>
+            <v-col cols="3" class="p-2">
+              <span class="subtitle-2">製造者</span>
+              <v-text-field
+                :value="formFilterParams.manufacturerName"
+                class="pt-2 pb-2"
+                type="plain"
+                outlined
+                dense
+                @input="handleChangeInput('manufacturerName', $event)"
+              />
+            </v-col>
           </v-row>
           <v-row>
             <v-col cols="3">

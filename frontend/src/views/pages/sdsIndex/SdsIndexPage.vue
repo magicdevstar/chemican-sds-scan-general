@@ -72,6 +72,7 @@
           :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           :on-click-product-name="handleClickProductName"
           :on-click-department="handleClickDepartment"
+          :on-click-manufacturer-name="handleClickManufacturerName"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
           :items-per-page.sync="limit"
@@ -313,6 +314,12 @@ export default defineComponent({
 
     const handleClickProductName = (name: string): void => {
       updateFormFilterParam('productName', name);
+
+      applyFilterParams();
+    };
+
+    const handleClickManufacturerName = (name: string): void => {
+      updateFormFilterParam('manufacturerName', name);
 
       applyFilterParams();
     };
@@ -847,6 +854,7 @@ export default defineComponent({
       updateFormFilterParam('departmentUuids', []);
       updateFormFilterParam('sdsName', '');
       updateFormFilterParam('productName', '');
+      updateFormFilterParam('manufacturerName', '');
       updateFormFilterParam('revisedAtStartDate', '');
       updateFormFilterParam('revisedAtEndDate', '');
       updateFormFilterParam('createdAtStartDate', '');
@@ -957,6 +965,7 @@ export default defineComponent({
       hasPermission,
       P,
       handleClickProductName,
+      handleClickManufacturerName,
       handleClickTag,
       handleClickDepartment,
       handleClickStatus,
