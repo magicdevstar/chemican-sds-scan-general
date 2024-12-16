@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, PHONE_NUMBER_PATTERN_REQUIRED, POSITION_PATTERN)
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
@@ -27,7 +27,7 @@ class UpdateUserMeBody(BaseModel):
     position: Optional[str] = Field(None, pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
     is_subscribe: Optional[bool] = Field(None)
-    tfa_phone_number: Optional[str] = Field(default=None, pattern=PHONE_NUMBER_PATTERN)
+    tfa_phone_number: Optional[str] = Field(default=None, pattern=PHONE_NUMBER_PATTERN_REQUIRED)
 
     @field_validator("email")
     def email_validator(cls, value):
