@@ -8,7 +8,7 @@ from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company,
                         Department, MLaw, MRegulation, Sds, SdsDepartment,
-                        SdsProduct, SdsSection1Importer,
+                        SdsProduct, SdsProductCode, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
                         SdsSection3Cas, SdsSection3Material, SdsSection8,
@@ -282,6 +282,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_by_status: str = "",
         sds_name: str = "",
         product_name: str = "",
+        product_code: str = "",
         revised_at_start_date: str = "",
         revised_at_end_date: str = "",
         created_at_start_date: str = "",
@@ -369,6 +370,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
             product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
             subquery = subquery.filter(product_query.exists())
+        if product_code:
+            product_code_query = db.query(SdsProductCode).filter(SdsProductCode.sds_id == Sds.uuid)
+            product_code_query = product_code_query.filter(SdsProductCode.product_code.ilike(f"%{product_code}%"))
+            subquery = subquery.filter(product_code_query.exists())
         if revised_at_start_date:
             revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
@@ -686,6 +691,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         sds_name: str = "",
         product_name: str = "",
+        product_code: str = "",
         revised_at_start_date: str = "",
         revised_at_end_date: str = "",
         created_at_start_date: str = "",
@@ -753,7 +759,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
             product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
             query = query.filter(product_query.exists())
-
+        if product_code:
+            product_code_query = db.query(SdsProductCode).filter(SdsProductCode.sds_id == Sds.uuid)
+            product_code_query = product_code_query.filter(SdsProductCode.product_code.ilike(f"%{product_code}%"))
+            query = query.filter(product_code_query.exists())
         if revised_at_start_date:
             revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             query = query.filter(Sds.revised_at >= revised_at_start_date)
