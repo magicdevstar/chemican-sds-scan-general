@@ -6,7 +6,9 @@
         <div>
           <div
             v-if="
-              currentFilterParams.sdsName || currentFilterParams.productName
+              currentFilterParams.sdsName ||
+              currentFilterParams.productName ||
+              currentFilterParams.productCode
             "
             class="d-flex align-center justify-content-start mb-1"
           >
@@ -29,6 +31,16 @@
             >
               製品名:
               {{ currentFilterParams.productName }}
+            </v-chip>
+            <v-chip
+              v-if="currentFilterParams.productCode"
+              close
+              small
+              class="mr-2"
+              @click:close="handleDeleteFilterParam('productCode')"
+            >
+              製品コード:
+              {{ currentFilterParams.productCode }}
             </v-chip>
           </div>
           <div
