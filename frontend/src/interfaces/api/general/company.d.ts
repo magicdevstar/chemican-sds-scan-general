@@ -112,6 +112,10 @@ export type UpdateCompanyUserRequestBody = {
   department_id_list: string[];
 };
 
+export type UpdateMe2FaRequestBody = {
+  tfa_phone_number?: string;
+};
+
 export interface CompanyDepartmentCreateRequestBody {
   name: string;
 }

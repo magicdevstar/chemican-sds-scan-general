@@ -83,6 +83,14 @@ jobs:
         uses: ./.github/actions/build_frontend
         with:
           target: stg
+        env:
+          # Hardcoding the Firebase frontend API keys since they are not secret
+          VUE_APP_FIREBASE_API_KEY: AIzaSyCnj0t1zf3eSIv948egYDAX0Ya4-1yvuEs
+          VUE_APP_FIREBASE_AUTH_DOMAIN: stg-chemican.firebaseapp.com
+          VUE_APP_FIREBASE_PROJECT_ID: stg-chemican
+          VUE_APP_FIREBASE_STORAGE_BUCKET: stg-chemican.firebasestorage.app
+          VUE_APP_FIREBASE_MESSAGING_SENDER_ID: 254207246956
+          VUE_APP_FIREBASE_APP_ID: "1:254207246956:web:0b9c1560be98a3cef64e49"
 
       # Netlifyデプロイ
       - name: Deploy to Netlify
