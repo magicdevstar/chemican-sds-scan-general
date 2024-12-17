@@ -228,3 +228,10 @@ export const hasNoComma = (value: string): boolean | string => {
   }
   return !!value.match(patternNoComma) || 'カンマ（,）は使用できません。';
 };
+
+export const isValidOtp = (value: string): boolean | string => {
+  if (!value) {
+    return false;
+  }
+  return !!value.match(/^\d{6}$/) || '6桁の数字を入力してください';
+};

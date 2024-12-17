@@ -142,10 +142,65 @@ export const actionsMain = {
         payload.username,
         payload.password
       );
+      // Check if 2FA is required.
+      if (!response.data.access_token) {
+        if (!response.data.tfa_phone_number) {
+          // Currently only SMS is supported, so the phone number must be present.
+          await dispatchRouteLogOut(context, {
+            messageText:
+              'エラーが発生しました。エラーが解決しない場合は、サポートにご連絡ください。',
+            messageType: 'error',
+          });
+          return;
+        }
+        await dispatchRoute2FaVerify(context, {
+          tfaToken: response.data.tfa_token,
+          tfaPhoneNumber: response.data.tfa_phone_number,
+          mode: 'sms',
+        });
+
+        return;
+      }
       const token = response.data.access_token;
       if (token) {
         saveLocalToken(token);
         commitSetToken(context, token);
+        commitSetLoggedIn(context, true);
+        commitSetLogInError(context, false);
+        await dispatchGetCurrentUser(context);
+        await dispatchGetCompany(context, {
+          companyId: context.state.userProfile?.company_id ?? '',
+        });
+        await dispatchRouteLoggedIn(context);
+        commitAddNotification(context, {
+          content: 'ログインに成功しました。引き続きケミカンをご利用ください。',
+          color: 'success',
+        });
+      } else {
+        await dispatchLogOut(context);
+      }
+    } catch (err) {
+      const axiosError = err as AxiosError<any>;
+      commitAddNotification(context, {
+        content: axiosError?.response?.data?.detail,
+        color: 'error',
+      });
+      commitSetLogInError(context, true);
+      await dispatchLogOut(context);
+    }
+  },
+  async actionVerify2Fa(
+    context: MainContext,
+    payload: { idToken: string; tfaToken: string }
+  ) {
+    try {
+      const response = await generalApi.login2FaVerify(
+        payload.idToken,
+        payload.tfaToken
+      );
+      if (response.data) {
+        saveLocalToken(response.data.access_token);
+        commitSetToken(context, response.data.access_token);
         commitSetLoggedIn(context, true);
         commitSetLogInError(context, false);
         await dispatchGetCurrentUser(context);
@@ -282,6 +337,7 @@ export const actionsMain = {
           role_id: response.data.role_id,
           role: response.data.role,
           created_at: response.data.created_at,
+          tfa_phone_number: response.data.tfa_phone_number,
         });
       }
     } catch (error) {
@@ -321,6 +377,7 @@ export const actionsMain = {
         role_id: response.data.role_id,
         role: response.data.role,
         created_at: response.data.created_at,
+        tfa_phone_number: response.data.tfa_phone_number,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -337,6 +394,34 @@ export const actionsMain = {
     }
   },
 
+  async actionUpdateCurrentUser2Fa(
+    context: MainContext,
+    payload: {
+      noNotification?: boolean;
+      patch: {
+        tfa_phone_number: string;
+      };
+    }
+  ) {
+    try {
+      const response = await generalApi.updateMe2Fa(
+        context.state.token,
+        payload.patch
+      );
+      if (response.data && !payload.noNotification) {
+        commitAddNotification(context, {
+          content: '2段階認証の設定を更新しました。',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      if (!payload.noNotification) {
+        await dispatchCheckApiError(context, axiosError);
+      }
+      throw axiosError;
+    }
+  },
   async actionCheckLoggedIn(context: MainContext) {
     if (!context.state.isLoggedIn) {
       let token = context.state.token;
@@ -351,7 +436,7 @@ export const actionsMain = {
         try {
           const response = await generalApi.getMe(token);
           await commitSetLoggedIn(context, true);
-          await commitSetCurrentUser(context, {
+          commitSetCurrentUser(context, {
             uuid: response.data.uuid,
             first_name: response.data.first_name,
             last_name: response.data.last_name,
@@ -366,6 +451,7 @@ export const actionsMain = {
             role_id: response.data.role_id,
             role: response.data.role,
             created_at: response.data.created_at,
+            tfa_phone_number: response.data.tfa_phone_number,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
@@ -386,19 +472,29 @@ export const actionsMain = {
     commitSetCompany(context, { ...initialCompanyState });
     commitSetDepartments(context, []);
   },
-  async actionLogOut(context: MainContext) {
+  async actionLogOut(
+    context: MainContext,
+    params: { messageText: string; messageType: string } = {
+      messageText: 'ログアウトしました',
+      messageType: 'success',
+    }
+  ) {
     await dispatchRemoveLogIn(context);
-    await dispatchRouteLogOut(context);
+    await dispatchRouteLogOut(context, params);
   },
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
-    commitAddNotification(context, {
-      content: 'ログアウトしました',
-      color: 'success',
-    });
   },
-  actionRouteLogOut() {
-    router.push({ name: 'login' });
+  actionRouteLogOut(
+    context: MainContext,
+    payload: { messageText: string; messageType: string } | undefined
+  ) {
+    router.push({
+      name: 'login',
+      params: payload,
+      // Add query to force reload of the page when a message is present.
+      query: payload?.messageText ? { r: Date.now().toString() } : undefined,
+    });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
     const errorStatus = payload.response?.status || payload.status;
@@ -464,7 +560,7 @@ export const actionsMain = {
   },
   actionRouteLoggedIn() {
     if (
-      router.currentRoute.path === '/login' ||
+      router.currentRoute.path?.startsWith('/login') ||
       router.currentRoute.path === '/signup'
     ) {
       const redirect = router.currentRoute.query.redirect;
@@ -474,6 +570,12 @@ export const actionsMain = {
         router.push({ name: 'sdsUpload' });
       }
     }
+  },
+  actionRoute2FaVerify(
+    context: MainContext,
+    payload: { tfaToken: string; tfaPhoneNumber: string; mode: string }
+  ) {
+    router.push({ name: 'loginVerify', params: payload });
   },
   async removeNotification(
     context: MainContext,
@@ -893,7 +995,6 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.log(axiosError);
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         content:
@@ -1400,11 +1501,18 @@ export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
 export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
+export const dispatchVerify2Fa = dispatch(actionsMain.actionVerify2Fa);
+export const dispatchRoute2FaVerify = dispatch(
+  actionsMain.actionRoute2FaVerify
+);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
 export const dispatchUpdateCompanyUser = dispatch(
   actionsMain.actionUpdateCompanyUser
+);
+export const dispatchUpdateCurrentUser2Fa = dispatch(
+  actionsMain.actionUpdateCurrentUser2Fa
 );
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification

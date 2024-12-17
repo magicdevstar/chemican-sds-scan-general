@@ -9,6 +9,7 @@
               currentFilterParams.sdsName ||
               currentFilterParams.productName ||
               currentFilterParams.manufacturerName
+              currentFilterParams.productCode
             "
             class="d-flex align-center justify-content-start mb-1"
           >
@@ -41,6 +42,15 @@
             >
               製造者:
               {{ currentFilterParams.manufacturerName }}
+            <v-chip
+              v-if="currentFilterParams.productCode"
+              close
+              small
+              class="mr-2"
+              @click:close="handleDeleteFilterParam('productCode')"
+            >
+              製品コード:
+              {{ currentFilterParams.productCode }}
             </v-chip>
           </div>
           <div
@@ -151,7 +161,7 @@
               v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
               :tag="tags.find((tag) => tag.id === tagId) || props.tags[0]"
-              add-class="mr-2"
+              class="mr-2"
               @closeEvent="handleDeleteFilterFromArrayParam('tagIds', tagId)"
             />
           </div>

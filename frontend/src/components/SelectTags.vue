@@ -52,7 +52,7 @@
       v-for="tag in selectedTags"
       :key="tag.id"
       :tag="tag"
-      add-class="mt-2 mr-2"
+      class="mt-2 mr-2"
       is-label
       @closeEvent="updateTags(tag)"
     />

@@ -112,6 +112,10 @@ export type UpdateCompanyUserRequestBody = {
   department_id_list: string[];
 };
 
+export type UpdateMe2FaRequestBody = {
+  tfa_phone_number?: string;
+};
+
 export interface CompanyDepartmentCreateRequestBody {
   name: string;
 }
@@ -578,6 +582,7 @@ export interface SdsFilters {
   keyword_list?: Array<string>;
   product_name?: string;
   manufacturer_name?: string;
+  product_code?: string;
   revised_at_end_date?: string;
   revised_at_start_date?: string;
   sds_name?: string;

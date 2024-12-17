@@ -15,6 +15,7 @@ export type SdsesFilterParams = {
   sdsName: string;
   productName: string;
   manufacturerName: string;
+  productCode: string;
   revisedAtStartDate: string;
   revisedAtEndDate: string;
   createdAtStartDate: string;
@@ -39,6 +40,7 @@ const defaultValue: SdsesFilterParams = {
   sdsName: '',
   productName: '',
   manufacturerName: '',
+  productCode: '',
   revisedAtStartDate: '',
   revisedAtEndDate: '',
   createdAtStartDate: '',
@@ -54,6 +56,7 @@ export const convertFilterParamsToRequest = (
   sds_name: filterParams.sdsName,
   product_name: filterParams.productName,
   manufacturer_name: filterParams.manufacturerName,
+  product_code: filterParams.productCode,
   revised_at_start_date: filterParams.revisedAtStartDate,
   revised_at_end_date: filterParams.revisedAtEndDate,
   created_at_start_date: filterParams.createdAtStartDate,
@@ -163,6 +166,7 @@ export const useSdsFilter = (
         currentFilterParams.value.sdsName ||
         currentFilterParams.value.productName ||
         currentFilterParams.value.manufacturerName ||
+        currentFilterParams.value.productCode ||
         currentFilterParams.value.revisedAtStartDate ||
         currentFilterParams.value.revisedAtEndDate ||
         currentFilterParams.value.createdAtStartDate ||

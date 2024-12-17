@@ -190,6 +190,17 @@
               </div>
             </v-col>
             <v-col cols="3" class="p-2">
+              <span class="subtitle-2">製品コード</span>
+              <v-text-field
+                :value="formFilterParams.productCode"
+                class="pt-2 pb-2"
+                type="plain"
+                outlined
+                dense
+                @input="handleChangeInput('productCode', $event)"
+              />
+            </v-col>
+            <v-col cols="3" class="p-2">
               <span class="subtitle-2">製造者</span>
               <v-text-field
                 :value="formFilterParams.manufacturerName"

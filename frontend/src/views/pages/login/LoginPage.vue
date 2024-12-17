@@ -3,6 +3,9 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
+          <v-alert v-if="messageText" :type="messageType" dismissible>
+            {{ messageText }}
+          </v-alert>
           <BaseFormCard header="ログイン">
             <template #content>
               <v-card-text>
@@ -57,6 +60,8 @@ import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import LoginForm from '@/views/pages/login/LoginForm.vue';
+
+defineProps<{ messageText: string; messageType: string }>();
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
