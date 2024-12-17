@@ -1597,6 +1597,30 @@ export class RegulationId {
     '引火性液体',
     100040000
   );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(
+    300040006,
+    '可燃性液体類 ; Flammable liquids',
+    '可燃性液体類',
+    'Flammable liquids',
+    '可燃性液体類',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0007 = new RegulationId(
+    300040007,
+    '可燃性固体類 ; Flammable solids',
+    '可燃性固体類',
+    'Flammable solids',
+    '可燃性固体類',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0008 = new RegulationId(
+    300040008,
+    '合成樹脂類 ; Synthetic resins',
+    '合成樹脂類',
+    'Synthetic resins',
+    '合成樹脂類',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
     300040000,
     '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
