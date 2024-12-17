@@ -8,7 +8,7 @@
             v-if="
               currentFilterParams.sdsName ||
               currentFilterParams.productName ||
-              currentFilterParams.manufacturerName
+              currentFilterParams.manufacturerName ||
               currentFilterParams.productCode
             "
             class="d-flex align-center justify-content-start mb-1"
@@ -42,6 +42,7 @@
             >
               製造者:
               {{ currentFilterParams.manufacturerName }}
+            </v-chip>
             <v-chip
               v-if="currentFilterParams.productCode"
               close

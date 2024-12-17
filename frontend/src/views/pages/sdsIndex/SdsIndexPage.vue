@@ -321,7 +321,7 @@ export default defineComponent({
 
     const handleClickManufacturerName = (name: string): void => {
       updateFormFilterParam('manufacturerName', name);
-      
+
       applyFilterParams();
     };
 
