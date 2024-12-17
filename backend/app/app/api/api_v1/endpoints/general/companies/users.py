@@ -58,9 +58,7 @@ def get_company_users(
         res = crud.company.get_company_users(db=db, company_id=company_id)
         if not has_user_read_2fa_info_permission:
             for user in res:
-                del user.tfa_secret
                 del user.tfa_phone_number
-                del user.is_tfa
 
         return res
 
@@ -410,11 +408,6 @@ def update_company_user(
             company_id=user.company_id,
             is_active=user.is_active,
             is_subscribe=user.is_subscribe,
-            is_tfa=user.is_tfa,
-            is_authenticator=user.is_authenticator,
-            is_sms=user.is_sms,
-            is_email=user.is_email,
-            tfa_secret=user.tfa_secret,
             tfa_phone_number=user.tfa_phone_number,
             email=user.email,
         )
@@ -736,11 +729,6 @@ async def post_company_users_csv(
                         company_id=user.company_id,
                         is_active=user.is_active,
                         is_subscribe=user.is_subscribe,
-                        is_tfa=user.is_tfa,
-                        is_authenticator=user.is_authenticator,
-                        is_sms=user.is_sms,
-                        is_email=user.is_email,
-                        tfa_secret=user.tfa_secret,
                         tfa_phone_number=user.tfa_phone_number,
                     )
 
