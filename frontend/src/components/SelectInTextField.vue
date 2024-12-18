@@ -1,6 +1,6 @@
 <template>
   <div>
-    <span v-if="props.label" class="subtitle-2">{{ props.label }}</span>
+    <span class="subtitle-2">{{ props.label }}</span>
     <div class="select-wrap">
       <span class="select-label">{{
         props.placeholder || '選択してください'
@@ -30,16 +30,18 @@
         </template>
       </v-select>
     </div>
-    <v-chip
-      v-for="item in currentFilteredItems"
-      :key="item.value"
-      close
-      small
-      class="mt-2 mr-2"
-      @click:close="emits('handleRemove', item.value)"
-    >
-      {{ item.title }}
-    </v-chip>
+    <div v-if="props.currentFilteredItems?.length">
+      <v-chip
+        v-for="item in props.currentFilteredItems"
+        :key="item.value"
+        close
+        small
+        class="mt-2 mr-2"
+        @click:close="emits('handleRemove', item.value)"
+      >
+        {{ item.title }}
+      </v-chip>
+    </div>
   </div>
 </template>
 
@@ -55,7 +57,7 @@ const props = defineProps<{
   noDataText?: string;
   selectList: StateList;
   selectValue: string[];
-  currentFilteredItems: StateList;
+  currentFilteredItems?: StateList;
 }>();
 
 const searchKeyword = ref<string>('');

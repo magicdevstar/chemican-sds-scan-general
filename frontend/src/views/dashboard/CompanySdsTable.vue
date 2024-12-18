@@ -200,9 +200,9 @@
           <TagChip
             v-for="tag in item.tags"
             :key="tag.id"
-            is-label
             :tag="tag"
-            add-class="my-1 mx-1"
+            is-label
+            class="my-1 mx-1"
             @clickEvent="onClickTag(tag)"
           />
         </div>
@@ -214,6 +214,7 @@
           label
           small
           class="my-1"
+          @click="onClickProductCode(e.product_code)"
         >
           {{ e.product_code }}
         </v-chip>
@@ -414,6 +415,10 @@ const props = defineProps({
   },
   onClickProductName: {
     type: Function as PropType<(name: string) => void>,
+    required: true,
+  },
+  onClickProductCode: {
+    type: Function as PropType<(code: string) => void>,
     required: true,
   },
   onClickTag: {

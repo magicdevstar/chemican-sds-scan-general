@@ -5,7 +5,6 @@
     :color="tagColorStyles(tag.color).backgroundColor"
     :text-color="tagColorStyles(tag.color).textColor"
     :close="hasCloseEvent"
-    :class="props.addClass"
     @click="hasClickEvent ? emits('clickEvent') : undefined"
     @click:close="emits('closeEvent')"
   >
@@ -20,7 +19,6 @@ import { Tag } from '@/interfaces/model/general/tag';
 const props = defineProps<{
   tag: Tag;
   isLabel?: boolean;
-  addClass?: string;
 }>();
 
 const emits = defineEmits<{
