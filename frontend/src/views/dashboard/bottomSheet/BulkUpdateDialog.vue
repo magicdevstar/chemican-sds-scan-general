@@ -30,25 +30,26 @@
                         label="担当部署"
                         placeholder="選択してください"
                         text-field-placeholder="部署を検索"
+                        is-disabled-depending-role
                         :select-list="
                           convertAnyListToSelectList(
                             companyDepartments,
-                            'name',
+                            'uuid',
                             'name'
                           )
                         "
-                        :select-value="selectedDepartments.map((d) => d.name)"
+                        :select-value="selectedDepartments.map((d) => d.uuid)"
                         :current-filtered-items="
                           convertAnyListToSelectList(
                             selectedDepartments,
-                            'name',
+                            'uuid',
                             'name'
                           )
                         "
                         @handleInput="updateSelectDepartments($event)"
                         @handleRemove="
                           removeDepartment(
-                            companyDepartments.find((d) => d.name === $event)
+                            companyDepartments.find((d) => d.uuid === $event)
                               ?.uuid
                           )
                         "
@@ -291,7 +292,7 @@ const existingTags = computed(() => {
 
 const updateSelectDepartments = (updateValues: string[]) => {
   const formattedSelectDepartment = updateValues
-    .map((d) => companyDepartments.value.find((cd) => cd.name === d))
+    .map((d) => companyDepartments.value.find((cd) => cd.uuid === d))
     .filter((d) => !!d);
   selectedDepartments.value = formattedSelectDepartment;
 };
