@@ -30,7 +30,7 @@
               v-for="tag in file.tags"
               :key="tag.id"
               :tag="tag"
-              class="mx-1"
+              add-class="mx-1"
               @closeEvent="emits('removeTag', tag.id, file.name)"
             />
           </td>
