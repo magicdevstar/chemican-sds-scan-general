@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ${FRONTEND_CONTEXT}/frontend
+      dockerfile: dev.Dockerfile
+    ports:
+      - "8080:8080"
+    command: sh -c "npm run build:prod && npx http-server -p 8080 dist"
+    env_file:
+      - ./frontend.env
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ${BACKEND_CONTEXT}/backend/app
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ${BACKEND_CONTEXT}/backend/app:/app
+    ports:
+      - "8000:8000"
+    working_dir: /app
+    command: "uvicorn app.main:app --host 0.0.0.0 --reload"
+    env_file:
+      - ./backend.env
+      - ./test-db.env
+
+    depends_on:
+      - database
+      - database_app
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  database:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_e2e_tests
+    tmpfs:
+      - /var/lib/postgresql/data  # Store database data in memo
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  database_app:
+    build:
+      context: ${BACKEND_CONTEXT}/sds_scan_database
+      dockerfile: dev.Dockerfile
+    working_dir: /app
+    command: sh -c "poetry run alembic upgrade head && poetry run python app/db/init.py test@example.com Test1!Test1!"
+    volumes:
+      - ${BACKEND_CONTEXT}/sds_scan_database:/app
+    env_file:
+      - ./test-db.env
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
