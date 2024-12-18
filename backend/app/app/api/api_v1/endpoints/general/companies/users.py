@@ -9,7 +9,7 @@ from sqlalchemy.sql.functions import current_user
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import RoleId
+from app.constant.enum import RoleId, Permission
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
@@ -50,9 +50,17 @@ def get_company_users(
     db: Session = Depends(deps.get_db),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     try:
-        return crud.company.get_company_users(db=db, company_id=company_id)
+        permissions = [p.id for p in current_user.role.permissions]
+        has_user_read_2fa_info_permission = Permission.USER_READ_2FA_INFO.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
+        res = crud.company.get_company_users(db=db, company_id=company_id)
+        if not has_user_read_2fa_info_permission:
+            for user in res:
+                del user.tfa_phone_number
+
+        return res
 
     except Exception as e:
         db.rollback()
@@ -400,11 +408,7 @@ def update_company_user(
             company_id=user.company_id,
             is_active=user.is_active,
             is_subscribe=user.is_subscribe,
-            is_tfa=user.is_tfa,
-            is_authenticator=user.is_authenticator,
-            is_sms=user.is_sms,
-            is_email=user.is_email,
-            tfa_secret=user.tfa_secret,
+            tfa_phone_number=user.tfa_phone_number,
             email=user.email,
         )
 
@@ -725,11 +729,7 @@ async def post_company_users_csv(
                         company_id=user.company_id,
                         is_active=user.is_active,
                         is_subscribe=user.is_subscribe,
-                        is_tfa=user.is_tfa,
-                        is_authenticator=user.is_authenticator,
-                        is_sms=user.is_sms,
-                        is_email=user.is_email,
-                        tfa_secret=user.tfa_secret,
+                        tfa_phone_number=user.tfa_phone_number,
                     )
 
                     if is_changed_user(
