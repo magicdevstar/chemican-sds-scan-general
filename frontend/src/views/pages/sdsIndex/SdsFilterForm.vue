@@ -189,7 +189,7 @@
                 </v-dialog>
               </div>
             </v-col>
-            <v-col cols="3" class="p-2">
+            <v-col v-if="false" cols="3" class="p-2">
               <span class="subtitle-2">製品コード</span>
               <v-text-field
                 :value="formFilterParams.productCode"
