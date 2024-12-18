@@ -33,18 +33,16 @@
         </template>
       </v-select>
     </div>
-    <div v-if="props.currentFilteredItems?.length">
-      <v-chip
-        v-for="item in props.currentFilteredItems"
-        :key="item.value"
-        close
-        small
-        class="mt-2 mr-2"
-        @click:close="emits('handleRemove', item.value)"
-      >
-        {{ item.title }}
-      </v-chip>
-    </div>
+    <v-chip
+      v-for="item in currentFilteredItems"
+      :key="item.value"
+      close
+      small
+      class="mt-2 mr-2"
+      @click:close="emits('handleRemove', item.value)"
+    >
+      {{ item.title }}
+    </v-chip>
   </div>
 </template>
 

@@ -159,9 +159,13 @@
                     </v-col>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">タグ</p>
-                      <p class="mb-0">
-                        {{ selectedTags.map((t) => t.name).join('、') }}
-                      </p>
+                      <TagChip
+                        v-for="tag in selectedTags"
+                        :key="tag.id"
+                        :tag="tags.find((t) => t.id === tag.id) || tags[0]"
+                        class="mr-2"
+                        is-label
+                      />
                     </v-col>
                   </v-row>
                 </div>
