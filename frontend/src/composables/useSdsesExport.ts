@@ -32,7 +32,7 @@ export const useSdsesExport = () => {
   const exportFileType = ref<string>(); //ファイル形式
   const exportSdsesFormat = ref<string>(); // エクスポート形式
   const selectableCharacterCode = ref(false); // 文字コードを選べるかどうか
-  const exportSdsesCharacterCode = ref<ExportSdsesCharacterCode>('utf-8'); // エクスポート文字コード
+  const exportSdsesCharacterCode = ref<ExportSdsesCharacterCode>('shift-jis'); // エクスポート文字コード
 
   // モーダルの設定情報を取得する
   const fetchCompanyExportOperations = async (companyId: string) => {
@@ -51,7 +51,12 @@ export const useSdsesExport = () => {
     selectedSdses: Sds[],
     params: SdsFiltersAndIncludes,
     is_selected_whole_sdses?: boolean
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Promise<AxiosResponse<any, any>> => {
+    if (!exportFileType.value) {
+      // MEMO: 事前にvalidateExportSdsesを必ず呼ぶので実際は到達しない
+      throw new Error('ファイル形式を指定してください');
+    }
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
 
     return await dispatchExportSdses(store, {
@@ -60,7 +65,7 @@ export const useSdsesExport = () => {
         ...params,
         is_selected_whole_sdses,
         export_type: exportSdsesType.value,
-        export_file: exportFileType.value ?? '',  // TODO
+        file_format: exportFileType.value,
         export_format: exportSdsesFormat.value,
         character_code: exportSdsesCharacterCode.value,
         sds_uuid_list:
@@ -78,7 +83,7 @@ export const useSdsesExport = () => {
     exportFileType.value = undefined;
     exportSdsesFormat.value = undefined;
     selectableCharacterCode.value = false;
-    exportSdsesCharacterCode.value = 'utf-8';
+    exportSdsesCharacterCode.value = 'shift-jis';
   };
 
   const validateExportSdses = (): string | null => {
@@ -91,16 +96,14 @@ export const useSdsesExport = () => {
     if (!exportFileType.value) {
       return 'ファイル形式を指定してください';
     }
-    if (exportFileType.value === 'csv' && !exportSdsesFormat.value) {
-      return 'エクスポート形式を指定してください';
-    }
-    if (exportFileType.value === 'csv' && !exportSdsesFormat.value) {
-      return 'エクスポート形式を指定してください';
-    }
     if (
-      (exportFileType.value === 'csv' || exportFileType.value === 'simple') &&
-      !exportSdsesCharacterCode.value
+      exportFileType.value !== 'Excel' &&
+      exportFileType.value !== '標準CREATE SIMPLE 製品DB CSV' &&
+      !exportSdsesFormat.value
     ) {
+      return 'エクスポート形式を指定してください';
+    }
+    if (exportFileType.value !== 'Excel' && !exportSdsesCharacterCode.value) {
       return 'エクスポート文字コードを指定してください';
     }
     return null;

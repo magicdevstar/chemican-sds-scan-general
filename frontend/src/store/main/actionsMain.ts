@@ -884,13 +884,6 @@ export const actionsMain = {
       data: GetCompanySdsesAsExcelRequestQuery;
     }
   ) {
-    // TODO: View側に処理移譲
-    if (payload.data.export_file === '標準CSV') {
-      if (!payload.data.export_format) {
-        throw new Error('エクスポート単位が設定されていません');
-      }
-    }
-
     try {
       const response = await generalApi.exportCompanySdses(
         context.state.token,

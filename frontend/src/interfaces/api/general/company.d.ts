@@ -606,7 +606,7 @@ export interface GetCompanySdsesAsExcelRequestQuery
     SdsAttributeIncludes {
   is_selected_whole_sdses?: boolean;
   export_type: 'normal' | 'custom';
-  export_file: string;
+  file_format: string;
   export_format: string | undefined;
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
