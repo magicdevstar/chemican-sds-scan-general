@@ -239,7 +239,7 @@ const countryCodes = ref([
 
 // Function to validate the phone number
 const validatePhoneNumber = () => {
-  const phoneRegex = /^[0-9]{10,15}$/;
+  const phoneRegex = /^[0-9]{9,15}$/;
   if (!phoneRegex.test(phoneNumber.value)) {
     phoneNumberError.value = true;
     return false;
