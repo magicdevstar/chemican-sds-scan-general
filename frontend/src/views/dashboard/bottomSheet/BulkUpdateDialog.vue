@@ -30,25 +30,26 @@
                         label="担当部署"
                         placeholder="選択してください"
                         text-field-placeholder="部署を検索"
+                        is-disabled-depending-role
                         :select-list="
                           convertAnyListToSelectList(
                             companyDepartments,
-                            'name',
+                            'uuid',
                             'name'
                           )
                         "
-                        :select-value="selectedDepartments.map((d) => d.name)"
+                        :select-value="selectedDepartments.map((d) => d.uuid)"
                         :current-filtered-items="
                           convertAnyListToSelectList(
                             selectedDepartments,
-                            'name',
+                            'uuid',
                             'name'
                           )
                         "
                         @handleInput="updateSelectDepartments($event)"
                         @handleRemove="
                           removeDepartment(
-                            companyDepartments.find((d) => d.name === $event)
+                            companyDepartments.find((d) => d.uuid === $event)
                               ?.uuid
                           )
                         "
@@ -158,9 +159,13 @@
                     </v-col>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">タグ</p>
-                      <p class="mb-0">
-                        {{ selectedTags.map((t) => t.name).join('、') }}
-                      </p>
+                      <TagChip
+                        v-for="tag in selectedTags"
+                        :key="tag.id"
+                        :tag="tags.find((t) => t.id === tag.id) || tags[0]"
+                        class="mr-2"
+                        is-label
+                      />
                     </v-col>
                   </v-row>
                 </div>
@@ -291,7 +296,7 @@ const existingTags = computed(() => {
 
 const updateSelectDepartments = (updateValues: string[]) => {
   const formattedSelectDepartment = updateValues
-    .map((d) => companyDepartments.value.find((cd) => cd.name === d))
+    .map((d) => companyDepartments.value.find((cd) => cd.uuid === d))
     .filter((d) => !!d);
   selectedDepartments.value = formattedSelectDepartment;
 };

@@ -198,7 +198,7 @@
             v-for="tag in item.tags"
             :key="tag.id"
             :tag="tag"
-            class="my-1 mx-1"
+            add-class="my-1 mx-1"
             @clickEvent="emits('onClickTag', tag)"
           />
         </div>

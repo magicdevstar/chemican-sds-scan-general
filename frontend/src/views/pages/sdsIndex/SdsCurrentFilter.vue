@@ -162,7 +162,7 @@
               v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
               :tag="tags.find((tag) => tag.id === tagId) || props.tags[0]"
-              class="mr-2"
+              add-class="mr-2"
               @closeEvent="handleDeleteFilterFromArrayParam('tagIds', tagId)"
             />
           </div>
