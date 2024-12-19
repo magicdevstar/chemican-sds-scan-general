@@ -2091,7 +2091,7 @@ NORMAL_OPERATIONS = [
         "selectable_character_code": True,
     },
     {
-        "name": "標準CREATE SIMPLE製品DB",
+        "name": "標準CREATE SIMPLE 製品DB CSV",
         "selectable_character_code": True,
     },
 ]
@@ -2123,7 +2123,7 @@ def get_company_export_operations(
     """
     try:
         # カスタム契約の有無で情報取得する処理を入れる
-        queries = crud.sds_export_query.find_custom_queries(
+        queries = crud.company_custom_export_format.find_custom_queries(
             db=db, company_id=company_id
         )
         custom_csv = None
@@ -2203,9 +2203,12 @@ def request_create_simple_api(
     company_plan: str,
     sds_uuid_list: List[str],
     export_format: Optional[str],
+    custom_format_key: Optional[str],
     character_code: str,
 ):
     """SDS_EXPORT_CREATE_SIMPLE_APIへのエクスポート要求を行う
+
+    カスタムエクスポートを実行する場合は、custom_format_keyにエクスポート処理を特定させるキーを設定すること。
 
     Args:
         url (str): エンドポイントのフルパス
@@ -2217,6 +2220,7 @@ def request_create_simple_api(
         company_plan (str): 企業の契約プラン
         sds_uuid_list (List[str]): エクスポート対象SDSのUUID一覧
         export_format: (Optional[str]): エクスポート種別
+        custom_format_key: (Optional[str]): カスタムエクスポートの判定キー
         character_code (str): エクスポート文字コード
     """
     res = requests.post(
@@ -2231,6 +2235,7 @@ def request_create_simple_api(
             "companyPlan": company_plan,
             "sdsIds": sds_uuid_list,
             "exportFormat": export_format,
+            "customFormatKey": custom_format_key,
             "characterCode": character_code,
         },
     )
@@ -2292,8 +2297,8 @@ async def get_sds_export(
     Args:
         company_id (str): エクスポートを実行する企業のUUID
         export_type (str): エクスポート種別。「normal」か「custom」
-        file_format (str): ファイル形式。sds_export_query.file_formatの値
-        export_format (str): エクスポート形式。sds_export_query.export_formatの値
+        file_format (str): ファイル形式
+        export_format (str): エクスポート形式
         character_code (str): エクスポート文字コード。「shift-jis」か「utf-8」
         sds_uuid_list (list[str]): エクスポート対象SDSのUUID一覧
     """
@@ -2402,10 +2407,11 @@ async def get_sds_export(
                     PlanId(company.plan_id).to_string(),
                     to_export_sds_uuid_list,
                     export_format,
+                    None,
                     character_code,
                 )
             # 標準CREATE SIMPLEエクスポート
-            elif file_format == "標準CREATE SIMPLE製品DB":
+            elif file_format == "標準CREATE SIMPLE 製品DB CSV":
                 if character_code is None:
                     return JSONResponse(
                         status_code=400,
@@ -2422,6 +2428,7 @@ async def get_sds_export(
                     PlanId(company.plan_id).to_string(),
                     to_export_sds_uuid_list,
                     None,
+                    None,
                     character_code,
                 )
             else:
@@ -2430,6 +2437,12 @@ async def get_sds_export(
                     content="Invalid file format",
                 )
         elif export_type == "custom":
+            export_query = crud.company_custom_export_format.get_by_export_format(
+                db=db,
+                company_id=company_id,
+                export_format=export_format,
+            )
+
             # カスタムCSVエクスポート
             if file_format == "カスタムCSV":
                 if export_format is None:
@@ -2453,6 +2466,7 @@ async def get_sds_export(
                     PlanId(company.plan_id).to_string(),
                     to_export_sds_uuid_list,
                     export_format,
+                    export_query.custom_format_key,
                     character_code,
                 )
             # カスタムCREATE SIMPLEエクスポート
@@ -2473,6 +2487,7 @@ async def get_sds_export(
                     PlanId(company.plan_id).to_string(),
                     to_export_sds_uuid_list,
                     export_format,
+                    export_query.custom_format_key,
                     character_code,
                 )
             else:

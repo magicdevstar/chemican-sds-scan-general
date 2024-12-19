@@ -34,4 +34,4 @@ class Company(BaseModel):
         uselist=True,
         lazy="noload"
     )
-    sds_export_queries = relationship("SdsExportQuery", back_populates="company")
+    custom_export_formats = relationship("CompanyCustomExportFormat", back_populates="company")

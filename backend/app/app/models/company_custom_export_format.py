@@ -4,24 +4,23 @@ from sqlalchemy.ext.declarative import declared_attr
 from app.models.base_model import BaseModel
 
 
-class SdsExportQuery(BaseModel):
+class CompanyCustomExportFormat(BaseModel):
     @declared_attr
     def __tablename__(cls):
-        return "sds_export_query"
+        return "company_custom_export_format"
 
     id = Column(
         Integer,
-        Sequence("sds_export_query_id_seq", start=1),
+        Sequence("company_custom_export_format_id_seq", start=1),
         autoincrement=True,
         primary_key=True,
         index=True,
     )
-    company_id = Column(String, ForeignKey("company.uuid"))
+    company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
     file_format = Column(String, nullable=False)
-    export_format = Column(String)
+    export_format = Column(String, nullable=False)
     sort = Column(String, nullable=False)
-    query = Column(String)
-    is_dynamic_sql = Column(Boolean, default=False, nullable=False)
+    custom_format_key = Column(String, nullable=False)
     deleted_at = Column(DateTime)
 
-    company = relationship("Company", back_populates="sds_export_queries", uselist=False)
+    company = relationship("Company", back_populates="custom_export_formats", uselist=False)
