@@ -224,6 +224,7 @@ export const section15TypeList: Array<FormItem> = [
 
 export const concentrationUnitList: Array<FormItem> = [
   { value: '%', text: '%' },
+  { value: 'wt%', text: 'wt%・質量%・重量%' },
 ];
 
 export const concentrationInequalityList: Array<FormItem> = [
