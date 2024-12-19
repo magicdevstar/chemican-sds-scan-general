@@ -1460,7 +1460,7 @@ export class RegulationId {
     '日本薬局方',
     'Japanese Pharmaceutical Codex',
     '日本薬局方',
-    LawId.LAW_PMD_ACT.value,
+    LawId.LAW_PMD_ACT.value
   );
   static readonly REGULATION2_LAW_ISHL_0000 = new RegulationId(
     300020000,
