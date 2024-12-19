@@ -1454,7 +1454,14 @@ export class RegulationId {
     'エポキシ樹脂の硬化剤による健康障害防止',
     100250000
   );
-
+  static readonly REGULATION1_LAW_PMD_ACT_0000 = new RegulationId(
+    200300000,
+    '日本薬局方;Japanese Pharmaceutical Codex',
+    '日本薬局方',
+    'Japanese Pharmaceutical Codex',
+    '日本薬局方',
+    LawId.LAW_PMD_ACT.value,
+  );
   static readonly REGULATION2_LAW_ISHL_0000 = new RegulationId(
     300020000,
     '発火性 ; Ignitable',
