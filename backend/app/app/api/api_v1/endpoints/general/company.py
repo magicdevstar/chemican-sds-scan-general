@@ -3,7 +3,8 @@ import datetime
 import os
 import re
 import traceback
-from typing import Any, List, NotRequired, Optional, TypedDict
+from typing import Any, List, Optional
+from typing_extensions import TypedDict
 
 import requests
 from app import crud, schemas
@@ -114,13 +115,13 @@ class GetPaymentMethods(BaseModel):
 
 class ExportOperation(TypedDict):
     name: str
-    formats: NotRequired[str]
+    formats: Optional[str]
     selectable_character_code: bool
 
 
 class GetCompanyExportOperations(TypedDict):
     normal: list[ExportOperation]
-    custom: NotRequired[list[ExportOperation]]
+    custom: Optional[list[ExportOperation]]
 
 
 class GetCompanySdsResponse(BaseModel):
