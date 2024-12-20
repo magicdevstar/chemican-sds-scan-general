@@ -19,8 +19,14 @@
             <template #label>
               <div>
                 <div class="sub-title">SMSを使う</div>
-                <div class="text mt-2">
+                <div v-if="!isSmsAuthEnabled" class="text mt-2">
                   SMSで送信されるコードで二要素認証を行います。
+                </div>
+                <div v-else class="text mt-2">
+                  登録済みの2要素認証用電話番号:
+                  {{
+                    formatInternationalPhoneNumber(user.tfa_phone_number)
+                  }}（変更する場合は機能をオフにして再登録してください）
                 </div>
               </div>
             </template>
@@ -49,6 +55,13 @@ const isOpenDialog = ref(false);
 const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
 const title = ref('no');
 const currentType = ref('');
+
+const formatInternationalPhoneNumber = (phoneNumber: string): string => {
+  if (phoneNumber.startsWith('+81')) {
+    return phoneNumber.replace(/(\d{2})(\d{2})(\d{4})(\d{4})/, '$1-$2-$3-$4');
+  }
+  return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})(\d*)/, '$1-$2-$3-$4');
+};
 
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
