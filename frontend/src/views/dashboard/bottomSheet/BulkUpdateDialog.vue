@@ -226,7 +226,6 @@ import SelectInTextField from '@/components/SelectInTextField.vue';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
-
 const { getCompanyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag } = useTagComposable();
 
