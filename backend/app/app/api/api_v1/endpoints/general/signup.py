@@ -31,7 +31,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from app.crud.zendesk import submit_form
+from app.crud.zendesk import submit_form, SubmitInquiryFormBody
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -109,14 +109,14 @@ async def create_company_with_user(
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
 ) -> Any:
-    # `subject` に "資料請求" を追加
+    # `subject` に "無料トライアル" を追加
     body_with_subject = body.dict()
     body_with_subject["subject"] = "無料トライアル"
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
         try:
-            body_with_subject_model = CreateCompanyWithUserBody(**body_with_subject)
+            body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
             await submit_form(body_with_subject_model)
         except Exception as e:
             # Zendesk 処理の失敗をSlackに通知
