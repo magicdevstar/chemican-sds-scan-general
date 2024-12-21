@@ -145,6 +145,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     });
     if (res) {
       sds.value.tags = res.data.sds.tags;
+      sds.value.product_codes = res.data.sds.product_codes;
       sds.value.id = res.data.sds.id;
       sds.value.uuid = res.data.sds.uuid;
       sds.value.name = res.data.sds.name;
@@ -552,6 +553,7 @@ const convertSdsToSdsRequestBody = (
   name: sds.name,
   department_id_list: departments.map((d) => d.uuid),
   tag_id_list: tags.map((t) => t.id.toString()),
+  product_codes: sds.product_codes,
   note: sds.note,
   status_id: sds.status_id,
   published_at: sds.published_at,

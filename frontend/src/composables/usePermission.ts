@@ -50,6 +50,7 @@ const PERMISSIONS = {
   USER_EDIT: 'USER_EDIT',
   USER_INVITE: 'USER_INVITE',
   USER_DELETE: 'USER_DELETE',
+  USER_READ_2FA_INFO: 'USER_READ_2FA_INFO',
 } as const;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 

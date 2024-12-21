@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",
+    "@firebase/app": "^0.10.16",
     "@firebase/auth": "^1.7.9",
     "@pdftron/pdfjs-express-viewer": "^8.4.0",
     "axios": "^1.7.7",
@@ -54,7 +55,7 @@
     "vue-i18n": "^8.28.2",
     "vue-pdf-app": "^2.1.0",
     "vue-property-decorator": "^7.3.0",
-    "vue-router": "^3.0.2",
+    "vue-router": "^3.6.5",
     "vuetify": "^2.6.9",
     "vuex": "^3.1.0",
     "vuex-persistedstate": "^4.1.0"
@@ -84,16 +85,16 @@
     "eslint-config-prettier": "^8.5.0",
     "eslint-plugin-prettier-vue": "^5.0.0",
     "eslint-plugin-vue": "^9.4.0",
-    "firebase-functions": "^4.2.1",
     "husky": "^8.0.3",
-    "prettier": "^2.7.1",
+    "prettier": "^2.7.3",
     "sass": "~1.32.12",
     "sass-loader": "^7.1.0",
     "style-loader": "^1.3.0",
     "ts-jest": "^23.10.5",
     "typescript": "^5.6.3",
     "vue-cli-plugin-vuetify": "^2.0.2",
-    "vue-template-compiler": "^2.5.22",
+    "vue-loader": "^15.11.1",
+    "vue-template-compiler": "^2.7.16",
     "webpack": "^4.47.0",
     "webpack-cli": "^4.10.0",
     "worker-loader": "^3.0.8",
@@ -104,9 +105,20 @@
       "autoprefixer": {}
     }
   },
-  "browserslist": ["> 1%", "last 2 versions", "not ie <= 10"],
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not ie <= 10"
+  ],
   "jest": {
-    "moduleFileExtensions": ["js", "jsx", "json", "vue", "ts", "tsx"],
+    "moduleFileExtensions": [
+      "js",
+      "jsx",
+      "json",
+      "vue",
+      "ts",
+      "tsx"
+    ],
     "transform": {
       "^.+\\.vue$": "vue-jest",
       ".+\\.(css|styl|less|sass|scss|svg|png|jpg|ttf|woff|woff2)$": "jest-transform-stub",
@@ -115,7 +127,9 @@
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     },
-    "snapshotSerializers": ["jest-serializer-vue"],
+    "snapshotSerializers": [
+      "jest-serializer-vue"
+    ],
     "testMatch": [
       "**/tests/unit/**/*.spec.(js|jsx|ts|tsx)|**/__tests__/*.(js|jsx|ts|tsx)"
     ],

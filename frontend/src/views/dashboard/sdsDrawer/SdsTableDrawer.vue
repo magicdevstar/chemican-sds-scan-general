@@ -152,6 +152,7 @@
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
                       :status-id="statusId"
                       :note="note"
+                      :product-codes="productCodes"
                       :admin-note="adminNote"
                       :is-editing="isEditing"
                       :product-form-items="productFormItems"
@@ -169,6 +170,7 @@
                       "
                       @update:name="updateName"
                       @update:note="updateNote"
+                      @update:productCodes="updateProductCodes"
                       @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                       @update:assessedAt="updateAssessedAt"
                       @update:productFormItems="updateProductFormItems"
@@ -715,6 +717,7 @@ import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectio
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 
 const $t = i18n.t.bind(i18n);
 
@@ -889,6 +892,10 @@ const props = defineProps({
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
     default: () => [],
   },
+  productCodes: {
+    type: Array as PropType<Array<ProductCode>>,
+    default: () => [],
+  },
   fileTags: {
     type: Array as PropType<Array<TagResponse>>,
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
@@ -927,6 +934,7 @@ const emits = defineEmits<{
   (e: 'update:products', d: Array<SdsProduct>): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
+  (e: 'update:productCodes', data: Array<ProductCode>): void;
   (e: 'update:fileTags', data: Array<TagResponse>): void;
   (e: 'cancelEdit'): void;
   (
@@ -1265,6 +1273,10 @@ const updateNote = (e: string) => {
 
 const updatePdf = (e: string) => {
   emits('update:pdf', e);
+};
+
+const updateProductCodes = (data: Array<ProductCode>) => {
+  emits('update:productCodes', data);
 };
 
 const updateFileTags = (e: Array<TagResponse>) => {

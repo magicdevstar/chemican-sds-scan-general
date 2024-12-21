@@ -216,7 +216,7 @@
   "store.main.actionsMain.notificationActivating": "Account registration is complete.",
   "store.main.actionsMain.passwordRecoveryEmailSent": "Password reset email sent.",
   "store.main.actionsMain.passwordResetComplete": "Password reset process completed.",
-  "store.main.actionsMain.passwordResetFailed": "Password reset process failed. The link may have expired (15 minutes) or is invalid. Please try resetting again using the link below.\nhttps://sdsocr.com/#/password-recovery",
+  "store.main.actionsMain.passwordResetFailed": "Password reset process failed. The link may have expired (15 minutes) or is invalid. Please try resetting again using the link below.\n{link}",
   "store.main.actionsMain.pleaseCheck": "The following {detail}  \n{issues}",
   "store.main.actionsMain.processFailed": "Processing failed. Please refresh the page and try again.",
   "store.main.actionsMain.processingError": "An error occurred during processing. Please contact support.",

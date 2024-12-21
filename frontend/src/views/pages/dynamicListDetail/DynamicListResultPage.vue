@@ -792,6 +792,7 @@
       :assessed-at.sync="sds.assessed_at"
       :name.sync="sds.name"
       :products.sync="sds.sds_products"
+      :product-codes.sync="sds.product_codes"
       :note.sync="sds.note"
       :admin-note="sds.admin_note"
       :sds-section8-list.sync="sds.sds_section8_list"

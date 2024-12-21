@@ -203,11 +203,24 @@
           <TagChip
             v-for="tag in item.tags"
             :key="tag.id"
+            is-label
             :tag="tag"
             add-class="my-1 mx-1"
             @clickEvent="onClickTag(tag)"
           />
         </div>
+      </template>
+      <template #[`item.product_codes`]="{ item }">
+        <v-chip
+          v-for="e in item.product_codes"
+          :key="e.uuid"
+          label
+          small
+          class="my-1"
+          @click="onClickProductCode(e.product_code)"
+        >
+          {{ e.product_code }}
+        </v-chip>
       </template>
       <template #[`item.actions`]="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
@@ -312,6 +325,7 @@ import { SortState } from '@/composables/useSds';
 import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
+import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
 import { omitString } from '@/lib/formatter';
 import { formatToDate, fromISO } from '@/utils/datetime';
@@ -420,6 +434,10 @@ const props = defineProps({
     type: Function as PropType<(name: string) => void>,
     required: true,
   },
+  onClickProductCode: {
+    type: Function as PropType<(code: string) => void>,
+    required: true,
+  },
   onClickTag: {
     type: Function as PropType<(tag: TagResponse) => void>,
     required: true,
@@ -429,7 +447,7 @@ const props = defineProps({
     required: true,
   },
   onClickDepartment: {
-    type: Function as PropType<(department: string) => void>,
+    type: Function as PropType<(department: Department) => void>,
     required: true,
   },
   isChange: {
@@ -545,6 +563,14 @@ const headers = [
     value: 'tags',
     sortable: false,
     width: '60px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: '製品コード',
+    value: 'product_codes',
+    sortable: false,
+    width: '120px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },

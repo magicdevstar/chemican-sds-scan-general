@@ -43,6 +43,7 @@
         <SdsCurrentFilter
           v-if="hasFilterParams"
           :upload-users="uploadUsers"
+          :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
           :current-filter-params="currentFilterParams"
@@ -70,6 +71,7 @@
           :toggle-all-selected-sdses="toggleAllSelectedSdses"
           :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
           :on-click-product-name="handleClickProductName"
+          :on-click-product-code="handleClickProductCode"
           :on-click-department="handleClickDepartment"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
@@ -120,6 +122,7 @@
       :updated-at="activeSds.updated_at"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
+      :product-codes.sync="activeSds.product_codes"
       :note.sync="activeSds.note"
       :admin-note="activeSds.admin_note"
       :sds-section8-list.sync="activeSds.sds_section8_list"
@@ -322,6 +325,12 @@ export default defineComponent({
 
     const handleClickProductName = (name: string): void => {
       updateFormFilterParam('productName', name);
+
+      applyFilterParams();
+    };
+
+    const handleClickProductCode = (code: string): void => {
+      updateFormFilterParam('productCode', code);
 
       applyFilterParams();
     };
@@ -856,6 +865,7 @@ export default defineComponent({
       updateFormFilterParam('departmentUuids', []);
       updateFormFilterParam('sdsName', '');
       updateFormFilterParam('productName', '');
+      updateFormFilterParam('productCode', '');
       updateFormFilterParam('revisedAtStartDate', '');
       updateFormFilterParam('revisedAtEndDate', '');
       updateFormFilterParam('createdAtStartDate', '');
@@ -873,11 +883,6 @@ export default defineComponent({
       isLoading.value = true;
 
       try {
-        const uuid = router.currentRoute.query.uuid;
-
-        if (uuid && typeof uuid === 'string') {
-          await fetchSds(uuid);
-        }
         await Promise.all([
           getCompanyDepartments(),
           fetchDynamicLists(),
@@ -885,7 +890,13 @@ export default defineComponent({
           getCompanyTag(),
         ]);
 
-        await fetchSdses();
+        const uuid = router.currentRoute.query.uuid;
+        if (uuid && typeof uuid === 'string') {
+          await fetchSdses();
+          await fetchSds(uuid);
+        } else {
+          await fetchSdses();
+        }
       } finally {
         isLoading.value = false;
       }
@@ -965,6 +976,7 @@ export default defineComponent({
       hasPermission,
       P,
       handleClickProductName,
+      handleClickProductCode,
       handleClickTag,
       handleClickDepartment,
       handleClickStatus,

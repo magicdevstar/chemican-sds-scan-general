@@ -1,5 +1,6 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
@@ -109,6 +110,10 @@ export type UpdateCompanyUserRequestBody = {
   is_subscribe: boolean;
   role_id: number;
   department_id_list: string[];
+};
+
+export type UpdateMe2FaRequestBody = {
+  tfa_phone_number?: string;
 };
 
 export interface CompanyDepartmentCreateRequestBody {
@@ -245,6 +250,7 @@ export interface UpdateCompanySdsSdsRequestBody {
 export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
+  product_codes: ProductCode[];
   status_id: number;
   published_at: string | null;
   revised_at: string | null;
@@ -575,6 +581,7 @@ export interface SdsFilters {
   is_latest_only?: boolean;
   keyword_list?: Array<string>;
   product_name?: string;
+  product_code?: string;
   revised_at_end_date?: string;
   revised_at_start_date?: string;
   sds_name?: string;

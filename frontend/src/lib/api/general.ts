@@ -26,6 +26,7 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
+  UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
   GetCompanySdsesAsExcelRequestQuery,
@@ -101,6 +102,12 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async login2FaVerify(idToken: string, tfaToken: string) {
+    return axios.post(`${apiUrl}/api/v1/login/2fa-verify`, {
+      id_token: idToken,
+      tfa_token: tfaToken,
+    });
+  },
   async updateCompany(
     token: string,
     params: CompanyUpdateRequestParams,
@@ -171,6 +178,18 @@ export const generalApi = {
     );
   },
 
+  async resetCompanyUserPassword(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/reset-password`,
+      null,
+      authHeaders(token)
+    );
+  },
+
   async getMe(token: string) {
     return axios.get<UserShowResponse>(
       `${apiUrl}/api/v1/users/me`,
@@ -183,6 +202,9 @@ export const generalApi = {
       data,
       authHeaders(token)
     );
+  },
+  async updateMe2Fa(token: string, data: UpdateMe2FaRequestBody) {
+    return axios.put(`${apiUrl}/api/v1/users/me`, data, authHeaders(token));
   },
   async passwordRecovery(email: string) {
     return axios.post(`${apiUrl}/api/v1/password-recovery/${email}`);

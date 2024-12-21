@@ -284,6 +284,7 @@ export const section15TypeList: Array<FormItem> = [
 
 export const concentrationUnitList: Array<FormItem> = [
   { value: '%', text: '%' },
+  { value: 'wt%', text: 'wt%・質量%・重量%' },
 ];
 
 export const concentrationInequalityList: Array<FormItem> = [
@@ -378,3 +379,10 @@ export const regulation4List = RegulationId.values()
       lawId: x.lawId,
     };
   });
+
+export const convertAnyListToSelectList = (
+  list: Record<string, string>[],
+  valueProp = 'value',
+  titleProp = 'title'
+): { value: string; title: string }[] =>
+  list.map((item) => ({ value: item[valueProp], title: item[titleProp] }));

@@ -17,6 +17,7 @@ export type SdsesFilterParams = {
   departmentUuids: string[];
   sdsName: string;
   productName: string;
+  productCode: string;
   revisedAtStartDate: string;
   revisedAtEndDate: string;
   createdAtStartDate: string;
@@ -28,6 +29,7 @@ export type SdsesFilterParamsKeys = keyof SdsesFilterParams;
 export type SdsesFilterParamsValue =
   | string
   | number
+  | boolean
   | string[]
   | number[]
   | undefined;
@@ -39,6 +41,7 @@ const defaultValue: SdsesFilterParams = {
   departmentUuids: [], // Add a filter for the department
   sdsName: '',
   productName: '',
+  productCode: '',
   revisedAtStartDate: '',
   revisedAtEndDate: '',
   createdAtStartDate: '',
@@ -53,6 +56,7 @@ export const convertFilterParamsToRequest = (
 ): SdsFiltersAndIncludes => ({
   sds_name: filterParams.sdsName,
   product_name: filterParams.productName,
+  product_code: filterParams.productCode,
   revised_at_start_date: filterParams.revisedAtStartDate,
   revised_at_end_date: filterParams.revisedAtEndDate,
   created_at_start_date: filterParams.createdAtStartDate,
@@ -162,6 +166,7 @@ export const useSdsFilter = (
         currentFilterParams.value.departmentUuids.length > 0 ||
         currentFilterParams.value.sdsName ||
         currentFilterParams.value.productName ||
+        currentFilterParams.value.productCode ||
         currentFilterParams.value.revisedAtStartDate ||
         currentFilterParams.value.revisedAtEndDate ||
         currentFilterParams.value.createdAtStartDate ||

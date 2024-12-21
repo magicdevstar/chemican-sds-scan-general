@@ -3,6 +3,9 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
+          <v-alert v-if="messageText" :type="messageType" dismissible>
+            {{ messageText }}
+          </v-alert>
           <BaseFormCard :header="$t(sharedMessages.login)">
             <template #content>
               <v-card-text>
@@ -66,6 +69,7 @@ const m = defineMessages({
   noAccount: 'アカウントをお持ちでない方は',
   signUpFree: '新規登録(無料)',
 });
+defineProps<{ messageText: string; messageType: string }>();
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);

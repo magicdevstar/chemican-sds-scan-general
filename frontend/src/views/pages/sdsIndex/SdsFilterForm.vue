@@ -58,6 +58,9 @@
                       class="ml-2 h-10"
                       v-on="on"
                       @change="handleCloseDatePicker"
+                      @click:clear="
+                        handleChangeInput('revisedAtStartDate', null)
+                      "
                     />
                   </template>
                   <v-date-picker
@@ -99,6 +102,7 @@
                       class="ml-2 h-10"
                       v-on="on"
                       @change="handleCloseDatePicker"
+                      @click:clear="handleChangeInput('revisedAtEndDate', null)"
                     ></v-text-field>
                   </template>
                   <v-date-picker
@@ -145,6 +149,9 @@
                       class="ml-2 h-10"
                       v-on="on"
                       @change="handleCloseDatePicker"
+                      @click:clear="
+                        handleChangeInput('createdAtStartDate', null)
+                      "
                     ></v-text-field>
                   </template>
                   <v-date-picker
@@ -186,6 +193,7 @@
                       class="ml-2 h-10"
                       v-on="on"
                       @change="handleCloseDatePicker"
+                      @click:clear="handleChangeInput('createdAtEndDate', null)"
                     ></v-text-field>
                   </template>
                   <v-date-picker
@@ -207,112 +215,55 @@
                 </v-dialog>
               </div>
             </v-col>
+            <v-col v-if="false" cols="3" class="p-2">
+              <span class="subtitle-2">製品コード</span>
+              <v-text-field
+                :value="formFilterParams.productCode"
+                class="pt-2 pb-2"
+                type="plain"
+                outlined
+                dense
+                @input="handleChangeInput('productCode', $event)"
+              />
+            </v-col>
           </v-row>
           <v-row>
             <v-col cols="3">
-              <span class="subtitle-2">{{ $t(sharedMessages.status) }}</span>
-              <v-select
-                :value="formFilterParams.statusGroupId"
-                :items="statusOptions"
+              <SelectStatus
                 :label="statusSelectLabel"
-                multiple
-                @input="handleChangeInput('statusGroupId', $event)"
-              >
-                <template #selection="{ item }">
-                  <v-chip :class="item.state" text-color="white" small>
-                    {{ item.title }}
-                  </v-chip>
-                </template>
-                <template #item="{ item, attrs, on }">
-                  <v-list-item v-slot="{ active }" v-bind="attrs" v-on="on">
-                    <v-list-item-action>
-                      <v-checkbox :input-value="active"> </v-checkbox>
-                    </v-list-item-action>
-                    <v-list-item-content>
-                      <v-list-item-title>
-                        <v-chip :class="item.state" text-color="white" small>
-                          {{ item.title }}
-                        </v-chip>
-                      </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </template>
-              </v-select>
+                :select-list="statusOptions"
+                :select-value="formFilterParams.statusGroupId"
+                :current-filtered-status="currentFilterStatus"
+                @handleInput="handleChangeInput('statusGroupId', $event)"
+                @handleRemove="removeItem('statusGroupId', $event)"
+              />
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2">{{
-                $t(sharedMessages.uploadUser)
-              }}</span>
-              <v-select
-                :value="formFilterParams.uploadUsers"
-                :items="filteredUserOptions"
+              <SelectInTextField
                 :label="userSelectLabel"
-                item-text="title"
-                multiple
-                hide-details
-                :no-data-text="$t(m.noUserFound)"
-                @input="handleChangeInput('uploadUsers', $event)"
-              >
-                <template #prepend-item>
-                  <v-text-field
-                    v-model="searchUserKeyword"
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                    hide-details
-                    class="mr-2 ml-2"
-                    dense
-                  ></v-text-field>
-                </template>
-              </v-select>
+                :select-list="userOptions"
+                :select-value="formFilterParams.uploadUsers"
+                :current-filtered-items="currentFilteredUsers"
+                @handleInput="handleChangeInput('uploadUsers', $event)"
+                @handleRemove="removeItem('uploadUsers', $event)"
+              />
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2">{{ $t(sharedMessages.tag) }}</span>
-              <v-select
-                :value="formFilterParams.tagIds"
-                :items="filteredTagOptions"
+              <SelectTags
                 :label="tagSelectLabel"
-                item-text="title"
-                multiple
-                hide-details
-                :no-data-text="$t(m.noTagFound)"
-                @input="handleChangeInput('tagIds', $event)"
-              >
-                <template #prepend-item>
-                  <v-text-field
-                    v-model="searchTagKeyword"
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                    hide-details
-                    class="mr-2 ml-2"
-                    dense
-                  ></v-text-field>
-                </template>
-              </v-select>
+                :selected-tag-ids="props.formFilterParams.tagIds"
+                @updateTags="handleChangeInput('tagIds', $event)"
+              />
             </v-col>
             <v-col cols="3">
-              <span class="subtitle-2">{{
-                $t(sharedMessages.department)
-              }}</span>
-              <v-select
-                :value="formFilterParams.departmentUuids"
-                :items="filteredDepartmentOptions"
+              <SelectInTextField
                 :label="departmentSelectLabel"
-                item-text="title"
-                multiple
-                :no-data-text="$t(m.noDepartmentFound)"
-                @input="handleChangeInput('departmentUuids', $event)"
-              >
-                <template #prepend-item>
-                  <v-text-field
-                    v-model="searchDepartmentKeyword"
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                    hide-details
-                    class="mr-2 ml-2"
-                    dense
-                  ></v-text-field>
-                </template>
-              </v-select>
+                :select-list="departmentOptions"
+                :select-value="formFilterParams.departmentUuids"
+                :current-filtered-items="currentFilteredDepartments"
+                @handleInput="handleChangeInput('departmentUuids', $event)"
+                @handleRemove="removeItem('departmentUuids', $event)"
+              />
             </v-col>
           </v-row>
           <v-row>
@@ -346,6 +297,9 @@
 <script lang="ts" setup>
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
+import SelectStatus from '@/components/SelectStatus.vue';
+import SelectTags from '@/components/SelectTags.vue';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 import {
   UseSdsFilter,
   SdsesFilterParamsKeys,
@@ -373,6 +327,11 @@ type Props = {
   tagOptions: UnwrapRef<UseSdsFilter['tagOptions']>;
   departmentOptions: UnwrapRef<UseSdsFilter['departmentOptions']>;
 };
+
+type FilterKey = Extract<
+  SdsesFilterParamsKeys,
+  'statusGroupId' | 'uploadUsers' | 'departmentUuids'
+>;
 
 const props = defineProps<Props>();
 
@@ -427,41 +386,53 @@ const handleChangeInput = (
   emits('update', key, value);
 };
 
-const filteredUserOptions = computed(() =>
-  props.userOptions.filter((user) =>
-    user.title.includes(searchUserKeyword.value.toLowerCase())
+const currentFilterStatus = computed(() =>
+  props.statusOptions
+    .filter((s) => props.formFilterParams.statusGroupId.includes(s.value))
+    .filter(
+      (option, index, self) =>
+        index === self.findIndex((o) => o.value === option.value)
+    )
+);
+
+const currentFilteredUsers = computed(() =>
+  props.userOptions.filter((u) =>
+    props.formFilterParams.uploadUsers.includes(u.value)
   )
 );
 
-const filteredTagOptions = computed(() =>
-  props.tagOptions.filter((user) =>
-    user.title.includes(searchTagKeyword.value.toLowerCase())
+const currentFilteredDepartments = computed(() =>
+  props.departmentOptions.filter((d) =>
+    props.formFilterParams.departmentUuids.includes(d.value)
   )
 );
 
-const filteredDepartmentOptions = computed(() =>
-  props.departmentOptions.filter((user) =>
-    user.title.includes(searchDepartmentKeyword.value.toLowerCase())
-  )
-);
+const filterType = (key: FilterKey) => {
+  switch (key) {
+    case 'statusGroupId':
+      return currentFilterStatus.value;
+    case 'uploadUsers':
+      return currentFilteredUsers.value;
+    case 'departmentUuids':
+      return currentFilteredDepartments.value;
+    default:
+      return [];
+  }
+};
+
+const removeItem = (key: FilterKey, value: SdsesFilterParamsValue) => {
+  const filterValue = filterType(key);
+  if (!filterValue.length) {
+    return;
+  }
+  handleChangeInput(
+    key,
+    filterValue.filter((item) => item.value !== value).map((item) => item.value)
+  );
+};
 </script>
 
 <style scoped lang="scss">
-::v-deep .v-chip.before {
-  background: #616161 !important;
-}
-::v-deep .v-chip.analyzing {
-  background: #1976d2 !important;
-}
-::v-deep .v-chip.complete {
-  background: #4caf50 !important;
-}
-::v-deep .v-chip.impossible {
-  background: #ff5252 !important;
-}
-::v-deep .v-chip.check {
-  background: #fb8c00 !important;
-}
 .export-btn {
   font-weight: 700;
 }
