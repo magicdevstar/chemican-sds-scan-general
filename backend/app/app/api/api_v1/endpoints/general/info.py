@@ -291,11 +291,11 @@ async def send_document(
     last_name: str = Form(..., min_length=1),
     email: EmailStr = Form(...),
     company_name: str = Form(..., min_length=1),
-    department: str = Form(..., min_length=1),
-    position: str = Form(...),
+    department: str = Form(None, min_length=1),
+    position: str = Form(None),
     phone: Optional[str] = Form(None),
-    subject: Optional[str] = Form(None, min_length=1, max_length=100),
-    description: Optional[str] = Form(None, min_length=1, max_length=2000),
+    subject: Optional[str] = Form(..., min_length=1, max_length=100),
+    description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
@@ -437,11 +437,11 @@ async def send_document(
     last_name: str = Form(..., min_length=1),
     email: EmailStr = Form(...),
     company_name: str = Form(..., min_length=1),
-    department: str = Form(..., min_length=1),
-    position: str = Form(...),
+    department: str = Form(None, min_length=1),
+    position: str = Form(None),
     phone: Optional[str] = Form(None),
-    subject: Optional[str] = Form(None, min_length=1, max_length=100),
-    description: Optional[str] = Form(None, min_length=1, max_length=2000),
+    subject: Optional[str] = Form(..., min_length=1, max_length=100),
+    description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"

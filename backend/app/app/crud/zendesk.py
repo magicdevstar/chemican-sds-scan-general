@@ -1,7 +1,7 @@
 from app.libs.zendesk import get_zenpy_client
 from fastapi import HTTPException, UploadFile, Form
 import requests
-from typing import Optional, List, Union
+from typing import Optional, List
 from app.core.config import settings
 from zenpy.lib.exception import APIException
 from zenpy.lib.api_objects import Ticket, Organization, User, Comment
@@ -11,7 +11,6 @@ from app.utils.regex import disallow_characters
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.utils.sanatizer import escape_html
 import re
-import mimetypes
 
 zenpy_client = get_zenpy_client()
 cloud_logger = CloudLogger()
@@ -25,8 +24,8 @@ class SubmitInquiryFormBody(BaseModel):
     department: str = Field(None, min_length=1, pattern=disallow_characters([","]))
     position: str = Field(None, pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
-    subject: Optional[str] = Field(None, min_length=1, max_length=100)
-    description: Optional[str] = Field(None, min_length=1, max_length=2000)
+    subject: Optional[str] = Field(..., min_length=1, max_length=100)
+    description: Optional[str] = Field(..., min_length=1, max_length=2000)
 
     @field_validator("first_name")
     def first_name_validator(cls, value):
