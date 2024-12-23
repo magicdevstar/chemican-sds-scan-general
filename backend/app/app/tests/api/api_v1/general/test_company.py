@@ -4,6 +4,7 @@ import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
+from typing import Any, Dict, Optional
 
 import pytest
 from app import crud, models, schemas
@@ -14,8 +15,8 @@ from app.constant.enum import (CompanyFeatureId, LanguageId, PlanId, RoleId,
 from app.core.config import settings
 from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
-from app.tests.constant.seed import (customer_company_other_tag_name,
-                                     customer_company_other_tag_color,
+from app.tests.constant.seed import (customer_company_other_tag_color,
+                                     customer_company_other_tag_name,
                                      customer_company_other_update_tag_name,
                                      customer_company_other_user_email,
                                      customer_company_other_user_name,
@@ -23,20 +24,15 @@ from app.tests.constant.seed import (customer_company_other_tag_name,
                                      customer_company_other_user_position,
                                      customer_company_sds_note,
                                      customer_company_sds_uuid)
+from app.tests.utils.company import (create_company_v2, create_department_v2,
+                                     create_sds_v2, create_user_v2,
+                                     create_whitelist_ip_v2,
+                                     user_authentication_headers)
 from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
-from fastapi import status
-from app.tests.utils.company import (create_company_v2,
-                                     create_department_v2,
-                                     create_sds_v2,
-                                     create_user_v2,
-                                     create_whitelist_ip_v2, user_authentication_headers,
-                                     )
-from app.tests.utils.utils import random_email
 
-from typing import Any, Dict, Optional
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
     client: TestClient,
@@ -3177,7 +3173,7 @@ def test_get_company_sds_export(
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export?export_type=normal",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export?export_type=normal&file_format=Excel&character_code=shift-jis",
         headers={
             "Authorization": f"Bearer {access_token}",
         },
@@ -3479,7 +3475,7 @@ def test_get_company_sds_create_simple_export(
         delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export?export_type=simple&character_code=utf-8",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export?export_type=normal&file_format=標準CREATE SIMPLE 製品DB CSV&character_code=utf-8",
         headers={
             "Authorization": f"Bearer {access_token}",
         },
