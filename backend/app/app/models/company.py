@@ -34,3 +34,4 @@ class Company(BaseModel):
         uselist=True,
         lazy="noload"
     )
+    custom_export_formats = relationship("CompanyCustomExportFormat", back_populates="company")

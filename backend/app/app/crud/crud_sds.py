@@ -276,6 +276,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword_list: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
+        manufacturer_name: str = "",
         order_by_created_at: str = "",
         order_by_revised_at: str = "",
         order_by_name: str = "",
@@ -370,6 +371,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
             product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
             subquery = subquery.filter(product_query.exists())
+        if manufacturer_name:
+            manufacturer_query = db.query(SdsSection1Manufacturer).filter(SdsSection1Manufacturer.sds_id == Sds.uuid)
+            manufacturer_query = manufacturer_query.filter(SdsSection1Manufacturer.name.ilike(f"%{manufacturer_name}%"))
+            subquery = subquery.filter(manufacturer_query.exists())
         if product_code:
             product_code_query = db.query(SdsProductCode).filter(SdsProductCode.sds_id == Sds.uuid)
             product_code_query = product_code_query.filter(SdsProductCode.product_code.ilike(f"%{product_code}%"))
@@ -691,6 +696,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         sds_name: str = "",
         product_name: str = "",
+        manufacturer_name: str = "",
         product_code: str = "",
         revised_at_start_date: str = "",
         revised_at_end_date: str = "",
@@ -759,6 +765,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
             product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
             query = query.filter(product_query.exists())
+        if manufacturer_name:
+            manufacturer_query = db.query(SdsSection1Manufacturer).filter(SdsSection1Manufacturer.sds_id == Sds.uuid)
+            manufacturer_query = manufacturer_query.filter(SdsSection1Manufacturer.name.ilike(f"%{manufacturer_name}%"))
+            query = query.filter(manufacturer_query.exists())
         if product_code:
             product_code_query = db.query(SdsProductCode).filter(SdsProductCode.sds_id == Sds.uuid)
             product_code_query = product_code_query.filter(SdsProductCode.product_code.ilike(f"%{product_code}%"))
