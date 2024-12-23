@@ -74,7 +74,7 @@ export const convertFilterParamsToRequest = (
   is_latest_only: filterParams.isLatestOnly || false,
   //以下固定値
   has_product: true,
-  has_section1: false,
+  has_section1: true,
   has_section2: false,
   has_section3: true,
   has_section8: false,
