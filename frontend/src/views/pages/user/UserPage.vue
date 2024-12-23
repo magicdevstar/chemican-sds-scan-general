@@ -38,7 +38,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { store } from '@/store/index';
-import { readCompany, readDepartments, readIsCompanySubscription } from '@/store/main/getters';
+import {
+  readCompany,
+  readDepartments,
+  readIsCompanySubscription,
+} from '@/store/main/getters';
 import {
   dispatchGetCompanyDepartments,
   dispatchGetCurrentUser,
