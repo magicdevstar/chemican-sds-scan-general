@@ -32,6 +32,7 @@
 
           <v-spacer></v-spacer>
           <ExportSdses
+            :operations="exportOperations"
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
             :current-filter-params="currentFilterParams"
@@ -73,6 +74,7 @@
           :on-click-product-name="handleClickProductName"
           :on-click-product-code="handleClickProductCode"
           :on-click-department="handleClickDepartment"
+          :on-click-manufacturer-name="handleClickManufacturerName"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
           :items-per-page.sync="limit"
@@ -216,6 +218,7 @@ import {
   useSdsFilter,
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
+import { useSdsesExport } from '@/composables/useSdsesExport';
 
 export default defineComponent({
   components: {
@@ -305,6 +308,7 @@ export default defineComponent({
       hasFilterParams,
     } = useSdsFilter(uploadUsers, tags, companyDepartments);
     const { downloadExportSdses } = useDownloadExportSdses();
+    const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 
     const sortState = ref<SortState>({
       name: 'none',
@@ -314,6 +318,12 @@ export default defineComponent({
 
     const handleClickProductName = (name: string): void => {
       updateFormFilterParam('productName', name);
+
+      applyFilterParams();
+    };
+
+    const handleClickManufacturerName = (name: string): void => {
+      updateFormFilterParam('manufacturerName', name);
 
       applyFilterParams();
     };
@@ -854,6 +864,7 @@ export default defineComponent({
       updateFormFilterParam('departmentUuids', []);
       updateFormFilterParam('sdsName', '');
       updateFormFilterParam('productName', '');
+      updateFormFilterParam('manufacturerName', '');
       updateFormFilterParam('productCode', '');
       updateFormFilterParam('revisedAtStartDate', '');
       updateFormFilterParam('revisedAtEndDate', '');
@@ -877,6 +888,7 @@ export default defineComponent({
           fetchDynamicLists(),
           fetchUploadUsers(),
           getCompanyTag(),
+          fetchCompanyExportOperations(store.state.main.company.uuid),
         ]);
 
         const uuid = router.currentRoute.query.uuid;
@@ -965,10 +977,12 @@ export default defineComponent({
       hasPermission,
       P,
       handleClickProductName,
+      handleClickManufacturerName,
       handleClickProductCode,
       handleClickTag,
       handleClickDepartment,
       handleClickStatus,
+      exportOperations,
     };
   },
 });

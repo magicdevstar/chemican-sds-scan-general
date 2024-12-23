@@ -305,13 +305,20 @@ export const generalApi = {
     );
   },
 
-  async getCompanySdsesExport(
+  async getCompanyExportOperations(token: string, companyId: string) {
+    return axios.get<any>( // TODO: types
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
+      authHeaders(token)
+    );
+  },
+
+  async exportCompanySdses(
     token: string,
     companyId: string,
     data: GetCompanySdsesAsExcelRequestQuery
   ) {
     const query = qs.stringify(data, { indices: false });
-
+    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
       authHeaders(token)
