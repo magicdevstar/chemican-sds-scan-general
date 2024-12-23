@@ -864,10 +864,10 @@ export class RegulationId {
   static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0001 =
     new RegulationId(
       200050001,
-      '輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
-      '輸出貿易管理令別表第二 輸出の承認',
+      '輸出貿易管理令別表第2 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
+      '輸出貿易管理令別表第2 輸出の承認',
       'Export Trade Control Appended Table 2 (Export Approval)',
-      '輸出貿易管理令別表第二 輸出の承認',
+      '輸出貿易管理令別表第2 輸出の承認',
       100050000
     );
   static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0002 =
