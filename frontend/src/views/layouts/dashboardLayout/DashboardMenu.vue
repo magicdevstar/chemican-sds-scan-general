@@ -49,7 +49,7 @@
               :to="page.to"
               :exact="page.exact"
             >
-              <v-list-item-title>{{ $(page.title) }}</v-list-item-title>
+              <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
             </v-list-item>
             <v-tooltip v-else :key="page.to.name" bottom close-delay="1000">
               <template #activator="tooltipActivator">

@@ -2,6 +2,7 @@ import { defineMessages } from '@/lib/i18n';
 
 const m = defineMessages({
   roleViewer: '閲覧者',
+  roleDownloadableViewer: 'ダウンロード閲覧者',
   roleEditor: '編集者',
   roleAdmin: '管理者',
 });

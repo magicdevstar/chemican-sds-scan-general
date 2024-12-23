@@ -117,6 +117,7 @@ const m = defineMessages({
   pleaseCheck: '以下の{detail}\n{issues}',
   errorReceivingData: 'データ取得エラーです。{details}',
   errorUpdatingData: '入力内容に誤りがあります。{details}',
+  accountActivationExpired: 'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
 });
 
 export type MainContext = ActionContext<MainState, State>;
@@ -703,11 +704,7 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        messageKey: $t(m.passwordResetFailed, {
-          link: process.env.VUE_APP_ENV === 'staging'
-          ? 'https://stg.sdsocr.com/#/password-recovery'
-          : 'https://sdsocr.com/#/password-recovery',
-        }),
+        messageKey: m.passwordResetFailed,
       });
     }
   },
