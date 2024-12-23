@@ -1,6 +1,6 @@
 import os
 import re
-from typing import Any, Optional, List, Union, Dict
+from typing import Any, Dict, List, Optional, Union
 
 import requests
 from app import schemas
@@ -8,6 +8,7 @@ from app.constant.enum import PlanId
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN,
                                 POSITION_PATTERN)
 from app.core.config import settings
+from app.crud.zendesk import SubmitInquiryFormBody, submit_form
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
@@ -15,15 +16,14 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
+from app.utils.file_validation import validate_files
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body, UploadFile, HTTPException, Form
+from app.utils.sanatizer import escape_html
+from fastapi import APIRouter, Body, Form, HTTPException, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
-from app.crud.zendesk import SubmitInquiryFormBody, submit_form
-from app.utils.sanatizer import escape_html
-from app.utils.file_validation import validate_files
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -32,8 +32,8 @@ cloud_logger = CloudLogger()
 class SendDocumentBody(BaseModel):
     first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    position: str = Field(..., pattern=POSITION_PATTERN)
+    department: Optional[str] = Field(..., min_length=1, pattern=disallow_characters([","]))
+    position: Optional[str] = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
@@ -74,7 +74,7 @@ class SendDocumentBody(BaseModel):
         return escape_html(value)
 
 @router.post("/inquiry/document", response_model=schemas.Msg, status_code=201)
-async def send_document(
+async def inquiry_document(
     body: SendDocumentBody,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
@@ -281,13 +281,13 @@ async def process_files(files: Optional[Union[UploadFile, List[UploadFile]]]) ->
 
 ## お問い合わせ
 @router.post("/inquiry/contact", response_model=schemas.Msg, status_code=201)
-async def send_document(
+async def inquiry_contact(
     first_name: str = Form(..., min_length=1),
     last_name: str = Form(..., min_length=1),
     email: EmailStr = Form(...),
     company_name: str = Form(..., min_length=1),
-    department: str = Form(None, min_length=1),
-    position: str = Form(None),
+    department: Optional[str] = Form(None, min_length=1),
+    position: Optional[str] = Form(None),
     phone: Optional[str] = Form(None),
     subject: Optional[str] = Form(..., min_length=1, max_length=100),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
@@ -295,6 +295,8 @@ async def send_document(
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
+    department = "なし"
+    position = "なし"
 
     recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
     if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -369,6 +371,8 @@ async def send_document(
                 phone=body.phone,
                 firstname=body.first_name,
                 lastname=body.last_name,
+                department=body.department,
+                position=body.position,
                 service_name="お問い合わせ",
             )
 
@@ -429,19 +433,21 @@ async def send_document(
 
 ##　お見積もり
 @router.post("/inquiry/estimate", response_model=schemas.Msg, status_code=201)
-async def send_document(
+async def inquiry_estimate(
     first_name: str = Form(..., min_length=1),
     last_name: str = Form(..., min_length=1),
     email: EmailStr = Form(...),
     company_name: str = Form(..., min_length=1),
-    department: str = Form(None, min_length=1),
-    position: str = Form(None),
+    department: Optional[str] = Form(None, min_length=1),
+    position: Optional[str] = Form(None),
     phone: Optional[str] = Form(None),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
+    department = "なし"
+    position = "なし"
 
     recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
     if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -515,6 +521,8 @@ async def send_document(
                 phone=body.phone,
                 firstname=body.first_name,
                 lastname=body.last_name,
+                department=body.department,
+                position=body.position,
                 service_name="お見積もり",
             )
 
