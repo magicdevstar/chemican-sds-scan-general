@@ -292,7 +292,7 @@ async def send_document(
     subject: Optional[str] = Form(..., min_length=1, max_length=100),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
-    g_recaptcha_response: str = Field(...)
+    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
 
@@ -439,7 +439,7 @@ async def send_document(
     phone: Optional[str] = Form(None),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
-    g_recaptcha_response: str = Field(...)
+    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
 
