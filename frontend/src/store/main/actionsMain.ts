@@ -859,22 +859,24 @@ export const actionsMain = {
     }
   },
   // エクスポートモーダルで実行可能な操作情報を取得する
-  async actionGetCompanyExportOperations(context: MainContext,
+  async actionGetCompanyExportOperations(
+    context: MainContext,
     payload: {
       companyId: string;
-    }) {
-      try {
-        const response = await generalApi.getCompanyExportOperations(
-          context.state.token,
-          payload.companyId,
-        );
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyExportOperations(
+        context.state.token,
+        payload.companyId
+      );
 
-        return response;
-      } catch (error) {
-        // TODO
-        const axiosError = error as AxiosError<any>;
-        throw axiosError;
-      }
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
   },
 
   async actionExportCompanySdses(

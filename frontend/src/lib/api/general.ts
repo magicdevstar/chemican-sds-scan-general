@@ -306,7 +306,7 @@ export const generalApi = {
   },
 
   async getCompanyExportOperations(token: string, companyId: string) {
-    return axios.get<any>(  // TODO: types
+    return axios.get<any>( // TODO: types
       `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
       authHeaders(token)
     );
