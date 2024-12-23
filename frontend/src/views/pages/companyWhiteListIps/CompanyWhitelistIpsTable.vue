@@ -32,10 +32,10 @@
                     deleteTarget = whitelistIp.ipAddress;
                   "
                 >
-                  {{ $t(sharedMessages.delete) }}
+                  <v-icon>mdi-delete</v-icon>
                 </v-btn>
               </template>
-              <span>{{ $t(sharedMessages.delete) }}</span>
+              <span>{{ $t(sharedMessages.deleteThisIpAddress) }}</span>
             </v-tooltip>
           </td>
         </tr>

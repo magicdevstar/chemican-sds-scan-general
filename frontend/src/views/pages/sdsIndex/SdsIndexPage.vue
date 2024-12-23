@@ -314,7 +314,7 @@ export default defineComponent({
       tagOptions,
       hasFilterParams,
     } = useSdsFilter(uploadUsers, tags, companyDepartments);
-    console.log(statusOptions);
+
     const { downloadExportSdses } = useDownloadExportSdses();
 
     const sortState = ref<SortState>({

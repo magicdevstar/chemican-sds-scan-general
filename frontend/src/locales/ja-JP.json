@@ -16,6 +16,7 @@
   "lib.enum.RoleId.roleDownloadableViewer": "ダウンロード閲覧者",
   "lib.enum.RoleId.roleEditor": "編集者",
   "lib.enum.RoleId.roleViewer": "閲覧者",
+  "lib.enum.StatusId.analyzing": "分析中",
   "lib.enum.StatusId.completed": "分析完了",
   "lib.enum.StatusId.default": "デフォルト",
   "lib.enum.StatusId.impossible": "分析不可",
