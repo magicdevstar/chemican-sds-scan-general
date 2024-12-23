@@ -9,10 +9,10 @@ from sqlalchemy.sql.functions import current_user
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import RoleId
+from app.constant.enum import RoleId, Permission
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
-from app.core.security import generate_jwt_token, get_random_password_string
+from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
 from app.models.company import Company
 from app.models.user import User
 from app.utils.sanatizer import escape_html
@@ -34,6 +34,8 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
+from fastapi.encoders import jsonable_encoder
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -48,9 +50,17 @@ def get_company_users(
     db: Session = Depends(deps.get_db),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     try:
-        return crud.company.get_company_users(db=db, company_id=company_id)
+        permissions = [p.id for p in current_user.role.permissions]
+        has_user_read_2fa_info_permission = Permission.USER_READ_2FA_INFO.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
+        res = crud.company.get_company_users(db=db, company_id=company_id)
+        if not has_user_read_2fa_info_permission:
+            for user in res:
+                del user.tfa_phone_number
+
+        return res
 
     except Exception as e:
         db.rollback()
@@ -299,6 +309,54 @@ class UpdateCompanyUserBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
+@router.post("/{user_id}/reset-password", response_model=schemas.Msg)
+def reset_user_password(
+    *,
+    user_id: str,
+    db: Session = Depends(deps.get_db),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=404, content={"detail": "User not found."})
+
+        if user.company_id != company.uuid:
+            return JSONResponse(status_code=403, content={"detail": "Access denied to this user."})
+
+        random_password = get_random_password_string(12)
+        hashed_password = get_password_hash(random_password)
+        user.hashed_password = hashed_password
+        db.add(user)
+        db.commit()
+
+        password_reset_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=datetime.timedelta(
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+        )
+
+        email_content = generate_password_reset_email_content(
+            user_name=user.last_name,
+            reset_token=password_reset_token,
+            origin_url=settings.ORIGIN_URL,
+        )
+
+        send_email(
+            toList=[user.email],
+            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
+            mime_type="html",
+            content=Translator.t('messages.password_reset_email').format(user.last_name, settings.ORIGIN_URL, password_reset_token, settings.ORIGIN_URL)
+        )
+
+        res = jsonable_encoder({"msg": "success"})
+        return JSONResponse(content=res)
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def update_company_user(
@@ -339,11 +397,7 @@ def update_company_user(
             company_id=user.company_id,
             is_active=user.is_active,
             is_subscribe=user.is_subscribe,
-            is_tfa=user.is_tfa,
-            is_authenticator=user.is_authenticator,
-            is_sms=user.is_sms,
-            is_email=user.is_email,
-            tfa_secret=user.tfa_secret,
+            tfa_phone_number=user.tfa_phone_number,
             email=user.email,
         )
 
@@ -654,11 +708,7 @@ async def post_company_users_csv(
                         company_id=user.company_id,
                         is_active=user.is_active,
                         is_subscribe=user.is_subscribe,
-                        is_tfa=user.is_tfa,
-                        is_authenticator=user.is_authenticator,
-                        is_sms=user.is_sms,
-                        is_email=user.is_email,
-                        tfa_secret=user.tfa_secret,
+                        tfa_phone_number=user.tfa_phone_number,
                     )
 
                     if is_changed_user(

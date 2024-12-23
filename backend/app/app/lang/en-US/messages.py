@@ -11,6 +11,7 @@ locale = {
   'upload_limit_exceeded': "Upload limit exceeded.",
   'bad_request': "Bad Request.",
   'username_already_exists': "The user with this username already exists in the system.",
+  'phone_already_used': "This phone number is already tied to another account. Please use a different number or log in to your existing account.",
   'user_invitation_message': "[Chemican] {} has invited you to Chemican.",
   'hubspot_api_failure_user_invitation': "Failed to call HubSpot API. \nProcessing: user invitation. \nCompany name: {}. \nCompany ID: {}. \nUser ID: {}.",
   'new_user_added_info': "New user has been added. Company Name: {}. Name: {}. Email: {}. Department Name: {}. Position: {}. Phone number: {}. Authority: {}. Hubspot URL: {}.",
@@ -292,30 +293,39 @@ If you have any questions, please contact us at the following inquiry desk.<br>
   'password_reset_request': "[Chemican] Password Reset - {}",
   'password_reset_email': """
 Dear {},
+
 Thank you for your continued support. This is Chemican.
 Please change your password via the link below:
 The password change page is available here:
 {}/#/reset-password?token={}
 
+URL is expired within 24 hours<br>
+
 SDS data conversion is simple with just two steps:
-Log in at {}/#/login
-Upload the SDS you want to convert (free plan has a limit of 10 uploads)
+1. Log in at {}/#/login
+2. Upload the SDS you want to convert (free plan has a limit of 10 uploads)
+
 For detailed instructions on how to use Chemican, please refer to the following link:
 https://support.chemican.com/hc/ja
+
 Please note that Chemican scans the data with AI, but our expert staff performs a final verification. Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.
+
 We can also provide a detailed explanation of Chemican online. Please select a convenient time from the scheduling tool below:
 https://timerex.net/s/t-shimizu_3545_314c/20de3168
 Thank you very much.
 
 This email was sent to customers using Chemican.
 As this is a no-reply address, we are unable to respond to any replies.
+
 If you have any questions, please contact us at the support link below:
 
+===================================
 Chemican Inc.
 3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045
 Company website: https://chemican.com/corporate
 Chemican website: https://chemican.com
 Support contact: https://support.chemican.com/hc/ja/requests/new
+===================================
   """,
   'password_update_success': "Password updated successfully",
   'account_registration_incomplete': "[Chemican]Please complete account registration - Dear {}",

@@ -566,6 +566,19 @@ def has_user_csv_permission(
         )
     return True
 
+def has_user_read_2fa_info_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    ) -> bool:
+    permission = Permission.USER_READ_2FA_INFO.value
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and Permission.ALL_PRIVILEGES.value not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not Authorized Role",
+        )
+    return True
+
 
 def is_active_user_permission_feature(
     db: Session = Depends(get_db),

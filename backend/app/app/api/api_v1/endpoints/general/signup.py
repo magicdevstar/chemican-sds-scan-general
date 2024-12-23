@@ -313,11 +313,7 @@ def activate_user(
             position=user.position,
             phone=user.phone,
             is_subscribe=user.is_subscribe,
-            is_tfa=user.is_tfa,
-            is_authenticator=user.is_authenticator,
-            is_sms=user.is_sms,
-            is_email=user.is_email,
-            tfa_secret=user.tfa_secret,
+            tfa_phone_number=user.tfa_phone_number,
         )
         user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
 

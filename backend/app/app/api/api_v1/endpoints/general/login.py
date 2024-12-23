@@ -1,6 +1,6 @@
 import os
-import re
 from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from app import crud, schemas
@@ -24,6 +24,11 @@ from pydantic import BaseModel, Field, validator, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.sanatizer import escape_html
+import firebase_admin
+from firebase_admin import auth, credentials
+
+cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])
+firebase_admin.initialize_app(cred)
 
 from app.utils.translator import Translator
 
@@ -39,7 +44,7 @@ class DeleteExpiredUnactivatedUsers(schemas.base.BaseModel):
     data: str
 
 
-@router.post("/login/access-token", response_model=schemas.Token)
+@router.post("/login/access-token", response_model=schemas.LoginResponse)
 def login_access_token(
     db: Session = Depends(deps.get_db),
     form_data: OAuth2PasswordRequestForm = Depends(),
@@ -56,7 +61,19 @@ def login_access_token(
                 "detail": Translator.t('messages.login_failed_invalid_credentials'),
             })
         elif not user.is_active:
-            return JSONResponse(status_code=400, content={"detail": Translator.t('messages.login_failed_incomplete_registration')})
+            return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
+        elif user.tfa_phone_number:
+            # Generate a JwT token containing the user's UUID.
+            tfa_token = generate_jwt_token(
+                uuid=user.uuid,
+                delta=timedelta(minutes=5 * 60),
+                token_type="tfa",
+            )
+            return {
+                "is_tfa": True,
+                "tfa_phone_number": user.tfa_phone_number,
+                "tfa_token": tfa_token,
+            }
 
         db.commit()
 
@@ -78,11 +95,69 @@ def login_access_token(
         )
 
 
+@router.post("/login/2fa-verify", response_model=schemas.LoginResponse)
+def login_2fa_verify(
+    body: schemas.Login2FaBody,
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    """
+    Verify the second factor OTP to login the user
+    """
+    try:
+        decrypted_token = jwt.decode(
+            body.tfa_token,
+            settings.SECRET_KEY,
+            algorithms=["HS256"],
+        )
+        user = crud.user.get_by_uuid(db, uuid=decrypted_token["sub"])
+        id_token = body.id_token
+        if not user:
+            return JSONResponse(
+                status_code=400,
+                content="Invalid token",
+            )
+
+        # Verify the ID token via firebase
+        decoded_token = auth.verify_id_token(id_token)
+        if decoded_token["phone_number"] != user.tfa_phone_number:
+            return JSONResponse(
+                status_code=400,
+                content="Invalid phone number",
+            )
+
+        # Delete the Firebase user (since we don't actually need it)
+        try:
+            auth.delete_user(decoded_token["uid"])
+        except Exception as e:
+            # Log the error but continue since it's not critical
+            cloud_logger.log_exception(e)
+
+        # After successful verification, create an access token and return it
+        access_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
+
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+        }
+    except auth.InvalidIdTokenError as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Invalid ID token",
+        )
+    except auth.ExpiredIdTokenError as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Expired ID token",
+        )
+
+
 @router.post("/password-recovery/{email}", response_model=schemas.Msg)
 def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
-    """
-    Password Recovery
-    """
     try:
         user = crud.user.get_by_email(db, email=email)
         if not user:

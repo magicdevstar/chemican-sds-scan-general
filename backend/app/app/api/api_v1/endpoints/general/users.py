@@ -1,7 +1,7 @@
 import re
-from typing import Any, List
+from typing import Any, List, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, PHONE_NUMBER_PATTERN_REQUIRED, POSITION_PATTERN)
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
@@ -20,15 +20,16 @@ from app.utils.translator import Translator
 router = APIRouter()
 cloud_logger = CloudLogger()
 
-
 class UpdateUserMeBody(BaseModel):
-    first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    middle_name: str = Field(pattern=disallow_characters([","]))
-    email: EmailStr = Field(...)
-    departments: List[str] = Field(default=[])
-    position: str = Field(pattern=POSITION_PATTERN)
-    phone: str = Field(pattern=PHONE_NUMBER_PATTERN)
+    first_name: Optional[str] = Field(None, min_length=1, pattern=disallow_characters([","]))
+    last_name: Optional[str] = Field(None, min_length=1, pattern=disallow_characters([","]))
+    middle_name: Optional[str] = Field(None, pattern=disallow_characters([","]))
+    email: Optional[EmailStr] = Field(None)
+    departments: Optional[List[str]] = Field(default=None)
+    position: Optional[str] = Field(None, pattern=POSITION_PATTERN)
+    phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
+    is_subscribe: Optional[bool] = Field(None)
+    tfa_phone_number: Optional[str] = Field(default=None, pattern=PHONE_NUMBER_PATTERN_REQUIRED)
 
     @field_validator("email")
     def email_validator(cls, value):
@@ -75,33 +76,50 @@ def update_user_me(
     Update own user.
     """
     try:
-        current_user_data = jsonable_encoder(current_user)
+        # Prepare data for update, ignoring None values automatically
+        update_data = body.dict(exclude_unset=True)
 
-        user_in = schemas.UserUpdate(**current_user_data)
-        user_in.first_name = body.first_name
-        user_in.last_name = body.last_name
-        user_in.middle_name = body.middle_name
-        user_in.email = body.email
-        user_in.position = body.position
-        user_in.phone = body.phone
-
-        company_departments = crud.department.get_by_company_id(
-            db, company_id=current_user.company_id)
-        company_department_id_set = {d.uuid for d in company_departments}
-        for d_in in body.departments:
-            if d_in not in company_department_id_set:
+        # Check for unique constraint violation on tfa_phone_number
+        if "tfa_phone_number" in update_data and update_data["tfa_phone_number"] is not None:
+            existing_user = (
+                db.query(models.User)
+                .filter(models.User.tfa_phone_number == update_data["tfa_phone_number"])
+                .filter(models.User.uuid != current_user.uuid)  # Exclude current user
+                .first()
+            )
+            if existing_user:
                 return JSONResponse(
                     status_code=400,
-                    content=Translator.t('messages.bad_request'),
+                    content=Translator.t('messages.phone_already_used'),
                 )
 
-        crud.department_user.update(db, user_id=current_user.uuid, list_obj_in=[schemas.department_user.DepartmentUserCreate(
-            department_id=d,
-            user_id=current_user.uuid
-        ) for d in body.departments])
+        # Prepare the user update schema
+        current_user_data = jsonable_encoder(current_user)
+        user_in = schemas.UserUpdate(**{**current_user_data, **update_data})
 
+        if body.departments is not None and current_user.company_id is not None:
+            # Validate departments
+            company_departments = crud.department.get_by_company_id(
+                db, company_id=current_user.company_id
+            )
+            company_department_id_set = {d.uuid for d in company_departments}
+            if any(d_in not in company_department_id_set for d_in in body.departments):
+                return JSONResponse(status_code=400, content="Bad Request")
+
+            # Update user departments
+            crud.department_user.update(
+                db,
+                user_id=current_user.uuid,
+                list_obj_in=[
+                    schemas.department_user.DepartmentUserCreate(
+                        department_id=d, user_id=current_user.uuid
+                    )
+                    for d in body.departments
+                ],
+            )
+
+        # Update the user and commit the transaction
         user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
-
         db.commit()
 
         return user

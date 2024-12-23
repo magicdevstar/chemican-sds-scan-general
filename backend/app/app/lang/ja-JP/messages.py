@@ -11,6 +11,7 @@ locale = {
   'upload_limit_exceeded': "アップロード上限を超えています。",
   'bad_request': "リクエストが正常に完了しませんでした。",
   'username_already_exists': "このユーザー名のユーザーはすでにシステムに存在しています。",
+  'phone_already_used': "こちらの電話番号は既に別のアカウントに紐づけられています。別の番号をご利用いただくか、既存のアカウントにログインしてください。",
   'user_invitation_message': "[ケミカン]{}様からケミカンに招待されています",
   'hubspot_api_failure_user_invitation': "HubSpot APIの呼び出しに失敗しました\n処理: ユーザー招待\n企業名: {}\n企業ID: {}\nユーザーID: {}",
   'new_user_added_info': "新規ユーザーが追加されました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\n権限: {}\nHubspot URL: {}",
@@ -309,12 +310,12 @@ t-shimizu@chemican.com<br>
 パスワード変更画面はこちらです。
 {}/#/reset-password?token={}
 
-
+URLの有効期限は24時間です。<br>
 
 
 
 -----
-SDSのデータ化は簡単２ステップです。
+SDSのデータ化は簡単2ステップです。
 1. {}/#/login にログイン
 2. データ化したいSDSをアップロード（無料プランは上限10件）
 
