@@ -32,6 +32,7 @@
 
           <v-spacer></v-spacer>
           <ExportSdses
+            :operations="exportOperations"
             :selected-sdses="selectedSdses"
             :keyword-list="keywordList"
             :current-filter-params="currentFilterParams"
@@ -217,6 +218,7 @@ import {
   useSdsFilter,
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
+import { useSdsesExport } from '@/composables/useSdsesExport';
 
 export default defineComponent({
   components: {
@@ -306,6 +308,7 @@ export default defineComponent({
       hasFilterParams,
     } = useSdsFilter(uploadUsers, tags, companyDepartments);
     const { downloadExportSdses } = useDownloadExportSdses();
+    const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 
     const sortState = ref<SortState>({
       name: 'none',
@@ -885,6 +888,7 @@ export default defineComponent({
           fetchDynamicLists(),
           fetchUploadUsers(),
           getCompanyTag(),
+          fetchCompanyExportOperations(store.state.main.company.uuid),
         ]);
 
         const uuid = router.currentRoute.query.uuid;
@@ -978,6 +982,7 @@ export default defineComponent({
       handleClickTag,
       handleClickDepartment,
       handleClickStatus,
+      exportOperations,
     };
   },
 });
