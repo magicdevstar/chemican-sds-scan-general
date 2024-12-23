@@ -32,7 +32,6 @@ cloud_logger = CloudLogger()
 class SendDocumentBody(BaseModel):
     first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    middle_name: str = Field(..., pattern=disallow_characters([","]))
     department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
@@ -46,10 +45,6 @@ class SendDocumentBody(BaseModel):
 
     @field_validator("last_name")
     def last_name_validator(cls, value):
-        return escape_html(value)
-
-    @field_validator("middle_name")
-    def middle_name_validator(cls, value):
         return escape_html(value)
 
     @field_validator("department")
@@ -83,14 +78,14 @@ async def send_document(
     body: SendDocumentBody,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
-
-    # `subject` に "資料請求" を追加
-    body_with_subject = body.dict()
-    body_with_subject["subject"] = "資料請求"
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
         try:
+            # `subject` に "資料請求" を追加
+            body_with_subject = body.dict()
+            body_with_subject["subject"] = "資料請求"
+            body_with_subject["description"] = "資料請求"
             body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
             await submit_form(body_with_subject_model)
         except Exception as e:
@@ -107,7 +102,7 @@ async def send_document(
             )
             cloud_logger.log_exception(e)
 
-        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
+        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
@@ -297,8 +292,16 @@ async def send_document(
     subject: Optional[str] = Form(..., min_length=1, max_length=100),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
+    g_recaptcha_response: str = Field(...)
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
+
+    recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
+    if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+        )
 
     try:
         await validate_files(files)
@@ -336,12 +339,6 @@ async def send_document(
             )
             cloud_logger.log_exception(e)
 
-        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
-        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
-            return JSONResponse(
-                status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
-            )
 
         contact = api_search_contact_by_email(body.email)
         contact_exists = contact.total > 0
@@ -440,12 +437,18 @@ async def send_document(
     department: str = Form(None, min_length=1),
     position: str = Form(None),
     phone: Optional[str] = Form(None),
-    subject: Optional[str] = Form(..., min_length=1, max_length=100),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
+    g_recaptcha_response: str = Field(...)
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
 
+    recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
+    if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+        )
     try:
         await validate_files(files)
     except HTTPException as e:
@@ -461,7 +464,7 @@ async def send_document(
         department=department,
         position=position,
         phone=phone,
-        subject=subject,
+        subject="お見積もり",
         description=description,
     )
     # HubSpot関連処理（業務エラーにしない）
@@ -482,12 +485,6 @@ async def send_document(
             )
             cloud_logger.log_exception(e)
 
-        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
-        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
-            return JSONResponse(
-                status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
-            )
 
         contact = api_search_contact_by_email(body.email)
         contact_exists = contact.total > 0
