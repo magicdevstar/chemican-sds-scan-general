@@ -30,7 +30,7 @@
     </div>
 
     <div class="d-flex flex-column">
-      <TwoFactorSettings v-if="readIsCompanySubscription" />
+      <TwoFactorSettings v-if="readIsCompanySubscription(store)" />
     </div>
   </div>
 </template>
