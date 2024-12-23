@@ -1,6 +1,7 @@
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
 import { MainState } from './state';
+import { PlanId } from '@/lib/enum';
 
 export const getters = {
   loginError: (state: MainState) => state.logInError,
@@ -8,6 +9,9 @@ export const getters = {
   dashboardMiniDrawer: (state: MainState) => state.dashboardMiniDrawer,
   userProfile: (state: MainState) => state.userProfile,
   company: (state: MainState) => state.company,
+  isCompanySubscription: (state: MainState): boolean => {
+    return state.company.plan_id > PlanId.FREE.value;
+  },
   departments: (state: MainState) => state.departments,
   token: (state: MainState) => state.token,
   isLoggedIn: (state: MainState) => state.isLoggedIn,
@@ -27,3 +31,4 @@ export const readCompany = read(getters.company);
 export const readDepartments = read(getters.departments);
 export const readUserProfile = read(getters.userProfile);
 export const readFirstNotification = read(getters.firstNotification);
+export const readIsCompanySubscription = read(getters.isCompanySubscription);

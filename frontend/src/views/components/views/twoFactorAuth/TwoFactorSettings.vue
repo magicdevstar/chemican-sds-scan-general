@@ -1,7 +1,9 @@
 <template>
   <v-row>
     <v-col cols="12">
-      <div class="title text-left mt-8">二要素認証を設定する</div>
+      <div class="title text-left mt-8">
+        二要素認証を設定する（有償カスタマイズ必要）
+      </div>
       <div class="text mt-4">
         パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。
       </div>
