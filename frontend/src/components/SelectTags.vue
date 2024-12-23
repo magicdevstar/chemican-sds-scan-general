@@ -1,6 +1,6 @@
 <template>
   <div>
-    <span class="subtitle-2">タグ</span>
+    <span v-if="!props.isHideTitle" class="subtitle-2">タグ</span>
     <v-select
       ref="selectInput"
       :items="filteredTags"
@@ -73,10 +73,15 @@ interface CustomTag extends Tag {
 const props = defineProps<{
   selectedTagIds?: number[];
   noDataText?: string;
+  isReturnTagObject?: boolean;
+  isHideTitle?: boolean;
 }>();
 
 const emits = defineEmits<{
-  (e: 'updateTags', tagId: number[]): void;
+  <T extends boolean>(
+    e: 'updateTags',
+    tagId: T extends true ? Tag[] : number[]
+  ): void;
 }>();
 
 const isLoading = ref<boolean>(true);
@@ -116,7 +121,9 @@ const updateTags = (tag: Tag) => {
   }
   // observer型に変換してemit
   updateSelectedTagIds.value = selectedTags.value.map((tag) => tag.id);
-  emits('updateTags', updateSelectedTagIds.value);
+  props.isReturnTagObject
+    ? emits('updateTags', selectedTags.value)
+    : emits('updateTags', updateSelectedTagIds.value);
 };
 
 const externalOperationSelectedTags = () => {

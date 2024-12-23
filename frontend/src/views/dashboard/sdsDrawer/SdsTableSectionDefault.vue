@@ -220,40 +220,23 @@
                       style="padding-bottom: 0px !important"
                       cols="12"
                     >
-                      <v-autocomplete
-                        v-model="selectedTags"
-                        :rules="[]"
-                        :items="formattedTags"
-                        background-color="#eee"
-                        hide-data
-                        deletable-chips
-                        hide-selected
-                        item-text="name"
-                        item-value="id"
-                        outlined
-                        dense
-                        label="タグ"
-                        multiple
-                        placeholder="タグを編集する"
-                        prepend-inner-icon="mdi-tag-outline"
-                        return-object
-                        clearable
-                        @change="$emit('update:fileTags', $event)"
+                      <SelectTags
+                        class="pb-3 select-tags"
+                        is-return-tag-object
+                        is-hide-title
+                        :selected-tag-ids="props.fileTags.map((tag) => tag.id)"
+                        @updateTags="$emit('update:fileTags', $event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
-                      <template v-if="selectedTags.length">
-                        <v-chip
-                          v-for="tag in selectedTags"
+                      <template v-if="!props.isEditing">
+                        <TagChip
+                          v-for="tag in currentSettingsTags"
                           :key="tag.id"
-                          class="ma-1"
-                          small
-                          label
-                          :close="isEditing"
-                          @click:close="removeTagId(tag.id)"
-                        >
-                          {{ getJoinedTagName(tag.id) }}
-                        </v-chip>
+                          :tag="tag"
+                          add-class="ma-1"
+                          is-label
+                        />
                       </template>
                     </v-col>
                   </v-row>
@@ -433,6 +416,8 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import UUID from 'uuidjs';
+import SelectTags from '@/components/SelectTags.vue';
+import TagChip from '@/components/TagChip.vue';
 
 const props = defineProps({
   productFormItems: {
@@ -600,7 +585,7 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
+const { tags, getCompanyTag } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
@@ -735,20 +720,11 @@ const removeDepartmentId = (uuid: string) => {
   emits('update:departments', departments);
 };
 
-const removeTagId = (id: number) => {
-  const index = selectedTags.value.findIndex((tag) => tag.id === id);
-  if (index > -1) selectedTags.value.splice(index, 1);
-  emits('update:fileTags', [...selectedTags.value]);
-};
-
-const formattedTags = computed(() => {
-  return selectableTags.value.map((tag) => {
-    return {
-      id: tag.id,
-      name: tag.name,
-    };
-  });
-});
+const currentSettingsTags = computed(() =>
+  tags.value.filter((tag) =>
+    props.fileTags.map((fileTag) => fileTag.id).includes(tag.id)
+  )
+);
 
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
@@ -799,5 +775,9 @@ onMounted(async () => {
     color: #757575 !important;
   }
   opacity: 0.3 !important;
+}
+
+.select-tags {
+  margin-top: -16px;
 }
 </style>
