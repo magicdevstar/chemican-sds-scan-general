@@ -22,12 +22,7 @@
                   width: '10%',
                   sortable: false,
                 },
-                // {
-                //   text: '該当する記述',
-                //   value: 'text',
-                //   width: '20%',
-                //   sortable: false,
-                // },
+
                 { text: '', value: 'actions', width: '10%', sortable: false },
               ]"
               :items="section15"
@@ -65,9 +60,7 @@
                 >
                 <v-chip v-else color="error" label>非該当</v-chip>
               </template>
-              <!-- <template #item.text="{ item }">
-                {{ item.text }}
-              </template> -->
+
               <template #item.actions="{ item, index }">
                 <v-btn
                   :disabled="!isEditing || !!item.deleted_at"
