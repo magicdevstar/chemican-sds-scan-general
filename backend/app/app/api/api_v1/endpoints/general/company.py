@@ -4,7 +4,6 @@ import os
 import re
 import traceback
 from typing import Any, List, Optional
-from typing_extensions import TypedDict
 
 import requests
 from app import crud, schemas
@@ -39,8 +38,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
-from fastapi.responses import JSONResponse
-import os
+from typing_extensions import TypedDict
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -115,7 +113,7 @@ class GetPaymentMethods(BaseModel):
 
 class ExportOperation(TypedDict):
     name: str
-    formats: Optional[str]
+    formats: Optional[List[str]]
     selectable_character_code: bool
 
 
@@ -2137,18 +2135,9 @@ def get_company_export_operations(
             custom_csv = ExportOperation(
                 name="カスタムCSV",
                 formats=[
-                    query.get("export_format")
+                    query.export_format
                     for query in queries
-                    if query.get("file_format") == "カスタムCSV"
-                ],
-                selectable_character_code=True,
-            )
-            custom_simple = ExportOperation(
-                name="カスタムCREATE SIMPLE",
-                formats=[
-                    query.get("export_format")
-                    for query in queries
-                    if query.get("file_format") == "カスタムCREATE SIMPLE"
+                    if query.file_format == "カスタムCSV"
                 ],
                 selectable_character_code=True,
             )
