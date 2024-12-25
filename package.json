@@ -9,7 +9,8 @@
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "db:dump": "PGPASSWORD=postgres pg_dump -h localhost -p 5432 -U postgres -d app_e2e_tests -f seed.sql",
-    "db:restore": "scripts/drop_and_seed_db.sh"
+    "db:restore": "scripts/drop_and_seed_db.sh",
+    "db:query": "PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d app_e2e_tests -c"
   },
   "devDependencies": {
     "@testing-library/cypress": "^10.0.2",
