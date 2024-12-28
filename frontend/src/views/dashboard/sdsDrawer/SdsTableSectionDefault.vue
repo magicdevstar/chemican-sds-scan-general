@@ -163,6 +163,7 @@
                         is-chip-item-label-type
                         text-field-placeholder="部署を検索"
                         class="mb-3 select-component"
+                        no-data-text="部署が見つかりませんでした。"
                         :select-list="
                           convertAnyListToSelectList(
                             companyDepartments,
