@@ -158,27 +158,34 @@
                       style="padding-bottom: 0px !important"
                       cols="12"
                     >
-                      <v-autocomplete
-                        :rules="[]"
-                        :items="companyDepartments"
-                        :value="departments"
-                        background-color="#eee"
-                        hide-data
-                        item-text="name"
-                        item-value="uuid"
-                        :item-disabled="handleDepartmentItemDisabled"
-                        outlined
-                        dense
-                        label="担当部署"
-                        multiple
-                        placeholder="担当部署を追加"
-                        prepend-inner-icon="mdi-account-multiple-outline"
-                        return-object
-                        @change="$emit('update:departments', $event)"
+                      <SelectInTextField
+                        is-disabled-depending-role
+                        is-chip-item-label-type
+                        text-field-placeholder="部署を検索"
+                        class="mb-3 select-component"
+                        :select-list="
+                          convertAnyListToSelectList(
+                            companyDepartments,
+                            'uuid',
+                            'name'
+                          )
+                        "
+                        :select-value="
+                          departments.map((department) => department.uuid)
+                        "
+                        :current-filtered-items="
+                          convertAnyListToSelectList(
+                            departments,
+                            'uuid',
+                            'name'
+                          )
+                        "
+                        @handleInput="updateSelectDepartments($event)"
+                        @handleRemove="removeDepartmentId($event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
-                      <template v-if="departments.length">
+                      <template v-if="departments.length && !props.isEditing">
                         <v-chip
                           v-for="department in departments"
                           :key="department.uuid"
@@ -221,7 +228,7 @@
                       cols="12"
                     >
                       <SelectTags
-                        class="pb-3 select-tags"
+                        class="mb-3 select-component"
                         is-return-tag-object
                         is-hide-title
                         :selected-tag-ids="props.fileTags.map((tag) => tag.id)"
@@ -418,6 +425,8 @@ import { VForm } from 'vuetify/lib/components';
 import UUID from 'uuidjs';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
+import SelectInTextField from '@/components/SelectInTextField.vue';
+import { convertAnyListToSelectList } from '@/lib/formItem';
 
 const props = defineProps({
   productFormItems: {
@@ -713,6 +722,13 @@ const deleteProduct = (): void => {
   emits('update:productFormItems', formItems);
 };
 
+const updateSelectDepartments = (updateValues: string[]) => {
+  const formattedSelectDepartment = updateValues
+    .map((d) => props.companyDepartments.find((cd) => cd.uuid === d))
+    .filter((d) => !!d);
+  emits('update:departments', formattedSelectDepartment);
+};
+
 const removeDepartmentId = (uuid: string) => {
   const departments = structuredClone(props.departments);
   const index = departments.findIndex((department) => department.uuid === uuid);
@@ -777,7 +793,7 @@ onMounted(async () => {
   opacity: 0.3 !important;
 }
 
-.select-tags {
+.select-component {
   margin-top: -16px;
 }
 </style>
