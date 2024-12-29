@@ -612,10 +612,6 @@ const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
 };
 
-const updateStatusId = (e: string) => {
-  emits('update:statusId', e);
-};
-
 const updateSupplierConfirmedAt = (e: string | null) => {
   emits('update:supplierConfirmedAt', e);
 };
