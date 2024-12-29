@@ -341,41 +341,26 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">ステータス</td>
-          <td v-if="!isEditing">
-            <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(以下の情報は編集できません)
-            </div>
-            <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
-              {{ StatusId.fromStatusId(statusId).text }}
-            </div>
-            <div v-else style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(分析完了まで以下の情報は編集できません)
-            </div>
-          </td>
-          <td v-else>
-            <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(以下の情報は編集できません)
-            </div>
-            <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
-              <v-select
-                :value="statusId"
-                :items="statusList"
-                label="ステータス"
-                disabled
-                @input="updateStatusId"
+          <td>
+            <v-card class="pa-1 pl-4">
+              <StateChip
+                :value="StatusId.fromStatusId(statusId).text"
+                :class="statusChipClass(StatusId.fromStatusId(statusId).text)"
               />
-            </div>
-            <div v-else style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(分析完了まで以下の情報は編集できません)
-            </div>
+              <div
+                v-if="
+                  statusId >= StatusId.ERROR.value ||
+                  !(statusId >= StatusId.SECOND_CHECK_DONE.value)
+                "
+                style="color: red"
+              >
+                {{
+                  statusId >= StatusId.ERROR.value
+                    ? '以下の情報は編集できません'
+                    : '分析完了まで以下の情報は編集できません'
+                }}
+              </div>
+            </v-card>
           </td>
         </tr>
       </tbody>
@@ -433,6 +418,7 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import UUID from 'uuidjs';
+import StateChip from '@/components/StateChip.vue';
 
 const props = defineProps({
   productFormItems: {
@@ -531,6 +517,11 @@ const props = defineProps({
     type: Number,
     default: 0,
     required: false,
+  },
+  statusOptions: {
+    type: Array as PropType<{ value: string; state: string }[]>,
+    required: false,
+    default: () => [],
   },
 });
 
@@ -749,6 +740,11 @@ const formattedTags = computed(() => {
     };
   });
 });
+
+const statusChipClass = (stateValue: string): string => {
+  const state = props.statusOptions.find((state) => state.value === stateValue);
+  return state ? state.state : '';
+};
 
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);

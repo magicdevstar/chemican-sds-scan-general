@@ -4,7 +4,6 @@
     color="white"
     text-color="white"
     :close="hasCloseEvent"
-    :class="props.addClass"
     @click:close="emits('closeEvent')"
   >
     {{ props.value }}
@@ -13,10 +12,11 @@
 
 <script setup lang="ts">
 import { defineProps, defineEmits, useListeners } from 'vue';
+
 const props = defineProps<{
   value: string;
-  addClass?: string;
 }>();
+
 const emits = defineEmits<{
   (e: 'closeEvent'): void;
 }>();

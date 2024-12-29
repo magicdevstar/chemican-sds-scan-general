@@ -114,6 +114,7 @@
       :is-editing.sync="isEditing"
       :is-loading-sds="isLoading"
       :status-list="statusList"
+      :status-options="statusOptions"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :uuid="activeSds.uuid"
