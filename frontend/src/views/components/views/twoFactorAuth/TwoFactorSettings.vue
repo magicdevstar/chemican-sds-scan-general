@@ -11,24 +11,37 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-row align="center">
-        <v-col cols="12">
-          <v-switch
-            v-model="isSmsAuthEnabled"
-            inset
-            @change="handleToggle('sms')"
+      <v-tooltip bottom close-delay="1000">
+        <template #activator="tooltipActivator">
+          <span
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
           >
-            <template #label>
-              <div>
-                <div class="sub-title">SMSを使う</div>
-                <div class="text mt-2">
-                  SMSで送信されるコードで二要素認証を行います。
+            <v-switch
+              v-model="isSmsAuthEnabled"
+              inset
+              :disabled="
+                !isFeatureActive(
+                  COMPANY_FEATURES.MANAGE_MULTI_FACTOR_AUTHENTICATION
+                )
+              "
+              @change="handleToggle('sms')"
+            >
+              <template #label>
+                <div>
+                  <div class="sub-title">SMSを使う</div>
+                  <div class="text mt-2">
+                    SMSで送信されるコードで二要素認証を行います。
+                  </div>
                 </div>
-              </div>
-            </template>
-          </v-switch>
-        </v-col>
-      </v-row>
+              </template>
+            </v-switch>
+          </span>
+        </template>
+        <div class="text-pre-line">
+          {{ generateInactiveMessage('二要素認証管理') }}
+        </div>
+      </v-tooltip>
     </v-col>
     <ConfirmDialog
       :is-open="isOpenDialog"
@@ -45,7 +58,10 @@ import { ref } from 'vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
 import { useUserComposable } from '@/composables/useUser';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 
+const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
+  useCompanyFeatureComposable();
 const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
 const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
