@@ -77,6 +77,7 @@ const form = ref<InstanceType<typeof VForm> | null>(null);
 const emits = defineEmits<{
   (e: 'update:addTagForm', data: boolean): void;
   (e: 'update:formData', data: { name: string; color: number }): void;
+  (e: 'update:isValidForm', data: boolean): void;
 }>();
 
 const tagAddForm = (e: boolean) => {
@@ -99,6 +100,13 @@ watch(
     // Sync the updated formData from parent if necessary
   },
   { deep: true }
+);
+
+watch(
+  isValidForm,
+  () => {
+    emits('update:isValidForm', isValidForm.value);
+  }
 );
 
 onMounted((): void => {

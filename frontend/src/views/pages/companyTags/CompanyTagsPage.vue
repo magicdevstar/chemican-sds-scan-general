@@ -42,7 +42,7 @@
             <v-btn
               color="primary"
               text
-              :disabled="!newTagForm.name"
+              :disabled="!isValidForm"
               @click="createCompanyTag"
             >
               作成する
