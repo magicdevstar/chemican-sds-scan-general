@@ -24,13 +24,12 @@
       <CompanyTagsTable
         :tags.sync="tags"
         :is-loading="isLoading"
-        @deleteCompanyTag="deleteCompanyTag"
-        @updateCompanyTag="updateCompanyTag"
+        @dataChanged="getCompanyTag"
       />
     </div>
     <CompanyTagFormDialog
       v-model="showTagFormDialog"
-      @created="getCompanyTag"
+      @submitted="getCompanyTag"
     />
   </div>
 </template>
@@ -42,8 +41,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { useTagComposable } from '@/composables/useTag';
 import CompanyTagFormDialog from '@/views/pages/companyTags/CompanyTagFormDialog.vue';
 
-const { isLoading, tags, getCompanyTag, deleteCompanyTag, updateCompanyTag } =
-  useTagComposable();
+const { isLoading, tags, getCompanyTag } = useTagComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const showTagFormDialog = ref(false);

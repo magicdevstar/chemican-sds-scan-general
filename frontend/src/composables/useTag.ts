@@ -11,6 +11,7 @@ import {
 import { Tag } from '@/interfaces/model/general/tag';
 
 export interface CompanyTagFormData {
+  id?: number;
   name: string;
   color: number;
 }
@@ -61,12 +62,9 @@ export const useTagComposable = () => {
   };
 
   const deleteCompanyTag = async (id: number): Promise<void> => {
-    dialog.value = false;
-
     await dispatchDeleteCompanyTag(store, {
       id: id,
     });
-    await getCompanyTag();
   };
 
   const updateCompanyTag = async (
@@ -74,19 +72,13 @@ export const useTagComposable = () => {
     name: string,
     color: number
   ): Promise<void> => {
-    try {
-      await dispatchUpdateCompanyTag(store, {
-        payload: {
-          id: id,
-          name: name,
-          color: color,
-        },
-      });
-    } catch (e) {
-      console.log(e);
-    } finally {
-      await getCompanyTag();
-    }
+    await dispatchUpdateCompanyTag(store, {
+      payload: {
+        id: id,
+        name: name,
+        color: color,
+      },
+    });
   };
 
   const getJoinedTagName = (index: number) => {
