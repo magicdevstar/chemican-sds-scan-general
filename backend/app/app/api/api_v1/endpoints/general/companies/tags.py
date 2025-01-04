@@ -55,7 +55,7 @@ def create_company_tag(
         if existing_tag:
             return JSONResponse(
                 status_code=400,
-                content={"detail": "The tag with this tag name already exists in the system."}
+                content={"detail": "タグは既に存在します。"}
             )
 
         # If tag exists but is deleted, restore it
@@ -122,7 +122,7 @@ def update_tag(
             if tag.id != id:
                 return JSONResponse(
                     status_code=400,
-                    content={"detail": "The tag with this tag name already exists in the system."}
+                    content={"detail": "タグは既に存在します。"}
                 )
 
 
