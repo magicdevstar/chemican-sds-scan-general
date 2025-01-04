@@ -6,7 +6,7 @@ import {
   dispatchUpdateCompanyTag,
   dispatchCreateCompanyTag,
   dispatchDeleteCompanyTag,
-  dispatchGetCompanyTag,
+  dispatchGetCompanyTags,
 } from '@/store/main/actionsMain';
 import { Tag } from '@/interfaces/model/general/tag';
 
@@ -33,7 +33,7 @@ export const useTagComposable = () => {
   const getCompanyTag = async (): Promise<void> => {
     tags.value.splice(0);
 
-    const response = await dispatchGetCompanyTag(store, {
+    const response = await dispatchGetCompanyTags(store, {
       companyId: readCompany(store)['uuid'],
     });
     if (response) {
@@ -64,6 +64,7 @@ export const useTagComposable = () => {
   const deleteCompanyTag = async (id: number): Promise<void> => {
     await dispatchDeleteCompanyTag(store, {
       id: id,
+      companyId: readCompany(store)['uuid'],
     });
   };
 
@@ -73,8 +74,9 @@ export const useTagComposable = () => {
     color: number
   ): Promise<void> => {
     await dispatchUpdateCompanyTag(store, {
-      payload: {
-        id: id,
+      id: id,
+      companyId: readCompany(store)['uuid'],
+      body: {
         name: name,
         color: color,
       },
