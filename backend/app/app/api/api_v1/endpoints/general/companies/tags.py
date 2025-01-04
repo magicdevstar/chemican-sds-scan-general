@@ -110,7 +110,20 @@ def update_tag(
     update_data: schemas.tag.TagUpdateRequest,
     has_permission=Depends(deps.has_tag_edit_permission),
 ) -> Any:
+    # Validate input length
+    if len(update_data.name) > 45:
+        raise HTTPException(status_code=400, detail="Tag name is too long. Maximum length is 45 characters.")
+
     try:
+        # Check if tag with the same name and company_id already exists and is not deleted
+        existing_tag = crud.tag.get_by_name_company_id_not_delete(db, name=update_data.name, company_id=company_id)
+        if existing_tag:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "The tag with this tag name already exists in the system."}
+            )
+
+
         name = update_data.name
         color = update_data.color
         tag = crud.tag.get_by_id(db, id=id, company_id=company_id)

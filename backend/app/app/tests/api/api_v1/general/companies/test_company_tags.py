@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import generate_jwt_token
 from app.tests.utils.utils import random_email
-from constant.seed import customer_company_other_tag_color, customer_company_other_tag_name
+from app.tests.constant.seed import customer_company_other_tag_color, customer_company_other_tag_name
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
