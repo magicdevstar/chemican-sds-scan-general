@@ -113,11 +113,7 @@ export const actionCreateCompanyTag = async (
     }
   } catch (error) {
     const axiosError = error as AxiosError;
-    // TODO: エラーの種類によってメッセージを変える。もしくはサーバー側のエラーメッセージを表示する
-    commitAddNotification(context, {
-      content: 'タグは既に存在します。',
-      color: 'error',
-    });
+    await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
     }
