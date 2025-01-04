@@ -50,18 +50,14 @@ export const useTagComposable = () => {
     }
   };
 
-  const createCompanyTag = async (): Promise<void> => {
-    dialog.value = false;
-
+  const createCompanyTag = async (form: CompanyTagFormData) => {
     await dispatchCreateCompanyTag(store, {
       payload: {
-        name: newTagForm.value.name,
-        color: newTagForm.value.color,
+        name: form.name,
+        color: form.color,
       },
       companyId: readCompany(store)['uuid'],
     });
-    await getCompanyTag();
-    resetForm();
   };
 
   const deleteCompanyTag = async (id: number): Promise<void> => {
