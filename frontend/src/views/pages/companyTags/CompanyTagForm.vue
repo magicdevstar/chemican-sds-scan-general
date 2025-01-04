@@ -14,7 +14,7 @@
     <v-form ref="form" v-model="isValidForm" @input="tagAddForm">
       <v-text-field
         :value="formData.name"
-        :rules="[required]"
+        :rules="[required, isValidLength(45)]"
         name="name"
         label="タグ名"
         type="text"
@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
-import { required } from '@/lib/rule';
+import { isValidLength, required } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { CompanyTagFormData } from '@/composables/useTag';
 

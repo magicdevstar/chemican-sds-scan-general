@@ -1,3 +1,4 @@
+import { countString } from '@/utils/string';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -235,3 +236,10 @@ export const isValidOtp = (value: string): boolean | string => {
   }
   return !!value.match(/^\d{6}$/) || '6桁の数字を入力してください';
 };
+
+export const isValidLength =
+  (length: number) =>
+  (value: string): boolean | string => {
+    const count = countString(value);
+    return count <= length || `${length}文字以内で入力してください`;
+  };

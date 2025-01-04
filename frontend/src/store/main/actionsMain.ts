@@ -1390,6 +1390,7 @@ export const actionsMain = {
       }
     } catch (error) {
       const axiosError = error as AxiosError;
+      // TODO: エラーの種類によってメッセージを変える。もしくはサーバー側のエラーメッセージを表示する
       commitAddNotification(context, {
         content: 'タグは既に存在します。',
         color: 'error',

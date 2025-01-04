@@ -68,7 +68,7 @@
                   </div>
                   <v-text-field
                     v-model="editTagName"
-                    :rules="[required]"
+                    :rules="[required, isValidLength(45)]"
                     label="タグ名"
                     type="text"
                   />
@@ -162,7 +162,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { required } from '@/lib/rule';
+import { isValidLength, required } from '@/lib/rule';
 
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
