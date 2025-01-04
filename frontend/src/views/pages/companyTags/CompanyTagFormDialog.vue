@@ -11,7 +11,6 @@
         >{{ formData.id ? 'タグを更新する' : 'タグ名の追加' }}
       </v-card-title>
       <v-card-text>
-        {{ formData }}
         <div>
           <div v-if="formData.name" class="tag-display">
             <v-chip
