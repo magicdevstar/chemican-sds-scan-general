@@ -51,7 +51,7 @@ def create_company_tag(
 
     try:
         # Check if tag with the same name and company_id already exists and is not deleted
-        existing_tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
+        existing_tag = crud.tag.get_all_by_name_company_id_not_delete(db, name=name, company_id=company_id)
         if existing_tag:
             return JSONResponse(
                 status_code=400,
@@ -116,12 +116,14 @@ def update_tag(
 
     try:
         # Check if tag with the same name and company_id already exists and is not deleted
-        existing_tag = crud.tag.get_by_name_company_id_not_delete(db, name=update_data.name, company_id=company_id)
-        if existing_tag:
-            return JSONResponse(
-                status_code=400,
-                content={"detail": "The tag with this tag name already exists in the system."}
-            )
+        existing_tag = crud.tag.get_all_by_name_company_id_not_delete(db, name=update_data.name, company_id=company_id)
+        for tag in existing_tag:
+            # 自身以外の同じ名前のタグが存在する場合はエラー
+            if tag.id != id:
+                return JSONResponse(
+                    status_code=400,
+                    content={"detail": "The tag with this tag name already exists in the system."}
+                )
 
 
         name = update_data.name
