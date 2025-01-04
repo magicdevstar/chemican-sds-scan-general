@@ -168,7 +168,7 @@ def test_delete_company_tag(
     )
 
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/tags/{tag.id}",
         headers={"Authorization": f"Bearer {access_token}"},
     )
     response = r.json()
@@ -242,7 +242,7 @@ def test_put_company_tag(
     )
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/tags/{tag.id}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/tags/{tag.id}",
         headers={"Authorization": f"Bearer {access_token}"},
         json=data.dict(),
     )

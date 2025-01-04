@@ -17,6 +17,8 @@ def get_company_tags(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         tags = crud.tag.get_company_tags(db = db, company_id=company_id)
@@ -36,6 +38,8 @@ def create_company_tag(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     update_data: schemas.tag.TagUpdateRequest,
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_tag_create_permission),
 ) -> Any:
     name = update_data.name
@@ -100,13 +104,16 @@ def update_tag(
     *,
     db: Session = Depends(deps.get_db),
     id: int = Path(...),
+    company_id: str = Path(...),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
     update_data: schemas.tag.TagUpdateRequest,
     has_permission=Depends(deps.has_tag_edit_permission),
 ) -> Any:
     try:
         name = update_data.name
         color = update_data.color
-        tag = crud.tag.get_by_id(db, id=id)
+        tag = crud.tag.get_by_id(db, id=id, company_id=company_id)
         if tag is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -127,10 +134,13 @@ def delete_tag(
     *,
     db: Session = Depends(deps.get_db),
     id: int = Path(...),
+    company_id: str = Path(...),
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_tag_delete_permission),
 ) -> Any:
     try:
-        tag = crud.tag.get_by_id(db, id=id)
+        tag = crud.tag.get_by_id(db, id=id, company_id=company_id)
         if tag is None:
             return JSONResponse(status_code=400, content="This tag doesn't exist in the database.",)
 

@@ -34,8 +34,12 @@ class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
             )
         ).first() is not None
 
-    def get_by_id(self, db: Session, *, id: int) -> Optional[Tag]:
-        return db.query(Tag).filter(Tag.id == id).filter(Tag.deleted_at.is_(None)).first()
+    def get_by_id(self, db: Session, *, id: int, company_id: str) -> Optional[Tag]:
+        return (db.query(Tag)
+                .filter(Tag.id == id)
+                .filter(Tag.company_id == company_id)
+                .filter(Tag.deleted_at.is_(None))
+                .first())
 
     def get_by_id_list(self, db: Session, *, company_id: str, id_list: List[int]) -> List[Tag]:
         return (db
