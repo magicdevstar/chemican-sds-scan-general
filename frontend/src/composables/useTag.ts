@@ -17,20 +17,11 @@ export interface CompanyTagFormData {
 }
 
 export const useTagComposable = () => {
-  const dialog = ref<boolean>(false);
-  const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);
-  const newTagForm = ref<CompanyTagFormData>({
-    name: '',
-    color: 0,
-  });
   const tags = ref<Array<Tag>>([]);
 
-  const resetForm = (): void => {
-    newTagForm.value.name = '';
-  };
-
   const getCompanyTag = async (): Promise<void> => {
+    isLoading.value = true;
     tags.value.splice(0);
 
     const response = await dispatchGetCompanyTags(store, {
@@ -43,12 +34,11 @@ export const useTagComposable = () => {
             name: x.name,
             id: x.id,
             color: x.color,
-            editorDialog: false,
-            deleteDialog: false,
           };
         })
       );
     }
+    isLoading.value = false;
   };
 
   const createCompanyTag = async (form: CompanyTagFormData) => {
@@ -94,12 +84,8 @@ export const useTagComposable = () => {
   };
 
   return {
-    dialog,
-    isValidForm,
     isLoading,
     tags,
-    newTagForm,
-    resetForm,
     createCompanyTag,
     getCompanyTag,
     deleteCompanyTag,
