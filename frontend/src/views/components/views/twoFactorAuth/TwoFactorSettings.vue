@@ -1,7 +1,9 @@
 <template>
   <v-row>
     <v-col cols="12">
-      <div class="title text-left mt-8">二要素認証を設定する</div>
+      <div class="title text-left mt-8">
+        二要素認証を設定する（有償カスタマイズ必要）
+      </div>
       <div class="text mt-4">
         パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。
       </div>
@@ -14,13 +16,20 @@
           <v-switch
             v-model="isSmsAuthEnabled"
             inset
-            @change="handleToggle('sms')"
+            readonly
+            @click="handleToggle('sms')"
           >
             <template #label>
               <div>
                 <div class="sub-title">SMSを使う</div>
-                <div class="text mt-2">
+                <div v-if="!isSmsAuthEnabled" class="text mt-2">
                   SMSで送信されるコードで二要素認証を行います。
+                </div>
+                <div v-else class="text mt-2">
+                  登録済みの2要素認証用電話番号:
+                  {{
+                    formatInternationalPhoneNumber(user.tfa_phone_number)
+                  }}（変更する場合は機能をオフにして再登録してください）
                 </div>
               </div>
             </template>
@@ -31,8 +40,8 @@
     <ConfirmDialog
       :is-open="isOpenDialog"
       :title-text="title"
-      :for-activation="isSmsAuthEnabled"
-      @closeDialog="resetToggle"
+      :for-activation="!isSmsAuthEnabled"
+      @closeDialog="isOpenDialog = false"
       @openDialog="handleConfirmation"
     />
   </v-row>
@@ -43,6 +52,8 @@ import { ref } from 'vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
 import { useUserComposable } from '@/composables/useUser';
+import { commitAddNotification } from '@/store/main/mutations';
+import { store } from '@/store/index';
 
 const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
@@ -50,10 +61,21 @@ const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
 const title = ref('no');
 const currentType = ref('');
 
+const formatInternationalPhoneNumber = (
+  phoneNumber: string | undefined
+): string => {
+  if (!phoneNumber) return '';
+
+  if (phoneNumber.startsWith('+81')) {
+    return phoneNumber.replace(/(\d{2})(\d{2})(\d{4})(\d{4})/, '$1-$2-$3-$4');
+  }
+  return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})(\d*)/, '$1-$2-$3-$4');
+};
+
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
   if (type === 'sms') {
-    if (isSmsAuthEnabled.value) {
+    if (!isSmsAuthEnabled.value) {
       title.value = 'SMS認証を有効にする';
       isOpenDialog.value = true;
     } else {
@@ -63,28 +85,29 @@ const handleToggle = (type: 'app' | 'sms' | 'email') => {
   }
 };
 
-const resetToggle = (): void => {
-  if (currentType.value === 'sms') {
-    isSmsAuthEnabled.value = !isSmsAuthEnabled.value;
-  }
-  isOpenDialog.value = false;
-};
-
 const moveToNext = async (): Promise<void> => {
   router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
   isOpenDialog.value = false;
 };
 
-const handleConfirmation = (): void => {
+const handleConfirmation = async (): void => {
   if (currentType.value === 'sms') {
-    if (isSmsAuthEnabled.value) {
+    if (!isSmsAuthEnabled.value) {
       moveToNext();
     } else {
-      updateCurrentUser2Fa({
-        patch: { tfa_phone_number: null },
-        noNotification: false,
-      });
-      isOpenDialog.value = false;
+      try {
+        await updateCurrentUser2Fa({
+          patch: { tfa_phone_number: null },
+          noNotification: false,
+        });
+        isOpenDialog.value = false;
+        isSmsAuthEnabled.value = false;
+      } catch (error) {
+        commitAddNotification(store, {
+          content: 'エラーが発生しました。もう一度お試しください。',
+          color: 'error',
+        });
+      }
     }
   }
 };
