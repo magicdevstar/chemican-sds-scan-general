@@ -8,7 +8,6 @@ import { MainState } from './state';
 const defaultState: MainState = {
   isLoggedIn: null,
   token: '',
-  logInError: false,
   company: { ...initialCompanyState },
   departments: [],
   userProfile: { ...NewUser },

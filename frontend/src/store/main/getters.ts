@@ -4,7 +4,6 @@ import { MainState } from './state';
 import { PlanId } from '@/lib/enum';
 
 export const getters = {
-  loginError: (state: MainState) => state.logInError,
   dashboardShowDrawer: (state: MainState) => state.dashboardShowDrawer,
   dashboardMiniDrawer: (state: MainState) => state.dashboardMiniDrawer,
   userProfile: (state: MainState) => state.userProfile,
@@ -25,7 +24,6 @@ const { read } = getStoreAccessors<MainState, State>('');
 export const readDashboardMiniDrawer = read(getters.dashboardMiniDrawer);
 export const readDashboardShowDrawer = read(getters.dashboardShowDrawer);
 export const readIsLoggedIn = read(getters.isLoggedIn);
-export const readLoginError = read(getters.loginError);
 export const readToken = read(getters.token);
 export const readCompany = read(getters.company);
 export const readDepartments = read(getters.departments);
