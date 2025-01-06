@@ -17,7 +17,7 @@
             </v-list-item-action>
             <v-list-item-content>
               <v-list-item-title>
-                <StateChip :value="item.value" :add-class="item.state" />
+                <StateChip :value="item.value" :class="item.state" />
               </v-list-item-title>
             </v-list-item-content>
           </v-list-item>
@@ -28,7 +28,7 @@
       v-for="state in currentFilteredStatus"
       :key="state.value"
       :value="state.value"
-      :add-class="`${state.state} mb-2 mr-2`"
+      :class="`${state.state} mb-2 mr-2`"
       @closeEvent="emits('handleRemove', state.value)"
     />
   </div>
