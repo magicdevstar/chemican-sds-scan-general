@@ -26,12 +26,13 @@ from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, BackgroundTasks
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-from app.crud.zendesk import submit_form, SubmitInquiryFormBody
+from app.crud.zendesk import SubmitInquiryFormBody
+from app.api.api_v1.endpoints.general.info import process_zendesk_request_in_background
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -108,6 +109,7 @@ async def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
+    background_tasks: BackgroundTasks,
 ) -> Any:
     # HubSpot関連処理（業務エラーにしない）
     try:
@@ -176,26 +178,13 @@ async def create_company_with_user(
         crud.department_user.create(db, obj_in=obj_in_department_user)
 
         # Zendesk 処理
-        try:
-            # `subject` に "無料トライアル" を追加
-            body_with_subject = body.dict()
-            body_with_subject["subject"] = "無料トライアル"
-            body_with_subject["description"] = "無料トライアル"
-            body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
-            await submit_form(body_with_subject_model)
-        except Exception as e:
-            # Zendesk 処理の失敗をSlackに通知
-            sendError(
-                url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-                text=(
-                    f"Zendesk APIの呼び出しに失敗しました"
-                    + f"\n処理: 無料トライアル"
-                    + f"\n企業名: {body.company_name}"
-                    + f"\n問い合わせした人: {body.last_name} {body.first_name}"
-                    + f"\nエラー内容: {str(e)}"
-                ),
-            )
-            cloud_logger.log_exception(e)
+        background_tasks.add_task(
+            process_zendesk_request_in_background,
+            body,
+            SubmitInquiryFormBody,
+            "無料トライアル",  # subject
+            "無料トライアル",  # description
+        )
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
