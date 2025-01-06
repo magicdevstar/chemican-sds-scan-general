@@ -341,6 +341,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import PdfjsWorkerUrl from 'file-loader?esModule=false&name=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.min.js';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
