@@ -261,7 +261,7 @@
                 >
                   <v-checkbox
                     :id="tag.id.toString()"
-                    :input-value="tempSelectedTags.some((t) => t.id === tag.id)"
+                    :input-value="isCheckedTag(tag)"
                     class="ma-0"
                     hide-details
                     @change="updateSelectedFilesTempTags(tag, $event)"
@@ -426,6 +426,9 @@ const handleCheckedFileNames = (fileNames: string[]): void => {
 const getTargetFileIndex = (fileName: string): number => {
   return fileMetas.value.findIndex((meta) => meta.filename === fileName);
 };
+
+const isCheckedTag = (tag: Tag): boolean =>
+  tempSelectedTags.value.some((t) => t.id === tag.id);
 
 const filteredTags = computed(() => {
   const searchedTags = tags.value.filter((tag) =>
