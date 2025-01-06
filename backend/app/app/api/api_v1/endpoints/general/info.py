@@ -82,26 +82,6 @@ async def inquiry_document(
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
-        # try:
-        #     # `subject` に "資料請求" を追加
-        #     body_with_subject = body.dict()
-        #     body_with_subject["subject"] = "資料請求"
-        #     body_with_subject["description"] = "資料請求"
-        #     body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
-        #     await submit_form(body_with_subject_model)
-        # except Exception as e:
-        #     # Zendesk 処理の失敗をSlackに通知
-        #     sendError(
-        #         url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-        #         text=(
-        #             f"Zendesk APIの呼び出しに失敗しました"
-        #             + f"\n処理: 資料請求(JA)"
-        #             + f"\n企業名: {body.company_name}"
-        #             + f"\n問い合わせした人: {body.last_name} {body.first_name}"
-        #             + f"\nエラー内容: {str(e)}"
-        #         ),
-        #     )
-        #     cloud_logger.log_exception(e)
         background_tasks.add_task(
             process_zendesk_request_in_background,
             body,
@@ -244,7 +224,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
             content="Bad Request",
         )
 
-async def process_zendesk_request_in_background(body: dict, body_type: Type[BaseModel], subject: str, description: str):
+async def process_zendesk_request_in_background(body: dict, body_type: Type[BaseModel], subject: str, description: str, attachments: Optional[List[dict]] = None):
     try:
         body_instance = body_type(**body)
 
@@ -254,7 +234,7 @@ async def process_zendesk_request_in_background(body: dict, body_type: Type[Base
         body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
 
         # Zendesk の処理を呼び出し
-        await submit_form(body_with_subject_model)
+        await submit_form(body_with_subject_model, attachments)
     except Exception as e:
         sendError(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
@@ -360,21 +340,6 @@ async def inquiry_contact(
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
-        # try:
-        #     await submit_form(body, attachments)
-        # except Exception as e:
-        #     sendError(
-        #         url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-        #         text=(
-        #             f"Zendesk APIの呼び出しに失敗しました"
-        #             + f"\n処理: お問い合わせ"
-        #             + f"\n企業名: {body.company_name}"
-        #             + f"\n問い合わせした人: {body.last_name} {body.first_name}"
-        #             + f"\nエラー内容: {str(e)}"
-        #         ),
-        #     )
-        #     cloud_logger.log_exception(e)
-
         background_tasks.add_task(
             process_zendesk_request_in_background,
             body.dict(),
@@ -520,20 +485,6 @@ async def inquiry_estimate(
     # HubSpot関連処理（業務エラーにしない）
     try:
         # Zendesk 処理
-        # try:
-        #     await submit_form(body, attachments)
-        # except Exception as e:
-        #     sendError(
-        #         url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-        #         text=(
-        #             f"Zendesk APIの呼び出しに失敗しました"
-        #             + f"\n処理: お見積もり"
-        #             + f"\n企業名: {body.company_name}"
-        #             + f"\n問い合わせした人: {body.last_name} {body.first_name}"
-        #             + f"\nエラー内容: {str(e)}"
-        #         ),
-        #     )
-        #     cloud_logger.log_exception(e)
         background_tasks.add_task(
             process_zendesk_request_in_background,
             body.dict(),
