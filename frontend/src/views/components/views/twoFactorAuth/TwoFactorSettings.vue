@@ -11,7 +11,13 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-tooltip bottom close-delay="1000">
+      <v-tooltip
+        bottom
+        close-delay="1000"
+        :disabled="
+          isFeatureActive(COMPANY_FEATURES.MANAGE_MULTI_FACTOR_AUTHENTICATION)
+        "
+      >
         <template #activator="tooltipActivator">
           <span
             v-bind="{ ...tooltipActivator.attrs }"
