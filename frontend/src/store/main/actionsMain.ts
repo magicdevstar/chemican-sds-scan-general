@@ -58,7 +58,6 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
-  commitSetLogInError,
   commitSetLoggedIn,
   commitSetToken,
   commitSetUserLocale,
@@ -166,7 +165,6 @@ export const actionsMain = {
         saveLocalToken(token);
         commitSetToken(context, token);
         commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
@@ -177,16 +175,16 @@ export const actionsMain = {
           color: 'success',
         });
       } else {
-        await dispatchLogOut(context);
+        await dispatchRemoveLogIn(context);
+        await dispatchRouteLogOut(context, undefined);
       }
     } catch (err) {
       const axiosError = err as AxiosError<any>;
-      commitAddNotification(context, {
-        content: axiosError?.response?.data?.detail,
-        color: 'error',
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
       });
-      commitSetLogInError(context, true);
-      await dispatchLogOut(context);
     }
   },
   async actionVerify2Fa(
@@ -202,7 +200,6 @@ export const actionsMain = {
         saveLocalToken(response.data.access_token);
         commitSetToken(context, response.data.access_token);
         commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
@@ -217,12 +214,11 @@ export const actionsMain = {
       }
     } catch (err) {
       const axiosError = err as AxiosError<any>;
-      commitAddNotification(context, {
-        content: axiosError?.response?.data?.detail,
-        color: 'error',
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
       });
-      commitSetLogInError(context, true);
-      await dispatchLogOut(context);
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
