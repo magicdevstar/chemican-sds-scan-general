@@ -249,6 +249,7 @@
             <v-col>
               <v-checkbox
                 :input-value="formFilterParams.isLatestOnly"
+                class="d-inline-block"
                 @change="handleChangeInput('isLatestOnly', $event)"
               >
                 <template #label>
