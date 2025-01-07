@@ -32,8 +32,14 @@
               <template #label>
                 <div>
                   <div class="sub-title">SMSを使う</div>
-                  <div class="text mt-2">
+                  <div v-if="!isSmsAuthEnabled" class="text mt-2">
                     SMSで送信されるコードで二要素認証を行います。
+                  </div>
+                  <div v-else class="text mt-2">
+                    登録済みの2要素認証用電話番号:
+                    {{
+                      formatInternationalPhoneNumber(user.tfa_phone_number)
+                    }}（変更する場合は機能をオフにして再登録してください）
                   </div>
                 </div>
               </template>
