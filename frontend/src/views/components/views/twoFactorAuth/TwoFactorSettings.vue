@@ -14,9 +14,7 @@
       <v-tooltip
         bottom
         close-delay="1000"
-        :disabled="
-          isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
-        "
+        :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)"
       >
         <template #activator="tooltipActivator">
           <span
@@ -27,9 +25,7 @@
               v-model="isSmsAuthEnabled"
               inset
               :disabled="
-                !isFeatureActive(
-                  COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION
-                )
+                !isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
               "
               @change="handleToggle('sms')"
             >
