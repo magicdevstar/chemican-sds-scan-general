@@ -11,31 +11,45 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-row align="center">
-        <v-col cols="12">
-          <v-switch
-            v-model="isSmsAuthEnabled"
-            inset
-            readonly
-            @click="handleToggle('sms')"
+      <v-tooltip
+        bottom
+        close-delay="1000"
+        :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)"
+      >
+        <template #activator="tooltipActivator">
+          <span
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
           >
-            <template #label>
-              <div>
-                <div class="sub-title">SMSを使う</div>
-                <div v-if="!isSmsAuthEnabled" class="text mt-2">
-                  SMSで送信されるコードで二要素認証を行います。
+            <v-switch
+              v-model="isSmsAuthEnabled"
+              inset
+              :disabled="
+                !isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
+              "
+              @change="handleToggle('sms')"
+            >
+              <template #label>
+                <div>
+                  <div class="sub-title">SMSを使う</div>
+                  <div v-if="!isSmsAuthEnabled" class="text mt-2">
+                    SMSで送信されるコードで二要素認証を行います。
+                  </div>
+                  <div v-else class="text mt-2">
+                    登録済みの2要素認証用電話番号:
+                    {{
+                      formatInternationalPhoneNumber(user.tfa_phone_number)
+                    }}（変更する場合は機能をオフにして再登録してください）
+                  </div>
                 </div>
-                <div v-else class="text mt-2">
-                  登録済みの2要素認証用電話番号:
-                  {{
-                    formatInternationalPhoneNumber(user.tfa_phone_number)
-                  }}（変更する場合は機能をオフにして再登録してください）
-                </div>
-              </div>
-            </template>
-          </v-switch>
-        </v-col>
-      </v-row>
+              </template>
+            </v-switch>
+          </span>
+        </template>
+        <div class="text-pre-line">
+          {{ generateInactiveMessage('SMS認証') }}
+        </div>
+      </v-tooltip>
     </v-col>
     <ConfirmDialog
       :is-open="isOpenDialog"
@@ -52,9 +66,12 @@ import { ref } from 'vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
 import { useUserComposable } from '@/composables/useUser';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 
+const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
+  useCompanyFeatureComposable();
 const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
 const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
