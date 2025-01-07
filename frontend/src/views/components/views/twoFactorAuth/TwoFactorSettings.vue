@@ -15,7 +15,7 @@
         bottom
         close-delay="1000"
         :disabled="
-          isFeatureActive(COMPANY_FEATURES.MANAGE_MULTI_FACTOR_AUTHENTICATION)
+          isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
         "
       >
         <template #activator="tooltipActivator">
@@ -28,7 +28,7 @@
               inset
               :disabled="
                 !isFeatureActive(
-                  COMPANY_FEATURES.MANAGE_MULTI_FACTOR_AUTHENTICATION
+                  COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION
                 )
               "
               @change="handleToggle('sms')"
@@ -45,7 +45,7 @@
           </span>
         </template>
         <div class="text-pre-line">
-          {{ generateInactiveMessage('二要素認証管理') }}
+          {{ generateInactiveMessage('SMS認証') }}
         </div>
       </v-tooltip>
     </v-col>
