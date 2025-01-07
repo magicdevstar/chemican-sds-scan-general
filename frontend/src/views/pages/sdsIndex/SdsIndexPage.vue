@@ -64,6 +64,8 @@
           @update="updateFormFilterParam"
         />
 
+        <p style="font-size: 14px">{{ `全 ${total}件` }}</p>
+
         <CompanySdsTable
           class="fill-height mt-2"
           :sort-state="sortState"
@@ -114,6 +116,7 @@
       :is-editing.sync="isEditing"
       :is-loading-sds="isLoading"
       :status-list="statusList"
+      :status-options="statusOptions"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :uuid="activeSds.uuid"
@@ -849,6 +852,7 @@ export default defineComponent({
     const applyFilterParams = async () => {
       applyFormFilterParams();
       resetStatuses();
+      isSdsFilterOpen.value = false;
       isLoading.value = true;
       try {
         await fetchSdses();

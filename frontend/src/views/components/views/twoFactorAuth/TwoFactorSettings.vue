@@ -48,8 +48,8 @@
     <ConfirmDialog
       :is-open="isOpenDialog"
       :title-text="title"
-      :for-activation="isSmsAuthEnabled"
-      @closeDialog="resetToggle"
+      :for-activation="!isSmsAuthEnabled"
+      @closeDialog="isOpenDialog = false"
       @openDialog="handleConfirmation"
     />
   </v-row>
@@ -61,6 +61,8 @@ import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
 import { useUserComposable } from '@/composables/useUser';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { commitAddNotification } from '@/store/main/mutations';
+import { store } from '@/store/index';
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
@@ -70,10 +72,21 @@ const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
 const title = ref('no');
 const currentType = ref('');
 
+const formatInternationalPhoneNumber = (
+  phoneNumber: string | undefined
+): string => {
+  if (!phoneNumber) return '';
+
+  if (phoneNumber.startsWith('+81')) {
+    return phoneNumber.replace(/(\d{2})(\d{2})(\d{4})(\d{4})/, '$1-$2-$3-$4');
+  }
+  return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})(\d*)/, '$1-$2-$3-$4');
+};
+
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
   if (type === 'sms') {
-    if (isSmsAuthEnabled.value) {
+    if (!isSmsAuthEnabled.value) {
       title.value = 'SMS認証を有効にする';
       isOpenDialog.value = true;
     } else {
@@ -83,28 +96,29 @@ const handleToggle = (type: 'app' | 'sms' | 'email') => {
   }
 };
 
-const resetToggle = (): void => {
-  if (currentType.value === 'sms') {
-    isSmsAuthEnabled.value = !isSmsAuthEnabled.value;
-  }
-  isOpenDialog.value = false;
-};
-
 const moveToNext = async (): Promise<void> => {
   router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
   isOpenDialog.value = false;
 };
 
-const handleConfirmation = (): void => {
+const handleConfirmation = async (): void => {
   if (currentType.value === 'sms') {
-    if (isSmsAuthEnabled.value) {
+    if (!isSmsAuthEnabled.value) {
       moveToNext();
     } else {
-      updateCurrentUser2Fa({
-        patch: { tfa_phone_number: null },
-        noNotification: false,
-      });
-      isOpenDialog.value = false;
+      try {
+        await updateCurrentUser2Fa({
+          patch: { tfa_phone_number: null },
+          noNotification: false,
+        });
+        isOpenDialog.value = false;
+        isSmsAuthEnabled.value = false;
+      } catch (error) {
+        commitAddNotification(store, {
+          content: 'エラーが発生しました。もう一度お試しください。',
+          color: 'error',
+        });
+      }
     }
   }
 };
