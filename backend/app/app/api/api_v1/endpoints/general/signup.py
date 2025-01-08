@@ -178,71 +178,72 @@ def create_company_with_user(
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
-        try:
-            contact = api_search_contact_by_email(body.email)
-            contact_exists = contact.total > 0
+        if settings.ENV != "e2e":
+            try:
+                contact = api_search_contact_by_email(body.email)
+                contact_exists = contact.total > 0
 
-            if contact_exists:
-                contact_id = contact.results[0].id
-                properties = {"tenant_id": company_id}
-                hs_department = contact.results[0].properties.get("busyo")
-                hs_position = contact.results[0].properties.get("jobtitle")
-
-                if hs_department is None or hs_department == "":
-                    properties["busyo"] = body.department
-                if hs_position is None or hs_position == "":
-                    properties["jobtitle"] = body.position
-
-                if properties:
-                    contact = api_update_contact_properties(
-                        contact_id=contact_id,
-                        properties=properties,
-                    )
-                hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-            else:
-                service_name = "無料プラン"
-                contact = create_new_contact(
-                    mail=body.email,
-                    company=body.company_name,
-                    phone=body.phone,
-                    firstname=body.first_name,
-                    lastname=body.last_name,
-                    department=body.department,
-                    position=body.position,
-                    service_name=service_name,
-                )
-
-                if contact is not None:
-                    contact_id = contact.id
-                    # tenant_idを登録
+                if contact_exists:
+                    contact_id = contact.results[0].id
                     properties = {"tenant_id": company_id}
-                    contact = api_update_contact_properties(
-                        contact_id=contact_id,
-                        properties=properties,
-                    )
+                    hs_department = contact.results[0].properties.get("busyo")
+                    hs_position = contact.results[0].properties.get("jobtitle")
 
-                    hs_lead_status = contact.properties.get("hs_lead_status")
-                    # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
-                    if hs_lead_status is None:
-                        contact = api_update_contact_status(
-                            contact_id=contact_id, status="NEW"
+                    if hs_department is None or hs_department == "":
+                        properties["busyo"] = body.department
+                    if hs_position is None or hs_position == "":
+                        properties["jobtitle"] = body.position
+
+                    if properties:
+                        contact = api_update_contact_properties(
+                            contact_id=contact_id,
+                            properties=properties,
                         )
                     hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-        except:
-            sendError(
+                else:
+                    service_name = "無料プラン"
+                    contact = create_new_contact(
+                        mail=body.email,
+                        company=body.company_name,
+                        phone=body.phone,
+                        firstname=body.first_name,
+                        lastname=body.last_name,
+                        department=body.department,
+                        position=body.position,
+                        service_name=service_name,
+                    )
+
+                    if contact is not None:
+                        contact_id = contact.id
+                        # tenant_idを登録
+                        properties = {"tenant_id": company_id}
+                        contact = api_update_contact_properties(
+                            contact_id=contact_id,
+                            properties=properties,
+                        )
+
+                        hs_lead_status = contact.properties.get("hs_lead_status")
+                        # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
+                        if hs_lead_status is None:
+                            contact = api_update_contact_status(
+                                contact_id=contact_id, status="NEW"
+                            )
+                        hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            except:
+                sendError(
+                    url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+                    text=(
+                        f"HubSpot APIの呼び出しに失敗しました"
+                        + "\n処理: 新規ユーザー登録"
+                        + f"\n企業名: {body.company_name}"
+                        + f"\n企業ID: {company_id}"
+                        + f"\nユーザーID: {user_id}"
+                    ),
+                )
+            sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-                text=(
-                    f"HubSpot APIの呼び出しに失敗しました"
-                    + "\n処理: 新規ユーザー登録"
-                    + f"\n企業名: {body.company_name}"
-                    + f"\n企業ID: {company_id}"
-                    + f"\nユーザーID: {user_id}"
-                ),
+                text=f"新規ユーザーが登録されました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
             )
-        sendSlackNotification(
-            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが登録されました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
-        )
 
         activation_token = generate_jwt_token(
             uuid=user_id, delta=timedelta(hours=24))
@@ -287,6 +288,7 @@ URLの有効期限は24時間です。<br>
         return res
 
     except Exception as e:
+        CloudLogger().log_exception(e)
         db.rollback()
         return JSONResponse(
             status_code=400,
