@@ -149,6 +149,7 @@
                       :assessed-at="assessedAt"
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
                       :status-id="statusId"
+                      :status-options="statusOptions"
                       :note="note"
                       :product-codes="productCodes"
                       :admin-note="adminNote"
@@ -870,6 +871,11 @@ const props = defineProps({
   companyDepartments: {
     type: Array as PropType<Array<Department>>,
     required: true,
+  },
+  statusOptions: {
+    type: Array as PropType<{ value: string; state: string }[]>,
+    required: false,
+    default: () => [],
   },
 });
 

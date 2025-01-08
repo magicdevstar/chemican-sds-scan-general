@@ -246,17 +246,14 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col>
+            <v-col class="d-flex align-center">
               <v-checkbox
                 :input-value="formFilterParams.isLatestOnly"
                 @change="handleChangeInput('isLatestOnly', $event)"
-              >
-                <template #label>
-                  <div class="grey--text text--darken-4">
-                    同一判定された商品のSDSは最新版のみ表示する
-                  </div>
-                </template>
-              </v-checkbox>
+              />
+              <div class="grey--text text--darken-4">
+                同一判定された商品のSDSは最新版のみ表示する
+              </div>
             </v-col>
           </v-row>
         </v-card-text>

@@ -158,27 +158,35 @@
                       style="padding-bottom: 0px !important"
                       cols="12"
                     >
-                      <v-autocomplete
-                        :rules="[]"
-                        :items="companyDepartments"
-                        :value="departments"
-                        background-color="#eee"
-                        hide-data
-                        item-text="name"
-                        item-value="uuid"
-                        :item-disabled="handleDepartmentItemDisabled"
-                        outlined
-                        dense
-                        label="担当部署"
-                        multiple
-                        placeholder="担当部署を追加"
-                        prepend-inner-icon="mdi-account-multiple-outline"
-                        return-object
-                        @change="$emit('update:departments', $event)"
+                      <SelectInTextField
+                        is-disabled-depending-role
+                        is-chip-item-label-type
+                        text-field-placeholder="部署を検索"
+                        class="mb-3 select-component"
+                        no-data-text="部署が見つかりませんでした。"
+                        :select-list="
+                          convertAnyListToSelectList(
+                            companyDepartments,
+                            'uuid',
+                            'name'
+                          )
+                        "
+                        :select-value="
+                          departments.map((department) => department.uuid)
+                        "
+                        :current-filtered-items="
+                          convertAnyListToSelectList(
+                            departments,
+                            'uuid',
+                            'name'
+                          )
+                        "
+                        @handleInput="updateSelectDepartments($event)"
+                        @handleRemove="removeDepartmentId($event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
-                      <template v-if="departments.length">
+                      <template v-if="departments.length && !props.isEditing">
                         <v-chip
                           v-for="department in departments"
                           :key="department.uuid"
@@ -220,40 +228,23 @@
                       style="padding-bottom: 0px !important"
                       cols="12"
                     >
-                      <v-autocomplete
-                        v-model="selectedTags"
-                        :rules="[]"
-                        :items="formattedTags"
-                        background-color="#eee"
-                        hide-data
-                        deletable-chips
-                        hide-selected
-                        item-text="name"
-                        item-value="id"
-                        outlined
-                        dense
-                        label="タグ"
-                        multiple
-                        placeholder="タグを編集する"
-                        prepend-inner-icon="mdi-tag-outline"
-                        return-object
-                        clearable
-                        @change="$emit('update:fileTags', $event)"
+                      <SelectTags
+                        class="mb-3 select-component"
+                        is-return-tag-object
+                        is-hide-title
+                        :selected-tag-ids="props.fileTags.map((tag) => tag.id)"
+                        @updateTags="$emit('update:fileTags', $event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
-                      <template v-if="selectedTags.length">
-                        <v-chip
-                          v-for="tag in selectedTags"
+                      <template v-if="!props.isEditing">
+                        <TagChip
+                          v-for="tag in currentSettingsTags"
                           :key="tag.id"
-                          class="ma-1"
-                          small
-                          label
-                          :close="isEditing"
-                          @click:close="removeTagId(tag.id)"
-                        >
-                          {{ getJoinedTagName(tag.id) }}
-                        </v-chip>
+                          :tag="tag"
+                          add-class="ma-1"
+                          is-label
+                        />
                       </template>
                     </v-col>
                   </v-row>
@@ -341,41 +332,26 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">ステータス</td>
-          <td v-if="!isEditing">
-            <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(以下の情報は編集できません)
-            </div>
-            <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
-              {{ StatusId.fromStatusId(statusId).text }}
-            </div>
-            <div v-else style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(分析完了まで以下の情報は編集できません)
-            </div>
-          </td>
-          <td v-else>
-            <div v-if="statusId >= StatusId.ERROR.value" style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(以下の情報は編集できません)
-            </div>
-            <div v-else-if="statusId >= StatusId.SECOND_CHECK_DONE.value">
-              <v-select
-                :value="statusId"
-                :items="statusList"
-                label="ステータス"
-                disabled
-                @input="updateStatusId"
+          <td>
+            <v-card class="pa-1 pl-4">
+              <StateChip
+                :value="StatusId.fromStatusId(statusId).text"
+                :class="statusChipClass(StatusId.fromStatusId(statusId).text)"
               />
-            </div>
-            <div v-else style="color: red">
-              {{
-                StatusId.fromStatusId(statusId).text
-              }}(分析完了まで以下の情報は編集できません)
-            </div>
+              <div
+                v-if="
+                  statusId >= StatusId.ERROR.value ||
+                  !(statusId >= StatusId.SECOND_CHECK_DONE.value)
+                "
+                style="color: red"
+              >
+                {{
+                  statusId >= StatusId.ERROR.value
+                    ? '以下の情報は編集できません'
+                    : '分析完了まで以下の情報は編集できません'
+                }}
+              </div>
+            </v-card>
           </td>
         </tr>
       </tbody>
@@ -433,6 +409,11 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import UUID from 'uuidjs';
+import SelectTags from '@/components/SelectTags.vue';
+import TagChip from '@/components/TagChip.vue';
+import StateChip from '@/components/StateChip.vue';
+import SelectInTextField from '@/components/SelectInTextField.vue';
+import { convertAnyListToSelectList } from '@/lib/formItem';
 
 const props = defineProps({
   productFormItems: {
@@ -532,6 +513,11 @@ const props = defineProps({
     default: 0,
     required: false,
   },
+  statusOptions: {
+    type: Array as PropType<{ value: string; state: string }[]>,
+    required: false,
+    default: () => [],
+  },
 });
 
 const { isOwnDepartment } = useDepartmentComposable();
@@ -600,7 +586,7 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const { tags, getCompanyTag, getJoinedTagName } = useTagComposable();
+const { tags, getCompanyTag } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
@@ -619,10 +605,6 @@ const calcName = computed({
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
-};
-
-const updateStatusId = (e: string) => {
-  emits('update:statusId', e);
 };
 
 const updateSupplierConfirmedAt = (e: string | null) => {
@@ -728,6 +710,13 @@ const deleteProduct = (): void => {
   emits('update:productFormItems', formItems);
 };
 
+const updateSelectDepartments = (updateValues: string[]) => {
+  const formattedSelectDepartment = updateValues
+    .map((d) => props.companyDepartments.find((cd) => cd.uuid === d))
+    .filter((d) => !!d);
+  emits('update:departments', formattedSelectDepartment);
+};
+
 const removeDepartmentId = (uuid: string) => {
   const departments = structuredClone(props.departments);
   const index = departments.findIndex((department) => department.uuid === uuid);
@@ -735,20 +724,16 @@ const removeDepartmentId = (uuid: string) => {
   emits('update:departments', departments);
 };
 
-const removeTagId = (id: number) => {
-  const index = selectedTags.value.findIndex((tag) => tag.id === id);
-  if (index > -1) selectedTags.value.splice(index, 1);
-  emits('update:fileTags', [...selectedTags.value]);
-};
+const currentSettingsTags = computed(() =>
+  tags.value.filter((tag) =>
+    props.fileTags.map((fileTag) => fileTag.id).includes(tag.id)
+  )
+);
 
-const formattedTags = computed(() => {
-  return selectableTags.value.map((tag) => {
-    return {
-      id: tag.id,
-      name: tag.name,
-    };
-  });
-});
+const statusChipClass = (stateValue: string): string => {
+  const state = props.statusOptions.find((state) => state.value === stateValue);
+  return state ? state.state : '';
+};
 
 const exportCreateSimple = (sdsId: string) => {
   emits('exportCreateSimple', sdsId);
@@ -799,5 +784,9 @@ onMounted(async () => {
     color: #757575 !important;
   }
   opacity: 0.3 !important;
+}
+
+.select-component {
+  margin-top: -16px;
 }
 </style>
