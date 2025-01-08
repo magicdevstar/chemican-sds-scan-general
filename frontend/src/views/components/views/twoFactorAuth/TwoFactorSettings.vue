@@ -55,7 +55,7 @@
       :is-open="isOpenDialog"
       :title-text="title"
       :for-activation="isSmsAuthEnabled"
-      @closeDialog="isOpenDialog = false"
+      @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
     />
   </v-row>
@@ -87,6 +87,13 @@ const formatInternationalPhoneNumber = (
     return phoneNumber.replace(/(\d{2})(\d{2})(\d{4})(\d{4})/, '$1-$2-$3-$4');
   }
   return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})(\d*)/, '$1-$2-$3-$4');
+};
+
+const resetToggle = (): void => {
+  if (currentType.value === 'sms') {
+    isSmsAuthEnabled.value = !isSmsAuthEnabled.value;
+  }
+  isOpenDialog.value = false;
 };
 
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
