@@ -84,7 +84,7 @@ async def inquiry_document(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            body,
+            body.dict(),
             SendDocumentBody,
             "資料請求",  # subject
             "資料請求",  # description
