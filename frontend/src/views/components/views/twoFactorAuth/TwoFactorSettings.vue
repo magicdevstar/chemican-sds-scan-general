@@ -54,7 +54,7 @@
     <ConfirmDialog
       :is-open="isOpenDialog"
       :title-text="title"
-      :for-activation="!isSmsAuthEnabled"
+      :for-activation="isSmsAuthEnabled"
       @closeDialog="isOpenDialog = false"
       @openDialog="handleConfirmation"
     />
@@ -92,7 +92,7 @@ const formatInternationalPhoneNumber = (
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
   if (type === 'sms') {
-    if (!isSmsAuthEnabled.value) {
+    if (isSmsAuthEnabled.value) {
       title.value = 'SMS認証を有効にする';
       isOpenDialog.value = true;
     } else {
@@ -109,7 +109,7 @@ const moveToNext = async (): Promise<void> => {
 
 const handleConfirmation = async (): void => {
   if (currentType.value === 'sms') {
-    if (!isSmsAuthEnabled.value) {
+    if (isSmsAuthEnabled.value) {
       moveToNext();
     } else {
       try {
