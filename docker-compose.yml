@@ -29,7 +29,6 @@ services:
 
     depends_on:
       - database
-      - database_app
     extra_hosts:
       - 'host.docker.internal:host-gateway'
 
@@ -49,7 +48,9 @@ services:
       timeout: 5s
       retries: 5
 
-  database_app:
+  # This service initializes the database and seeds it with test data
+  # It's only supposed to run once before the tests
+  database_init:
     build:
       context: ${BACKEND_CONTEXT}/sds_scan_database
       dockerfile: dev.Dockerfile
