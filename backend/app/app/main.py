@@ -52,7 +52,8 @@ if settings.BACKEND_CORS_ORIGINS:
     )
 app.add_middleware(I18nMiddleware)
 
-# Set Middleware For Access Logging
-app.add_middleware(AccessLogMiddleware)
+if settings.ENV in ["dev", "stg", "prod"]:
+    # Set middleware for access logging
+    app.add_middleware(AccessLogMiddleware)
 
 app.include_router(api_router, prefix=settings.API_SERVER_PATH_PREFIX)
