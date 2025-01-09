@@ -156,7 +156,11 @@
     </div>
 
     <v-expand-transition>
-      <div v-if="isFilterPanelVisible" class="filter-pane">
+      <div
+        v-if="isFilterPanelVisible"
+        class="filter-pane"
+        data-cy="filter-pane"
+      >
         <v-sheet class="pa-5" rounded="lg">
           <v-card-title class="d-flex justify-start">
             <span class="py-1 rounded accent-font">
