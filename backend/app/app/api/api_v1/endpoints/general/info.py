@@ -428,6 +428,44 @@ async def inquiry_contact(
     """,
 )
 
+        send_email(
+            toList=[body.email],
+            subject=f"[ケミカン]お問い合わせを受けたまわりました -  {body.last_name}様",
+            files=attachments,
+            mime_type="html",
+            content=f"""
+{body.last_name} {body.first_name}様
+<br>
+お世話になります。<br>
+以下の内容で問い合わせを承りました。<br>
+<br>
+- Name: {body.last_name} {body.first_name}<br>
+- Company: {body.company_name or 'なし'}<br>
+- Email: {body.email}<br>
+- Department: {body.department or 'なし'}<br>
+- Position: {body.position or 'なし'}<br>
+- Phone: {body.phone or 'なし'}<br>
+- Subject: {body.subject or 'なし'}<br>
+- Description: {body.description or 'なし'}<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+===================================<br>
+""",
+)
+
         res = jsonable_encoder({"message": "success"})
         return JSONResponse(content=res)
 
