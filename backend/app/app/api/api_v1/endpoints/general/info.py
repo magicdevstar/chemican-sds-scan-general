@@ -431,7 +431,7 @@ async def inquiry_contact(
         send_email(
             toList=[body.email],
             subject=f"[ケミカン]お問い合わせを受けたまわりました -  {body.last_name}様",
-            files=attachments,
+            files=[],
             mime_type="html",
             content=f"""
 {body.last_name} {body.first_name}様
@@ -439,14 +439,11 @@ async def inquiry_contact(
 お世話になります。<br>
 以下の内容で問い合わせを承りました。<br>
 <br>
-- Name: {body.last_name} {body.first_name}<br>
-- Company: {body.company_name or 'なし'}<br>
-- Email: {body.email}<br>
-- Department: {body.department or 'なし'}<br>
-- Position: {body.position or 'なし'}<br>
-- Phone: {body.phone or 'なし'}<br>
-- Subject: {body.subject or 'なし'}<br>
-- Description: {body.description or 'なし'}<br>
+- お名前: {body.last_name} {body.first_name}<br>
+- 会社名: {body.company_name or 'なし'}<br>
+- メールアドレス: {body.email}<br>
+- 件名: {body.subject or 'なし'}<br>
+- 問い合わせ内容: {body.description or 'なし'}<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
