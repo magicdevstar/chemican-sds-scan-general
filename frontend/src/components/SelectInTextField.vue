@@ -40,6 +40,9 @@
       small
       class="mt-2 mr-2"
       :label="props.isChipItemLabelType"
+      :disabled="
+        props.isDisabledDependingRole ? handleItemDisabled(item) : undefined
+      "
       @click:close="emits('handleRemove', item.value)"
     >
       {{ item.title }}
