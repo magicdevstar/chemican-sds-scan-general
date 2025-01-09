@@ -8,6 +8,7 @@ module.exports = defineConfig({
   },
   chromeWebSecurity: false,
   execTimeout: 10000,
+  requestTimeout: 15000,
   defaultCommandTimeout: 10000,
   scrollBehavior: 'center',
 })
