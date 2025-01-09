@@ -6,6 +6,7 @@ import store from '@/store';
 import Vue from 'vue';
 import App from './App.vue';
 import './component-hooks';
+import './utils/loadGtm';
 import './plugins/vee-validate';
 import './plugins/vuetify';
 import router from './router';
