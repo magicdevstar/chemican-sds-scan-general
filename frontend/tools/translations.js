@@ -112,7 +112,7 @@ const gatherMessages = async (
     }
 
     const contextDescription =
-      'The application is a web application that allows users to scan and analyze SDS (Safety Data Sheets) for the chemical industry. The application provides an interface for uploading and analyzing SDS documents, extracting relevant information, and generating reports. The application also includes features for searching and filtering SDS documents, viewing chemical properties, and managing user accounts. Keep the voice and tone concise and professional.';
+      'The application is a web application that allows users to scan and analyze SDS (Safety Data Sheets) for the chemical industry. The application provides an interface for uploading and analyzing SDS documents, extracting relevant information, and generating reports. The application also includes features for searching and filtering SDS documents, viewing chemical properties, and managing user accounts. Keep the voice and tone concise and professional and do not use end-of-sentence punctuation unless the message consists of multiple sentences.';
 
     const mergedMessages = await Promise.all(
       Object.keys(sortedMessages).map(async (key, index) => {
