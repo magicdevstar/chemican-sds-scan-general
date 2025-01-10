@@ -453,16 +453,11 @@ const handleSubmitByRequests = async () => {
 
 const generateLawsAndRegulationsTitle = () => {
   const { lawRegulationIds } = form.value.byLawsAndRegulations;
-  const lawSet: Set<string> = new Set();
-  const regulationSet: Set<string> = new Set();
-  lawRegulationIds.forEach((lawRegulationId) => {
-    const [lawId, regulationId] = lawRegulationId.split('-');
-    lawSet.add(lawId);
-    regulationSet.add(regulationId);
-  });
-
-  const shortLaws = Array.from(lawSet)
-    .map((lawId) => getLawText(lawId, 'short'))
+  const shortLaws = lawRegulationIds
+    .map((lawRegulationId) => {
+      const lawId = lawRegulationId.split('-')[0];
+      return getLawText(lawId, 'short');
+    })
     .join('、');
   return `${shortLaws}の規制対象物質を含む可能性のあるSDS`.trim();
 };
@@ -475,7 +470,9 @@ const generateLawsAndRegulationsDescription = () => {
   lawRegulationIds.forEach((lawRegulationId) => {
     const [lawId, regulationId] = lawRegulationId.split('-');
     lawSet.add(lawId);
-    regulationSet.add(regulationId);
+    if (regulationId !== 'all') {
+      regulationSet.add(regulationId);
+    }
   });
 
   const shortLaws = Array.from(lawSet)
