@@ -15,7 +15,7 @@
 
             <template v-else>
               <img
-                src="/img/top/logo_white.en.png"
+                src="/img/top/logo_white.en.min.svg"
                 alt="Chemical - Accurate SDS Data"
                 width="177"
                 height="52"

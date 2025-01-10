@@ -30,3 +30,4 @@ export const readDepartments = read(getters.departments);
 export const readUserProfile = read(getters.userProfile);
 export const readFirstNotification = read(getters.firstNotification);
 export const readIsCompanySubscription = read(getters.isCompanySubscription);
+export const readUserLocale = read(getters.userLocale);
