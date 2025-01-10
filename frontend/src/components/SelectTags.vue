@@ -136,8 +136,8 @@ const updateTags = (tag: Tag) => {
 };
 
 const externalOperationSelectedTags = () => {
-  selectedTags.value = tags.value.filter(
-    (tag) => props.selectedTagIds?.includes(tag.id)
+  selectedTags.value = tags.value.filter((tag) =>
+    props.selectedTagIds?.includes(tag.id)
   );
   defaultTags.value = tags.value.map((tag) => ({
     ...tag,

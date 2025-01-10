@@ -539,7 +539,6 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'ステータス',
     text: $t(sharedMessages.status),
     value: 'status_id',
     sortable: false,

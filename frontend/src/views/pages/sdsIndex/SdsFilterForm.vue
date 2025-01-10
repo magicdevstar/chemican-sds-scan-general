@@ -299,7 +299,6 @@
 </template>
 
 <script lang="ts" setup>
-import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import SelectStatus from '@/components/SelectStatus.vue';
 import SelectTags from '@/components/SelectTags.vue';
@@ -345,9 +344,6 @@ const isOpenRevisedAtStartDatePicker = ref<boolean>(false);
 const isOpenRevisedAtEndDatePicker = ref<boolean>(false);
 const isOpenCreatedAtStartDatePicker = ref<boolean>(false);
 const isOpenCreatedAtEndDatePicker = ref<boolean>(false);
-const searchUserKeyword = ref<string>('');
-const searchTagKeyword = ref<string>('');
-const searchDepartmentKeyword = ref<string>('');
 
 const userSelectLabel = computed(() =>
   props.formFilterParams.uploadUsers.length === 0

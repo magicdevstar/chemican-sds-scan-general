@@ -250,13 +250,21 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
-    await exportSdses(props.selectedSdses);
-    commitAddNotification(store, {
-      messageKey: m.exportSuccess,
-      color: 'success',
-    });
+    const response = await exportSdses(
+      props.selectedSdses,
+      convertFilterParamsToRequest(props.currentFilterParams),
+      props.isSelectedWholeSdses
+    );
+
+    if (response?.data) {
+      commitAddNotification(store, {
+        messageKey: m.exportSuccess,
+        color: 'success',
+      });
+    }
   } catch (e) {
     console.error(e);
+    return;
   } finally {
     isExporting.value = false;
   }

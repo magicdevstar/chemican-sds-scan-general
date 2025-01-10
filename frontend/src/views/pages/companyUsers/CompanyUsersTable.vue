@@ -18,7 +18,9 @@
       <tbody>
         <!-- Display message when there are no users -->
         <tr v-if="users.length === 0">
-          <td colspan="7" class="text-center">{{ $t(sharedMessages.noDataText) }}</td>
+          <td colspan="7" class="text-center">
+            {{ $t(sharedMessages.noDataText) }}
+          </td>
         </tr>
         <!-- Iterate over users -->
         <tr

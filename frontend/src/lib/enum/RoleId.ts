@@ -11,7 +11,10 @@ export class RoleId {
   private static readonly _values: RoleId[] = [];
 
   static readonly USER_VIEWER = new RoleId(0, m.roleViewer);
-  static readonly USER_DOWNLOADABLE_VIEWER = new RoleId(1, m.roleDownloadableViewer);
+  static readonly USER_DOWNLOADABLE_VIEWER = new RoleId(
+    1,
+    m.roleDownloadableViewer
+  );
   static readonly USER_EDITOR = new RoleId(90, m.roleEditor);
   static readonly USER_ADMIN = new RoleId(100, m.roleAdmin);
 

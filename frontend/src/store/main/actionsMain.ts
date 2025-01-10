@@ -76,6 +76,7 @@ const m = defineMessages({
   loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
   companyInfoUpdated: '企業情報の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
+  tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
   noPermission: '権限がありません。{details}',
@@ -258,7 +259,7 @@ export const actionsMain = {
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'ログインに成功しました。引き続きケミカンをご利用ください。',
+          messageKey: m.loginSuccess,
           color: 'success',
         });
       } else {
@@ -461,7 +462,7 @@ export const actionsMain = {
       );
       if (response.data && !payload.noNotification) {
         commitAddNotification(context, {
-          content: '2段階認証の設定を更新しました。',
+          messageKey: m.tfaUpdated,
           color: 'success',
         });
       }
@@ -566,7 +567,8 @@ export const actionsMain = {
       }
       case 403: {
         commitAddNotification(context, {
-          messageKey: m.noPermission + payload.response?.data.detail,
+          messageKey: m.noPermission,
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
@@ -581,7 +583,7 @@ export const actionsMain = {
         }
         commitAddNotification(context, {
           messageKey: errorMessage,
-          messageValues: { details: payload.response?.data.detail },
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
@@ -589,7 +591,7 @@ export const actionsMain = {
       case 404: {
         commitAddNotification(context, {
           messageKey: m.resourceNotFound,
-          messageValues: { details: payload.response?.data.detail },
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
@@ -597,7 +599,7 @@ export const actionsMain = {
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
-          messageValues: { details: payload.response?.data.detail },
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
@@ -605,7 +607,7 @@ export const actionsMain = {
       case 500: {
         commitAddNotification(context, {
           messageKey: m.serverError,
-          messageValues: { details: payload.response?.data.detail },
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
@@ -613,7 +615,7 @@ export const actionsMain = {
       default: {
         commitAddNotification(context, {
           messageKey: m.unknownError,
-          messageValues: { details: payload.response?.data.detail },
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;

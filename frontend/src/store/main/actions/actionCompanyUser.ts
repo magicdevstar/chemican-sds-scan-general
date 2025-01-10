@@ -15,6 +15,7 @@ const m = defineMessages({
   companyUserUpdated: 'ユーザー情報を更新しました',
   companyUserDeleted: 'ユーザーを削除しました',
   csvUploadCompleted: 'CSVアップロードが完了しました。{details}',
+  passwordReissueMailSent: 'パスワード再発行のメールを送信しました。',
 });
 
 export const actionGetCompanyUser = async (
@@ -129,7 +130,7 @@ export const actionResetCompanyUserPassword = async (
     );
     if (response.data) {
       commitAddNotification(context, {
-        content: 'パスワード再発行のメールを送信しました。',
+        messageKey: m.passwordReissueMailSent,
         color: 'success',
       });
     }

@@ -133,8 +133,8 @@ const removeTag = (tagId: number) => {
 
 watch(isMenuOpen, (isOpen) => {
   if (isOpen) {
-    selectedTags.value = tags.value.filter(
-      (tag) => props.selectedTagIds?.includes(tag.id)
+    selectedTags.value = tags.value.filter((tag) =>
+      props.selectedTagIds?.includes(tag.id)
     );
     defaultTags.value = tags.value.map((tag) => ({
       ...tag,

@@ -11,7 +11,11 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-tooltip bottom close-delay="1000">
+      <v-tooltip
+        bottom
+        close-delay="1000"
+        :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)"
+      >
         <template #activator="tooltipActivator">
           <span
             v-bind="{ ...tooltipActivator.attrs }"
@@ -20,6 +24,9 @@
             <v-switch
               v-model="isSmsAuthEnabled"
               inset
+              :disabled="
+                !isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
+              "
               @change="handleToggle('sms')"
             >
               <template #label>

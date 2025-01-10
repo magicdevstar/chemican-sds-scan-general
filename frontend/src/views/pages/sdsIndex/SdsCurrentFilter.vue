@@ -122,7 +122,8 @@
             v-if="currentFilterParams.statusGroupId.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">{{ $t(sharedMessages.status) }} : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.status) }} : </span
+            >&nbsp;&nbsp;
             <StateChip
               v-for="statusId in currentFilterParams.statusGroupId"
               :key="statusId"
@@ -164,7 +165,8 @@
             "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">{{ $t(sharedMessages.tag) }} : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.tag) }} : </span
+            >&nbsp;&nbsp;
             <TagChip
               v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
