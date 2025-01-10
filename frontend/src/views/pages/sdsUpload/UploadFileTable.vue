@@ -21,9 +21,12 @@
         <tr v-for="(file, i) in props.files" :key="file.name">
           <td><v-checkbox v-model="checkList[i]" /></td>
           <td>
-            <v-icon @click.stop="emits('showPdf', file)"
-              >mdi-file-document-outline</v-icon
-            >
+            <div class="d-flex align-center">
+              <v-icon class="mr-1" @click.stop="emits('showPdf', file)"
+                >mdi-file-search-outline</v-icon
+              >
+              <span class="font-weight-bold primary--text">PDF</span>
+            </div>
           </td>
           <td>{{ file.name }}</td>
           <td @click="emits('showPdf', file)">
