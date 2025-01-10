@@ -38,6 +38,7 @@
             :current-filter-params="currentFilterParams"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
+            @successSubmitExportAction="handleExportSubmit"
           />
         </div>
 
@@ -371,6 +372,10 @@ export default defineComponent({
       updateFormFilterParam(key, value);
 
       applyFilterParams();
+    };
+
+    const handleExportSubmit = () => {
+      selectedSdses.value = [];
     };
 
     const toggleSort = (column: string): void => {
@@ -781,6 +786,7 @@ export default defineComponent({
           });
         }
         await fetchSdses();
+        selectedSdses.value = [];
       } catch (error) {
         console.log(error);
       } finally {
@@ -934,6 +940,7 @@ export default defineComponent({
       departmentOptions,
       updateFormFilterParam,
       removeFilterParams,
+      handleExportSubmit,
       applyFilterParams,
       handleChangeKeywords,
       sdses,

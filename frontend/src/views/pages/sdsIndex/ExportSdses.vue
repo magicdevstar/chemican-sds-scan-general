@@ -280,6 +280,10 @@ const props = defineProps<{
   total?: number;
 }>();
 
+const emits = defineEmits<{
+  (e: 'successSubmitExportAction'): void;
+}>();
+
 const isDialogOpen = ref<boolean>(false);
 const isExporting = ref<boolean>(false);
 
@@ -366,6 +370,8 @@ const handleSubmitExport = async () => {
           'エクスポートを受け付けました。お客様のメールアドレスにエクスポートしたファイルのURLが記載されたメールが届きますので、そちらのURLからファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
         color: 'success',
       });
+
+      emits('successSubmitExportAction');
     }
   } catch (e) {
     console.error(e);
