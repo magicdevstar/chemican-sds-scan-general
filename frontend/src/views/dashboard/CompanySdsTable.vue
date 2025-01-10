@@ -126,6 +126,18 @@
           +{{ item.sds_products.length - 3 }}{{ $t(sharedMessages.more) }}
         </v-chip>
       </template>
+      <template #[`item.manufacturers`]="{ item }">
+        <div>
+          <template v-for="product in item.sds_products">
+            <p
+              v-for="(manufacturer, j) in product.sds_section1_manufacturers"
+              :key="`manufacturer-${j}`"
+            >
+              {{ manufacturer.name }}
+            </p>
+          </template>
+        </div>
+      </template>
       <template #item.status_id="{ item }">
         <div class="d-flex justify-center align-center flex-column">
           <span
@@ -519,6 +531,15 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
+    text: $t(sharedMessages.manufacturers),
+    value: 'manufacturers',
+    sortable: false,
+    width: '160px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: 'ステータス',
     text: $t(sharedMessages.status),
     value: 'status_id',
     sortable: false,

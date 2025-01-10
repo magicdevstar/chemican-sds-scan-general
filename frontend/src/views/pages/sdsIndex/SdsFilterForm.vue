@@ -19,6 +19,15 @@
                 dense
                 @input="handleChangeInput('sdsName', $event)"
               />
+              <span class="subtitle-2">製品コード</span>
+              <v-text-field
+                :value="formFilterParams.productCode"
+                class="pt-2 pb-2"
+                type="plain"
+                outlined
+                dense
+                @input="handleChangeInput('productCode', $event)"
+              />
             </v-col>
             <v-col cols="3" class="p-2">
               <span class="subtitle-2">{{
@@ -31,6 +40,15 @@
                 outlined
                 dense
                 @input="handleChangeInput('productName', $event)"
+              />
+              <span class="subtitle-2">製造者</span>
+              <v-text-field
+                :value="formFilterParams.manufacturerName"
+                class="pt-2 pb-2"
+                type="plain"
+                outlined
+                dense
+                @input="handleChangeInput('manufacturerName', $event)"
               />
             </v-col>
             <v-col cols="3" class="p-2">
@@ -215,17 +233,6 @@
                 </v-dialog>
               </div>
             </v-col>
-            <v-col v-if="false" cols="3" class="p-2">
-              <span class="subtitle-2">製品コード</span>
-              <v-text-field
-                :value="formFilterParams.productCode"
-                class="pt-2 pb-2"
-                type="plain"
-                outlined
-                dense
-                @input="handleChangeInput('productCode', $event)"
-              />
-            </v-col>
           </v-row>
           <v-row>
             <v-col cols="3">
@@ -267,17 +274,14 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col>
+            <v-col class="d-flex align-center">
               <v-checkbox
                 :input-value="formFilterParams.isLatestOnly"
                 @change="handleChangeInput('isLatestOnly', $event)"
-              >
-                <template #label>
-                  <div class="grey--text text--darken-4">
-                    {{ $t(sharedMessages.latestOnly) }}
-                  </div>
-                </template>
-              </v-checkbox>
+              />
+              <div class="grey--text text--darken-4">
+                {{ $t(sharedMessages.latestOnly) }}
+              </div>
             </v-col>
           </v-row>
         </v-card-text>
@@ -310,12 +314,6 @@ import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
 const locale = i18n.locale;
-
-const m = defineMessages({
-  noUserFound: 'ユーザーが見つかりませんでした。',
-  noTagFound: 'タグが見つかりませんでした。',
-  noDepartmentFound: '部署が見つかりませんでした。',
-});
 
 type Props = {
   onApplyFilter: () => void;

@@ -12,7 +12,6 @@ export interface AppNotification {
 export interface MainState {
   token: string;
   isLoggedIn: boolean | null;
-  logInError: boolean;
   userProfile: User;
   company: Company;
   departments: DepartmentsState;

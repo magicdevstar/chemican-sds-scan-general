@@ -1,14 +1,16 @@
 <template>
   <div>
-    <span class="subtitle-2">タグ</span>
+    <span v-if="!props.isHideTitle" class="subtitle-2">{{
+      $t(sharedMessages.tag)
+    }}</span>
     <v-select
       ref="selectInput"
       :items="filteredTags"
       item-text="name"
       item-value="id"
       hide-details
-      label="選択してください"
-      :no-data-text="props.noDataText || 'タグが見つかりませんでした。'"
+      :label="$t(sharedMessages.pleaseSelect)"
+      :no-data-text="props.noDataText || $t(m.noDataFound)"
       multiple
       return-object
       class="tag-select"
@@ -27,13 +29,15 @@
           outlined
           hide-details
           class="mx-4"
-          label="タグを検索"
+          :label="$t(defineMessages.searchTags)"
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-          登録されているタグがありません。<br />
-          タグの登録は、<a :href="tagListUrl" target="_blank">タグー覧</a
-          >&nbsp;&nbsp;から行うことができます。
+          {{ $t(sharedMessages.noTagsRegistered) }}
+          <br />
+          <a :href="tagListUrl" target="_blank">{{
+            $t(sharedMessages.tagListLink)
+          }}</a>
         </p>
       </template>
       <template #item="data">
@@ -65,6 +69,12 @@ import { Tag } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
 import VSelect from 'vuetify/lib/components/VSelect/VSelect';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  noDataFound: 'タグが見つかりませんでした。',
+});
 
 interface CustomTag extends Tag {
   selected?: boolean;
@@ -73,10 +83,15 @@ interface CustomTag extends Tag {
 const props = defineProps<{
   selectedTagIds?: number[];
   noDataText?: string;
+  isReturnTagObject?: boolean;
+  isHideTitle?: boolean;
 }>();
 
 const emits = defineEmits<{
-  (e: 'updateTags', tagId: number[]): void;
+  <T extends boolean>(
+    e: 'updateTags',
+    tagId: T extends true ? Tag[] : number[]
+  ): void;
 }>();
 
 const isLoading = ref<boolean>(true);
@@ -114,14 +129,15 @@ const updateTags = (tag: Tag) => {
       defaultTag.id === tag.id ? { ...defaultTag, selected: true } : defaultTag
     );
   }
-  // observer型に変換してemit
   updateSelectedTagIds.value = selectedTags.value.map((tag) => tag.id);
-  emits('updateTags', updateSelectedTagIds.value);
+  props.isReturnTagObject
+    ? emits('updateTags', selectedTags.value)
+    : emits('updateTags', updateSelectedTagIds.value);
 };
 
 const externalOperationSelectedTags = () => {
-  selectedTags.value = tags.value.filter((tag) =>
-    props.selectedTagIds?.includes(tag.id)
+  selectedTags.value = tags.value.filter(
+    (tag) => props.selectedTagIds?.includes(tag.id)
   );
   defaultTags.value = tags.value.map((tag) => ({
     ...tag,

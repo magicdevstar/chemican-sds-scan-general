@@ -72,6 +72,7 @@ export default defineMessages({
   listCheckComplete: 'リストチェック完了',
   listName: 'リスト名',
   login: 'ログイン',
+  manufacturers: '製造者',
   match: '該当',
   measurementMethod: '計測方法・測定方法・方法',
   middleName: 'ミドルネーム',
@@ -117,6 +118,7 @@ export default defineMessages({
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
+  searchTags: 'タグで検索',
   selectPlease: '選択してください',
   selectionHint:
     '選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください',
@@ -146,6 +148,7 @@ export default defineMessages({
   addManufacturer: '製造者情報を追加',
   addSummaryInfo: '危険有害性の要約情報の追加',
   nonenPublic: '非公開',
+  noTagsRegistered: '登録されているタグがありません。',
   addPhysicalChemicalProperties: '物理的・化学的性質を追加',
   deleteProduct: '製品を削除しますか',
   phoneLabel:

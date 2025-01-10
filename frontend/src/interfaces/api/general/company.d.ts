@@ -581,6 +581,7 @@ export interface SdsFilters {
   is_latest_only?: boolean;
   keyword_list?: Array<string>;
   product_name?: string;
+  manufacturer_name?: string;
   product_code?: string;
   revised_at_end_date?: string;
   revised_at_start_date?: string;
@@ -605,8 +606,9 @@ export interface GetCompanySdsesAsExcelRequestQuery
   extends SdsFilters,
     SdsAttributeIncludes {
   is_selected_whole_sdses?: boolean;
-  export_type: 'normal' | 'csv' | 'simple';
-  export_format: 'sds' | 'product' | 'chemical' | undefined;
+  export_type: 'normal' | 'custom';
+  file_format: string;
+  export_format: string | undefined;
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;

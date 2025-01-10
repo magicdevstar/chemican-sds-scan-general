@@ -24,79 +24,41 @@
                   <p class="mb-4">{{ $t(sharedMessages.departmentInfo) }}</p>
                   <v-row>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">
-                        {{ $t(sharedMessages.department) }}
-                      </p>
-                      <v-autocomplete
-                        v-model="selectedDepartments"
-                        :rules="[]"
-                        :items="companyDepartments"
-                        background-color="#eee"
-                        hide-data
-                        item-text="name"
-                        item-value="uuid"
-                        :item-disabled="handleDepartmentItemDisabled"
-                        outlined
-                        dense
-                        :label="$t(sharedMessages.department)"
-                        multiple
-                        :placeholder="$t(m.enterDepartment)"
-                        prepend-inner-icon="mdi-account-multiple-outline"
-                        return-object
+                      <SelectInTextField
+                        class="mb-4"
+                        label="$t(sharedMessages.department)"
+                        placeholder="$t(m.enterDepartment)"
+                        text-field-placeholder="$t(m.searchDepartment)"
+                        is-disabled-depending-role
+                        :select-list="
+                          convertAnyListToSelectList(
+                            companyDepartments,
+                            'uuid',
+                            'name'
+                          )
+                        "
+                        :select-value="selectedDepartments.map((d) => d.uuid)"
+                        :current-filtered-items="
+                          convertAnyListToSelectList(
+                            selectedDepartments,
+                            'uuid',
+                            'name'
+                          )
+                        "
+                        @handleInput="updateSelectDepartments($event)"
+                        @handleRemove="
+                          removeDepartment(
+                            companyDepartments.find((d) => d.uuid === $event)
+                              ?.uuid
+                          )
+                        "
                       />
-                      <div class="chip-area">
-                        <v-chip
-                          v-for="department in selectedDepartments"
-                          :key="department.uuid"
-                          class="ma-1"
-                          small
-                          label
-                          close
-                          @click:close="removeDepartment(department.uuid)"
-                        >
-                          {{ department.name }}
-                        </v-chip>
-                      </div>
                     </v-col>
                   </v-row>
 
                   <v-row>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">
-                        {{ $t(sharedMessages.tag) }}
-                      </p>
-                      <v-autocomplete
-                        v-model="selectedTags"
-                        :rules="[]"
-                        :items="tags"
-                        background-color="#eee"
-                        hide-data
-                        deletable-chips
-                        hide-selected
-                        item-text="name"
-                        item-value="id"
-                        outlined
-                        dense
-                        :label="$t(sharedMessages.tag)"
-                        multiple
-                        :placeholder="$t(m.enterTag)"
-                        prepend-inner-icon="mdi-tag-outline"
-                        return-object
-                        clearable
-                      />
-                      <div class="chip-area">
-                        <v-chip
-                          v-for="tag in selectedTags"
-                          :key="tag.id"
-                          class="ma-1"
-                          small
-                          label
-                          close
-                          @click:close="removeTag(tag.id)"
-                        >
-                          {{ tag.name }}
-                        </v-chip>
-                      </div>
+                      <SelectTags @updateTags="updateSelectTags($event)" />
                     </v-col>
                   </v-row>
                 </div>
@@ -117,9 +79,13 @@
                       <p class="font-weight-bold mb-2">
                         {{ $t(sharedMessages.tag) }}
                       </p>
-                      <p class="mb-0">
-                        {{ selectedTags.map((t) => t.name).join('、') }}
-                      </p>
+                      <TagChip
+                        v-for="tag in selectedTags"
+                        :key="tag.id"
+                        :tag="tags.find((t) => t.id === tag.id) || tags[0]"
+                        class="mr-2"
+                        is-label
+                      />
                     </v-col>
                   </v-row>
                 </div>
@@ -201,9 +167,13 @@
                       <p class="font-weight-bold mb-2">
                         {{ $t(sharedMessages.tag) }}
                       </p>
-                      <p class="mb-0">
-                        {{ selectedTags.map((t) => t.name).join('、') }}
-                      </p>
+                      <TagChip
+                        v-for="tag in selectedTags"
+                        :key="tag.id"
+                        :tag="tags.find((t) => t.id === tag.id) || tags[0]"
+                        class="mr-2"
+                        is-label
+                      />
                     </v-col>
                   </v-row>
                 </div>
@@ -264,6 +234,10 @@ import { useDepartmentComposable } from '@/composables/useDepartment';
 import { useTagComposable } from '@/composables/useTag';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import SelectInTextField from '@/components/SelectInTextField.vue';
+import SelectTags from '@/components/SelectTags.vue';
+import TagChip from '@/components/TagChip.vue';
+import { convertAnyListToSelectList } from '@/lib/formItem';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -272,6 +246,7 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   enterDepartment: '部署を入力...',
+  selectDepartment: '部署を選択...',
   enterTag: 'タグを入力...',
   addConfirmationTitle: '選択した項目を一括追加しますか？',
   addInstructions:
@@ -354,6 +329,19 @@ const existingTags = computed(() => {
   return Array.from(hashMap.values());
 });
 
+const updateSelectDepartments = (updateValues: string[]) => {
+  const formattedSelectDepartment = updateValues
+    .map((d) => companyDepartments.value.find((cd) => cd.uuid === d))
+    .filter((d) => !!d);
+  selectedDepartments.value = formattedSelectDepartment;
+};
+const updateSelectTags = (updateValues: number[]) => {
+  const formattedSelectTags = updateValues
+    .map((t) => tags.value.find((tag) => tag.id === t))
+    .filter((t) => !!t);
+  selectedTags.value = formattedSelectTags;
+};
+
 const closeDialog = () => {
   activeTab.value = 0;
   selectedDepartments.value = [];
@@ -398,7 +386,8 @@ const toggleDepartment = (department: Department) => {
     selectedDepartments.value.push(department);
   }
 };
-const removeDepartment = (uuid: string) => {
+const removeDepartment = (uuid?: string) => {
+  if (!uuid) return;
   selectedDepartments.value = selectedDepartments.value.filter(
     (department: Department) => department.uuid !== uuid
   );

@@ -58,7 +58,6 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
-  commitSetLogInError,
   commitSetLoggedIn,
   commitSetToken,
   commitSetUserLocale,
@@ -117,7 +116,8 @@ const m = defineMessages({
   pleaseCheck: '以下の{detail}\n{issues}',
   errorReceivingData: 'データ取得エラーです。{details}',
   errorUpdatingData: '入力内容に誤りがあります。{details}',
-  accountActivationExpired: 'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
+  accountActivationExpired:
+    'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
 });
 
 export type MainContext = ActionContext<MainState, State>;
@@ -217,7 +217,6 @@ export const actionsMain = {
         saveLocalToken(token);
         commitSetToken(context, token);
         commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
@@ -228,16 +227,16 @@ export const actionsMain = {
           color: 'success',
         });
       } else {
-        await dispatchLogOut(context);
+        await dispatchRemoveLogIn(context);
+        await dispatchRouteLogOut(context, undefined);
       }
     } catch (err) {
       const axiosError = err as AxiosError<any>;
-      commitAddNotification(context, {
-        messageKey: axiosError?.response?.data?.detail,
-        color: 'error',
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
       });
-      commitSetLogInError(context, true);
-      await dispatchLogOut(context);
     }
   },
   async actionVerify2Fa(
@@ -253,7 +252,6 @@ export const actionsMain = {
         saveLocalToken(response.data.access_token);
         commitSetToken(context, response.data.access_token);
         commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
@@ -268,12 +266,11 @@ export const actionsMain = {
       }
     } catch (err) {
       const axiosError = err as AxiosError<any>;
-      commitAddNotification(context, {
-        messageKey: axiosError?.response?.data?.detail,
-        color: 'error',
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
       });
-      commitSetLogInError(context, true);
-      await dispatchLogOut(context);
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
@@ -915,22 +912,36 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+  // エクスポートモーダルで実行可能な操作情報を取得する
+  async actionGetCompanyExportOperations(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyExportOperations(
+        context.state.token,
+        payload.companyId
+      );
 
-  async actionGetCompanySdsesAsExcel(
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
+  async actionExportCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
       data: GetCompanySdsesAsExcelRequestQuery;
     }
   ) {
-    if (payload.data.export_type === 'csv') {
-      if (!payload.data.export_format) {
-        throw new Error('エクスポート単位が設定されていません');
-      }
-    }
-
     try {
-      const response = await generalApi.getCompanySdsesExport(
+      const response = await generalApi.exportCompanySdses(
         context.state.token,
         payload.companyId,
         payload.data
@@ -1600,8 +1611,11 @@ export const dispatchGetCompanyUploadUsers = dispatch(
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );
-export const dispatchGetCompanySdsesAsExcel = dispatch(
-  actionsMain.actionGetCompanySdsesAsExcel
+export const dispatchGetCompanyExportOperations = dispatch(
+  actionsMain.actionGetCompanyExportOperations
+);
+export const dispatchExportSdses = dispatch(
+  actionsMain.actionExportCompanySdses
 );
 export const dispatchGetCompanySdsesCount = dispatch(
   actionsMain.actionGetCompanySdsesCount

@@ -27,12 +27,7 @@
                   width: '10%',
                   sortable: false,
                 },
-                {
-                  text: $t(m.description),
-                  value: 'text',
-                  width: '20%',
-                  sortable: false,
-                },
+
                 { text: '', value: 'actions', width: '10%', sortable: false },
               ]"
               :items="section15"
@@ -72,9 +67,7 @@
                   {{ $t(sharedMessages.noMatch) }}
                 </v-chip>
               </template>
-              <template #item.text="{ item }">
-                {{ item.text }}
-              </template>
+
               <template #item.actions="{ item, index }">
                 <v-btn
                   :disabled="!isEditing || !!item.deleted_at"
@@ -324,7 +317,6 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   regulations: '細則',
   flag: 'フラグ (該当/非該当)',
-  description: '該当する記述',
   addLaw: '該当する法令を追加',
   addPrompt: '法令の入力を行なってください',
 });

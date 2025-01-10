@@ -1,6 +1,6 @@
 <template>
   <div>
-    <span class="subtitle-2">{{ props.label }}</span>
+    <span v-if="props.label" class="subtitle-2">{{ props.label }}</span>
     <div class="select-wrap">
       <span class="select-label">{{
         props.placeholder || '選択してください'
@@ -8,6 +8,9 @@
       <v-select
         :value="props.selectValue"
         :items="filteredOptions"
+        :item-disabled="
+          props.isDisabledDependingRole ? handleItemDisabled : undefined
+        "
         item-text="title"
         multiple
         hide-details
@@ -36,6 +39,10 @@
       close
       small
       class="mt-2 mr-2"
+      :label="props.isChipItemLabelType"
+      :disabled="
+        props.isDisabledDependingRole ? handleItemDisabled(item) : undefined
+      "
       @click:close="emits('handleRemove', item.value)"
     >
       {{ item.title }}
@@ -45,20 +52,26 @@
 
 <script lang="ts" setup>
 import { defineProps, defineEmits, ref, computed } from 'vue';
+import { useDepartmentComposable } from '@/composables/useDepartment';
+import { usePermissionComposable } from '@/composables/usePermission';
 
-type StateList = { value: string; title: string }[];
+type StateItem = { value: string; title: string };
 
 const props = defineProps<{
   label?: string;
   placeholder?: string;
   textFieldPlaceholder?: string;
   noDataText?: string;
-  selectList: StateList;
+  selectList: StateItem[];
   selectValue: string[];
-  currentFilteredItems: StateList;
+  currentFilteredItems?: StateItem[];
+  isDisabledDependingRole?: boolean;
+  isChipItemLabelType?: boolean;
 }>();
 
 const searchKeyword = ref<string>('');
+const { isOwnDepartment } = useDepartmentComposable();
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const emits = defineEmits<{
   (e: 'handleInput', value: string[]): void;
@@ -70,6 +83,9 @@ const filteredOptions = computed(() =>
     item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
 );
+
+const handleItemDisabled = (item: StateItem) =>
+  !isOwnDepartment(item.value) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
 </script>
 
 <style scoped lang="scss">

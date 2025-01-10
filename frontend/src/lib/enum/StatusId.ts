@@ -4,7 +4,6 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   default: 'デフォルト',
   preAnalysis: '分析前',
-  analyzing: '分析中',
   completed: '分析完了',
   impossible: '分析不可',
   reconfirmation: '要確認',

@@ -17,8 +17,8 @@
       item-value="id"
       hide-details
       dense
-      :label="$t(m.searchTags)"
-      :no-data-text="$t(m.noTagsMessage)"
+      :label="$t(sharedMessages.searchTags)"
+      :no-data-text="$t(sharedMessages.noTagsMessage)"
       multiple
       return-object
       class="tag-select"
@@ -41,11 +41,11 @@
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-          {{ $t(m.noTagsMessage) }}<br />
+          {{ $t(sharedMessages.noTagsMessage) }}<br />
           {{ $t(m.registerTagsMessage) }}
           <a :href="tagListUrl" target="_blank">
-            {{ $t(sharedMessages.tagListLink) }}
-          </a>&nbsp;&nbsp;から行うことができます。
+            {{ $t(sharedMessages.tagListLink) }} </a
+          >&nbsp;&nbsp;から行うことができます。
         </p>
       </template>
       <template #item="data">
@@ -73,8 +73,6 @@ import sharedMessages from '@/lib/shared-messages';
 import VSelect from 'vuetify/lib/components/VSelect/VSelect';
 
 const m = defineMessages({
-  searchTags: 'タグを検索',
-  noTagsMessage: '登録されているタグがありません。',
   registerTagsMessage: 'タグの登録は、',
 });
 
@@ -132,8 +130,8 @@ const removeTag = (tagId: number) => {
 
 watch(isMenuOpen, (isOpen) => {
   if (isOpen) {
-    selectedTags.value = tags.value.filter((tag) =>
-      props.selectedTagIds?.includes(tag.id)
+    selectedTags.value = tags.value.filter(
+      (tag) => props.selectedTagIds?.includes(tag.id)
     );
     defaultTags.value = tags.value.map((tag) => ({
       ...tag,
