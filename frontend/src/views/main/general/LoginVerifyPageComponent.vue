@@ -12,18 +12,21 @@
               indeterminate
             ></v-progress-circular>
             <span class="text-h5 mt-4">
-              アカウントを確認しますので、しばらくお待ちください。
+              {{ $t(m.verifyingAccount) }}
             </span>
           </div>
           <div class="d-flex justify-center">
-            <v-alert v-if="codeResent" type="success" class="error-alert"
-              >コードが再送信されました</v-alert
-            >
+            <v-alert v-if="codeResent" type="success" class="error-alert">
+              {{ $t(m.codeResent) }}
+            </v-alert>
             <v-alert v-if="errorAlert" type="error" class="mb-8">
               {{ errorAlert }}
             </v-alert>
           </div>
-          <BaseFormCard v-if="!verificationPending" header="二要素認証">
+          <BaseFormCard
+            v-if="!verificationPending"
+            :header="$t(m.twoFactorAuth)"
+          >
             <template #content>
               <v-card-text>
                 <VerifyForm
@@ -39,7 +42,7 @@
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2"
-                  text="認証"
+                  :text="$t(m.verify)"
                   :disabled="!isValidForm"
                   :is-loading="isLoading"
                   data-cy="login-button"
@@ -52,8 +55,8 @@
                   color="primary"
                   :text="
                     waitForCooldown
-                      ? `再送信まで ${cooldownTimeLeft} 秒`
-                      : 'コードを再送信'
+                      ? $t(m.resendWait, { seconds: cooldownTimeLeft })
+                      : $t(sharedMessages.resendCode)
                   "
                   :is-loading="resendingCode"
                   :disabled="waitForCooldown"
@@ -61,14 +64,15 @@
                 />
               </v-card-actions>
               <div class="text-center my-4 mx-4 text-subtitle-2 text-grey">
-                <strong>サポートが必要ですか？</strong><br />
-                アカウントの確認がうまくいかない場合や、SMSコードが届かない場合は、
+                <strong>{{ $t(m.needSupport) }}</strong
+                ><br />
+                {{ $t(m.contactSupport) }}
                 <a
                   href="https://support.chemican.com/hc/ja/requests/new"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  サポートに連絡してください。
+                  {{ $t(m.supportLink) }}
                 </a>
               </div>
             </template>
@@ -84,7 +88,9 @@
 import { store } from '@/store/index';
 import { ref, onMounted, defineProps, onBeforeUnmount } from 'vue';
 import { auth } from '@/lib/firebase';
-
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
 import {
   dispatchVerify2Fa,
   dispatchRouteLogOut,
@@ -95,13 +101,33 @@ import BaseButtonText from '@/views/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import VerifyForm from '@/views/pages/login/VerifyForm.vue';
 
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  invalidCode: '無効なコードです。もう一度お試しください。',
+  expiredCode:
+    'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください。',
+  invalidPhoneNumber: '無効な電話番号です。もう一度お試しください。',
+  resendCooldown: '再送信は30秒後に可能です。',
+  verifyingAccount: 'アカウントを確認しますので、しばらくお待ちください。',
+  codeResent: 'コードが再送信されました。',
+  twoFactorAuth: '二要素認証',
+  verify: '認証',
+  resendWait: '再送信まで {seconds} 秒',
+  needSupport: 'サポートが必要ですか？',
+  contactSupport:
+    'アカウントの確認がうまくいかない場合や、SMSコードが届かない場合は、',
+  supportLink: 'サポートに連絡してください。',
+  tooManyRequests:
+    'ログイン試行の回数が上限に達しました。現在、SMS認証コードは一時的に送信できません。しばらく待ってから再試行してください。',
+});
+
 const props = defineProps<{
   tfaPhoneNumber: string;
   tfaToken: string;
 }>();
 
-// If for whatever reason the phone number or secret is not passed, we should not proceed
-// and instead redirect back to the login page.
+// Redirect to login if essential props are missing
 if (!props.tfaPhoneNumber || !props.tfaToken) {
   dispatchRouteLogOut(store);
 }
@@ -123,7 +149,6 @@ const RESEND_DELAY = 30000;
 
 const setupRecaptcha = () => {
   window.recaptchaVerifier?.clear();
-  // Fully reset the container to allow consecutive reCAPTCHA requests if needed.
   document.getElementById('recaptcha-container').innerHTML =
     '<div id="recaptcha-element"></div>';
   window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-element', {
@@ -143,12 +168,11 @@ const verifyTotp = () => {
     })
     .catch((error) => {
       if (error.code === 'auth/invalid-verification-code') {
-        errorAlert.value = '無効なコードです。もう一度お試しください';
+        errorAlert.value = $t(m.invalidCode);
       } else if (error.code === 'auth/code-expired') {
-        errorAlert.value =
-          'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください';
+        errorAlert.value = $t(m.expiredCode);
       } else {
-        errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+        errorAlert.value = $t(m.genericError);
       }
     })
     .finally(() => {
@@ -156,7 +180,7 @@ const verifyTotp = () => {
     });
 };
 
-const startPhoneVerification = (phoneNumber) => {
+const startPhoneVerification = (phoneNumber: string) => {
   errorAlert.value = '';
   verificationPending.value = true;
   setupRecaptcha();
@@ -164,21 +188,18 @@ const startPhoneVerification = (phoneNumber) => {
 
   signInWithPhoneNumber(auth, phoneNumber, appVerifier)
     .then((confirmationResult) => {
-      // Save confirmationResult to verify later
       window.confirmationResult = confirmationResult;
       codeSent.value = true;
       verificationPending.value = false;
     })
     .catch((error) => {
       if (error.code === 'auth/invalid-phone-number') {
-        errorAlert.value = '無効な電話番号です。もう一度お試しください';
+        errorAlert.value = $t(m.invalidPhoneNumber);
       } else if (error.code === 'auth/too-many-requests') {
-        errorAlert.value =
-          'ログイン試行の回数が上限に達しました。現在、SMS認証コードは一時的に送信できません。しばらく待ってから再試行してください。';
+        errorAlert.value = $t(m.tooManyRequests);
       } else {
-        errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+        errorAlert.value = $t(m.genericError);
       }
-      // Redirect back to login page if the verification code could not be sent
       dispatchRouteLogOut(store, {
         messageText: errorAlert.value,
         messageType: 'error',
@@ -188,7 +209,7 @@ const startPhoneVerification = (phoneNumber) => {
 
 const resendCode = () => {
   if (resendCooldown) {
-    alert('再送信は30秒後に可能です');
+    alert($t(m.resendCooldown));
     return;
   }
   totp.value = '';
@@ -196,20 +217,20 @@ const resendCode = () => {
   resendingCode.value = true;
   codeResent.value = false;
 
-  setupRecaptcha(); // Reset reCAPTCHA to prevent abuse
+  setupRecaptcha();
   const appVerifier = window.recaptchaVerifier;
 
   signInWithPhoneNumber(auth, props.tfaPhoneNumber, appVerifier)
     .then((confirmationResult) => {
       window.confirmationResult = confirmationResult;
       codeResent.value = true;
-      startResendCooldown(); // Restart cooldown
+      startResendCooldown();
     })
     .catch((error) => {
       if (error.code === 'auth/invalid-verification-code') {
-        errorAlert.value = '無効なコードです。もう一度お試しください';
+        errorAlert.value = $t(m.invalidCode);
       } else {
-        errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+        errorAlert.value = $t(m.genericError);
       }
     })
     .finally(() => {
@@ -217,7 +238,6 @@ const resendCode = () => {
     });
 };
 
-// Start the cooldown timer
 const startResendCooldown = () => {
   waitForCooldown.value = true;
 

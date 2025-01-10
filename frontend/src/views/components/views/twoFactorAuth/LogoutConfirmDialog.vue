@@ -13,7 +13,7 @@
       </v-card-title>
 
       <v-card-text class="py-5">
-        2要素認証の設定が完了しました。現在ログアウトしています。ログアウトされますので、再度ログインする際に、設定した二要素認証を使用してログインを完了してください。
+        {{ $t(m.authSetupComplete) }}
       </v-card-text>
 
       <v-divider></v-divider>
@@ -26,7 +26,7 @@
           text
           @click="handleConfirmAction"
         >
-          ログアウトする
+          {{ $t(m.logoutButton) }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -35,6 +35,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  authSetupComplete:
+    '2要素認証の設定が完了しました。現在ログアウトしています。ログアウトされますので、再度ログインする際に、設定した二要素認証を使用してログインを完了してください。',
+  logoutButton: 'ログアウトする',
+});
 
 const props = defineProps({
   forActivation: {

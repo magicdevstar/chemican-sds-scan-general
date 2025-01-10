@@ -18,12 +18,11 @@
       </v-card-title>
 
       <v-card-text v-if="forActivation" class="py-5">
-        二要素認証を設定完了した後に、<strong
-          >ログアウトされ、再度ログインする必要があります</strong
-        >
+        {{ $t(m.activationMessage) }}
+        <strong>{{ $t(m.reloginRequired) }}</strong>
       </v-card-text>
       <v-card-text v-else class="py-5">
-        二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？
+        {{ $t(m.deactivationWarning) }}
       </v-card-text>
 
       <v-divider></v-divider>
@@ -36,7 +35,7 @@
           text
           @click="handleCloseAction"
         >
-          キャンセル
+          {{ $t(sharedMessages.cancel) }}
         </v-btn>
         <v-btn
           v-if="forActivation"
@@ -45,7 +44,7 @@
           text
           @click="handleOpenAction"
         >
-          有効にする
+          {{ $t(m.enable) }}
         </v-btn>
         <v-btn
           v-else
@@ -54,7 +53,7 @@
           text
           @click="handleOpenAction"
         >
-          無効にする
+          {{ $t(m.disable) }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -63,6 +62,20 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  activationMessage: '二要素認証を設定完了した後に、',
+  reloginRequired: 'ログアウトされ、再度ログインする必要があります',
+  deactivationWarning:
+    '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  enable: '有効にする',
+  disable: '無効にする',
+});
 
 const props = defineProps({
   forActivation: {

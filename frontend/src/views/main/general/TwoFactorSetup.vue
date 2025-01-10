@@ -3,7 +3,7 @@
     <div class="auth-left">
       <img
         class="top-logo"
-        src="/img/logo_white.min.svg"
+        :src="logoUrl"
         alt="ケミカン"
         width="130"
         height="38"
@@ -11,28 +11,26 @@
 
       <v-btn class="back-button" text color="#FFFFFF" @click="goBack">
         <v-icon left>mdi-less-than</v-icon>
-        戻る
+        {{ $t(sharedMessages.back) }}
       </v-btn>
 
       <div class="text-title display-2">
-        <span v-if="mode === 'totp'">認識アプリを確認してください</span>
-        <span v-else-if="mode === 'sms'">電話番号を入力してください</span>
-        <span v-else-if="mode === 'email'"
-          >メールアドレスを確認してください</span
-        >
-        <span v-else-if="confirm">リカバリーコードを保存してください</span>
+        <span v-if="mode === 'totp'">{{ $t(m.checkAuthApp) }}</span>
+        <span v-else-if="mode === 'sms'">{{ $t(m.enterPhoneNumber) }}</span>
+        <span v-else-if="mode === 'email'">{{ $t(m.checkEmail) }}</span>
+        <span v-else-if="confirm">{{ $t(m.saveRecoveryCode) }}</span>
       </div>
 
       <div class="description subtitle-1">
-        <span v-if="mode === 'sms'"
-          >確認コードが記載されたテキストメッセージを受け取ります</span
-        >
-        <span v-else-if="mode === 'email'"
-          >確認コードが記載されたメールを受け取ります</span
-        >
-        <span v-else-if="confirm"
-          >確認コードが記載されたテキストメッセージを受け取ります</span
-        >
+        <span v-if="mode === 'sms'">
+          {{ $t(m.receiveCodeText) }}
+        </span>
+        <span v-else-if="mode === 'email'">
+          {{ $t(m.receiveCodeEmail) }}
+        </span>
+        <span v-else-if="confirm">
+          {{ $t(m.receiveCodeText) }}
+        </span>
       </div>
     </div>
 
@@ -43,9 +41,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import SmsAuth from '@/views/components/views/twoFactorAuth/SmsAuth.vue';
 import router from '@/router';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { store } from '@/store/index';
+import { readUserLocale } from '@/store/main/getters';
+const logoUrl = computed(() => {
+  return readUserLocale(store) === 'ja-JP'
+    ? '/img/top/logo_white.min.svg'
+    : '/img/top/logo_white.en.min.svg';
+});
+
+const m = defineMessages({
+  checkAuthApp: '認識アプリを確認してください',
+  enterPhoneNumber: '電話番号を入力してください',
+  checkEmail: 'メールアドレスを確認してください',
+  saveRecoveryCode: 'リカバリーコードを保存してください',
+  receiveCodeText: '確認コードが記載されたテキストメッセージを受け取ります',
+  receiveCodeEmail: '確認コードが記載されたメールを受け取ります',
+});
 
 defineProps<{
   mode: 'app' | 'sms' | 'email';

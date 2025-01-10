@@ -2,20 +2,16 @@
   <v-row>
     <v-col cols="12">
       <div class="title text-left mt-8">
-        二要素認証を設定する（有償カスタマイズ必要）
+        {{ $t(m.setupTwoFactorAuth) }}
       </div>
       <div class="text mt-4">
-        パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。
+        {{ $t(m.securityEnhancement) }}
       </div>
     </v-col>
 
     <v-col cols="12">
       <v-divider />
-      <v-tooltip
-        bottom
-        close-delay="1000"
-        :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)"
-      >
+      <v-tooltip bottom close-delay="1000">
         <template #activator="tooltipActivator">
           <span
             v-bind="{ ...tooltipActivator.attrs }"
@@ -24,22 +20,19 @@
             <v-switch
               v-model="isSmsAuthEnabled"
               inset
-              :disabled="
-                !isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
-              "
               @change="handleToggle('sms')"
             >
               <template #label>
                 <div>
-                  <div class="sub-title">SMSを使う</div>
+                  <div class="sub-title">{{ $t(m.useSMS) }}</div>
                   <div v-if="!isSmsAuthEnabled" class="text mt-2">
-                    SMSで送信されるコードで二要素認証を行います。
+                    {{ $t(m.smsTwoFactorDescription) }}
                   </div>
                   <div v-else class="text mt-2">
-                    登録済みの2要素認証用電話番号:
+                    {{ $t(m.registeredPhoneNumber) }}:
                     {{
                       formatInternationalPhoneNumber(user.tfa_phone_number)
-                    }}（変更する場合は機能をオフにして再登録してください）
+                    }}（{{ $t(m.changePhoneInstruction) }}）
                   </div>
                 </div>
               </template>
@@ -47,7 +40,7 @@
           </span>
         </template>
         <div class="text-pre-line">
-          {{ generateInactiveMessage('SMS認証') }}
+          {{ generateInactiveMessage($t(m.smsAuth)) }}
         </div>
       </v-tooltip>
     </v-col>
@@ -69,13 +62,30 @@ import { useUserComposable } from '@/composables/useUser';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  setupTwoFactorAuth: '二要素認証を設定する（有償カスタマイズ必要）',
+  securityEnhancement:
+    'パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。',
+  useSMS: 'SMSを使う',
+  smsTwoFactorDescription: 'SMSで送信されるコードで二要素認証を行います。',
+  registeredPhoneNumber: '登録済みの2要素認証用電話番号',
+  changePhoneInstruction: '変更する場合は機能をオフにして再登録してください',
+  smsAuth: 'SMS認証',
+  disableSmsAuth: 'SMS認証を無効にする',
+});
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
 const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
 const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
-const title = ref('no');
+const title = ref('');
 const currentType = ref('');
 
 const formatInternationalPhoneNumber = (
@@ -100,10 +110,10 @@ const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
   if (type === 'sms') {
     if (isSmsAuthEnabled.value) {
-      title.value = 'SMS認証を有効にする';
+      title.value = $t(sharedMessages.enableSmsAuth);
       isOpenDialog.value = true;
     } else {
-      title.value = 'SMS認証を無効にする';
+      title.value = $t(m.disableSmsAuth);
       isOpenDialog.value = true;
     }
   }
@@ -128,7 +138,7 @@ const handleConfirmation = async (): void => {
         isSmsAuthEnabled.value = false;
       } catch (error) {
         commitAddNotification(store, {
-          content: 'エラーが発生しました。もう一度お試しください。',
+          content: $t(sharedMessages.genericError),
           color: 'error',
         });
       }
