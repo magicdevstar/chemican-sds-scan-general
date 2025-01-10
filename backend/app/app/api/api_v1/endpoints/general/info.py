@@ -428,6 +428,10 @@ async def inquiry_contact(
     """,
 )
 
+        attachment_message = (
+            f"- 添付ファイル: {len(files)}件を受け付けました<br>" if files else "- 添付ファイル: なし<br>"
+        )
+
         send_email(
             toList=[body.email],
             subject=f"[ケミカン]お問い合わせを受けたまわりました -  {body.last_name}様",
@@ -444,6 +448,7 @@ async def inquiry_contact(
 - メールアドレス: {body.email}<br>
 - 件名: {body.subject or 'なし'}<br>
 - 問い合わせ内容: {body.description or 'なし'}<br>
+{attachment_message}
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
@@ -607,6 +612,45 @@ async def inquiry_estimate(
 - Subject: {body.subject or 'なし'}<br>
 - Description: {body.description or 'なし'}<br>
     """,
+)
+
+        attachment_message = (
+            f"- 添付ファイル: {len(files)}件を受け付けました<br>" if files else "- 添付ファイル: なし<br>"
+        )
+
+        send_email(
+            toList=[body.email],
+            subject=f"[ケミカン]お見積りを受けたまわりました -  {body.last_name}様",
+            files=[],
+            mime_type="html",
+            content=f"""
+{body.last_name} {body.first_name}様
+<br>
+お世話になります。<br>
+以下の内容でお見積りを承りました。<br>
+<br>
+- お名前: {body.last_name} {body.first_name}<br>
+- 会社名: {body.company_name or 'なし'}<br>
+- メールアドレス: {body.email}<br>
+- 問い合わせ内容: {body.description or 'なし'}<br>
+{attachment_message}
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+===================================<br>
+""",
 )
 
         res = jsonable_encoder({"message": "success"})
