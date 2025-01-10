@@ -26,8 +26,8 @@
                     <v-col cols="12">
                       <SelectInTextField
                         class="mb-4"
-                        label="$t(sharedMessages.department)"
-                        placeholder="$t(m.enterDepartment)"
+                        :label="$t(sharedMessages.department)"
+                        :placeholder="$t(m.enterDepartment)"
                         text-field-placeholder="$t(m.searchDepartment)"
                         is-disabled-depending-role
                         :select-list="
@@ -250,11 +250,11 @@ const m = defineMessages({
   enterTag: 'タグを入力...',
   addConfirmationTitle: '選択した項目を一括追加しますか？',
   addInstructions:
-    '追加したい項目を入力し、「追加する」ボタンを押してください。\n追加できるのは自分が所属している部署のみです。\n管理者はすべての部署が選択できます。',
+    '追加したい項目を入力し、「追加する」ボタンを押してください。',
   addConfirmation:
     '「実行する」をクリックすると、選択された{count}件のSDSファイルに以下の項目が追加されます。',
   deleteInstructions:
-    '削除したい項目を選択し、「削除する」ボタンを押してください。\n削除できるのは自分が所属している部署のみです。\n管理者はすべての部署が選択できます。',
+    '削除したい項目を選択し、「削除する」ボタンを押してください。',
   deleteConfirmationTitle: '選択した項目を一括削除しますか？',
   deleteConfirmation:
     '「実行する」をクリックすると、選択された{count}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。',

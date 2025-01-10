@@ -141,7 +141,7 @@
                 <SelectInTextField
                   class="department-select"
                   :label="$t(sharedMessages.department)"
-                  text-field-placeholder="部署を検索"
+                  :text-field-placeholder="$t(sharedMessages.searchDepartment)"
                   :select-list="
                     convertAnyListToSelectList(
                       selectableDepartments,
@@ -261,7 +261,7 @@
                 hide-details
                 class="ma-3 mb-0"
                 dense
-                placeholder="タグを検索"
+                :placeholder="$t(sharedMessages.searchTags)"
               />
               <v-card-text class="pa-3" style="max-height: 240px">
                 <div

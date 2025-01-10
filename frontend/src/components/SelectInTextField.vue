@@ -3,7 +3,7 @@
     <span v-if="props.label" class="subtitle-2">{{ props.label }}</span>
     <div class="select-wrap">
       <span class="select-label">{{
-        props.placeholder || '選択してください'
+        props.placeholder || $t(sharedMessages.selectPlease)
       }}</span>
       <v-select
         :value="props.selectValue"
@@ -15,7 +15,7 @@
         multiple
         hide-details
         :no-data-text="
-          props.noDataText || `${props.label}が見つかりませんでした。`
+          props.noDataText || `${$t(m.noDataText, { label: $t(m.label) })}`
         "
         class="status-select"
         @input="emits('handleInput', $event)"
@@ -28,7 +28,7 @@
             hide-details
             class="mr-2 ml-2"
             dense
-            :placeholder="props.textFieldPlaceholder || `${props.label}を検索`"
+            :placeholder="props.textFieldPlaceholder || $t(m.searchPlaceholder)"
           />
         </template>
       </v-select>
@@ -54,6 +54,12 @@
 import { defineProps, defineEmits, ref, computed } from 'vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  noDataText: '{label}が見つかりませんでした。',
+  searchPlaceholder: '{label}を検索',
+});
 
 type StateItem = { value: string; title: string };
 

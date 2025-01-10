@@ -18,7 +18,7 @@
       hide-details
       dense
       :label="$t(sharedMessages.searchTags)"
-      :no-data-text="$t(sharedMessages.noTagsMessage)"
+      :no-data-text="$t(sharedMessages.noTagsFound)"
       multiple
       return-object
       class="tag-select"
@@ -37,15 +37,17 @@
           outlined
           hide-details
           class="mx-4"
-          label="タグを検索"
+          :label="$t(sharedMessages.searchTags)"
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-          {{ $t(sharedMessages.noTagsMessage) }}<br />
-          {{ $t(m.registerTagsMessage) }}
-          <a :href="tagListUrl" target="_blank">
-            {{ $t(sharedMessages.tagListLink) }} </a
-          >&nbsp;&nbsp;から行うことができます。
+          <i18n :path="m.info" tag="span">
+            <template v-slot:registerLink>
+              <a :href="tagListUrl" target="_blank">{{
+                $t(sharedMessages.tagListLink)
+              }}</a>
+            </template>
+          </i18n>
         </p>
       </template>
       <template #item="data">
@@ -74,6 +76,7 @@ import VSelect from 'vuetify/lib/components/VSelect/VSelect';
 
 const m = defineMessages({
   registerTagsMessage: 'タグの登録は、',
+  info: '登録されているタグがありません。<br /> タグの登録は、{registerLink} から行うことができます。',
 });
 
 interface CustomTag extends Tag {

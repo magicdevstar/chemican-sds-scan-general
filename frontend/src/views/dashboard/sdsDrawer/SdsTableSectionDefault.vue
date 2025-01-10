@@ -173,7 +173,9 @@
                       <SelectInTextField
                         is-disabled-depending-role
                         is-chip-item-label-type
-                        :text-field-placeholder="$t(m.searchDepartment)"
+                        :text-field-placeholder="
+                          $t(sharedMessages.searchDepartment)
+                        "
                         class="mb-3 select-component"
                         :no-data-text="$t(m.noDepartmentFound)"
                         :select-list="
@@ -450,7 +452,6 @@ const m = defineMessages({
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
   addDepartment: '担当部署を追加',
-  searchDepartment: '部署を検索',
   noTags: 'タグはありません。',
   editTags: 'タグを編集する',
   commentFromChemican: 'ケミカンからのコメント',

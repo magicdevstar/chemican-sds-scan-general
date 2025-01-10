@@ -6,7 +6,7 @@
           <th class="text-left">{{ $t(sharedMessages.whitelistIpAddress) }}</th>
           <th class="text-left">{{ $t(sharedMessages.nameForManagement) }}</th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
-          <th class="text-left">{{ $t(sharedMessages.deleteButton) }}</th>
+          <th class="text-left">{{ $t(m.actions) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -76,7 +76,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   confirmDeleteIpAddress: 'IPアドレスを削除しますか？',
-  deleteButton: '削除ボタン',
+  actions: 'アクション',
 });
 
 interface WhitelistIp {

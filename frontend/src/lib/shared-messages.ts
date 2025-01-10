@@ -49,6 +49,7 @@ export default defineMessages({
   editManufacturerData: '第1章製造者のデータを編集してください',
   email: 'メールアドレス',
   emailLabel: 'メールアドレス / Email Address',
+  enableSmsAuth: 'SMS認証を有効にする',
   end: '終了',
   enterExposureLimit: '追加する暴露限界値を入力してください',
   equal: 'と等しい(=)',
@@ -110,6 +111,7 @@ export default defineMessages({
   register: '無料で試してみる',
   removeDeleteFlag: '削除フラグを外す',
   removeDeleteFlagTitle: '第8章のデータの削除フラグを外しますか',
+  resendCode: 'コードを再送信',
   rescueWarning:
     '「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。',
   role: '権限',
@@ -119,6 +121,7 @@ export default defineMessages({
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
   searchTags: 'タグで検索',
+  searchDepartment: '部署を検索',
   selectPlease: '選択してください',
   selectionHint:
     '選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください',
@@ -149,6 +152,7 @@ export default defineMessages({
   addSummaryInfo: '危険有害性の要約情報の追加',
   nonenPublic: '非公開',
   noTagsRegistered: '登録されているタグがありません。',
+  noTagsFound: 'タグが見つかりませんでした',
   addPhysicalChemicalProperties: '物理的・化学的性質を追加',
   deleteProduct: '製品を削除しますか',
   phoneLabel:
@@ -164,6 +168,7 @@ export default defineMessages({
   createFromLaws: '法令から作成する',
   createFromMaterials: '物質から作成する',
   confirmLeave: '編集中の作業は保存されませんが、よろしいですか？',
+  genericError: 'エラーが発生しました。もう一度お試しください。',
   greaterThanOrEqual: '以上(≧)',
   greaterThanOrEqualLessOrEqual: '以上(≧)、以下(≦)',
   greaterThanOrEqualLess: '以上(≧)、未満(<)',

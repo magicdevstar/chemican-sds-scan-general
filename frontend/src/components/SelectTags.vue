@@ -9,7 +9,7 @@
       item-text="name"
       item-value="id"
       hide-details
-      :label="$t(sharedMessages.pleaseSelect)"
+      :label="$t(sharedMessages.selectPlease)"
       :no-data-text="props.noDataText || $t(m.noDataFound)"
       multiple
       return-object
@@ -33,7 +33,7 @@
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-          {{ $t(sharedMessages.noTagsRegistered) }}
+          {{ $t(sharedMessages.noTagsFound) }}
           <br />
           <a :href="tagListUrl" target="_blank">{{
             $t(sharedMessages.tagListLink)
