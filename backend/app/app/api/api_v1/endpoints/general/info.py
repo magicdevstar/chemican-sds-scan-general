@@ -434,7 +434,7 @@ async def inquiry_contact(
 
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]お問い合わせを受けたまわりました -  {body.last_name}様",
+            subject=f"[ケミカン]お問い合わせを承りました -  {body.last_name}様",
             files=[],
             mime_type="html",
             content=f"""
@@ -620,14 +620,14 @@ async def inquiry_estimate(
 
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]お見積りを受けたまわりました -  {body.last_name}様",
+            subject=f"[ケミカン]お見積りのご依頼を承りました -  {body.last_name}様",
             files=[],
             mime_type="html",
             content=f"""
 {body.last_name} {body.first_name}様
 <br>
 お世話になります。<br>
-以下の内容でお見積りを承りました。<br>
+以下の内容でお見積りのご依頼を承りました。<br>
 <br>
 - お名前: {body.last_name} {body.first_name}<br>
 - 会社名: {body.company_name or 'なし'}<br>
