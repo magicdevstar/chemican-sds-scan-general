@@ -190,6 +190,46 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
         assert len(sds["sds_products"]) == 1
 
 
+def test_get_company_sdses_success_with_keyword_from_uuid_column(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_assort,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword_list={customer_company_sds_uuid}&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["uuid"] == customer_company_sds_uuid
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
 def test_get_company_sdses_with_department_filtering(
     client: TestClient,
     teardown_before_test,

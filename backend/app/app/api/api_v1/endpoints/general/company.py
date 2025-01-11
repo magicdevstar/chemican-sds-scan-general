@@ -1,7 +1,6 @@
 import base64
 import datetime
 import os
-import re
 import traceback
 from typing import Any, List, Optional
 
@@ -920,7 +919,6 @@ def update_company_sdses(
             status_id_list = body.status_id_list
             if len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -932,7 +930,7 @@ def update_company_sdses(
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
                 order_by_status=body.order_by_status,
-                keyword_list=keyword_list,
+                keyword_list=body.keyword_list,
                 sds_name=body.sds_name,
                 product_name=body.product_name,
                 revised_at_start_date=body.revised_at_start_date,
@@ -1102,7 +1100,6 @@ def delete_company_sdses(
             status_id_list = body.status_id_list
             if len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -1114,7 +1111,7 @@ def delete_company_sdses(
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
                 order_by_status=body.order_by_status,
-                keyword_list=keyword_list,
+                keyword_list=body.keyword_list,
                 sds_name=body.sds_name,
                 product_name=body.product_name,
                 revised_at_start_date=body.revised_at_start_date,
@@ -1971,7 +1968,6 @@ def get_company_sdses(
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
-        keyword_list = [re.escape(k.lower()) for k in keyword_list]
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
@@ -2054,8 +2050,6 @@ def get_company_sdses_count(
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
-
-        keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
         count = crud.sds.count_sdses(
             db,
@@ -2306,7 +2300,6 @@ async def get_sds_export(
         else:
             if status_id_list is None or len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,

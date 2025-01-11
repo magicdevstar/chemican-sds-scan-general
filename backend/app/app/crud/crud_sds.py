@@ -1,5 +1,6 @@
 import copy
 import datetime
+import re
 from typing import List, Optional
 
 from app.constant.enum import LanguageId, StatusId
@@ -332,15 +333,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if keyword_list:
             for keyword in keyword_list:
+                escaped_keyword = re.escape(keyword.lower())
                 law_id_row_list = db\
                     .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                    filter(func.lower(MLaw.name).regexp_match(generateRegex(escaped_keyword))).\
                     all()
                 law_ids = set(x.id for x in law_id_row_list)
                 if len(law_ids) == 0:
                     law_ids = [999999999]
                 regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
                 regulation_ids = set(x.id for x in regulation_id_row_list)
                 if len(regulation_ids) == 0:
                     regulation_ids = [999999999]
@@ -358,11 +360,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 section15_id_list = [x.sds_id for x in section15_list]
                 subquery = subquery.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
-                    Sds.uuid.in_(section15_id_list)
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))),
+                    Sds.uuid.in_(section15_id_list),
+                    Sds.uuid == keyword,
                 ))
 
         if sds_name:
@@ -726,15 +729,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if keyword_list:
             for _, keyword in enumerate(keyword_list):
+                escaped_keyword = re.escape(keyword.lower())
                 law_id_row_list = db\
                     .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                    filter(func.lower(MLaw.name).regexp_match(generateRegex(escaped_keyword))).\
                     all()
                 law_ids = set(x.id for x in law_id_row_list)
                 if len(law_ids) == 0:
                     law_ids = [999999999]
                 regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
                 regulation_ids = set(x.id for x in regulation_id_row_list)
                 if len(regulation_ids) == 0:
                     regulation_ids = [999999999]
@@ -752,11 +756,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 section15_id_list = [x.sds_id for x in section15_list]
                 inner_sds = aliased(Sds)
                 query = query.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))),
                     Sds.uuid.in_(section15_id_list),
+                    Sds.uuid == keyword,
                 ))
 
         if sds_name:
