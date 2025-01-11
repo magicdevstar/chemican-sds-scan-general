@@ -4,6 +4,7 @@ from .crud_assistant_log_assort import assistant_log_assort
 from .crud_assistant_log_cannot_analysis import assistant_log_cannot_analysis
 from .crud_assistant_log_cross_check import assistant_log_cross_check
 from .crud_assistant_log_cross_check_comment import assistant_log_cross_check_comment
+from .crud_blocked_user import blocked_user
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_custom_export_format import company_custom_export_format
