@@ -1,6 +1,6 @@
 <template>
   <div>
-    <SdsTablePseudoScrollBar />
+    <SdsTablePseudoScrollBar :is-loading="isLoading" />
     <v-data-table
       class="shades transparent custom-data-table"
       :headers="headers"
