@@ -531,6 +531,20 @@ export const actionsMain = {
         });
         break;
       }
+      case 408: {
+        commitAddNotification(context, {
+          content: 'タイムアウトしました。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 413: {
+        commitAddNotification(context, {
+          content: 'リクエストが大きすぎます。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
       case 415: {
         commitAddNotification(context, {
           content: 'ファイル形式が不正です。' + errorDetail,
@@ -540,7 +554,28 @@ export const actionsMain = {
       }
       case 500: {
         commitAddNotification(context, {
-          content: 'サーバーエラーです。' + errorDetail,
+          content: '[500]サーバーエラーです。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 502: {
+        commitAddNotification(context, {
+          content: '[502]サーバーエラーです。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 503: {
+        commitAddNotification(context, {
+          content: '[503]サーバーエラーです。' + errorDetail,
+          color: 'error',
+        });
+        break;
+      }
+      case 504: {
+        commitAddNotification(context, {
+          content: '[504]サーバーエラーです。' + errorDetail,
           color: 'error',
         });
         break;
