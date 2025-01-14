@@ -28,7 +28,7 @@
     "ci:i18n": "node ./tools/translations.js",
     "ci:i18n:translate": "node ./tools/translations.js --ignore-duplicates --force-translate",
     "i18n:gather": "node ./tools/translations.js --ignore-duplicates",
-    "i18n:clean": "rm -rf node_modules/.cache node_modules/.message"
+    "i18n:clean": "rm -rf node_modules/.cache node_modules/.messages"
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",

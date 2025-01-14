@@ -32,8 +32,14 @@ function extractDefineMessagesKeys(fileContent, filePath) {
   while ((match = defineMessagesRegex.exec(fileContent)) !== null) {
     const objectContent = match[2];
 
-    let subMatch;
-    while ((subMatch = messageKeyRegex.exec(objectContent)) !== null) {
+    // Collect keys from the variable that defineMessages() is assigned to
+    const variable = match[1];
+
+    // Search for keys that the variable is used with
+    const variableKeyRegex = new RegExp(`(?<!\\w)${variable}\\.(\\w+)`, 'g');
+
+    // Using the regex, find all the keys that are used with the variable
+    while ((subMatch = variableKeyRegex.exec(fileContent)) !== null) {
       const key = subMatch[1];
       const messageId = `${path
         .relative(SOURCE_FOLDER, filePath)
@@ -60,6 +66,7 @@ function extractSharedMessagesKeys(fileContent) {
 
 // Main function
 function checkLocales() {
+  let failed = false;
   // Read the defined locales
   const definedLocales = JSON.parse(
     fs.readFileSync(LOCALES_FILE_PATH, 'utf-8')
@@ -69,6 +76,7 @@ function checkLocales() {
   // Crawl source files
   const sourceFiles = getFiles(SOURCE_FOLDER, ['.ts', '.vue']);
   const missingKeys = new Set();
+  const consumedKeys = new Set();
 
   sourceFiles.forEach((file) => {
     const content = fs.readFileSync(file, 'utf-8');
@@ -78,21 +86,67 @@ function checkLocales() {
     defineMessagesKeys.forEach((key) => {
       if (!definedKeys.has(key)) {
         missingKeys.add([key, file]);
+      } else {
+        consumedKeys.add(key);
       }
     });
 
     // Extract keys from sharedMessages
     const sharedMessagesKeys = extractSharedMessagesKeys(content);
+    // If there are sharedMessages keys, make sure that there is an
+    // import statement for sharedMessages
+    if (sharedMessagesKeys.length > 0) {
+      const sharedMessagesImportRegex =
+        /import sharedMessages from '@\/lib\/shared-messages';/g;
+      if (!sharedMessagesImportRegex.test(content)) {
+        console.error(
+          `File ${path.relative(
+            SOURCE_FOLDER,
+            file
+          )} has sharedMessages keys but no (correct) import statement for sharedMessages.\n`
+        );
+        failed = true;
+      }
+    }
     sharedMessagesKeys.forEach((key) => {
       if (!definedKeys.has(key)) {
         missingKeys.add([key, file]);
+      } else {
+        consumedKeys.add(key);
       }
     });
   });
 
-  // Report results
+  // Check for unused keys
+  const unusedKeys = new Set();
+  definedKeys.forEach((key) => {
+    if (!consumedKeys.has(key)) {
+      unusedKeys.add(key);
+    }
+  });
+
+  // Report number of files checked
+  console.info(`Checked ${sourceFiles.length} files.`);
+
+  // Report number of keys
+  console.info(`Defined keys: ${definedKeys.size}`);
+
+  // Report unused keys
+  if (unusedKeys.size > 0) {
+    failed = true;
+    console.error('\x1b[33m\nUnused Keys:\x1b[0m');
+    unusedKeys.forEach((key) => {
+      console.warn(`\x1b[33m  - ${key}\x1b[0m`);
+    });
+    console.log();
+  } else {
+    console.log('\x1b[32mNo unused keys found!\x1b[0m');
+  }
+
+  // Report missing keys
   if (missingKeys.size > 0) {
-    console.log('\nMissing Keys:');
+    failed = true;
+    console.error('\x1b[31m\nMissing Keys:\x1b[0m');
     // Aggregate by file
     const missingKeysByFile = {};
     missingKeys.forEach(([key, f]) => {
@@ -104,36 +158,28 @@ function checkLocales() {
         missingKeysByFile[file].push(key);
       }
     });
-    // Print
     for (const file in missingKeysByFile) {
-      console.log(`\n${file}:`);
+      console.warn(`\x1b[31m\n${file}:\x1b[0m`);
       missingKeysByFile[file].forEach((key) => {
-        console.log(`  - ${key}`);
+        console.warn(`\x1b[31m  - ${key}\x1b[0m`);
       });
     }
-
     // Print distinct missing keys using Set
-    console.log('\nDistinct missing keys:');
+    console.warn('\x1b[31m\nDistinct missing keys:\x1b[0m');
     const distinctMissingKeys = new Set();
     missingKeys.forEach(([key]) => {
       distinctMissingKeys.add(key);
     });
     distinctMissingKeys.forEach((key) => {
-      console.log(`  - ${key}`);
+      console.warn(`\x1b[31m  - ${key}\x1b[0m`);
     });
-
-    // Print files with issues
-    console.log('\nFiles with issues:');
-    const filesWithIssues = new Set();
-    missingKeys.forEach(([, f]) => {
-      filesWithIssues.add(f);
-    });
-    filesWithIssues.forEach((f) => {
-      console.log(`${path.relative(SOURCE_FOLDER, f)}`);
-    });
+    console.log();
   } else {
-    console.log('\nNo missing keys found!');
+    console.log('\x1b[32mNo missing keys found!\x1b[0m');
   }
+
+  // Set exit code based on whether there are any issues
+  process.exit(failed ? 1 : 0);
 }
 
 // Execute the check
