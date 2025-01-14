@@ -28,7 +28,7 @@
                         class="mb-4"
                         :label="$t(sharedMessages.department)"
                         :placeholder="$t(m.enterDepartment)"
-                        text-field-placeholder="$t(m.searchDepartment)"
+                        text-field-placeholder="$t(sharedMessages.searchDepartment)"
                         is-disabled-depending-role
                         :select-list="
                           convertAnyListToSelectList(
@@ -149,7 +149,7 @@
                 <div v-else class="my-4">
                   <p class="mb-4">
                     {{
-                      $t(sharedMessages.deleteConfirmation, {
+                      $t(m.deleteConfirmation, {
                         count: selectedSdsCount,
                       })
                     }}
@@ -246,8 +246,6 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   enterDepartment: '部署を入力...',
-  selectDepartment: '部署を選択...',
-  enterTag: 'タグを入力...',
   addConfirmationTitle: '選択した項目を一括追加しますか？',
   addInstructions:
     '追加したい項目を入力し、「追加する」ボタンを押してください。',

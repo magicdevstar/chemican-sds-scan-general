@@ -347,22 +347,20 @@ const isOpenCreatedAtEndDatePicker = ref<boolean>(false);
 
 const userSelectLabel = computed(() =>
   props.formFilterParams.uploadUsers.length === 0
-    ? $t(sharedMessages.selectPlease)
+    ? $t(sharedMessages.uploadUser)
     : ''
 );
 const departmentSelectLabel = computed(() =>
   props.formFilterParams.departmentUuids.length === 0
-    ? $t(sharedMessages.selectPlease)
+    ? $t(sharedMessages.departments)
     : ''
 );
 const tagSelectLabel = computed(() =>
-  props.formFilterParams.tagIds.length === 0
-    ? $t(sharedMessages.selectPlease)
-    : ''
+  props.formFilterParams.tagIds.length === 0 ? $t(sharedMessages.tag) : ''
 );
 const statusSelectLabel = computed(() =>
   props.formFilterParams.statusGroupId.length === 0
-    ? $t(sharedMessages.selectPlease)
+    ? $t(sharedMessages.status)
     : ''
 );
 

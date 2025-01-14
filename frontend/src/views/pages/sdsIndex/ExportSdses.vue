@@ -18,15 +18,17 @@
       @keydown.esc="handleCloseDialog"
     >
       <v-card :loading="isExporting" style="color: #000 !important">
-        <template #progress>
+        <template slot="progress">
           <v-progress-linear
             color="primary"
             height="10"
             indeterminate
           ></v-progress-linear>
         </template>
-        <v-card-title class="text-h5 lighten-2 title">
-          {{ $t(m.exportDialogTitle) }}
+        <v-card-title class="header">
+          <span class="header-title">
+            {{ $t(m.exportDialogTitle) }}
+          </span>
           <img
             class="header-close"
             src="/img/icons/icon_close.svg"
@@ -37,9 +39,9 @@
           />
         </v-card-title>
 
-        <v-card-text class="py-5">
+        <v-card-text class="contents py-5">
           {{ $t(m.exportInstructions) }}
-          <v-form ref="exportForm" class="mt-6">
+          <v-form ref="exportForm" class="mt-6 export-form">
             <div class="selectable-card">
               <p class="mb-2">{{ $t(m.exportTarget) }}</p>
               <v-radio-group
@@ -60,13 +62,11 @@
                   <template #label>
                     {{
                       $t(m.selectedSds, {
-                        count: isSelectedWholeSdses
-                          ? total
-                          : selectedSdses.length,
+                        count: selectedSdses.length,
                       })
                     }}
-                  </template>
-                </v-radio>
+                  </template></v-radio
+                >
               </v-radio-group>
             </div>
             <div class="selectable-card">
@@ -79,21 +79,123 @@
                 <v-radio
                   active-class="selected"
                   value="normal"
-                  :label="$t(m.excelExport)"
+                  :label="$t(sharedMessages.default)"
                 ></v-radio>
-                <v-radio
-                  active-class="selected"
-                  value="csv"
-                  :label="$t(m.standardCsvExport)"
-                ></v-radio>
-                <v-radio
-                  class="mt-2"
-                  active-class="selected"
-                  value="custom"
-                  label="カスタム"
-                ></v-radio>
+                <div class="export-custom">
+                  <v-radio
+                    :disabled="!operations.custom"
+                    active-class="selected"
+                    value="custom"
+                    :label="$t(m.custom)"
+                  ></v-radio>
+                  <v-tooltip v-if="!operations.custom" right>
+                    <template #activator="{ on, attrs }">
+                      <img
+                        v-bind="attrs"
+                        class="help-icon"
+                        src="/img/icons/icon_help.svg"
+                        :alt="$t(m.whatIsCustom)"
+                        width="30"
+                        height="30"
+                        v-on="on"
+                      />
+                    </template>
+                    <span class="tooltip-message">
+                      {{
+                        generateInactiveMessage($t(m.dataFormatCustomization))
+                      }}
+                    </span>
+                  </v-tooltip>
+                </div>
               </v-radio-group>
             </div>
+            <template v-if="exportSdsesType === 'normal'">
+              <div class="selectable-card">
+                <p class="mb-2">{{ $t(m.fileFormat) }}</p>
+                <v-radio-group
+                  :value="exportFileType"
+                  class="mt-0"
+                  @change="handleChangeFileType"
+                >
+                  <v-radio
+                    v-for="(operation, i) in operations.normal"
+                    :key="i"
+                    active-class="selected"
+                    :value="operation.name"
+                    :label="operation.name"
+                  >
+                  </v-radio>
+                </v-radio-group>
+              </div>
+              <div
+                v-if="
+                  operations.normal.find(
+                    (value) => value.name === exportFileType && value.formats
+                  )
+                "
+                class="selectable-card"
+              >
+                <p class="mb-2">{{ $t(m.exportFormat) }}</p>
+                <v-radio-group
+                  :value="exportSdsesFormat"
+                  class="mt-0 d-flex ga-2"
+                  @change="handleChangeExportFormat"
+                >
+                  <v-radio
+                    v-for="(format, i) in operations.normal.find(
+                      (value) => value.name === exportFileType
+                    )?.formats"
+                    :key="i"
+                    active-class="selected"
+                    :value="format"
+                    :label="format"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+            </template>
+            <template v-if="exportSdsesType === 'custom' && operations.custom">
+              <div class="selectable-card">
+                <p class="mb-2">{{ $t(m.fileFormat) }}</p>
+                <v-radio-group
+                  :value="exportFileType"
+                  class="mt-0"
+                  @change="handleChangeFileType"
+                >
+                  <v-radio
+                    v-for="(operation, i) in operations.custom"
+                    :key="i"
+                    active-class="selected"
+                    :value="operation.name"
+                    :label="operation.name"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+              <div
+                v-if="
+                  operations.custom?.find(
+                    (value) => value.name === exportFileType && value.formats
+                  )
+                "
+                class="selectable-card"
+              >
+                <p class="mb-2">{{ $t(m.exportFormat) }}</p>
+                <v-radio-group
+                  :value="exportSdsesFormat"
+                  class="mt-0 d-flex ga-2"
+                  @change="handleChangeExportFormat"
+                >
+                  <v-radio
+                    v-for="(format, i) in operations.custom.find(
+                      (value) => value.name === exportFileType
+                    )?.formats"
+                    :key="i"
+                    active-class="selected"
+                    :value="format"
+                    :label="format"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+            </template>
             <div
               v-if="exportFileType && selectableCharacterCode"
               class="selectable-card"
@@ -106,20 +208,25 @@
               >
                 <v-radio
                   active-class="selected"
-                  value="utf-8"
-                  :label="$t(m.utf8)"
+                  value="shift-jis"
+                  :label="$t(m.formatShiftJis)"
                 ></v-radio>
                 <v-radio
                   active-class="selected"
-                  value="shift-jis"
-                  :label="$t(m.shiftJis)"
+                  value="utf-8"
+                  label="UTF-8"
                 ></v-radio>
               </v-radio-group>
             </div>
           </v-form>
-          <p class="caution preline">
-            {{ $t(m.exportCaution) }}
-          </p>
+          <ul class="caution">
+            <li>
+              {{ $t(m.cautionCompletedOnly) }}
+            </li>
+            <li>
+              {{ $t(m.cautionTime) }}
+            </li>
+          </ul>
         </v-card-text>
 
         <v-divider></v-divider>
@@ -141,7 +248,7 @@
             depressed
             @click="handleSubmitExport"
           >
-            {{ $t(sharedMessages.execute) }}
+            {{ $t(m.executeExport) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -151,7 +258,6 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { defineMessages } from '@/lib/i18n';
 
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -169,6 +275,9 @@ import {
   convertFilterParamsToRequest,
   SdsesFilterParams,
 } from '@/composables/useSdsFilter';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   exportDialogTitle: '分析済みのデータをエクスポートしますか？',
@@ -178,13 +287,19 @@ const m = defineMessages({
   allSds: '全てのSDS',
   selectedSds: '選択した{count}件のSDS',
   exportType: 'エクスポート種別',
-  excelExport: 'Excelエクスポート',
-  standardCsvExport: '標準CSVエクスポート',
   exportCharacterCode: 'エクスポート文字コード',
-  utf8: 'UTF-8',
-  shiftJis: 'Shift-JIS',
-  exportCaution:
-    '※ステータスが「分析完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）\n※データ出力には最大で60分程度かかる可能性があります。',
+  formatShiftJis: 'Shift-JIS (Windows推奨)',
+  exportSuccess:
+    'エクスポートを受け付けました。お客様のメールアドレスにエクスポートしたファイルのURLが記載されたメールが届きますので、そちらのURLからファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります。',
+  executeExport: 'エクスポートを実行',
+  custom: 'カスタム',
+  whatIsCustom: 'カスタムとは？',
+  dataFormatCustomization: 'データ形式カスタマイズ',
+  fileFormat: 'ファイル形式',
+  exportFormat: 'エクスポート形式',
+  cautionCompletedOnly:
+    'ステータスが「分析完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）',
+  cautionTime: 'データ出力には最大で60分程度かかる可能性があります。',
 });
 
 const props = defineProps<{
@@ -204,12 +319,14 @@ const {
   exportSdsesTarget,
   exportSdsesType,
   exportFileType,
+  exportSdsesFormat,
   selectableCharacterCode,
   exportSdsesCharacterCode,
   resetExportSdsesForm,
   validateExportSdses,
   exportSdses,
 } = useSdsesExport();
+const { generateInactiveMessage } = useCompanyFeatureComposable();
 
 const handleToggleDialog = () => {
   isDialogOpen.value = !isDialogOpen.value;
@@ -226,9 +343,27 @@ const handleChangeExportTarget = (value: ExportSdsesTarget): void => {
 
 const handleChangeExportType = (value: ExportSdsesType): void => {
   if (exportSdsesType.value !== value) {
+    // エクスポート種別を変更した場合はファイル形式、エクスポート形式を選択し直しにする
     exportFileType.value = undefined;
+    exportSdsesFormat.value = undefined;
   }
   exportSdsesType.value = value;
+};
+
+const handleChangeFileType = (value: string): void => {
+  if (exportFileType.value !== value) {
+    // ファイル形式を変更した場合は、エクスポート形式を選択し直しにする
+    exportSdsesFormat.value = undefined;
+  }
+  exportFileType.value = value;
+  selectableCharacterCode.value =
+    props.operations[exportSdsesType.value]?.find(
+      (value) => value.name === exportFileType.value
+    )?.selectable_character_code ?? false;
+};
+
+const handleChangeExportFormat = (value: string): void => {
+  exportSdsesFormat.value = value;
 };
 
 const handleChangeExportCharacterCode = (
@@ -242,7 +377,7 @@ const handleSubmitExport = async () => {
 
   if (errorMessage) {
     commitAddNotification(store, {
-      messageKey: errorMessage,
+      content: errorMessage,
       color: 'error',
     });
     return;
@@ -272,8 +407,6 @@ const handleSubmitExport = async () => {
 };
 </script>
 
-<style scoped lang="scss">
-.preline {
-  white-space: pre-line;
-}
+<style lang="scss">
+@import './ExportSdses.scss';
 </style>

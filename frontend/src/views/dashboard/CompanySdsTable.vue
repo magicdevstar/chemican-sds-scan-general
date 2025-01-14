@@ -579,7 +579,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(m.tag),
+    text: $t(sharedMessages.tag),
     value: 'tags',
     sortable: false,
     width: '60px',
@@ -607,7 +607,7 @@ const statusIdList = [StatusId.SECOND_CHECK_DONE.value];
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
-  'items-per-page-text': $t(m.itemsPerPageText),
+  'items-per-page-text': $t(sharedMessages.itemsPerPageText),
 };
 
 const overageWarning = (reviseDate: string | undefined): string => {

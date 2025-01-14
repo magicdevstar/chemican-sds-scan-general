@@ -192,8 +192,11 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ parseSection2Item(sdsSection2List[section2Index])
-          }}{{ $t(m.deleteConfirmation) }}
+          {{
+            $t(sharedMessages.subjectDeleteConfirmation, {
+              subject: parseSection2Item(sdsSection2List[section2Index]),
+            })
+          }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -394,6 +397,7 @@ const m = defineMessages({
   environmentalHazard: '環境に対する有害性',
   allItems: '全ての項目',
   item: '項目',
+  toxicity: '毒性',
   cancelDeleteFlag: 'の削除フラグを取り消しますか',
   cancelDeleteFlagWarning:
     '「削除フラグを取り消す」をクリックすると、データの削除フラグが取り消されます。',
@@ -420,7 +424,7 @@ const emits = defineEmits<{
 const form = ref<InstanceType<typeof VForm> | null>(null);
 const headerSection2 = [
   { text: $t(m.item), value: 'itemId', sortable: false },
-  { text: $t(m.category), value: 'categoryId', sortable: false },
+  { text: $t(sharedMessages.category), value: 'categoryId', sortable: false },
   { text: $t(m.toxicity), value: 'hazardId', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];

@@ -5,7 +5,7 @@
     lazy-validation
     @input="updateIsValidForm"
   >
-    <p class="mb-0">{{ $t(sharedMessages.emailLabel) }}</p>
+    <p class="mb-0">{{ $t(sharedMessages.email) }}</p>
     <v-text-field
       type="text"
       name="email"

@@ -22,7 +22,6 @@ const locale = i18n.locale;
 const localeSuffix = locale === 'en-US' ? 'En' : '';
 
 const m = defineMessages({
-  default: '標準',
   max: '拡大',
   min: '縮小',
   warning: '警告 ; Warning',
@@ -113,8 +112,8 @@ export const pdfDisplayOptions: Array<{
   value: PdfDisplayOptionValue;
   name: string;
 }> = [
-  { value: 'none', name: $t(m.none) },
-  { value: 'default', name: $t(m.default) },
+  { value: 'none', name: $t(sharedMessages.none) },
+  { value: 'default', name: $t(sharedMessages.default) },
   { value: 'max', name: $t(m.max) },
   { value: 'min', name: $t(m.min) },
 ];
@@ -139,7 +138,7 @@ export const roleList: Array<FormItem> = [
 ];
 
 export const signalWordsList: Array<FormItem> = [
-  { value: $t(m.none), text: $t(m.none) },
+  { value: $t(sharedMessages.none), text: $t(sharedMessages.none) },
   { value: $t(m.warning), text: $t(m.warning) },
   { value: $t(m.danger), text: $t(m.danger) },
 ];

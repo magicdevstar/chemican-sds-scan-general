@@ -128,7 +128,7 @@
                       text
                       :loading="isDeleting"
                       @click="deleteDepartment(department)"
-                      >{{ $t(sharedMessages.delete) }}</v-btn
+                      >{{ $t(sharedMessages.deleteAction) }}</v-btn
                     >
                     <v-spacer></v-spacer>
                     <v-btn

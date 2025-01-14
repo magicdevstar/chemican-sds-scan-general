@@ -930,7 +930,9 @@ export default defineComponent({
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
-      const isAllowed: boolean = window.confirm($t(m.unsavedChangesWarning));
+      const isAllowed: boolean = window.confirm(
+        $t(sharedMessages.confirmLeave)
+      );
       if (isAllowed) {
         next();
       }
@@ -1380,7 +1382,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = $t(m.unsavedChangesWarning);
+        event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
@@ -1872,17 +1874,17 @@ export default defineComponent({
 
     const uploadUsersLabel = computed(() => {
       return tempfilterCriteria.value.uploadUsers.length === 0
-        ? $t(m.selectPrompt)
+        ? $t(sharedMessages.selectPlease)
         : '';
     });
     const tagsLabel = computed(() => {
       return tempfilterCriteria.value.tags.length === 0
-        ? $t(m.selectPrompt)
+        ? $t(sharedMessages.selectPlease)
         : '';
     });
     const departmentsLabel = computed(() => {
       return tempfilterCriteria.value.departments.length === 0
-        ? $t(m.selectPrompt)
+        ? $t(sharedMessages.selectPlease)
         : '';
     });
 

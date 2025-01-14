@@ -1,7 +1,7 @@
 <template>
   <v-col class="phone-auth-board">
     <v-row v-if="!codeSent" class="phone-number-input">
-      <label for="phone" class="label">{{ $t(m.phoneNumber) }}</label>
+      <label for="phone" class="label">{{ $t(sharedMessages.phone) }}</label>
       <div class="phone-input-group">
         <v-select
           v-model="selectedCountry"

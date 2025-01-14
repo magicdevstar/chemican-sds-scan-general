@@ -78,6 +78,7 @@ import InquiryForm from '@/views/pages/inquiry/InquiryForm.vue';
 
 import { useInquiryComposable } from '@/composables/useInquiry';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 
 const locale = i18n.locale;

@@ -26,7 +26,7 @@
             :items="categoryList"
             :value="categoryId"
             class="sds-input"
-            :label="$t(m.category)"
+            :label="$t(sharedMessages.category)"
             single-line
             outlined
             data-cy="sds-table-section2-ghs__general__classification"
@@ -58,6 +58,7 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { SdsSection2Hazard } from '@/interfaces/model/general/sds';
@@ -72,7 +73,6 @@ import { VForm } from 'vuetify/lib/components';
 
 const m = defineMessages({
   physicalChemicalHazards: '物理化学的危険性 / Physical and Chemical Hazards',
-  category: '区分',
   toxicityInformation: '毒性情報',
 });
 

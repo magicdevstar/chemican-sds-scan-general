@@ -146,7 +146,7 @@
                     text
                     @click="() => deleteCompanyTag(tag.id)"
                   >
-                    {{ $t(sharedMessages.delete) }}
+                    {{ $t(sharedMessages.deleteAction) }}
                   </v-btn>
                   <v-spacer></v-spacer>
                   <v-btn color="primary" text @click="closeDeleteDialog(index)">

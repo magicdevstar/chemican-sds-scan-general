@@ -18,6 +18,7 @@ const m = defineMessages({
   sds: 'SDS',
   createSimple: '簡易作成',
   user: 'ユーザー',
+  request: 'リクエスト',
 });
 
 const PERMISSIONS = {
@@ -85,7 +86,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
       actions: [
         m.view,
         m.editOwnDepartment,
-        m.delete,
+        sharedMessages.delete,
         m.upload,
         sharedMessages.export,
         m.requestOwnDepartment,
@@ -101,7 +102,11 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: sharedMessages.tag,
-      actions: [m.create, m.userEdit, m.delete],
+      actions: [
+        sharedMessages.create,
+        sharedMessages.edit,
+        sharedMessages.delete,
+      ],
     },
   ],
   [RoleId.USER_ADMIN.value]: [
@@ -111,7 +116,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
         m.view,
         m.editOwnDepartment,
         m.editOtherDepartment,
-        m.delete,
+        sharedMessages.delete,
         m.upload,
         sharedMessages.export,
         m.requestOwnDepartment,
@@ -120,7 +125,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: sharedMessages.checklist,
-      actions: [m.view, m.userEdit, sharedMessages.export, m.request],
+      actions: [m.view, sharedMessages.edit, sharedMessages.export, m.request],
     },
     {
       feature: m.createSimple,
@@ -128,19 +133,31 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: sharedMessages.tag,
-      actions: [m.create, m.userEdit, m.delete],
+      actions: [
+        sharedMessages.create,
+        sharedMessages.edit,
+        sharedMessages.delete,
+      ],
     },
     {
-      feature: m.whitelistIpAddress,
-      actions: [m.whitelistCreate, m.whitelistDelete],
+      feature: sharedMessages.whitelistIpAddress,
+      actions: [sharedMessages.create, sharedMessages.delete],
     },
     {
       feature: sharedMessages.department,
-      actions: [m.departmentCreate, m.departmentEdit, m.departmentDelete],
+      actions: [
+        sharedMessages.create,
+        sharedMessages.edit,
+        sharedMessages.delete,
+      ],
     },
     {
       feature: m.user,
-      actions: [m.userInvite, m.userEdit, m.userDelete],
+      actions: [
+        sharedMessages.invite,
+        sharedMessages.edit,
+        sharedMessages.delete,
+      ],
     },
     {
       feature: sharedMessages.company,

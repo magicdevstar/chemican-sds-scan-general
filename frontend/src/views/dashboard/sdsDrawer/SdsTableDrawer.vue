@@ -747,6 +747,16 @@ const m = defineMessages({
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',
   selectProductToInput: '製品を選択すると入力できるようになります',
+  copyUrl: 'URLをコピーする',
+  noOtherRegistrations: 'このSDSには他に登録がありません',
+  currentLatest: 'このSDSは登録されている中で最新のものです',
+  newerRegistration: 'このSDSには改訂日の新しいものが登録されています',
+  companyNameManufacturer: '会社名（製造者）',
+  updateInfo: '更新情報',
+  possibleContains:
+    '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
+  copiedUrl: 'URLをコピーしました',
+  copyFailed: 'URLをコピーに失敗しました',
 });
 
 const props = defineProps({
@@ -1026,7 +1036,7 @@ const checkProperties = computed(() => {
     version_info: {
       details: [
         {
-          title: $t(m.productName),
+          title: $t(sharedMessages.productName),
           type: 'list',
           value: sds_products.map((product) => product.name),
         },

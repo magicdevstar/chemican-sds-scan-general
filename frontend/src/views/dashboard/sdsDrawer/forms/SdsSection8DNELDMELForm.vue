@@ -320,7 +320,7 @@ const updateOther = (e: string): void => {
 
 const filteredMaterialList = computed(
   (): Array<SdsSection8DNELDMELMaterial> => {
-    return props.materialList.filter((m) => !m.deleted_at);
+    return props.materialList.filter((mat) => !mat.deleted_at);
   }
 );
 
@@ -339,11 +339,11 @@ const materialFormItems = computed((): Array<FormItem> => {
   return material_names;
 });
 
-const casFormItems = (m: SdsSection8DNELDMELMaterial): Array<FormItem> => {
+const casFormItems = (mat: SdsSection8DNELDMELMaterial): Array<FormItem> => {
   const materialList: Array<SdsSection3Material> = [];
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
-      if (material.material_name === m.material_name) {
+      if (material.material_name === mat.material_name) {
         materialList.push(material);
       }
     }

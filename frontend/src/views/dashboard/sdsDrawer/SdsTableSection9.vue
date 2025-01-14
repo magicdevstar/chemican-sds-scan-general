@@ -273,6 +273,9 @@ const $t = i18n.t.bind(i18n);
 const m = defineMessages({
   physicalChemicalProperties: '{name}の物理的及び化学的性質',
   enterNewData: '追加する第9章のデータを入力してください',
+  condition: '外観',
+  physicalCondition: '物理的状態',
+  form: '形状・性状',
 });
 
 const props = defineProps({

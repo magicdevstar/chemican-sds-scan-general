@@ -6,12 +6,8 @@
           <div class="text-center">
             <div class="text-h4 my-2">{{ $t(m.emailSentTitle) }}</div>
             <div class="mt-8">
-              <p>
-                {{ $t(m.emailSentMessage1) }}
-              </p>
-              <p>
-                {{ $t(m.emailSentMessage2) }}
-              </p>
+              <p>{{ $t(m.emailSentMessage1) }}</p>
+              <p>{{ $t(m.emailSentMessage2) }}</p>
             </div>
           </div>
         </v-flex>
@@ -20,7 +16,7 @@
   </v-main>
 </template>
 
-<script>
+<script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
 
 const m = defineMessages({
@@ -30,9 +26,4 @@ const m = defineMessages({
   emailSentMessage2:
     'メールボックスをご確認いただき、24時間以内にメール本文のリンクにアクセスしてアカウント登録完了をお願いいたします。',
 });
-
-export default {
-  name: 'EmailSent',
-  m,
-};
 </script>

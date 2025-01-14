@@ -16,7 +16,7 @@
             <template v-else>
               <img
                 src="/img/top/logo_white.en.min.svg"
-                alt="Chemical - Accurate SDS Data"
+                alt="Chemican - Accurate SDS Data"
                 width="177"
                 height="52"
               />
@@ -105,7 +105,6 @@ const m = defineMessages({
   pricing: '料金',
   downloadMaterials: '資料ダウンロード',
   copyright: 'Chemican, Inc. All Rights Reserved',
-  altLogoEn: 'Chemical - Accurate SDS Data',
 });
 
 const isNotTop = ref(false);

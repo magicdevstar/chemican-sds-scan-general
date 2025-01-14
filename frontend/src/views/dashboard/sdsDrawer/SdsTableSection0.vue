@@ -94,7 +94,7 @@
               :value="selectedItem"
               :items="productFormItems"
               :disabled="!products.length"
-              :label="$t(m.productNameChange)"
+              :label="$t(sharedMessages.productNameChange)"
               :rules="[hasNoNullTextItem]"
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"

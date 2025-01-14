@@ -58,7 +58,7 @@
     <v-autocomplete
       :items="selectableDepartments"
       :value="departments"
-      :label="$t(sharedMessages.department)"
+      :label="$t(sharedMessages.departments)"
       dense
       outlined
       item-text="name"
@@ -102,7 +102,7 @@
     </v-radio-group>
 
     <v-text-field
-      :value="RoleId.fromRoleId(role.id).text"
+      :value="$t(RoleId.fromRoleId(role.id).messageId)"
       name="role"
       :label="$t(sharedMessages.role)"
       type="text"

@@ -1,6 +1,6 @@
 <template>
   <v-form ref="form" v-model="localIsValidForm" @input="updateIsValidForm">
-    <p class="mb-0">{{ $t(m.name) }}</p>
+    <p class="mb-0">{{ $t(sharedMessages.name) }}</p>
     <p>
       {{
         `${localUser.last_name}${localUser.middle_name}${localUser.first_name}`
@@ -11,7 +11,7 @@
       <v-autocomplete
         v-model="localUser.departments"
         :items="selectableDepartments"
-        :label="$t(m.department)"
+        :label="$t(sharedMessages.departments)"
         dense
         outlined
         item-text="name"
@@ -27,7 +27,7 @@
         :items="roleList"
         :rules="[required]"
         name="roleId"
-        :label="$t(m.role)"
+        :label="$t(sharedMessages.role)"
         outlined
         dense
       />
@@ -37,18 +37,12 @@
 
 <script setup lang="ts">
 import { ref, toRefs } from 'vue';
-import { defineMessages } from '@/lib/i18n';
 import { User } from '@/interfaces/vuex/user';
 import { roleList } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { Department } from '@/interfaces/model/general/department';
 import { VForm } from 'vuetify/lib/components';
-
-const m = defineMessages({
-  name: '氏名',
-  department: '部署',
-  role: '権限',
-});
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps<{
   user: User;

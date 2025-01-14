@@ -143,7 +143,11 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(sharedMessages.deleteConfirmation) }}
+          {{
+            $t(sharedMessages.subjectDeleteConfirmation, {
+              subject: $t(m.chapter15Data),
+            })
+          }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text class="preline">
@@ -319,6 +323,8 @@ const m = defineMessages({
   flag: 'フラグ (該当/非該当)',
   addLaw: '該当する法令を追加',
   addPrompt: '法令の入力を行なってください',
+  rescueConfirmation: '第15章のデータの削除フラグを外しますか',
+  chapter15Data: '第15章のデータ',
 });
 
 const props = defineProps({

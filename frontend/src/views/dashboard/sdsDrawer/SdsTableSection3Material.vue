@@ -438,7 +438,9 @@ const concentrationText = (material: SdsSection3Material): string => {
       break;
     case 1:
       text =
-        material.concentration_min + material.concentration_unit + $t(m.equal);
+        material.concentration_min +
+        material.concentration_unit +
+        $t(sharedMessages.equal);
       break;
     case 2:
       text =
@@ -462,7 +464,7 @@ const concentrationText = (material: SdsSection3Material): string => {
       text =
         material.concentration_max +
         material.concentration_unit +
-        $t(m.lessThan);
+        $t(sharedMessages.lessThan);
       break;
     case 6:
       text =
@@ -498,7 +500,7 @@ const concentrationText = (material: SdsSection3Material): string => {
         $t(sharedMessages.greaterThan) +
         material.concentration_max +
         material.concentration_unit +
-        $t(m.lessThan);
+        $t(sharedMessages.lessThan);
       break;
     default:
       text = $t(sharedMessages.nonenPublic);

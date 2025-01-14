@@ -15,7 +15,7 @@
         multiple
         hide-details
         :no-data-text="
-          props.noDataText || `${$t(m.noDataText, { label: $t(m.label) })}`
+          props.noDataText || `${$t(m.noDataText, { label: $t(props.label) })}`
         "
         class="status-select"
         @input="emits('handleInput', $event)"
@@ -55,6 +55,7 @@ import { defineProps, defineEmits, ref, computed } from 'vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   noDataText: '{label}が見つかりませんでした。',

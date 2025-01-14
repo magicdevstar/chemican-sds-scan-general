@@ -172,7 +172,7 @@ const verifyTotp = () => {
       } else if (error.code === 'auth/code-expired') {
         errorAlert.value = $t(m.expiredCode);
       } else {
-        errorAlert.value = $t(m.genericError);
+        errorAlert.value = $t(sharedMessages.genericError);
       }
     })
     .finally(() => {
@@ -198,7 +198,7 @@ const startPhoneVerification = (phoneNumber: string) => {
       } else if (error.code === 'auth/too-many-requests') {
         errorAlert.value = $t(m.tooManyRequests);
       } else {
-        errorAlert.value = $t(m.genericError);
+        errorAlert.value = $t(sharedMessages.genericError);
       }
       dispatchRouteLogOut(store, {
         messageText: errorAlert.value,
@@ -230,7 +230,7 @@ const resendCode = () => {
       if (error.code === 'auth/invalid-verification-code') {
         errorAlert.value = $t(m.invalidCode);
       } else {
-        errorAlert.value = $t(m.genericError);
+        errorAlert.value = $t(sharedMessages.genericError);
       }
     })
     .finally(() => {

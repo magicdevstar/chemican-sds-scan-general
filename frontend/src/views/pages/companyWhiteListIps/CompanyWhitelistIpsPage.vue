@@ -118,6 +118,7 @@ const m = defineMessages({
     '最初にIPアドレスを登録する際は、必ず許可したいIPアドレスからアクセスしてください。初回登録IPアドレスとアクセスIPアドレスが一致しない場合は、登録できません。',
   noticeItem4:
     '名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。',
+  clientIpFetching: 'IPアドレスを取得中です...',
 });
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

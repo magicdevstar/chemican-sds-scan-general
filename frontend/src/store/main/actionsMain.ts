@@ -85,7 +85,8 @@ const m = defineMessages({
   serverError: 'サーバーエラーです。{details}',
   unknownError: '不明なエラーです。{details}',
   checkingEmail: '入力されたメールアドレスをチェックしています。',
-  passwordRecoveryEmailSent: 'パスワード再設定メールを送信しました。',
+  passwordRecoveryEmailSent:
+    '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
   invalidEmail: 'メールアドレスが正しくありません。',
   passwordResetComplete: 'パスワードのリセット処理が完了しました',
   passwordResetFailed:
@@ -119,6 +120,8 @@ const m = defineMessages({
   errorUpdatingData: '入力内容に誤りがあります。{details}',
   accountActivationExpired:
     'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
+  saving: '保存中',
+  resettingPassword: 'パスワードをリセットしています',
 });
 
 export type MainContext = ActionContext<MainState, State>;
@@ -404,7 +407,7 @@ export const actionsMain = {
   ) {
     try {
       const loadingNotification = {
-        messageKey: m.uptatingUserInfo,
+        messageKey: m.saving,
         showProgress: true,
       };
       commitAddNotification(context, loadingNotification);

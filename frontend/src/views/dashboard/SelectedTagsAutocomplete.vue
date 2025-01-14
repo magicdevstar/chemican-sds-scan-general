@@ -41,7 +41,7 @@
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-          <i18n :path="m.info" tag="span">
+          <i18n :path="sharedMessages.noTagsRegisteredInfo" tag="span">
             <template v-slot:registerLink>
               <a :href="tagListUrl" target="_blank">{{
                 $t(sharedMessages.tagListLink)
@@ -70,14 +70,8 @@ import { computed, nextTick, onBeforeMount, ref, watch } from 'vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
-import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import VSelect from 'vuetify/lib/components/VSelect/VSelect';
-
-const m = defineMessages({
-  registerTagsMessage: 'タグの登録は、',
-  info: '登録されているタグがありません。<br /> タグの登録は、{registerLink} から行うことができます。',
-});
 
 interface CustomTag extends Tag {
   selected?: boolean;

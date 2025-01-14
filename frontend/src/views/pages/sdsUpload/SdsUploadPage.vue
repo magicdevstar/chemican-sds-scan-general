@@ -398,6 +398,7 @@ const m = defineMessages({
     'アップロードできるファイル容量は、1ファイルあたり最大10MBです。',
   fileCountLimitNotice: 'アップロードできるファイル数の上限は50件までです。',
   uploadAccepted: 'アップロードを受け付けました',
+  subjectIsPasswordProtected: '{subject} はパスワードで保護されています。',
 });
 
 const { companyDepartments, getCompanyDepartments, ownDepartments } =
@@ -653,7 +654,9 @@ const selectFile = async (e: Event): Promise<void> => {
     try {
       const isEncrypted = await isPDFEncrypted(file);
       if (isEncrypted) {
-        alertMessages.value.push(`${file.name} ${$t(m.passwordProtected)}`);
+        alertMessages.value.push(
+          $t(m.subjectIsPasswordProtected, { subject: file.name })
+        );
       }
     } catch (error) {
       console.error(`Failed to check ${file.name}`, error);
