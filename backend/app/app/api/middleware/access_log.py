@@ -46,7 +46,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         response: Response = await call_next(request)
 
         body = None
-        if request.method in ["POST", "PUT", "PATCH"]:
+        if request.method in ["POST", "PUT", "PATCH"] and request.headers.get("content_type") == "application/json":
             body = await request.json()  # Get the body as dict
 
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
