@@ -65,9 +65,13 @@
         </div>
         <div class="text-left mt-5 text-subtitle-1">
           <v-icon color="info">mdi-information</v-icon>
-          {{ $t(sharedMessages.listCheckComplete) }}: {{ lastCount }}/{{
-            uploadedTotal
-          }}, {{ $t(sharedMessages.nextUpdateDate) }}: {{ nextUpdateDate() }}
+          {{
+            $t(sharedMessages.checklistCompletionStatus, {
+              lastCount: lastCount,
+              uploadedTotal: uploadedTotal,
+              nextUpdateDate: nextUpdateDate(),
+            })
+          }}
           <ul class="checklist-info">
             <li>
               {{ $t(sharedMessages.sdsTotalRegistered) }}
@@ -913,6 +917,7 @@ import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
+import { formatToDateTime } from '@/utils/datetime';
 import sharedMessages from '@/lib/shared-messages';
 
 const locale = computed(() => readUserLocale(store));
@@ -960,13 +965,7 @@ export default defineComponent({
         })
       );
 
-      const year = nextUpdateTime.getFullYear();
-      const month = nextUpdateTime.getMonth() + 1;
-      const date = nextUpdateTime.getDate();
-      const hours = nextUpdateTime.getHours();
-      const minutes = nextUpdateTime.getMinutes();
-
-      return `${year}年${month}月${date}日${hours}時${minutes}分`;
+      return formatToDateTime(nextUpdateTime.toISOString());
     };
     const showSdsDetailView = ref<boolean>(false);
     const pdfName = ref<string>('');

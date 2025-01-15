@@ -16,6 +16,25 @@ export const latest = (...dateTimes: Parameters<typeof DateTime.max>) => {
   return DateTime.max(...dateTimes);
 };
 
+// Helper function to ensure that date parts always have at least 2 digits
+const formatPadded = (formattedParts: Intl.DateTimeFormatPart[]) => {
+  return formattedParts
+    .map(({ type, value }) => {
+      if (
+        type === 'year' ||
+        type === 'month' ||
+        type === 'day' ||
+        type === 'hour' ||
+        type === 'minute' ||
+        type === 'second'
+      ) {
+        return value.padStart(2, '0'); // Ensure padding for 2-digit fields
+      }
+      return value;
+    })
+    .join('');
+};
+
 export const formatToDate = (
   dateTime: string | null,
   { zone = 'Asia/Tokyo' }: { zone?: string } = {}
@@ -32,10 +51,11 @@ export const formatToDate = (
   };
   try {
     const date = fromISO(dateTime).setZone(zone);
-    const formattedDate = new Intl.DateTimeFormat(locale, options).format(
-      date.toJSDate()
-    );
-    return formattedDate;
+    // Format using formatToParts to guarantee consistency
+    const formatter = new Intl.DateTimeFormat(locale, options);
+    const formattedParts = formatter.formatToParts(date.toJSDate());
+
+    return formatPadded(formattedParts);
   } catch (error) {
     return '';
   }
@@ -56,10 +76,11 @@ export const formatToDateTime = (
   };
   try {
     const date = fromISO(dateTime).setZone(zone);
-    const formattedDateTime = new Intl.DateTimeFormat(locale, options).format(
-      date.toJSDate()
-    );
-    return formattedDateTime;
+    // Format using formatToParts to guarantee consistency
+    const formatter = new Intl.DateTimeFormat(locale, options);
+    const formattedParts = formatter.formatToParts(date.toJSDate());
+
+    return formatPadded(formattedParts);
   } catch (error) {
     return '';
   }

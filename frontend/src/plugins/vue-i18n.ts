@@ -17,7 +17,39 @@ const messages = {
 };
 
 export const i18n = new VueI18n({
-  locale: readUserLocale(store) || 'ja-JP',
+  locale: readUserLocale(store),
+  dateTimeFormats: {
+    'en-US': {
+      short: {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      },
+      long: {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        weekday: 'short',
+        hour: 'numeric',
+        minute: 'numeric',
+      },
+    },
+    'ja-JP': {
+      short: {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      },
+      long: {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      },
+    },
+  },
   numberFormats: {
     'en-US': {
       currency: {

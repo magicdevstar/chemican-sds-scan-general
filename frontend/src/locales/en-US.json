@@ -93,6 +93,7 @@
   "lib.shared-messages.checkFrequency": "Checks are performed once per day, during midnight.",
   "lib.shared-messages.checklist": "Checklist",
   "lib.shared-messages.checklistAddDate": "Checklist Add Date",
+  "lib.shared-messages.checklistCompletionStatus": "Completed checks: {lastCount} out of {uploadedTotal}, next update date: {nextUpdateDate}",
   "lib.shared-messages.chemicalName": "Chemical Name",
   "lib.shared-messages.clearFilters": "Clear Filters",
   "lib.shared-messages.close": "Close",

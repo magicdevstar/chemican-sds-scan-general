@@ -98,6 +98,8 @@ export default defineMessages({
   lessThan: '未満(<)',
   lessThanOrEqual: '以下(≦)',
   listCheckComplete: 'リストチェック完了',
+  checklistCompletionStatus:
+    'リストチェック完了：{lastCount}件/{uploadedTotal}件、次回更新日時：{nextUpdateDate}',
   listName: 'リスト名',
   login: 'ログイン',
   logoAlt: 'ケミカン - SDSを正確にデータ化',

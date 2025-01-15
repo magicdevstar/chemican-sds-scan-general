@@ -93,6 +93,7 @@
   "lib.shared-messages.checkFrequency": "チェックは1日1回、深夜に行われます。",
   "lib.shared-messages.checklist": "チェックリスト",
   "lib.shared-messages.checklistAddDate": "チェックリスト追加日",
+  "lib.shared-messages.checklistCompletionStatus": "リストチェック完了：{lastCount}件/{uploadedTotal}件、次回更新日時：{nextUpdateDate}",
   "lib.shared-messages.chemicalName": "化学物質名 / Chemical Name",
   "lib.shared-messages.clearFilters": "フィルターをクリアする",
   "lib.shared-messages.close": "閉じる",

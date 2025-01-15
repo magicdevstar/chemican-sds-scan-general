@@ -7,10 +7,12 @@
         <div class="d-flex flex-row align-center">
           <div class="text-left my-1 text-subtitle-1">
             <v-icon color="info">mdi-information</v-icon>
-            {{ $t(sharedMessages.listCheckComplete) }}：{{ lastCount }}件/{{
-              uploadedTotal
-            }}件、{{ $t(sharedMessages.nextUpdateDate) }}：{{
-              nextUpdateDate()
+            {{
+              $t(sharedMessages.checklistCompletionStatus, {
+                lastCount: lastCount,
+                uploadedTotal: uploadedTotal,
+                nextUpdateDate: nextUpdateDate(),
+              })
             }}
             <ul class="checklist-info">
               <li>
@@ -132,6 +134,7 @@ import ListCreateDialog from '@/views/pages/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomSheet.vue';
 import { SortState } from '@/composables/useSds';
 import sharedMessages from '@/lib/shared-messages';
+import { formatToDateTime } from '@/utils/datetime';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -158,13 +161,7 @@ const nextUpdateDate = () => {
     })
   );
 
-  const year = nextUpdateTime.getFullYear();
-  const month = nextUpdateTime.getMonth() + 1;
-  const date = nextUpdateTime.getDate();
-  const hours = nextUpdateTime.getHours();
-  const minutes = nextUpdateTime.getMinutes();
-
-  return `${year}年${month}月${date}日${hours}時${minutes}分`;
+  return formatToDateTime(nextUpdateTime.toISOString());
 };
 
 const sortState = ref<SortState>({
