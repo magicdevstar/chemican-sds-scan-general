@@ -8,8 +8,12 @@ from app.models.tag import Tag
 from app.schemas.tag import TagCreate, TagUpdate
 
 class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
-    def get_by_name_company_id_not_delete(self, db: Session, *, name: str, company_id: str) -> Optional[Tag]:
-        return db.query(Tag).filter(Tag.name == name).filter(Tag.company_id == company_id).filter(Tag.deleted_at.is_(None)).first()
+    def get_all_by_name_company_id_not_delete(self, db: Session, *, name: str, company_id: str) -> List[Tag]:
+        return (db.query(Tag)
+                .filter(Tag.name == name)
+                .filter(Tag.company_id == company_id)
+                .filter(Tag.deleted_at.is_(None))
+                .all())
 
     def get_by_name(self, db: Session, *, name: str, company_id: str) -> Optional[Tag]:
         return db.query(Tag).filter(Tag.name == name).filter(Tag.company_id == company_id).first()
@@ -34,8 +38,12 @@ class CRUDTag(CRUDBase[Tag, TagCreate, TagUpdate]):
             )
         ).first() is not None
 
-    def get_by_id(self, db: Session, *, id: int) -> Optional[Tag]:
-        return db.query(Tag).filter(Tag.id == id).filter(Tag.deleted_at.is_(None)).first()
+    def get_by_id(self, db: Session, *, id: int, company_id: str) -> Optional[Tag]:
+        return (db.query(Tag)
+                .filter(Tag.id == id)
+                .filter(Tag.company_id == company_id)
+                .filter(Tag.deleted_at.is_(None))
+                .first())
 
     def get_by_id_list(self, db: Session, *, company_id: str, id_list: List[int]) -> List[Tag]:
         return (db
