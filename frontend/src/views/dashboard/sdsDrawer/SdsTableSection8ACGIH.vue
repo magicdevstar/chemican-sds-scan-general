@@ -354,7 +354,7 @@ const newSection8ACGIH = reactive<SdsSection8ACGIH>(
   structuredClone({
     ...NewSdsSection8ACGIH,
     concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
+    amount_unit: 'mg/m³',
   })
 );
 const updatedSection8ACGIH = reactive<SdsSection8ACGIH>({
@@ -492,7 +492,7 @@ const clearNewACGIH = (): void => {
   newSection8ACGIH.concentration_unit = 'ppm';
   newSection8ACGIH.concentration_note = '';
   newSection8ACGIH.amount = null;
-  newSection8ACGIH.amount_unit = 'mg/m3';
+  newSection8ACGIH.amount_unit = 'mg/m³';
   newSection8ACGIH.amount_note = '';
   newSection8ACGIH.other = '';
   newSection8ACGIH.material_list = [];

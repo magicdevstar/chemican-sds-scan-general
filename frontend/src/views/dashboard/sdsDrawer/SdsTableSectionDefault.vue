@@ -363,8 +363,10 @@
           <td>
             <v-card class="pa-1 pl-4">
               <StateChip
-                :value="StatusId.fromStatusId(statusId).text"
-                :class="statusChipClass(StatusId.fromStatusId(statusId).text)"
+                :value="StatusId.fromStatusId(statusId).messageId"
+                :class="
+                  statusChipClass(StatusId.fromStatusId(statusId).messageId)
+                "
               />
               <div
                 v-if="
@@ -782,6 +784,7 @@ const currentSettingsTags = computed(() =>
 );
 
 const statusChipClass = (stateValue: string): string => {
+  console.log('statusOptions', props.statusOptions, stateValue);
   const state = props.statusOptions.find((state) => state.value === stateValue);
   return state ? state.state : '';
 };

@@ -52,7 +52,7 @@ const m = defineMessages({
 export const unitList = [
   { text: '%', value: '%' },
   { text: 'ppm', value: 'ppm' },
-  { text: 'mg/m3', value: 'mg/m3' },
+  { text: 'mg/m³', value: 'mg/m3' },
   { text: '', value: '' },
 ];
 

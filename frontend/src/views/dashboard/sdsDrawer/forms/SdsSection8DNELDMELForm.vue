@@ -130,7 +130,7 @@
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            label="mg/m3"
+            label="mg/m³"
             clearable
             outlined
             type="number"

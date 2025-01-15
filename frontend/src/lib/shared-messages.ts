@@ -181,7 +181,7 @@ export default defineMessages({
   usageGuide: '使い方ガイド',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
   categoryDustRespirable: '吸引性区分',
-  mgPerM3: 'mg/m3',
+  mgPerM3: 'mg/m³',
   ppm: 'ppm',
   materialName: '成分名',
   cause: '要因',

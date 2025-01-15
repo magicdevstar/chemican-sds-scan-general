@@ -138,7 +138,7 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   category: '区分 / Category',
   allowedConcentrationPPM: '許容濃度(ppm)',
-  allowedConcentrationMG: '許容濃度(mg/m3)',
+  allowedConcentrationMG: '許容濃度(mg/m³)',
 });
 
 const props = defineProps({

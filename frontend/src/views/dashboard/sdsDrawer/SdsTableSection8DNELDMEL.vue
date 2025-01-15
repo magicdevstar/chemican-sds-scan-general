@@ -432,7 +432,7 @@ const newSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(
   structuredClone({
     ...NewSdsSection8DNELDMEL,
     concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
+    amount_unit: 'mg/m³',
   })
 );
 const updatedSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(
@@ -585,7 +585,7 @@ const clearNewDNELDMEL = (): void => {
   newSection8DNELDMEL.concentration_unit = 'ppm';
   newSection8DNELDMEL.concentration_note = '';
   newSection8DNELDMEL.amount = null;
-  newSection8DNELDMEL.amount_unit = 'mg/m3';
+  newSection8DNELDMEL.amount_unit = 'mg/m³';
   newSection8DNELDMEL.amount_note = '';
   newSection8DNELDMEL.other = '';
   newSection8DNELDMEL.material_list = [];
