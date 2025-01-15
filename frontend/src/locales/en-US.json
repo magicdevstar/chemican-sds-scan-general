@@ -242,7 +242,7 @@
   "store.main.actionsMain.checklistUpdated": "Checklist updated",
   "store.main.actionsMain.companyInfoUpdated": "Company information update has been completed.",
   "store.main.actionsMain.documentSent": "We have sent the document to the email address you provided. Please check your inbox.",
-  "store.main.actionsMain.errorReceivingData": "Data retrieval error. {details}",
+  "store.main.actionsMain.errorReceivingData": "There was an error and the requested data could not be retrieved. {details}",
   "store.main.actionsMain.errorUpdatingData": "There is an error in the input. {details}",
   "store.main.actionsMain.estimateAcknowledgement": "Thank you for your estimate.",
   "store.main.actionsMain.fileDeleted": "The selected file has been deleted.",

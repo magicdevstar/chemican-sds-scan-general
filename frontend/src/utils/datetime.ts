@@ -1,4 +1,6 @@
 import { DateTime } from 'luxon';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 
 export const fromISO = (datetime: string) => {
   // If no zone set, default zone is system's local zone.
@@ -16,18 +18,49 @@ export const latest = (...dateTimes: Parameters<typeof DateTime.max>) => {
 
 export const formatToDate = (
   dateTime: string | null,
-  { zone = 'Asia/Tokyo', format = 'yyyy年MM月dd日' } = {}
+  { zone = 'Asia/Tokyo' }: { zone?: string } = {}
 ): string => {
   if (!dateTime) {
     return '';
   }
-  const date = fromISO(dateTime).setZone(zone).toFormat(format);
-  return date == 'Invalid DateTime' ? '' : date;
+  const locale = readUserLocale(store) || 'ja-JP';
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: zone,
+  };
+  try {
+    const date = fromISO(dateTime).setZone(zone);
+    const formattedDate = new Intl.DateTimeFormat(locale, options).format(
+      date.toJSDate()
+    );
+    return formattedDate;
+  } catch (error) {
+    return '';
+  }
 };
 
 export const formatToDateTime = (
   dateTime: string,
-  { zone = 'Asia/Tokyo', format = 'yyyy年MM月dd日 HH時mm分' } = {}
+  { zone = 'Asia/Tokyo' }: { zone?: string } = {}
 ): string => {
-  return fromISO(dateTime).setZone(zone).toFormat(format);
+  const locale = readUserLocale(store) || 'ja-JP';
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    timeZone: zone,
+  };
+  try {
+    const date = fromISO(dateTime).setZone(zone);
+    const formattedDateTime = new Intl.DateTimeFormat(locale, options).format(
+      date.toJSDate()
+    );
+    return formattedDateTime;
+  } catch (error) {
+    return '';
+  }
 };
