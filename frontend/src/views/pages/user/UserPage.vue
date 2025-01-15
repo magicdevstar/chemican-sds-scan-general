@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { store } from '@/store/index';
-import { readCompany, readDepartments } from '@/store/main/getters';
+import { readCompanyId, readDepartments } from '@/store/main/getters';
 import {
   dispatchGetCompanyDepartments,
   dispatchGetCurrentUser,
@@ -55,7 +55,7 @@ const { isLoading, user, updateCurrentUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
   await dispatchGetCurrentUser(store);
   await dispatchGetCompanyDepartments(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
 });
 </script>

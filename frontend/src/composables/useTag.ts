@@ -1,39 +1,31 @@
 import { ref } from 'vue';
 
 import { store } from '@/store/index';
-import { readCompany } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import {
   dispatchUpdateCompanyTag,
   dispatchCreateCompanyTag,
   dispatchDeleteCompanyTag,
-  dispatchGetCompanyTag,
+  dispatchGetCompanyTags,
 } from '@/store/main/actionsMain';
 import { Tag } from '@/interfaces/model/general/tag';
 
 export interface CompanyTagFormData {
+  id?: number;
   name: string;
   color: number;
 }
 
 export const useTagComposable = () => {
-  const dialog = ref<boolean>(false);
-  const isValidForm = ref<boolean>(false);
   const isLoading = ref<boolean>(false);
-  const newTagForm = ref<CompanyTagFormData>({
-    name: '',
-    color: 0,
-  });
   const tags = ref<Array<Tag>>([]);
 
-  const resetForm = (): void => {
-    newTagForm.value.name = '';
-  };
-
   const getCompanyTag = async (): Promise<void> => {
+    isLoading.value = true;
     tags.value.splice(0);
 
-    const response = await dispatchGetCompanyTag(store, {
-      companyId: readCompany(store)['uuid'],
+    const response = await dispatchGetCompanyTags(store, {
+      companyId: readCompanyId(store),
     });
     if (response) {
       tags.value.push(
@@ -42,35 +34,28 @@ export const useTagComposable = () => {
             name: x.name,
             id: x.id,
             color: x.color,
-            editorDialog: false,
-            deleteDialog: false,
           };
         })
       );
     }
+    isLoading.value = false;
   };
 
-  const createCompanyTag = async (): Promise<void> => {
-    dialog.value = false;
-
+  const createCompanyTag = async (form: CompanyTagFormData) => {
     await dispatchCreateCompanyTag(store, {
       payload: {
-        name: newTagForm.value.name,
-        color: newTagForm.value.color,
+        name: form.name,
+        color: form.color,
       },
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
-    await getCompanyTag();
-    resetForm();
   };
 
   const deleteCompanyTag = async (id: number): Promise<void> => {
-    dialog.value = false;
-
     await dispatchDeleteCompanyTag(store, {
       id: id,
+      companyId: readCompanyId(store),
     });
-    await getCompanyTag();
   };
 
   const updateCompanyTag = async (
@@ -78,19 +63,14 @@ export const useTagComposable = () => {
     name: string,
     color: number
   ): Promise<void> => {
-    try {
-      await dispatchUpdateCompanyTag(store, {
-        payload: {
-          id: id,
-          name: name,
-          color: color,
-        },
-      });
-    } catch (e) {
-      console.log(e);
-    } finally {
-      await getCompanyTag();
-    }
+    await dispatchUpdateCompanyTag(store, {
+      id: id,
+      companyId: readCompanyId(store),
+      body: {
+        name: name,
+        color: color,
+      },
+    });
   };
 
   const getJoinedTagName = (index: number) => {
@@ -104,12 +84,8 @@ export const useTagComposable = () => {
   };
 
   return {
-    dialog,
-    isValidForm,
     isLoading,
     tags,
-    newTagForm,
-    resetForm,
     createCompanyTag,
     getCompanyTag,
     deleteCompanyTag,

@@ -1,6 +1,4 @@
 export type Tag = {
-  editorDialog: boolean;
-  deleteDialog: boolean;
   name: string;
   id: number;
   color: number;
