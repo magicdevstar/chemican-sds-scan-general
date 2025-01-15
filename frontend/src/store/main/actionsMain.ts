@@ -5,8 +5,6 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
-  CompanyTagCreateRequestBody,
-  CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
@@ -23,6 +21,12 @@ import { generalApi } from '@/lib/api/general';
 import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
+import {
+  actionCreateCompanyTag,
+  actionDeleteCompanyTag,
+  actionGetCompanyTags,
+  actionUpdateCompanyTag,
+} from '@/store/main/actions/actionCompanyTag';
 import {
   actionCreateCompanyUser,
   actionDeleteCompanyUser,
@@ -1365,112 +1369,10 @@ export const actionsMain = {
     commitSetUserLocale(context, locale);
   },
 
-  async actionCreateCompanyTag(
-    context: MainContext,
-    payload: {
-      payload: CompanyTagCreateRequestBody;
-      companyId: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.createCompanyTag(
-        context.state.token,
-        payload.companyId,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'タグが追加されました。',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      commitAddNotification(context, {
-        content: 'タグは既に存在します。',
-        color: 'error',
-      });
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionGetGompanyTag(
-    context: MainContext,
-    payload: {
-      companyId: string;
-    }
-  ) {
-    try {
-      return await generalApi.getCompanyTag(
-        context.state.token,
-        payload.companyId
-      );
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionDeleteCompanyTag(
-    context: MainContext,
-    payload: {
-      id: number;
-    }
-  ) {
-    try {
-      const response = await generalApi.deleteCompanyTag(
-        context.state.token,
-        payload.id
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'タグが削除されました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionUpdateCompanyTag(
-    context: MainContext,
-    payload: {
-      payload: CompanyTagUpdateRequestBody;
-    }
-  ) {
-    try {
-      const response = await generalApi.updateCompanyTag(
-        context.state.token,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: '更新に成功',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
+  actionGetCompanyTags,
+  actionCreateCompanyTag,
+  actionUpdateCompanyTag,
+  actionDeleteCompanyTag,
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1647,7 +1549,9 @@ export const dispatchCreateCompanyTag = dispatch(
   actionsMain.actionCreateCompanyTag
 );
 
-export const dispatchGetCompanyTag = dispatch(actionsMain.actionGetGompanyTag);
+export const dispatchGetCompanyTags = dispatch(
+  actionsMain.actionGetCompanyTags
+);
 
 export const dispatchDeleteCompanyTag = dispatch(
   actionsMain.actionDeleteCompanyTag

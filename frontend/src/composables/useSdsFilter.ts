@@ -1,7 +1,7 @@
 import { User } from '@/interfaces/vuex/user';
 import { computed, ref, onMounted, Ref } from 'vue';
 import { StatusId } from '@/lib/enum';
-import { useTagComposable } from '@/composables/useTag';
+import { type useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
 
