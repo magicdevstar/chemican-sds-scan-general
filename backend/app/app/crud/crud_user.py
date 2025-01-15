@@ -53,6 +53,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             db.query(User)
             .filter(User.email == email)
             .filter(User.deleted_at.is_(None))
+            .options(joinedload(User.blocked))
             .first()
         )
 
@@ -60,6 +61,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return (
             db.query(User)
             .options(joinedload(User.role).joinedload(MRole.permissions))
+            .options(joinedload(User.blocked))
             .filter(User.uuid == uuid)
             .filter(User.deleted_at.is_(None))
             .first()
