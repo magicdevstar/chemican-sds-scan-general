@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Generator, Optional
 
 from app import crud, models, schemas
-from app.constant.enum import CompanyFeatureId, RoleId, Permission
+from app.constant.enum import BlockType, CompanyFeatureId, RoleId, Permission
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -50,6 +50,16 @@ def get_current_user(
     user = crud.user.get_by_uuid(db, uuid=token_data.sub)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+
+    if user.blocked is not None:
+        if user.blocked.block_type == BlockType.FORCE_LOGOUT:
+            crud.blocked_user.delete_by_user_id(db, user_id=user.uuid)
+            db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="ログインの有効期限が切れました。再度ログインをしてください"
+            )
+
     return user
 
 

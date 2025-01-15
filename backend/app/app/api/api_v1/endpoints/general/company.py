@@ -1,7 +1,6 @@
 import base64
 import datetime
 import os
-import re
 import traceback
 from typing import Any, List, Optional
 
@@ -9,6 +8,7 @@ import requests
 from app import crud, schemas
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
+from app.api.api_v1.endpoints.general.companies import tags
 from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId
 from app.core.config import settings
@@ -26,7 +26,6 @@ from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_tag import SdsTagCreate
 from app.schemas.sds_type import SdsTypeCreate
-from app.schemas.tag import TagCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
 from app.utils.regex import disallow_characters
@@ -44,6 +43,7 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 router.include_router(users.router, prefix="/{company_id}/users", tags=["company_users"])
+router.include_router(tags.router, prefix="/{company_id}/tags", tags=["company_tags"])
 
 
 class GetPaymentMethodsDataUnitCardChecks(BaseModel):
@@ -920,7 +920,6 @@ def update_company_sdses(
             status_id_list = body.status_id_list
             if len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -932,7 +931,7 @@ def update_company_sdses(
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
                 order_by_status=body.order_by_status,
-                keyword_list=keyword_list,
+                keyword_list=body.keyword_list,
                 sds_name=body.sds_name,
                 product_name=body.product_name,
                 revised_at_start_date=body.revised_at_start_date,
@@ -1102,7 +1101,6 @@ def delete_company_sdses(
             status_id_list = body.status_id_list
             if len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in body.keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -1114,7 +1112,7 @@ def delete_company_sdses(
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
                 order_by_status=body.order_by_status,
-                keyword_list=keyword_list,
+                keyword_list=body.keyword_list,
                 sds_name=body.sds_name,
                 product_name=body.product_name,
                 revised_at_start_date=body.revised_at_start_date,
@@ -1971,7 +1969,6 @@ def get_company_sdses(
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
-        keyword_list = [re.escape(k.lower()) for k in keyword_list]
         sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
@@ -2054,8 +2051,6 @@ def get_company_sdses_count(
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
-
-        keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
         count = crud.sds.count_sdses(
             db,
@@ -2306,7 +2301,6 @@ async def get_sds_export(
         else:
             if status_id_list is None or len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -2551,139 +2545,6 @@ def get_company_sds(
 
         res = jsonable_encoder({ "sds": sds, })
         return JSONResponse(content=res)
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-@router.post("/{company_id}/tags", response_model=schemas.tag.TagResponse)
-
-
-def create_company_tag(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-    update_data: schemas.tag.TagUpdateRequest,
-    has_permission=Depends(deps.has_tag_create_permission),
-) -> Any:
-    name = update_data.name
-    color = update_data.color
-
-    # Validate input length
-    if len(name) > 45:
-        raise HTTPException(status_code=400, detail="Tag name is too long. Maximum length is 45 characters.")
-
-    try:
-        # Check if tag with the same name and company_id already exists and is not deleted
-        existing_tag = crud.tag.get_by_name_company_id_not_delete(db, name=name, company_id=company_id)
-        if existing_tag:
-            return JSONResponse(
-                status_code=400,
-                content={"detail": "The tag with this tag name already exists in the system."}
-            )
-
-        # If tag exists but is deleted, restore it
-        tag = crud.tag.get_by_name(db, name=name, company_id=company_id)
-        if tag:
-            tag.deleted_at = None
-            tag.color = color
-            db.commit()
-            tag_response = schemas.tag.TagResponse(
-                company_id=tag.company_id,
-                name=tag.name,
-                id=tag.id,
-                created_at=tag.created_at,
-                updated_at=tag.updated_at,
-            )
-            return tag_response
-
-        # Create a new tag if it does not exist
-        tag_in = schemas.tag.TagCreate(
-            company_id=company_id,
-            name=name,
-            color=color
-        )
-        tag = crud.tag.create(db, obj_in=tag_in)
-        db.commit()
-
-        tag_response = schemas.tag.TagResponse(
-            company_id=tag.company_id,
-            name=tag.name,
-            color=tag.color,
-            id=tag.id,
-            created_at=tag.created_at,
-            updated_at=tag.updated_at,
-        )
-
-        return tag_response
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-
-@router.get("/{company_id}/tags", response_model=List[schemas.tag.TagResponse],)
-def get_company_tags(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-) -> Any:
-    try:
-        tags = crud.tag.get_company_tags(db = db, company_id=company_id)
-        tags.sort(key=lambda tag: tag.id)
-        res = jsonable_encoder(tags)
-        return JSONResponse(content = res)
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.delete("/tags/{id}", response_model=schemas.tag.TagResponse)
-def delete_tag(
-    *,
-    db: Session = Depends(deps.get_db),
-    id: int = Path(...),
-    has_permission=Depends(deps.has_tag_delete_permission),
-) -> Any:
-    try:
-        tag = crud.tag.get_by_id(db, id=id)
-        if tag is None:
-            return JSONResponse(status_code=400, content="This tag doesn't exist in the database.",)
-
-        tag = crud.tag.delete(db, id=id)
-        crud.sdsTag.delete_tags_id(db, tag_id=id)
-        db.commit()
-
-        return JSONResponse(status_code=200, content="succesful")
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-@router.put("/tags/{id}", response_model=schemas.tag.TagResponse)
-def update_tag(
-    *,
-    db: Session = Depends(deps.get_db),
-    id: int = Path(...),
-    update_data: schemas.tag.TagUpdateRequest,
-    has_permission=Depends(deps.has_tag_edit_permission),
-) -> Any:
-    try:
-        name = update_data.name
-        color = update_data.color
-        tag = crud.tag.get_by_id(db, id=id)
-        if tag is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
-
-        tag = crud.tag.update(db, id=id, name=name, color=color)
-
-        db.commit()
-
-        return JSONResponse(status_code=200, content="succesful")
 
     except Exception as e:
         db.rollback()

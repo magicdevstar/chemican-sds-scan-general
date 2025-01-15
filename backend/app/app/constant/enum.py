@@ -3531,3 +3531,8 @@ class TemparatureUnitId(IntEnum):
     CELSIUS = 100
     FAHRENHEIT = 101
     KELVIN = 102
+
+
+class BlockType(IntEnum):
+    # A greater number means a more tighter constraint
+    FORCE_LOGOUT = 10
