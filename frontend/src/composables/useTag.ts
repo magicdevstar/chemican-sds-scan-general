@@ -25,7 +25,7 @@ export const useTagComposable = () => {
     tags.value.splice(0);
 
     const response = await dispatchGetCompanyTags(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
     if (response) {
       tags.value.push(
@@ -54,7 +54,7 @@ export const useTagComposable = () => {
   const deleteCompanyTag = async (id: number): Promise<void> => {
     await dispatchDeleteCompanyTag(store, {
       id: id,
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
   };
 
@@ -65,7 +65,7 @@ export const useTagComposable = () => {
   ): Promise<void> => {
     await dispatchUpdateCompanyTag(store, {
       id: id,
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
       body: {
         name: name,
         color: color,
