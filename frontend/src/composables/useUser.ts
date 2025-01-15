@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
-import { readCompany } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import {
   dispatchGetCurrentUser,
   dispatchUpdateCurrentUser,
@@ -39,7 +39,7 @@ export const useUserComposable = () => {
     users.value.splice(0);
 
     const response = await dispatchGetCompanyUser(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
     if (response) {
       users.value.push(
@@ -86,14 +86,14 @@ export const useUserComposable = () => {
         phone: form.phone,
         role_id: form.roleId,
       },
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
     await getCompanyUser();
   };
 
   const deleteCompanyUser = async (email: string): Promise<void> => {
     await dispatchDeleteCompanyUser(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
       email: email,
     });
     await getCompanyUser();
@@ -122,7 +122,7 @@ export const useUserComposable = () => {
 
   const resetCompanyUserPassword = async (userId: string): Promise<void> => {
     await dispatchResetCompanyUserPassword(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
       userId: userId,
     });
   };
@@ -151,7 +151,7 @@ export const useUserComposable = () => {
     isLoading.value = true;
     try {
       await dispatchUpdateCompanyUser(store, {
-        companyId: readCompany(store)['uuid'],
+        companyId: readCompanyId(store),
         userId: userId,
         firstName: form.firstName,
         lastName: form.lastName,

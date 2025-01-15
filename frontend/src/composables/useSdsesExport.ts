@@ -6,6 +6,7 @@ import {
   dispatchExportSdses,
   dispatchGetCompanyExportOperations,
 } from '@/store/main/actionsMain';
+import { readCompanyId } from '@/store/main/getters';
 import { AxiosResponse } from 'axios';
 import { ref } from 'vue';
 
@@ -60,7 +61,7 @@ export const useSdsesExport = () => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
 
     return await dispatchExportSdses(store, {
-      companyId: store.state.main.company.uuid,
+      companyId: readCompanyId(store),
       data: {
         ...params,
         is_selected_whole_sdses,

@@ -169,6 +169,7 @@
 </template>
 
 <script lang="ts">
+import { readCompanyId } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
@@ -480,7 +481,7 @@ export default defineComponent({
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         sdsId: sdsId,
       });
     };
@@ -495,7 +496,7 @@ export default defineComponent({
       isLoading.value = true;
       try {
         await deleteCompanySdses({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
@@ -522,7 +523,7 @@ export default defineComponent({
       departments: Department[]
     ): Promise<void> => {
       await updateCompanySds(
-        store.state.main.company.uuid,
+        readCompanyId(store),
         sdsId,
         data,
         departments,
@@ -548,7 +549,7 @@ export default defineComponent({
 
     const fetchUploadUsers = async () => {
       const res = await dispatchGetCompanyUploadUsers(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
       });
 
       uploadUsers.value = [...res.data];
@@ -763,7 +764,7 @@ export default defineComponent({
       isLoading.value = true;
       try {
         const res = await dispatchUpdateCompanySdses(store, {
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...form,
             ...convertFilterParamsToRequest(currentFilterParams.value),
@@ -808,7 +809,7 @@ export default defineComponent({
         (
           fetchCompanySdsesCount as ActualUseSdsComposable['fetchCompanySdsesCount']
         )({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...requestFilterParams,
             keyword_list: keywordList.value,
@@ -816,7 +817,7 @@ export default defineComponent({
         }),
 
         (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...requestFilterParams,
             limit: limit.value,
@@ -829,7 +830,7 @@ export default defineComponent({
         (
           fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
         )({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...requestFilterParams,
             keyword_list: keywordList.value,
@@ -897,7 +898,7 @@ export default defineComponent({
           fetchDynamicLists(),
           fetchUploadUsers(),
           getCompanyTag(),
-          fetchCompanyExportOperations(store.state.main.company.uuid),
+          fetchCompanyExportOperations(readCompanyId(store)),
         ]);
 
         const uuid = router.currentRoute.query.uuid;

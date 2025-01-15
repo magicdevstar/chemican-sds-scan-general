@@ -8,6 +8,13 @@ export const getters = {
   dashboardMiniDrawer: (state: MainState) => state.dashboardMiniDrawer,
   userProfile: (state: MainState) => state.userProfile,
   company: (state: MainState) => state.company,
+  companyId: (state: MainState) => {
+    const companyId = state.company.uuid;
+    if (!companyId) {
+      throw new Error('Company ID is not set');
+    }
+    return companyId;
+  },
   isCompanySubscription: (state: MainState): boolean => {
     return state.company.plan_id > PlanId.FREE.value;
   },
@@ -26,6 +33,7 @@ export const readDashboardShowDrawer = read(getters.dashboardShowDrawer);
 export const readIsLoggedIn = read(getters.isLoggedIn);
 export const readToken = read(getters.token);
 export const readCompany = read(getters.company);
+export const readCompanyId = read(getters.companyId);
 export const readDepartments = read(getters.departments);
 export const readUserProfile = read(getters.userProfile);
 export const readFirstNotification = read(getters.firstNotification);
