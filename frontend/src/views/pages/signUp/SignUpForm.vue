@@ -126,7 +126,7 @@
       :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
       :type="showPasswordConfirmation ? 'text' : 'password'"
       :rules="[
-        isComfirmed(
+        isConfirmed(
           password,
           passwordComfirmation,
           $t(sharedMessages.passwordMismatch)
@@ -149,7 +149,7 @@ import { passwordHint } from '@/lib/constant';
 import sharedMessages from '@/lib/shared-messages';
 
 import {
-  isComfirmed,
+  isConfirmed,
   isRightLengthPassword,
   required,
   phoneNumber,

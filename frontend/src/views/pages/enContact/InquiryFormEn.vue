@@ -3,7 +3,7 @@
     <p class="mb-0">{{ $t(m.email) }}</p>
     <v-text-field
       :value="email"
-      :rules="[requiredEn]"
+      :rules="[required]"
       name="email"
       type="text"
       outlined
@@ -16,7 +16,7 @@
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          :rules="[requiredEn]"
+          :rules="[required]"
           :label="$t(m.lastName)"
           name="lastName"
           type="text"
@@ -28,7 +28,7 @@
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          :rules="[requiredEn]"
+          :rules="[required]"
           :label="$t(sharedMessages.firstName)"
           name="firstName"
           type="text"
@@ -53,7 +53,7 @@
     <p class="mb-0">{{ $t(m.companyName) }}</p>
     <v-text-field
       :value="companyName"
-      :rules="[requiredEn, isCompanyNameEn]"
+      :rules="[required, isCompanyName]"
       name="companyName"
       type="text"
       outlined
@@ -64,7 +64,7 @@
     <p class="mb-0">{{ $t(m.department) }}</p>
     <v-text-field
       :value="department"
-      :rules="[requiredEn, isDepartmentNameEn]"
+      :rules="[required, isDepartmentName]"
       name="department"
       type="text"
       outlined
@@ -75,7 +75,7 @@
     <p class="mb-0">{{ $t(m.position) }}</p>
     <v-text-field
       :value="position"
-      :rules="[requiredEn, isPositionNameEn]"
+      :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
@@ -88,7 +88,7 @@
       :value="parsePhone(phone, 'JP')"
       name="phone"
       type="text"
-      :rules="[requiredEn, phoneNumberEn]"
+      :rules="[required, phoneNumber]"
       outlined
       dense
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
@@ -103,11 +103,11 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 import {
-  phoneNumberEn,
-  requiredEn,
-  isCompanyNameEn,
-  isDepartmentNameEn,
-  isPositionNameEn,
+  phoneNumber,
+  required,
+  isCompanyName,
+  isDepartmentName,
+  isPositionName,
 } from '@/lib/rule';
 
 defineProps<{

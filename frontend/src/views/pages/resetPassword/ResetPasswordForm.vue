@@ -23,7 +23,7 @@
       :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
       :value="passwordComfirmation"
       :rules="[
-        isComfirmed(
+        isConfirmed(
           password,
           passwordComfirmation,
           $t(sharedMessages.passwordMismatch)
@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
+import { isConfirmed, isRightLengthPassword, required } from '@/lib/rule';
 import { passwordHint } from '@/lib/constant';
 import sharedMessages from '@/lib/shared-messages';
 
