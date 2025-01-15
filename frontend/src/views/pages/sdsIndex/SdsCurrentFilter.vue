@@ -73,7 +73,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('revisedAtStartDate')"
             >
-              {{ $t(sharedMessages.start) }}:
+              {{ $t(sharedMessages.from) }}:
               {{ currentFilterParams.revisedAtStartDate }}
             </v-chip>
             <v-chip
@@ -83,7 +83,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('revisedAtEndDate')"
             >
-              {{ $t(sharedMessages.end) }}:
+              {{ $t(sharedMessages.until) }}:
               {{ currentFilterParams.revisedAtEndDate }}
             </v-chip>
           </div>
@@ -104,7 +104,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('createdAtStartDate')"
             >
-              {{ $t(sharedMessages.start) }}:
+              {{ $t(sharedMessages.from) }}:
               {{ currentFilterParams.createdAtStartDate }}
             </v-chip>
             <v-chip
@@ -114,7 +114,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('createdAtEndDate')"
             >
-              {{ $t(sharedMessages.end) }}:
+              {{ $t(sharedMessages.until) }}:
               {{ currentFilterParams.createdAtEndDate }}
             </v-chip>
           </div>

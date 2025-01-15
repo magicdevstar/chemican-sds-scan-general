@@ -19,7 +19,9 @@
                 dense
                 @input="handleChangeInput('sdsName', $event)"
               />
-              <span class="subtitle-2">製品コード</span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.productCode)
+              }}</span>
               <v-text-field
                 :value="formFilterParams.productCode"
                 class="pt-2 pb-2"
@@ -41,7 +43,9 @@
                 dense
                 @input="handleChangeInput('productName', $event)"
               />
-              <span class="subtitle-2">製造者</span>
+              <span class="subtitle-2">{{
+                $t(sharedMessages.manufacturers)
+              }}</span>
               <v-text-field
                 :value="formFilterParams.manufacturerName"
                 class="pt-2 pb-2"
@@ -57,7 +61,7 @@
               }}</span>
               <div class="d-flex pt-2 pb-2" style="height: 48px">
                 <span class="subtitle-2 pt-1">{{
-                  $t(sharedMessages.start)
+                  $t(sharedMessages.from)
                 }}</span>
                 <v-dialog
                   ref="dialog"
@@ -101,7 +105,7 @@
               </div>
               <div class="d-flex pt-2 pb-2">
                 <span class="subtitle-2 pt-1">{{
-                  $t(sharedMessages.end)
+                  $t(sharedMessages.until)
                 }}</span>
                 <v-dialog
                   ref="dialog"
@@ -148,7 +152,7 @@
               }}</span>
               <div class="d-flex pt-2 pb-2" style="height: 48px">
                 <span class="subtitle-2 pt-1">{{
-                  $t(sharedMessages.start)
+                  $t(sharedMessages.from)
                 }}</span>
                 <v-dialog
                   ref="dialog1"
@@ -192,7 +196,7 @@
               </div>
               <div class="d-flex pt-2 pb-2" style="height: 48px">
                 <span class="subtitle-2 pt-1">{{
-                  $t(sharedMessages.end)
+                  $t(sharedMessages.until)
                 }}</span>
                 <v-dialog
                   ref="dialog1"

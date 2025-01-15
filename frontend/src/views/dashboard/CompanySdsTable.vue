@@ -587,7 +587,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '製品コード',
+    text: $t(sharedMessages.productCode),
     value: 'product_codes',
     sortable: false,
     width: '120px',

@@ -49,7 +49,7 @@
                   @click:close="removeFilter('updatedStartDate')"
                 >
                   {{
-                    $t(sharedMessages.start) +
+                    $t(sharedMessages.from) +
                     ':' +
                     formatToDate(filterCriteria.updatedStartDate)
                   }}
@@ -64,7 +64,7 @@
                   @click:close="removeFilter('updatedEndDate')"
                 >
                   {{
-                    $t(sharedMessages.end) +
+                    $t(sharedMessages.until) +
                     ':' +
                     formatToDate(filterCriteria.updatedEndDate)
                   }}
@@ -87,7 +87,7 @@
                   @click:close="removeFilter('createdStartDate')"
                 >
                   {{
-                    $t(sharedMessages.start) +
+                    $t(sharedMessages.from) +
                     ':' +
                     formatToDate(filterCriteria.createdStartDate)
                   }}
@@ -102,7 +102,7 @@
                   @click:close="removeFilter('createdEndDate')"
                 >
                   {{
-                    $t(sharedMessages.end) +
+                    $t(sharedMessages.until) +
                     ':' +
                     formatToDate(filterCriteria.createdEndDate)
                   }}
@@ -190,7 +190,7 @@
 
                 <v-row class="d-flex align-center pt-2 pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>{{ $t(sharedMessages.start) }}</span>
+                    <span>{{ $t(sharedMessages.from) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -226,7 +226,7 @@
 
                 <v-row class="d-flex align-center pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>{{ $t(sharedMessages.end) }}</span>
+                    <span>{{ $t(sharedMessages.until) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -268,7 +268,7 @@
 
                 <v-row class="d-flex align-center pt-2 pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>{{ $t(sharedMessages.start) }}</span>
+                    <span>{{ $t(sharedMessages.from) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu
@@ -304,7 +304,7 @@
 
                 <v-row class="d-flex align-center pl-3">
                   <div class="pr-1 d-flex align-center label-bold">
-                    <span>{{ $t(sharedMessages.end) }}</span>
+                    <span>{{ $t(sharedMessages.until) }}</span>
                   </div>
                   <v-col cols="10.9" class="pl-0 input-height">
                     <v-menu

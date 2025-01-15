@@ -198,7 +198,7 @@
                     class="mr-2"
                     @click:close="removeRevisedAtStartDate()"
                   >
-                    {{ $t(sharedMessages.start) }}:
+                    {{ $t(sharedMessages.from) }}:
                     {{ filterCriteria.revisedAtStartDate }}
                   </v-chip>
                   <v-chip
@@ -208,7 +208,7 @@
                     class="mr-2"
                     @click:close="removeRevisedAtEndDate()"
                   >
-                    {{ $t(sharedMessages.end) }}:
+                    {{ $t(sharedMessages.until) }}:
                     {{ filterCriteria.revisedAtEndDate }}
                   </v-chip>
                 </div>
@@ -229,7 +229,7 @@
                     class="mr-2"
                     @click:close="removeCreatedAtStartDate()"
                   >
-                    {{ $t(sharedMessages.start) }}:
+                    {{ $t(sharedMessages.from) }}:
                     {{ filterCriteria.createdAtStartDate }}
                   </v-chip>
                   <v-chip
@@ -239,7 +239,7 @@
                     class="mr-2"
                     @click:close="removeCreatedAtEndDate()"
                   >
-                    {{ $t(sharedMessages.end) }}:
+                    {{ $t(sharedMessages.until) }}:
                     {{ filterCriteria.createdAtEndDate }}
                   </v-chip>
                 </div>
@@ -260,7 +260,7 @@
                     class="mr-2"
                     @click:close="removeUpdatedAtStartDate()"
                   >
-                    {{ $t(sharedMessages.start) }}:
+                    {{ $t(sharedMessages.from) }}:
                     {{ filterCriteria.updatedAtStartDate }}
                   </v-chip>
                   <v-chip
@@ -270,7 +270,7 @@
                     class="mr-2"
                     @click:close="removeUpdatedAtEndDate()"
                   >
-                    {{ $t(sharedMessages.end) }}:
+                    {{ $t(sharedMessages.until) }}:
                     {{ filterCriteria.updatedAtEndDate }}
                   </v-chip>
                 </div>
@@ -409,7 +409,7 @@
                       }}</span>
                       <div class="d-flex pt-2 pb-2" style="height: 48px">
                         <span class="subtitle-2 pt-1">{{
-                          $t(sharedMessages.start)
+                          $t(sharedMessages.from)
                         }}</span>
                         <v-dialog
                           ref="dialog"
@@ -446,7 +446,7 @@
                       </div>
                       <div class="d-flex pt-2 pb-2">
                         <span class="subtitle-2 pt-1">{{
-                          $t(sharedMessages.end)
+                          $t(sharedMessages.until)
                         }}</span>
                         <v-dialog
                           ref="dialog"
@@ -488,7 +488,7 @@
                       }}</span>
                       <div class="d-flex pt-2 pb-2" style="height: 48px">
                         <span class="subtitle-2 pt-1">{{
-                          $t(sharedMessages.start)
+                          $t(sharedMessages.from)
                         }}</span>
                         <v-dialog
                           ref="dialog"
@@ -525,7 +525,7 @@
                       </div>
                       <div class="d-flex pt-2 pb-2">
                         <span class="subtitle-2 pt-1">{{
-                          $t(sharedMessages.end)
+                          $t(sharedMessages.until)
                         }}</span>
                         <v-dialog
                           ref="dialog"
@@ -567,7 +567,7 @@
                       }}</span>
                       <div class="d-flex pt-2 pb-2" style="height: 48px">
                         <span class="subtitle-2 pt-1">{{
-                          $t(sharedMessages.start)
+                          $t(sharedMessages.from)
                         }}</span>
                         <v-dialog
                           ref="dialog"
@@ -604,7 +604,7 @@
                       </div>
                       <div class="d-flex pt-2 pb-2">
                         <span class="subtitle-2 pt-1">{{
-                          $t(sharedMessages.end)
+                          $t(sharedMessages.until)
                         }}</span>
                         <v-dialog
                           ref="dialog"

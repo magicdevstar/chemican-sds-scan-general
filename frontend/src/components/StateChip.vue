@@ -6,7 +6,7 @@
     :close="hasCloseEvent"
     @click:close="emits('closeEvent')"
   >
-    {{ props.value }}
+    {{ $t(props.value) }}
   </v-chip>
 </template>
 
