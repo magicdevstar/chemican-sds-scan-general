@@ -268,7 +268,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">製品コード</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.productCode) }}
+          </td>
           <td>
             <div>
               <v-text-field
@@ -277,8 +279,8 @@
                 dense
                 clearable
                 clear-icon="mdi-close-circle"
-                placeholder="入力してください"
-                hint="入力後はEnterを押して確定してください"
+                :placeholder="$t(m.pleaseEnter)"
+                :hint="$t(m.pleasePressEnter)"
                 @click:clear="clearProductCode"
                 @keyup.enter="updateProductCodes"
               ></v-text-field>
@@ -460,6 +462,8 @@ const m = defineMessages({
   noFilesCanBeGenerated: 'ファイルを生成できる対象がありません',
   noEditBelow: '(以下の情報は編集できません)',
   noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',
+  pleaseEnter: '入力してください',
+  pleasePressEnter: '入力後はEnterを押して確定してください',
 });
 
 const props = defineProps({

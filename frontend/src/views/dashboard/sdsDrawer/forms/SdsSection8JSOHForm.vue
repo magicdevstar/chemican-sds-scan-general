@@ -89,7 +89,7 @@
             :readonly="!isEditing"
             :value="categoryDustRespirableId"
             :items="section8JSOHCategoryDustRespirableList"
-            :label="$t(m.respirableCategory)"
+            :label="$t(sharedMessages.categoryDustRespirable)"
             outlined
             hide-details
             @input="updateCategoryDustRespirableId"
@@ -101,7 +101,7 @@
           <v-text-field
             :value="concentration"
             :rules="[isFloatOrNull]"
-            :label="$t(m.ppm)"
+            :label="$t(sharedMessages.ppm)"
             clearable
             outlined
             type="number"
@@ -114,7 +114,7 @@
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            :label="$t(m.mgPerM3)"
+            :label="$t(sharedMessages.mgPerM3)"
             clearable
             outlined
             type="number"
@@ -166,9 +166,6 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   category: '区分 / Class',
   dustCategory: '粉塵の区分 / JSOH Dust Class',
-  respirableCategory: '吸引性区分',
-  ppm: 'ppm',
-  mgPerM3: 'mg/m3',
 });
 
 const props = defineProps({

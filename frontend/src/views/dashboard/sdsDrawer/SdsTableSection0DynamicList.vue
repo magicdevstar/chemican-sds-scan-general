@@ -152,12 +152,16 @@ import { SourceTypeId } from '@/lib/enum';
 import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   updateNote: 'チェックリストのメモを更新します。',
   addToList: 'チェックリストへ追加しますか？',
   target: '対象',
   removeFromList: 'チェックリストから削除しますか？',
+  judgement: '該非',
 });
 
 const props = defineProps({
@@ -183,10 +187,25 @@ const props = defineProps({
 });
 
 const headerSection0 = [
-  { text: '名前', value: 'name', sortable: false, width: '55%' },
-  { text: '該非', value: 'judgement', sortable: false, width: '5%' },
-  { text: '要因', value: 'cause', sortable: false, width: '25%' },
-  { text: 'メモ', value: 'note', sortable: false, width: '15%' },
+  {
+    text: $t(sharedMessages.name),
+    value: 'name',
+    sortable: false,
+    width: '55%',
+  },
+  { text: $t(m.judgement), value: 'judgement', sortable: false, width: '5%' },
+  {
+    text: $t(sharedMessages.cause),
+    value: 'cause',
+    sortable: false,
+    width: '25%',
+  },
+  {
+    text: $t(sharedMessages.note),
+    value: 'note',
+    sortable: false,
+    width: '15%',
+  },
   { text: '', value: 'action', sortable: false, width: '5%' },
 ];
 

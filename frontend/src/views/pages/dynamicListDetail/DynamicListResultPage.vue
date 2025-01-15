@@ -177,7 +177,7 @@
                     class="mr-2"
                     @click:close="removeCause()"
                   >
-                    {{ $t(m.cause) }}:
+                    {{ $t(sharedMessages.cause) }}:
                     {{ filterCriteria.cause }}
                   </v-chip>
                 </div>
@@ -392,7 +392,9 @@
                       ></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">{{ $t(m.cause) }}</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.cause)
+                      }}</span>
                       <v-text-field
                         v-model="tempfilterCriteria.cause"
                         class="pt-2 pb-2"
@@ -877,7 +879,6 @@ const locale = i18n.locale;
 const m = defineMessages({
   backToList: '一覧に戻る',
   bulkExport: '一括エクスポート',
-  cause: '要因',
 });
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';

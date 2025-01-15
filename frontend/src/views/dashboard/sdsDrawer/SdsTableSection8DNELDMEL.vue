@@ -362,6 +362,17 @@ import {
 import { VForm } from 'vuetify/lib/components';
 
 import sharedMessages from '@/lib/shared-messages';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  categoryUser: '対象者',
+  categoryTerm: '期間',
+  categoryDustRoute: '経路',
+  categoryMeasurement: '計測区分',
+});
 
 const props = defineProps({
   isEditing: {
@@ -381,15 +392,31 @@ const props = defineProps({
 });
 
 const headerSection8 = [
-  { text: '成分名', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '対象者', value: 'categoryUser', sortable: false },
-  { text: '期間', value: 'categoryTerm', sortable: false },
-  { text: '経路', value: 'categoryDustRoute', sortable: false },
-  { text: '計測区分', value: 'categoryMeasurement', sortable: false },
-  { text: 'ppm', value: 'concentration', sortable: false },
-  { text: 'mg/m3', value: 'amount', sortable: false },
-  { text: 'その他', value: 'other', sortable: false },
+  {
+    text: $t(sharedMessages.materialName),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  { text: $t(m.categoryUser), value: 'categoryUser', sortable: false },
+  { text: $t(m.categoryTerm), value: 'categoryTerm', sortable: false },
+  {
+    text: $t(m.categoryDustRoute),
+    value: 'categoryDustRoute',
+    sortable: false,
+  },
+  {
+    text: $t(m.categoryMeasurement),
+    value: 'categoryMeasurement',
+    sortable: false,
+  },
+  {
+    text: $t(sharedMessages.ppm),
+    value: 'concentration',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.mgPerM3), value: 'amount', sortable: false },
+  { text: $t(sharedMessages.other), value: 'other', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 

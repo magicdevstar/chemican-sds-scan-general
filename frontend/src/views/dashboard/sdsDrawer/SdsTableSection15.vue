@@ -39,24 +39,24 @@
             >
               <template #item.law="{ item }">
                 <div v-if="item.law_id">
-                  {{ LawId.fromId(item.law_id).textJp }}
+                  {{ LawId.fromId(item.law_id)[textProperty] }}
                 </div>
               </template>
               <template #item.regulations="{ item }">
                 <div v-if="item.regulation1_id">
-                  {{ RegulationId.fromId(item.regulation1_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation1_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation2_id">
-                  {{ RegulationId.fromId(item.regulation2_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation2_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation3_id">
-                  {{ RegulationId.fromId(item.regulation3_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation3_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation4_id">
-                  {{ RegulationId.fromId(item.regulation4_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation4_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation5_id">
-                  {{ RegulationId.fromId(item.regulation5_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation5_id)[textProperty] }}
                 </div>
               </template>
               <template #item.flag="{ item }">
@@ -316,7 +316,14 @@ import { LawId, RegulationId } from '@/lib/enum';
 import SdsSection15Form from '@/views/dashboard/sdsDrawer/forms/SdsSection15Form.vue';
 import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
+import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const locale = readUserLocale(store);
+const textProperty = locale === 'ja-JP' ? 'textJp' : 'textEn';
 
 const m = defineMessages({
   regulations: '細則',

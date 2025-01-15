@@ -180,4 +180,9 @@ export default defineMessages({
   uploadUser: 'アップロードユーザー',
   usageGuide: '使い方ガイド',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
+  categoryDustRespirable: '吸引性区分',
+  mgPerM3: 'mg/m3',
+  ppm: 'ppm',
+  materialName: '成分名',
+  cause: '要因',
 });

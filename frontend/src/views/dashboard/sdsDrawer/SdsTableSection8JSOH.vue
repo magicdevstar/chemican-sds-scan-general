@@ -334,7 +334,15 @@ import {
   section8JSOHCategoryDustRespirableList,
 } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
+import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  categoryDust: '粉塵の区分',
+});
 
 const props = defineProps({
   isEditing: {
@@ -358,14 +366,30 @@ const props = defineProps({
 });
 
 const headerSection8 = [
-  { text: '成分名', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '区分', value: 'categoryConcentration', sortable: false },
-  { text: '粉塵の区分', value: 'categoryDust', sortable: false },
-  { text: '吸引性区分', value: 'categoryDustRespirable', sortable: false },
-  { text: 'ppm', value: 'concentration', sortable: false },
-  { text: 'mg/m3', value: 'amount', sortable: false },
-  { text: 'その他', value: 'other', sortable: false },
+  {
+    text: $t(sharedMessages.materialName),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  {
+    text: $t(sharedMessages.category),
+    value: 'categoryConcentration',
+    sortable: false,
+  },
+  { text: $t(m.categoryDust), value: 'categoryDust', sortable: false },
+  {
+    text: $t(sharedMessages.categoryDustRespirable),
+    value: 'categoryDustRespirable',
+    sortable: false,
+  },
+  {
+    text: $t(sharedMessages.ppm),
+    value: 'concentration',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.mgPerM3), value: 'amount', sortable: false },
+  { text: $t(sharedMessages.other), value: 'other', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 

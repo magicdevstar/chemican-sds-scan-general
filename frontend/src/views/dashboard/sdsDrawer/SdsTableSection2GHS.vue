@@ -383,10 +383,14 @@ import {
 } from '@/lib/enum';
 import SdsSection2Form from '@/views/dashboard/sdsDrawer/forms/SdsSection2Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
+const locale = readUserLocale(store);
+const textProperty = locale === 'ja-JP' ? 'text' : 'textEn';
 
 const m = defineMessages({
   bulkEditMenu: '一括編集メニュー',
@@ -467,15 +471,15 @@ const addSection2 = (): void => {
 };
 
 const parseSection2Item = (section2: SdsSection2): string => {
-  return Section2GHSItemId.fromId(section2.item_id).text;
+  return Section2GHSItemId.fromId(section2.item_id)[textProperty];
 };
 
 const parseSection2Category = (section2: SdsSection2): string => {
-  return Section2GHSCategoryId.fromId(section2.category_id).text;
+  return Section2GHSCategoryId.fromId(section2.category_id)[textProperty];
 };
 
 const parseSection2Hazard = (hazard: SdsSection2Hazard): string => {
-  return Section2GHSHazardId.fromId(hazard.hazard_id).text;
+  return Section2GHSHazardId.fromId(hazard.hazard_id)[textProperty];
 };
 
 const openAddSection2Modal = (): void => {

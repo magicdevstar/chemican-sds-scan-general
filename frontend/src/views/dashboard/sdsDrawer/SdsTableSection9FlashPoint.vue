@@ -261,9 +261,13 @@ import SdsSection9FlashPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSect
 import { TemparatureUnitId } from '@/lib/enum';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   createFlashPoint: '引火点のデータを作成してください',
+  flashPoint: '引火点',
 });
 
 const props = defineProps({
@@ -279,9 +283,9 @@ const props = defineProps({
 });
 
 const headerSection9 = [
-  { text: '引火点', value: 'flashPoint', sortable: false },
+  { text: $t(m.flashPoint), value: 'flashPoint', sortable: false },
   {
-    text: '計測方法・測定方法・方法',
+    text: $t(sharedMessages.measurementMethod),
     value: 'flashPointMeasurement',
     sortable: false,
   },

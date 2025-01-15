@@ -17,7 +17,7 @@
               textDecoration: item.deleted_at ? 'line-through' : 'none',
             }"
           >
-            {{ CompositionId.fromId(section3.composition_id).text }}
+            {{ CompositionId.fromId(section3.composition_id)[textProperty] }}
           </span>
         </td>
       </template>
@@ -88,7 +88,19 @@ import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 
 import SdsSection3Form from '@/views/dashboard/sdsDrawer/forms/SdsSection3Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+import { defineMessages } from '@/lib/i18n';
+
+const $t = i18n.t.bind(i18n);
+const locale = readUserLocale(store);
+const textProperty = locale === 'ja-JP' ? 'text' : 'textEn';
+
+const m = defineMessages({
+  composition: '構成',
+});
 
 const props = defineProps({
   isEditing: {
@@ -110,7 +122,11 @@ const props = defineProps({
 });
 
 const headerSection3 = [
-  { text: '構成', value: 'composition', sortable: false },
+  {
+    text: $t(m.composition),
+    value: 'composition',
+    sortable: false,
+  },
   { text: '', value: 'action', sortable: false, align: 'end' },
 ];
 

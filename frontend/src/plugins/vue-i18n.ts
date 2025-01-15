@@ -3,6 +3,7 @@ import ja from '@/locales/ja-JP.json';
 import { store } from '@/store/index';
 import Vue from 'vue';
 import VueI18n from 'vue-i18n';
+import { readUserLocale } from '@/store/main/getters';
 
 Vue.use(VueI18n);
 
@@ -16,7 +17,7 @@ const messages = {
 };
 
 export const i18n = new VueI18n({
-  locale: store.state.main.locale, // set locale
+  locale: readUserLocale(store) || 'ja-JP',
   numberFormats: {
     'en-US': {
       currency: {

@@ -52,7 +52,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('productCode')"
             >
-              製品コード:
+              {{ $t(sharedMessages.productCode) }}:
               {{ currentFilterParams.productCode }}
             </v-chip>
           </div>

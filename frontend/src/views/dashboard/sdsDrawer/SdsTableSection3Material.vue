@@ -130,7 +130,7 @@
 
         <v-card-text class="mt-5">
           {{ $t(m.clickDeleteFlag) }}<br />
-          {{ $t(m.materialName) }}:
+          {{ $t(sharedMessages.materialName) }}:
           {{ section3.material_list[section3Index].material_name }}
         </v-card-text>
 
@@ -166,7 +166,7 @@
 
         <v-card-text class="mt-5">
           {{ $t(m.clickRescueFlag) }}<br />
-          {{ $t(m.materialName) }}:
+          {{ $t(sharedMessages.materialName) }}:
           {{ section3.material_list[section3Index].material_name }}
         </v-card-text>
 
@@ -315,10 +315,13 @@ const m = defineMessages({
   yes: 'あり',
   clickDeleteFlag:
     '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
-  materialName: '成分名',
+  encsNumber: '化審法番号',
+  ishlNumber: '安衛法番号',
+  concentration: '含有割合・含有量・濃度',
+  isStated: 'SDS記載',
   confirmRescueFlag: '削除フラグを取り消しますか',
   clickRescueFlag:
-    '「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを付与します。',
+    '「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを取り消します。',
   rescueFlag: '削除フラグを取り消す',
   enterData: 'データを入力してください',
 });
@@ -343,12 +346,16 @@ const props = defineProps({
 });
 
 const headerSection3 = [
-  { text: '化学物質', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '化審法番号', value: 'encsNumber', sortable: false },
-  { text: '安衛法番号', value: 'ishlNumber', sortable: false },
-  { text: '含有割合・含有量・濃度', value: 'concentration', sortable: false },
-  { text: 'SDS記載', value: 'is_stated', sortable: false },
+  {
+    text: $t(sharedMessages.materialName),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  { text: $t(m.encsNumber), value: 'encsNumber', sortable: false },
+  { text: $t(m.ishlNumber), value: 'ishlNumber', sortable: false },
+  { text: $t(m.concentration), value: 'concentration', sortable: false },
+  { text: $t(m.isStated), value: 'is_stated', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 

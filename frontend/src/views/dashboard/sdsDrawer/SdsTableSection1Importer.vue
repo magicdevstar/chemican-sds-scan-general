@@ -251,12 +251,15 @@
 import { now } from '@/utils/datetime';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
 
 import { NewSdsSection1Importer } from '@/lib/constructor/model/general/sds';
 import { SdsSection1Importer } from '@/interfaces/model/general/sds';
 import SdsSection1ImporterForm from '@/views/dashboard/sdsDrawer/forms/SdsSection1ImporterForm.vue';
 import { VForm } from 'vuetify/lib/components';
-import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   confirmRescue: '第1章輸入者・販売者のデータの削除フラグを外しますか',
@@ -276,10 +279,10 @@ const props = defineProps({
 });
 
 const headerSection1 = [
-  { text: '名前', value: 'name', sortable: false },
-  { text: '住所', value: 'address', sortable: false },
-  { text: '電話番号', value: 'phone', sortable: false },
-  { text: 'メールアドレス', value: 'email', sortable: false },
+  { text: $t(sharedMessages.name), value: 'name', sortable: false },
+  { text: $t(sharedMessages.address), value: 'address', sortable: false },
+  { text: $t(sharedMessages.phoneNumber), value: 'phone', sortable: false },
+  { text: $t(sharedMessages.email), value: 'email', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 

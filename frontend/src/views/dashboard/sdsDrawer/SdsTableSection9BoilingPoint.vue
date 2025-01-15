@@ -248,7 +248,6 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
-import { defineMessages } from '@/lib/i18n';
 
 import { SdsSection9BoilingPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds';
@@ -256,12 +255,16 @@ import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9BoilingPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9BoilingPointForm.vue';
 import { TemparatureUnitId } from '@/lib/enum';
+import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   registerData: '沸点のデータを登録してください',
+  boilingPoint: '沸点',
 });
-
 const props = defineProps({
   isEditing: {
     type: Boolean,
@@ -275,9 +278,9 @@ const props = defineProps({
 });
 
 const headerSection9 = [
-  { text: '沸点', value: 'boilingPoint', sortable: false },
+  { text: $t(m.boilingPoint), value: 'boilingPoint', sortable: false },
   {
-    text: '計測方法・測定方法・方法',
+    text: $t(sharedMessages.measurementMethod),
     value: 'boilingPointMeasurement',
     sortable: false,
   },

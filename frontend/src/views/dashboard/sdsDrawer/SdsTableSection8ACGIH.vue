@@ -299,6 +299,9 @@ import { VForm } from 'vuetify/lib/components';
 
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   addDataTitle: '暴露限界値に追加するデータを入力してください',
@@ -322,12 +325,20 @@ const props = defineProps({
 });
 
 const headerSection8 = [
-  { text: '成分名', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '区分', value: 'category', sortable: false },
-  { text: 'ppm', value: 'concentration', sortable: false },
-  { text: 'mg/m3', value: 'amount', sortable: false },
-  { text: 'その他', value: 'other', sortable: false },
+  {
+    text: $t(sharedMessages.materialName),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  { text: $t(sharedMessages.category), value: 'category', sortable: false },
+  {
+    text: $t(sharedMessages.ppm),
+    value: 'concentration',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.mgPerM3), value: 'amount', sortable: false },
+  { text: $t(sharedMessages.other), value: 'other', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
