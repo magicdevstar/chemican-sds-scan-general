@@ -589,7 +589,12 @@
                 </template>
               </SdsTableSectionAccordion>
               <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                <template #title>{{ $t(sharedMessages.checklist) }}</template>
+                <template #title
+                  >{{ $t(sharedMessages.checklist)
+                  }}<span v-if="locale !== 'ja-JP'">
+                    (Japanese only)</span
+                  ></template
+                >
                 <template #content>
                   <SdsTableSection0DynamicList
                     :dynamic-lists="dynamicLists"
@@ -719,8 +724,11 @@ import { TagResponse } from '@/interfaces/model/general/tag';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 
 const $t = i18n.t.bind(i18n);
+const locale = computed(() => readUserLocale(store));
 
 const m = defineMessages({
   loadingData: 'データを読み込んでいます',

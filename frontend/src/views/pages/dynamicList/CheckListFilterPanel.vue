@@ -408,9 +408,10 @@ import { getFullName } from '@/utils/string';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import SelectInTextField from '@/components/SelectInTextField.vue';
-import { i18n } from '@/plugins/vue-i18n';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 
-const locale = i18n.locale;
+const locale = computed(() => readUserLocale(store));
 
 const m = defineMessages({
   searchStatus: 'ステータスを検索',

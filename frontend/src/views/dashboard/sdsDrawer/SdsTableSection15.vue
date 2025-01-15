@@ -303,7 +303,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash';
 import { now } from '@/utils/datetime';
-import { onMounted, onUpdated, PropType, reactive, ref } from 'vue';
+import { onMounted, onUpdated, PropType, reactive, ref, computed } from 'vue';
 
 import {
   SdsProduct,
@@ -322,8 +322,8 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
-const locale = readUserLocale(store);
-const textProperty = locale === 'ja-JP' ? 'textJp' : 'textEn';
+const locale = computed(() => readUserLocale(store));
+const textProperty = locale.value === 'ja-JP' ? 'textJp' : 'textEn';
 
 const m = defineMessages({
   regulations: '細則',

@@ -872,14 +872,7 @@ import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
-
-const $t = i18n.t.bind(i18n);
-const locale = i18n.locale;
-
-const m = defineMessages({
-  backToList: '一覧に戻る',
-  bulkExport: '一括エクスポート',
-});
+import { readUserLocale } from '@/store/main/getters';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -921,6 +914,15 @@ import { TagResponse } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import sharedMessages from '@/lib/shared-messages';
+
+const locale = computed(() => readUserLocale(store));
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  backToList: '一覧に戻る',
+  bulkExport: '一括エクスポート',
+});
 
 export default defineComponent({
   components: {

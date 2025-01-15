@@ -16,7 +16,7 @@ export const getters = {
   isLoggedIn: (state: MainState) => state.isLoggedIn,
   firstNotification: (state: MainState) =>
     state.notifications.length > 0 && state.notifications[0],
-  userLocale: (state: MainState) => state.locale,
+  userLocale: (state: MainState) => state.locale || 'ja-JP',
 };
 
 const { read } = getStoreAccessors<MainState, State>('');

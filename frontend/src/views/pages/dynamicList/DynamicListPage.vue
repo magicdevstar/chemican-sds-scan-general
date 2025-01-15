@@ -17,6 +17,9 @@
                 {{ $t(sharedMessages.sdsTotalRegistered) }}
               </li>
               <li>{{ $t(sharedMessages.checkFrequency) }}</li>
+              <li v-if="locale !== 'ja-JP'">
+                <b> Checklist data is currently available in Japanese only. </b>
+              </li>
             </ul>
           </div>
           <v-spacer></v-spacer>
@@ -107,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, toRaw } from 'vue';
+import { onMounted, ref, toRaw, computed } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { defineMessages } from '@/lib/i18n';
@@ -123,11 +126,14 @@ import {
   dispatchSuspendDynamicLists,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
+import { readUserLocale } from '@/store/main/getters';
 import DynamicListTable from '@/views/pages/dynamicList/DynamicListTable.vue';
 import ListCreateDialog from '@/views/pages/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomSheet.vue';
 import { SortState } from '@/composables/useSds';
 import sharedMessages from '@/lib/shared-messages';
+
+const locale = computed(() => readUserLocale(store));
 
 const m = defineMessages({
   createList: 'リスト作成',

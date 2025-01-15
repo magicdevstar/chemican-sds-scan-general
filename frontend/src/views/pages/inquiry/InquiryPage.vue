@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import InquiryForm from '@/views/pages/inquiry/InquiryForm.vue';
@@ -79,10 +79,11 @@ import InquiryForm from '@/views/pages/inquiry/InquiryForm.vue';
 import { useInquiryComposable } from '@/composables/useInquiry';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-import { i18n } from '@/plugins/vue-i18n';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 
-const locale = i18n.locale;
-const compatibleLocale = locale.split('-')[0];
+const locale = computed(() => readUserLocale(store));
+const compatibleLocale = locale.value.split('-')[0];
 
 const m = defineMessages({
   title: 'ケミカン資料ダウンロード',

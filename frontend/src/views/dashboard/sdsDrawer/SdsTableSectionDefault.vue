@@ -784,7 +784,6 @@ const currentSettingsTags = computed(() =>
 );
 
 const statusChipClass = (stateValue: string): string => {
-  console.log('statusOptions', props.statusOptions, stateValue);
   const state = props.statusOptions.find((state) => state.value === stateValue);
   return state ? state.state : '';
 };

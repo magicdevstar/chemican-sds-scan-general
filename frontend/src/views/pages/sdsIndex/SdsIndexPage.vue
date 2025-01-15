@@ -225,9 +225,11 @@ import { User } from '@/interfaces/vuex/user';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { readUserLocale } from '@/store/main/getters';
+
+const locale = computed(() => readUserLocale(store));
 
 const $t = i18n.t.bind(i18n);
-const locale = i18n.locale;
 
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
@@ -631,7 +633,7 @@ export default defineComponent({
           const now = new Date();
 
           // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat(locale, {
+          const japanTime = new Intl.DateTimeFormat(locale.value, {
             timeZone: 'Asia/Tokyo',
             year: 'numeric',
             month: '2-digit',
@@ -682,7 +684,7 @@ export default defineComponent({
           const now = new Date();
 
           // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat(locale, {
+          const japanTime = new Intl.DateTimeFormat(locale.value, {
             timeZone: 'Asia/Tokyo',
             year: 'numeric',
             month: '2-digit',

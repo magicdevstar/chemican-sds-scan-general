@@ -372,7 +372,7 @@
 
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
-import { onMounted, PropType, ref, reactive, onUpdated } from 'vue';
+import { onMounted, PropType, ref, reactive, onUpdated, computed } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { SdsSection2, SdsSection2Hazard } from '@/interfaces/model/general/sds';
 import { NewSdsSection2 } from '@/lib/constructor/model/general/sds';
@@ -389,8 +389,8 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
-const locale = readUserLocale(store);
-const textProperty = locale === 'ja-JP' ? 'text' : 'textEn';
+const locale = computed(() => readUserLocale(store));
+const textProperty = locale.value === 'ja-JP' ? 'text' : 'textEn';
 
 const m = defineMessages({
   bulkEditMenu: '一括編集メニュー',

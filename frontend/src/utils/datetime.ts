@@ -23,7 +23,7 @@ export const formatToDate = (
   if (!dateTime) {
     return '';
   }
-  const locale = readUserLocale(store) || 'ja-JP';
+  const locale = readUserLocale(store);
   const options: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'long',
@@ -45,7 +45,7 @@ export const formatToDateTime = (
   dateTime: string,
   { zone = 'Asia/Tokyo' }: { zone?: string } = {}
 ): string => {
-  const locale = readUserLocale(store) || 'ja-JP';
+  const locale = readUserLocale(store);
   const options: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'long',

@@ -314,9 +314,12 @@ import {
 } from '@/composables/useSdsFilter';
 import { computed, ref, UnwrapRef } from 'vue';
 import sharedMessages from '@/lib/shared-messages';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
+
+const locale = computed(() => readUserLocale(store));
 
 const $t = i18n.t.bind(i18n);
-const locale = i18n.locale;
 
 type Props = {
   onApplyFilter: () => void;

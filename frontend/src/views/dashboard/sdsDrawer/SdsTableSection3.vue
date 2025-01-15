@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, onMounted } from 'vue';
+import { PropType, ref, onMounted, computed } from 'vue';
 
 import { CompositionId } from '@/lib/enum';
 import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
@@ -95,8 +95,8 @@ import { i18n } from '@/plugins/vue-i18n';
 import { defineMessages } from '@/lib/i18n';
 
 const $t = i18n.t.bind(i18n);
-const locale = readUserLocale(store);
-const textProperty = locale === 'ja-JP' ? 'text' : 'textEn';
+const locale = computed(() => readUserLocale(store));
+const textProperty = locale.value === 'ja-JP' ? 'text' : 'textEn';
 
 const m = defineMessages({
   composition: '構成',
