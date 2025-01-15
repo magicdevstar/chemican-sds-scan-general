@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 
 import { store } from '@/store/index';
-import { readCompany } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import {
   dispatchUpdateCompanyTag,
   dispatchCreateCompanyTag,
@@ -47,7 +47,7 @@ export const useTagComposable = () => {
         name: form.name,
         color: form.color,
       },
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
   };
 

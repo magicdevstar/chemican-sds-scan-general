@@ -1,6 +1,6 @@
 <template>
   <div>
-    <span class="subtitle-2">{{ props.label }}</span>
+    <span v-if="props.label" class="subtitle-2">{{ props.label }}</span>
     <div class="select-wrap">
       <span class="select-label">{{
         props.placeholder || '選択してください'
@@ -39,6 +39,10 @@
       close
       small
       class="mt-2 mr-2"
+      :label="props.isChipItemLabelType"
+      :disabled="
+        props.isDisabledDependingRole ? handleItemDisabled(item) : undefined
+      "
       @click:close="emits('handleRemove', item.value)"
     >
       {{ item.title }}
@@ -62,6 +66,7 @@ const props = defineProps<{
   selectValue: string[];
   currentFilteredItems?: StateItem[];
   isDisabledDependingRole?: boolean;
+  isChipItemLabelType?: boolean;
 }>();
 
 const searchKeyword = ref<string>('');

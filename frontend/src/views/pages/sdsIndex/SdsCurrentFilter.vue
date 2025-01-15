@@ -124,7 +124,7 @@
                 props.status.find((state) => state.value === statusId)?.value ||
                 statusId
               "
-              :add-class="`${statusChipClass(statusId)} mr-2`"
+              :class="`${statusChipClass(statusId)} mr-2`"
               @closeEvent="
                 handleDeleteFilterFromArrayParam('statusGroupId', statusId)
               "

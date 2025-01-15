@@ -64,6 +64,8 @@
           @update="updateFormFilterParam"
         />
 
+        <p style="font-size: 14px">{{ `全 ${total}件` }}</p>
+
         <CompanySdsTable
           class="fill-height mt-2"
           :sort-state="sortState"
@@ -114,6 +116,7 @@
       :is-editing.sync="isEditing"
       :is-loading-sds="isLoading"
       :status-list="statusList"
+      :status-options="statusOptions"
       :show-sds-detail-view.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :uuid="activeSds.uuid"
@@ -166,6 +169,7 @@
 </template>
 
 <script lang="ts">
+import { readCompanyId } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
@@ -477,7 +481,7 @@ export default defineComponent({
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         sdsId: sdsId,
       });
     };
@@ -492,7 +496,7 @@ export default defineComponent({
       isLoading.value = true;
       try {
         await deleteCompanySdses({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
@@ -519,7 +523,7 @@ export default defineComponent({
       departments: Department[]
     ): Promise<void> => {
       await updateCompanySds(
-        store.state.main.company.uuid,
+        readCompanyId(store),
         sdsId,
         data,
         departments,
@@ -545,7 +549,7 @@ export default defineComponent({
 
     const fetchUploadUsers = async () => {
       const res = await dispatchGetCompanyUploadUsers(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
       });
 
       uploadUsers.value = [...res.data];
@@ -760,7 +764,7 @@ export default defineComponent({
       isLoading.value = true;
       try {
         const res = await dispatchUpdateCompanySdses(store, {
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...form,
             ...convertFilterParamsToRequest(currentFilterParams.value),
@@ -805,7 +809,7 @@ export default defineComponent({
         (
           fetchCompanySdsesCount as ActualUseSdsComposable['fetchCompanySdsesCount']
         )({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...requestFilterParams,
             keyword_list: keywordList.value,
@@ -813,7 +817,7 @@ export default defineComponent({
         }),
 
         (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...requestFilterParams,
             limit: limit.value,
@@ -826,7 +830,7 @@ export default defineComponent({
         (
           fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
         )({
-          companyId: store.state.main.company.uuid,
+          companyId: readCompanyId(store),
           data: {
             ...requestFilterParams,
             keyword_list: keywordList.value,
@@ -835,20 +839,10 @@ export default defineComponent({
       ]);
     };
 
-    const fetchSds = async (uuid: string) => {
-      await doFetchCompanySds(uuid);
-      keywordList.value.push(sds.value.name);
-
-      currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
-      const item = sdses.value.find((x) => x.uuid === uuid);
-      if (item) {
-        showSdsDetail(item, sdses.value.indexOf(item));
-      }
-    };
-
     const applyFilterParams = async () => {
       applyFormFilterParams();
       resetStatuses();
+      isSdsFilterOpen.value = false;
       isLoading.value = true;
       try {
         await fetchSdses();
@@ -874,6 +868,22 @@ export default defineComponent({
       applyFilterParams();
     };
 
+    const filterSdsesAndShowSdsDetail = async (uuid: string): void => {
+      // preload sds detail to add the name to keywordList
+      await doFetchCompanySds(uuid);
+      keywordList.value.push(sds.value.name);
+      currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
+
+      // fetch a filtered sdses list after sds.value.name is added to keywordList filter
+      await fetchSdses();
+
+      // Open SDS detail modal when the associated SDS is found in sdses
+      const item = sdses.value.find((x) => x.uuid === uuid);
+      if (item) {
+        showSdsDetail(item, sdses.value.indexOf(item));
+      }
+    };
+
     onMounted(async (): Promise<void> => {
       //export queryがあればダウンロード処理を行う
       await downloadExportSdses();
@@ -888,13 +898,12 @@ export default defineComponent({
           fetchDynamicLists(),
           fetchUploadUsers(),
           getCompanyTag(),
-          fetchCompanyExportOperations(store.state.main.company.uuid),
+          fetchCompanyExportOperations(readCompanyId(store)),
         ]);
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
-          await fetchSdses();
-          await fetchSds(uuid);
+          await filterSdsesAndShowSdsDetail(uuid);
         } else {
           await fetchSdses();
         }

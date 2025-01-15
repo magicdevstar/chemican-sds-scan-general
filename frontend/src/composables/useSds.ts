@@ -4,7 +4,7 @@ import { ref, Ref } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
-import { readCompany } from '@/store/main/getters';
+import { readCompany, readCompanyId } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 
 import {
@@ -141,7 +141,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const fetchCompanySds = async (data: { sdsId: string }): Promise<void> => {
     const res = await dispatchGetCompanySds(store, {
       sdsId: data.sdsId,
-      companyId: store.state.main.company.uuid,
+      companyId: readCompanyId(store),
     });
     if (res) {
       sds.value.tags = res.data.sds.tags;

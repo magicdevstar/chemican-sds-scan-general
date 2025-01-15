@@ -124,9 +124,11 @@
           <UploadFileTable
             v-if="files.length"
             :files="files"
+            :is-all-checked="isCheckedAllFiles"
             @showPdf="showPdf"
             @updateTags="updateTags"
             @removeTag="removeTag"
+            @checkedFileNames="handleCheckedFileNames"
           />
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
@@ -228,6 +230,84 @@
           </v-card-actions>
         </v-card>
       </v-dialog>
+      <BaseBottomSheet :show="!!(files.length && checkedFileNames.length)">
+        <div>
+          <v-dialog
+            v-model="isShowFilesTagOperationDialog"
+            scrollable
+            width="500"
+          >
+            <template #activator="{ on, attrs }">
+              <v-btn class="mr-5" v-bind="attrs" v-on="on">一括タグ編集</v-btn>
+            </template>
+            <v-card>
+              <v-card-title class="text-h5 grey lighten-2"
+                >選択中のSDSに一括でタグをつける</v-card-title
+              >
+              <v-text-field
+                v-model="searchTagKeyword"
+                prepend-inner-icon="mdi-magnify"
+                outlined
+                hide-details
+                class="ma-3 mb-0"
+                dense
+                placeholder="タグを検索"
+              />
+              <v-card-text class="pa-3" style="max-height: 240px">
+                <div
+                  v-for="tag in filteredTags"
+                  :key="tag.id"
+                  class="d-flex align-center pb-2"
+                >
+                  <v-checkbox
+                    :id="tag.id.toString()"
+                    :input-value="isCheckedTag(tag)"
+                    class="ma-0"
+                    hide-details
+                    @change="updateSelectedFilesTempTags(tag, $event)"
+                  />
+                  <label :for="tag.id.toString()">
+                    <TagChip :tag="tag" is-label class="mt-1" />
+                  </label>
+                </div>
+              </v-card-text>
+              <v-divider />
+              <v-card-actions class="justify-end">
+                <v-btn
+                  color="grey"
+                  class="font-weight-bold"
+                  text
+                  @click="isShowFilesTagOperationDialog = false"
+                >
+                  キャンセル
+                </v-btn>
+                <v-btn
+                  color="primary"
+                  class="font-weight-bold"
+                  text
+                  @click="updateSelectedFilesTags"
+                >
+                  実行する
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-dialog>
+          <span class="white--text mr-5 text-body-2"
+            >このページ内の<b>{{ checkedFileNames.length }}件</b
+            >{{
+              files.length === checkedFileNames.length ? 'のすべて' : ''
+            }}が選択されています。</span
+          >
+          <v-btn
+            :disabled="files.length === checkedFileNames.length"
+            color="secondary"
+            style="color: #057857"
+            @click="isCheckedAllFiles = true"
+            ><b>{{ `${files.length}件` }}</b
+            >すべて選択</v-btn
+          >
+        </div>
+      </BaseBottomSheet>
     </div>
   </v-main>
 </template>
@@ -245,7 +325,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
+import { readCompany, readCompanyId } from '@/store/main/getters';
 import {
   commitAddNotification,
   commitSetCompany,
@@ -259,9 +339,14 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import UUID from 'uuidjs';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import PdfjsWorkerUrl from 'file-loader?esModule=false&name=[name].[contenthash].js!pdfjs-dist/legacy/build/pdf.worker.min.js';
 import SelectInTextField from '@/components/SelectInTextField.vue';
+import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
+import { useTagComposable } from '@/composables/useTag';
+import TagChip from '@/components/TagChip.vue';
+
+const { tags, getCompanyTag } = useTagComposable();
 
 const PdfjsWorker = () => {
   return new Worker(PdfjsWorkerUrl);
@@ -294,6 +379,11 @@ const fileMetas = ref<Array<CreateCompanySdsRequestUnit>>([]);
 const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
 const uploaded = ref<number>(0);
+const isCheckedAllFiles = ref<boolean>(false);
+const checkedFileNames = ref<string[]>([]);
+const isShowFilesTagOperationDialog = ref<boolean>(false);
+const searchTagKeyword = ref<string>('');
+const tempSelectedTags = ref<Tag[]>([]);
 
 const pdfFile = reactive<UploadFile>({
   lastModified: 0,
@@ -328,8 +418,32 @@ const showPdf = async (file): Promise<void> => {
   selectedPdfDisplayOption.value = 'max';
 };
 
+const handleCheckedFileNames = (fileNames: string[]): void => {
+  checkedFileNames.value = fileNames;
+  isCheckedAllFiles.value =
+    checkedFileNames.value.length === files.value.length;
+};
+
 const getTargetFileIndex = (fileName: string): number => {
   return fileMetas.value.findIndex((meta) => meta.filename === fileName);
+};
+
+const isCheckedTag = (tag: Tag): boolean =>
+  tempSelectedTags.value.some((t) => t.id === tag.id);
+
+const filteredTags = computed(() => {
+  const searchedTags = tags.value.filter((tag) =>
+    tag.name.toLowerCase().includes(searchTagKeyword.value.toLowerCase())
+  );
+  return searchTagKeyword.value.length ? searchedTags : tags.value;
+});
+
+const updateSelectedFilesTempTags = (tag: Tag, isAdd: boolean): void => {
+  isAdd
+    ? (tempSelectedTags.value = [...tempSelectedTags.value, tag])
+    : (tempSelectedTags.value = tempSelectedTags.value.filter(
+        (t) => t.id !== tag.id
+      ));
 };
 
 const updateTags = (tags: Tag[], fileName: string): void => {
@@ -342,6 +456,13 @@ const updateTags = (tags: Tag[], fileName: string): void => {
     // filesの変更を検知させる
     files.value = [...files.value];
   }
+};
+
+const updateSelectedFilesTags = (): void => {
+  checkedFileNames.value.forEach((fileName) => {
+    updateTags(tempSelectedTags.value, fileName);
+  });
+  isShowFilesTagOperationDialog.value = false;
 };
 
 const removeTag = (tagId: number, fileName: string): void => {
@@ -437,6 +558,7 @@ const reset = (): void => {
   pdfBlob.value = '';
   selectedPdfDisplayOption.value = 'none';
   selectedDepartments.value = [...ownDepartments.value];
+  checkedFileNames.value = [];
 };
 
 const selectFile = async (e: Event): Promise<void> => {
@@ -537,7 +659,7 @@ const createFiles = async () => {
   isUploading.value = true;
   try {
     const res = await dispatchGetGcsSignedUrl(store, {
-      companyId: store.state.main.company.uuid,
+      companyId: readCompanyId(store),
       sdsList: fileMetas.value,
     });
 
@@ -546,7 +668,7 @@ const createFiles = async () => {
         headers: {
           'x-goog-meta-sds_uuid': metadata.sds_uuid,
           'x-goog-meta-timestamp': metadata.timestamp,
-          'x-goog-meta-company_id': store.state.main.company.uuid,
+          'x-goog-meta-company_id': readCompanyId(store),
         },
         method: 'PUT',
         body: file,
@@ -563,7 +685,7 @@ const createFiles = async () => {
     await Promise.all(gcsPromises);
 
     await dispatchCreateCompanySdses(store, {
-      companyId: store.state.main.company.uuid,
+      companyId: readCompanyId(store),
       departmentIdList: selectedDepartments.value.map((d) => d.uuid),
       sdsList: fileMetas.value,
     });
@@ -584,7 +706,7 @@ const createFiles = async () => {
 
 const fetchCompanySdsesCount = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: store.state.main.company.uuid,
+    companyId: readCompanyId(store),
     data: {
       keyword: '',
     },
@@ -597,10 +719,17 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
   }
 };
 
+watch(isShowFilesTagOperationDialog, () => {
+  if (!isShowFilesTagOperationDialog.value) {
+    tempSelectedTags.value = [];
+  }
+});
+
 onMounted((): void => {
   input.value;
   getCompanyDepartments();
   fetchCompanySdsesCount();
+  getCompanyTag();
 });
 </script>
 <style scoped lang="scss">

@@ -27,7 +27,11 @@ import { computed, onMounted, ref } from 'vue';
 import { dispatchGetCompanySdsesCount } from '@/store/main/actionsMain';
 import { PlanId, RoleId, StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
+import {
+  readCompany,
+  readCompanyId,
+  readUserProfile,
+} from '@/store/main/getters';
 
 const total = ref(0);
 const done = ref(0);
@@ -43,12 +47,12 @@ const role = computed(
   () => RoleId.fromRoleId(readUserProfile(store).role.id).text
 );
 const plan = computed((): PlanId => {
-  return PlanId.fromPlanId(store.state.main.company.plan_id);
+  return PlanId.fromPlanId(readCompany(store).plan_id);
 });
 
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: store.state.main.company.uuid,
+    companyId: readCompanyId(store),
     data: {
       keyword_list: keywordList.value,
       status_id_list: uploadingToCompletedStatusIdList.value,
@@ -61,7 +65,7 @@ const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
 
 const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: store.state.main.company.uuid,
+    companyId: readCompanyId(store),
     data: {
       keyword_list: keywordList.value,
       status_id_list: secondCheckDoneToCompletedStatusIdList.value,
