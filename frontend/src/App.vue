@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" :key="locale">
     <v-app>
       <v-main v-if="loggedIn === null">
         <v-container fill-height>
@@ -24,15 +24,18 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { store } from '@/store/index';
 import { dispatchUserLogOut } from '@/store/main/actionsMain';
-import { readIsLoggedIn } from '@/store/main/getters';
+import { readIsLoggedIn, readUserLocale } from '@/store/main/getters';
 import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 
 const m = defineMessages({
   loading: '読み込み中...',
 });
+
+const locale = computed(() => readUserLocale(store));
 
 const loggedIn = () => {
   return readIsLoggedIn(store);
