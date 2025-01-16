@@ -32,7 +32,7 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            :label="$t(sharedMessages.casNumber)"
+            :label="$t(sharedMessages.casNumberLong)"
             outlined
             multiple
             chips

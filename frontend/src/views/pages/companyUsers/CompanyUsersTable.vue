@@ -7,7 +7,7 @@
           <th class="text-left">{{ $t(sharedMessages.email) }}</th>
           <th class="text-left">{{ $t(sharedMessages.department) }}</th>
           <th class="text-left">{{ $t(sharedMessages.position) }}</th>
-          <th class="text-left">{{ $t(sharedMessages.phone) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.phoneNumber) }}</th>
           <th class="text-left">{{ $t(sharedMessages.role) }}</th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">

@@ -347,7 +347,7 @@ const props = defineProps({
 
 const headerSection3 = [
   {
-    text: $t(sharedMessages.materialName),
+    text: $t(sharedMessages.chemical),
     value: 'materialName',
     sortable: false,
   },

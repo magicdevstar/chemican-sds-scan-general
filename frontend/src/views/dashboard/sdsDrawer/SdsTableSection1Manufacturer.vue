@@ -289,7 +289,11 @@ const props = defineProps({
 const headerSection1 = [
   { text: $t(sharedMessages.name), value: 'name', sortable: false },
   { text: $t(sharedMessages.address), value: 'address', sortable: false },
-  { text: $t(sharedMessages.phoneNumber), value: 'phone', sortable: false },
+  {
+    text: $t(sharedMessages.phoneNumber),
+    value: 'phone',
+    sortable: false,
+  },
   { text: $t(sharedMessages.email), value: 'email', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];

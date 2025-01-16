@@ -91,7 +91,7 @@
       @input="updatePosition"
     />
 
-    <p class="mb-0">{{ $t(sharedMessages.phoneNumber) }}</p>
+    <p class="mb-0">{{ $t(sharedMessages.contactPhoneNumber) }}</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
       name="phone"

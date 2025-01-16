@@ -78,7 +78,7 @@
     <v-text-field
       :value="parsePhone(localUserForm.phone, 'JP')"
       name="phone"
-      :label="$t(sharedMessages.phone)"
+      :label="$t(sharedMessages.phoneNumber)"
       type="text"
       :rules="[phoneNumber]"
       outlined

@@ -1,7 +1,9 @@
 <template>
   <v-col class="phone-auth-board">
     <v-row v-if="!codeSent" class="phone-number-input">
-      <label for="phone" class="label">{{ $t(sharedMessages.phone) }}</label>
+      <label for="phone" class="label">{{
+        $t(sharedMessages.phoneNumber)
+      }}</label>
       <div class="phone-input-group">
         <v-select
           v-model="selectedCountry"
@@ -42,7 +44,7 @@
           id="phone"
           v-model="phoneNumber"
           class="phone"
-          :placeholder="$t(sharedMessages.phoneNumber)"
+          :placeholder="$t(sharedMessages.contactPhoneNumber)"
           autofocus
           hide-details="auto"
           :error="phoneNumberError"

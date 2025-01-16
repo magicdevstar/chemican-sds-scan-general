@@ -25,7 +25,7 @@
             item-text="text"
             item-value="value"
             hide-details
-            :label="$t(sharedMessages.casNumber)"
+            :label="$t(sharedMessages.casNumberLong)"
             outlined
             multiple
             chips

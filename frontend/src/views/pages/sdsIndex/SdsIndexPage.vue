@@ -64,7 +64,7 @@
           @update="updateFormFilterParam"
         />
 
-        <p style="font-size: 14px">{{ `全 ${total}件` }}</p>
+        <p style="font-size: 14px">{{ $t(m.totalCount, { total }) }}</p>
 
         <CompanySdsTable
           class="fill-height mt-2"
@@ -233,6 +233,7 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
+  totalCount: '全 {total}件',
 });
 
 export default defineComponent({
