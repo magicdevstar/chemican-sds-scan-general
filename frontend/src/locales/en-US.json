@@ -513,7 +513,6 @@
   "views.layouts.dashboardLayout.DashboardMenu.companyPage": "Company Page",
   "views.layouts.dashboardLayout.DashboardMenu.departments": "Departments",
   "views.layouts.dashboardLayout.DashboardMenu.enhancedSecurity": "Security Enhancement",
-  "views.layouts.dashboardLayout.DashboardMenu.language": "Language",
   "views.layouts.dashboardLayout.DashboardMenu.logout": "Logout",
   "views.layouts.dashboardLayout.DashboardMenu.userPage": "User Page",
   "views.layouts.dashboardLayout.DashboardMenu.users": "User List",

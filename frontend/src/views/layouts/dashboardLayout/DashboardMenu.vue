@@ -12,8 +12,8 @@
     >
     <v-menu offset-y>
       <template v-slot:activator="{ on, attrs }">
-        <v-btn v-bind="attrs" v-on="on">
-          {{ $t(m.language) }}
+        <v-btn icon v-bind="attrs" v-on="on">
+          <v-icon>mdi-translate</v-icon>
         </v-btn>
       </template>
       <v-list>
@@ -94,7 +94,6 @@ const m = defineMessages({
   departments: '部署一覧',
   users: 'ユーザー一覧',
   userPage: 'ユーザーページ',
-  language: '言語',
   enhancedSecurity: 'セキュリティ強化',
 });
 
