@@ -247,10 +247,10 @@
                   @click.stop="exportCreateSimpleV3(item.uuid)"
                   >mdi-file-check-outline</v-icon
                 >
-                <span>v3.0.3</span>
+                <span>v3.0.4</span>
               </template>
               <span
-                >CREATE SIMPLE v3.0.3を出力{{
+                >CREATE SIMPLE v3.0.4を出力{{
                   !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
                     ? 'する権限がありません'
                     : ''
@@ -264,11 +264,11 @@
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
                   >mdi-file-check-outline</v-icon
                 >
-                <span>v3.0.3</span>
+                <span>v3.0.4</span>
               </template>
               <span
                 >CREATE SIMPLE
-                v3.0.3：ファイルを生成できる対象成分がありません</span
+                v3.0.4：ファイルを生成できる対象成分がありません</span
               >
             </v-tooltip>
           </div>
