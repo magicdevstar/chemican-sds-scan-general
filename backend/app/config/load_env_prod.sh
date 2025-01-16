@@ -62,3 +62,8 @@ export CHECKLIST_ADMIN_USER_UUID=$(gcloud secrets versions access latest --secre
 if [ -z "$FIREBASE_CREDENTIALS" ]; then
   export FIREBASE_CREDENTIALS="serviceAccount/firebase-prod.json"
 fi
+
+export ZENDESK_SUBDOMAIN=$(gcloud secrets versions access latest --secret="ZENDESK_SUBDOMAIN")
+export ZENDESK_API_TOKEN=$(gcloud secrets versions access latest --secret="PROD_ZENDESK_API_TOKEN")
+export ZENDESK_EMAIL=$(gcloud secrets versions access latest --secret="ZENDESK_EMAIL")
+export EMAIL_RECIPIENTS=$(gcloud secrets versions access latest --secret="PROD_ZENDESK_EMAIL_RECIPIENTS")
