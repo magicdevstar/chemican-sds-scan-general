@@ -299,7 +299,7 @@
           </td>
         </tr>
         <tr v-if="canExportCreateSimpleCountV3 > 0">
-          <td class="content-item-title col-4">CREATE SIMPLE v3.0.3</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.4</td>
           <td>
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
@@ -311,7 +311,7 @@
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4">CREATE SIMPLE v3.0.3</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.4</td>
           <td>ファイルを生成できる対象がありません</td>
         </tr>
         <tr v-if="canExportCreateSimpleCount > 0">
