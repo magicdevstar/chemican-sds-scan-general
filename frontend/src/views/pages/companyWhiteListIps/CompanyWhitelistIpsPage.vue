@@ -94,7 +94,7 @@ import {
   dispatchGetClientIp,
   dispatchGetCompanyWhitelistIp,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import CompanyWhitelistIpForm from '@/views/pages/companyWhiteListIps/CompanyWhitelistIpForm.vue';
 import CompanyWhitelistIpsTable, {
   WhitelistIp,
@@ -138,7 +138,7 @@ const getCompanyWhitelistIp = async (): Promise<void> => {
   whitelistIps.value.splice(0);
 
   const response = await dispatchGetCompanyWhitelistIp(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
   if (response) {
     whitelistIps.value.push(
@@ -163,7 +163,7 @@ const createCompanyWhitelistIp = async (): Promise<void> => {
 
   await dispatchCreateCompanyWhitelistIp(store, {
     payload: form,
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
   await getCompanyWhitelistIp();
   resetForm();
@@ -173,7 +173,7 @@ const deleteCompanyWhitelistIp = async (ipAddress: string): Promise<void> => {
   dialog.value = false;
 
   await dispatchDeleteCompanyWhitelistIp(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
     ipAddress: ipAddress,
   });
   await getCompanyWhitelistIp();

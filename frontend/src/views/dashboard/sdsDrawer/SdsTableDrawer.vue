@@ -17,7 +17,7 @@
         {{ $t(m.loadingData) }}
       </div>
     </v-overlay>
-    <v-toolbar class="header" elevation="0">
+    <v-toolbar elevation="0">
       <v-btn
         class="drawer-close-button"
         icon

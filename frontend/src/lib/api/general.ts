@@ -663,16 +663,21 @@ export const generalApi = {
     );
   },
 
-  async deleteCompanyTag(token: string, id: number) {
+  async deleteCompanyTag(token: string, id: number, companyId: string) {
     return axios.delete(
-      `${apiUrl}/api/v1/companies/tags/${id}`,
+      `${apiUrl}/api/v1/companies/${companyId}/tags/${id}`,
       authHeaders(token)
     );
   },
 
-  async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
+  async updateCompanyTag(
+    token: string,
+    id: number,
+    companyId: string,
+    data: CompanyTagUpdateRequestBody
+  ) {
     return axios.put<CompanyTagUpdateRequestBody>(
-      `${apiUrl}/api/v1/companies/tags/${data.id}`,
+      `${apiUrl}/api/v1/companies/${companyId}/tags/${id}`,
       data,
       authHeaders(token)
     );

@@ -11,7 +11,7 @@ import {
   dispatchUpdateCompanyDepartment,
 } from '@/store/main/actionsMain';
 import {
-  readCompany,
+  readCompanyId,
   readDepartments,
   readUserProfile,
 } from '@/store/main/getters';
@@ -26,7 +26,7 @@ export const useDepartmentComposable = () => {
     isFetching.value = true;
     try {
       await dispatchGetCompanyDepartments(store, {
-        companyId: readCompany(store)['uuid'],
+        companyId: readCompanyId(store),
       });
     } catch (e) {
       console.error(e);
@@ -41,7 +41,7 @@ export const useDepartmentComposable = () => {
     isCreating.value = true;
     try {
       await dispatchCreateCompanyDepartment(store, {
-        companyId: readCompany(store)['uuid'],
+        companyId: readCompanyId(store),
         data,
       });
     } catch (e) {
@@ -58,7 +58,7 @@ export const useDepartmentComposable = () => {
     isUpdating.value = true;
     try {
       await dispatchUpdateCompanyDepartment(store, {
-        companyId: readCompany(store)['uuid'],
+        companyId: readCompanyId(store),
         departmentId: departmentId,
         data,
       });
@@ -75,7 +75,7 @@ export const useDepartmentComposable = () => {
     isDeleting.value = true;
     try {
       await dispatchDeleteCompanyDepartment(store, {
-        companyId: readCompany(store)['uuid'],
+        companyId: readCompanyId(store),
         departmentId: departmentId,
       });
     } catch (e) {

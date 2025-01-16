@@ -127,8 +127,11 @@ import {
   dispatchResumeDynamicLists,
   dispatchSuspendDynamicLists,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
-import { readUserLocale } from '@/store/main/getters';
+import {
+  readCompany,
+  readCompanyId,
+  readUserLocale,
+} from '@/store/main/getters';
 import DynamicListTable from '@/views/pages/dynamicList/DynamicListTable.vue';
 import ListCreateDialog from '@/views/pages/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomSheet.vue';
@@ -192,7 +195,7 @@ const updateSelectedDynamicLists = (lists: DynamicList[]) => {
 
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: store.state.main.company.uuid,
+    companyId: readCompanyId(store),
     data: {
       keyword_list: [],
       status_id_list: uploadingToCompletedStatusIdList.value,

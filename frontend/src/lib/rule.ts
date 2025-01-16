@@ -1,3 +1,4 @@
+import { countString } from '@/utils/string';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -186,5 +187,16 @@ export const hasPdfExtension = (value: string): boolean | string =>
 export const hasNoComma = (value: string): boolean | string =>
   !value || !!value.match(patternNoComma) || $t(m.noCommaAllowed);
 
-export const isValidOtp = (value: string): boolean | string =>
-  !!value.match(/^\d{6}$/) || $t(m.invalidOtp);
+export const isValidOtp = (value: string): boolean | string => {
+  if (!value) {
+    return false;
+  }
+  return !!value.match(/^\d{6}$/) || $t(m.invalidOtp);
+};
+
+export const isValidLength =
+  (length: number) =>
+  (value: string): boolean | string => {
+    const count = countString(value);
+    return count <= length || `${length}文字以内で入力してください`;
+  };

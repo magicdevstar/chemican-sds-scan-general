@@ -210,7 +210,7 @@ import {
   dispatchGetCompanyUserCsv,
   dispatchPostCompanyUserCsv,
 } from '@/store/main/actionsMain';
-import { readCompany, readDepartments } from '@/store/main/getters';
+import { readCompanyId, readDepartments } from '@/store/main/getters';
 import CompanyUsersTable from '@/views/pages/companyUsers/CompanyUsersTable.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useUserComposable } from '@/composables/useUser';
@@ -345,7 +345,7 @@ const hasFilterCriteria = computed(() => {
 
 const handleCsvDownload = async () => {
   const res = await dispatchGetCompanyUserCsv(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
   if (res) {
     const unicodeArray = Encoding.stringToCode(res.data);
@@ -384,7 +384,7 @@ const handleChangeInput = async (e: Event) => {
       return;
     }
     await dispatchPostCompanyUserCsv(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
       file,
     });
     await fetchUsers();
@@ -402,7 +402,7 @@ const handleClickInput = async (e: Event) => {
 onMounted(async () => {
   await fetchUsers();
   await dispatchGetCompanyDepartments(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
 });
 </script>

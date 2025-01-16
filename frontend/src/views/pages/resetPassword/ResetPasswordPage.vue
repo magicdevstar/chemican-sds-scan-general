@@ -35,17 +35,15 @@
 import router from '@/router';
 import { store } from '@/store/index';
 import { dispatchResetPassword } from '@/store/main/actionsMain';
-import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import ResetPasswordForm from '@/views/pages/resetPassword/ResetPasswordForm.vue';
 import { onMounted, ref } from 'vue';
+import { checkToken } from '@/plugins/jwt-decode';
 import { defineMessages } from '@/lib/i18n';
 
 const m = defineMessages({
   changePassword: 'パスワードを変更',
-  tokenMissing:
-    '必要なトークンがセットされていません。再度パスワードの再発行を行ってください。',
 });
 
 const isValidForm = ref<boolean>(false);
@@ -53,23 +51,15 @@ const isLoading = ref<boolean>(false);
 const password = ref<string>('');
 const passwordComfirmation = ref<string>('');
 
-const checkToken = () => {
+const validateToken = () => {
   const token = router.currentRoute.query.token as string;
-  if (!token) {
-    commitAddNotification(store, {
-      messageKey: m.tokenMissing,
-      color: 'error',
-    });
-
-    router.push({ name: 'passwordRecovery' });
-  } else {
-    return token;
-  }
+  const result = checkToken(token, store, router);
+  return result.token;
 };
 
 const submit = async (): Promise<void> => {
   if (isValidForm.value) {
-    const token = checkToken();
+    const token = validateToken();
     if (token) {
       await dispatchResetPassword(store, {
         token,
@@ -82,6 +72,6 @@ const submit = async (): Promise<void> => {
 };
 
 onMounted(() => {
-  checkToken();
+  validateToken();
 });
 </script>

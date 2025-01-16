@@ -13,6 +13,7 @@ export default defineMessages({
   addManufacturer: '製造者情報を追加',
   addPhysicalChemicalProperties: '物理的・化学的性質を追加',
   addSummaryInfo: '危険有害性の要約情報の追加',
+  addTagName: 'タグ名を追加',
   address: '住所',
   addressLong: '住所 / Address',
   analyzing: '分析中',

@@ -12,3 +12,17 @@ export const getFullName = (user?: CreatedUser, empty = '') => {
   }
   return [user.last_name, user.middle_name, user.first_name].join(' ');
 };
+
+export const countString = (value: string) => {
+  // NOTES: use [...value].length instead of value.length
+  // e.g.
+  // TypeScript
+  //   "🏴󠁧󠁢󠁥󠁮󠁧󠁿".length is 14;
+  //   new Intl.Segmenter('ja', { type: 'grapheme' }).segment(🏴󠁧󠁢󠁥󠁮󠁧󠁿).length is 1;
+  //   [...🏴󠁧󠁢󠁥󠁮󠁧󠁿].length is 7;
+  // Python
+  //   len(🏴󠁧󠁢󠁥󠁮󠁧󠁿) is 7;
+  // PostgreSQL
+  //   length(🏴󠁧󠁢󠁥󠁮󠁧󠁿) is 7;
+  return [...value].length;
+};
