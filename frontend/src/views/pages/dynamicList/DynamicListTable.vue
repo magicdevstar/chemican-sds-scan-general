@@ -212,6 +212,7 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   newLabel: 'NEW',
+  extractionConditionUpdateDate: '抽出条件更新日',
 });
 
 export interface DynamicList {
@@ -372,6 +373,12 @@ const headers = [
     value: 'description',
     sortable: false,
     width: '400px',
+  },
+  {
+    text: $t(m.extractionConditionUpdateDate),
+    value: 'description',
+    sortable: false,
+    width: '120px',
   },
   {
     text: $t(sharedMessages.lastUpdatedDate),

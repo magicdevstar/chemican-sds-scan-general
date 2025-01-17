@@ -611,6 +611,7 @@
   "views.pages.dynamicList.DynamicListBottomSheet.selectedCount": "件選択中",
   "views.pages.dynamicList.DynamicListPage.createChecklist": "チェックリストを作成する",
   "views.pages.dynamicList.DynamicListPage.createList": "リスト作成",
+  "views.pages.dynamicList.DynamicListTable.extractionConditionUpdateDate": "抽出条件更新日",
   "views.pages.dynamicList.DynamicListTable.newLabel": "NEW",
   "views.pages.dynamicList.ListCreateDialog.here": "こちら",
   "views.pages.dynamicList.ListCreateDialog.next": "次へ進む",

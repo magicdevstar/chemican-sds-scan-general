@@ -611,6 +611,7 @@
   "views.pages.dynamicList.DynamicListBottomSheet.selectedCount": "Items Selected",
   "views.pages.dynamicList.DynamicListPage.createChecklist": "Create Checklist",
   "views.pages.dynamicList.DynamicListPage.createList": "Create List",
+  "views.pages.dynamicList.DynamicListTable.extractionConditionUpdateDate": "Extraction Condition Update Date",
   "views.pages.dynamicList.DynamicListTable.newLabel": "NEW",
   "views.pages.dynamicList.ListCreateDialog.here": "here",
   "views.pages.dynamicList.ListCreateDialog.next": "Next",
