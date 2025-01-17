@@ -180,7 +180,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordionDefault>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title> 0. 基礎情報 </template>
                   <template #content>
                     <SdsTableSection0
@@ -190,7 +190,7 @@
                       :status-id="statusId"
                       :note="note"
                       :admin-note="adminNote"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       :product-form-items="productFormItems"
                       :status-list="statusList"
                       :product-index.sync="productIndex"
@@ -204,11 +204,11 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title>
                     <div>1. 化学品及び会社情報(製造者)</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing"
                       label
                       small
                       class="primary body-1 my-1"
@@ -222,16 +222,16 @@
                       :manufacturers="
                         products[productIndex].sds_section1_manufacturers
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       @update:manufacturers="updateSection1Manufacturers"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title>
                     <div>1. 化学品及び会社情報(輸入者・販売者)</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing"
                       label
                       small
                       class="primary body-1 my-1"
@@ -245,16 +245,16 @@
                       :importers="
                         products[productIndex].sds_section1_importers ?? []
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       @update:importers="updateSection1Importers"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title>
                     <div>2. 危険有害性の要約</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing"
                       label
                       small
                       class="primary body-1 my-1"
@@ -265,7 +265,7 @@
                   <template #content>
                     <SdsTableSection2Ghs
                       v-if="products.length"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       :sds-section2-list="
                         products[productIndex].sds_section2_list
                       "
@@ -273,11 +273,11 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title>
                     <div>2. GHSラベル</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing"
                       label
                       small
                       class="primary body-1 my-1"
@@ -292,16 +292,16 @@
                       :sds-section2-label="
                         products[productIndex].sds_section2_label
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       @update:sdsSection2Label="updateSection2Label"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title>
                     <div>3. 組成及び成分情報</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing"
                       label
                       small
                       class="primary body-1 my-1"
@@ -315,7 +315,7 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       @update:section3="updateSection3"
                     />
 
@@ -324,12 +324,12 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       @update:section3="updateSection3"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title> 8. 曝露限界値 </template>
                   <template #content>
                     <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
@@ -338,7 +338,7 @@
                       :key="index"
                       :is-valid.sync="isValidSection8[index]"
                       :section8="section8"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       class="mx-5 mb-2"
                       @update:section8="updateSection8($event, index)"
                     />
@@ -349,7 +349,7 @@
                       :acgihs="currentAcgihs"
                       :products="products"
                       :product-index.sync="productIndex"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       class="mx-5 mb-5"
                       @update:acgih="updateSection8ACGIH"
                     />
@@ -362,7 +362,7 @@
                       v-if="products.length"
                       :jsohs="currentJsohs"
                       :products="products"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       class="mx-5 mb-5"
                       @update:jsoh="updateSection8JSOH"
                     />
@@ -372,17 +372,17 @@
                       v-if="products.length"
                       :dnel-dmels="currentDnelDmels"
                       :products="products"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       class="mx-5 mb-5"
                       @update:dnelDmel="updateSection8DNELDMEL"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title>
                     <div>9. 物理的及び化学的性質</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing"
                       label
                       small
                       class="primary body-1 my-1"
@@ -393,7 +393,7 @@
                   <template #content>
                     <SdsTableSection9
                       v-if="products.length"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       :product-index.sync="productIndex"
                       :products="products"
                       :section9="products[productIndex].sds_section9_list"
@@ -404,7 +404,7 @@
                       :boiling-point-list="
                         products[productIndex].sds_section9_boiling_point_list
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       :is-valid.sync="isValidSection9NewBoilingPoint"
                       @update:boilingPointList="updateSection9BoilingPoint"
                     />
@@ -414,27 +414,27 @@
                       :flash-point-list="
                         products[productIndex].sds_section9_flash_point_list
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       :is-valid.sync="isValidSection9NewFlashPoint"
                       @update:flashPointList="updateSection9FlashPoint"
                     />
                   </template>
                 </SdsTableSectionAccordion>
 
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title> 14. 輸送上の注意 </template>
                   <template #content>
                     <!-- Section14 -->
                     <SdsTableSection14
                       :is-valid.sync="isValidSection14"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing"
                       :un-number="unNumber"
                       @update:unNumber="updateUnNumber"
                     />
                   </template>
                 </SdsTableSectionAccordion>
 
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion>
                   <template #title> 15. 適用法令 </template>
                   <template #content>
                     <!-- Section15 -->
@@ -444,7 +444,7 @@
                         :product-index.sync="productIndex"
                         :products="products"
                         :section15="currentSection15"
-                        :is-editing="isEditing && isCustomerEdit"
+                        :is-editing="isEditing"
                         @update:section15="updateSection15"
                       />
                     </div>
@@ -581,13 +581,13 @@
                   </div>
                 </template>
               </SdsTableSectionAccordion>
-              <SdsTableSectionAccordion :is-show="isCustomerEdit">
+              <SdsTableSectionAccordion>
                 <template #title>チェックリスト</template>
                 <template #content>
                   <SdsTableSection0DynamicList
                     :dynamic-lists="dynamicLists"
                     :dynamic-list-result="dynamicListResult"
-                    :is-editing="isEditing && isCustomerEdit"
+                    :is-editing="isEditing"
                     :sds-id="uuid"
                     @editDynamicListResult="editDynamicListResult"
                     @addDynamicListResult="addDynamicListResult"
@@ -682,7 +682,6 @@ import {
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
-import { StatusId } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
 
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
@@ -925,11 +924,6 @@ const emits = defineEmits<{
 const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
 
-const isCustomerEdit = computed(
-  () =>
-    props.statusId < StatusId.ERROR.value &&
-    props.statusId >= StatusId.SECOND_CHECK_DONE.value
-);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
