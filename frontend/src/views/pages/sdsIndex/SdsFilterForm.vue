@@ -70,9 +70,7 @@
                       class="ml-2 h-10"
                       v-on="on"
                       @change="handleCloseDatePicker"
-                      @click:clear="
-                        handleChangeInput('revisedAtStartDate', '')
-                      "
+                      @click:clear="handleChangeInput('revisedAtStartDate', '')"
                     />
                   </template>
                   <v-date-picker
@@ -149,9 +147,7 @@
                       class="ml-2 h-10"
                       v-on="on"
                       @change="handleCloseDatePicker"
-                      @click:clear="
-                        handleChangeInput('createdAtStartDate', '')
-                      "
+                      @click:clear="handleChangeInput('createdAtStartDate', '')"
                     ></v-text-field>
                   </template>
                   <v-date-picker
