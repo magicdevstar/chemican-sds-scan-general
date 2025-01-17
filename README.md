@@ -10,7 +10,7 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
 
 ## Setup
 
-   > Note: Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup.
+> Note: Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup.
 
 1. **Install Dependencies**
 
@@ -28,27 +28,17 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
    yarn setup
    ```
 
-    > Note: By default, this setup will use the [environment for the end-to-end tests](backend.env), which mock most API keys and secrets. You should use this environment if you are developing end-to-end tests and [build mocks for **external** APIs](https://docs.cypress.io/app/guides/network-requests) whenever possible. This ensures that the tests are not dependent on external services and are more reliable. If you want to run the test setup using development ENV (which uses real API keys and secrets), you can run `(cd backend/backend/app/scripts/ && ./update_env_dev.sh)` and replace `backend.env` with `backend/backend/app/.env`.
+   > Note: By default, this setup will use the [environment for the end-to-end tests](backend.env), which mock most API keys and secrets. You should use this environment if you are developing end-to-end tests and [build mocks for **external** APIs](https://docs.cypress.io/app/guides/network-requests) whenever possible. This ensures that the tests are not dependent on external services and are more reliable. If you want to run the test setup using development ENV (which uses real API keys and secrets), you can run `(cd backend/backend/app/scripts/ && ./update_env_dev.sh)` and replace `backend.env` with `backend/backend/app/.env`.
 
 3. **Start Services**
 
-   Start the Docker services using Docker Compose.
+   Start the Docker services.
 
    ```bash
-   docker-compose up -d
+   yarn start
    ```
 
-   > Note: If you're already running a postgres database on port 5432, you may need to stop it before running the services, eg. via `brew services stop postgresql`. Similarly, if you're running a frontend or backend server locally on port 8080 or 8000, you may need to stop them before running the services.
-
-4. **Create your initial database seed**
-
-   Once the docker containers are up, run the following command to create the initial database seed:
-
-   ```bash
-   yarn db:dump
-   ```
-
-   > Note: The end-to-end tests will use the dump file to seed the database before running the tests, so make sure to run this command on a cleanly initialized database before running the tests. Optionally, you can also manually run `yarn db:restore` to reset the database to the initial state.
+   > Note: This is just an alias for `docker-compose up -d backend frontend`. If you're already running a postgres database on port 5432, you may need to stop it before running the services, eg. via `brew services stop postgresql`. Similarly, if you're running a frontend or backend server locally on port 8080 or 8000, you may need to stop them before running the services.
 
 ## Running Tests
 
@@ -67,6 +57,28 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
   ```bash
   yarn cy:run
   ```
+
+## Maintaining the setup
+
+- **Update Repositories**
+
+  To update the repositories to the latest commit hash and reinitialize the DB and its seed, run the following command:
+
+  ```bash
+  yarn setup:update
+  ```
+
+  > Note: The frondend/backend repositories have to be clean for this command to work. Also, this command will drop your existing database and reinitialize it with the seed data.
+
+  **Updating the database seed**
+
+  The above command will take care of updating the database seed as well. If you want to update the database seed manually, you can run the following command:
+
+  ```bash
+  yarn db:init
+  ```
+
+  > Note: This command will drop your existing database and reinitialize it with the seed data.
 
 ## Test conventions
 
@@ -92,7 +104,7 @@ The setup includes the following Docker services:
 - **Frontend**: Runs the frontend application.
 - **Backend**: Runs the backend application.
 - **Database**: A PostgreSQL database for testing, invoked via `sds_scan_database` submodule of `sds_scan_general_server` (checked out into `./backend`).
-- **Database App**: Handles database migrations and initialization.
+- **Database App**: Handles database migrations and initialization via `sds_scan_database` submodule of `sds_scan_general_server` (checked out into `./backend`).
 
 ## Under the Hood
 
@@ -120,7 +132,6 @@ In standalone mode, the setup checks out the frontend and backend repositories i
   2. If environment variables `E2E_FRONTEND_COMMIT` and `E2E_BACKEND_COMMIT` are set, it uses those.
   3. If neither of the above is available, it defaults to using the current branch name as the commit ref.
   4. If the specified commit hash or branch name does not exist, it falls back to the `master` branch.
-- You can run the `yarn setup:checkout` script multiple times to update the repositories to the applicable commit hash.
 
 ### Working on cross-repository features
 
