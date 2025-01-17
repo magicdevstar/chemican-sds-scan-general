@@ -94,7 +94,7 @@ const resetForm = () => {
   userForm.departments = [];
   userForm.position = '';
   userForm.phone = '';
-  userForm.roleId = RoleId.USER_VIEWER.value;
+  userForm.roleId = RoleId.USER_ADMIN.value;
 };
 
 const closeDialog = () => {
