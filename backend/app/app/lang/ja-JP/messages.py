@@ -302,8 +302,7 @@ t-shimizu@chemican.com<br>
 パスワード変更画面はこちらです。<br>
 {}/#/reset-password?token={}<br>
 <br>
-URLの有効期限は24時間です。<br><br>
-<br>
+URLの有効期限は24時間です。<br>
 <br>
 <br>
 -----<br>

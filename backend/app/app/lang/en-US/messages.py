@@ -289,12 +289,15 @@ If you have any questions, please contact us at the following inquiry desk.<br>
 Dear {},<br>
 <br>
 Thank you for your continued support. This is Chemican.<br>
+<br>
 Please change your password via the link below.<br>
 The password change page is available here.<br>
 {}/#/reset-password?token={}<br>
 <br>
-URL is expired within 24 hours<br><br>
+URL is expired within 24 hours<br>
 <br>
+<br>
+-----<br>
 SDS data conversion is simple with just two steps:<br>
 1. Log in at {}/#/login<br>
 2. Upload the SDS you want to convert (free plan has a limit of 10 uploads)<br>
@@ -302,10 +305,14 @@ SDS data conversion is simple with just two steps:<br>
 For detailed instructions on how to use Chemican, please refer to the following link:<br>
 https://support.chemican.com/hc/ja<br>
 <br>
-Please note that Chemican scans the data with AI, but our expert staff performs a final verification. Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.<br>
+Please note that Chemican scans the data with AI, but our expert staff performs a final verification.<br>
+Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.<br>
 <br>
-We can also provide a detailed explanation of Chemican online. Please select a convenient time from the scheduling tool below:<br>
+We can also provide a detailed explanation of Chemican online.<br>
+Please select a convenient time from the scheduling tool below:<br>
+<br>
 https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+<br>
 Thank you very much.<br>
 <br>
 This email was sent to customers using Chemican.<br>
@@ -316,6 +323,7 @@ If you have any questions, please contact us at the support link below:<br>
 ===================================<br>
 Chemican Inc.<br>
 3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
+<br>
 Company website: https://chemican.com/corporate<br>
 Chemican website: https://chemican.com<br>
 Support contact: https://support.chemican.com/hc/ja/requests/new<br>
