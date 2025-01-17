@@ -338,7 +338,7 @@ def reset_user_password(
 
         send_email(
             toList=[user.email],
-            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
+            subject=Translator.t('messages.password_reset_request').format(user.last_name),
             mime_type="html",
             content=Translator.t('messages.password_reset_email').format(user.last_name, settings.ORIGIN_URL, password_reset_token, settings.ORIGIN_URL)
         )
