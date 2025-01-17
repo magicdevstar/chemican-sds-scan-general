@@ -42,7 +42,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('manufacturerName')"
             >
-              製造者:
+              {{ $t(sharedMessages.manufacturers) }}:
               {{ currentFilterParams.manufacturerName }}
             </v-chip>
             <v-chip

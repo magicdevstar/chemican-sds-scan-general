@@ -53,6 +53,7 @@ const m = defineMessages({
   invalidSpaces:
     '有効でないスペースが含まれています。手入力で再度入力してください。',
   numbersAndDecimalsOnly: '半角数字(小数を含む)のみ使用可能です',
+  notLongerThan: '{length}文字以内で入力してください',
 });
 
 export const required = (
@@ -63,7 +64,7 @@ export const required = (
 };
 export const requiredSelection = (
   value: Array<string | number | boolean | undefined>
-): boolean | string => value.length > 0 || '必須';
+): boolean | string => value.length > 0 || $t(m.required);
 
 export const isRightEmailAddress = (value: string): boolean | string =>
   !!value.match(patternEmailAddress) || $t(m.invalidEmail);
@@ -198,5 +199,7 @@ export const isValidLength =
   (length: number) =>
   (value: string): boolean | string => {
     const count = countString(value);
-    return count <= length || `${length}文字以内で入力してください`;
+    return (
+      count <= length || $t(m.notLongerThan, 1, { length: length.toString() })
+    );
   };

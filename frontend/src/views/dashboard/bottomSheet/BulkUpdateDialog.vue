@@ -28,7 +28,9 @@
                         class="mb-4"
                         :label="$t(sharedMessages.department)"
                         :placeholder="$t(m.enterDepartment)"
-                        text-field-placeholder="$t(sharedMessages.searchDepartment)"
+                        :text-field-placeholder="
+                          $t(sharedMessages.searchDepartment)
+                        "
                         is-disabled-depending-role
                         :select-list="
                           convertAnyListToSelectList(

@@ -248,12 +248,14 @@
             width="500"
           >
             <template #activator="{ on, attrs }">
-              <v-btn class="mr-5" v-bind="attrs" v-on="on">一括タグ編集</v-btn>
+              <v-btn class="mr-5" v-bind="attrs" v-on="on">
+                {{ $t(m.bulkTagEdit) }}
+              </v-btn>
             </template>
             <v-card>
-              <v-card-title class="text-h5 grey lighten-2"
-                >選択中のSDSに一括でタグをつける</v-card-title
-              >
+              <v-card-title class="text-h5 grey lighten-2">{{
+                $t(m.bulkTagEditTitle)
+              }}</v-card-title>
               <v-text-field
                 v-model="searchTagKeyword"
                 prepend-inner-icon="mdi-magnify"
@@ -289,7 +291,7 @@
                   text
                   @click="isShowFilesTagOperationDialog = false"
                 >
-                  キャンセル
+                  {{ $t(sharedMessages.cancel) }}
                 </v-btn>
                 <v-btn
                   color="primary"
@@ -297,25 +299,34 @@
                   text
                   @click="updateSelectedFilesTags"
                 >
-                  実行する
+                  {{ $t(sharedMessages.execute) }}
                 </v-btn>
               </v-card-actions>
             </v-card>
           </v-dialog>
-          <span class="white--text mr-5 text-body-2"
-            >このページ内の<b>{{ checkedFileNames.length }}件</b
-            >{{
-              files.length === checkedFileNames.length ? 'のすべて' : ''
-            }}が選択されています。</span
-          >
+          <span class="white--text mr-5 text-body-2">
+            <i18n
+              :path="m.filesSelectedAll"
+              v-if="checkedFileNames.length === files.length"
+            >
+              <b>{{
+                $t(m.counter, { count: checkedFileNames.length.toString() })
+              }}</b>
+            </i18n>
+            <i18n v-else :path="m.filesSelectedSome">
+              <b>{{
+                $t(m.counter, { count: checkedFileNames.length.toString() })
+              }}</b>
+            </i18n>
+          </span>
           <v-btn
             :disabled="files.length === checkedFileNames.length"
             color="secondary"
             style="color: #057857"
             @click="isCheckedAllFiles = true"
-            ><b>{{ `${files.length}件` }}</b
-            >すべて選択</v-btn
           >
+            {{ $t(m.selectAllFiles, { count: files.length }) }}
+          </v-btn>
         </div>
       </BaseBottomSheet>
     </div>
@@ -324,7 +335,7 @@
 
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
-import { i18n } from '@/plugins/vue-i18n';
+import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_FILE_SIZE } from '@/lib/constant';
@@ -367,7 +378,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 pdfjsLib.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
-const $t = i18n.t.bind(i18n);
+const $t = i18nModule.t.bind(i18nModule);
 
 const m = defineMessages({
   sdsUploadNotice: 'SDS登録時の注意事項',
@@ -399,6 +410,12 @@ const m = defineMessages({
   fileCountLimitNotice: 'アップロードできるファイル数の上限は50件までです。',
   uploadAccepted: 'アップロードを受け付けました',
   subjectIsPasswordProtected: '{subject} はパスワードで保護されています。',
+  bulkTagEdit: '一括タグ編集',
+  bulkTagEditTitle: '選択中のSDSに一括でタグをつける',
+  counter: '{count}件',
+  filesSelectedAll: 'このページ内の{0}のすべてが選択されています。',
+  filesSelectedSome: 'このページ内の{0}が選択されています。',
+  selectAllFiles: '{count}のすべて選択',
 });
 
 const { companyDepartments, getCompanyDepartments, ownDepartments } =

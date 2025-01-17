@@ -277,6 +277,26 @@ const m = defineMessages({
   here: 'こちら',
   next: '次へ進む',
   sendToChemican: 'ケミカンへ依頼を送信する',
+  selectLawsAndRegulations: '対象法令 / 細則の選択',
+  createChecklist: 'チェックリストを作成',
+  confirmChecklist: 'チェックリスト内容の確認',
+  requestToChemican: 'ケミカンに依頼',
+  confirmRequest: '依頼内容の確認',
+  containsRequlatedBy: '{shortLaws}の規制対象物質を含む可能性のあるSDS',
+  listSummary: '{longLaws}の規制対象物質を含む可能性のあるSDS',
+  applicableLaws: '該当法令： {fullLaws}',
+  targetRegulations: '対象規則： {shortRegulations}',
+  extractionConditionHeader: '抽出条件：以下{conditionType}該当するSDSを抽出',
+  conditionSection15:
+    '{index}. SDS15章（適用法令）に、{shortLaws}に該当すると考えられる内容の記載があるSDS',
+  conditionSection3Cas:
+    '{index}. SDS3章（組成及び成分情報）に、{shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS',
+  conditionSection3Material:
+    '{index}. SDS3章（組成及び成分情報）に、{shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS',
+  notes: '注意事項：',
+  source:
+    '出典： NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）',
+  comma: '、',
 });
 
 const props = defineProps<{
@@ -334,13 +354,13 @@ const dialogTitle = computed(() => {
       return $t(sharedMessages.createFromLaws);
     }
     if (current.value.step === 2) {
-      return '対象法令 / 細則の選択';
+      return $t(m.selectLawsAndRegulations);
     }
     if (current.value.step === 3) {
-      return 'チェックリストを作成';
+      return $t(m.createChecklist);
     }
     if (current.value.step === 4) {
-      return 'チェックリスト内容の確認';
+      return $t(m.confirmChecklist);
     }
   }
 
@@ -349,10 +369,10 @@ const dialogTitle = computed(() => {
   }
   if (current.value.mode === 'byRequests') {
     if (current.value.step === 2) {
-      return 'ケミカンに依頼';
+      return $t(m.requestToChemican);
     }
     if (current.value.step === 3) {
-      return '依頼内容の確認';
+      return $t(m.confirmRequest);
     }
   }
   return '';
@@ -475,8 +495,8 @@ const generateLawsAndRegulationsTitle = () => {
       const lawId = lawRegulationId.split('-')[0];
       return getLawText(lawId, 'short');
     })
-    .join('、');
-  return `${shortLaws}の規制対象物質を含む可能性のあるSDS`.trim();
+    .join($t(m.comma));
+  return $t(m.containsRequlatedBy, { shortLaws: shortLaws.trim() });
 };
 
 const generateLawsAndRegulationsDescription = () => {
@@ -484,6 +504,8 @@ const generateLawsAndRegulationsDescription = () => {
     form.value.byLawsAndRegulations;
   const lawSet: Set<string> = new Set();
   const regulationSet: Set<string> = new Set();
+  const comma = $t(m.comma);
+
   lawRegulationIds.forEach((lawRegulationId) => {
     const [lawId, regulationId] = lawRegulationId.split('-');
     lawSet.add(lawId);
@@ -494,49 +516,49 @@ const generateLawsAndRegulationsDescription = () => {
 
   const shortLaws = Array.from(lawSet)
     .map((lawId) => getLawText(lawId, 'short'))
-    .join('、');
+    .join(comma);
   const longLaws = Array.from(lawSet)
     .map((lawId) => getLawText(lawId, 'long'))
-    .join('、');
+    .join(comma);
   const fullLaws = Array.from(lawSet)
     .map((lawId) => getLawText(lawId, 'full'))
-    .join('、');
+    .join(comma);
   const shortRegulations = Array.from(regulationSet)
     .map((regulationId) => getRegulationText(regulationId))
-    .join('、');
+    .join(comma);
 
   let extractionConditions: string[] = [];
   let conditionIndex = 1;
 
   if (extractionTargets.includes('section15')) {
     extractionConditions.push(
-      `${conditionIndex}. SDS15章（適用法令）に、${shortLaws}に該当すると考えられる内容の記載があるSDS`
+      $t(m.conditionSection15, { index: conditionIndex, shortLaws })
     );
     conditionIndex++;
   }
   if (extractionTargets.includes('section3Cas')) {
     extractionConditions.push(
-      `${conditionIndex}. SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS`
+      $t(m.conditionSection3Cas, { index: conditionIndex, shortLaws })
     );
     conditionIndex++;
   }
   if (extractionTargets.includes('section3Material')) {
     extractionConditions.push(
-      `${conditionIndex}. SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS`
+      $t(m.conditionSection3Material, { index: conditionIndex, shortLaws })
     );
     conditionIndex++;
   }
 
   return `
-リスト概要： ${longLaws}の規制対象物質を含む可能性のあるSDS
-該当法令： ${fullLaws}
-対象規則： ${shortRegulations}
-抽出条件：以下${
-    extractionConditions.length > 1 ? 'いずれかに' : 'に'
-  }該当するSDSを抽出
+${$t(m.listSummary, { longLaws })}
+${$t(m.applicableLaws, { fullLaws })}
+${$t(m.targetRegulations, { shortRegulations })}
+${$t(m.extractionConditionHeader, {
+  conditionType: extractionConditions.length > 1 ? 'いずれかに' : 'に',
+})}
 ${extractionConditions.join('\n')}
-注意事項：
-出典： NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）
+${$t(m.notes)}
+${$t(m.source)}
  `.trim();
 };
 </script>

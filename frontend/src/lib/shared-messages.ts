@@ -131,6 +131,8 @@ export default defineMessages({
   password: 'パスワード',
   passwordConfirmation: 'パスワード(確認用)',
   passwordMismatch: 'パスワードが一致しません',
+  passwordReset: 'パスワードの再発行',
+  passwordResetAction: 'パスワードを再発行',
   pdfDisplay: 'PDFの表示',
   pdfName: 'PDF名',
   pdfUploadDate: 'PDFアップロード日',

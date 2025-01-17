@@ -16,7 +16,7 @@
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2 mb-2"
-                  :text="$t(m.reissuePassword)"
+                  :text="$t(sharedMessages.passwordResetAction)"
                   :disabled="!isValidForm"
                   :is-loading="isLoading"
                   @click="submit"
@@ -33,6 +33,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 import { store } from '@/store/index';
 import { dispatchPasswordRecovery } from '@/store/main/actionsMain';
@@ -42,7 +43,6 @@ import PasswordRecoveryForm from '@/views/pages/passwordRecovery/PasswordRecover
 
 const m = defineMessages({
   passwordRecoveryTitle: 'パスワード再発行',
-  reissuePassword: 'パスワードを再発行',
 });
 
 const isValidForm = ref<boolean>(false);

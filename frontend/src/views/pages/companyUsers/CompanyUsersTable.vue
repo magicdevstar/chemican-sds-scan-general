@@ -75,8 +75,8 @@
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
             <span v-if="user.tfa_phone_number" class="text-active d-flex"
-              ><v-icon start>mdi-check</v-icon>設定済み</span
-            ><span v-else class="text-inactive">未設定</span>
+              ><v-icon start>mdi-check</v-icon>{{ $t(m.set) }}</span
+            ><span v-else class="text-inactive">{{ $t(m.notSet) }}</span>
           </td>
 
           <!-- Action buttons overlay (absolutely positioned) -->
@@ -108,14 +108,14 @@
                   class="action-btn green-btn"
                   @click.stop="showUserUpdateDialog(user)"
                 >
-                  ユーザー情報の編集
+                  {{ $t(m.editingUserInfo) }}
                 </button>
                 <button
                   v-if="hasPermission(P.USER_EDIT)"
                   class="action-btn white-btn"
                   @click.stop="showPasswordResetDialog(user)"
                 >
-                  パスワードの再発行
+                  {{ $t(sharedMessages.passwordReset) }}
                 </button>
                 <button
                   v-if="
@@ -124,7 +124,7 @@
                   class="action-btn red-btn"
                   @click.stop="showDeleteDialog(user)"
                 >
-                  ユーザーの削除
+                  {{ $t(m.deleteUserAction) }}
                 </button>
               </template>
             </div>
@@ -184,6 +184,10 @@ const m = defineMessages({
   activationNeeded: 'アカウント登録完了が必要です',
   resendActivationEmail: 'このユーザーにアカウント登録完了メールを再送信する',
   deleteUser: 'このユーザーを削除',
+  editingUserInfo: 'ユーザー情報の編集',
+  deleteUserAction: 'ユーザーの削除',
+  set: '設定済み',
+  notSet: '未設定',
 });
 
 defineProps<{
