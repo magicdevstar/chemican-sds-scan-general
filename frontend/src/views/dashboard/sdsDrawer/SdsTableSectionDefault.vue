@@ -321,7 +321,7 @@
           </td>
         </tr>
         <tr v-if="canExportCreateSimpleCountV3 > 0">
-          <td class="content-item-title col-4">{{ $t(m.createSimpleV3) }}</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.4</td>
           <td>
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
@@ -337,11 +337,11 @@
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4">{{ $t(m.createSimpleV3) }}</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.4</td>
           <td>{{ $t(m.noFilesCanBeGenerated) }}</td>
         </tr>
         <tr v-if="canExportCreateSimpleCount > 0">
-          <td class="content-item-title col-4">{{ $t(m.createSimpleV2) }}</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v2.5.1</td>
           <td>
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
@@ -353,7 +353,7 @@
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4">{{ $t(m.createSimpleV2) }}</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v2.5.1</td>
           <td>{{ $t(m.noFilesCanBeGenerated) }}</td>
         </tr>
         <tr>
@@ -458,8 +458,6 @@ const m = defineMessages({
   noTags: 'タグはありません。',
   commentFromChemican: 'ケミカンからのコメント',
   remarks: '備考',
-  createSimpleV3: 'CREATE SIMPLE v3.0.3',
-  createSimpleV2: 'CREATE SIMPLE v2.5.1',
   filesCanBeGenerated: '{count}件ファイルを生成できます',
   noFilesCanBeGenerated: 'ファイルを生成できる対象がありません',
   noEditBelow: '(以下の情報は編集できません)',

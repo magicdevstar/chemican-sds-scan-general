@@ -98,6 +98,9 @@ export const useDynamicListComposable = () => {
     regulationId: string | number,
     isShortName = true
   ) => {
+    if (regulationId === 'all') {
+      return '全て';
+    }
     const id =
       typeof regulationId === 'string'
         ? Number.parseInt(regulationId, 10)

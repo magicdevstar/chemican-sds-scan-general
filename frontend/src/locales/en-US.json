@@ -455,8 +455,6 @@
   "views.dashboard.sdsDrawer.SdsTableSection9FlashPoint.flashPoint": "Flash Point",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.analysisCompletionDate": "Analysis Completion Date",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.commentFromChemican": "Comment from Chemican",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.createSimpleV2": "CREATE SIMPLE v2.5.1",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.createSimpleV3": "CREATE SIMPLE v3.0.3",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.filesCanBeGenerated": "{count} files can be generated",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.lastUpdatedAt": "Last Updated At",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.noDepartment": "No department available.",

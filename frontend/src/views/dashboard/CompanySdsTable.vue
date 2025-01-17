@@ -250,10 +250,10 @@
                   @click.stop="exportCreateSimpleV3(item.uuid)"
                   >mdi-file-check-outline</v-icon
                 >
-                <span>v3.0.3</span>
+                <span>v3.0.4</span>
               </template>
               <span
-                >{{ $t(m.exportSimple) }} v3.0.3{{
+                >{{ $t(m.exportSimple) }} v3.0.4{{
                   !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
                     ? $t(m.noPermission)
                     : ''
@@ -267,10 +267,10 @@
                 <v-icon class="mr-3 disabled-icon" v-bind="attrs" v-on="on"
                   >mdi-file-check-outline</v-icon
                 >
-                <span>v3.0.3</span>
+                <span>v3.0.4</span>
               </template>
               <span
-                >{{ $t(m.exportSimple) }} v3.0.3：
+                >{{ $t(m.exportSimple) }} v3.0.4：
                 {{ $t(m.noTargetComponents) }}</span
               >
             </v-tooltip>

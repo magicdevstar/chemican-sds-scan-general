@@ -455,8 +455,6 @@
   "views.dashboard.sdsDrawer.SdsTableSection9FlashPoint.flashPoint": "引火点",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.analysisCompletionDate": "分析完了日時",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.commentFromChemican": "ケミカンからのコメント",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.createSimpleV2": "CREATE SIMPLE v2.5.1",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.createSimpleV3": "CREATE SIMPLE v3.0.3",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.filesCanBeGenerated": "{count}件ファイルを生成できます",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.lastUpdatedAt": "最終更新日時",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.noDepartment": "部署はありません。",
