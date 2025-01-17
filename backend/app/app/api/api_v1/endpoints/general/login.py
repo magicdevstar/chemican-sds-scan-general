@@ -7,6 +7,7 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
                                    LIMITED_LOGIN_WEEKS)
+from app.constant.enum import BlockType
 from app.constant.regex import NOT_FREE_DOMAIN_EMAIL
 from app.core import security
 from app.core.config import settings
@@ -74,6 +75,10 @@ def login_access_token(
                 "tfa_phone_number": user.tfa_phone_number,
                 "tfa_token": tfa_token,
             }
+
+        if user.blocked is not None:
+            if user.blocked.block_type == BlockType.FORCE_LOGOUT:
+                crud.blocked_user.delete_by_user_id(db, user_id=user.uuid)
 
         db.commit()
 
