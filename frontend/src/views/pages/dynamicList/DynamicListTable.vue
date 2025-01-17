@@ -412,9 +412,10 @@ const pageSelectItems = computed((): Array<FormItem> => {
     (i) => {
       return {
         value: i + 1,
-        text: `${i + 1} / ${Math.ceil(
-          props.total / props.itemsPerPage
-        )} (全${props.total.toLocaleString()}件中)`,
+        text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)} (${$t(
+          sharedMessages.totalItems,
+          { total: props.total.toLocaleString() }
+        )})`,
       };
     }
   );

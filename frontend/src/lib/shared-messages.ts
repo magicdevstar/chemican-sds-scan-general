@@ -174,6 +174,7 @@ export default defineMessages({
   targetLawRegulation: '対象法令 / 細則',
   targetSDS: '対象SDS',
   termsOfService: '利用規約',
+  totalItems: '全{total}件',
   unNumber: 'UN番号',
   unit: '単位',
   unlimited: '上限なし',

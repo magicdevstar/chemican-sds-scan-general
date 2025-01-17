@@ -356,7 +356,6 @@ const m = defineMessages({
   noPermission: 'する権限がありません',
   noTargetComponents: 'ファイルを生成できる対象成分がありません',
   fiveYearsPassed: '5年以上経過しています',
-  totalItems: '全{total}件',
 });
 
 const props = defineProps({
@@ -640,7 +639,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
       return {
         value: i + 1,
         text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)} (${$t(
-          m.totalItems,
+          sharedMessages.totalItems,
           { total: props.total.toLocaleString() }
         )})`,
       };
