@@ -22,7 +22,7 @@
           :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
           @click="isSuspendDialogVisible = true"
         >
-          {{ $t(sharedMessages.updateSuspended) }}
+          {{ $t(sharedMessages.statusUpdateSuspended) }}
         </v-btn>
       </div>
     </BaseBottomSheet>

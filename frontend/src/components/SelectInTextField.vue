@@ -28,7 +28,10 @@
             hide-details
             class="mr-2 ml-2"
             dense
-            :placeholder="props.textFieldPlaceholder || $t(m.searchPlaceholder)"
+            :placeholder="
+              props.textFieldPlaceholder ||
+              $t(m.searchPlaceholder, { label: $t(props.label) })
+            "
           />
         </template>
       </v-select>

@@ -149,17 +149,17 @@
             <div>{{ formatToDate(item.updated_at) }}</div>
             <div>
               <v-chip v-if="!item.is_query_ready" class="chip" outlined small>{{
-                $t(m.creating)
+                $t(sharedMessages.statusInPreparation)
               }}</v-chip>
               <v-chip
                 v-else-if="item.suspended_at !== null"
                 class="chip"
                 color="error"
                 small
-                >{{ $t(sharedMessages.updateSuspended) }}</v-chip
+                >{{ $t(sharedMessages.statusUpdateSuspended) }}</v-chip
               >
               <v-chip v-else color="primary" class="chip" small>{{
-                $t(m.created)
+                $t(sharedMessages.statusCreated)
               }}</v-chip>
             </div>
           </td>
@@ -212,8 +212,6 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   newLabel: 'NEW',
-  creating: '作成中',
-  created: '作成済み',
 });
 
 export interface DynamicList {

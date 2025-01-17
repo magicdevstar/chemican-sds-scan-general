@@ -120,7 +120,12 @@
                 class="mr-2"
                 @click:close="removeArrayFilterItem('status', status)"
               >
-                {{ status }}
+                {{
+                  $t(
+                    statusOptions.find((option) => option.value === status)
+                      .title
+                  )
+                }}
               </v-chip>
             </div>
 
@@ -348,7 +353,10 @@
                   :current-filtered-items="
                     filterCriteriaTemp.status.map((state) => ({
                       value: state,
-                      title: state,
+                      title: $t(
+                        statusOptions.find((option) => option.value === state)
+                          .title
+                      ),
                     }))
                   "
                   @handleInput="filterCriteriaTemp.status = $event"
@@ -410,8 +418,10 @@ import sharedMessages from '@/lib/shared-messages';
 import SelectInTextField from '@/components/SelectInTextField.vue';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
+import { i18n } from '@/plugins/vue-i18n';
 
 const locale = computed(() => readUserLocale(store));
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   searchStatus: 'ステータスを検索',
@@ -457,14 +467,14 @@ const filterCriteriaTemp = ref({
 });
 
 const statusOptions = [
-  { value: '作成中', title: '作成中' },
-  { value: '更新中止', title: '更新中止' },
-  { value: '作成済み', title: '作成済み' },
+  { value: '作成中', title: $t(sharedMessages.statusInPreparation) },
+  { value: '更新中止', title: $t(sharedMessages.statusUpdateSuspended) },
+  { value: '作成済み', title: $t(sharedMessages.statusCreated) },
 ];
 
 const filteredCreatorOptions = computed(() => {
   return props.dynamicLists.map((list) => ({
-    title: getFullName(list.created_user, 'ケミカン運営'),
+    title: getFullName(list.created_user, $t(sharedMessages.defaultUser)),
     value: getFullName(list.created_user),
   }));
 });
