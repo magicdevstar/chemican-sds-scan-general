@@ -336,12 +336,6 @@ def reset_user_password(
                 days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
 
-        email_content = generate_password_reset_email_content(
-            user_name=user.last_name,
-            reset_token=password_reset_token,
-            origin_url=settings.ORIGIN_URL,
-        )
-
         send_email(
             toList=[user.email],
             subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
