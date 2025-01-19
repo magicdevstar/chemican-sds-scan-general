@@ -35,6 +35,16 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">アップロードユーザー</td>
+          <td>
+            <div>
+              {{ uploadUser?.last_name }}
+              {{ uploadUser?.middle_name }}
+              {{ uploadUser?.first_name }}
+            </div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">最終更新日時</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -404,6 +414,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import { User } from '@/interfaces/model/general/user';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
@@ -443,6 +454,10 @@ const props = defineProps({
   },
   lastUpdatedAt: {
     type: String,
+    default: null,
+  },
+  uploadUser: {
+    type: Object as PropType<User | null>,
     default: null,
   },
   lastCrossCheckEndedAt: {

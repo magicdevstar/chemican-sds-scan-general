@@ -145,6 +145,7 @@
                       :name="name"
                       :created-at="createdAt"
                       :last-updated-at="lastUpdatedAt"
+                      :upload-user="uploadUser"
                       :supplier-confirmed-at="supplierConfirmedAt"
                       :assessed-at="assessedAt"
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
@@ -681,6 +682,7 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
+import { User } from '@/interfaces/model/general/user';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
@@ -781,6 +783,10 @@ const props = defineProps({
   updatedAt: {
     type: String,
     required: true,
+  },
+  uploadUser: {
+    type: Object as PropType<User | null>,
+    default: null,
   },
   supplierConfirmedAt: {
     type: String as PropType<string | null>,
