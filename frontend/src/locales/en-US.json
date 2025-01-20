@@ -599,6 +599,7 @@
   "views.pages.companyWhiteListIps.CompanyWhitelistIpsPage.whitelistIpNotice": "Notes on Whitelist IP Registration",
   "views.pages.companyWhiteListIps.CompanyWhitelistIpsTable.actions": "Action",
   "views.pages.companyWhiteListIps.CompanyWhitelistIpsTable.confirmDeleteIpAddress": "Delete this IP address?",
+  "views.pages.companyWhiteListIps.CompanyWhitelistIpsTable.ipAddressToDelete": "The IP address to delete is {deleteTarget}",
   "views.pages.dynamicList.CheckListFilterPanel.searchCreator": "Search by Creator",
   "views.pages.dynamicList.CheckListFilterPanel.searchStatus": "Search by Status",
   "views.pages.dynamicList.CreateByLawsAndRegulationsForm.clickToCreateChecklist": "Click 'Execute' to create a checklist with the following items.",

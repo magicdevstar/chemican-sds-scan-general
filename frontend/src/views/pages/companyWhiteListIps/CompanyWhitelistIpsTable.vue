@@ -49,7 +49,9 @@
         <v-card-text>{{
           $t(sharedMessages.operationIrreversible)
         }}</v-card-text>
-        <v-card-text> 削除するIPアドレスは {{ deleteTarget }} です</v-card-text>
+        <v-card-text>{{
+          $t(m.ipAddressToDelete, { deleteTarget })
+        }}</v-card-text>
 
         <v-divider></v-divider>
 
@@ -76,6 +78,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   confirmDeleteIpAddress: 'IPアドレスを削除しますか？',
+  ipAddressToDelete: '削除するIPアドレスは {deleteTarget} です',
   actions: 'アクション',
 });
 

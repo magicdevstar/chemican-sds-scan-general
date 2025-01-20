@@ -599,6 +599,7 @@
   "views.pages.companyWhiteListIps.CompanyWhitelistIpsPage.whitelistIpNotice": "ホワイトリストIPアドレス登録時の注意事項",
   "views.pages.companyWhiteListIps.CompanyWhitelistIpsTable.actions": "アクション",
   "views.pages.companyWhiteListIps.CompanyWhitelistIpsTable.confirmDeleteIpAddress": "IPアドレスを削除しますか？",
+  "views.pages.companyWhiteListIps.CompanyWhitelistIpsTable.ipAddressToDelete": "削除するIPアドレスは {deleteTarget} です",
   "views.pages.dynamicList.CheckListFilterPanel.searchCreator": "作成者を検索",
   "views.pages.dynamicList.CheckListFilterPanel.searchStatus": "ステータスを検索",
   "views.pages.dynamicList.CreateByLawsAndRegulationsForm.clickToCreateChecklist": "「実行する」をクリックすると、以下の項目でチェックリストを作成します。",
