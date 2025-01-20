@@ -42,7 +42,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8JSOHCategoryConcentrationList.find(
+            getSection8JSOHCategoryConcentrationList().find(
               (x) => x.value === item.category_concentration_id
             )?.text
           }}
@@ -53,7 +53,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8JSOHCategoryDustList.find(
+            getSection8JSOHCategoryDustList().find(
               (x) => x.value === item.category_dust_id
             )?.text
           }}
@@ -64,7 +64,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8JSOHCategoryDustRespirableList.find(
+            getSection8JSOHCategoryDustRespirableList().find(
               (x) => x.value === item.category_dust_respirable_id
             )?.text
           }}
@@ -329,9 +329,9 @@ import { SdsProduct, SdsSection8JSOH } from '@/interfaces/model/general/sds';
 import { NewSdsSection8JSOH } from '@/lib/constructor/model/general/sds';
 import SdsSection8JSOHForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8JSOHForm.vue';
 import {
-  section8JSOHCategoryConcentrationList,
-  section8JSOHCategoryDustList,
-  section8JSOHCategoryDustRespirableList,
+  getSection8JSOHCategoryConcentrationList,
+  getSection8JSOHCategoryDustList,
+  getSection8JSOHCategoryDustRespirableList,
 } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';

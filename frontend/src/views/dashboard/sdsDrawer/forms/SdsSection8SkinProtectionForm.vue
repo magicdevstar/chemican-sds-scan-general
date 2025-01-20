@@ -1,7 +1,7 @@
 <template>
   <v-form ref="form" :value="isValid" @input="updateIsValid">
     <v-combobox
-      :items="skinProtectionList"
+      :items="getSkinProtectionList()"
       :value="skinProtection"
       :rules="[hasNoNullText, required]"
       :readonly="!isEditing"
@@ -16,13 +16,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 
-import { skinProtectionList } from '@/lib/formItem';
+import { getSkinProtectionList } from '@/lib/formItem';
 import { required, hasNoNullText } from '@/lib/rule';
 import { FormItem } from '@/interfaces/lib/model';
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
 
-defineProps({
+const props = defineProps({
   skinProtection: {
     type: String,
     required: true,
@@ -61,6 +61,11 @@ const updateSkinProtection = (e: string | FormItem) => {
   }
   emits('update:skinProtection', data);
 };
+
+console.log({
+  skinProtectionList: getSkinProtectionList(),
+  skinProtection: props.skinProtection,
+});
 
 onMounted((): void => {
   if (form.value) {

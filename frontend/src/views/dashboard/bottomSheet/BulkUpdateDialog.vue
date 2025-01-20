@@ -21,13 +21,17 @@
                   <p class="mb-0 preline">
                     {{ $t(m.addInstructions) }}
                   </p>
-                  <p class="mb-4">{{ $t(sharedMessages.departmentInfo) }}</p>
+                  <p class="mb-4">
+                    <i18n :path="sharedMessages.departmentInfo"
+                      ><template #br><br /></template
+                    ></i18n>
+                  </p>
                   <v-row>
                     <v-col cols="12">
                       <SelectInTextField
                         class="mb-4"
                         :label="$t(sharedMessages.department)"
-                        :placeholder="$t(m.enterDepartment)"
+                        :placeholder="$t(sharedMessages.selectPlease)"
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)
                         "
@@ -99,7 +103,11 @@
                   <p class="mb-0 preline">
                     {{ $t(m.deleteInstructions) }}
                   </p>
-                  <p class="mb-4">{{ $t(sharedMessages.departmentInfo) }}</p>
+                  <p class="mb-4">
+                    <i18n :path="sharedMessages.departmentInfo"
+                      ><template #br><br /></template
+                    ></i18n>
+                  </p>
                   <v-row>
                     <v-col cols="12">
                       <p class="font-weight-bold mb-2">
@@ -241,13 +249,12 @@ import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
 import { defineMessages } from '@/lib/i18n';
-import { i18n } from '@/plugins/vue-i18n';
+import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
-const $t = i18n.t.bind(i18n);
+const $t = i18nModule.t.bind(i18nModule);
 
 const m = defineMessages({
-  enterDepartment: '部署を入力...',
   addConfirmationTitle: '選択した項目を一括追加しますか？',
   addInstructions:
     '追加したい項目を入力し、「追加する」ボタンを押してください。',

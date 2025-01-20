@@ -178,7 +178,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_LIMIT } from '@/lib/constant';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
 import router from '@/router';
@@ -231,6 +231,8 @@ import { readUserLocale } from '@/store/main/getters';
 const locale = computed(() => readUserLocale(store));
 
 const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
 
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',

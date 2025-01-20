@@ -61,10 +61,11 @@
                 <li>{{ $t(m.multiplePdfNotice) }}</li>
               </ul>
               <div class="text-h5 text-left my-5">
-                {{ $t(m.detailGuide) }}
-                <a :href="helpPageUrl" target="_blank">{{
-                  $t(sharedMessages.usageGuide)
-                }}</a>
+                <i18n :path="m.detailGuide">
+                  <a :href="helpPageUrl" target="_blank">{{
+                    $t(sharedMessages.usageGuide)
+                  }}</a>
+                </i18n>
               </div>
             </v-card-text>
           </v-card>
@@ -306,16 +307,20 @@
           </v-dialog>
           <span class="white--text mr-5 text-body-2">
             <i18n
-              :path="m.filesSelectedAll"
               v-if="checkedFileNames.length === files.length"
+              :path="m.filesSelectedAll"
             >
               <b>{{
-                $t(m.counter, { count: checkedFileNames.length.toString() })
+                $t(sharedMessages.documentCounter, {
+                  count: checkedFileNames.length.toString(),
+                })
               }}</b>
             </i18n>
             <i18n v-else :path="m.filesSelectedSome">
               <b>{{
-                $t(m.counter, { count: checkedFileNames.length.toString() })
+                $t(sharedMessages.documentCounter, {
+                  count: checkedFileNames.length.toString(),
+                })
               }}</b>
             </i18n>
           </span>
@@ -325,7 +330,13 @@
             style="color: #057857"
             @click="isCheckedAllFiles = true"
           >
-            {{ $t(m.selectAllFiles, { count: files.length }) }}
+            <i18n :path="m.selectAllFiles">
+              <b>{{
+                $t(sharedMessages.documentCounter, {
+                  count: files.length.toString(),
+                })
+              }}</b>
+            </i18n>
           </v-btn>
         </div>
       </BaseBottomSheet>
@@ -339,7 +350,10 @@ import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_FILE_SIZE } from '@/lib/constant';
-import { convertAnyListToSelectList, pdfDisplayOptions } from '@/lib/formItem';
+import {
+  convertAnyListToSelectList,
+  getPdfDisplayOptions,
+} from '@/lib/formItem';
 import { SYMBOL_REGEX, patternExtractFileExtension } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
@@ -379,6 +393,7 @@ import sharedMessages from '@/lib/shared-messages';
 pdfjsLib.GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
 const $t = i18nModule.t.bind(i18nModule);
+const pdfDisplayOptions = getPdfDisplayOptions();
 
 const m = defineMessages({
   sdsUploadNotice: 'SDS登録時の注意事項',
@@ -389,7 +404,7 @@ const m = defineMessages({
   passwordProtectedNotice:
     'パスワードで保護されたPDFファイルは解析することができません。パスワード保護を解除した上でアップロードしてください。',
   multiplePdfNotice: 'PDFは複数件まとめて(上限50件まで)アップロードできます。',
-  detailGuide: '詳細は',
+  detailGuide: '詳細は{0}をご確認ください。',
   uploadPdf: 'PDFをアップロード',
   multiplePdfUploadNotice: 'PDFは複数件まとめてアップロードできます。',
   dragDropHere: 'ここにドラッグ&ドロップ',
@@ -412,10 +427,9 @@ const m = defineMessages({
   subjectIsPasswordProtected: '{subject} はパスワードで保護されています。',
   bulkTagEdit: '一括タグ編集',
   bulkTagEditTitle: '選択中のSDSに一括でタグをつける',
-  counter: '{count}件',
   filesSelectedAll: 'このページ内の{0}のすべてが選択されています。',
   filesSelectedSome: 'このページ内の{0}が選択されています。',
-  selectAllFiles: '{count}のすべて選択',
+  selectAllFiles: '{0}すべて選択',
 });
 
 const { companyDepartments, getCompanyDepartments, ownDepartments } =

@@ -11,7 +11,7 @@
           <v-select
             :rules="[required]"
             :readonly="!isEditing"
-            :items="temparatureUnitList"
+            :items="getTemperatureUnitList()"
             :value="unitId"
             outlined
             :label="$t(sharedMessages.unit)"
@@ -33,7 +33,7 @@
             :readonly="!isEditing"
             :value="flashPointInequalitySign"
             :rules="[required]"
-            :items="section9InequalityList"
+            :items="getSection9InequalityList()"
             name="section9InequalityList"
             :label="$t(m.flashPointInequalitySign)"
             outlined
@@ -54,7 +54,7 @@
             type="text"
             width="100px"
             :suffix="
-              TemparatureUnitId.fromId(unitId).text +
+              TemperatureUnitId.fromId(unitId).text +
               inequalityMin(flashPointInequalitySign)
             "
             @input="updateFlashPointMin"
@@ -71,7 +71,7 @@
             type="text"
             width="100px"
             :suffix="
-              TemparatureUnitId.fromId(unitId).text +
+              TemperatureUnitId.fromId(unitId).text +
               inequalityMax(flashPointInequalitySign)
             "
             @input="updateFlashPointMax"
@@ -85,9 +85,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
-import { temparatureUnitList, section9InequalityList } from '@/lib/formItem';
+import {
+  getTemperatureUnitList,
+  getSection9InequalityList,
+} from '@/lib/formItem';
 import { isFloat, required } from '@/lib/rule';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 

@@ -237,7 +237,6 @@
           <v-row>
             <v-col cols="3">
               <SelectStatus
-                :label="statusSelectLabel"
                 :select-list="statusOptions"
                 :select-value="formFilterParams.statusGroupId"
                 :current-filtered-status="currentFilterStatus"
@@ -247,7 +246,7 @@
             </v-col>
             <v-col cols="3">
               <SelectInTextField
-                :label="userSelectLabel"
+                :label="$t(sharedMessages.uploadUser)"
                 :select-list="userOptions"
                 :select-value="formFilterParams.uploadUsers"
                 :current-filtered-items="currentFilteredUsers"
@@ -257,14 +256,13 @@
             </v-col>
             <v-col cols="3">
               <SelectTags
-                :label="tagSelectLabel"
                 :selected-tag-ids="props.formFilterParams.tagIds"
                 @updateTags="handleChangeInput('tagIds', $event)"
               />
             </v-col>
             <v-col cols="3">
               <SelectInTextField
-                :label="departmentSelectLabel"
+                :label="$t(sharedMessages.departments)"
                 :select-list="departmentOptions"
                 :select-value="formFilterParams.departmentUuids"
                 :current-filtered-items="currentFilteredDepartments"
@@ -347,25 +345,6 @@ const isOpenRevisedAtStartDatePicker = ref<boolean>(false);
 const isOpenRevisedAtEndDatePicker = ref<boolean>(false);
 const isOpenCreatedAtStartDatePicker = ref<boolean>(false);
 const isOpenCreatedAtEndDatePicker = ref<boolean>(false);
-
-const userSelectLabel = computed(() =>
-  props.formFilterParams.uploadUsers.length === 0
-    ? $t(sharedMessages.uploadUser)
-    : ''
-);
-const departmentSelectLabel = computed(() =>
-  props.formFilterParams.departmentUuids.length === 0
-    ? $t(sharedMessages.departments)
-    : ''
-);
-const tagSelectLabel = computed(() =>
-  props.formFilterParams.tagIds.length === 0 ? $t(sharedMessages.tag) : ''
-);
-const statusSelectLabel = computed(() =>
-  props.formFilterParams.statusGroupId.length === 0
-    ? $t(sharedMessages.status)
-    : ''
-);
 
 const handleCloseDatePicker = () => {
   isOpenRevisedAtStartDatePicker.value = false;

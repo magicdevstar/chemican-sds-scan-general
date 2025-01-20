@@ -9,15 +9,17 @@ import {
   Section2GHSHazardId,
   Section2GHSItemId,
   StatusId,
-  TemparatureUnitId,
+  TemperatureUnitId,
 } from '@/lib/enum';
 import { i18n } from '@/plugins/vue-i18n';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
 
 const $t = i18n.tc.bind(i18n);
 const $n = i18n.n.bind(i18n);
-const locale = i18n.locale;
+const locale = readUserLocale(store);
 
 const localeSuffix = locale === 'en-US' ? 'En' : '';
 
@@ -47,6 +49,7 @@ const m = defineMessages({
   total: '総粉じん ; Total',
   applicable: '該当する',
   notApplicable: '該当しない（非該当）',
+  weightPercentageMassPercentage: 'wt%・質量%・重量%',
 });
 
 export const unitList = [
@@ -69,7 +72,7 @@ export const prices: Array<FormItem> = PlanId.values().map((x: PlanId) => {
   };
 });
 
-export const statusList: Array<FormItem> = [
+export const getStatusList = (): Array<FormItem> => [
   {
     value: StatusId.UPLOADING.value,
     text: $t(StatusId.UPLOADING.messageId),
@@ -108,17 +111,22 @@ export const statusList: Array<FormItem> = [
 ];
 
 type PdfDisplayOptionValue = 'default' | 'max' | 'min' | 'none';
-export const pdfDisplayOptions: Array<{
+
+interface PdfDisplayOption {
   value: PdfDisplayOptionValue;
   name: string;
-}> = [
-  { value: 'none', name: $t(sharedMessages.none) },
-  { value: 'default', name: $t(sharedMessages.default) },
-  { value: 'max', name: $t(m.max) },
-  { value: 'min', name: $t(m.min) },
-];
+}
 
-export const roleList: Array<FormItem> = [
+export const getPdfDisplayOptions = (): PdfDisplayOption[] => {
+  return [
+    { value: 'none', name: $t(sharedMessages.none) },
+    { value: 'default', name: $t(sharedMessages.default) },
+    { value: 'max', name: $t(m.max) },
+    { value: 'min', name: $t(m.min) },
+  ];
+};
+
+export const getRoleList = (): Array<FormItem> => [
   {
     value: RoleId.USER_VIEWER.value,
     text: $t(RoleId.USER_VIEWER.messageId),
@@ -137,15 +145,15 @@ export const roleList: Array<FormItem> = [
   },
 ];
 
-export const signalWordsList: Array<FormItem> = [
-  { value: $t(sharedMessages.none), text: $t(sharedMessages.none) },
-  { value: $t(m.warning), text: $t(m.warning) },
-  { value: $t(m.danger), text: $t(m.danger) },
+export const getSignalWordsList = (): Array<FormItem> => [
+  { value: 'なし', text: $t(sharedMessages.none) },
+  { value: '警告 ; Warning', text: $t(m.warning) },
+  { value: '危険 ; Danger', text: $t(m.danger) },
 ];
 
 export const textFormList: Array<FormItem> = [{ value: '-', text: '-' }];
 
-export const compositionList: Array<FormItem> = [
+export const getCompositionList = (): Array<FormItem> => [
   { value: CompositionId.DEFAULT.value, text: CompositionId.DEFAULT.text },
   {
     value: CompositionId.SUBSTANCE.value,
@@ -161,36 +169,36 @@ export const compositionList: Array<FormItem> = [
   },
 ];
 
-export const skinProtectionList: Array<FormItem> = [
+export const getSkinProtectionList = (): Array<FormItem> => [
   { value: '-', text: '-' },
-  { value: 'あり', text: 'あり' },
+  { value: 'あり', text: $t(sharedMessages.present) },
 ];
 
-export const materialNameList: Array<FormItem> = [
+export const getMaterialNameList = (): Array<FormItem> => [
   { value: $t(m.notSelected), text: $t(m.notSelected) },
 ];
 
-export const section8ACGIHCateoryList: Array<FormItem> = [
+export const getSection8ACGIHCateoryList = (): Array<FormItem> => [
   { value: 0, text: '-' },
   { value: 100, text: 'TLV-TWA' },
   { value: 101, text: 'TLV-STEL' },
   { value: 102, text: 'C(Ceiling)' },
 ];
 
-export const section8DNELDMELCateoryUserList: Array<FormItem> = [
+export const getSection8DNELDMELCateoryUserList = (): Array<FormItem> => [
   { value: 0, text: '-' },
   { value: 200, text: $t(m.worker) },
   { value: 201, text: $t(m.consumer) },
   { value: 202, text: $t(m.other) },
 ];
 
-export const section8DNELDMELCateoryTermList: Array<FormItem> = [
+export const getSection8DNELDMELCateoryTermList = (): Array<FormItem> => [
   { value: 0, text: '-' },
   { value: 300, text: $t(m.longTerm) },
   { value: 301, text: $t(m.shortTerm) },
 ];
 
-export const section8DNELDMELCateoryDustRouteList: Array<FormItem> = [
+export const getSection8DNELDMELCateoryDustRouteList = (): Array<FormItem> => [
   { value: 0, text: '-' },
   { value: 400, text: $t(m.dermal) },
   { value: 401, text: $t(m.inhalation) },
@@ -198,13 +206,14 @@ export const section8DNELDMELCateoryDustRouteList: Array<FormItem> = [
   { value: 403, text: $t(m.other) },
 ];
 
-export const section8DNELDMELCateoryMeasurementList: Array<FormItem> = [
-  { value: 0, text: '-' },
-  { value: 500, text: $t(m.systemic) },
-  { value: 501, text: $t(m.local) },
-];
+export const getSection8DNELDMELCateoryMeasurementList =
+  (): Array<FormItem> => [
+    { value: 0, text: '-' },
+    { value: 500, text: $t(m.systemic) },
+    { value: 501, text: $t(m.local) },
+  ];
 
-export const section8JSOHCategoryConcentrationList: Array<FormItem> = [
+export const getSection8JSOHCategoryConcentrationList = (): Array<FormItem> => [
   { value: 0, text: '-' },
   {
     value: 600,
@@ -216,7 +225,7 @@ export const section8JSOHCategoryConcentrationList: Array<FormItem> = [
   },
 ];
 
-export const section8JSOHCategoryDustList: Array<FormItem> = [
+export const getSection8JSOHCategoryDustList = (): Array<FormItem> => [
   { value: 0, text: '-' },
   {
     value: 701,
@@ -232,27 +241,28 @@ export const section8JSOHCategoryDustList: Array<FormItem> = [
   },
 ];
 
-export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
-  { value: 0, text: '-' },
-  {
-    value: 800,
-    text: $t(m.respirableDust),
-  },
-  {
-    value: 801,
-    text: $t(m.total),
-  },
-  {
-    value: 802,
-    text: $t(m.other),
-  },
-];
+export const getSection8JSOHCategoryDustRespirableList =
+  (): Array<FormItem> => [
+    { value: 0, text: '-' },
+    {
+      value: 800,
+      text: $t(m.respirableDust),
+    },
+    {
+      value: 801,
+      text: $t(m.total),
+    },
+    {
+      value: 802,
+      text: $t(m.other),
+    },
+  ];
 
-export const temparatureUnitList: Array<{
+export const getTemperatureUnitList = (): Array<{
   value: number;
   text: string;
-}> = [
-  ...TemparatureUnitId.values()
+}> => [
+  ...TemperatureUnitId.values()
     .filter((item) => item.value != 0)
     .map((item) => ({
       text: item[`text${localeSuffix}`],
@@ -260,7 +270,7 @@ export const temparatureUnitList: Array<{
     })),
 ];
 
-export const section9InequalityList: Array<FormItem> = [
+export const getSection9InequalityList = (): Array<FormItem> => [
   { value: 1, text: $t(sharedMessages.equal) },
   { value: 2, text: $t(sharedMessages.greaterThanOrEqual) },
   { value: 3, text: $t(sharedMessages.greaterThan) },
@@ -272,17 +282,17 @@ export const section9InequalityList: Array<FormItem> = [
   { value: 9, text: $t(sharedMessages.greaterThanLess) },
 ];
 
-export const section15TypeList: Array<FormItem> = [
+export const getSection15TypeList = (): Array<FormItem> => [
   { value: true, text: $t(m.applicable) },
   { value: false, text: $t(m.notApplicable) },
 ];
 
 export const concentrationUnitList: Array<FormItem> = [
   { value: '%', text: '%' },
-  { value: 'wt%', text: 'wt%・質量%・重量%' },
+  { value: 'wt%', text: $t(m.weightPercentageMassPercentage) },
 ];
 
-export const concentrationInequalityList: Array<FormItem> = [
+export const getConcentrationInequalityList = (): Array<FormItem> => [
   { value: 1, text: $t(sharedMessages.equal) },
   { value: 2, text: $t(sharedMessages.greaterThanOrEqual) },
   { value: 3, text: $t(sharedMessages.greaterThan) },
@@ -294,11 +304,11 @@ export const concentrationInequalityList: Array<FormItem> = [
   { value: 9, text: $t(sharedMessages.greaterThanLess) },
 ];
 
-export const section2HazardList: Array<{
+export const getSection2HazardList = (): Array<{
   value: number;
   text: string;
   itemId: number;
-}> = [
+}> => [
   ...Section2GHSHazardId.values().map((item) => ({
     text: item[`text${localeSuffix}`],
     value: item.value,
@@ -306,11 +316,11 @@ export const section2HazardList: Array<{
   })),
 ];
 
-export const section2GHSCategoryList: Array<{
+export const getSection2GHSCategoryList = (): Array<{
   value: number;
   text: string;
   itemId: number;
-}> = [
+}> => [
   ...Section2GHSCategoryId.values().map((item) => ({
     text: item[`text${localeSuffix}`],
     value: item.value,
@@ -318,62 +328,67 @@ export const section2GHSCategoryList: Array<{
   })),
 ];
 
-export const section2GHSItemList: Array<{
+export const getSection2GHSItemList = (): Array<{
   value: number;
   text: string;
-}> = [
+}> => [
   ...Section2GHSItemId.values().map((item) => ({
     text: item[`text${localeSuffix}`],
     value: item.value,
   })),
 ];
 
-export const lawList = LawId.values().map((x: LawId) => {
-  return {
-    value: x.value,
-    text: x[`text${localeSuffix}`],
-  };
-});
-
-export const regulation1List = RegulationId.values()
-  .filter((v) => ((v.value / 100000000) | 0) === 2)
-  .map((x: RegulationId) => {
+export const getLawList = () =>
+  LawId.values().map((x: LawId) => {
     return {
       value: x.value,
       text: x[`text${localeSuffix}`],
-      lawId: x.lawId,
     };
   });
 
-export const regulation2List = RegulationId.values()
-  .filter((v) => ((v.value / 100000000) | 0) === 3)
-  .map((x: RegulationId) => {
-    return {
-      value: x.value,
-      text: x[`text${localeSuffix}`],
-      lawId: x.lawId,
-    };
-  });
+export const getRegulation1List = () =>
+  RegulationId.values()
+    .filter((v) => ((v.value / 100000000) | 0) === 2)
+    .map((x: RegulationId) => {
+      return {
+        value: x.value,
+        text: x[`text${localeSuffix}`],
+        lawId: x.lawId,
+      };
+    });
 
-export const regulation3List = RegulationId.values()
-  .filter((v) => ((v.value / 100000000) | 0) === 4)
-  .map((x: RegulationId) => {
-    return {
-      value: x.value,
-      text: x[`text${localeSuffix}`],
-      lawId: x.lawId,
-    };
-  });
+export const getRegulation2List = () =>
+  RegulationId.values()
+    .filter((v) => ((v.value / 100000000) | 0) === 3)
+    .map((x: RegulationId) => {
+      return {
+        value: x.value,
+        text: x[`text${localeSuffix}`],
+        lawId: x.lawId,
+      };
+    });
 
-export const regulation4List = RegulationId.values()
-  .filter((v) => ((v.value / 100000000) | 0) === 5)
-  .map((x: RegulationId) => {
-    return {
-      value: x.value,
-      text: x[`text${localeSuffix}`],
-      lawId: x.lawId,
-    };
-  });
+export const getRegulation3List = () =>
+  RegulationId.values()
+    .filter((v) => ((v.value / 100000000) | 0) === 4)
+    .map((x: RegulationId) => {
+      return {
+        value: x.value,
+        text: x[`text${localeSuffix}`],
+        lawId: x.lawId,
+      };
+    });
+
+export const getRegulation4List = () =>
+  RegulationId.values()
+    .filter((v) => ((v.value / 100000000) | 0) === 5)
+    .map((x: RegulationId) => {
+      return {
+        value: x.value,
+        text: x[`text${localeSuffix}`],
+        lawId: x.lawId,
+      };
+    });
 
 export const convertAnyListToSelectList = (
   list: Record<string, string>[],

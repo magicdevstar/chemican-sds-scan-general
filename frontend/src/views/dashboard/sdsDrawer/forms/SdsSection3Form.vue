@@ -5,7 +5,7 @@
         <v-col>
           <v-select
             :value="compositionId"
-            :items="compositionList"
+            :items="getCompositionList()"
             name="compositionId"
             :label="$t(m.substanceOrMixture)"
             class="sds-input"
@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { compositionList } from '@/lib/formItem';
+import { getCompositionList } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
 

@@ -61,7 +61,7 @@
         <v-col>
           <v-autocomplete
             :readonly="!isEditing"
-            :items="section8JSOHCategoryConcentrationList"
+            :items="getSection8JSOHCategoryConcentrationList()"
             :value="categoryConcentrationId"
             :label="$t(m.category)"
             outlined
@@ -75,7 +75,7 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryDustId"
-            :items="section8JSOHCategoryDustList"
+            :items="getSection8JSOHCategoryDustList()"
             :label="$t(m.dustCategory)"
             outlined
             hide-details
@@ -88,7 +88,7 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryDustRespirableId"
-            :items="section8JSOHCategoryDustRespirableList"
+            :items="getSection8JSOHCategoryDustRespirableList()"
             :label="$t(sharedMessages.categoryDustRespirable)"
             outlined
             hide-details
@@ -154,10 +154,10 @@ import {
 } from '@/interfaces/model/general/sds';
 
 import {
-  section8JSOHCategoryDustList,
-  section8JSOHCategoryDustRespirableList,
-  section8JSOHCategoryConcentrationList,
-  materialNameList,
+  getSection8JSOHCategoryDustList,
+  getSection8JSOHCategoryDustRespirableList,
+  getSection8JSOHCategoryConcentrationList,
+  getMaterialNameList,
 } from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
@@ -295,7 +295,7 @@ const filteredMaterialList = computed(() => {
 });
 
 const materialFormItems = computed((): Array<FormItem> => {
-  const material_names: Array<FormItem> = [...materialNameList];
+  const material_names: Array<FormItem> = [...getMaterialNameList()];
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {

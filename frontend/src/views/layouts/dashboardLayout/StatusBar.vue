@@ -24,7 +24,9 @@
               max:
                 plan.maxUpload === Infinity
                   ? $t(sharedMessages.unlimited)
-                  : $n(plan.maxUpload),
+                  : $t(sharedMessages.documentCounter, {
+                      count: $n(plan.maxUpload),
+                    }),
             })
           }}
         </span>
@@ -50,8 +52,7 @@ const m = defineMessages({
   using: '{0}を利用中',
   roleActive: '{0}権限で利用中',
   registeredSdsCount: '登録SDS件数',
-  registrationSummary:
-    '{registered}件（データ化完了: {completed}件） / {max}件',
+  registrationSummary: '{registered}件（データ化完了: {completed}件） / {max}',
 });
 
 const total = ref(0);

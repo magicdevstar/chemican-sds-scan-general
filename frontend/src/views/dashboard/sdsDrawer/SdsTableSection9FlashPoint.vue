@@ -258,7 +258,7 @@ import { SdsSection9FlashPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import SdsSection9FlashPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9FlashPointForm.vue';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
@@ -368,7 +368,7 @@ const clearNewForm = () => {
   newFlashPoint.flash_point_inequality_sign = 1;
   newFlashPoint.flash_point_min = 0;
   newFlashPoint.flash_point_max = 0;
-  newFlashPoint.unit_id = TemparatureUnitId.CELSIUS.value;
+  newFlashPoint.unit_id = TemperatureUnitId.CELSIUS.value;
   newFlashPoint.measurement_method = '';
 };
 
@@ -464,7 +464,7 @@ const rescueFlashPoint = (): void => {
 
 const parseFlashPoint = (fp: SdsSection9FlashPoint): string => {
   let parsedFlashPoint = '';
-  const unit = TemparatureUnitId.fromId(fp.unit_id).text;
+  const unit = TemperatureUnitId.fromId(fp.unit_id).text;
 
   switch (fp.flash_point_inequality_sign) {
     case 1:

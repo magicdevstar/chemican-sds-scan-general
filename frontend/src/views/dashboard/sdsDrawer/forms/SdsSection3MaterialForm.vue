@@ -101,7 +101,7 @@
           <v-select
             :readonly="!isEditing"
             :rules="[required]"
-            :items="concentrationInequalityList"
+            :items="getConcentrationInequalityList()"
             :value="concentrationInequalitySign"
             name="concentrationInequality"
             :label="$t(m.concentration)"
@@ -170,7 +170,7 @@ import { defineMessages } from '@/lib/i18n';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsSection3Cas } from '@/interfaces/model/general/sds';
 import {
-  concentrationInequalityList,
+  getConcentrationInequalityList,
   concentrationUnitList,
   textFormList,
 } from '@/lib/formItem';

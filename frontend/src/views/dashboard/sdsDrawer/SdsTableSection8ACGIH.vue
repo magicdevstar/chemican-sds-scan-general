@@ -42,8 +42,9 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8ACGIHCateoryList.find((x) => x.value === item.category_id)
-              ?.text
+            getSection8ACGIHCateoryList().find(
+              (x) => x.value === item.category_id
+            )?.text
           }}
         </span>
       </template>
@@ -294,7 +295,7 @@ import { SdsProduct, SdsSection8ACGIH } from '@/interfaces/model/general/sds';
 import { NewSdsSection8ACGIH } from '@/lib/constructor/model/general/sds';
 
 import SdsSection8ACGIHForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8ACGIHForm.vue';
-import { section8ACGIHCateoryList } from '@/lib/formItem';
+import { getSection8ACGIHCateoryList } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
 
 import { defineMessages } from '@/lib/i18n';

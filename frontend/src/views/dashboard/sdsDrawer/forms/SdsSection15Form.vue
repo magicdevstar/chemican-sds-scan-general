@@ -6,7 +6,7 @@
           <v-select
             :readonly="!isEditing"
             :value="applicable"
-            :items="section15TypeList"
+            :items="getSection15TypeList()"
             :label="$t(m.type)"
             outlined
             class="sds-input"
@@ -15,7 +15,7 @@
           />
 
           <v-autocomplete
-            :items="lawList"
+            :items="getLawList()"
             :value="lawId"
             :rules="[required]"
             name="law"
@@ -103,12 +103,12 @@ import { computed, onMounted, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 
 import {
-  section15TypeList,
-  lawList,
-  regulation1List,
-  regulation2List,
-  regulation3List,
-  regulation4List,
+  getSection15TypeList,
+  getLawList,
+  getRegulation1List,
+  getRegulation2List,
+  getRegulation3List,
+  getRegulation4List,
 } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { RegulationId } from '@/lib/enum';
@@ -184,7 +184,7 @@ const selectedLawRegulation1List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation1List.filter((item) => {
+    ...getRegulation1List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];
@@ -198,7 +198,7 @@ const selectedLawRegulation2List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation2List.filter((item) => {
+    ...getRegulation2List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];
@@ -212,7 +212,7 @@ const selectedLawRegulation3List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation3List.filter((item) => {
+    ...getRegulation3List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];
@@ -226,7 +226,7 @@ const selectedLawRegulation4List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation4List.filter((item) => {
+    ...getRegulation4List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];

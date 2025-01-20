@@ -29,7 +29,7 @@
           outlined
           hide-details
           class="mx-4"
-          :label="$t(defineMessages.searchTags)"
+          :label="$t(sharedMessages.searchTags)"
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">

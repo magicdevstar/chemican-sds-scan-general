@@ -118,7 +118,7 @@
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
@@ -144,6 +144,8 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
 
 const m = defineMessages({
   reset: 'リセット',

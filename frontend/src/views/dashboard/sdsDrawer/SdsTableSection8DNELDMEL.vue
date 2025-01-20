@@ -42,7 +42,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryUserList.find(
+            getSection8DNELDMELCateoryUserList().find(
               (x) => x.value === item.category_user_id
             )?.text
           }}
@@ -53,7 +53,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryTermList.find(
+            getSection8DNELDMELCateoryTermList().find(
               (x) => x.value === item.category_term_id
             )?.text
           }}
@@ -64,7 +64,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryDustRouteList.find(
+            getSection8DNELDMELCateoryDustRouteList().find(
               (x) => x.value === item.category_dust_route_id
             )?.text
           }}
@@ -75,7 +75,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryMeasurementList.find(
+            getSection8DNELDMELCateoryMeasurementList().find(
               (x) => x.value === item.category_measurement_id
             )?.text
           }}
@@ -354,10 +354,10 @@ import { NewSdsSection8DNELDMEL } from '@/lib/constructor/model/general/sds';
 
 import SdsSection8DNELDMELForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8DNELDMELForm.vue';
 import {
-  section8DNELDMELCateoryDustRouteList,
-  section8DNELDMELCateoryMeasurementList,
-  section8DNELDMELCateoryTermList,
-  section8DNELDMELCateoryUserList,
+  getSection8DNELDMELCateoryDustRouteList,
+  getSection8DNELDMELCateoryMeasurementList,
+  getSection8DNELDMELCateoryTermList,
+  getSection8DNELDMELCateoryUserList,
 } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
 

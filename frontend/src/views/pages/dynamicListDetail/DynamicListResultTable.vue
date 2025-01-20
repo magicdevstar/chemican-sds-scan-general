@@ -319,7 +319,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.sdsRevisedAt),
+    text: $t(sharedMessages.productName),
     value: 'uuid',
     sortable: false,
     width: '280px',
@@ -327,7 +327,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.deletedSdsWarning),
+    text: $t(sharedMessages.note),
     value: 'note',
     sortable: false,
     width: '100px',
@@ -335,7 +335,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.more),
+    text: $t(sharedMessages.cause),
     value: 'cause',
     sortable: false,
     width: '200px',
@@ -367,7 +367,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.departments),
+    text: $t(sharedMessages.uploadUser),
     value: 'created_user',
     sortable: false,
     width: '155px',
@@ -375,7 +375,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.none),
+    text: $t(sharedMessages.department),
     value: 'departments',
     sortable: false,
     width: '120px',
@@ -383,7 +383,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.none),
+    text: $t(sharedMessages.tag),
     value: 'tags',
     sortable: false,
     width: '60px',

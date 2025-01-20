@@ -7,7 +7,7 @@
   >
     <v-combobox
       :readonly="!isEditing"
-      :items="signalWordsList"
+      :items="getSignalWordsList()"
       :value="signalWords"
       :rules="[hasNoNullTextArray, requiredSelection]"
       name="signalWords"
@@ -24,7 +24,7 @@ import { onMounted, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
-import { signalWordsList } from '@/lib/formItem';
+import { getSignalWordsList } from '@/lib/formItem';
 import { requiredSelection, hasNoNullTextArray } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';

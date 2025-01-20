@@ -100,7 +100,7 @@
           >
             <v-select
               v-model="localUserForm.roleId"
-              :items="roleList"
+              :items="getRoleList()"
               :rules="[required]"
               name="roleId"
               :label="$t(sharedMessages.role)"
@@ -212,7 +212,7 @@ import { ref, watch } from 'vue';
 import { CompanyUserFormData } from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import { roleList } from '@/lib/formItem';
+import { getRoleList } from '@/lib/formItem';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';

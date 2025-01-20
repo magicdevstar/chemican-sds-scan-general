@@ -254,7 +254,7 @@ import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds'
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9BoilingPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9BoilingPointForm.vue';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
@@ -458,7 +458,7 @@ const rescueBoilingPoint = (): void => {
 
 const parseBoilingPoint = (bp: SdsSection9BoilingPoint): string => {
   let parsedBoilingPoint = '';
-  const unit = TemparatureUnitId.fromId(bp.unit_id).text;
+  const unit = TemperatureUnitId.fromId(bp.unit_id).text;
 
   switch (bp.boiling_point_inequality_sign) {
     case 1:

@@ -48,7 +48,11 @@
         <span
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
-          {{ item.is_stated ? $t(m.yes) : $t(sharedMessages.none) }}
+          {{
+            item.is_stated
+              ? $t(sharedMessages.present)
+              : $t(sharedMessages.none)
+          }}
         </span>
       </template>
       <template v-if="isEditing" #item.action="{ item, index }">
@@ -312,7 +316,6 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  yes: 'あり',
   clickDeleteFlag:
     '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
   encsNumber: '化審法番号',

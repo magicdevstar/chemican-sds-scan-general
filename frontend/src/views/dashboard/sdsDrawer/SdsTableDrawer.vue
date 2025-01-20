@@ -694,7 +694,7 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { getPdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
 
@@ -729,6 +729,7 @@ import { store } from '@/store/index';
 
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
+const pdfDisplayOptions = getPdfDisplayOptions();
 
 const m = defineMessages({
   loadingData: 'データを読み込んでいます',

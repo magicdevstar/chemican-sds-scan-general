@@ -62,7 +62,7 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryUserId"
-            :items="section8DNELDMELCateoryUserList"
+            :items="getSection8DNELDMELCateoryUserList()"
             :label="$t(m.concerned)"
             outlined
             hide-details
@@ -75,7 +75,7 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryTermId"
-            :items="section8DNELDMELCateoryTermList"
+            :items="getSection8DNELDMELCateoryTermList()"
             :label="$t(m.term)"
             outlined
             hide-details
@@ -88,7 +88,7 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryDustRouteId"
-            :items="section8DNELDMELCateoryDustRouteList"
+            :items="getSection8DNELDMELCateoryDustRouteList()"
             :label="$t(m.path)"
             outlined
             hide-details
@@ -99,7 +99,7 @@
       <v-row>
         <v-col>
           <v-autocomplete
-            :items="section8DNELDMELCateoryMeasurementList"
+            :items="getSection8DNELDMELCateoryMeasurementList()"
             :value="categoryMeasurementId"
             :readonly="!isEditing"
             name="categoryMeasurement"
@@ -170,11 +170,11 @@ import {
 } from '@/interfaces/model/general/sds';
 
 import {
-  section8DNELDMELCateoryUserList,
-  section8DNELDMELCateoryTermList,
-  section8DNELDMELCateoryDustRouteList,
-  section8DNELDMELCateoryMeasurementList,
-  materialNameList,
+  getSection8DNELDMELCateoryUserList,
+  getSection8DNELDMELCateoryTermList,
+  getSection8DNELDMELCateoryDustRouteList,
+  getSection8DNELDMELCateoryMeasurementList,
+  getMaterialNameList,
 } from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
@@ -325,7 +325,7 @@ const filteredMaterialList = computed(
 );
 
 const materialFormItems = computed((): Array<FormItem> => {
-  const material_names: Array<FormItem> = [...materialNameList];
+  const material_names: Array<FormItem> = [...getMaterialNameList()];
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {

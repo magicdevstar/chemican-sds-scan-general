@@ -14,7 +14,7 @@
             :rules="[required]"
             :label="$t(m.physicalChemicalHazards)"
             outlined
-            :items="section2GHSItemList"
+            :items="getSection2GHSItemList()"
             data-cy="sds-table-section2-ghs__general__item"
             @input="updateItemId"
           />
@@ -63,9 +63,9 @@ import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { SdsSection2Hazard } from '@/interfaces/model/general/sds';
 import {
-  section2GHSCategoryList,
-  section2GHSItemList,
-  section2HazardList,
+  getSection2GHSCategoryList,
+  getSection2GHSItemList,
+  getSection2HazardList,
 } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { Section2GHSItemId } from '@/lib/enum';
@@ -109,13 +109,13 @@ const emits = defineEmits<{
 const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const categoryList = computed(() => {
-  return section2GHSCategoryList.filter((x) => {
+  return getSection2GHSCategoryList().filter((x) => {
     return x.itemId == props.itemId || x.itemId == 0;
   });
 });
 
 const hazardList = computed(() => {
-  return section2HazardList.filter((x) => {
+  return getSection2HazardList().filter((x) => {
     return x.itemId == props.itemId || x.itemId == 0;
   });
 });

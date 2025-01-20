@@ -887,7 +887,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { MAX_LIMIT } from '@/lib/constant';
 import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { formatToDate } from '@/utils/datetime';
 import router from '@/router';
@@ -923,6 +923,8 @@ import sharedMessages from '@/lib/shared-messages';
 const locale = computed(() => readUserLocale(store));
 
 const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
 
 const m = defineMessages({
   backToList: '一覧に戻る',

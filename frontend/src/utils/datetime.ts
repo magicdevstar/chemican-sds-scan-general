@@ -16,23 +16,35 @@ export const latest = (...dateTimes: Parameters<typeof DateTime.max>) => {
   return DateTime.max(...dateTimes);
 };
 
-// Helper function to ensure that date parts always have at least 2 digits
-const formatPadded = (formattedParts: Intl.DateTimeFormatPart[]) => {
-  return formattedParts
-    .map(({ type, value }) => {
-      if (
-        type === 'year' ||
-        type === 'month' ||
-        type === 'day' ||
-        type === 'hour' ||
-        type === 'minute' ||
-        type === 'second'
-      ) {
-        return value.padStart(2, '0'); // Ensure padding for 2-digit fields
-      }
-      return value;
-    })
-    .join('');
+const formatAndLocalizeTime = (
+  formattedParts: Intl.DateTimeFormatPart[],
+  locale: string
+) => {
+  const timeKanji = ['時', '分', '秒'];
+  const hasTime = formattedParts.some(
+    ({ type }) => type === 'hour' || type === 'minute' || type === 'second'
+  );
+
+  return (
+    formattedParts
+      .map(({ type, value }) => {
+        if (
+          type === 'year' ||
+          type === 'month' ||
+          type === 'day' ||
+          type === 'hour' ||
+          type === 'minute' ||
+          type === 'second'
+        ) {
+          value = value.padStart(2, '0');
+        }
+        if (locale === 'ja-JP' && type === 'literal' && value === ':') {
+          return timeKanji.shift() || '';
+        }
+        return value;
+      })
+      .join('') + (hasTime && locale === 'ja-JP' ? timeKanji.shift() : '')
+  );
 };
 
 export const formatToDate = (
@@ -55,7 +67,7 @@ export const formatToDate = (
     const formatter = new Intl.DateTimeFormat(locale, options);
     const formattedParts = formatter.formatToParts(date.toJSDate());
 
-    return formatPadded(formattedParts);
+    return formatAndLocalizeTime(formattedParts, locale);
   } catch (error) {
     return '';
   }
@@ -80,7 +92,7 @@ export const formatToDateTime = (
     const formatter = new Intl.DateTimeFormat(locale, options);
     const formattedParts = formatter.formatToParts(date.toJSDate());
 
-    return formatPadded(formattedParts);
+    return formatAndLocalizeTime(formattedParts, locale);
   } catch (error) {
     return '';
   }

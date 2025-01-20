@@ -6,7 +6,7 @@
           <v-select
             :rules="[required]"
             :readonly="!isEditing"
-            :items="temparatureUnitList"
+            :items="getTemperatureUnitList()"
             :value="unitId"
             outlined
             :label="$t(sharedMessages.unit)"
@@ -28,7 +28,7 @@
             :readonly="!isEditing"
             :value="boilingPointInequalitySign"
             :rules="[required]"
-            :items="section9InequalityList"
+            :items="getSection9InequalityList()"
             name="section9InequalityList"
             :label="$t(m.boilingPointInequalitySign)"
             outlined
@@ -51,7 +51,7 @@
             type="text"
             width="100px"
             :suffix="
-              TemparatureUnitId.fromId(unitId).text +
+              TemperatureUnitId.fromId(unitId).text +
               inequalityMin(boilingPointInequalitySign)
             "
             @input="updateBoilingPointMin"
@@ -68,7 +68,7 @@
             type="text"
             width="100px"
             :suffix="
-              TemparatureUnitId.fromId(unitId).text +
+              TemperatureUnitId.fromId(unitId).text +
               inequalityMax(boilingPointInequalitySign)
             "
             @input="updateBoilingPointMax"
@@ -84,9 +84,12 @@ import { onMounted, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 
-import { temparatureUnitList, section9InequalityList } from '@/lib/formItem';
+import {
+  getTemperatureUnitList,
+  getSection9InequalityList,
+} from '@/lib/formItem';
 import { isFloat, required } from '@/lib/rule';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);

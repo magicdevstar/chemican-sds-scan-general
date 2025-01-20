@@ -73,15 +73,11 @@ const emits = defineEmits<{
 }>();
 
 const formatRenewedAt = computed((): string => {
-  return formatToDateTime(props.renewedAt, {
-    format: 'yyyy年MM月dd日 HH:mm',
-  });
+  return formatToDateTime(props.renewedAt);
 });
 
 const formatSubscribedAt = computed((): string => {
-  return formatToDateTime(props.subscribedAt, {
-    format: 'yyyy年MM月dd日 HH:mm',
-  });
+  return formatToDateTime(props.subscribedAt);
 });
 
 const updateIsValidForm = (e: boolean) => {

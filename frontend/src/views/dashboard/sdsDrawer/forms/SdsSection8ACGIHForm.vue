@@ -63,7 +63,7 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryId"
-            :items="section8ACGIHCateoryList"
+            :items="getSection8ACGIHCateoryList()"
             :label="$t(m.category)"
             outlined
             hide-details
@@ -130,7 +130,10 @@ import {
   SdsSection8ACGIHMaterial,
 } from '@/interfaces/model/general/sds';
 
-import { section8ACGIHCateoryList, materialNameList } from '@/lib/formItem';
+import {
+  getSection8ACGIHCateoryList,
+  getMaterialNameList,
+} from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
@@ -250,7 +253,7 @@ const filteredMaterialList = computed((): Array<SdsSection8ACGIHMaterial> => {
 });
 
 const materialFormItems = computed((): Array<FormItem> => {
-  const material_names: Array<FormItem> = [...materialNameList];
+  const material_names: Array<FormItem> = [...getMaterialNameList()];
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
