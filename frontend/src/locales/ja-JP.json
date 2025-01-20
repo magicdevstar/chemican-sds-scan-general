@@ -228,7 +228,7 @@
   "lib.shared-messages.sdsTotalRegistered": "登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。",
   "lib.shared-messages.search": "検索する",
   "lib.shared-messages.searchDepartment": "部署を検索",
-  "lib.shared-messages.searchTags": "タグで検索",
+  "lib.shared-messages.searchTags": "タグを検索",
   "lib.shared-messages.selectPlease": "選択してください",
   "lib.shared-messages.selectionHint": "選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください",
   "lib.shared-messages.skinProtection": "皮膚の保護具",

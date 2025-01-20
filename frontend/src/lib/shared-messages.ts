@@ -164,7 +164,7 @@ export default defineMessages({
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
   searchDepartment: '部署を検索',
-  searchTags: 'タグで検索',
+  searchTags: 'タグを検索',
   selectPlease: '選択してください',
   selectionHint:
     '選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください',
