@@ -36,101 +36,57 @@ locale = {
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'registration_email': """
-  Dear {}
- 
-  Thank you for your attention. This is Chemican System Operator. 
-  Chemican is a service that allows you to upload your SDS and AI-OCR will automatically scan and convert it into data.
- 
-  Please click the following URL to complete your registration.
- 
-  
- 
-  {}/#/signup/activation?token={}
- 
-  Initial password: {}
- 
-  
- 
-  The URL is valid for 24 hours.
- 
-  
- 
-  Please start quickly, so we can help you out!
- 
- 
- 
-  
- 
-  
- 
-  
- 
-  
- 
-  -----
- 
-  SDS data conversion is a simple 2-step process.
- 
-  1. Login to {}/#/login
- 
-  2.  Upload the SDSs you want to convert to data (Free plan has a limit of 10 SDSs)
- 
-  
- 
-  For more information on how to use Chemican, please refer to the following link.
- 
-  https://support.chemican.com/hc/ja
- 
-  
- 
+Dear {}
+
+Thank you for your attention. This is Chemican System Operator. 
+Chemican is a service that allows you to upload your SDS and AI-OCR will automatically scan and convert it into data.
+
+Please click the following URL to complete your registration.
+
+{}/#/signup/activation?token={}
+
+Initial password: {}
+
+The URL is valid for 24 hours.
+
+Please start quickly, so we can help you out!
+
+
+
+
+
+-----
+SDS data conversion is a simple 2-step process.
+1. Login to {}/#/login
+2. Upload the SDSs you want to convert to data (Free plan has a limit of 10 SDSs)
+
+For more information on how to use Chemican, please refer to the following link.
+https://support.chemican.com/hc/ja
+
 Please note that Chemican's professional staffs make final checks on the data scanned by AI.
- 
-  Therefore, please note that in some cases, it may take 5-7 business days to complete data conversion.
- 
-  
- 
+Therefore, please note that in some cases, it may take 5-7 business days to complete data conversion.
+
 We can also provide you with more information about Chemican online.
- 
-  Please use the scheduling tool below to select one date and time that is convenient for you.
- 
-  
- 
-  https://timerex.net/s/t-shimizu_3545_314c/20de3168
- 
-  
- 
-  Thank you for your cooperation.
- 
-  
- 
-  ※This e-mail is sent to all Chemican users.
- 
-  We will not be able to reply to your inquiry as this is a send-only address.
- 
-  
- 
+Please use the scheduling tool below to select one date and time that is convenient for you.
+
+https://timerex.net/s/t-shimizu_3545_314c/20de3168
+
+Thank you for your cooperation.
+
+※This e-mail is sent to all Chemican users.
+We will not be able to reply to your inquiry as this is a send-only address.
+
 If you have any questions, please contact us at the following inquiry desk.
- 
-  
- 
-  ===================================
- 
-  Chemican Corporation
- 
-  Postal Code 104-0045
- 
-  3-7-1 Tsukiji, Chuo-ku, Tokyo
- 
-  
- 
-  Company Website: https://chemican.com/corporate
- 
-  Chemican Website: https://chemican.com
- 
-  Inquiries: https://support.chemican.com/hc/ja/requests/new
- 
-  ===================================
-  
+
+===================================
+Chemican Corporation
+Postal Code 104-0045
+3-7-1 Tsukiji, Chuo-ku, Tokyo
+
+Company Website: https://chemican.com/corporate
+Chemican Website: https://chemican.com
+Inquiries: https://support.chemican.com/hc/ja/requests/new
+===================================
   """,
   'duplicate_department': "A department with the same name already exists.",
   'department_delete_error': "Cannot delete because there is a user or SDS associated with the department.",
