@@ -111,7 +111,7 @@
       :type="showPassword ? 'text' : 'password'"
       :rules="[required, isRightLengthPassword]"
       name="password"
-      :hint="passwordHint"
+      :hint="$t(sharedMessages.passwordFormatInfo)"
       outlined
       dense
       data-cy="password-input"
@@ -133,7 +133,7 @@
         ),
       ]"
       name="passwordComfirmation"
-      :hint="passwordHint"
+      :hint="$t(sharedMessages.passwordFormatInfo)"
       outlined
       dense
       data-cy="password-comfirmation-input"
@@ -145,7 +145,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import { passwordHint } from '@/lib/constant';
 import sharedMessages from '@/lib/shared-messages';
 
 import {

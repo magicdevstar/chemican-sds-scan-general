@@ -25,7 +25,7 @@
           </div>
           <BaseFormCard
             v-if="!verificationPending"
-            :header="$t(m.twoFactorAuth)"
+            :header="$t(sharedMessages.twoFactorAuthentication)"
           >
             <template #content>
               <v-card-text>
@@ -111,7 +111,6 @@ const m = defineMessages({
   resendCooldown: '再送信は30秒後に可能です。',
   verifyingAccount: 'アカウントを確認しますので、しばらくお待ちください。',
   codeResent: 'コードが再送信されました。',
-  twoFactorAuth: '二要素認証',
   verify: '認証',
   resendWait: '再送信まで {seconds} 秒',
   needSupport: 'サポートが必要ですか？',

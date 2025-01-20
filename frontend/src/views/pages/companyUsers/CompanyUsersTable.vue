@@ -11,7 +11,7 @@
           <th class="text-left">{{ $t(sharedMessages.role) }}</th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
-            二要素認証
+            {{ $t(sharedMessages.twoFactorAuthentication) }}
           </th>
         </tr>
       </thead>

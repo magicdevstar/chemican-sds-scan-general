@@ -18,7 +18,7 @@
       data-cy="password-input"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       :type="showPassword ? 'text' : 'password'"
-      :hint="passwordHintForLogin"
+      :hint="$t(sharedMessages.passwordFormatInfoLogin)"
       outlined
       dense
       @input="updatePassword"
@@ -31,7 +31,6 @@
 import { ref } from 'vue';
 
 import { isRightLengthPasswordForLogin, required } from '@/lib/rule';
-import { passwordHintForLogin } from '@/lib/constant';
 import sharedMessages from '@/lib/shared-messages';
 
 defineProps<{

@@ -70,6 +70,7 @@ import {
 } from './mutations';
 import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   documentSent:
@@ -202,8 +203,7 @@ export const actionsMain = {
         if (!response.data.tfa_phone_number) {
           // Currently only SMS is supported, so the phone number must be present.
           await dispatchRouteLogOut(context, {
-            messageText:
-              'エラーが発生しました。エラーが解決しない場合は、サポートにご連絡ください。',
+            messageKey: sharedMessages.genericError,
             messageType: 'error',
           });
           return;
@@ -529,30 +529,35 @@ export const actionsMain = {
   },
   async actionLogOut(
     context: MainContext,
-    params: { messageText: string; messageType: string } = {
-      messageText: 'ログアウトしました',
+    params: {
+      messageKey: string;
+      messageType: string;
+    } = {
+      messageKey: m.logoutSuccess,
       messageType: 'success',
     }
   ) {
+    console.log(params);
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context, params);
   },
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
-    commitAddNotification(context, {
-      messageKey: m.logoutSuccess,
-      color: 'success',
-    });
   },
   actionRouteLogOut(
     context: MainContext,
-    payload: { messageText: string; messageType: string } | undefined
+    payload:
+      | { messageKey?: string; messageText?: string; messageType: string }
+      | undefined
   ) {
     router.push({
       name: 'login',
       params: payload,
       // Add query to force reload of the page when a message is present.
-      query: payload?.messageText ? { r: Date.now().toString() } : undefined,
+      query:
+        payload?.messageKey || payload?.messageText
+          ? { r: Date.now().toString() }
+          : undefined,
     });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {

@@ -19,6 +19,7 @@ import {
   patternFreeEmailDomain,
 } from '@/lib/regex';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 
 const $t = i18n.tc.bind(i18n);
@@ -29,10 +30,6 @@ const m = defineMessages({
     'メールアドレスの入力形式が間違っています。正しいメールアドレスを入力してください。',
   invalidFreeEmail:
     'ご入力いただいたメールアドレスは無効です。独自ドメインのメールアドレスを使用してください。',
-  invalidPassword:
-    '8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)をそれぞれ最低1回以上使用してください',
-  invalidPasswordForLogin:
-    '8文字以上の大小半角英数字記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)で入力してください',
   mismatchConfirmation: '入力内容が一致しません',
   invalidPhone:
     '半角数字（半角ハイフンなし）で入力してください。半角数字＋半角ハイフンへ自動変換されます。',
@@ -73,12 +70,13 @@ export const isNotFreeEmailDomain = (value: string): boolean | string =>
   !!value.match(patternFreeEmailDomain) || $t(m.invalidFreeEmail);
 
 export const isRightLengthPassword = (value: string): boolean | string =>
-  !!value.match(patternPassword) || $t(m.invalidPassword);
+  !!value.match(patternPassword) || $t(sharedMessages.passwordFormatInfo);
 
 export const isRightLengthPasswordForLogin = (
   value: string
 ): boolean | string =>
-  !!value.match(patternPasswordForLogin) || $t(m.invalidPasswordForLogin);
+  !!value.match(patternPasswordForLogin) ||
+  $t(sharedMessages.passwordFormatInfoLogin);
 
 export const isConfirmed = (
   input: string,

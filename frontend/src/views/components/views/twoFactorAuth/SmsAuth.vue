@@ -319,7 +319,7 @@ const verifyPhoneNumber = () => {
 
 const handleLogoutConfirmation = (): void => {
   dispatchLogOut(store, {
-    messageText: $t(m.smsEnabledMessage),
+    messageKey: m.smsEnabledMessage,
     messageType: 'success',
   });
 };

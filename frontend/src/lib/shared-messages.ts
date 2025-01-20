@@ -134,6 +134,10 @@ export default defineMessages({
   passwordMismatch: 'パスワードが一致しません',
   passwordReset: 'パスワードの再発行',
   passwordResetAction: 'パスワードを再発行',
+  passwordFormatInfo:
+    '8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)をそれぞれ最低1回以上使用してください',
+  passwordFormatInfoLogin:
+    '8文字以上の大小半角英数字記号(!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~)で入力してください',
   pdfDisplay: 'PDFの表示',
   pdfName: 'PDF名',
   pdfUploadDate: 'PDFアップロード日',
@@ -182,6 +186,7 @@ export default defineMessages({
   targetSDS: '対象SDS',
   termsOfService: '利用規約',
   totalItems: '全{total}件',
+  twoFactorAuthentication: '二要素認証',
   unNumber: 'UN番号',
   unit: '単位',
   unlimited: '上限なし',

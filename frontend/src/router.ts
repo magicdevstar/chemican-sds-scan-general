@@ -108,6 +108,7 @@ export default new Router({
             ),
           props: (route) => ({
             messageText: route.params.messageText,
+            messageKey: route.params.messageKey,
             messageType: route.params.messageType,
           }),
         },

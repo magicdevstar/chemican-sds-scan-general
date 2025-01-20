@@ -9,7 +9,7 @@
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       :error-messages="errors.first('password')"
       :rules="[required, isRightLengthPassword]"
-      :hint="passwordHint"
+      :hint="$t(sharedMessages.passwordFormatInfo)"
       outlined
       dense
       @input="updatePassword"
@@ -29,7 +29,7 @@
           $t(sharedMessages.passwordMismatch)
         ),
       ]"
-      :hint="passwordHint"
+      :hint="$t(sharedMessages.passwordFormatInfo)"
       outlined
       dense
       @click:append="showPasswordConfirmation = !showPasswordConfirmation"
@@ -41,7 +41,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { isConfirmed, isRightLengthPassword, required } from '@/lib/rule';
-import { passwordHint } from '@/lib/constant';
 import sharedMessages from '@/lib/shared-messages';
 
 defineProps<{
