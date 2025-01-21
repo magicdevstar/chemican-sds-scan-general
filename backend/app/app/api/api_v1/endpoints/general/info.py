@@ -19,11 +19,13 @@ from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.file_validation import validate_files
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
+from app.utils.translator import Translator
 from fastapi import APIRouter, Body, Form, HTTPException, UploadFile, BackgroundTasks
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
+
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -95,7 +97,7 @@ async def inquiry_document(
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+                content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
         contact = api_search_contact_by_email(body.email)
@@ -147,81 +149,31 @@ async def inquiry_document(
     except:
         sendError(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=(
-                f"HubSpot APIの呼び出しに失敗しました"
-                + "\n処理: 資料請求(JA)"
-                + f"\n企業名: {body.company_name}"
-                + f"\n問い合わせした人: {body.last_name} {body.first_name}"
-            ),
+            text=Translator.t('messages.hubspot_api_call_failed').format(body.company_name, body.last_name, body.first_name)
         )
 
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=Translator.t('messages.service_inquiry_received').format(body.company_name, body.last_name + body.first_name, body.email, body.department, body.position, body.phone, hubspot_url)
         )
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]概要資料の送付 - {body.last_name}様",
+            subject=Translator.t('messages.chemican_materials_overview'),
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             mime_type="html",
-            content=f"""
-{body.last_name}様<br>
-<br>
-お世話になります。ケミカンです。<br>
-ケミカンに興味を持っていただき、大変ありがとうございます。<br>
-概要資料を送付いたしますので、ご査収ください。<br>
-<br>
-ケミカンは、無料アカウントを作成いただくと、10件までなら無料でSDSをデータ化できます。<br>
-ぜひ無料アカウントを作成し、お試しくださいませ。<br>
-<br>
-無料アカウントを作成する<br>
-{settings.ORIGIN_URL}/#/signup<br>
-<br>
-<br>
-<br>
-<br>
-<br>
------<br>
-ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://support.chemican.com/hc/ja<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>
-""",
+            content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.ORIGIN_URL, body.email)
         )
 
-        res = jsonable_encoder({"message": "success"})
+        res = jsonable_encoder({"message": Translator.t('messages.success_message')})
         return JSONResponse(content=res)
 
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 async def process_zendesk_request_in_background(body: dict, body_type: Type[BaseModel], subject: str, description: str, attachments: Optional[List[dict]] = None):
@@ -693,7 +645,7 @@ def en_send_document(
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+                content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
         contact = api_search_contact_by_email(email)
@@ -758,37 +710,18 @@ def en_send_document(
         )
         send_email(
             toList=[email],
-            subject=f"Inquiry Regarding Chemican",
+            subject=Translator.t('messages.chemican_inquiry_response'),
             files=[],
             mime_type="html",
-            content=f"""Dear {first_name}.<br>
-<br>
-I trust this message finds you well. <br>We recently received an inquiry through our website regarding Chemican, an AI-OCR for Safety Data Sheets. <br>I'm reaching out personally to address any queries and offer additional information.
-<br>
-<br>
-We take great pride in our ability to ensure precise data extraction and our advantage in identifying potential regulatory violations.<br>
-I would be thrilled to delve deeper into the capabilities of Chemican and provide answers to any questions you may have.<br>
-To facilitate this, we can schedule a brief (15-minute) online meeting at a time that suits you. <br>Please select a suitable date and time from my Calendly.<br>
-https://calendly.com/chemican_schedule/60min<br>
-<br>
-We eagerly anticipate the opportunity to assist you and deliver customized solutions that align with your requirements.<br>
-Best regards,
-<br>
-<br>
----<br>
-Tosh Shimizu<br>
-CEO<br>
-Chemican Inc.<br>
-t-shimizu@chemican.com<br>
-""",
+            content=Translator.t('messages.chemican_inquiry_followup_email').format(first_name)
         )
 
-        res = jsonable_encoder({"message": "success"})
+        res = jsonable_encoder({"message": Translator.t('messages.success_message')})
         return JSONResponse(content=res)
 
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )

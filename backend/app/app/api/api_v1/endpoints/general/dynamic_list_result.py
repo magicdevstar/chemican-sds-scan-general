@@ -19,6 +19,8 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -146,7 +148,7 @@ def read_dynamic_list_result(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t("messages.bad_request"),)
 
 @router.get("/{dynamic_list_id}/export", tags=["exports"])
 def export_dynamic_list_result(
@@ -172,7 +174,7 @@ def export_dynamic_list_result(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.post(
@@ -211,7 +213,7 @@ def create_dynamic_list_result(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete(
@@ -251,7 +253,7 @@ def delete_dynamic_list_result(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.put("/{dynamic_list_id}/{sds_id}", response_model=DynamicListResultResponse)
@@ -280,4 +282,4 @@ def update_dynamic_list_result(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
