@@ -363,7 +363,7 @@
   "views.dashboard.CompanySdsTable.nonDeletable": "Non-deletable",
   "views.dashboard.DownloadProgress.preparingDownload": "Preparing download. This may take a few minutes if there are many files.",
   "views.dashboard.SdsSearchForm.searchHint": "Press Enter to confirm keyword. Multiple keywords are allowed.",
-  "views.dashboard.SdsSearchForm.searchLabel": "Search by file name, product name, chemical name, CAS number, regulation name, or sub-regulation name",
+  "views.dashboard.SdsSearchForm.searchLabel": "Search by SDS ID, file name, product name, chemical name, CAS number, regulation name, or sub-regulation name",
   "views.dashboard.bottomSheet.BulkDeleteDialog.deleteConfirmation": "Delete the selected {count} items?",
   "views.dashboard.bottomSheet.BulkDeleteDialog.executionWarning": "Click 'Execute' to delete the selected SDS files. This operation cannot be undone.",
   "views.dashboard.bottomSheet.BulkResumeDynamicListDialog.resumeUpdateContent": "Click 'Execute' to resume updates for the selected {count} checklist items",
