@@ -45,7 +45,7 @@ class CreateCompanyWithUserBody(BaseModel):
                             pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1,
                            pattern=disallow_characters([","]))
-    middle_name: str = Field(..., pattern=disallow_characters([","]))
+    middle_name: str = Field(None, pattern=disallow_characters([","]))
     department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)

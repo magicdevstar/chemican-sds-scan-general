@@ -181,8 +181,8 @@ async def process_zendesk_request_in_background(body: dict, body_type: Type[Base
         body_instance = body_type(**body)
 
         body_with_subject = body_instance.dict()
-        body_with_subject["subject"] = subject
-        body_with_subject["description"] = description
+        body_with_subject["subject"] = subject or body.get("subject", "")
+        body_with_subject["description"] = description or body.get("description", "")
         body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
 
         # Zendesk の処理を呼び出し
