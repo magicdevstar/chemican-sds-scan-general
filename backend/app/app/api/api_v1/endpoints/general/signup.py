@@ -26,15 +26,18 @@ from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, BackgroundTasks
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.crud.zendesk import SubmitInquiryFormBody
+from app.api.api_v1.endpoints.general.info import process_zendesk_request_in_background
 
 from app.utils.translator import Translator
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class CreateCompanyWithUserBody(BaseModel):
@@ -75,10 +78,6 @@ class CreateCompanyWithUserBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
-    @field_validator('company_name')
-    def company_name_validator(cls, value):
-        return escape_html(value)
-
     @field_validator('password')
     def password_complexity(cls, v):
         if not (
@@ -100,7 +99,7 @@ class CreateCompanyWithUserBody(BaseModel):
         return escape_html(value)
 
     @field_validator("company_name")
-    def company_name_validator(cls, value):
+    def validate_company_name(cls, value):
         disallow_words = ["-", "ー", "なし", "個人"]
         if value in disallow_words:
             raise ValueError("company_name is invalid")
@@ -108,11 +107,13 @@ class CreateCompanyWithUserBody(BaseModel):
 
 
 @router.post("", response_model=schemas.company.CompanyResponse)
-def create_company_with_user(
+async def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
+    background_tasks: BackgroundTasks,
 ) -> Any:
+    # HubSpot関連処理（業務エラーにしない）
     try:
         recaptcha_result = create_recaptcha_assessment(
             body.g_recaptcha_response, "signup")
@@ -176,6 +177,15 @@ def create_company_with_user(
         )
         crud.department.create(db, obj_in=obj_in_department)
         crud.department_user.create(db, obj_in=obj_in_department_user)
+
+        # Zendesk 処理
+        background_tasks.add_task(
+            process_zendesk_request_in_background,
+            body.dict(),
+            SubmitInquiryFormBody,
+            "無料トライアル",  # subject
+            "無料トライアル",  # description
+        )
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
