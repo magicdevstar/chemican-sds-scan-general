@@ -103,7 +103,7 @@
               mdi-file-document-remove-outline
             </v-icon>
           </template>
-          <span>ユーザー側で削除済みのSDS</span>
+          <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
       <template #[`item.uuid`]="{ item }">
@@ -123,7 +123,7 @@
           class="date-orber-chip mx-1"
           x-small
         >
-          +{{ item.sds_products.length - 3 }}件
+          +{{ item.sds_products.length - 3 }}{{ $t(sharedMessages.more) }}
         </v-chip>
       </template>
       <template #[`item.manufacturers`]="{ item }">
@@ -149,12 +149,15 @@
               onClickStatus(StatusId.fromStatusId(item.status_id).groupId)
             "
           >
-            {{ StatusId.fromStatusId(item.status_id).text }}
+            {{ $t(StatusId.fromStatusId(item.status_id).messageId) }}
           </span>
           <span
-            v-if="StatusId.fromStatusId(item.status_id).text.includes('分析中')"
+            v-if="
+              StatusId.fromStatusId(item.status_id).value >= 30000 &&
+              StatusId.fromStatusId(item.status_id).value <= 50000
+            "
             class="red--text text--accent-2"
-            >削除不可</span
+            >{{ $t(m.nonDeletable) }}</span
           >
         </div>
       </template>
@@ -185,10 +188,10 @@
               </span>
             </template>
             <span
-              >部署:
+              >{{ $t(sharedMessages.department) }}:
               {{
                 getJoinedDepartmentName(item.created_user?.departments) ||
-                'なし'
+                $t(sharedMessages.none)
               }}</span
             >
           </v-tooltip>
@@ -250,9 +253,9 @@
                 <span>v3.0.4</span>
               </template>
               <span
-                >CREATE SIMPLE v3.0.4を出力{{
+                >{{ $t(m.exportSimple) }} v3.0.4{{
                   !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
-                    ? 'する権限がありません'
+                    ? $t(m.noPermission)
                     : ''
                 }}</span
               >
@@ -267,8 +270,8 @@
                 <span>v3.0.4</span>
               </template>
               <span
-                >CREATE SIMPLE
-                v3.0.4：ファイルを生成できる対象成分がありません</span
+                >{{ $t(m.exportSimple) }} v3.0.4：
+                {{ $t(m.noTargetComponents) }}</span
               >
             </v-tooltip>
           </div>
@@ -289,9 +292,9 @@
                 <span>v2.5.1</span>
               </template>
               <span
-                >CREATE SIMPLE v2.5.1を出力{{
+                >{{ $t(m.exportSimple) }} v2.5.1{{
                   !hasPermission(P.CREATE_SIMPLE_DOWNLOAD)
-                    ? 'する権限がありません'
+                    ? $t(m.noPermission)
                     : ''
                 }}</span
               >
@@ -306,8 +309,8 @@
                 <span>v2.5.1</span>
               </template>
               <span
-                >CREATE SIMPLE
-                v2.5.1：ファイルを生成できる対象成分がありません</span
+                >{{ $t(m.exportSimple) }} v2.5.1：
+                {{ $t(m.noTargetComponents) }}</span
               >
             </v-tooltip>
           </div>
@@ -315,7 +318,7 @@
       </template>
       <template #[`footer.page-text`]>
         <v-select
-          label="ページ選択"
+          :label="$t(sharedMessages.pageSelect)"
           :items="pageSelectItems"
           :value="page"
           @input="updatePage"
@@ -326,6 +329,7 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
 import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -333,6 +337,7 @@ import { SortState } from '@/composables/useSds';
 import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
+import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
 import { omitString } from '@/lib/formatter';
 import { formatToDate, fromISO } from '@/utils/datetime';
@@ -340,7 +345,17 @@ import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
-import { Department } from '@/interfaces/model/general/department';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  nonDeletable: '削除不可',
+  exportSimple: 'CREATE SIMPLEを出力',
+  noPermission: 'する権限がありません',
+  noTargetComponents: 'ファイルを生成できる対象成分がありません',
+});
 
 const props = defineProps({
   safetyDataSheets: {
@@ -498,7 +513,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'SDS名',
+    text: $t(sharedMessages.sdsName),
     value: 'name',
     sortable: false,
     width: '200px',
@@ -506,7 +521,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '製品名',
+    text: $t(sharedMessages.productName),
     value: 'uuid',
     sortable: false,
     width: '100px',
@@ -514,7 +529,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '製造者',
+    text: $t(sharedMessages.manufacturers),
     value: 'manufacturers',
     sortable: false,
     width: '160px',
@@ -522,7 +537,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'ステータス',
+    text: $t(sharedMessages.status),
     value: 'status_id',
     sortable: false,
     width: '95px',
@@ -530,7 +545,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'SDS改訂日',
+    text: $t(sharedMessages.sdsRevisedAt),
     value: 'revised_at',
     sortable: false,
     width: '140px',
@@ -538,7 +553,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'PDFアップロード日',
+    text: $t(sharedMessages.pdfUploadDate),
     value: 'created_at',
     sortable: false,
     width: '160px',
@@ -546,7 +561,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'アップロードユーザー',
+    text: $t(sharedMessages.uploadUser),
     value: 'created_user',
     sortable: false,
     width: '155px',
@@ -554,7 +569,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '担当部署',
+    text: $t(sharedMessages.department),
     value: 'departments',
     sortable: false,
     width: '120px',
@@ -562,7 +577,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'タグ',
+    text: $t(sharedMessages.tag),
     value: 'tags',
     sortable: false,
     width: '60px',
@@ -570,7 +585,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '製品コード',
+    text: $t(sharedMessages.productCode),
     value: 'product_codes',
     sortable: false,
     width: '120px',
@@ -578,7 +593,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'CREATE SIMPLEを出力',
+    text: $t(m.exportSimple),
     value: 'actions',
     sortable: false,
     width: '160px',
@@ -590,7 +605,7 @@ const statusIdList = [StatusId.SECOND_CHECK_DONE.value];
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
-  'items-per-page-text': '行/ページ:',
+  'items-per-page-text': $t(sharedMessages.itemsPerPageText),
 };
 
 const overageWarning = (reviseDate: string | undefined): string => {
@@ -598,7 +613,9 @@ const overageWarning = (reviseDate: string | undefined): string => {
     return '';
   }
 
-  return fromISO(reviseDate).diffNow('years').years <= -5 ? '5年経過' : '';
+  return fromISO(reviseDate).diffNow('years').years <= -5
+    ? $t(sharedMessages.fiveYearsPassed)
+    : '';
 };
 
 const disabledExportCreateSimple = (item: Sds): boolean => {
@@ -620,9 +637,10 @@ const pageSelectItems = computed((): Array<FormItem> => {
     (i) => {
       return {
         value: i + 1,
-        text: `${i + 1} / ${Math.ceil(
-          props.total / props.itemsPerPage
-        )} (全${props.total.toLocaleString()}件中)`,
+        text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)} (${$t(
+          sharedMessages.totalItems,
+          { total: props.total.toLocaleString() }
+        )})`,
       };
     }
   );

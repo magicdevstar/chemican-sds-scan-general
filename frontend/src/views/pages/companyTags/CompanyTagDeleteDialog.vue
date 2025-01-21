@@ -8,13 +8,17 @@
   >
     <v-card>
       <v-card-title class="text-h5 lighten-2">
-        タグを削除しますか?
+        {{ $t(m.confirmDeleteTag) }}
       </v-card-title>
-      <v-card-text>この操作は取り消すことができません</v-card-text>
+      <v-card-text>{{ $t(sharedMessages.operationIrreversible) }}</v-card-text>
       <v-card-actions>
-        <v-btn color="error" text @click="handleDeleteClick"> 削除する </v-btn>
+        <v-btn color="error" text @click="handleDeleteClick">
+          {{ $t(sharedMessages.deleteAction) }}
+        </v-btn>
         <v-spacer></v-spacer>
-        <v-btn color="primary" text @click="closeDialog"> キャンセル </v-btn>
+        <v-btn color="primary" text @click="closeDialog">
+          {{ $t(sharedMessages.cancel) }}</v-btn
+        >
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -23,6 +27,12 @@
 <script setup lang="ts">
 import { CompanyTagFormData, useTagComposable } from '@/composables/useTag';
 import { ref, watch } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  confirmDeleteTag: 'タグを削除しますか?',
+});
 
 const props = defineProps<{
   value: boolean; // Dialog open/close

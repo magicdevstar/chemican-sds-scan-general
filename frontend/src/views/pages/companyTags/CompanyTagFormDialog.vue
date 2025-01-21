@@ -8,7 +8,11 @@
   >
     <v-card>
       <v-card-title class="text-h5 lighten-2"
-        >{{ formData.id ? 'タグを更新する' : 'タグ名の追加' }}
+        >{{
+          formData.id
+            ? $t(sharedMessages.updateTag)
+            : $t(sharedMessages.addTagName)
+        }}
       </v-card-title>
       <v-card-text>
         <div>
@@ -28,13 +32,13 @@
               v-model="formData.name"
               :rules="[required, isValidLength(45)]"
               name="name"
-              label="タグ名"
+              :label="$t(sharedMessages.tagName)"
               type="text"
               outlined
               dense
             />
             <div>
-              <span>カラー</span>
+              <span>{{ $t(sharedMessages.color) }}</span>
               <v-row>
                 <v-col
                   v-for="(color, index) in colors"
@@ -57,14 +61,18 @@
 
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="cancel" text @click="closeDialog"> キャンセル </v-btn>
+        <v-btn color="cancel" text @click="closeDialog">
+          {{ $t(sharedMessages.cancel) }}
+        </v-btn>
         <v-btn
           color="primary"
           text
           :disabled="!isValidForm"
           @click="handleSubmit"
         >
-          {{ formData.id ? '更新する' : '作成する' }}
+          {{
+            formData.id ? $t(sharedMessages.update) : $t(sharedMessages.create)
+          }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -75,6 +83,7 @@
 import { ref, watch } from 'vue';
 import { colors, getColor } from '@/views/pages/companyTags/colors';
 import { isValidLength, required } from '@/lib/rule';
+import sharedMessages from '@/lib/shared-messages';
 import { VForm } from 'vuetify/lib/components';
 import { CompanyTagFormData, useTagComposable } from '@/composables/useTag';
 

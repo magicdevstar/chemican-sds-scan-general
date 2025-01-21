@@ -9,4 +9,4 @@ export * from './Section2GHSHazardId';
 export * from './Section2GHSItemId';
 export * from './SourceId';
 export * from './StatusId';
-export * from './TemparatureUnitId';
+export * from './TemperatureUnitId';

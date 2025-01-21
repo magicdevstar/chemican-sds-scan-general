@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            label="化学物質名 / Chemical Name"
+            :label="$t(sharedMessages.chemicalName)"
             outlined
             hide-details
             @change="updateMaterialName($event, index)"
@@ -32,7 +32,7 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            label="CAS番号 / CAS Number・CAS RN"
+            :label="$t(sharedMessages.casNumberLong)"
             outlined
             multiple
             chips
@@ -54,7 +54,7 @@
             width="100%"
             @click="addMaterial"
           >
-            <v-icon> mdi-plus </v-icon>化学物質を追加
+            <v-icon> mdi-plus </v-icon>{{ $t(sharedMessages.addChemical) }}
           </v-btn>
         </v-col>
       </v-row>
@@ -63,8 +63,8 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryId"
-            :items="section8ACGIHCateoryList"
-            label="区分 / Category"
+            :items="getSection8ACGIHCateoryList()"
+            :label="$t(m.category)"
             outlined
             hide-details
             class="sds-input"
@@ -77,7 +77,7 @@
           <v-text-field
             :value="concentration"
             :rules="[isFloatOrNull]"
-            label="許容濃度(ppm)"
+            :label="$t(m.allowedConcentrationPPM)"
             outlined
             clearable
             hide-details
@@ -90,7 +90,7 @@
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            label="許容濃度(mg/m3)"
+            :label="$t(m.allowedConcentrationMG)"
             outlined
             clearable
             hide-details
@@ -105,7 +105,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            label="その他"
+            :label="$t(sharedMessages.other)"
             outlined
             hide-details
             class="sds-input"
@@ -120,6 +120,7 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -129,9 +130,19 @@ import {
   SdsSection8ACGIHMaterial,
 } from '@/interfaces/model/general/sds';
 
-import { section8ACGIHCateoryList, materialNameList } from '@/lib/formItem';
+import {
+  getSection8ACGIHCateoryList,
+  getMaterialNameList,
+} from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  category: '区分 / Category',
+  allowedConcentrationPPM: '許容濃度(ppm)',
+  allowedConcentrationMG: '許容濃度(mg/m³)',
+});
 
 const props = defineProps({
   isEditing: {
@@ -238,11 +249,11 @@ const updateOther = (e: string): void => {
 };
 
 const filteredMaterialList = computed((): Array<SdsSection8ACGIHMaterial> => {
-  return props.materialList.filter((m) => !m.deleted_at);
+  return props.materialList.filter((mat) => !mat.deleted_at);
 });
 
 const materialFormItems = computed((): Array<FormItem> => {
-  const material_names: Array<FormItem> = [...materialNameList];
+  const material_names: Array<FormItem> = [...getMaterialNameList()];
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
@@ -256,11 +267,11 @@ const materialFormItems = computed((): Array<FormItem> => {
   return material_names;
 });
 
-const casFormItems = (m: SdsSection8ACGIHMaterial): Array<FormItem> => {
+const casFormItems = (mat: SdsSection8ACGIHMaterial): Array<FormItem> => {
   const materialList: Array<SdsSection3Material> = [];
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
-      if (material.material_name === m.material_name) {
+      if (material.material_name === mat.material_name) {
         materialList.push(material);
       }
     }

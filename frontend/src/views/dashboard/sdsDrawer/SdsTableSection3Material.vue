@@ -5,7 +5,7 @@
       :items="section3.material_list"
       :items-per-page="section3.material_list.length || 1"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
       class="pa-5"
     >
@@ -48,7 +48,11 @@
         <span
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
-          {{ item.is_stated ? 'あり' : 'なし' }}
+          {{
+            item.is_stated
+              ? $t(sharedMessages.present)
+              : $t(sharedMessages.none)
+          }}
         </span>
       </template>
       <template v-if="isEditing" #item.action="{ item, index }">
@@ -109,7 +113,8 @@
               width="100%"
               @click="openAddSection3MaterialModal"
             >
-              <v-icon> mdi-plus </v-icon>成分情報を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addComponentInfo) }}
             </v-btn>
           </td>
         </tr>
@@ -122,14 +127,15 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text class="mt-5">
-          「削除する」をクリックすると、選択されたデータに削除フラグを付与します。<br />
-          成分名: {{ section3.material_list[section3Index].material_name }}
+          {{ $t(m.clickDeleteFlag) }}<br />
+          {{ $t(sharedMessages.materialName) }}:
+          {{ section3.material_list[section3Index].material_name }}
         </v-card-text>
 
         <v-card-actions>
@@ -141,11 +147,11 @@
               closeDeleteSection3Modal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection3Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -157,19 +163,20 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          削除フラグを取り消しますか
+          {{ $t(m.confirmRescueFlag) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text class="mt-5">
-          「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを付与します。<br />
-          成分名: {{ section3.material_list[section3Index].material_name }}
+          {{ $t(m.clickRescueFlag) }}<br />
+          {{ $t(sharedMessages.materialName) }}:
+          {{ section3.material_list[section3Index].material_name }}
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueSection3Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -180,7 +187,7 @@
               closeRescueSection3Modal();
             "
           >
-            削除フラグを取り消す
+            {{ $t(m.rescueFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -192,7 +199,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          データを入力してください
+          {{ $t(m.enterData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -218,7 +225,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddSection3MaterialModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -231,7 +238,7 @@
               clearNewMaterial();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -243,7 +250,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -269,7 +276,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditSection3MaterialModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -281,7 +288,7 @@
               closeEditSection3MaterialModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -293,6 +300,7 @@
 import { cloneDeep } from 'lodash';
 import { now } from '@/utils/datetime';
 import { PropType, ref, reactive, onMounted } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import {
   SdsProduct,
@@ -302,6 +310,24 @@ import {
 import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
 import SdsSection3MaterialForm from '@/views/dashboard/sdsDrawer/forms/SdsSection3MaterialForm.vue';
 import { VForm } from 'vuetify/lib/components';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  clickDeleteFlag:
+    '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
+  encsNumber: '化審法番号',
+  ishlNumber: '安衛法番号',
+  concentration: '含有割合・含有量・濃度',
+  isStated: 'SDS記載',
+  confirmRescueFlag: '削除フラグを取り消しますか',
+  clickRescueFlag:
+    '「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを取り消します。',
+  rescueFlag: '削除フラグを取り消す',
+  enterData: 'データを入力してください',
+});
 
 const props = defineProps({
   isEditing: {
@@ -323,12 +349,16 @@ const props = defineProps({
 });
 
 const headerSection3 = [
-  { text: '化学物質', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '化審法番号', value: 'encsNumber', sortable: false },
-  { text: '安衛法番号', value: 'ishlNumber', sortable: false },
-  { text: '含有割合・含有量・濃度', value: 'concentration', sortable: false },
-  { text: 'SDS記載', value: 'is_stated', sortable: false },
+  {
+    text: $t(sharedMessages.chemical),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  { text: $t(m.encsNumber), value: 'encsNumber', sortable: false },
+  { text: $t(m.ishlNumber), value: 'ishlNumber', sortable: false },
+  { text: $t(m.concentration), value: 'concentration', sortable: false },
+  { text: $t(m.isStated), value: 'is_stated', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -414,70 +444,76 @@ const concentrationText = (material: SdsSection3Material): string => {
 
   switch (material.concentration_inequality_sign) {
     case 0:
-      text = '非公開';
+      text = $t(sharedMessages.nonenPublic);
       break;
     case 1:
       text =
         material.concentration_min +
         material.concentration_unit +
-        'と等しい(=)';
+        $t(sharedMessages.equal);
       break;
     case 2:
       text =
-        material.concentration_min + material.concentration_unit + '以上(≧)';
+        material.concentration_min +
+        material.concentration_unit +
+        $t(sharedMessages.greaterThanOrEqual);
       break;
     case 3:
       text =
         material.concentration_min +
         material.concentration_unit +
-        'より大きい(>)';
+        $t(sharedMessages.greaterThan);
       break;
     case 4:
       text =
-        material.concentration_max + material.concentration_unit + '以下(≦)';
+        material.concentration_max +
+        material.concentration_unit +
+        $t(sharedMessages.lessThanOrEqual);
       break;
     case 5:
       text =
-        material.concentration_max + material.concentration_unit + '未満(<)';
+        material.concentration_max +
+        material.concentration_unit +
+        $t(sharedMessages.lessThan);
       break;
     case 6:
       text =
         material.concentration_min +
         material.concentration_unit +
-        '以上(≧)' +
+        $t(sharedMessages.greaterThanOrEqual) +
         material.concentration_max +
         material.concentration_unit +
-        '以下(≦)';
+        $t(sharedMessages.lessThanOrEqual);
       break;
     case 7:
       text =
         material.concentration_min +
         material.concentration_unit +
-        '以上(≧)' +
+        $t(sharedMessages.greaterThanOrEqual) +
         material.concentration_max +
         material.concentration_unit +
-        '未満(<)';
+        $t(sharedMessages.lessThan);
       break;
     case 8:
       text =
         material.concentration_min +
         material.concentration_unit +
-        'より大きい(>)' +
+        $t(sharedMessages.greaterThan) +
         material.concentration_max +
         material.concentration_unit +
-        '以下(≦)';
+        $t(sharedMessages.lessThanOrEqual);
       break;
     case 9:
       text =
         material.concentration_min +
         material.concentration_unit +
-        'より大きい(>)' +
+        $t(sharedMessages.greaterThan) +
         material.concentration_max +
         material.concentration_unit +
-        '未満(<)';
+        $t(sharedMessages.lessThan);
       break;
     default:
-      text = '非公開';
+      text = $t(sharedMessages.nonenPublic);
       break;
   }
 

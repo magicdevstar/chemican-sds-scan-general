@@ -12,9 +12,9 @@
             />
           </th>
           <th class="text-left"></th>
-          <th class="text-left">ファイル名</th>
-          <th class="text-left">サイズ</th>
-          <th class="text-left">タグ</th>
+          <th class="text-left">{{ $t(m.fileName) }}</th>
+          <th class="text-left">{{ $t(m.size) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.tag) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -50,12 +50,19 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue';
 import { formatByteToMB } from '@/lib/formatter';
 import SelectedTagsAutocomplete from '@/views/dashboard/SelectedTagsAutocomplete.vue';
 import { FileWithTag } from './SdsUploadPage.vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
-import { computed, ref, watch } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  fileName: 'ファイル名',
+  size: 'サイズ',
+});
 
 const props = defineProps<{ files: FileWithTag[]; isAllChecked: boolean }>();
 

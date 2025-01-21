@@ -7,18 +7,24 @@
         <div class="d-flex flex-row align-center">
           <div class="text-left my-1 text-subtitle-1">
             <v-icon color="info">mdi-information</v-icon>
-            リストチェック完了：{{ lastCount }}件/{{
-              uploadedTotal
-            }}件、次回更新日時：{{ nextUpdateDate() }}
+            {{
+              $t(sharedMessages.checklistCompletionStatus, {
+                lastCount: lastCount,
+                uploadedTotal: uploadedTotal,
+                nextUpdateDate: nextUpdateDate(),
+              })
+            }}
             <ul class="checklist-info">
               <li>
-                登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。
+                {{ $t(sharedMessages.sdsTotalRegistered) }}
               </li>
-              <li>チェックは1日1回、深夜に行われます。</li>
+              <li>{{ $t(sharedMessages.checkFrequency) }}</li>
+              <li v-if="locale !== 'ja-JP'">
+                <b> Checklist data is currently available in Japanese only. </b>
+              </li>
             </ul>
           </div>
           <v-spacer></v-spacer>
-
           <template v-if="isFeatureActive(COMPANY_FEATURES.CREATE_CHECKLIST)">
             <v-tooltip bottom>
               <template #activator="tooltipActivator">
@@ -31,10 +37,12 @@
                   @click="showListCreateDialog"
                 >
                   <v-icon left>mdi-plus</v-icon>
-                  リスト作成
+                  {{ $t(m.createList) }}
                 </v-btn>
               </template>
-              <span>チェックリストを作成する</span>
+              <span>
+                {{ $t(m.createChecklist) }}
+              </span>
             </v-tooltip>
           </template>
           <template v-else>
@@ -50,12 +58,12 @@
                     outlined
                   >
                     <v-icon left>mdi-plus</v-icon>
-                    リスト作成
+                    {{ $t(m.createList) }}
                   </v-btn>
                 </span>
               </template>
               <div class="text-pre-line">
-                {{ generateInactiveMessage('チェックリストカスタマイズ') }}
+                {{ generateInactiveMessage($t(m.checklistCustomization)) }}
               </div>
             </v-tooltip>
           </template>
@@ -66,7 +74,7 @@
             @click="toggleFilterPanel"
           >
             <v-icon left>mdi-filter</v-icon>
-            フィルター
+            {{ $t(sharedMessages.filter) }}
           </v-btn>
         </div>
         <div class="d-flex flex-row fill-height">
@@ -104,9 +112,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, toRaw } from 'vue';
+import { onMounted, ref, toRaw, computed } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { defineMessages } from '@/lib/i18n';
+
 import { Company } from '@/interfaces/vuex/company';
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
@@ -117,11 +127,25 @@ import {
   dispatchResumeDynamicLists,
   dispatchSuspendDynamicLists,
 } from '@/store/main/actionsMain';
-import { readCompany, readCompanyId } from '@/store/main/getters';
+import {
+  readCompany,
+  readCompanyId,
+  readUserLocale,
+} from '@/store/main/getters';
 import DynamicListTable from '@/views/pages/dynamicList/DynamicListTable.vue';
 import ListCreateDialog from '@/views/pages/dynamicList/ListCreateDialog.vue';
 import DynamicListBottomSheet from '@/views/pages/dynamicList/DynamicListBottomSheet.vue';
 import { SortState } from '@/composables/useSds';
+import sharedMessages from '@/lib/shared-messages';
+import { formatToDateTime } from '@/utils/datetime';
+
+const locale = computed(() => readUserLocale(store));
+
+const m = defineMessages({
+  createList: 'リスト作成',
+  createChecklist: 'チェックリストを作成する',
+  checklistCustomization: 'チェックリストカスタマイズ',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
@@ -141,13 +165,7 @@ const nextUpdateDate = () => {
     })
   );
 
-  const year = nextUpdateTime.getFullYear();
-  const month = nextUpdateTime.getMonth() + 1;
-  const date = nextUpdateTime.getDate();
-  const hours = nextUpdateTime.getHours();
-  const minutes = nextUpdateTime.getMinutes();
-
-  return `${year}年${month}月${date}日${hours}時${minutes}分`;
+  return formatToDateTime(nextUpdateTime.toISOString());
 };
 
 const sortState = ref<SortState>({

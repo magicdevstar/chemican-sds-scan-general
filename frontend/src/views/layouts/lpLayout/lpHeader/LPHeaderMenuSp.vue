@@ -23,7 +23,7 @@
               @click.native="scrollToSection('#s03')"
             >
               <v-list-item-title class="font-weight-bold">
-                {{ $t('header.features') }}
+                {{ $t(sharedMessages.features) }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
@@ -34,27 +34,27 @@
               @click.native="scrollToSection('#s05')"
             >
               <v-list-item-title class="font-weight-bold">
-                {{ $t('header.pricing') }}
+                {{ $t(sharedMessages.pricing) }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
           <v-list-item class="list-item">
             <router-link class="link" :to="{ name: 'corporate' }">
               <v-list-item-title class="font-weight-bold">
-                {{ $t('header.company') }}
+                {{ $t(sharedMessages.company) }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
           <v-list-item v-if="$i18n.locale === 'ja'" class="list-item">
             <router-link class="button button_line" to="/login">
               <v-list-item-title class="font-weight-bold">
-                {{ $t('header.login') }}
+                {{ $t(sharedMessages.login) }}
               </v-list-item-title>
             </router-link>
           </v-list-item>
           <v-list-item class="list-item">
             <router-link to="signup" class="button">
-              {{ $t('header.register') }}
+              {{ $t(sharedMessages.register) }}
             </router-link>
           </v-list-item>
         </v-list-item-group>
@@ -78,6 +78,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps({
   drawerOpened: Boolean,

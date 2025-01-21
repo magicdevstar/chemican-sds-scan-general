@@ -1,6 +1,6 @@
 <template>
   <v-form ref="formRef" :value="isValidForm" @input="updateIsValidForm">
-    <p class="mb-0">メールアドレス</p>
+    <p class="mb-0">{{ $t(sharedMessages.email) }}</p>
     <v-text-field
       :value="email"
       :rules="[required, isRightEmailAddress, isNotFreeEmailDomain]"
@@ -11,13 +11,13 @@
       @input="updateEmail"
     />
 
-    <p class="mb-0">氏名</p>
+    <p class="mb-0">{{ $t(sharedMessages.fullName) }}</p>
     <v-row>
       <v-col cols="4">
         <v-text-field
           :value="lastName"
           :rules="[required, hasNoComma]"
-          label="姓"
+          :label="$t(sharedMessages.lastName)"
           name="lastName"
           type="text"
           outlined
@@ -29,7 +29,7 @@
         <v-text-field
           :value="firstName"
           :rules="[required, hasNoComma]"
-          label="名"
+          :label="$t(sharedMessages.firstName)"
           name="firstName"
           type="text"
           outlined
@@ -41,7 +41,7 @@
         <v-text-field
           :value="middleName"
           :rules="[hasNoComma]"
-          label="ミドルネーム"
+          :label="$t(sharedMessages.middleName)"
           name="middleName"
           type="text"
           outlined
@@ -51,7 +51,7 @@
       </v-col>
     </v-row>
 
-    <p class="mb-0">企業名</p>
+    <p class="mb-0">{{ $t(sharedMessages.companyName) }}</p>
     <v-text-field
       :value="companyName"
       :rules="[required, isCompanyName, isMeaningfulCompanyName]"
@@ -62,7 +62,7 @@
       @input="updateCompanyName"
     />
 
-    <p class="mb-0">部署名（部署がない場合は「なし」と記載ください）</p>
+    <p class="mb-0">{{ $t(m.department) }}</p>
     <v-text-field
       :value="department"
       :rules="[required, isDepartmentName, hasNoComma]"
@@ -73,7 +73,7 @@
       @input="updateDepartment"
     />
 
-    <p class="mb-0">役職・職位（役職がない場合は「なし」と記載ください）</p>
+    <p class="mb-0">{{ $t(sharedMessages.positionOrTitle) }}</p>
     <v-text-field
       :value="position"
       :rules="[required, isPositionName]"
@@ -84,7 +84,7 @@
       @input="updatePosition"
     />
 
-    <p class="mb-0">連絡先電話番号</p>
+    <p class="mb-0">{{ $t(sharedMessages.contactPhoneNumber) }}</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
       name="phone"
@@ -100,6 +100,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 import {
   required,
@@ -124,6 +126,10 @@ defineProps<{
   middleName: string;
   companyName: string;
 }>();
+
+const m = defineMessages({
+  department: '部署名（部署がない場合は「なし」と記載ください）',
+});
 
 const formRef = ref(null);
 

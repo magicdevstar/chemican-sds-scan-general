@@ -5,7 +5,7 @@
       :items="manufacturers"
       :items-per-page="manufacturers.length"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section1_admin_section1__manufacturer_data-table"
       class="pa-5"
     >
@@ -96,7 +96,8 @@
               color="primary"
               @click="openAddManufacturerModal"
             >
-              <v-icon> mdi-plus </v-icon>製造者情報を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addManufacturer) }}
             </v-btn>
           </td>
         </tr>
@@ -105,13 +106,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteManufacturer" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データに削除フラグが付与されます。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -123,11 +124,11 @@
               closeDeleteManufacturerModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteManufacturerModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -139,18 +140,18 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第1章製造者のデータの削除フラグを外しますか
+          {{ $t(m.confirmRescue) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueManufacturerModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -161,7 +162,7 @@
               closeRescueManufacturerModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -173,7 +174,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第1章製造者のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -191,7 +192,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddManufacturerModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -204,7 +205,7 @@
               closeAddManufacturerModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -216,7 +217,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第1章製造者のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -234,7 +235,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditManufacturerModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -245,7 +246,7 @@
               closeEditManufacturerModal();
             "
           >
-            更新する
+            {{ $t(sharedMessages.update) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -256,12 +257,22 @@
 <script setup lang="ts">
 import { now } from '@/utils/datetime';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { NewSdsSection1Manufacturer } from '@/lib/constructor/model/general/sds';
 import { SdsSection1Manufacturer } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
 
 import SdsSection1ManufacturerForm from '@/views/dashboard/sdsDrawer/forms/SdsSection1ManufacturerForm.vue';
+
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  confirmRescue: '第1章製造者のデータの削除フラグを外しますか',
+});
 
 const props = defineProps({
   isEditing: {
@@ -276,10 +287,14 @@ const props = defineProps({
 });
 
 const headerSection1 = [
-  { text: '名前', value: 'name', sortable: false },
-  { text: '住所', value: 'address', sortable: false },
-  { text: '電話番号', value: 'phone', sortable: false },
-  { text: 'メールアドレス', value: 'email', sortable: false },
+  { text: $t(sharedMessages.name), value: 'name', sortable: false },
+  { text: $t(sharedMessages.address), value: 'address', sortable: false },
+  {
+    text: $t(sharedMessages.phoneNumber),
+    value: 'phone',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.email), value: 'email', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
