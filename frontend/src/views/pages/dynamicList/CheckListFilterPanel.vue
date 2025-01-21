@@ -379,7 +379,10 @@
                   :current-filtered-items="
                     filterCriteriaTemp.creator.map((creator) => ({
                       value: creator,
-                      title: creator === '' ? 'ケミカン運営' : creator,
+                      title:
+                        creator === ''
+                          ? $t(sharedMessages.defaultUser)
+                          : creator,
                     }))
                   "
                   @handleInput="filterCriteriaTemp.creator = $event"

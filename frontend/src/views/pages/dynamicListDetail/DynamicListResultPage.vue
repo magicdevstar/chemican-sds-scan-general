@@ -22,7 +22,8 @@
               {{ formatToDate(dynamicList.updated_at) }}
             </div>
             <div class="ml-2">
-              {{ $t(sharedMessages.creator) }}: ケミカン運営
+              {{ $t(sharedMessages.creator) }}:
+              {{ $t(sharedMessages.defaultUser) }}
             </div>
           </div>
         </div>
@@ -41,7 +42,9 @@
           v-if="dynamicList.version_details.length > 0"
           class="text-left mt-5 text-subtitle-1"
         >
-          <div class="update-history-title">抽出条件更新履歴</div>
+          <div class="update-history-title">
+            {{ $t(m.extractionConditionUpdateHistory) }}
+          </div>
           <div
             v-for="(d, index) in dynamicList.version_details"
             :key="index"
@@ -53,13 +56,16 @@
             <div class="update-details">
               <div>
                 <span class="update-date"
-                  >更新日:{{ formatToDate(d.updated_at) }}</span
+                  >{{ $t(m.dateUpdated) }}:
+                  {{ formatToDate(d.updated_at) }}</span
                 >
                 <span class="updated-user"
-                  >更新者: {{ d.updated_user_name }}</span
+                  >{{ $t(m.updatedBy) }}: {{ d.updated_user_name }}</span
                 >
               </div>
-              <p class="update-content">更新内容:{{ d.update_content }}</p>
+              <p class="update-content">
+                {{ $t(m.updatedContent) }}: {{ d.update_content }}
+              </p>
             </div>
           </div>
         </div>
@@ -929,6 +935,10 @@ const statusList = getStatusList();
 const m = defineMessages({
   backToList: '一覧に戻る',
   bulkExport: '一括エクスポート',
+  extractionConditionUpdateHistory: '抽出条件更新履歴',
+  dateUpdated: '更新日',
+  updatedBy: '更新者',
+  updatedContent: '更新内容',
 });
 
 export default defineComponent({

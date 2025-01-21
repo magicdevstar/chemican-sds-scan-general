@@ -468,33 +468,65 @@ const parseFlashPoint = (fp: SdsSection9FlashPoint): string => {
 
   switch (fp.flash_point_inequality_sign) {
     case 1:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}と等しい(=)`;
+      parsedFlashPoint = $t(sharedMessages.valuesEqual, {
+        value: fp.flash_point_min,
+        unit,
+      });
       break;
     case 2:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧)`;
+      parsedFlashPoint = $t(sharedMessages.valuesGreaterThanOrEqual, {
+        value: fp.flash_point_min,
+        unit,
+      });
       break;
     case 3:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>)`;
+      parsedFlashPoint = $t(sharedMessages.valuesGreaterThan, {
+        value: fp.flash_point_min,
+        unit,
+      });
       break;
     case 4:
-      parsedFlashPoint = `${fp.flash_point_max}${unit}以下(≦)`;
+      parsedFlashPoint = $t(sharedMessages.valuesLessThanOrEqual, {
+        value: fp.flash_point_max,
+        unit,
+      });
       break;
     case 5:
-      parsedFlashPoint = `${fp.flash_point_max}${unit}未満(<)`;
+      parsedFlashPoint = $t(sharedMessages.valuesLessThan, {
+        value: fp.flash_point_max,
+        unit,
+      });
       break;
     case 6:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧), ${fp.flash_point_max}${unit}以下(≦)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenInclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     case 7:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧), ${fp.flash_point_max}${unit}未満(<)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenExclusiveInclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     case 8:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>), ${fp.flash_point_max}${unit}以下(≦)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenExclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     case 9:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>), ${fp.flash_point_max}${unit}未満(<)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenExclusiveExclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     default:
+      parsedFlashPoint = ''; // Handle invalid or missing condition
       break;
   }
 

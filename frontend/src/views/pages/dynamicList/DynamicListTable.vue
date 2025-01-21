@@ -135,9 +135,9 @@
           >
             {{ formatToDate(item.version_updated_at || item.created_at) }}
             <div v-if="isWithinTwoWeeks(item.version_updated_at)">
-              <v-chip text-color="white" color="orange" small
-                >条件更新あり</v-chip
-              >
+              <v-chip text-color="white" color="orange" small>{{
+                $t(m.subjectToRenewal)
+              }}</v-chip>
             </div>
           </td>
           <td
@@ -213,6 +213,7 @@ const $t = i18n.t.bind(i18n);
 const m = defineMessages({
   newLabel: 'NEW',
   extractionConditionUpdateDate: '抽出条件更新日',
+  subjectToRenewal: '条件更新あり',
 });
 
 export interface DynamicList {

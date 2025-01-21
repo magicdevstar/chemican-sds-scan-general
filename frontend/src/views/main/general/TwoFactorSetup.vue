@@ -4,7 +4,7 @@
       <img
         class="top-logo"
         :src="logoUrl"
-        alt="ケミカン"
+        :alt="$t(sharedMessages.chemican)"
         width="130"
         height="38"
       />

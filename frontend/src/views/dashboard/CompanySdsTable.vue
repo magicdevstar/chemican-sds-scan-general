@@ -355,7 +355,6 @@ const m = defineMessages({
   exportSimple: 'CREATE SIMPLEを出力',
   noPermission: 'する権限がありません',
   noTargetComponents: 'ファイルを生成できる対象成分がありません',
-  fiveYearsPassed: '5年以上経過しています',
 });
 
 const props = defineProps({
@@ -615,7 +614,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
   }
 
   return fromISO(reviseDate).diffNow('years').years <= -5
-    ? $t(m.fiveYearsPassed)
+    ? $t(sharedMessages.fiveYearsPassed)
     : '';
 };
 

@@ -63,7 +63,7 @@
                 </span>
               </template>
               <div class="text-pre-line">
-                {{ generateInactiveMessage('チェックリストカスタマイズ') }}
+                {{ generateInactiveMessage($t(m.checklistCustomization)) }}
               </div>
             </v-tooltip>
           </template>
@@ -144,6 +144,7 @@ const locale = computed(() => readUserLocale(store));
 const m = defineMessages({
   createList: 'リスト作成',
   createChecklist: 'チェックリストを作成する',
+  checklistCustomization: 'チェックリストカスタマイズ',
 });
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

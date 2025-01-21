@@ -223,10 +223,6 @@ import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
 
-const m = {
-  overageWarning: '5年以上経過しています',
-};
-
 const props = defineProps({
   safetyDataSheets: {
     type: Array as PropType<Array<Sds>>,
@@ -398,7 +394,7 @@ const overageWarning = (reviseDate: string | undefined): string => {
   }
 
   return fromISO(reviseDate).diffNow('years').years <= -5
-    ? $t(m.overageWarning)
+    ? $t(sharedMessages.fiveYearsPassed)
     : '';
 };
 

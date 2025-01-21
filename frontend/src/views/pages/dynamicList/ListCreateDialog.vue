@@ -286,7 +286,8 @@ const m = defineMessages({
   listSummary: '{longLaws}の規制対象物質を含む可能性のあるSDS',
   applicableLaws: '該当法令： {fullLaws}',
   targetRegulations: '対象規則： {shortRegulations}',
-  extractionConditionHeader: '抽出条件：以下{conditionType}該当するSDSを抽出',
+  extractionConditionSingle: '抽出条件：以下に該当するSDSを抽出',
+  extractionConditionMultiple: '抽出条件：以下いずれかに該当するSDSを抽出',
   conditionSection15:
     '{index}. SDS15章（適用法令）に、{shortLaws}に該当すると考えられる内容の記載があるSDS',
   conditionSection3Cas:
@@ -553,9 +554,11 @@ const generateLawsAndRegulationsDescription = () => {
 ${$t(m.listSummary, { longLaws })}
 ${$t(m.applicableLaws, { fullLaws })}
 ${$t(m.targetRegulations, { shortRegulations })}
-${$t(m.extractionConditionHeader, {
-  conditionType: extractionConditions.length > 1 ? 'いずれかに' : 'に',
-})}
+${$t(
+  extractionConditions.length > 1
+    ? m.extractionConditionMultiple
+    : m.extractionConditionSingle
+)}
 ${extractionConditions.join('\n')}
 ${$t(m.notes)}
 ${$t(m.source)}

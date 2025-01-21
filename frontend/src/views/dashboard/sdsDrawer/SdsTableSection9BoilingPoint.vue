@@ -462,31 +462,62 @@ const parseBoilingPoint = (bp: SdsSection9BoilingPoint): string => {
 
   switch (bp.boiling_point_inequality_sign) {
     case 1:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}と等しい(=)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesEqual, {
+        value: bp.boiling_point_min,
+        unit,
+      });
       break;
     case 2:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesGreaterThanOrEqual, {
+        value: bp.boiling_point_min,
+        unit,
+      });
       break;
     case 3:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesGreaterThan, {
+        value: bp.boiling_point_min,
+        unit,
+      });
       break;
     case 4:
-      parsedBoilingPoint = `${bp.boiling_point_max}${unit}以下(≦)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesLessThanOrEqual, {
+        value: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 5:
-      parsedBoilingPoint = `${bp.boiling_point_max}${unit}未満(<)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesLessThan, {
+        value: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 6:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}以下(≦)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenInclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 7:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}未満(<)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenExclusiveInclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 8:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}以下(≦)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenExclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 9:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}未満(<)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenExclusiveExclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     default:
       break;
