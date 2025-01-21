@@ -192,6 +192,11 @@
           {{ department.name }}
         </v-chip>
       </template>
+      <template #[`item.note`]="{ item }">
+        <div class="note">
+          {{ item.note }}
+        </div>
+      </template>
       <template #[`item.tags`]="{ item }">
         <div>
           <TagChip
@@ -326,7 +331,8 @@ const headers = [
     text: $t(sharedMessages.note),
     value: 'note',
     sortable: false,
-    width: '100px',
+    width: '200px',
+    maxWidth: '200px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },
@@ -454,6 +460,11 @@ const dataTable = ref(null);
         }
       }
     }
+  }
+
+  .note {
+    max-width: 200px;
+    word-wrap: break-word;
   }
 }
 </style>
