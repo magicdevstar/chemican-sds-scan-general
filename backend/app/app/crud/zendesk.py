@@ -24,8 +24,8 @@ class SubmitInquiryFormBody(BaseModel):
     department: str = Field(None, min_length=1, pattern=disallow_characters([","]))
     position: str = Field(None, pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
-    subject: Optional[str] = Field(..., min_length=1, max_length=100)
-    description: Optional[str] = Field(..., min_length=1, max_length=2000)
+    subject: Optional[str] = Field(None, min_length=1, max_length=100)
+    description: Optional[str] = Field(None, min_length=1, max_length=2000)
 
     @field_validator("first_name")
     def first_name_validator(cls, value):

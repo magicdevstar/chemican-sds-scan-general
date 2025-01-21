@@ -181,8 +181,10 @@ async def create_company_with_user(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            {**body.dict(), "subject": "無料トライアル", "description": "無料トライアル"},
+            body.dict(),
             SubmitInquiryFormBody,
+            "無料トライアル",  # subject
+            "無料トライアル",  # description
         )
 
         hubspot_url = "Error：詳細を確認してください"
