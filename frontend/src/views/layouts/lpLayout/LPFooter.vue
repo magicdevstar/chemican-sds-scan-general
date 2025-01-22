@@ -48,9 +48,9 @@
           </ul>
           <ul v-if="$i18n.locale.startsWith('ja')" class="link-wrapper">
             <li class="link">
-              <router-link to="/signup">
+              <a href="https://chemican.com/signup">
                 {{ $t(sharedMessages.freeTrial) }}
-              </router-link>
+              </a>
             </li>
             <li class="link">
               <a href="https://chemican.com/contact">

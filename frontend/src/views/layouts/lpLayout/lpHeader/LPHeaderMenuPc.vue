@@ -54,9 +54,9 @@
           <!-- 日本語の時だけ表示 -->
 
           <template v-if="$i18n.locale === 'ja-JP'">
-            <router-link to="/signup" class="button">{{
+            <a href="https://chemican.com/signup" class="button">{{
               $t(sharedMessages.register)
-            }}</router-link>
+            }}</a>
           </template>
           <!-- その他の言語で表示 -->
 
