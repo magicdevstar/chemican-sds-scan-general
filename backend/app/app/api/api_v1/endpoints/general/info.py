@@ -155,7 +155,7 @@ async def inquiry_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=Translator.t('messages.service_inquiry_received').format(body.company_name, body.last_name + body.first_name, body.email, body.department, body.position, body.phone, hubspot_url)
+            text=Translator.t('messages.services_materials_inquiry').format(body.company_name, body.last_name + body.first_name, body.email, body.department, body.position, body.phone, hubspot_url)
         )
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
