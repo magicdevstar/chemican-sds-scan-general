@@ -160,7 +160,7 @@ async def inquiry_document(
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[body.email],
-            subject=Translator.t('messages.chemican_materials_overview'),
+            subject=Translator.t('messages.chemican_materials_overview').format(body.last_name),
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             mime_type="html",
             content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.ORIGIN_URL, body.email)
@@ -415,7 +415,7 @@ async def inquiry_contact(
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+お問い合わせ： https://chemican.com/contact<br>
 ===================================<br>
 """,
 )
@@ -600,7 +600,7 @@ async def inquiry_estimate(
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+お問い合わせ： https://chemican.com/contact<br>
 ===================================<br>
 """,
 )
