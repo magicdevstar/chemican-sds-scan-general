@@ -85,7 +85,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168
 
 会社ウェブサイト： https://chemican.com/corporate
 ケミカンウェブサイト： https://chemican.com
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new
+お問い合わせ： https://chemican.com/contact
 ===================================
   """,
   'duplicate_department': "同名の部署がすでに存在します",
@@ -199,7 +199,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
@@ -293,7 +293,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+お問い合わせ： https://chemican.com/contact<br>
 ===================================  <br>
 """,
   'password_update_success': "パスワードは正常に更新されました",
@@ -344,7 +344,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
@@ -398,7 +398,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
@@ -454,7 +454,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
   """,
@@ -563,7 +563,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  

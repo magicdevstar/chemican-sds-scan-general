@@ -85,7 +85,7 @@ Postal Code 104-0045
 
 Company Website: https://chemican.com/corporate
 Chemican Website: https://chemican.com
-Inquiries: https://support.chemican.com/hc/ja/requests/new
+Inquiries: https://chemican.com/contact
 ===================================
   """,
   'duplicate_department': "A department with the same name already exists.",
@@ -190,7 +190,7 @@ If you have any questions, please contact us at the following inquiry desk.<br>
  
   Chemican Website: https://chemican.com<br>
  
-  Inquiries: https://support.chemican.com/hc/ja/requests/new<br>
+  Inquiries: https://chemican.com/contact<br>
  
   ===================================<br>
  
@@ -282,7 +282,7 @@ Chemican Inc.<br>
 <br>
 Company website: https://chemican.com/corporate<br>
 Chemican website: https://chemican.com<br>
-Support contact: https://support.chemican.com/hc/ja/requests/new<br>
+Support contact: https://chemican.com/contact<br>
 ===================================<br>
   """,
   'password_update_success': "Password updated successfully",
@@ -318,7 +318,7 @@ Chemican Inc.<br>
 <br>
 Company website: https://chemican.com/corporate<br>
 Chemican website: https://chemican.com<br>
-Support contact: https://support.chemican.com/hc/ja/requests/new<br>
+Support contact: https://chemican.com/contact<br>
 
 ===================================<br>
 
@@ -357,7 +357,7 @@ Chemican Inc.<br>
 <br>
 Company website: https://chemican.com/corporate<br>
 Chemican website: https://chemican.com<br>
-Support contact: https://support.chemican.com/hc/ja/requests/new<br>
+Support contact: https://chemican.com/contact<br>
 
 ===================================<br>
 
@@ -398,7 +398,7 @@ Chemican Inc.<br>
 <br>
 Company website: https://chemican.com/corporate<br>
 Chemican website: https://chemican.com<br>
-Support contact: https://support.chemican.com/hc/ja/requests/new<br>
+Support contact: https://chemican.com/contact<br>
 
 ===================================<br>
   """,
@@ -471,7 +471,7 @@ Chemican Inc.<br>
 <br>
 Company website: https://chemican.com/corporate<br>
 Chemican website: https://chemican.com<br>
-Support contact: https://support.chemican.com/hc/ja/requests/new<br>
+Support contact: https://chemican.com/contact<br>
 
 ===================================<br>
   """
