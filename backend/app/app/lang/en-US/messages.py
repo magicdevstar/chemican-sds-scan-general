@@ -61,7 +61,7 @@ SDS data conversion is a simple 2-step process.
 2. Upload the SDSs you want to convert to data (Free plan has a limit of 10 SDSs)
 
 For more information on how to use Chemican, please refer to the following link.
-https://support.chemican.com/hc/ja
+https://chemican.com/contact
 
 Please note that Chemican's professional staffs make final checks on the data scanned by AI.
 Therefore, please note that in some cases, it may take 5-7 business days to complete data conversion.
@@ -151,7 +151,7 @@ Inquiries: https://chemican.com/contact
  
 For more information on how to use Chemican, please refer to the following link.<br>
  
-  https://support.chemican.com/hc/ja<br>
+  https://chemican.com/contact<br>
  
   <br>
  
@@ -259,7 +259,7 @@ SDS data conversion is simple with just two steps:<br>
 2. Upload the SDS you want to convert (free plan has a limit of 10 uploads)<br>
 <br>
 For detailed instructions on how to use Chemican, please refer to the following link:<br>
-https://support.chemican.com/hc/ja<br>
+https://chemican.com/contact<br>
 <br>
 Please note that Chemican scans the data with AI, but our expert staff performs a final verification.<br>
 Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.<br>
@@ -442,7 +442,7 @@ Upload the SDS you want to convert (free plan has a limit of 10 uploads)<br>
 <br>
 For detailed instructions on how to use Chemican, please refer to the following link:<br>
 
-https://support.chemican.com/hc/ja<br>
+https://chemican.com/contact<br>
 
 <br>
 Please note that Chemican scans the data with AI, but our expert staff performs a final verification. Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.<br>
