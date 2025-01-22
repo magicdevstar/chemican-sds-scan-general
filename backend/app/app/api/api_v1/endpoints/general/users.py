@@ -15,6 +15,8 @@ from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -87,7 +89,8 @@ def update_user_me(
             )
             if existing_user:
                 return JSONResponse(
-                    status_code=400, content={"detail": "こちらの電話番号は既に別のアカウントに紐づけられています。別の番号をご利用いただくか、既存のアカウントにログインしてください。"}
+                    status_code=400,
+                    content=Translator.t('messages.phone_already_used'),
                 )
 
         # Prepare the user update schema
@@ -124,7 +127,10 @@ def update_user_me(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request")
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t('messages.bad_request'),
+        )
 
 
 @router.get("/me", response_model=schemas.user.UserResponse)
@@ -142,5 +148,5 @@ def read_user_me(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )

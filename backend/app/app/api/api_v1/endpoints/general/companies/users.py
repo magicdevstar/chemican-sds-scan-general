@@ -33,8 +33,8 @@ from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
-from app.utils.email_templates import generate_password_reset_email_content
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -65,7 +65,7 @@ def get_company_users(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request", )
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'), )
 
 
 class CreateCompanyUserBody(BaseModel):
@@ -140,7 +140,7 @@ def create_company_user(
         if user:
             return JSONResponse(
                 status_code=400,
-                content="Bad Request",
+                content=Translator.t('messages.username_already_exists'),
             )
 
         user_id = str(uuid.uuid4())
@@ -167,7 +167,7 @@ def create_company_user(
             if d_in not in company_department_id_set:
                 return JSONResponse(
                     status_code=400,
-                    content="Bad Request",
+                    content=Translator.t('messages.bad_request'),
                 )
         # Slack 通知用に所属する部署名を保持
         join_department_names = []
@@ -187,7 +187,7 @@ def create_company_user(
 
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
+            subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),
             mime_type="plain",
             content=generate_create_user_mail_body(body.last_name, password, activation_token),
         )
@@ -251,18 +251,12 @@ def create_company_user(
         except:
             sendError(
                 url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-                text=(
-                    f"HubSpot APIの呼び出しに失敗しました"
-                    + "\n処理: ユーザー招待"
-                    + f"\n企業名: {company.name}"
-                    + f"\n企業ID: {company_id}"
-                    + f"\nユーザーID: {user_id}"
-                ),
+                text=Translator.t('messages.hubspot_api_failure_user_invitation').format(company.name, company_id, user_id),
             )
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが追加されました\n企業名: {company.name}\n氏名: {body.last_name + body.middle_name + body.first_name}\nEmail: {body.email}\n部署名: {','.join(join_department_names)}\n役職: {body.position}\n電話番号: {body.phone}\n権限: {RoleId(body.role_id).to_name()}\nHubspot URL: {hubspot_url}",  # noqa
+            text=Translator.t('messages.new_user_added_info').format(company.name, body.last_name + body.middle_name + body.first_name, body.email, ','.join(join_department_names), body.position, body.phone, RoleId(body.role_id).to_name(), hubspot_url),
         )
 
         db.commit()
@@ -274,13 +268,8 @@ def create_company_user(
             except:
                 sendError(
                     url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-                    text=(
-                        f"HubSpot APIの呼び出しに失敗しました"
-                        + "\n処理: 有料プランへのユーザー招待"
-                        + f"\n企業名: {company.name}"
-                        + f"\n企業ID: {company_id}"
-                        + f"\nユーザーID: {user_id}"
-                    ),
+                    text=Translator.t('messages.hubspot_api_failure_user_invitation').format(company.name, company_id, user_id),
+
                 )
 
         return user
@@ -288,7 +277,7 @@ def create_company_user(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class UpdateCompanyUserBody(BaseModel):
@@ -347,17 +336,11 @@ def reset_user_password(
                 days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
 
-        email_content = generate_password_reset_email_content(
-            user_name=user.last_name,
-            reset_token=password_reset_token,
-            origin_url=settings.ORIGIN_URL,
-        )
-
         send_email(
             toList=[user.email],
-            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
+            subject=Translator.t('messages.password_reset_request').format(user.last_name),
             mime_type="html",
-            content=email_content,
+            content=Translator.t('messages.password_reset_email').format(user.last_name, settings.ORIGIN_URL, password_reset_token, settings.ORIGIN_URL)
         )
 
         res = jsonable_encoder({"msg": "success"})
@@ -391,7 +374,7 @@ def update_company_user(
 
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         if current_user.uuid == user_id and body.role_id != user.role_id:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -425,7 +408,7 @@ def update_company_user(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete("/{email}", response_model=schemas.user.UserResponse)
@@ -448,7 +431,7 @@ def delete_company_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         user = crud.user.delete(db, email=email)
 
@@ -456,7 +439,7 @@ def delete_company_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"ユーザーが削除されました企業名: {company.name}氏名: {user.last_name + user.middle_name + user.first_name}Email: {user.email}",  # noqa
+            text=Translator.t('messages.user_deleted_info').format(company.name, user.last_name + user.middle_name + user.first_name, user.email)
         )
 
         db.commit()
@@ -466,7 +449,7 @@ def delete_company_user(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.get("/csv/download")
@@ -505,7 +488,7 @@ def get_company_users_csv(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 class CsvUserCreateInfo(TypedDict):
@@ -585,21 +568,11 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
     except:
         sendError(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=(
-                "HubSpot APIの呼び出しに失敗しました"
-                + "\n処理: CSVユーザー一括登録"
-                + f"\n企業名: {company.name}"
-                + f"\n企業ID: {company.uuid}"
-                + f"\nユーザーEmail: {email}"
-            ),
+            text=Translator.t('messages.hubspot_api_failure_csv_registration').format(company.name, company.uuid, email),
         )
     sendSlackNotification(
         url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-        text=(
-            "ユーザーのCSV一括登録が行われました"
-            + f"\n企業名: {company.name}"
-            + f"\n企業ID: {company.uuid}"
-        ),
+        text=Translator.t('messages.csv_registration_complete').format(company.name, company.uuid),
     )
 
 
@@ -619,7 +592,7 @@ async def post_company_users_csv(
     start_row = 2
     try:
         if file.content_type != 'text/csv':
-            return JSONResponse(status_code=400, content={"detail": "CSVファイルをアップロードしてください。"})
+            return JSONResponse(status_code=400, content={"detail": Translator.t('messages.upload_csv_file')})
 
         detector = UniversalDetector()
         for chunk in file.file:
@@ -648,7 +621,7 @@ async def post_company_users_csv(
 
         emails = df["email"].to_list()
         if len(emails) != len(set(emails)):
-            return JSONResponse(status_code=400, content={"detail": "CSVファイル内に同じメールアドレスが存在します。"})
+            return JSONResponse(status_code=400, content={"detail": Translator.t('messages.duplicate_email_in_csv')})
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
@@ -665,10 +638,10 @@ async def post_company_users_csv(
             user = company_users_dict.get(email)
 
             if is_new and user is not None:
-                errors.append(f"{index + start_row}行目: 既に登録されているユーザーです。")
+                errors.append(Translator.t('messages.already_registered_user').format(index + start_row))
                 continue
             if not is_new and user is None:
-                errors.append(f"{index + start_row}行目: 更新対象のユーザーが存在しません。")
+                errors.append(Translator.t('messages.user_to_update_not_found').format(index + start_row))
                 continue
 
             try:
@@ -684,7 +657,7 @@ async def post_company_users_csv(
                 for department_name in departments:
                     department = company_departments_dict.get(department_name)
                     if department is None:
-                        errors.append(f"{index + start_row}行目: 存在しない部署名が含まれています。")
+                        errors.append(Translator.t('messages.invalid_department_name').format(index + start_row))
                         has_department_error = True
                         break
                     department_in_list.append(DepartmentUserCreate(
@@ -739,29 +712,29 @@ async def post_company_users_csv(
                     ):
                         update_users.append({"user": user_in, "departments": department_in_list})
                     else:
-                        warnings.append(f"{index + start_row}行目: 更新対象のユーザー情報が変更されていないためスキップされました。")
+                        warnings.append(Translator.t('messages.unchanged_user_skipped').format(index + start_row))
 
             except ValidationError as e:
                 error_properties = []
                 for error in e.errors():
                     if error['loc'][0] == "email":
-                        error_properties.append("メールアドレス")
+                        error_properties.append(Translator.t('messages.email_address'))
                     elif error['loc'][0] == "last_name":
-                        error_properties.append("姓")
+                        error_properties.append(Translator.t('messages.family_name'))
                     elif error['loc'][0] == "first_name":
-                        error_properties.append("名")
+                        error_properties.append(Translator.t('messages.first_name'))
                     elif error['loc'][0] == "middle_name":
-                        error_properties.append("ミドルネーム")
+                        error_properties.append(Translator.t('messages.middle_name'))
                     elif error['loc'][0] == "position":
-                        error_properties.append("役職")
+                        error_properties.append(Translator.t('messages.position'))
                     elif error['loc'][0] == "phone":
-                        error_properties.append("電話番号")
+                        error_properties.append(Translator.t('messages.phone_number'))
                     elif error['loc'][0] == "role_id":
-                        error_properties.append("権限")
+                        error_properties.append(Translator.t('messages.role'))
 
-                errors.append(f"{index + start_row}行目: {', '.join(error_properties)}が不正です。")
+                errors.append(Translator.t('messages.invalid_properties').format(index + start_row, ", ".join(error_properties)))
             except Exception as e:
-                errors.append(f"{index + start_row}行目: {str(e)}")
+                errors.append(Translator.t('messages.error_message').format(index + start_row, str(e)))
 
         if errors:
             return JSONResponse(status_code=400, content={"detail": errors})
@@ -796,7 +769,7 @@ async def post_company_users_csv(
                 uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24))
             send_email(
                 toList=[email],
-                subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",
+                subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),
                 mime_type="plain",
                 content=generate_create_user_mail_body(last_name, password, activation_token),
             )
@@ -804,22 +777,17 @@ async def post_company_users_csv(
             # 新規登録ユーザーをHubspotに登録
             background_tasks.add_task(bulk_hubspot_registration, company, new_user)
 
-        result = textwrap.dedent(f"""
-        全{len(df)}件中
-        新規: {len(new_users)}件
-        更新: {len(update_users)}件
-        未変更のためスキップ{len(warnings)}件
-        """)
+        result = textwrap.dedent(Translator.t('messages.csv_upload_summary').format(len(df), len(new_users), len(update_users), len(warnings)))
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"{company.name} がユーザーCSVアップロードを実行しました。{result}",
+            text=Translator.t('messages.csv_upload_result').format(company.name, result),
         )
 
         return JSONResponse(status_code=200, content=result)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 def is_changed_user(
@@ -845,55 +813,4 @@ def generate_create_user_mail_body(
     password: str,
     activation_token: str,
 ) -> str:
-    return textwrap.dedent(f"""
-    {last_name}様
-    
-    お世話になります。ケミカンです。
-    ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
-    
-    以下のURLをクリックして、登録の完了をお願いいたします。
-    
-    {settings.ORIGIN_URL}/#/signup/activation?token={activation_token}
-    初期パスワード: {password}
-    
-    URLの有効期限は24時間です。
-    
-    ぜひご利用くださいませ。
-    
-    
-    
-    
-    
-    -----
-    SDSのデータ化は簡単２ステップです。
-    1. {settings.ORIGIN_URL}/#/login にログイン
-    2. データ化したいSDSをアップロード（無料プランは上限10件）
-    
-    ケミカンの詳しい使い方については、以下のリンクをご参照ください。
-    https://support.chemican.com/hc/ja
-    
-    なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-    そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-    
-    ケミカンについて、オンラインで詳しくご説明することも可能です。
-    以下の日程調整ツールでご都合の良い日時を1つお選びください。
-    
-    https://timerex.net/s/t-shimizu_3545_314c/20de3168
-    
-    どうぞよろしくお願いいたします。
-    
-    ※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-    送信専用アドレスのため、ご返信いただいてもお返事ができません。
-    
-    ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
-    
-    ===================================
-    株式会社ケミカン
-    〒104-0045
-    東京都中央区築地 3-7-1
-    
-    会社ウェブサイト： https://chemican.com/corporate
-    ケミカンウェブサイト： https://chemican.com
-    お問い合わせ： https://support.chemican.com/hc/ja/requests/new
-    ===================================
-    """)
+    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL))

@@ -25,12 +25,13 @@ from pydantic import BaseModel, Field, validator, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.sanatizer import escape_html
-from app.utils.email_templates import generate_password_reset_email_content
 import firebase_admin
 from firebase_admin import auth, credentials
 
 cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])
 firebase_admin.initialize_app(cred)
+
+from app.utils.translator import Translator
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -58,7 +59,7 @@ def login_access_token(
         )
         if not user:
             return JSONResponse(status_code=400, content={
-                "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
+                "detail": Translator.t('messages.login_failed_invalid_credentials'),
             })
         elif not user.is_active:
             return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
@@ -95,7 +96,7 @@ def login_access_token(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -166,8 +167,8 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(
-                status_code=400,
-                content="Bad Request",
+                status_code=404,
+                content=Translator.t('messages.login_failed_user_not_found'),
             )
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
@@ -175,26 +176,20 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
 
-        email_content = generate_password_reset_email_content(
-            user_name=user.last_name,
-            reset_token=password_reset_token,
-            origin_url=settings.ORIGIN_URL,
-        )
-
         send_email(
             toList=[email],
-            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
+            subject=Translator.t('messages.password_reset_request').format(user.last_name),
             mime_type="html",
-            content=email_content,
+            content=Translator.t('messages.password_reset_email').format(user.last_name, settings.ORIGIN_URL, password_reset_token, settings.ORIGIN_URL)
         )
 
-        res = jsonable_encoder({"msg": "success"})
+        res = jsonable_encoder({"msg": Translator.t('messages.success_message')})
         return JSONResponse(content=res)
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 class PasswordSchema(BaseModel):  
@@ -228,31 +223,31 @@ def reset_password(
         new_password = body.new_password  
         decrypted_token = verify_jwt_token(body.token)
         if not decrypted_token:
-            return JSONResponse(status_code=400, content="Invalid token")
+            return JSONResponse(status_code=400, content=Translator.t('messages.invalid_token'))
         uuid = decrypted_token["sub"]
         user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
             return JSONResponse(
                 status_code=404,
-                content="Bad Request",
+                content=Translator.t('messages.login_failed_user_not_found'),
             )
 
         elif not user.is_active:
-            return JSONResponse(status_code=400, content="Inactive user")
+            return JSONResponse(status_code=400, content=Translator.t('messages.inactive_user'))
 
         hashed_password = get_password_hash(new_password)
         user.hashed_password = hashed_password
         db.add(user)
         db.commit()
 
-        return {"msg": "Password updated successfully"}
+        return {"msg": Translator.t('messages.password_update_success')}
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -270,41 +265,16 @@ def regenerate_activation_email(
         if not user:
             return JSONResponse(
                 status_code=400,
-                content="このユーザーは存在しません",
+                content=Translator.t('messages.user_not_found'),
             )
 
         activation_token = generate_jwt_token(
             uuid=user.uuid, delta=timedelta(hours=24))
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
+            subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
             mime_type="html",
-            content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。<br>
-この度はケミカンにご登録いただきありがとうございます。<br>
-以下のURLをクリックして、登録の完了をお願いいたします。<br>
-<br>
-{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
-<br>
-URLの有効期限は24時間です。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>
-""",
+            content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
         )
 
         db.commit()
@@ -316,7 +286,7 @@ URLの有効期限は24時間です。<br>
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -336,7 +306,7 @@ def activation_remind_email(
         )
 
         if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+            return JSONResponse(content={"data": Translator.t('messages.token_mismatch_error')}, status_code=401)
 
         days = int(LIMITED_LOGIN_WEEKS * 7 / 2)
         remaining_days = int(LIMITED_LOGIN_WEEKS * 7 - days)
@@ -349,45 +319,20 @@ def activation_remind_email(
                 uuid=user.uuid, delta=timedelta(hours=24))
             send_email(
                 toList=[user.email],
-                subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
+                subject=Translator.t('messages.account_registration_incomplete'),
                 mime_type="html",
-                content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。<br>
-この度はケミカンにご登録いただきありがとうございます。<br>
-以下のURLをクリックして、登録の完了をお願いいたします。<br>
-あと{remaining_days}日以内に完了しない場合、ログインができなくなります。
-<br>
-{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
-<br>
-URLの有効期限は24時間です。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>"""
+                content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
             )
             count += 1
 
-        return JSONResponse(content={"data": f"{count}件のメールを送信しました"})
+        return JSONResponse(content={"data": Translator.t('messages.emails_sent_count').format(count)})
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )
 
 
@@ -407,7 +352,7 @@ def delete_expired_unactivated_users(
         )
 
         if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+            return JSONResponse(content={"data": Translator.t('messages.token_mismatch_error')}, status_code=401)
 
         days = LIMITED_LOGIN_WEEKS * 7
         users = crud.user.get_inactive_users_older_than(db, days=days)
@@ -419,33 +364,9 @@ def delete_expired_unactivated_users(
 
             send_email(
                 toList=[user.email],
-                subject=f"[ケミカン]アカウントを削除しました - {user.last_name}様",
+                subject=Translator.t('messages.account_deleted_notification').format(user.last_name),
                 mime_type="html",
-                content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。<br>
-この度はケミカンにご登録いただきありがとうございました。<br>
-{days}日以内に登録が完了しなかったため、アカウントを削除いたしました。<br>
-<br>
-再度ご利用いただく場合は、ご自身で登録された場合は、以下のURLから新規登録してください。<br>
-ご招待を受けて登録された場合は、招待者へ再度招待頂く様にご依頼ください。<br>
-{settings.ORIGIN_URL}/#/signup
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
-===================================<br>"""
+                content=Translator.t('messages.account_deleted_email').format(user.last_name, days, settings.ORIGIN_URL)
             )
             db.commit()
             count += 1
@@ -457,5 +378,5 @@ def delete_expired_unactivated_users(
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )

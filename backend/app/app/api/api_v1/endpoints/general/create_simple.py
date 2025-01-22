@@ -20,6 +20,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -226,10 +228,10 @@ def get_create_simple_files(
         sds = crud.sds.get_sds(db=db, uuid=sds_id, has_product=True, has_section3=True)
 
         if sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
-            return JSONResponse(status_code=403, content="Not Authenticated",)
+            return JSONResponse(status_code=403, content=Translator.t('messages.not_authenticated_error'),)
 
         cas_count = 0
         cannot_create_count = 0
@@ -290,10 +292,10 @@ def get_create_simple_files_v3(
         sds = crud.sds.get_sds(db=db, uuid=sds_id, has_product=True, has_section3=True)
 
         if sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
-            return JSONResponse(status_code=403, content="Not Authenticated",)
+            return JSONResponse(status_code=403, content=Translator.t('messages.not_authenticated_error'))
 
         can_create_count = 0
         cannot_create_count = 0
