@@ -6,9 +6,9 @@
     ]"
   >
     <router-link to="/">
-      <template v-if="$i18n.locale === 'ja'">
+      <template v-if="$i18n.locale === 'ja-JP'">
         <img
-          src="/img/logo.min.svg"
+          src="/img/top/logo.min.svg"
           alt="ケミカン - SDSを正確にデータ化"
           class="logo"
         />
@@ -16,7 +16,7 @@
 
       <template v-else>
         <img
-          src="/img/logo.en.png"
+          src="/img/top/logo.en.min.svg"
           alt="Chemical - Accurate SDS Data"
           class="logo"
         />
@@ -59,8 +59,8 @@ onMounted(async () => {
   const params = new URLSearchParams(location.href.split('?')[1]);
   const lang = params.get('lang');
 
-  if (lang === 'en') {
-    changeLocale('en');
+  if (lang === 'en' || lang === 'en-US') {
+    changeLocale('en-US');
   }
 });
 

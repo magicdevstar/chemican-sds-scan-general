@@ -5,7 +5,7 @@
       :items="dynamicLists"
       :items-per-page="dynamicLists.length"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       class="pa-5"
     >
       <template #[`item.name`]="{ item }">
@@ -18,11 +18,15 @@
       <template #[`item.judgement`]="{ item }">
         <div v-if="includesJudge(item)">
           <v-chip small color="#D9F2EA"
-            ><span class="primary--text font-weight-bold">該当</span></v-chip
+            ><span class="primary--text font-weight-bold">{{
+              $t(sharedMessages.match)
+            }}</span></v-chip
           >
         </div>
         <div v-else>
-          <v-chip small class="font-weight-bold"><span>非該当</span></v-chip>
+          <v-chip small class="font-weight-bold"
+            ><span>{{ $t(sharedMessages.noMatch) }}</span></v-chip
+          >
         </div>
       </template>
       <template #[`item.cause`]="{ item }">
@@ -69,18 +73,18 @@
     >
       <v-card color="primary" dark>
         <v-card-text class="pt-5">
-          <div>チェックリストのメモを更新します。</div>
+          <div>{{ $t(m.updateNote) }}</div>
           <v-textarea
             v-model="dynamicListResultNote.note"
             rows="2"
-            label="メモ"
+            :label="$t(sharedMessages.note)"
           />
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text color="white" @click="editDynamicListResultNote"
-            >変更する</v-btn
-          >
+          <v-btn text color="white" @click="editDynamicListResultNote">{{
+            $t(sharedMessages.change)
+          }}</v-btn>
           <v-btn
             text
             color="white"
@@ -89,7 +93,7 @@
               resetDynamicListResult();
             "
           >
-            キャンセルする</v-btn
+            {{ $t(sharedMessages.cancel) }}</v-btn
           >
         </v-card-actions>
       </v-card>
@@ -97,16 +101,18 @@
     <v-dialog v-model="modalAddDynamicList" hide-overlay persistent width="550">
       <v-card color="primary" dark>
         <v-card-text class="pt-5">
-          <div>チェックリストへ追加しますか？</div>
-          <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
+          <div>{{ $t(m.addToList) }}</div>
+          <div>
+            {{ $t(m.target) }}：{{ dynamicLists[dynamicListIndex]?.name }}
+          </div>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text color="white" @click="addDynamicListResult"
-            >追加する</v-btn
-          >
+          <v-btn text color="white" @click="addDynamicListResult">{{
+            $t(sharedMessages.add)
+          }}</v-btn>
           <v-btn text color="white" @click="closeAddDynamicListModal">
-            キャンセルする</v-btn
+            {{ $t(sharedMessages.cancel) }}</v-btn
           >
         </v-card-actions>
       </v-card>
@@ -119,16 +125,18 @@
     >
       <v-card color="red" dark>
         <v-card-text class="pt-5">
-          <div>チェックリストから削除しますか？</div>
-          <div>対象：{{ dynamicLists[dynamicListIndex]?.name }}</div>
+          <div>{{ $t(m.removeFromList) }}</div>
+          <div>
+            {{ $t(m.target) }}：{{ dynamicLists[dynamicListIndex]?.name }}
+          </div>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text color="white" @click="deleteDynamicListResult"
-            >削除する</v-btn
-          >
+          <v-btn text color="white" @click="deleteDynamicListResult">{{
+            $t(sharedMessages.delete)
+          }}</v-btn>
           <v-btn text color="white" @click="closeDeleteDynamicListModal">
-            キャンセルする</v-btn
+            {{ $t(sharedMessages.cancel) }}</v-btn
           >
         </v-card-actions>
       </v-card>
@@ -142,6 +150,19 @@ import { SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { SourceTypeId } from '@/lib/enum';
 import { VForm } from 'vuetify/lib/components';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  updateNote: 'チェックリストのメモを更新します。',
+  addToList: 'チェックリストへ追加しますか？',
+  target: '対象',
+  removeFromList: 'チェックリストから削除しますか？',
+  judgement: '該非',
+});
 
 const props = defineProps({
   sdsId: {
@@ -166,10 +187,25 @@ const props = defineProps({
 });
 
 const headerSection0 = [
-  { text: '名前', value: 'name', sortable: false, width: '55%' },
-  { text: '該非', value: 'judgement', sortable: false, width: '5%' },
-  { text: '要因', value: 'cause', sortable: false, width: '25%' },
-  { text: 'メモ', value: 'note', sortable: false, width: '15%' },
+  {
+    text: $t(sharedMessages.name),
+    value: 'name',
+    sortable: false,
+    width: '55%',
+  },
+  { text: $t(m.judgement), value: 'judgement', sortable: false, width: '5%' },
+  {
+    text: $t(sharedMessages.cause),
+    value: 'cause',
+    sortable: false,
+    width: '25%',
+  },
+  {
+    text: $t(sharedMessages.note),
+    value: 'note',
+    sortable: false,
+    width: '15%',
+  },
   { text: '', value: 'action', sortable: false, width: '5%' },
 ];
 

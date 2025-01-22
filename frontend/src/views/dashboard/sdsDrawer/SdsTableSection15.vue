@@ -9,15 +9,20 @@
             <v-data-table
               outlined
               :headers="[
-                { text: '法令', value: 'law', width: '30%', sortable: false },
                 {
-                  text: '細則',
+                  text: $t(sharedMessages.law),
+                  value: 'law',
+                  width: '30%',
+                  sortable: false,
+                },
+                {
+                  text: $t(m.regulations),
                   value: 'regulations',
                   width: '30%',
                   sortable: false,
                 },
                 {
-                  text: 'フラグ (該当/非該当)',
+                  text: $t(m.flag),
                   value: 'flag',
                   width: '10%',
                   sortable: false,
@@ -30,35 +35,37 @@
               class="elevation-1"
               :items-per-page="section15.length"
               hide-default-footer
-              no-data-text="データが登録されていません"
+              :no-data-text="$t(sharedMessages.noDataText)"
             >
               <template #item.law="{ item }">
                 <div v-if="item.law_id">
-                  {{ LawId.fromId(item.law_id).textJp }}
+                  {{ LawId.fromId(item.law_id)[textProperty] }}
                 </div>
               </template>
               <template #item.regulations="{ item }">
                 <div v-if="item.regulation1_id">
-                  {{ RegulationId.fromId(item.regulation1_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation1_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation2_id">
-                  {{ RegulationId.fromId(item.regulation2_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation2_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation3_id">
-                  {{ RegulationId.fromId(item.regulation3_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation3_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation4_id">
-                  {{ RegulationId.fromId(item.regulation4_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation4_id)[textProperty] }}
                 </div>
                 <div v-if="item.regulation5_id">
-                  {{ RegulationId.fromId(item.regulation5_id).textJp }}
+                  {{ RegulationId.fromId(item.regulation5_id)[textProperty] }}
                 </div>
               </template>
               <template #item.flag="{ item }">
-                <v-chip v-if="item.applicable" color="primary" label
-                  >該当</v-chip
-                >
-                <v-chip v-else color="error" label>非該当</v-chip>
+                <v-chip v-if="item.applicable" color="primary" label>
+                  {{ $t(sharedMessages.match) }}
+                </v-chip>
+                <v-chip v-else color="error" label>
+                  {{ $t(sharedMessages.noMatch) }}
+                </v-chip>
               </template>
 
               <template #item.actions="{ item, index }">
@@ -122,7 +129,7 @@
               openAddSection15Modal();
             "
           >
-            <v-icon>mdi-plus</v-icon>該当する法令を追加
+            <v-icon>mdi-plus</v-icon>{{ $t(m.addLaw) }}
           </v-btn>
         </v-expansion-panel-content>
       </v-expansion-panel>
@@ -136,12 +143,15 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第15章のデータを削除しますか
+          {{
+            $t(sharedMessages.subjectDeleteConfirmation, {
+              subject: $t(m.chapter15Data),
+            })
+          }}
         </v-card-title>
         <v-divider></v-divider>
-        <v-card-text>
-          「削除する」をクリックすると、データに削除フラグが付与されます。<br />
-          付与された削除フラグは、画面上部の「保存」をクリックすることでデータベースに反映されます。<br />
+        <v-card-text class="preline">
+          {{ $t(sharedMessages.deleteInstruction) }}
         </v-card-text>
         <v-card-actions>
           <v-btn
@@ -152,12 +162,12 @@
               closeDeleteSection15Modal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="cancel" text @click="closeDeleteSection15Modal()"
-            >戻る</v-btn
-          >
+          <v-btn color="cancel" text @click="closeDeleteSection15Modal()">
+            {{ $t(sharedMessages.back) }}
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -168,16 +178,16 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第15章のデータの削除フラグを外しますか
+          {{ $t(m.rescueConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}
         </v-card-text>
         <v-card-actions>
-          <v-btn color="cancel" text @click="closeRescueSection15Modal()"
-            >戻る</v-btn
-          >
+          <v-btn color="cancel" text @click="closeRescueSection15Modal()">
+            {{ $t(sharedMessages.back) }}
+          </v-btn>
           <v-spacer></v-spacer>
           <v-btn
             color="primary"
@@ -187,7 +197,7 @@
               closeRescueSection15Modal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -199,7 +209,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
         <v-divider></v-divider>
         <SdsSection15Form
@@ -223,7 +233,7 @@
               clearNewSection15Form();
             "
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -236,7 +246,7 @@
               clearNewSection15Form();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -244,7 +254,7 @@
     <v-dialog v-if="isEditing && modalAddSection15" v-model="modalAddSection15">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          法令の入力を行なってください
+          {{ $t(m.addPrompt) }}
         </v-card-title>
         <v-divider></v-divider>
         <template v-if="isEditing">
@@ -269,7 +279,7 @@
               clearNewSection15Form();
             "
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -282,7 +292,7 @@
               clearNewSection15Form();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -293,7 +303,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash';
 import { now } from '@/utils/datetime';
-import { onMounted, onUpdated, PropType, reactive, ref } from 'vue';
+import { onMounted, onUpdated, PropType, reactive, ref, computed } from 'vue';
 
 import {
   SdsProduct,
@@ -305,6 +315,24 @@ import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { LawId, RegulationId } from '@/lib/enum';
 import SdsSection15Form from '@/views/dashboard/sdsDrawer/forms/SdsSection15Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import { defineMessages } from '@/lib/i18n';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const locale = computed(() => readUserLocale(store));
+const textProperty = locale.value === 'ja-JP' ? 'textJp' : 'textEn';
+
+const m = defineMessages({
+  regulations: '細則',
+  flag: 'フラグ (該当/非該当)',
+  addLaw: '該当する法令を追加',
+  addPrompt: '法令の入力を行なってください',
+  rescueConfirmation: '第15章のデータの削除フラグを外しますか',
+  chapter15Data: '第15章のデータ',
+});
 
 const props = defineProps({
   isEditing: {
@@ -484,3 +512,8 @@ onUpdated((): void => {
   newSdsSection15Form.value;
 });
 </script>
+<style scoped lang="scss">
+.preline {
+  white-space: pre-line;
+}
+</style>

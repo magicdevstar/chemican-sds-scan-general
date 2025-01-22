@@ -5,7 +5,7 @@
       :items="acgihs"
       :items-per-page="acgihs.length || 1"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
       <template #item.materialName="{ item }">
@@ -42,8 +42,9 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8ACGIHCateoryList.find((x) => x.value === item.category_id)
-              ?.text
+            getSection8ACGIHCateoryList().find(
+              (x) => x.value === item.category_id
+            )?.text
           }}
         </span>
       </template>
@@ -126,7 +127,8 @@
               width="100%"
               @click="openAddACGIHModal"
             >
-              <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addExposureLimit) }}
             </v-btn>
           </td>
         </tr>
@@ -135,13 +137,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteACGIH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -153,11 +155,11 @@
               closeDeleteACGIHModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteACGIHModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -165,18 +167,18 @@
     <v-dialog v-if="modalRescueACGIH" v-model="modalRescueACGIH" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第8章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueACGIHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -187,7 +189,7 @@
               closeRescueACGIHModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -195,7 +197,7 @@
     <v-dialog v-if="isEditing" v-model="modalAddACGIH" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          暴露限界値に追加するデータを入力してください
+          {{ $t(m.addDataTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -219,7 +221,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddACGIHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -232,7 +234,7 @@
               closeAddACGIHModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -240,7 +242,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditACGIH" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -264,7 +266,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditACGIHModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -276,7 +278,7 @@
               editACGIH();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -293,8 +295,18 @@ import { SdsProduct, SdsSection8ACGIH } from '@/interfaces/model/general/sds';
 import { NewSdsSection8ACGIH } from '@/lib/constructor/model/general/sds';
 
 import SdsSection8ACGIHForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8ACGIHForm.vue';
-import { section8ACGIHCateoryList } from '@/lib/formItem';
+import { getSection8ACGIHCateoryList } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
+
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  addDataTitle: '暴露限界値に追加するデータを入力してください',
+});
 
 const props = defineProps({
   isEditing: {
@@ -314,12 +326,20 @@ const props = defineProps({
 });
 
 const headerSection8 = [
-  { text: '成分名', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '区分', value: 'category', sortable: false },
-  { text: 'ppm', value: 'concentration', sortable: false },
-  { text: 'mg/m3', value: 'amount', sortable: false },
-  { text: 'その他', value: 'other', sortable: false },
+  {
+    text: $t(sharedMessages.materialName),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  { text: $t(sharedMessages.category), value: 'category', sortable: false },
+  {
+    text: $t(sharedMessages.ppm),
+    value: 'concentration',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.mgPerM3), value: 'amount', sortable: false },
+  { text: $t(sharedMessages.other), value: 'other', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -335,7 +355,7 @@ const newSection8ACGIH = reactive<SdsSection8ACGIH>(
   structuredClone({
     ...NewSdsSection8ACGIH,
     concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
+    amount_unit: 'mg/m³',
   })
 );
 const updatedSection8ACGIH = reactive<SdsSection8ACGIH>({
@@ -473,7 +493,7 @@ const clearNewACGIH = (): void => {
   newSection8ACGIH.concentration_unit = 'ppm';
   newSection8ACGIH.concentration_note = '';
   newSection8ACGIH.amount = null;
-  newSection8ACGIH.amount_unit = 'mg/m3';
+  newSection8ACGIH.amount_unit = 'mg/m³';
   newSection8ACGIH.amount_note = '';
   newSection8ACGIH.other = '';
   newSection8ACGIH.material_list = [];

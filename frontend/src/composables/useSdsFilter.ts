@@ -4,6 +4,9 @@ import { StatusId } from '@/lib/enum';
 import { type useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.tc.bind(i18n);
 
 const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
 
@@ -151,6 +154,7 @@ export const useSdsFilter = (
       new Set(
         selectableStatusList.map((status) => ({
           value: status.groupId,
+          title: $t(status.messageId),
           state: StatusId.getStatusFromStatusId(status.value),
         }))
       )

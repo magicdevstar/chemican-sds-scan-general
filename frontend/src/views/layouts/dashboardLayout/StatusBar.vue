@@ -3,19 +3,32 @@
     <div class="status-bar wrap-container d-flex align-center">
       <v-chip label class="status">
         <div v-if="plan === PlanId.FREE">
-          <span class="accent-font">{{ plan.text }}</span
-          >を利用中
+          <i18n :path="m.using">
+            <span class="accent-font">{{ $t(sharedMessages.freePlan) }}</span>
+          </i18n>
         </div>
         <div v-else>
-          <span class="accent-font">{{ role }}</span
-          >権限で利用中
+          <i18n :path="m.roleActive">
+            <span class="accent-font">{{ $t(role) }}</span>
+          </i18n>
         </div>
       </v-chip>
       <v-spacer></v-spacer>
       <v-chip label class="status">
-        登録SDS件数
+        {{ $t(m.registeredSdsCount) }}
         <span class="pl-3 accent-font">
-          {{ total }}件（データ化完了 {{ done }}件） / {{ plan.maxUploadText }}
+          {{
+            $t(m.registrationSummary, {
+              registered: $n(total),
+              completed: $n(done),
+              max:
+                plan.maxUpload === Infinity
+                  ? $t(sharedMessages.unlimited)
+                  : $t(sharedMessages.documentCounter, {
+                      count: $n(plan.maxUpload),
+                    }),
+            })
+          }}
         </span>
       </v-chip>
     </div>
@@ -26,12 +39,21 @@
 import { computed, onMounted, ref } from 'vue';
 import { dispatchGetCompanySdsesCount } from '@/store/main/actionsMain';
 import { PlanId, RoleId, StatusId } from '@/lib/enum';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import {
   readCompany,
   readCompanyId,
   readUserProfile,
 } from '@/store/main/getters';
+
+const m = defineMessages({
+  using: '{0}を利用中',
+  roleActive: '{0}権限で利用中',
+  registeredSdsCount: '登録SDS件数',
+  registrationSummary: '{registered}件（データ化完了: {completed}件） / {max}',
+});
 
 const total = ref(0);
 const done = ref(0);
@@ -44,7 +66,7 @@ const secondCheckDoneToCompletedStatusIdList = ref<Array<number>>([
 ]);
 
 const role = computed(
-  () => RoleId.fromRoleId(readUserProfile(store).role.id).text
+  () => RoleId.fromRoleId(readUserProfile(store).role.id).messageId
 );
 const plan = computed((): PlanId => {
   return PlanId.fromPlanId(readCompany(store).plan_id);

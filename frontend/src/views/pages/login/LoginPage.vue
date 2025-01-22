@@ -3,10 +3,13 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
+          <v-alert v-if="messageKey" :type="messageType" dismissible>
+            {{ $t(messageKey) }}
+          </v-alert>
           <v-alert v-if="messageText" :type="messageType" dismissible>
             {{ messageText }}
           </v-alert>
-          <BaseFormCard header="ログイン">
+          <BaseFormCard :header="$t(sharedMessages.login)">
             <template #content>
               <v-card-text>
                 <LoginForm
@@ -20,7 +23,7 @@
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2"
-                  text="ログイン"
+                  :text="$t(sharedMessages.login)"
                   :disabled="!isValidForm"
                   :is-loading="isLoading"
                   data-cy="login-button"
@@ -31,18 +34,18 @@
                 <BaseButtonText
                   class="mt-2"
                   color="primary"
-                  text="パスワードを忘れた方はこちら"
+                  :text="$t(m.forgotPassword)"
                   @click="$router.push({ name: 'passwordRecovery' })"
                 />
               </v-card-actions>
             </template>
           </BaseFormCard>
           <div class="font-weight-bold text-center my-4">
-            アカウントをお持ちでない方は
+            {{ $t(m.noAccount) }}
           </div>
           <BaseButtonSubmit
             class="px-2"
-            text="新規登録(無料)"
+            :text="$t(m.signUpFree)"
             @click="$router.push({ name: 'signUp' })"
           />
         </v-flex>
@@ -61,7 +64,15 @@ import BaseButtonText from '@/views/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import LoginForm from '@/views/pages/login/LoginForm.vue';
 
-defineProps<{ messageText: string; messageType: string }>();
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  forgotPassword: 'パスワードを忘れた方はこちら',
+  noAccount: 'アカウントをお持ちでない方は',
+  signUpFree: '新規登録(無料)',
+});
+defineProps<{ messageText: string; messageKey: string; messageType: string }>();
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);

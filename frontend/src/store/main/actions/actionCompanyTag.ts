@@ -10,6 +10,13 @@ import {
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { AxiosError } from 'axios';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  tagAdded: 'タグが追加されました。',
+  tagDeleted: 'タグが削除されました',
+  tagUpdated: 'タグが更新されました',
+});
 
 export const actionGetCompanyTags = async (
   context: MainContext,
@@ -47,7 +54,7 @@ export const actionDeleteCompanyTag = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: 'タグが削除されました',
+        messageKey: m.tagDeleted,
         color: 'success',
       });
     }
@@ -78,7 +85,7 @@ export const actionUpdateCompanyTag = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: '更新に成功',
+        messageKey: m.tagUpdated,
         color: 'success',
       });
     }
@@ -107,7 +114,7 @@ export const actionCreateCompanyTag = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: 'タグが追加されました。',
+        messageKey: m.tagAdded,
         color: 'success',
       });
     }

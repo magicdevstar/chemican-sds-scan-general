@@ -1,10 +1,10 @@
 <template>
   <v-form v-model="isValidForm" @blur="updateIsValidForm">
     <p class="mb-4">
-      {{ hiddenPhoneNumber }} に送信された認証コードを入力してください<br />
-      (認証コードは15分間有効です)
+      {{ $t(m.enterOtpMessage, { phoneNumber: hiddenPhoneNumber }) }}<br />
+      ({{ $t(m.otpValidity) }})
     </p>
-    <p class="mb-0">認証コード</p>
+    <p class="mb-0">{{ $t(m.otpLabel) }}</p>
     <v-otp-input
       ref="otpInput"
       length="6"
@@ -23,6 +23,16 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { required, isValidOtp } from '@/lib/rule';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  enterOtpMessage: '{phoneNumber} に送信された認証コードを入力してください',
+  otpValidity: '認証コードは15分間有効です',
+  otpLabel: '認証コード',
+});
 
 const props = defineProps({
   totp: {
@@ -62,6 +72,7 @@ const updateTotpCode = (e: string) => {
     emits('submit');
   }
 };
+
 const allowOnlyNumbers = (event: KeyboardEvent) => {
   const charCode = event.charCode ? event.charCode : event.keyCode;
   if (charCode < 48 || charCode > 57) {
@@ -71,12 +82,8 @@ const allowOnlyNumbers = (event: KeyboardEvent) => {
 
 onMounted(() => {
   // Make sure the input is focused when the component is mounted
-  // as the various side effects connected to this component
-  // sometimes mess with the autofocus.
   setTimeout(() => {
     otpInput.value?.focus();
   }, 100);
 });
 </script>
-
-<style></style>

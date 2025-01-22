@@ -6,10 +6,10 @@
           <v-select
             :rules="[required]"
             :readonly="!isEditing"
-            :items="temparatureUnitList"
+            :items="getTemperatureUnitList()"
             :value="unitId"
             outlined
-            label="単位"
+            :label="$t(sharedMessages.unit)"
             @input="updateUnitId"
           >
           </v-select>
@@ -19,7 +19,7 @@
             :readonly="!isEditing"
             :value="measurementMethod"
             outlined
-            label="計測方法・測定方法・方法"
+            :label="$t(sharedMessages.measurementMethod)"
             @input="updateMeasurementMethod"
           ></v-text-field>
         </v-col>
@@ -28,9 +28,9 @@
             :readonly="!isEditing"
             :value="boilingPointInequalitySign"
             :rules="[required]"
-            :items="section9InequalityList"
+            :items="getSection9InequalityList()"
             name="section9InequalityList"
-            label="沸点不等号"
+            :label="$t(m.boilingPointInequalitySign)"
             outlined
             @input="updateBoilingPointInequalitySign"
           />
@@ -51,7 +51,7 @@
             type="text"
             width="100px"
             :suffix="
-              TemparatureUnitId.fromId(unitId).text +
+              TemperatureUnitId.fromId(unitId).text +
               inequalityMin(boilingPointInequalitySign)
             "
             @input="updateBoilingPointMin"
@@ -68,7 +68,7 @@
             type="text"
             width="100px"
             :suffix="
-              TemparatureUnitId.fromId(unitId).text +
+              TemperatureUnitId.fromId(unitId).text +
               inequalityMax(boilingPointInequalitySign)
             "
             @input="updateBoilingPointMax"
@@ -81,10 +81,22 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
 
-import { temparatureUnitList, section9InequalityList } from '@/lib/formItem';
+import {
+  getTemperatureUnitList,
+  getSection9InequalityList,
+} from '@/lib/formItem';
 import { isFloat, required } from '@/lib/rule';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  boilingPointInequalitySign: '沸点不等号',
+});
 
 defineProps({
   isEditing: {
@@ -163,23 +175,15 @@ const updateMeasurementMethod = (e: string): void => {
 const inequalityMin = (inequalityMin: number): string => {
   switch (inequalityMin) {
     case 1:
-      return 'と等しい(=)';
+      return $t(sharedMessages.equal);
     case 2:
-      return '以上(≧)';
-    case 3:
-      return 'より大きい(>)';
-    case 4:
-      return '';
-    case 5:
-      return '';
     case 6:
-      return '以上(≧)';
     case 7:
-      return '以上(≧)';
+      return $t(sharedMessages.greaterThanOrEqual);
+    case 3:
     case 8:
-      return 'より大きい(>)';
     case 9:
-      return 'より大きい(>)';
+      return $t(sharedMessages.greaterThan);
     default:
       return '';
   }
@@ -187,24 +191,14 @@ const inequalityMin = (inequalityMin: number): string => {
 
 const inequalityMax = (inequalityMax: number): string => {
   switch (inequalityMax) {
-    case 1:
-      return '';
-    case 2:
-      return '';
-    case 3:
-      return '';
     case 4:
-      return '以下(≦)';
-    case 5:
-      return '未満(<)';
     case 6:
-      return '以下(≦)';
-    case 7:
-      return '未満(<)';
     case 8:
-      return '以下(≦)';
+      return $t(sharedMessages.lessThanOrEqual);
+    case 5:
+    case 7:
     case 9:
-      return '未満(<)';
+      return $t(sharedMessages.lessThan);
     default:
       return '';
   }

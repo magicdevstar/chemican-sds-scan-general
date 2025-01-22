@@ -3,7 +3,8 @@ import { DepartmentsState } from '@/interfaces/vuex/department';
 import { User } from '@/interfaces/vuex/user';
 
 export interface AppNotification {
-  content: string;
+  messageKey: string;
+  messageValues?: Record<string, string>;
   color?: string;
   showProgress?: boolean;
 }

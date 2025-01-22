@@ -1,7 +1,9 @@
 <template>
   <div class="py-2">
     <div class="d-flex flex-column justify-content-start">
-      <span class="mr-2 mb-1 body-2">現在の検索条件 :</span>
+      <span class="mr-2 mb-1 body-2"
+        >{{ $t(sharedMessages.currentSearchCriteria) }} :</span
+      >
       <div class="d-flex align-center justify-content-start">
         <div>
           <div
@@ -20,7 +22,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('sdsName')"
             >
-              SDS名:
+              {{ $t(sharedMessages.sdsName) }}:
               {{ currentFilterParams.sdsName }}
             </v-chip>
             <v-chip
@@ -30,7 +32,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('productName')"
             >
-              製品名:
+              {{ $t(sharedMessages.productName) }}:
               {{ currentFilterParams.productName }}
             </v-chip>
             <v-chip
@@ -40,7 +42,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('manufacturerName')"
             >
-              製造者:
+              {{ $t(sharedMessages.manufacturers) }}:
               {{ currentFilterParams.manufacturerName }}
             </v-chip>
             <v-chip
@@ -50,7 +52,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('productCode')"
             >
-              製品コード:
+              {{ $t(sharedMessages.productCode) }}:
               {{ currentFilterParams.productCode }}
             </v-chip>
           </div>
@@ -61,7 +63,9 @@
             "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="mr-2 mb-1 body-2">SDS改訂日 :</span>
+            <span class="mr-2 mb-1 body-2"
+              >{{ $t(sharedMessages.sdsRevisedAt) }} :</span
+            >
             <v-chip
               v-if="currentFilterParams.revisedAtStartDate"
               close
@@ -69,7 +73,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('revisedAtStartDate')"
             >
-              開始:
+              {{ $t(sharedMessages.from) }}:
               {{ currentFilterParams.revisedAtStartDate }}
             </v-chip>
             <v-chip
@@ -79,7 +83,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('revisedAtEndDate')"
             >
-              終了:
+              {{ $t(sharedMessages.until) }}:
               {{ currentFilterParams.revisedAtEndDate }}
             </v-chip>
           </div>
@@ -90,7 +94,9 @@
             "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="mr-2 mb-1 body-2">PDFアップロード日 :</span>
+            <span class="mr-2 mb-1 body-2"
+              >{{ $t(sharedMessages.pdfUploadDate) }} :</span
+            >
             <v-chip
               v-if="currentFilterParams.createdAtStartDate"
               close
@@ -98,7 +104,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('createdAtStartDate')"
             >
-              開始:
+              {{ $t(sharedMessages.from) }}:
               {{ currentFilterParams.createdAtStartDate }}
             </v-chip>
             <v-chip
@@ -108,7 +114,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('createdAtEndDate')"
             >
-              終了:
+              {{ $t(sharedMessages.until) }}:
               {{ currentFilterParams.createdAtEndDate }}
             </v-chip>
           </div>
@@ -116,7 +122,8 @@
             v-if="currentFilterParams.statusGroupId.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">ステータス : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.status) }} : </span
+            >&nbsp;&nbsp;
             <StateChip
               v-for="statusId in currentFilterParams.statusGroupId"
               :key="statusId"
@@ -134,7 +141,8 @@
             v-if="currentFilterParams.uploadUsers.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">アップロードユーザー : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.uploadUser) }} : </span
+            >&nbsp;&nbsp;
             <v-chip
               v-for="(userId, index) in currentFilterParams.uploadUsers"
               :key="`user-${index}`"
@@ -157,7 +165,8 @@
             "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">タグ : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.tag) }} : </span
+            >&nbsp;&nbsp;
             <TagChip
               v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
@@ -170,7 +179,8 @@
             v-if="currentFilterParams.departmentUuids.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">部署 : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.department) }} : </span
+            >&nbsp;&nbsp;
             <v-chip
               v-for="departmentUuid in currentFilterParams.departmentUuids"
               :key="departmentUuid"
@@ -197,7 +207,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('isLatestOnly')"
             >
-              同一判定された商品のSDSは最新版のみ表示する
+              {{ $t(sharedMessages.latestOnly) }}
             </v-chip>
           </div>
         </div>
@@ -205,7 +215,7 @@
         <v-spacer></v-spacer>
 
         <v-btn text class="text-decoration-underline" @click="resetFilters">
-          フィルターをクリアする
+          {{ $t(sharedMessages.clearFilters) }}
         </v-btn>
       </div>
     </div>
@@ -224,6 +234,7 @@ import {
 import { Department } from '@/interfaces/model/general/department';
 import { Tag } from '@/interfaces/model/general/tag';
 import { User } from '@/interfaces/vuex/user';
+import sharedMessages from '@/lib/shared-messages';
 import { UnwrapRef } from 'vue';
 
 const props = defineProps<{

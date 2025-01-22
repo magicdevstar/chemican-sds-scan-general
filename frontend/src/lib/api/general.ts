@@ -53,6 +53,8 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
+import store from '@/store';
+import { readUserLocale } from '@/store/main/getters';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -63,6 +65,17 @@ function authHeaders(token: string) {
     },
   };
 }
+
+axios.interceptors.request.use(
+  async (config) => {
+    const locale = readUserLocale(store);
+    config.headers['locale'] = locale;
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export const generalApi = {
   async inquiry(data: InquiryRequestBody) {
