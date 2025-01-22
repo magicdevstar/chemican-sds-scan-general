@@ -546,7 +546,7 @@ describe('Smoke Tests', () => {
     cy.findByText(/安衛法 \| 労安法の規制対象物質を含む可能性のあるSDS/).click()
     cy.findByText(/労働安全衛生法/).should('be.visible')
     cy.findByText(/NITE-CHRIP/).should('be.visible')
-    cy.findByText(/0件\/37件/).should('be.visible')
+    cy.findByText(/0件?\/37件?/).should('be.visible') // Set to /0件/37件/ when i18n is merged.
     cy.findAllByRole('row').should('have.length', 6) // 5 rows + 1 header
   })
 
