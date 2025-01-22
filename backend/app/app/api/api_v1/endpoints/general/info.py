@@ -160,7 +160,7 @@ async def inquiry_document(
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[body.email],
-            subject=Translator.t('messages.chemican_materials_overview'),
+            subject=Translator.t('messages.chemican_materials_overview').format(body.last_name),
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             mime_type="html",
             content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.ORIGIN_URL, body.email)
