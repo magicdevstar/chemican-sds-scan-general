@@ -45,7 +45,7 @@ class CreateCompanyWithUserBody(BaseModel):
                             pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1,
                            pattern=disallow_characters([","]))
-    middle_name: str = Field(..., pattern=disallow_characters([","]))
+    middle_name: str = Field(None, pattern=disallow_characters([","]))
     department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
@@ -181,7 +181,7 @@ async def create_company_with_user(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            body.dict(),
+            {**body.dict(), "subject": "無料トライアル", "description": "無料トライアル"},
             SubmitInquiryFormBody,
             "無料トライアル",  # subject
             "無料トライアル",  # description
