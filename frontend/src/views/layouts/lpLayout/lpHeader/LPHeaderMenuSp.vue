@@ -53,9 +53,9 @@
             </router-link>
           </v-list-item>
           <v-list-item class="list-item">
-            <router-link to="signup" class="button">
+            <a :href="chemicanUrl + '/signup'" class="button">
               {{ $t(sharedMessages.register) }}
-            </router-link>
+            </a>
           </v-list-item>
         </v-list-item-group>
       </v-list>
@@ -106,6 +106,8 @@ const scrollToSection = (sectionId) => {
 
   emit('toggleDrawer', false);
 };
+
+const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 </script>
 
 <style lang="scss" scoped>

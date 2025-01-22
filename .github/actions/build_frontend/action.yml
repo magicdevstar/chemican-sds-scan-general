@@ -43,6 +43,7 @@ runs:
         VUE_APP_NAME: 'ケミカンSDS-OCR'
         VUE_APP_SERVICE_HELP_DOCUMENT: 'https://support.chemican.com/hc/ja'
         VUE_APP_CONTACT_PAGE: 'https://chemican.com/contact'
+        VUE_APP_CHEMICAN_URL: 'https://chemican.com'
       run: |
         cd frontend
         npm run build:${{ inputs.target }}
