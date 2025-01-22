@@ -12,6 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.utils.permission import verify_permission
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
 
@@ -36,13 +38,13 @@ def reanalysis(
 
         if sds is None or sds.status_id is None:
             return JSONResponse(
-                content={"detail": "不正なリクエストです"},
+                content={"detail": Translator.t('messages.incorrect_request')},
                 status_code=400,
             )
 
         if sds.company_id != current_user.company_id:
             return JSONResponse(
-                content={"detail": "企業が一致しません"},
+                content={"detail": Translator.t('messages.company_mismatch_error')},
                 status_code=400,
             )
 
@@ -51,7 +53,7 @@ def reanalysis(
             sds.status_id != StatusId.ERROR_RECONFIRMATION
         ):
             return JSONResponse(
-                content={"detail": "リクエストできないステータスです"},
+                content={"detail": Translator.t('messages.status_not_available_for_request')},
                 status_code=400,
             )
 
@@ -64,7 +66,7 @@ def reanalysis(
         if is_other_department and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Not Authorized Role",
+                detail=Translator.t('messages.unauthorized_role'),
             )
 
         # 要確認の再データ化依頼は、前の作業者に差し戻す
@@ -104,4 +106,4 @@ def reanalysis(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))

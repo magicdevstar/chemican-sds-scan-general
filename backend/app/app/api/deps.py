@@ -12,6 +12,7 @@ from jose import jwt
 from pydantic import ValidationError
 from pydantic.networks import IPv4Address, IPv6Address
 from sqlalchemy.orm import Session
+from app.utils.translator import Translator
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/login/access-token"
@@ -38,18 +39,18 @@ def get_current_user(
         print(e)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="ログインの有効期限が切れました。再度ログインをしてください",
+            detail=Translator.t('messages.login_expired'),
         )
     except (jwt.JWTError, ValidationError) as e:
         print(e)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="無効なトークンです。再度ログインをしてください",
+            detail=Translator.t('messages.invalid_token'),
         )
 
     user = crud.user.get_by_uuid(db, uuid=token_data.sub)
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=404, detail=Translator.t('messages.user_not_found'))
 
     if user.blocked is not None:
         if user.blocked.block_type == BlockType.FORCE_LOGOUT:
@@ -67,7 +68,7 @@ def get_current_active_user(
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
     if not current_user.is_active:
-        raise HTTPException(status_code=400, detail="Inactive user")
+        raise HTTPException(status_code=400, detail=Translator.t('messages.inactive_user'))
     return current_user
 
 
@@ -89,7 +90,7 @@ def is_company_user(
     )
 
     if company.uuid != company_id:
-        raise HTTPException(status_code=403, detail="Not Company User")
+        raise HTTPException(status_code=403, detail=Translator.t('messages.not_company_user'))
     return company
 
 
@@ -103,10 +104,10 @@ def is_auth(
         uuid=user_id,
     )
     if user is None:
-        raise HTTPException(status_code=403, detail="Not User")
+        raise HTTPException(status_code=403, detail=Translator.t('messages.not_user'))
 
     if user.uuid != current_user.uuid:
-        raise HTTPException(status_code=403, detail="Not User")
+        raise HTTPException(status_code=403, detail=Translator.t('messages.not_user'))
     return user
 
 
@@ -156,8 +157,7 @@ def is_whitelist_ip(
     ):
         return client_ip
     else:
-        raise HTTPException(status_code=403, detail="ホワイトリストIPアドレスで設定しているIPアドレスとログイン時に使用しているIPアドレスが違う可能性がございます。管理者へ連絡をお願いいたします。")
-
+        raise HTTPException(status_code=403, detail=Translator.t('messages.not_allowed_ip') + client_ip)
 
 def is_whitelist_ip_return_user(
     db: Session = Depends(get_db),
@@ -178,7 +178,7 @@ def is_whitelist_ip_return_user(
     ):
         return current_user
     else:
-        raise HTTPException(status_code=403, detail="ホワイトリストIPアドレスで設定しているIPアドレスとログイン時に使用しているIPアドレスが違う可能性がございます。管理者へ連絡をお願いいたします。")
+        raise HTTPException(status_code=403, detail=Translator.t('messages.not_allowed_ip') + client_ip)
 
 
 def is_user_editor_or_more(
@@ -186,7 +186,7 @@ def is_user_editor_or_more(
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
     if current_user.role_id not in RoleId.get_user_editer_or_more():
-        raise HTTPException(status_code=403, detail="Not Authorized Role")
+        raise HTTPException(status_code=403, detail=Translator.t('messages.unauthorized_role'))
     return current_user
 
 
@@ -195,7 +195,7 @@ def is_user_admin(
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
     if current_user.role_id not in RoleId.get_user_admin():
-        raise HTTPException(status_code=403, detail="Not Authorized Role")
+        raise HTTPException(status_code=403, detail=Translator.t('messages.unauthorized_role'))
     return current_user
 
 
@@ -208,7 +208,7 @@ def has_allowed_ip_address_create_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -222,7 +222,7 @@ def has_allowed_ip_address_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -236,7 +236,7 @@ def has_check_list_create_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -250,7 +250,7 @@ def has_check_list_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -264,7 +264,7 @@ def has_check_list_edit_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -278,7 +278,7 @@ def has_check_list_export_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -292,7 +292,7 @@ def has_check_list_read_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -306,7 +306,7 @@ def has_check_list_request_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -320,7 +320,7 @@ def has_company_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -334,7 +334,7 @@ def has_company_edit_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -348,7 +348,7 @@ def has_create_simple_download_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -362,7 +362,7 @@ def has_department_create_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -376,7 +376,7 @@ def has_department_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -390,7 +390,7 @@ def has_department_edit_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -404,7 +404,7 @@ def has_sds_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -418,7 +418,7 @@ def has_own_department_sds_edit_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -432,7 +432,7 @@ def has_sds_export_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -446,7 +446,7 @@ def has_sds_read_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -460,7 +460,7 @@ def has_own_department_sds_request_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -474,7 +474,7 @@ def has_sds_upload_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -488,7 +488,7 @@ def has_tag_create_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -502,7 +502,7 @@ def has_tag_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -516,7 +516,7 @@ def has_tag_edit_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -530,7 +530,7 @@ def has_user_edit_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -544,7 +544,7 @@ def has_user_delete_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -558,7 +558,7 @@ def has_user_invite_permission(
     if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return current_user
 
@@ -572,7 +572,7 @@ def has_user_csv_permission(
         and Permission.ALL_PRIVILEGES.value not in permissions):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
+            detail=Translator.t('messages.unauthorized_role'),
         )
     return True
 
