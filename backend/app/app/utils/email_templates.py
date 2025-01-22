@@ -19,7 +19,7 @@ SDSのデータ化は簡単２ステップです。<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://support.chemican.com/hc/ja<br>
+https://chemican.com/contact<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
@@ -43,6 +43,6 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+お問い合わせ： https://chemican.com/contact<br>
 ===================================<br>
 """

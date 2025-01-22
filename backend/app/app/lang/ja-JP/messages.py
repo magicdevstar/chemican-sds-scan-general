@@ -61,7 +61,7 @@ SDSのデータ化は簡単２ステップです。
 2. データ化したいSDSをアップロード（無料プランは上限10件）
 
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。
-https://support.chemican.com/hc/ja
+https://chemican.com/contact
 
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
@@ -85,7 +85,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168
 
 会社ウェブサイト： https://chemican.com/corporate
 ケミカンウェブサイト： https://chemican.com
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new
+お問い合わせ： https://chemican.com/contact
 ===================================
   """,
   'duplicate_department': "同名の部署がすでに存在します",
@@ -151,7 +151,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168
  
  ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
  
- https://support.chemican.com/hc/ja<br>
+ https://chemican.com/contact<br>
  
  <br>
  
@@ -199,7 +199,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
@@ -269,7 +269,7 @@ SDSのデータ化は簡単2ステップです。<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://support.chemican.com/hc/ja<br>
+https://chemican.com/contact<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
@@ -293,7 +293,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+お問い合わせ： https://chemican.com/contact<br>
 ===================================  <br>
 """,
   'password_update_success': "パスワードは正常に更新されました",
@@ -344,7 +344,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
@@ -398,7 +398,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
@@ -454,7 +454,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
   """,
@@ -515,7 +515,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
  
- https://support.chemican.com/hc/ja<br>
+ https://chemican.com/contact<br>
  
  <br>
  
@@ -563,7 +563,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  ケミカンウェブサイト： https://chemican.com<br>
  
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  
  ===================================<br>
  
