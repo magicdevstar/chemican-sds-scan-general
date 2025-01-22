@@ -53,7 +53,7 @@
               </router-link>
             </li>
             <li class="link">
-              <a href="https://support.chemican.com/hc/ja/requests/new">
+              <a href="https://chemican.com/contact">
                 {{ $t(m.downloadMaterials) }}
               </a>
             </li>
@@ -70,10 +70,7 @@
               </router-link>
             </li>
             <li v-if="$i18n.locale.startsWith('ja')" class="link">
-              <a
-                href="https://support.chemican.com/hc/ja/requests/new"
-                target="_blank"
-              >
+              <a href="https://chemican.com/contact" target="_blank">
                 {{ $t(sharedMessages.contactUs) }}
               </a>
             </li>

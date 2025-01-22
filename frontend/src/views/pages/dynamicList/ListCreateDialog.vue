@@ -52,11 +52,9 @@
                   </p>
                   <p class="mb-0">
                     {{ $t(m.upgradeInfo)
-                    }}<a
-                      href="https://support.chemican.com/hc/ja/requests/new"
-                      target="_blank"
-                      >{{ $t(m.here) }}</a
-                    >
+                    }}<a href="https://chemican.com/contact" target="_blank">{{
+                      $t(m.here)
+                    }}</a>
                   </p>
                 </div>
               </div>
