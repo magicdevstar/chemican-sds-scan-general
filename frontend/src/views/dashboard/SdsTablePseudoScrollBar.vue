@@ -5,7 +5,11 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, onMounted } from 'vue';
+import { nextTick, onMounted, watch } from 'vue';
+
+const props = defineProps<{
+  isLoading: boolean;
+}>();
 
 const synchronizeScroll = () => {
   const tableWrapper = document.querySelector<HTMLElement>(
@@ -48,6 +52,15 @@ onMounted(() => {
     synchronizeScroll();
   });
 });
+
+watch(
+  () => props.isLoading,
+  () => {
+    if (!props.isLoading) {
+      synchronizeScroll();
+    }
+  }
+);
 </script>
 
 <style scoped lang="scss">

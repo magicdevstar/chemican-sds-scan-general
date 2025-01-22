@@ -3,22 +3,24 @@
     <v-simple-table class="table-content">
       <thead>
         <tr>
-          <th class="text-left">氏名</th>
-          <th class="text-left">Email</th>
-          <th class="text-left">部署</th>
-          <th class="text-left">役職</th>
-          <th class="text-left">電話番号</th>
-          <th class="text-left">権限</th>
-          <th class="text-left">作成日</th>
+          <th class="text-left">{{ $t(sharedMessages.fullName) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.email) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.department) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.position) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.phoneNumber) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.role) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
-            二要素認証
+            {{ $t(sharedMessages.twoFactorAuthentication) }}
           </th>
         </tr>
       </thead>
       <tbody>
         <!-- Display message when there are no users -->
         <tr v-if="users.length === 0">
-          <td colspan="7" class="text-center">該当するデータがありません</td>
+          <td colspan="7" class="text-center">
+            {{ $t(sharedMessages.noDataText) }}
+          </td>
         </tr>
         <!-- Iterate over users -->
         <tr
@@ -47,8 +49,8 @@
                   mdi-alert
                 </v-icon>
               </template>
-              <span v-if="user.is_active">アクティベート済みのユーザー</span>
-              <span v-else>アカウント登録完了が必要です</span>
+              <span v-if="user.is_active">{{ $t(m.activatedUser) }}</span>
+              <span v-else>{{ $t(m.activationNeeded) }}</span>
             </v-tooltip>
             {{ `${user.last_name}${user.middle_name}${user.first_name}` }}
           </td>
@@ -73,8 +75,8 @@
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
             <span v-if="user.tfa_phone_number" class="text-active d-flex"
-              ><v-icon start>mdi-check</v-icon>設定済み</span
-            ><span v-else class="text-inactive">未設定</span>
+              ><v-icon start>mdi-check</v-icon>{{ $t(m.set) }}</span
+            ><span v-else class="text-inactive">{{ $t(m.notSet) }}</span>
           </td>
 
           <!-- Action buttons overlay (absolutely positioned) -->
@@ -87,7 +89,7 @@
                   class="action-btn white-btn"
                   @click.stop="showSendActivationDialog(user)"
                 >
-                  アクティベーションメールの再送信
+                  {{ $t(m.resendActivationEmail) }}
                 </button>
                 <button
                   v-if="
@@ -96,7 +98,7 @@
                   class="action-btn red-btn"
                   @click.stop="showDeleteDialog(user)"
                 >
-                  ユーザーの削除
+                  {{ $t(m.deleteUser) }}
                 </button>
               </template>
               <!-- For Activated Users -->
@@ -106,14 +108,14 @@
                   class="action-btn green-btn"
                   @click.stop="showUserUpdateDialog(user)"
                 >
-                  ユーザー情報の編集
+                  {{ $t(m.editingUserInfo) }}
                 </button>
                 <button
                   v-if="hasPermission(P.USER_EDIT)"
                   class="action-btn white-btn"
                   @click.stop="showPasswordResetDialog(user)"
                 >
-                  パスワードの再発行
+                  {{ $t(sharedMessages.passwordReset) }}
                 </button>
                 <button
                   v-if="
@@ -122,7 +124,7 @@
                   class="action-btn red-btn"
                   @click.stop="showDeleteDialog(user)"
                 >
-                  ユーザーの削除
+                  {{ $t(m.deleteUserAction) }}
                 </button>
               </template>
             </div>
@@ -160,6 +162,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
@@ -174,6 +177,18 @@ import UserDeleteDialog from '@/views/pages/companyUsers/UserDeleteDialog.vue';
 import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivationDialog.vue';
 import UserPasswordResetDialog from '@/views/pages/companyUsers/UserPasswordResetDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  activatedUser: 'アクティベート済みのユーザー',
+  activationNeeded: 'アカウント登録完了が必要です',
+  resendActivationEmail: 'このユーザーにアカウント登録完了メールを再送信する',
+  deleteUser: 'このユーザーを削除',
+  editingUserInfo: 'ユーザー情報の編集',
+  deleteUserAction: 'ユーザーの削除',
+  set: '設定済み',
+  notSet: '未設定',
+});
 
 defineProps<{
   users: User[];

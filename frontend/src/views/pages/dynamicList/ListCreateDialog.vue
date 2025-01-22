@@ -13,7 +13,7 @@
             <v-form ref="formRef" v-model="isValidForm">
               <div v-if="current.mode === ''">
                 <div class="mb-6">
-                  チェックリストの作成モードを選択してください
+                  {{ $t(m.selectMode) }}
                 </div>
                 <div class="button-area">
                   <v-btn
@@ -25,7 +25,7 @@
                     @click="handleCreateByLawsAndRegulationsClick"
                   >
                     <v-icon left>mdi-plus</v-icon>
-                    法令から作成する
+                    {{ $t(sharedMessages.createFromLaws) }}
                   </v-btn>
                   <v-btn
                     class="flex-grow-1 custom-form-item"
@@ -34,7 +34,7 @@
                     @click="handleCreateByMaterialsClick"
                   >
                     <v-icon left>mdi-plus</v-icon>
-                    物質から作成する
+                    {{ $t(sharedMessages.createFromMaterials) }}
                   </v-btn>
                 </div>
                 <div v-if="hasSubscription" class="request-area">
@@ -43,19 +43,18 @@
                     class="request-button"
                     @click="handleCreateByRequestsClick"
                   >
-                    対象法令がない、または細かい条件をケミカンに依頼する
+                    {{ $t(m.requestChemican) }}
                   </button>
                 </div>
                 <div v-else class="red--text mt-8">
                   <p>
-                    ※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。
+                    {{ $t(m.paidPlanInfo) }}
                   </p>
                   <p class="mb-0">
-                    ※有料プランへのアップグレードは<a
-                      href="https://support.chemican.com/hc/ja/requests/new"
-                      target="_blank"
-                      >こちら</a
-                    >
+                    {{ $t(m.upgradeInfo)
+                    }}<a href="https://chemican.com/contact" target="_blank">{{
+                      $t(m.here)
+                    }}</a>
                   </p>
                 </div>
               </div>
@@ -92,7 +91,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -101,7 +100,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -113,7 +112,7 @@
               :loading="isLoading"
               @click="handleNextStepClick"
             >
-              次へ進む
+              {{ $t(m.next) }}
             </v-btn>
           </v-card-actions>
           <v-card-actions v-else-if="current.step === 3">
@@ -123,7 +122,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -132,7 +131,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -145,7 +144,7 @@
               :loading="isLoading"
               @click="handleNextStepClick"
             >
-              作成する
+              {{ $t(sharedMessages.create) }}
             </v-btn>
           </v-card-actions>
           <v-card-actions v-else-if="current.step === 4">
@@ -155,7 +154,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -164,7 +163,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -173,7 +172,7 @@
               :loading="isLoading"
               @click="handleSubmitByLawsAndRegulations"
             >
-              実行する
+              {{ $t(sharedMessages.execute) }}
             </v-btn>
           </v-card-actions>
         </template>
@@ -186,7 +185,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -195,7 +194,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -205,7 +204,7 @@
               :loading="isLoading"
               @click="handleNextStepClick"
             >
-              ケミカンへ依頼を送信する
+              {{ $t(m.sendToChemican) }}
             </v-btn>
           </v-card-actions>
           <v-card-actions v-if="current.step === 3">
@@ -215,7 +214,7 @@
               text
               :loading="isLoading"
               @click="handlePrevStepClick"
-              >戻る</v-btn
+              >{{ $t(sharedMessages.back) }}</v-btn
             >
             <v-spacer></v-spacer>
             <v-btn
@@ -224,7 +223,7 @@
               text
               :loading="isLoading"
               @click="closeDialog"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               class="font-weight-bold"
@@ -232,7 +231,7 @@
               text
               :loading="isLoading"
               @click="handleSubmitByRequests"
-              >実行する</v-btn
+              >{{ $t(sharedMessages.execute) }}</v-btn
             >
           </v-card-actions>
         </template>
@@ -261,6 +260,43 @@ import {
 } from '@/store/main/actionsMain';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  selectMode: 'チェックリストの作成モードを選択してください',
+  requestChemican: '対象法令がない、または細かい条件をケミカンに依頼する',
+  paidPlanInfo:
+    '※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。',
+  upgradeInfo: '※有料プランへのアップグレードは',
+  here: 'こちら',
+  next: '次へ進む',
+  sendToChemican: 'ケミカンへ依頼を送信する',
+  selectLawsAndRegulations: '対象法令 / 細則の選択',
+  createChecklist: 'チェックリストを作成',
+  confirmChecklist: 'チェックリスト内容の確認',
+  requestToChemican: 'ケミカンに依頼',
+  confirmRequest: '依頼内容の確認',
+  containsRequlatedBy: '{shortLaws}の規制対象物質を含む可能性のあるSDS',
+  listSummary: '{longLaws}の規制対象物質を含む可能性のあるSDS',
+  applicableLaws: '該当法令： {fullLaws}',
+  targetRegulations: '対象規則： {shortRegulations}',
+  extractionConditionSingle: '抽出条件：以下に該当するSDSを抽出',
+  extractionConditionMultiple: '抽出条件：以下いずれかに該当するSDSを抽出',
+  conditionSection15:
+    '{index}. SDS15章（適用法令）に、{shortLaws}に該当すると考えられる内容の記載があるSDS',
+  conditionSection3Cas:
+    '{index}. SDS3章（組成及び成分情報）に、{shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS',
+  conditionSection3Material:
+    '{index}. SDS3章（組成及び成分情報）に、{shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS',
+  notes: '注意事項：',
+  source:
+    '出典： NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）',
+  comma: '、',
+});
 
 const props = defineProps<{
   value: boolean;
@@ -310,32 +346,32 @@ const { getLawText, getLawRegulationText, getRegulationText } =
 
 const dialogTitle = computed(() => {
   if (current.value.mode === '') {
-    return '作成モードの選択';
+    return $t(m.selectMode);
   }
   if (current.value.mode === 'byLawsAndRegulations') {
     if (current.value.step === 1) {
-      return '法令から作成する';
+      return $t(sharedMessages.createFromLaws);
     }
     if (current.value.step === 2) {
-      return '対象法令 / 細則の選択';
+      return $t(m.selectLawsAndRegulations);
     }
     if (current.value.step === 3) {
-      return 'チェックリストを作成';
+      return $t(m.createChecklist);
     }
     if (current.value.step === 4) {
-      return 'チェックリスト内容の確認';
+      return $t(m.confirmChecklist);
     }
   }
 
   if (current.value.mode === 'byMaterials') {
-    return '物質から作成する';
+    return $t(sharedMessages.createFromMaterials);
   }
   if (current.value.mode === 'byRequests') {
     if (current.value.step === 2) {
-      return 'ケミカンに依頼';
+      return $t(m.requestToChemican);
     }
     if (current.value.step === 3) {
-      return '依頼内容の確認';
+      return $t(m.confirmRequest);
     }
   }
   return '';
@@ -453,18 +489,13 @@ const handleSubmitByRequests = async () => {
 
 const generateLawsAndRegulationsTitle = () => {
   const { lawRegulationIds } = form.value.byLawsAndRegulations;
-  const lawSet: Set<string> = new Set();
-  const regulationSet: Set<string> = new Set();
-  lawRegulationIds.forEach((lawRegulationId) => {
-    const [lawId, regulationId] = lawRegulationId.split('-');
-    lawSet.add(lawId);
-    regulationSet.add(regulationId);
-  });
-
-  const shortLaws = Array.from(lawSet)
-    .map((lawId) => getLawText(lawId, 'short'))
-    .join('、');
-  return `${shortLaws}の規制対象物質を含む可能性のあるSDS`.trim();
+  const shortLaws = lawRegulationIds
+    .map((lawRegulationId) => {
+      const lawId = lawRegulationId.split('-')[0];
+      return getLawText(lawId, 'short');
+    })
+    .join($t(m.comma));
+  return $t(m.containsRequlatedBy, { shortLaws: shortLaws.trim() });
 };
 
 const generateLawsAndRegulationsDescription = () => {
@@ -472,57 +503,63 @@ const generateLawsAndRegulationsDescription = () => {
     form.value.byLawsAndRegulations;
   const lawSet: Set<string> = new Set();
   const regulationSet: Set<string> = new Set();
+  const comma = $t(m.comma);
+
   lawRegulationIds.forEach((lawRegulationId) => {
     const [lawId, regulationId] = lawRegulationId.split('-');
     lawSet.add(lawId);
-    regulationSet.add(regulationId);
+    if (regulationId !== 'all') {
+      regulationSet.add(regulationId);
+    }
   });
 
   const shortLaws = Array.from(lawSet)
     .map((lawId) => getLawText(lawId, 'short'))
-    .join('、');
+    .join(comma);
   const longLaws = Array.from(lawSet)
     .map((lawId) => getLawText(lawId, 'long'))
-    .join('、');
+    .join(comma);
   const fullLaws = Array.from(lawSet)
     .map((lawId) => getLawText(lawId, 'full'))
-    .join('、');
+    .join(comma);
   const shortRegulations = Array.from(regulationSet)
     .map((regulationId) => getRegulationText(regulationId))
-    .join('、');
+    .join(comma);
 
   let extractionConditions: string[] = [];
   let conditionIndex = 1;
 
   if (extractionTargets.includes('section15')) {
     extractionConditions.push(
-      `${conditionIndex}. SDS15章（適用法令）に、${shortLaws}に該当すると考えられる内容の記載があるSDS`
+      $t(m.conditionSection15, { index: conditionIndex, shortLaws })
     );
     conditionIndex++;
   }
   if (extractionTargets.includes('section3Cas')) {
     extractionConditions.push(
-      `${conditionIndex}. SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている物質のCAS番号が記載されているSDS`
+      $t(m.conditionSection3Cas, { index: conditionIndex, shortLaws })
     );
     conditionIndex++;
   }
   if (extractionTargets.includes('section3Material')) {
     extractionConditions.push(
-      `${conditionIndex}. SDS3章（組成及び成分情報）に、${shortLaws}対象物質に指定されている対象物質名と完全に同じ物質名が記載されているSDS`
+      $t(m.conditionSection3Material, { index: conditionIndex, shortLaws })
     );
     conditionIndex++;
   }
 
   return `
-リスト概要： ${longLaws}の規制対象物質を含む可能性のあるSDS
-該当法令： ${fullLaws}
-対象規則： ${shortRegulations}
-抽出条件：以下${
-    extractionConditions.length > 1 ? 'いずれかに' : 'に'
-  }該当するSDSを抽出
+${$t(m.listSummary, { longLaws })}
+${$t(m.applicableLaws, { fullLaws })}
+${$t(m.targetRegulations, { shortRegulations })}
+${$t(
+  extractionConditions.length > 1
+    ? m.extractionConditionMultiple
+    : m.extractionConditionSingle
+)}
 ${extractionConditions.join('\n')}
-注意事項：
-出典： NITE-CHRIP（ https://www.nite.go.jp/chem/chrip/chrip_search/sltLst ）
+${$t(m.notes)}
+${$t(m.source)}
  `.trim();
 };
 </script>

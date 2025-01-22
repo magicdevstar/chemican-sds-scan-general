@@ -534,7 +534,6 @@ export interface CompanyTagCreateRequestBody {
 }
 
 export interface CompanyTagUpdateRequestBody {
-  id: number;
   name: string;
   color: number;
 }

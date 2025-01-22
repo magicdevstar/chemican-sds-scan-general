@@ -1,6 +1,14 @@
 import { generalApi } from '@/lib/api/general';
 import { MainContext } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  signUpSuccess:
+    '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
+  signUpFailed:
+    '新規登録に失敗しました。このアドレスは登録済みの可能性があります。',
+});
 
 export const actionSignUp = async (
   context: MainContext,
@@ -20,14 +28,12 @@ export const actionSignUp = async (
   try {
     await generalApi.signUp(payload);
     commitAddNotification(context, {
-      content:
-        '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
+      messageKey: m.signUpSuccess,
       color: 'success',
     });
   } catch (err) {
     commitAddNotification(context, {
-      content:
-        '新規登録に失敗しました。このアドレスは登録済みの可能性があります。',
+      messageKey: m.signUpFailed,
       color: 'error',
     });
     throw err;

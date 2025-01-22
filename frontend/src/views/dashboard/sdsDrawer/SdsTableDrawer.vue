@@ -14,10 +14,10 @@
     />
     <v-overlay :value="isLoadingSds">
       <div class="text-center text-h4 white--text">
-        データを読み込んでいます
+        {{ $t(m.loadingData) }}
       </div>
     </v-overlay>
-    <v-toolbar class="header" elevation="0">
+    <v-toolbar elevation="0">
       <v-btn
         class="drawer-close-button"
         icon
@@ -52,7 +52,7 @@
           outlined
           @click="cancelEdit"
         >
-          キャンセル
+          {{ $t(sharedMessages.cancel) }}
         </v-btn>
         <v-btn
           elevation="0"
@@ -64,7 +64,7 @@
               updateCompanySds(fileTags, departments),
               endEdit()
           "
-          >保存</v-btn
+          >{{ $t(m.save) }}</v-btn
         >
       </div>
       <div v-else class="action-button-wrapper">
@@ -95,7 +95,7 @@
           :disabled="!hasSdsEditPermission(departments)"
           @click="startEdit"
         >
-          編集
+          {{ $t(sharedMessages.edit) }}
         </v-btn>
       </div>
     </v-toolbar>
@@ -109,7 +109,9 @@
         <div
           class="d-flex flex-row align-center text-center pdf-size-selector-wrapper"
         >
-          <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
+          <v-subheader class="text-no-wrap">{{
+            $t(sharedMessages.pdfDisplay)
+          }}</v-subheader>
           <v-select
             v-model="selectedPdfDisplayDetailViewOption"
             class="custom-form-item overflow-visible pdf-size-selector"
@@ -134,8 +136,8 @@
           }"
         >
           <v-tabs fixed-tabs class="sds-tabs">
-            <v-tab>SDS情報</v-tab>
-            <v-tab>チェック項目</v-tab>
+            <v-tab>{{ $t(m.sdsInfo) }}</v-tab>
+            <v-tab>{{ $t(m.checkItems) }}</v-tab>
             <v-tab-item class="pa-3 scrollable-tab">
               <div>
                 <SdsTableSectionAccordionDefault>
@@ -181,7 +183,7 @@
                   </template>
                 </SdsTableSectionAccordionDefault>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                  <template #title> 0. 基礎情報 </template>
+                  <template #title> {{ $t(m.basicInfo) }} </template>
                   <template #content>
                     <SdsTableSection0
                       :created-at="createdAt"
@@ -206,14 +208,14 @@
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
-                    <div>1. 化学品及び会社情報(製造者)</div>
+                    <div>{{ $t(m.chemicalAndCompanyInfoManufacturer) }}</div>
                     <v-chip
                       v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
                     >
-                      製品を選択すると入力できるようになります
+                      {{ $t(m.selectProductToInput) }}
                     </v-chip>
                   </template>
                   <template #content>
@@ -229,14 +231,14 @@
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
-                    <div>1. 化学品及び会社情報(輸入者・販売者)</div>
+                    <div>{{ $t(m.chemicalAndCompanyInfoImporter) }}</div>
                     <v-chip
                       v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
                     >
-                      製品を選択すると入力できるようになります
+                      {{ $t(m.selectProductToInput) }}
                     </v-chip>
                   </template>
                   <template #content>
@@ -252,14 +254,14 @@
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
-                    <div>2. 危険有害性の要約</div>
+                    <div>{{ $t(m.summaryOfHazard) }}</div>
                     <v-chip
                       v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
                     >
-                      製品を選択すると入力できるようになります
+                      {{ $t(m.selectProductToInput) }}
                     </v-chip>
                   </template>
                   <template #content>
@@ -275,14 +277,14 @@
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
-                    <div>2. GHSラベル</div>
+                    <div>{{ $t(m.ghsLabel) }}</div>
                     <v-chip
                       v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
                     >
-                      製品を選択すると入力できるようになります
+                      {{ $t(m.selectProductToInput) }}
                     </v-chip>
                   </template>
                   <template #content>
@@ -299,14 +301,14 @@
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
-                    <div>3. 組成及び成分情報</div>
+                    <div>{{ $t(m.compositionAndInformation) }}</div>
                     <v-chip
                       v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
                     >
-                      製品を選択すると入力できるようになります
+                      {{ $t(m.selectProductToInput) }}
                     </v-chip>
                   </template>
                   <template #content>
@@ -330,9 +332,11 @@
                   </template>
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                  <template #title> 8. 曝露限界値 </template>
+                  <template #title> {{ $t(m.exposureLimits) }} </template>
                   <template #content>
-                    <div class="text-subtitle-1 ml-5">皮膚の保護具</div>
+                    <div class="text-subtitle-1 ml-5">
+                      {{ $t(sharedMessages.skinProtection) }}
+                    </div>
                     <SdsTableSection8
                       v-for="(section8, index) in sdsSection8List"
                       :key="index"
@@ -342,8 +346,9 @@
                       class="mx-5 mb-2"
                       @update:section8="updateSection8($event, index)"
                     />
-                    <!-- section8 exposure -->
-                    <div class="text-subtitle-1 ml-5">ACGIH・ACGIH OEL</div>
+                    <div class="text-subtitle-1 ml-5">
+                      {{ $t(m.acgihOel) }}
+                    </div>
                     <SdsTableSection8ACGIH
                       v-if="products.length"
                       :acgihs="currentAcgihs"
@@ -355,8 +360,7 @@
                     />
 
                     <div class="text-subtitle-1 ml-5">
-                      日本産業衛生学会（産衛学会） ; Japanese Society of
-                      Occupational Health（JSOH）、OEL
+                      {{ $t(m.jsohOel) }}
                     </div>
                     <SdsTableSection8JSOH
                       v-if="products.length"
@@ -367,7 +371,7 @@
                       @update:jsoh="updateSection8JSOH"
                     />
 
-                    <div class="text-subtitle-1 ml-5">DNEL・DMEL</div>
+                    <div class="text-subtitle-1 ml-5">{{ $t(m.dnelDmel) }}</div>
                     <SdsTableSection8DNELDMEL
                       v-if="products.length"
                       :dnel-dmels="currentDnelDmels"
@@ -380,14 +384,14 @@
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
-                    <div>9. 物理的及び化学的性質</div>
+                    <div>{{ $t(m.physicalAndChemicalProperties) }}</div>
                     <v-chip
                       v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
                     >
-                      製品を選択すると入力できるようになります
+                      {{ $t(m.selectProductToInput) }}
                     </v-chip>
                   </template>
                   <template #content>
@@ -422,9 +426,10 @@
                 </SdsTableSectionAccordion>
 
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                  <template #title> 14. 輸送上の注意 </template>
+                  <template #title>
+                    {{ $t(m.transportationPrecautions) }}
+                  </template>
                   <template #content>
-                    <!-- Section14 -->
                     <SdsTableSection14
                       :is-valid.sync="isValidSection14"
                       :is-editing="isEditing && isCustomerEdit"
@@ -435,7 +440,7 @@
                 </SdsTableSectionAccordion>
 
                 <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                  <template #title> 15. 適用法令 </template>
+                  <template #title> {{ $t(m.applicableLaws) }} </template>
                   <template #content>
                     <!-- Section15 -->
                     <div elevation="0" class="mx-auto mb-5 ml-5">
@@ -454,7 +459,7 @@
             </v-tab-item>
             <v-tab-item class="pa-3 scrollable-tab">
               <SdsTableSectionAccordion :is-show="true">
-                <template #title>バージョン情報</template>
+                <template #title>{{ $t(m.versionInfo) }}</template>
                 <template #content>
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
@@ -470,7 +475,7 @@
                         "
                         class="error--text"
                       >
-                        ※このSDSは改定日から5年が経過しています
+                        {{ $t(m.sdsOutdated) }}
                         <v-divider class="mt-5" />
                       </li>
                       <li
@@ -496,7 +501,7 @@
                               outlined
                               class="ml-1"
                             >
-                              最新
+                              {{ $t(m.latest) }}
                             </v-chip>
                           </div>
                           <div v-else-if="check.type === 'list'">
@@ -516,11 +521,11 @@
                               <thead>
                                 <tr>
                                   <th class="px-2 text-left font-weight-bold">
-                                    SDS名
+                                    {{ $t(sharedMessages.sdsName) }}
                                   </th>
                                   <th />
                                   <th class="px-2 text-left font-weight-bold">
-                                    改訂日
+                                    {{ $t(m.revisionDate) }}
                                   </th>
                                   <th />
                                 </tr>
@@ -539,7 +544,7 @@
                                       color="error"
                                       outlined
                                     >
-                                      最新
+                                      {{ $t(m.latest) }}
                                     </v-chip>
                                   </td>
                                   <td class="px-2" style="min-width: 125px">
@@ -575,14 +580,21 @@
                       >
                         <v-icon small color="error">mdi-alert-outline</v-icon>
                         <div class="flex-grow-1 mx-1">{{ alert.text }}</div>
-                        <div><a href="">詳細を見る</a></div>
+                        <div>
+                          <a href="">{{ $t(m.viewDetails) }}</a>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </template>
               </SdsTableSectionAccordion>
               <SdsTableSectionAccordion :is-show="isCustomerEdit">
-                <template #title>チェックリスト</template>
+                <template #title
+                  >{{ $t(sharedMessages.checklist)
+                  }}<span v-if="locale !== 'ja-JP'">
+                    (Japanese only)</span
+                  ></template
+                >
                 <template #content>
                   <SdsTableSection0DynamicList
                     :dynamic-lists="dynamicLists"
@@ -648,6 +660,7 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
 import { nonNullable } from '@/utils/nonNullable';
 import { usePermissionComposable } from '@/composables/usePermission';
 import {
@@ -681,7 +694,7 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { getPdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
 
@@ -708,7 +721,52 @@ import SdsTableSection9BoilingPoint from '@/views/dashboard/sdsDrawer/SdsTableSe
 import SdsTableSection9FlashPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectionAccordion.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
+
+const $t = i18n.t.bind(i18n);
+const locale = computed(() => readUserLocale(store));
+const pdfDisplayOptions = getPdfDisplayOptions();
+
+const m = defineMessages({
+  loadingData: 'データを読み込んでいます',
+  save: '保存',
+  sdsInfo: 'SDS情報',
+  checkItems: 'チェック項目',
+  basicInfo: '0. 基礎情報',
+  chemicalAndCompanyInfoManufacturer: '1. 化学品及び会社情報(製造者)',
+  chemicalAndCompanyInfoImporter: '1. 化学品及び会社情報(輸入者・販売者)',
+  summaryOfHazard: '2. 危険有害性の要約',
+  ghsLabel: '2. GHSラベル',
+  compositionAndInformation: '3. 組成及び成分情報',
+  exposureLimits: '8. 曝露限界値',
+  acgihOel: 'ACGIH・ACGIH OEL',
+  jsohOel:
+    '日本産業衛生学会（産衛学会） ; Japanese Society of Occupational Health（JSOH）、OEL',
+  dnelDmel: 'DNEL・DMEL',
+  physicalAndChemicalProperties: '9. 物理的及び化学的性質',
+  transportationPrecautions: '14. 輸送上の注意',
+  applicableLaws: '15. 適用法令',
+  versionInfo: 'バージョン情報',
+  sdsOutdated: '※このSDSは改定日から5年が経過しています',
+  latest: '最新',
+  revisionDate: '改訂日',
+  viewDetails: '詳細を見る',
+  selectProductToInput: '製品を選択すると入力できるようになります',
+  copyUrl: 'URLをコピーする',
+  noOtherRegistrations: 'このSDSには他に登録がありません',
+  currentLatest: 'このSDSは登録されている中で最新のものです',
+  newerRegistration: 'このSDSには改訂日の新しいものが登録されています',
+  companyNameManufacturer: '会社名（製造者）',
+  updateInfo: '更新情報',
+  possibleContains:
+    '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
+  copiedUrl: 'URLをコピーしました',
+  copyFailed: 'URLをコピーに失敗しました',
+});
 
 const props = defineProps({
   activeSds: {
@@ -951,7 +1009,7 @@ const fileTags = ref<TagResponse[]>([
 ]);
 const productIndex = ref<number>(0);
 const textToCopy = ref<string>('');
-const tooltipMessage = ref<string>('URLをコピーする');
+const tooltipMessage = ref<string>($t(m.copyUrl));
 
 const generateUrl = (uuid): string => {
   const protocol = window.location.protocol;
@@ -965,9 +1023,9 @@ const checkProperties = computed(() => {
   const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
 
   const updateInfoConditions: Record<UpdateInfoType, string> = {
-    emptySameName: 'このSDSには他に登録がありません',
-    currentLatest: 'このSDSは登録されている中で最新のものです',
-    tableLatest: 'このSDSには改訂日の新しいものが登録されています',
+    emptySameName: $t(m.noOtherRegistrations),
+    currentLatest: $t(m.currentLatest),
+    tableLatest: $t(m.newerRegistration),
   };
 
   let updateInfoType: UpdateInfoType;
@@ -987,12 +1045,12 @@ const checkProperties = computed(() => {
     version_info: {
       details: [
         {
-          title: '製品名',
+          title: $t(sharedMessages.productName),
           type: 'list',
           value: sds_products.map((product) => product.name),
         },
         {
-          title: '会社名（製造者）',
+          title: $t(m.companyNameManufacturer),
           type: 'list',
           value: sds_products?.reduce(
             (manufacturers, product) => [
@@ -1005,13 +1063,13 @@ const checkProperties = computed(() => {
           ),
         },
         {
-          title: '改訂日',
+          title: $t(m.revisionDate),
           type: 'text',
           value: revised_at,
           isLatest: updateInfoType === 'currentLatest',
         },
         {
-          title: '更新情報',
+          title: $t(m.updateInfo),
           type: 'table',
           subtitle: subtitle,
           value: same_name_sds_info?.map(
@@ -1028,7 +1086,7 @@ const checkProperties = computed(() => {
     },
     check_list: [
       {
-        name: '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
+        name: $t(m.possibleContains),
         is_applicable: true,
         factor: '-',
         memo: '-',
@@ -1040,12 +1098,12 @@ const checkProperties = computed(() => {
 const copyText = async () => {
   try {
     await navigator.clipboard.writeText(textToCopy.value);
-    tooltipMessage.value = 'URLをコピーしました！';
+    tooltipMessage.value = $t(m.copiedUrl);
     setTimeout(() => {
-      tooltipMessage.value = 'URLをコピーする';
+      tooltipMessage.value = $t(m.copyUrl);
     }, 2000);
   } catch (err) {
-    tooltipMessage.value = 'URLをコピーに失敗しました。';
+    tooltipMessage.value = $t(m.copyFailed);
   }
 };
 

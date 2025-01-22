@@ -7,13 +7,13 @@
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
-    <BaseFormCard header="パスワードの再発行">
+    <BaseFormCard :header="$t(sharedMessages.passwordReset)">
       <template #content>
         <v-card-text class="mt-6">
           <v-form ref="formRef" v-model="isValidForm">
             <v-text-field
               v-model="email"
-              label="メールアドレス"
+              :label="$t(sharedMessages.email)"
               readonly
               outlined
               dense
@@ -31,7 +31,7 @@
             :loading="isLoading"
             @click="handleCancelClick"
           >
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-btn
             color="primary"
@@ -39,7 +39,7 @@
             :loading="isLoading"
             @click="handleResetClick"
           >
-            パスワードを再発行
+            {{ $t(sharedMessages.passwordResetAction) }}
           </v-btn>
         </v-card-actions>
       </template>
@@ -51,6 +51,10 @@
 import { ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { useUserComposable } from '@/composables/useUser';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const { resetCompanyUserPassword } = useUserComposable();
 

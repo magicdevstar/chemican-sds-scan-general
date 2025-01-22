@@ -17,8 +17,8 @@
       item-value="id"
       hide-details
       dense
-      label="選択してください"
-      no-data-text="タグが見つかりませんでした。"
+      :label="$t(sharedMessages.searchTags)"
+      :no-data-text="$t(sharedMessages.noTagsFound)"
       multiple
       return-object
       class="tag-select"
@@ -37,13 +37,17 @@
           outlined
           hide-details
           class="mx-4"
-          label="タグを検索"
+          :label="$t(sharedMessages.searchTags)"
           dense
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
-          登録されているタグがありません。<br />
-          タグの登録は、<a :href="tagListUrl" target="_blank">タグー覧</a
-          >&nbsp;&nbsp;から行うことができます。
+          <i18n :path="sharedMessages.noTagsRegisteredInfo" tag="span">
+            <template v-slot:registerLink>
+              <a :href="tagListUrl" target="_blank">{{
+                $t(sharedMessages.tagListLink)
+              }}</a>
+            </template>
+          </i18n>
         </p>
       </template>
       <template #item="data">
@@ -66,6 +70,7 @@ import { computed, nextTick, onBeforeMount, ref, watch } from 'vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
+import sharedMessages from '@/lib/shared-messages';
 import VSelect from 'vuetify/lib/components/VSelect/VSelect';
 
 interface CustomTag extends Tag {

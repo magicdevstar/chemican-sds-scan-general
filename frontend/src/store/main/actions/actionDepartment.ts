@@ -12,7 +12,14 @@ import {
   commitAddNotification,
   commitSetDepartments,
 } from '@/store/main/mutations';
+import { defineMessages } from '@/lib/i18n';
 import { AxiosError } from 'axios';
+
+const m = defineMessages({
+  companyDepartmentCreated: '部署を作成しました',
+  companyDepartmentUpdated: '部署を更新しました',
+  companyDepartmentDeleted: '部署を削除しました',
+});
 
 export const actionGetCompanyDepartments = async (
   context: MainContext,
@@ -51,7 +58,7 @@ export const actionCreateCompanyDepartment = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: '部署を作成しました',
+        messageKey: m.companyDepartmentCreated,
         color: 'success',
       });
     }
@@ -82,7 +89,7 @@ export const actionUpdateCompanyDepartment = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: '部署を更新しました',
+        messageKey: m.companyDepartmentUpdated,
         color: 'success',
       });
     }
@@ -111,7 +118,7 @@ export const actionDeleteCompanyDepartment = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: '部署を削除しました',
+        messageKey: m.companyDepartmentDeleted,
         color: 'success',
       });
     }

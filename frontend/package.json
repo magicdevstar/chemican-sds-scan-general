@@ -23,7 +23,13 @@
     "watch:types": "tsc --noEmit --watch",
     "ci:lint": "eslint --ext .vue,.ts src/",
     "ci:prettier": "prettier --check 'src/**/*.{js,ts,vue,json,css,md}'",
-    "ci:check-types": "tsc --noEmit"
+    "ci:check-types": "tsc --noEmit",
+    "ci:build": "npm run build:stg",
+    "ci:i18n": "node ./tools/translations.js && node ./tools/check-translations.js",
+    "ci:i18n:translate": "node ./tools/translations.js --ignore-duplicates --force-translate",
+    "i18n:gather": "node ./tools/translations.js --ignore-duplicates",
+    "i18n:clean": "rm -rf node_modules/.cache node_modules/.messages",
+    "i18n:check": "node ./tools/check-translations.js"
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",
@@ -34,6 +40,7 @@
     "core-js": "^3.38.1",
     "encoding-japanese": "^2.2.0",
     "is_js": "^0.9.0",
+    "jwt-decode": "^4.0.0",
     "libphonenumber-js": "^1.11.12",
     "lodash": "^4.17.21",
     "luxon": "^3.4.4",
@@ -92,6 +99,7 @@
     "vue-template-compiler": "^2.7.16",
     "webpack": "^4.47.0",
     "webpack-cli": "^4.10.0",
+    "webpack-shell-plugin": "^0.5.0",
     "worker-loader": "^3.0.8"
   },
   "postcss": {
