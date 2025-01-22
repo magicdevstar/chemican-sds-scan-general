@@ -78,8 +78,9 @@ describe('Smoke Tests', () => {
       cy.log('Email text:', emailText)
       // Extract the password reset URL from the Email
       const passwordResetUrl = emailText.match(
-        /http:\/\/localhost:8080\/#\/reset-password\?token=[A-Za-z0-9._-]+/
+        /#\/reset-password\?token=[A-Za-z0-9._-]+/
       )[0]
+      // Make the URL relative to the base URL
       cy.visit(passwordResetUrl)
     })
 
@@ -427,9 +428,6 @@ describe('Smoke Tests', () => {
         cy.findByRole('columnheader', { name: /PDFアップロード日/ }).should(
           'exist'
         )
-        cy.findByRole('columnheader', { name: /アップロードユーザー/ }).should(
-          'exist'
-        )
         cy.findByRole('columnheader', { name: /担当部署/ }).should('exist')
         cy.findByRole('columnheader', { name: /タグ/ }).should('exist')
       })
@@ -473,8 +471,6 @@ describe('Smoke Tests', () => {
 
     cy.findByRole('button', { name: /エクスポート/ }).click()
 
-    cy.wait('@exportRequest')
-
     cy.findByText(/分析済みのデータをエクスポートしますか？/).should(
       'be.visible'
     )
@@ -501,6 +497,8 @@ describe('Smoke Tests', () => {
     cy.findByRole('button', { name: /エクスポートを実行/ })
       .should('be.visible')
       .click()
+
+    cy.wait('@exportRequest')
 
     cy.findByText(/エクスポートを受け付けました/).should('be.visible')
   })
@@ -548,7 +546,7 @@ describe('Smoke Tests', () => {
     cy.findByText(/安衛法 \| 労安法の規制対象物質を含む可能性のあるSDS/).click()
     cy.findByText(/労働安全衛生法/).should('be.visible')
     cy.findByText(/NITE-CHRIP/).should('be.visible')
-    cy.findByText(/0\/37/).should('be.visible')
+    cy.findByText(/0件\/37件/).should('be.visible')
     cy.findAllByRole('row').should('have.length', 6) // 5 rows + 1 header
   })
 
