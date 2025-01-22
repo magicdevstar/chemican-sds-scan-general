@@ -39,7 +39,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">アップロードユーザー</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.uploadUser) }}
+          </td>
           <td>
             <div>
               {{ uploadUser?.last_name }}
