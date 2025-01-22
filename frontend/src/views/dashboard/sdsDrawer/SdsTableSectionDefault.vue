@@ -49,7 +49,6 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">最終更新日時</td>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
