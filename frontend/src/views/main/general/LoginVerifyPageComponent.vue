@@ -68,7 +68,7 @@
                 ><br />
                 {{ $t(m.contactSupport) }}
                 <a
-                  href="https://support.chemican.com/hc/ja/requests/new"
+                  href="https://chemican.com/contact"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

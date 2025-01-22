@@ -3,7 +3,7 @@ name: Deploy to Staging
 on:
   push:
     branches:
-      - release/**  # リリースブランチにプッシュされた時に実行
+      - release/** # リリースブランチにプッシュされた時に実行
     tags:
       - 'release-stg-**'
 
@@ -67,7 +67,7 @@ jobs:
           echo "VUE_APP_ENV=staging" >> $GITHUB_ENV
 
           echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://support.chemican.com/hc/ja/requests/new" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE=https://chemican.com/contact" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='STG_BACKEND_API_URL')
@@ -90,7 +90,7 @@ jobs:
           VUE_APP_FIREBASE_PROJECT_ID: stg-chemican
           VUE_APP_FIREBASE_STORAGE_BUCKET: stg-chemican.firebasestorage.app
           VUE_APP_FIREBASE_MESSAGING_SENDER_ID: 254207246956
-          VUE_APP_FIREBASE_APP_ID: "1:254207246956:web:0b9c1560be98a3cef64e49"
+          VUE_APP_FIREBASE_APP_ID: '1:254207246956:web:0b9c1560be98a3cef64e49'
 
       # Netlifyデプロイ
       - name: Deploy to Netlify
