@@ -11,11 +11,7 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-tooltip
-        bottom
-        close-delay="1000"
-        :disabled="isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)"
-      >
+      <v-tooltip bottom close-delay="1000" :disabled="mayUse2FA">
         <template #activator="tooltipActivator">
           <span
             v-bind="{ ...tooltipActivator.attrs }"
@@ -24,10 +20,9 @@
             <v-switch
               v-model="isSmsAuthEnabled"
               inset
-              :disabled="
-                !isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
-              "
-              @change="handleToggle('sms')"
+              readonly
+              :disabled="!mayUse2FA"
+              @click="mayUse2FA && handleToggle('sms')"
             >
               <template #label>
                 <div>
@@ -54,7 +49,7 @@
     <ConfirmDialog
       :is-open="isOpenDialog"
       :title-text="title"
-      :for-activation="isSmsAuthEnabled"
+      :for-activation="!isSmsAuthEnabled"
       @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
     />
@@ -62,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
 import { useUserComposable } from '@/composables/useUser';
@@ -94,6 +89,9 @@ const isOpenDialog = ref(false);
 const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
 const title = ref('');
 const currentType = ref('');
+const mayUse2FA = computed(() =>
+  isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
+);
 
 const formatInternationalPhoneNumber = (
   phoneNumber: string | undefined
@@ -107,16 +105,13 @@ const formatInternationalPhoneNumber = (
 };
 
 const resetToggle = (): void => {
-  if (currentType.value === 'sms') {
-    isSmsAuthEnabled.value = !isSmsAuthEnabled.value;
-  }
   isOpenDialog.value = false;
 };
 
 const handleToggle = (type: 'app' | 'sms' | 'email') => {
   currentType.value = type;
   if (type === 'sms') {
-    if (isSmsAuthEnabled.value) {
+    if (!isSmsAuthEnabled.value) {
       title.value = $t(sharedMessages.enableSmsAuth);
       isOpenDialog.value = true;
     } else {
@@ -133,7 +128,7 @@ const moveToNext = async (): Promise<void> => {
 
 const handleConfirmation = async (): void => {
   if (currentType.value === 'sms') {
-    if (isSmsAuthEnabled.value) {
+    if (!isSmsAuthEnabled.value) {
       moveToNext();
     } else {
       try {
