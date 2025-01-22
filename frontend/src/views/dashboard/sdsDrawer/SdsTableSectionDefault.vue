@@ -310,7 +310,21 @@
         <tr>
           <td class="content-item-title col-4">{{ $t(m.remarks) }}</td>
           <td v-if="!isEditing">
-            <div>{{ note }}</div>
+            <div>
+              <span v-for="(part, index) in noteParts" :key="index">
+                <template v-if="part.isLink">
+                  <a
+                    :href="part.text"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >{{ part.text }}</a
+                  >
+                </template>
+                <template v-else>
+                  {{ part.text }}
+                </template>
+              </span>
+            </div>
           </td>
           <td v-else>
             <v-textarea
@@ -759,6 +773,33 @@ const deleteProduct = (): void => {
   });
 
   emits('update:productFormItems', formItems);
+};
+
+const noteParts = computed(() => {
+  return splitTextWithLinks(props.note);
+});
+
+const splitTextWithLinks = (
+  text: string
+): { text: string; isLink: boolean }[] => {
+  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#]+/g;
+  const parts: { text: string; isLink: boolean }[] = [];
+  let lastIndex = 0;
+
+  text.replace(urlRegex, (url, index) => {
+    if (index > lastIndex) {
+      parts.push({ text: text.slice(lastIndex, index), isLink: false });
+    }
+    parts.push({ text: url, isLink: true });
+    lastIndex = index + url.length;
+    return url;
+  });
+
+  if (lastIndex < text.length) {
+    parts.push({ text: text.slice(lastIndex), isLink: false });
+  }
+
+  return parts;
 };
 
 const updateSelectDepartments = (updateValues: string[]) => {
