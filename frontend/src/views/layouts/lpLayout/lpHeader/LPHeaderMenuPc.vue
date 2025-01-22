@@ -79,7 +79,7 @@ const m = defineMessages({
   top: 'トップ',
 });
 
-const chemicanUrl = ref(process.env.VUE_APP_CHEMICAN_URL);
+const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 </script>
 
 <style lang="scss" scoped>

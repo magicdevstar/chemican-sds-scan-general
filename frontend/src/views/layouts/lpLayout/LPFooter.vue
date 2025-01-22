@@ -112,7 +112,7 @@ const updateIsNotTop = () => {
     proxy.$route.path !== '/' && proxy.$route.path !== '/corporate';
 };
 
-const chemicanUrl = ref(process.env.VUE_APP_CHEMICAN_URL);
+const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 
 watch(() => proxy.$route.path, updateIsNotTop);
 
