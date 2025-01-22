@@ -36,6 +36,7 @@ Cypress.Commands.add('findByTextContent', (text, ...rest) => {
     }
     return Array.from(node?.children || []).every((child) => !hasText(child))
   }
+  cy.log('findByTextContent:', text)
   matcher.toString = () => `findByTextContent(${text})`
   return cy.findByText(matcher, ...rest)
 })
@@ -107,6 +108,18 @@ Cypress.Commands.add('clearBackendMocks', () => {
       cy.log('Backend mocks cleared successfully')
     }
   )
+})
+
+// Ensure that the browser language is always set to Japanese
+Cypress.on('window:before:load', (win) => {
+  Object.defineProperty(win.navigator, 'language', {
+    value: 'ja', // Set your desired language
+    configurable: true,
+  })
+  Object.defineProperty(win.navigator, 'languages', {
+    value: ['ja'],
+    configurable: true,
+  })
 })
 
 // Custom command to check whether a text is in the emails
