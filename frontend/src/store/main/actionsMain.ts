@@ -87,7 +87,9 @@ const m = defineMessages({
   noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
   invalidFileFormat: 'ファイル形式が不正です。{details}',
-  serverError: '[status] サーバーエラーです。{details}',
+  requestTimeout: 'タイムアウトしました。{details}',
+  payloadTooLarge: 'リクエストが大きすぎます。{details}',
+  serverError: '[{status}] サーバーエラーです。{details}',
   unknownError: '不明なエラーです。{details}',
   checkingEmail: '入力されたメールアドレスをチェックしています。',
   passwordRecoveryEmailSent:
@@ -606,14 +608,16 @@ export const actionsMain = {
       }
       case 408: {
         commitAddNotification(context, {
-          content: 'タイムアウトしました。' + errorDetail,
+          messageKey: m.requestTimeout,
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
       }
       case 413: {
         commitAddNotification(context, {
-          content: 'リクエストが大きすぎます。' + errorDetail,
+          messageKey: m.payloadTooLarge,
+          messageValues: { details: errorDetail },
           color: 'error',
         });
         break;
@@ -634,8 +638,8 @@ export const actionsMain = {
         commitAddNotification(context, {
           messageKey: m.serverError,
           messageValues: {
-            status: errorStatus,
-            details: errorDetail
+            status: `${errorStatus}`,
+            details: errorDetail,
           },
           color: 'error',
         });
