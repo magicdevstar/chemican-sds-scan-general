@@ -3,6 +3,16 @@ import VueRouter from 'vue-router';
 import { Store } from 'vuex';
 import { State } from '@/store/state';
 import { commitAddNotification } from '@/store/main/mutations';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  tokenExpired:
+    'トークンの有効期限が切れています、再度パスワード再発行の手続きを行ってください',
+  invalidToken:
+    'トークンが無効です。再度パスワード再発行の手続きを行ってください。',
+  missingToken:
+    '必要なトークンがセットされていません。再度パスワードの再発行を行ってください。',
+});
 
 interface TokenValidationResult {
   isValid: boolean;
@@ -16,8 +26,7 @@ export const checkToken = (
 ): TokenValidationResult => {
   if (!token) {
     commitAddNotification(store, {
-      content:
-        '必要なトークンがセットされていません。再度パスワードの再発行を行ってください。',
+      messageKey: m.missingToken,
       color: 'error',
     });
     router.push({ name: 'passwordRecovery' });
@@ -30,8 +39,7 @@ export const checkToken = (
 
     if (decoded.exp < nowInSeconds) {
       commitAddNotification(store, {
-        content:
-          'トークンの有効期限が切れています、再度パスワード再発行の手続きを行ってください',
+        messageKey: m.tokenExpired,
         color: 'error',
       });
       router.push({ name: 'passwordRecovery' });
@@ -39,8 +47,7 @@ export const checkToken = (
     }
   } catch (e) {
     commitAddNotification(store, {
-      content:
-        'トークンが無効です。再度パスワード再発行の手続きを行ってください。',
+      messageKey: m.invalidToken,
       color: 'error',
     });
     router.push({ name: 'passwordRecovery' });

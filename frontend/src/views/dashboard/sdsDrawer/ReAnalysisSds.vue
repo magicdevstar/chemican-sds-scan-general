@@ -12,15 +12,17 @@
       :disabled="disabled"
       @click="toggleIsOpenDialog"
     >
-      再データ化依頼
+      {{ $t(sharedMessages.reanalysisRequest) }}
     </v-btn>
     <v-dialog v-model="isOpenDialog" width="500">
       <v-card>
         <v-card-title>
-          <span class="text-h5 mb-2">再データ化依頼</span>
+          <span class="text-h5 mb-2">{{
+            $t(sharedMessages.reanalysisRequest)
+          }}</span>
         </v-card-title>
         <v-card-text>
-          <p class="mb-3">問題のあった項目、不足点を記入してください</p>
+          <p class="mb-3">{{ $t(sharedMessages.reanalysisPrompt) }}</p>
 
           <v-textarea
             v-model="reanalysisSdsComment"
@@ -31,7 +33,7 @@
         </v-card-text>
         <v-card-actions>
           <v-btn color="gray" text @click="closeIsOpenDialog">
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -40,7 +42,7 @@
             text
             @click="handlSubmitReanalysisSds"
           >
-            再データ化依頼
+            {{ $t(sharedMessages.reanalysisRequest) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -53,6 +55,7 @@ import { StatusId } from '@/lib/enum';
 import store from '@/store';
 import { dispatchCreateReanalysisSds } from '@/store/main/actionsMain';
 import { ref } from 'vue';
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps<{
   statusId: number;

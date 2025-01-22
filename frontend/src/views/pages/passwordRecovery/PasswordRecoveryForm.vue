@@ -5,7 +5,7 @@
     lazy-validation
     @input="updateIsValidForm"
   >
-    <p class="mb-0">メールアドレス</p>
+    <p class="mb-0">{{ $t(sharedMessages.email) }}</p>
     <v-text-field
       type="text"
       name="email"
@@ -22,6 +22,7 @@
 import { ref } from 'vue';
 
 import { required } from '@/lib/rule';
+import sharedMessages from '@/lib/shared-messages';
 
 defineProps<{ email: string }>();
 

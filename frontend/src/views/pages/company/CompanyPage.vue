@@ -16,7 +16,7 @@
       <v-col cols="12" md="6" lg="4" xl="3">
         <v-row>
           <BaseButtonSubmit
-            text="更新する"
+            :text="$t(sharedMessages.update)"
             :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
             @click="updateCompany"
           />
@@ -38,6 +38,7 @@ import { readCompany } from '@/store/main/getters';
 import CompanyEditForm from '@/views/pages/company/CompanyEditForm.vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import sharedMessages from '@/lib/shared-messages';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 

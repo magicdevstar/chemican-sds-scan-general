@@ -1,37 +1,56 @@
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  default: 'デフォルト',
+  preAnalysis: '分析前',
+  completed: '分析完了',
+  impossible: '分析不可',
+  reconfirmation: '要確認',
+});
+
 export class StatusId {
   private static readonly _values: StatusId[] = [];
   private static _valuesCopy: StatusId[] | null = null;
 
-  static readonly DEFAULT = new StatusId(0, '', 'Default');
-  static readonly UPLOADING = new StatusId(10000, '分析前', '分析前');
-  static readonly ASSORT = new StatusId(15000, '分析前', '分析前');
-  static readonly ASSORT_DONE = new StatusId(20000, '分析前', '分析前');
+  static readonly DEFAULT = new StatusId(0, '', m.default);
+  static readonly UPLOADING = new StatusId(10000, m.preAnalysis, m.preAnalysis);
+  static readonly ASSORT = new StatusId(15000, m.preAnalysis, m.preAnalysis);
+  static readonly ASSORT_DONE = new StatusId(
+    20000,
+    m.preAnalysis,
+    m.preAnalysis
+  );
   static readonly FIRST_CHECK_PROCESSING = new StatusId(
     30000,
-    '分析中',
-    '分析中'
+    sharedMessages.analyzing,
+    sharedMessages.analyzing
   );
-  static readonly FIRST_CHECK_DONE = new StatusId(40000, '分析中', '分析中');
+  static readonly FIRST_CHECK_DONE = new StatusId(
+    40000,
+    sharedMessages.analyzing,
+    sharedMessages.analyzing
+  );
   static readonly SECOND_CHECK_PROCESSING = new StatusId(
     50000,
-    '分析中',
-    '分析中'
+    sharedMessages.analyzing,
+    sharedMessages.analyzing
   );
   static readonly SECOND_CHECK_DONE = new StatusId(
     60000,
-    '分析完了',
-    '分析完了'
+    m.completed,
+    m.completed
   );
-  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可');
+  static readonly ERROR = new StatusId(90000, m.impossible, m.impossible);
   static readonly ERROR_RECONFIRMATION = new StatusId(
     91000,
-    '要確認',
-    '要確認'
+    m.reconfirmation,
+    m.reconfirmation
   );
 
   private constructor(
     readonly value: number,
-    readonly text: string,
+    readonly messageId: string,
     readonly groupId: string
   ) {
     StatusId._values.push(this);
@@ -71,9 +90,10 @@ export class StatusId {
   static getDropdownOptions(): Array<StatusId> {
     if (this._valuesCopy === null) {
       this._valuesCopy = StatusId._values
-        .filter((status) => status.value !== StatusId.DEFAULT.value) // DEFAULT を除外
+        .filter((status) => status.value !== StatusId.DEFAULT.value)
         .map(
-          (status) => new StatusId(status.value, status.text, status.groupId)
+          (status) =>
+            new StatusId(status.value, status.messageId, status.groupId)
         );
     }
     return this._valuesCopy;

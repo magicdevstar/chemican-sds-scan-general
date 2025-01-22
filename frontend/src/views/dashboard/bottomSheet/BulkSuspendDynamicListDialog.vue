@@ -6,13 +6,15 @@
     @click:outside="closeDialog"
   >
     <BaseFormCard
-      :header="`選択した${selectedDynamicLists.length}件の更新を中止しますか?`"
+      :header="`${$t(m.updateCancelConfirmation, {
+        count: selectedDynamicLists.length,
+      })}`"
     >
       <template #content>
         <v-card-text class="mt-2">
-          「実行する」をクリックすると、選択された{{
-            selectedDynamicLists.length
-          }}件のチェックリストの更新を停止します。
+          {{
+            $t(m.updateCancelMessage, { count: selectedDynamicLists.length })
+          }}
         </v-card-text>
       </template>
       <template #action>
@@ -25,24 +27,34 @@
             text
             @click="handleCancelClick"
           >
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-btn
             class="font-weight-bold"
             color="primary"
             text
             @click="handleSuspendClick"
-            >実行する</v-btn
           >
+            {{ $t(sharedMessages.execute) }}
+          </v-btn>
         </v-card-actions>
       </template>
     </BaseFormCard>
   </v-dialog>
 </template>
+
 <script setup lang="ts">
 import { DynamicList } from '@/interfaces/model/general/dynamicList';
 import { computed } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  updateCancelConfirmation: '選択した{count}件の更新を中止しますか?',
+  updateCancelMessage:
+    '「実行する」をクリックすると、選択された{count}件のチェックリストの更新を停止します。',
+});
 
 const props = defineProps<{
   value: boolean;

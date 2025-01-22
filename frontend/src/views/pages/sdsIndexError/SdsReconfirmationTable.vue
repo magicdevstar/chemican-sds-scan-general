@@ -50,7 +50,7 @@
       </template>
       <template #[`item.status_id`]="{ item }">
         <div>
-          {{ StatusId.fromStatusId(item.status_id).text }}
+          {{ $t(StatusId.fromStatusId(item.status_id).messageId) }}
         </div>
       </template>
       <template #[`item.created_at`]="{ item }">
@@ -79,19 +79,33 @@ import { StatusId } from '@/lib/enum';
 import { omitString, formatToHtml } from '@/lib/formatter';
 import { formatToDate } from '@/utils/datetime';
 import { ReconfirmationSds } from '@/interfaces/api/general/sds';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  userComment: 'ユーザーへの確認事項',
+  commentDate: 'コメント日',
+});
 
 const headers = [
   { text: '', value: 'check', sortable: false },
-  { text: 'PDF名', value: 'name', sortable: false },
-  { text: 'ステータス', value: 'status_id', sortable: false },
-  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
-  { text: 'ユーザーへの確認事項', value: 'comment', sortable: false },
-  { text: 'コメント日', value: 'comment_created_at', sortable: false },
+  { text: $t(sharedMessages.pdfName), value: 'name', sortable: false },
+  { text: $t(sharedMessages.status), value: 'status_id', sortable: false },
+  {
+    text: $t(sharedMessages.pdfUploadDate),
+    value: 'created_at',
+    sortable: false,
+  },
+  { text: $t(m.userComment), value: 'comment', sortable: false },
+  { text: $t(m.commentDate), value: 'comment_created_at', sortable: false },
 ];
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
-  'items-per-page-text': '行/ページ:',
+  'items-per-page-text': $t(sharedMessages.itemsPerPageText),
 };
 
 const props = defineProps<{

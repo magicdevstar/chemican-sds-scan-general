@@ -17,7 +17,7 @@
             :disabled="isLoading"
             @change="handleChangeKeywords"
           >
-            検索する
+            {{ $t(sharedMessages.search) }}
           </v-btn>
 
           <v-btn
@@ -27,7 +27,7 @@
             @click="toggleSdsFilter"
           >
             <v-icon left>mdi-filter</v-icon>
-            フィルター
+            {{ $t(sharedMessages.filter) }}
           </v-btn>
 
           <v-spacer></v-spacer>
@@ -64,7 +64,7 @@
           @update="updateFormFilterParam"
         />
 
-        <p style="font-size: 14px">{{ `全 ${total}件` }}</p>
+        <p style="font-size: 14px">{{ $t(m.totalCount, { total }) }}</p>
 
         <CompanySdsTable
           class="fill-height mt-2"
@@ -179,7 +179,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { MAX_LIMIT } from '@/lib/constant';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { casNumberPattern } from '@/lib/regex';
 import router from '@/router';
@@ -216,6 +216,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { useTagComposable } from '@/composables/useTag';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { useDownloadExportSdses } from '@/composables/useDownloadExportSdses';
+import { useSdsesExport } from '@/composables/useSdsesExport';
 import {
   convertFilterParamsToRequest,
   SdsesFilterParamsKeys,
@@ -223,7 +224,21 @@ import {
   useSdsFilter,
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
-import { useSdsesExport } from '@/composables/useSdsesExport';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { readUserLocale } from '@/store/main/getters';
+
+const locale = computed(() => readUserLocale(store));
+
+const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
+
+const m = defineMessages({
+  updateSuccess: '選択したSDSを更新しました。',
+  totalCount: '全 {total}件',
+});
 
 export default defineComponent({
   components: {
@@ -239,7 +254,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        '編集中の作業は保存されませんが、よろしいですか？'
+        $t(sharedMessages.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -312,6 +327,7 @@ export default defineComponent({
       tagOptions,
       hasFilterParams,
     } = useSdsFilter(uploadUsers, tags, companyDepartments);
+
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 
@@ -596,7 +612,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
+        event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
@@ -622,7 +638,7 @@ export default defineComponent({
           const now = new Date();
 
           // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat('ja-JP', {
+          const japanTime = new Intl.DateTimeFormat(locale.value, {
             timeZone: 'Asia/Tokyo',
             year: 'numeric',
             month: '2-digit',
@@ -673,7 +689,7 @@ export default defineComponent({
           const now = new Date();
 
           // 日本のタイムゾーンに変換
-          const japanTime = new Intl.DateTimeFormat('ja-JP', {
+          const japanTime = new Intl.DateTimeFormat(locale.value, {
             timeZone: 'Asia/Tokyo',
             year: 'numeric',
             month: '2-digit',
@@ -690,7 +706,7 @@ export default defineComponent({
             .replace(/:/g, '');
 
           link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.2.zip`;
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.4.zip`;
           link.click();
           URL.revokeObjectURL(link.href);
         }
@@ -778,7 +794,7 @@ export default defineComponent({
         });
         if (res && res.data) {
           commitAddNotification(store, {
-            content: '選択したSDSを更新しました。',
+            messageKey: $t(m.updateSuccess),
             color: 'success',
           });
         }
@@ -993,6 +1009,8 @@ export default defineComponent({
       handleClickDepartment,
       handleClickStatus,
       exportOperations,
+      sharedMessages,
+      m,
     };
   },
 });

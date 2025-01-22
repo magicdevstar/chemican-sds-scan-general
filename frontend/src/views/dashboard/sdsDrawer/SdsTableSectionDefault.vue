@@ -8,13 +8,15 @@
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
-          <td class="content-item-title col-4">SDS ID</td>
+          <td class="content-item-title col-4">{{ $t(m.sdsId) }}</td>
           <td>
             {{ uuid }}
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">SDS名</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.sdsName) }}
+          </td>
           <td v-if="!isEditing">
             {{ name }}
           </td>
@@ -22,14 +24,16 @@
             <v-text-field
               v-model="calcName"
               :rules="[hasPdfExtension]"
-              label="SDS名"
+              :label="$t(sharedMessages.sdsName)"
               class="sds-input"
               data-cy="input__sds-table-section0__replaced_name"
             />
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">PDFアップロード日</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.pdfUploadDate) }}
+          </td>
           <td>
             <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
           </td>
@@ -46,12 +50,15 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">最終更新日時</td>
+          <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">分析完了日時</td>
+          <td class="content-item-title col-4">
+            {{ $t(m.analysisCompletionDate) }}
+          </td>
           <td>
             <div>
               {{
@@ -63,7 +70,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">リスクアセスメント実施日</td>
+          <td class="content-item-title col-4">
+            {{ $t(m.riskAssessmentDate) }}
+          </td>
           <td>
             <div v-if="!isEditing">
               {{ assessedAt ? formatToDate(assessedAt) : '' }}
@@ -72,13 +81,13 @@
               <v-dialog
                 ref="dialog"
                 v-model="modalAssessedAt"
-                label="リスクアセスメント実施日"
+                :label="$t(m.riskAssessmentDate)"
                 width="290px"
               >
                 <template #activator="{ on, attrs }">
                   <v-text-field
                     :value="assessedAt ? formatToDate(assessedAt) : ''"
-                    label="リスクアセスメント実施日"
+                    :label="$t(m.riskAssessmentDate)"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
@@ -94,16 +103,18 @@
                   @input="updateAssessedAt"
                 >
                   <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="closeAssessedAtModal"
-                    >OK</v-btn
-                  >
+                  <v-btn text color="primary" @click="closeAssessedAtModal">{{
+                    $t(sharedMessages.ok)
+                  }}</v-btn>
                 </v-date-picker>
               </v-dialog>
             </div>
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">サプライヤーへの確認日</td>
+          <td class="content-item-title col-4">
+            {{ $t(m.supplierConfirmationDate) }}
+          </td>
           <td>
             <div v-if="!isEditing">
               {{ supplierConfirmedAt ? formatToDate(supplierConfirmedAt) : '' }}
@@ -112,7 +123,7 @@
               <v-dialog
                 ref="dialog"
                 v-model="modalSupplierConfirmedAt"
-                label="サプライヤーへの確認日"
+                :label="$t(m.supplierConfirmationDate)"
                 width="290px"
               >
                 <template #activator="{ on, attrs }">
@@ -122,7 +133,7 @@
                         ? formatToDate(supplierConfirmedAt)
                         : ''
                     "
-                    label="サプライヤーへの確認日"
+                    :label="$t(m.supplierConfirmationDate)"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
@@ -142,7 +153,7 @@
                     text
                     color="primary"
                     @click="closeSupplierConfirmedAtModal"
-                    >OK</v-btn
+                    >{{ $t(sharedMessages.ok) }}</v-btn
                   >
                 </v-date-picker>
               </v-dialog>
@@ -150,7 +161,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">担当部署</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.department) }}
+          </td>
           <td>
             <div class="mt-3 mb-3">
               <v-card>
@@ -161,7 +174,7 @@
                       width="100%"
                       height="100%"
                       style="margin-bottom: 0px !important"
-                      >部署はありません。</v-alert
+                      >{{ $t(m.noDepartment) }}</v-alert
                     >
                     <v-col
                       v-if="isEditing"
@@ -171,9 +184,11 @@
                       <SelectInTextField
                         is-disabled-depending-role
                         is-chip-item-label-type
-                        text-field-placeholder="部署を検索"
+                        :text-field-placeholder="
+                          $t(sharedMessages.searchDepartment)
+                        "
                         class="mb-3 select-component"
-                        no-data-text="部署が見つかりませんでした。"
+                        :no-data-text="$t(m.noDepartmentFound)"
                         :select-list="
                           convertAnyListToSelectList(
                             companyDepartments,
@@ -220,7 +235,7 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">タグ</td>
+          <td class="content-item-title col-4">{{ $t(sharedMessages.tag) }}</td>
           <td>
             <div class="mt-3 mb-3">
               <v-card>
@@ -231,7 +246,7 @@
                       width="100%"
                       height="100%"
                       style="margin-bottom: 0px !important"
-                      >タグはありません。</v-alert
+                      >{{ $t(m.noTags) }}</v-alert
                     >
                     <v-col
                       v-if="isEditing"
@@ -264,7 +279,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">製品コード</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.productCode) }}
+          </td>
           <td>
             <div>
               <v-text-field
@@ -273,8 +290,8 @@
                 dense
                 clearable
                 clear-icon="mdi-close-circle"
-                placeholder="入力してください"
-                hint="入力後はEnterを押して確定してください"
+                :placeholder="$t(m.pleaseEnter)"
+                :hint="$t(m.pleasePressEnter)"
                 @click:clear="clearProductCode"
                 @keyup.enter="updateProductCodes"
               ></v-text-field>
@@ -294,35 +311,45 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">ケミカンからのコメント</td>
+          <td class="content-item-title col-4">
+            {{ $t(m.commentFromChemican) }}
+          </td>
           <td>
             <div>{{ adminNote }}</div>
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">備考</td>
+          <td class="content-item-title col-4">{{ $t(m.remarks) }}</td>
           <td v-if="!isEditing">
             <div>{{ note }}</div>
           </td>
           <td v-else>
-            <v-textarea :value="note" label="備考" @input="updateNote" />
+            <v-textarea
+              :value="note"
+              :label="$t(m.remarks)"
+              @input="updateNote"
+            />
           </td>
         </tr>
         <tr v-if="canExportCreateSimpleCountV3 > 0">
-          <td class="content-item-title col-4">CREATE SIMPLE v3.0.3</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.4</td>
           <td>
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
             >
-              <a @click.stop="exportCreateSimpleV3(uuid)"
-                >{{ canExportCreateSimpleCountV3 }}件ファイルを生成できます</a
+              <a @click.stop="exportCreateSimpleV3(uuid)">
+                {{
+                  $t(m.filesCanBeGenerated, {
+                    count: canExportCreateSimpleCountV3,
+                  })
+                }}</a
               >
             </span>
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4">CREATE SIMPLE v3.0.3</td>
-          <td>ファイルを生成できる対象がありません</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.0.4</td>
+          <td>{{ $t(m.noFilesCanBeGenerated) }}</td>
         </tr>
         <tr v-if="canExportCreateSimpleCount > 0">
           <td class="content-item-title col-4">CREATE SIMPLE v2.5.1</td>
@@ -330,23 +357,27 @@
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
             >
-              <a @click.stop="exportCreateSimple(uuid)"
-                >{{ canExportCreateSimpleCount }}件ファイルを生成できます</a
-              >
+              <a @click.stop="exportCreateSimple(uuid)">{{
+                $t(m.filesCanBeGenerated, { count: canExportCreateSimpleCount })
+              }}</a>
             </span>
           </td>
         </tr>
         <tr v-else>
           <td class="content-item-title col-4">CREATE SIMPLE v2.5.1</td>
-          <td>ファイルを生成できる対象がありません</td>
+          <td>{{ $t(m.noFilesCanBeGenerated) }}</td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">ステータス</td>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.status) }}
+          </td>
           <td>
             <v-card class="pa-1 pl-4">
               <StateChip
-                :value="StatusId.fromStatusId(statusId).text"
-                :class="statusChipClass(StatusId.fromStatusId(statusId).text)"
+                :value="StatusId.fromStatusId(statusId).messageId"
+                :class="
+                  statusChipClass(StatusId.fromStatusId(statusId).messageId)
+                "
               />
               <div
                 v-if="
@@ -357,8 +388,8 @@
               >
                 {{
                   statusId >= StatusId.ERROR.value
-                    ? '以下の情報は編集できません'
-                    : '分析完了まで以下の情報は編集できません'
+                    ? $t(m.noEditBelow)
+                    : $t(m.noEditBelowUntilAnalysis)
                 }}
               </div>
             </v-card>
@@ -373,21 +404,21 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          製品を削除しますか
+          {{ $t(sharedMessages.deleteProduct) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          製品名:
+          {{ $t(sharedMessages.deleteWarning) }}<br />
+          <p>{{ $t(sharedMessages.dataToDelete) }}</p>
+          {{ $t(sharedMessages.productName) }}:
           {{ products[selectedProductIndex].name }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="gray" text @click="closeDeleteProductModal">
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -395,7 +426,7 @@
             text
             @click="deleteProduct(), closeDeleteProductModal()"
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -404,6 +435,7 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
 import { computed, onMounted, PropType, ref, watch } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId } from '@/lib/enum';
@@ -419,12 +451,32 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
 import UUID from 'uuidjs';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import StateChip from '@/components/StateChip.vue';
 import SelectInTextField from '@/components/SelectInTextField.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
+
+const m = defineMessages({
+  sdsId: 'SDS ID',
+  lastUpdatedAt: '最終更新日時',
+  analysisCompletionDate: '分析完了日時',
+  riskAssessmentDate: 'リスクアセスメント実施日',
+  supplierConfirmationDate: 'サプライヤーへの確認日',
+  noDepartment: '部署はありません。',
+  noDepartmentFound: '部署が見つかりませんでした。',
+  noTags: 'タグはありません。',
+  commentFromChemican: 'ケミカンからのコメント',
+  remarks: '備考',
+  filesCanBeGenerated: '{count}件ファイルを生成できます',
+  noFilesCanBeGenerated: 'ファイルを生成できる対象がありません',
+  noEditBelow: '(以下の情報は編集できません)',
+  noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',
+  pleaseEnter: '入力してください',
+  pleasePressEnter: '入力後はEnterを押して確定してください',
+});
 
 const props = defineProps({
   productFormItems: {

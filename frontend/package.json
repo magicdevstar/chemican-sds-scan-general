@@ -23,7 +23,13 @@
     "watch:types": "tsc --noEmit --watch",
     "ci:lint": "eslint --ext .vue,.ts src/",
     "ci:prettier": "prettier --check 'src/**/*.{js,ts,vue,json,css,md}'",
-    "ci:check-types": "tsc --noEmit"
+    "ci:check-types": "tsc --noEmit",
+    "ci:build": "npm run build:stg",
+    "ci:i18n": "node ./tools/translations.js && node ./tools/check-translations.js",
+    "ci:i18n:translate": "node ./tools/translations.js --ignore-duplicates --force-translate",
+    "i18n:gather": "node ./tools/translations.js --ignore-duplicates",
+    "i18n:clean": "rm -rf node_modules/.cache node_modules/.messages",
+    "i18n:check": "node ./tools/check-translations.js"
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",
@@ -93,6 +99,7 @@
     "vue-template-compiler": "^2.7.16",
     "webpack": "^4.47.0",
     "webpack-cli": "^4.10.0",
+    "webpack-shell-plugin": "^0.5.0",
     "worker-loader": "^3.0.8"
   },
   "postcss": {
@@ -100,20 +107,9 @@
       "autoprefixer": {}
     }
   },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not ie <= 10"
-  ],
+  "browserslist": ["> 1%", "last 2 versions", "not ie <= 10"],
   "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "jsx",
-      "json",
-      "vue",
-      "ts",
-      "tsx"
-    ],
+    "moduleFileExtensions": ["js", "jsx", "json", "vue", "ts", "tsx"],
     "transform": {
       "^.+\\.vue$": "vue-jest",
       ".+\\.(css|styl|less|sass|scss|svg|png|jpg|ttf|woff|woff2)$": "jest-transform-stub",
@@ -122,9 +118,7 @@
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     },
-    "snapshotSerializers": [
-      "jest-serializer-vue"
-    ],
+    "snapshotSerializers": ["jest-serializer-vue"],
     "testMatch": [
       "**/tests/unit/**/*.spec.(js|jsx|ts|tsx)|**/__tests__/*.(js|jsx|ts|tsx)"
     ],

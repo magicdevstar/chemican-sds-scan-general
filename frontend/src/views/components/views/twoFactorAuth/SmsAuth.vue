@@ -1,13 +1,15 @@
 <template>
   <v-col class="phone-auth-board">
     <v-row v-if="!codeSent" class="phone-number-input">
-      <label for="phone" class="label">電話番号</label>
+      <label for="phone" class="label">{{
+        $t(sharedMessages.phoneNumber)
+      }}</label>
       <div class="phone-input-group">
         <v-select
           v-model="selectedCountry"
           :items="countryCodes"
           class="country-code-dropdown"
-          label="国コード"
+          :label="$t(m.countryCode)"
           hide-details
           item-value="code"
           item-text="name"
@@ -15,12 +17,12 @@
         >
           <template #selection="{ item }">
             <span v-if="item">
-              <span class="selection-flag-emoji">{{
-                getFlagEmoji(item.code)
-              }}</span>
+              <span class="selection-flag-emoji">
+                {{ getFlagEmoji(item.code) }}
+              </span>
               {{ item.dial_code }}
             </span>
-            <span v-else> Select Country </span>
+            <span v-else>{{ $t(m.selectCountry) }}</span>
           </template>
           <!-- Item Slot -->
           <template #item="{ item, attrs, on }">
@@ -28,9 +30,9 @@
               <v-list-item-content>
                 <v-list-item-title>
                   <v-row no-gutters class="align-center">
-                    <span class="item-flag-emoji">{{
-                      getFlagEmoji(item.code)
-                    }}</span>
+                    <span class="item-flag-emoji">
+                      {{ getFlagEmoji(item.code) }}
+                    </span>
                     <span> {{ item.name }} ({{ item.dial_code }}) </span>
                   </v-row>
                 </v-list-item-title>
@@ -42,34 +44,29 @@
           id="phone"
           v-model="phoneNumber"
           class="phone"
-          placeholder="電話番号"
+          :placeholder="$t(sharedMessages.contactPhoneNumber)"
           autofocus
           hide-details="auto"
           :error="phoneNumberError"
-          :error-messages="
-            phoneNumberError &&
-            '無効な電話番号です。10から15桁の数字を入力してください。'
-          "
+          :error-messages="phoneNumberError && $t(m.invalidPhoneNumber)"
           @keypress="handleKeypressPhone"
         ></v-text-field>
       </div>
-      <p class="disclaimer">税金やデータ料金が適用される場合があります</p>
+      <p class="disclaimer">{{ $t(m.disclaimer) }}</p>
       <v-btn
         color="primary"
         :loading="sendingCode"
         :disabled="!phoneNumber"
         @click="validateAndSendCode"
       >
-        コードを送信
+        {{ $t(m.sendCode) }}
       </v-btn>
     </v-row>
     <v-row v-if="sendingCode">
       <v-progress-linear indeterminate color="primary"></v-progress-linear>
     </v-row>
     <v-row v-if="codeSent" class="otp-input">
-      <div class="mb-4">
-        お客様のアカウントに関連付けられている電話番号に送信した認証コードを入力してください。(認証コードは15分間有効です)
-      </div>
+      <div class="mb-4">{{ $t(m.codeSentInfo) }}</div>
       <div class="otp-container">
         <v-otp-input
           ref="otpInput"
@@ -87,7 +84,7 @@
           :loading="verificationPending"
           @click="verifyPhoneNumber"
         >
-          <span>SMS認証を有効にする</span>
+          <span>{{ $t(sharedMessages.enableSmsAuth) }}</span>
         </v-btn>
         <v-btn
           id="resendButton"
@@ -96,8 +93,11 @@
           :disabled="waitForCooldown"
           @click="resendCode(fullPhoneNumber)"
         >
-          <span v-if="waitForCooldown">再送信まで{{ cooldownTimeLeft }}秒</span>
-          <span v-else>コードを再送信</span>
+          <span v-if="waitForCooldown">
+            {{ $t(sharedMessages.resendCode) }} {{ cooldownTimeLeft
+            }}{{ $t(m.seconds) }}
+          </span>
+          <span v-else>{{ $t(sharedMessages.resendCode) }}</span>
         </v-btn>
       </div>
       <a
@@ -108,13 +108,14 @@
           errorAlert = '';
           codeResent = false;
         "
-        >電話番号を変更</a
       >
+        {{ $t(m.changePhoneNumber) }}
+      </a>
     </v-row>
     <v-row v-if="codeResent">
-      <v-alert type="success" class="error-alert"
-        >コードが再送信されました</v-alert
-      >
+      <v-alert type="success" class="error-alert">{{
+        $t(m.codeResentSuccess)
+      }}</v-alert>
     </v-row>
     <v-row v-if="errorAlert">
       <v-alert type="error" class="error-alert">{{ errorAlert }}</v-alert>
@@ -122,7 +123,7 @@
     <div id="recaptcha-container"><div id="recaptcha-element"></div></div>
     <LogoutConfirmDialog
       :is-open="isOpenDialog"
-      title-text="ログアウト中です"
+      :title-text="$t(m.logoutTitle)"
       @openDialog="handleLogoutConfirmation"
     />
   </v-col>
@@ -136,12 +137,40 @@ import { RecaptchaVerifier, signInWithPhoneNumber } from '@firebase/auth';
 import { auth } from '@/lib/firebase';
 import { dispatchLogOut } from '@/store/main/actionsMain';
 import { store } from '@/store/index';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  countryCode: '国コード',
+  selectCountry: '国を選択してください',
+  invalidPhoneNumber:
+    '無効な電話番号です。10から15桁の数字を入力してください。',
+  disclaimer: '税金やデータ料金が適用される場合があります',
+  sendCode: 'コードを送信',
+  codeSentInfo:
+    'お客様のアカウントに関連付けられている電話番号に送信した認証コードを入力してください。(認証コードは15分間有効です)',
+  changePhoneNumber: '電話番号を変更',
+  codeResentSuccess: 'コードが再送信されました',
+  logoutTitle: 'ログアウト中です',
+  smsEnabledMessage: '2要素認証が有効化されました。再度ログインしてください。',
+  invalidCode: '無効なコードです。もう一度お試しください',
+  expiredCode:
+    'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください',
+  genericError: 'エラーが発生しました。もう一度お試しください',
+  tooManyRequests: 'リクエストが多すぎます。しばらくしてから再試行してください',
+  resendCooldownMessage: '再送信は30秒後に可能です',
+  seconds: '秒',
+});
 
 const getFlagEmoji = (countryCode) => {
   return countryCode
     .toUpperCase()
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt()));
 };
+
 const selectedCountry = ref({
   name: 'Japan',
   code: 'JP',
@@ -170,12 +199,11 @@ const { updateCurrentUser2Fa } = useUserComposable();
 
 const handlePhoneVerificationErrors = (error) => {
   if (error.code === 'auth/invalid-phone-number') {
-    errorAlert.value = '無効な電話番号です';
+    errorAlert.value = $t(m.invalidPhoneNumber);
   } else if (error.code === 'auth/too-many-requests') {
-    errorAlert.value =
-      'リクエストが多すぎます。しばらくしてから再試行してください';
+    errorAlert.value = $t(m.tooManyRequests);
   } else {
-    errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+    errorAlert.value = $t(m.genericError);
   }
   sendingCode.value = false;
 };
@@ -188,24 +216,6 @@ const setupRecaptcha = () => {
   window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-element', {
     size: 'invisible',
   });
-};
-
-const startPhoneVerification = (phoneNumber) => {
-  errorAlert.value = '';
-  sendingCode.value = true;
-  setupRecaptcha();
-  const appVerifier = window.recaptchaVerifier;
-
-  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
-    .then((confirmationResult) => {
-      window.confirmationResult = confirmationResult;
-      codeSent.value = true;
-      sendingCode.value = false;
-      setTimeout(() => {
-        otpInput?.value?.focus();
-      });
-    })
-    .catch(handlePhoneVerificationErrors);
 };
 
 // List of countries with their respective codes
@@ -237,7 +247,25 @@ const countryCodes = ref([
   { name: 'Thailand', code: 'TH', dial_code: '+66' },
 ]);
 
-// Function to validate the phone number
+const startPhoneVerification = (phoneNumber) => {
+  errorAlert.value = '';
+  sendingCode.value = true;
+  setupRecaptcha();
+  const appVerifier = window.recaptchaVerifier;
+
+  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+    .then((confirmationResult) => {
+      window.confirmationResult = confirmationResult;
+      codeSent.value = true;
+      sendingCode.value = false;
+      setTimeout(() => {
+        otpInput?.value?.focus();
+      });
+    })
+    .catch(handlePhoneVerificationErrors);
+};
+
+// Function to handle sending the code with validation
 const validatePhoneNumber = () => {
   const phoneRegex = /^[0-9]{9,15}$/;
   if (!phoneRegex.test(phoneNumber.value)) {
@@ -275,14 +303,13 @@ const verifyPhoneNumber = () => {
     })
     .catch((error) => {
       if (error.code === 'auth/invalid-verification-code') {
-        errorAlert.value = '無効なコードです。もう一度お試しください';
+        errorAlert.value = $t(m.invalidCode);
       } else if (error.code === 'auth/code-expired') {
-        errorAlert.value =
-          'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください';
+        errorAlert.value = $t(m.expiredCode);
       } else if (error?.response?.data?.detail) {
         errorAlert.value = error.response.data.detail;
       } else {
-        errorAlert.value = 'エラーが発生しました。もう一度お試しください';
+        errorAlert.value = $t(m.genericError);
       }
     })
     .finally(() => {
@@ -292,28 +319,28 @@ const verifyPhoneNumber = () => {
 
 const handleLogoutConfirmation = (): void => {
   dispatchLogOut(store, {
-    messageText: '2要素認証が有効化されました。再度ログインしてください。',
+    messageKey: m.smsEnabledMessage,
     messageType: 'success',
   });
 };
 
 const resendCode = (phoneNumber) => {
   if (resendCooldown) {
-    alert('再送信は30秒後に可能です');
+    alert($t(m.resendCooldownMessage));
     return;
   }
 
   errorAlert.value = '';
   resendingCode.value = true;
   otp.value = '';
-  setupRecaptcha(); // Reset reCAPTCHA to prevent abuse
+  setupRecaptcha();
   const appVerifier = window.recaptchaVerifier;
 
   signInWithPhoneNumber(auth, phoneNumber, appVerifier)
     .then((result) => {
       codeResent.value = true;
       window.confirmationResult = result; // Save new confirmation result
-      startResendCooldown(); // Restart cooldown
+      startResendCooldown();
     })
     .catch(handlePhoneVerificationErrors)
     .finally(() => {
