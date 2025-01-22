@@ -99,6 +99,7 @@ const m = defineMessages({
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
+const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();

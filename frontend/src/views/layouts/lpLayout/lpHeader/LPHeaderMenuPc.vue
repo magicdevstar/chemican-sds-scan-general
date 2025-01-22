@@ -54,7 +54,7 @@
           <!-- 日本語の時だけ表示 -->
 
           <template v-if="$i18n.locale === 'ja-JP'">
-            <a href="https://chemican.com/signup" class="button">{{
+            <a :href="chemicanUrl + '/signup'" class="button">{{
               $t(sharedMessages.register)
             }}</a>
           </template>
@@ -78,6 +78,8 @@ import { defineMessages } from '@/lib/i18n';
 const m = defineMessages({
   top: 'トップ',
 });
+
+const chemicanUrl = ref(process.env.VUE_APP_CHEMICAN_URL);
 </script>
 
 <style lang="scss" scoped>

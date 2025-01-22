@@ -48,7 +48,7 @@
           </ul>
           <ul v-if="$i18n.locale.startsWith('ja')" class="link-wrapper">
             <li class="link">
-              <a href="https://chemican.com/signup">
+              <a :href="chemicanUrl + '/signup'">
                 {{ $t(sharedMessages.freeTrial) }}
               </a>
             </li>
@@ -111,6 +111,8 @@ const updateIsNotTop = () => {
   isNotTop.value =
     proxy.$route.path !== '/' && proxy.$route.path !== '/corporate';
 };
+
+const chemicanUrl = ref(process.env.VUE_APP_CHEMICAN_URL);
 
 watch(() => proxy.$route.path, updateIsNotTop);
 
