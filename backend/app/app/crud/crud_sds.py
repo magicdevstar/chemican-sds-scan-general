@@ -238,34 +238,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             raise Exception("SDS not found")
 
-        sds.same_name_sds_info = []
-
-        current_sds_info = db.query(
-            SdsSection1Manufacturer.name, SdsProduct.name
-        ).join(SdsProduct).filter(SdsProduct.sds_id == sds.uuid).first()
-
-        if current_sds_info:
-            current_sds_manufacturer_name, current_sds_product_name = current_sds_info
-
-            # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
-            filtered_sds_list = db.query(Sds).join(SdsProduct).join(SdsSection1Manufacturer).filter(
-                Sds.company_id == sds.company_id,
-                Sds.uuid != sds.uuid,
-                Sds.deleted_at.is_(None),
-                SdsSection1Manufacturer.name == current_sds_manufacturer_name,
-                SdsProduct.name == current_sds_product_name
-            ).all()
-
-            filtered_sds_list_sorted = sorted(
-                filtered_sds_list,
-                key=lambda s: s.revised_at if s.revised_at else datetime.date.min,
-                reverse=True
-            )
-
-            sds.same_name_sds_info = [
-                {"uuid": s.uuid, "revised_at": s.revised_at, "name": s.name}
-                for s in filtered_sds_list_sorted
-            ]
+        sds.same_name_sds_info = sds.get_revisions()
+        sds.revision_status = sds.get_revision_status()
 
         return sds
 
