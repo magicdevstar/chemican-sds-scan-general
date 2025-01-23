@@ -3,7 +3,7 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
-          <BaseFormCard header="パスワードを変更">
+          <BaseFormCard :header="$t(m.changePassword)">
             <template #content>
               <v-card-text>
                 <ResetPasswordForm
@@ -17,7 +17,7 @@
               <v-card-actions>
                 <BaseButtonSubmit
                   class="px-2 mb-2"
-                  text="パスワードを変更"
+                  :text="$t(m.changePassword)"
                   :disabled="!isValidForm"
                   :is-loading="isLoading"
                   @click="submit"
@@ -40,6 +40,11 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import ResetPasswordForm from '@/views/pages/resetPassword/ResetPasswordForm.vue';
 import { onMounted, ref } from 'vue';
 import { checkToken } from '@/plugins/jwt-decode';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  changePassword: 'パスワードを変更',
+});
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);

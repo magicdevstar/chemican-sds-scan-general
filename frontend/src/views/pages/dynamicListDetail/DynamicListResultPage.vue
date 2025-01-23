@@ -6,7 +6,9 @@
       >
         <div class="d-flex flex-row align-start mb-3">
           <router-link :to="{ name: 'sdsDynamicList' }">
-            <div class="font-bold primary--text">&lt; 一覧に戻る</div>
+            <div class="font-bold primary--text">
+              {{ $t(m.backToList) }}
+            </div>
           </router-link>
           <v-spacer></v-spacer>
         </div>
@@ -16,9 +18,13 @@
           </h2>
           <div class="d-flex flex-row align-start mt-2">
             <div class="mr-2">
-              最終更新日：{{ formatToDate(dynamicList.updated_at) }}
+              {{ $t(sharedMessages.lastUpdatedDate) }}:
+              {{ formatToDate(dynamicList.updated_at) }}
             </div>
-            <div class="ml-2">作成者：ケミカン運営</div>
+            <div class="ml-2">
+              {{ $t(sharedMessages.creator) }}:
+              {{ $t(sharedMessages.defaultUser) }}
+            </div>
           </div>
         </div>
         <div
@@ -36,7 +42,9 @@
           v-if="dynamicList.version_details.length > 0"
           class="text-left mt-5 text-subtitle-1"
         >
-          <div class="update-history-title">抽出条件更新履歴</div>
+          <div class="update-history-title">
+            {{ $t(m.extractionConditionUpdateHistory) }}
+          </div>
           <div
             v-for="(d, index) in dynamicList.version_details"
             :key="index"
@@ -48,31 +56,38 @@
             <div class="update-details">
               <div>
                 <span class="update-date"
-                  >更新日:{{ formatToDate(d.updated_at) }}</span
+                  >{{ $t(m.dateUpdated) }}:
+                  {{ formatToDate(d.updated_at) }}</span
                 >
                 <span class="updated-user"
-                  >更新者: {{ d.updated_user_name }}</span
+                  >{{ $t(m.updatedBy) }}: {{ d.updated_user_name }}</span
                 >
               </div>
-              <p class="update-content">更新内容:{{ d.update_content }}</p>
+              <p class="update-content">
+                {{ $t(m.updatedContent) }}: {{ d.update_content }}
+              </p>
             </div>
           </div>
         </div>
         <div class="text-left mt-5 text-subtitle-1">
           <v-icon color="info">mdi-information</v-icon>
-          リストチェック完了：{{ lastCount }}/{{
-            uploadedTotal
-          }}、次回更新日時：{{ nextUpdateDate() }}
+          {{
+            $t(sharedMessages.checklistCompletionStatus, {
+              lastCount: lastCount,
+              uploadedTotal: uploadedTotal,
+              nextUpdateDate: nextUpdateDate(),
+            })
+          }}
           <ul class="checklist-info">
             <li>
-              登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。
+              {{ $t(sharedMessages.sdsTotalRegistered) }}
             </li>
-            <li>チェックは1日1回、深夜に行われます。</li>
+            <li>{{ $t(sharedMessages.checkFrequency) }}</li>
           </ul>
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
-            対象SDS
+            {{ $t(sharedMessages.targetSDS) }}
             <div class="font-bold" style="color: #0f8277; font-size: 30px">
               {{ dynamicList.total }}
             </div>
@@ -92,7 +107,7 @@
             :disabled="isLoadingSdses"
             @click="resetPagenation(), fetchDynamicListResults()"
           >
-            検索する
+            {{ $t(sharedMessages.search) }}
           </v-btn>
 
           <v-btn
@@ -102,7 +117,7 @@
             @click="toggleFilterPane"
           >
             <v-icon left>mdi-filter</v-icon>
-            フィルター
+            {{ $t(sharedMessages.filter) }}
           </v-btn>
 
           <v-spacer></v-spacer>
@@ -114,16 +129,16 @@
                 outlined
                 @click="exportDynamicListResults"
               >
-                一括エクスポート
+                {{ $t(m.bulkExport) }}
               </v-btn>
             </div>
           </div>
         </div>
         <div class="py-2">
           <div class="d-flex flex-column justify-content-start">
-            <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
-              >現在の検索条件 :</span
-            >
+            <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2">
+              {{ $t(sharedMessages.currentSearchCriteria) }}:
+            </span>
             <div class="d-flex align-center justify-content-start">
               <div>
                 <div
@@ -142,7 +157,7 @@
                     class="mr-2"
                     @click:close="removePdfName()"
                   >
-                    SDS名:
+                    {{ $t(sharedMessages.sdsName) }}:
                     {{ filterCriteria.pdfName }}
                   </v-chip>
                   <v-chip
@@ -152,7 +167,7 @@
                     class="mr-2"
                     @click:close="removeProductName()"
                   >
-                    製品名:
+                    {{ $t(sharedMessages.productName) }}:
                     {{ filterCriteria.productName }}
                   </v-chip>
                   <v-chip
@@ -162,7 +177,7 @@
                     class="mr-2"
                     @click:close="removeNote()"
                   >
-                    メモ:
+                    {{ $t(sharedMessages.note) }}:
                     {{ filterCriteria.note }}
                   </v-chip>
                   <v-chip
@@ -172,7 +187,7 @@
                     class="mr-2"
                     @click:close="removeCause()"
                   >
-                    要因:
+                    {{ $t(sharedMessages.cause) }}:
                     {{ filterCriteria.cause }}
                   </v-chip>
                 </div>
@@ -183,7 +198,9 @@
                   "
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="mr-2 mb-1 body-2">SDS改訂日 :</span>
+                  <span class="mr-2 mb-1 body-2">
+                    {{ $t(sharedMessages.sdsRevisedAt) }}:
+                  </span>
                   <v-chip
                     v-if="filterCriteria.revisedAtStartDate"
                     close
@@ -191,7 +208,7 @@
                     class="mr-2"
                     @click:close="removeRevisedAtStartDate()"
                   >
-                    開始:
+                    {{ $t(sharedMessages.from) }}:
                     {{ filterCriteria.revisedAtStartDate }}
                   </v-chip>
                   <v-chip
@@ -201,7 +218,7 @@
                     class="mr-2"
                     @click:close="removeRevisedAtEndDate()"
                   >
-                    終了:
+                    {{ $t(sharedMessages.until) }}:
                     {{ filterCriteria.revisedAtEndDate }}
                   </v-chip>
                 </div>
@@ -212,7 +229,9 @@
                   "
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="mr-2 mb-1 body-2">PDFアップロード日 :</span>
+                  <span class="mr-2 mb-1 body-2">
+                    {{ $t(sharedMessages.pdfUploadDate) }}:
+                  </span>
                   <v-chip
                     v-if="filterCriteria.createdAtStartDate"
                     close
@@ -220,7 +239,7 @@
                     class="mr-2"
                     @click:close="removeCreatedAtStartDate()"
                   >
-                    開始:
+                    {{ $t(sharedMessages.from) }}:
                     {{ filterCriteria.createdAtStartDate }}
                   </v-chip>
                   <v-chip
@@ -230,7 +249,7 @@
                     class="mr-2"
                     @click:close="removeCreatedAtEndDate()"
                   >
-                    終了:
+                    {{ $t(sharedMessages.until) }}:
                     {{ filterCriteria.createdAtEndDate }}
                   </v-chip>
                 </div>
@@ -241,7 +260,9 @@
                   "
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="mr-2 mb-1 body-2">チェックリスト追加日 :</span>
+                  <span class="mr-2 mb-1 body-2">
+                    {{ $t(sharedMessages.checklistAddDate) }}:
+                  </span>
                   <v-chip
                     v-if="filterCriteria.updatedAtStartDate"
                     close
@@ -249,7 +270,7 @@
                     class="mr-2"
                     @click:close="removeUpdatedAtStartDate()"
                   >
-                    開始:
+                    {{ $t(sharedMessages.from) }}:
                     {{ filterCriteria.updatedAtStartDate }}
                   </v-chip>
                   <v-chip
@@ -259,7 +280,7 @@
                     class="mr-2"
                     @click:close="removeUpdatedAtEndDate()"
                   >
-                    終了:
+                    {{ $t(sharedMessages.until) }}:
                     {{ filterCriteria.updatedAtEndDate }}
                   </v-chip>
                 </div>
@@ -267,7 +288,8 @@
                   v-if="filterCriteria.uploadUsers.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2">アップロードユーザー : </span
+                  <span class="body-2"
+                    >{{ $t(sharedMessages.uploadUser) }}: </span
                   >&nbsp;&nbsp;
                   <v-chip
                     v-for="(userId, index) in filterCriteria.uploadUsers"
@@ -284,7 +306,8 @@
                   v-if="filterCriteria.tags.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2">タグ : </span>&nbsp;&nbsp;
+                  <span class="body-2">{{ $t(sharedMessages.tag) }}: </span
+                  >&nbsp;&nbsp;
                   <v-chip
                     v-for="(tag, index) in filterCriteria.tags"
                     :key="index"
@@ -300,7 +323,9 @@
                   v-if="filterCriteria.departments.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2">部署 : </span>&nbsp;&nbsp;
+                  <span class="body-2"
+                    >{{ $t(sharedMessages.departments) }}: </span
+                  >&nbsp;&nbsp;
                   <v-chip
                     v-for="department in filterCriteria.departments"
                     :key="department.uuid"
@@ -323,7 +348,7 @@
                 class="text-decoration-underline"
                 @click="resetFilters()"
               >
-                フィルターをクリアする
+                {{ $t(sharedMessages.clearFilters) }}
               </v-btn>
             </div>
           </div>
@@ -334,13 +359,16 @@
               <v-sheet class="pa-5" rounded="lg">
                 <v-card-title class="d-flex justify-start">
                   <span class="py-1 rounded accent-font"
-                    ><v-icon>mdi-filter</v-icon> フィルター</span
+                    ><v-icon>mdi-filter</v-icon>
+                    {{ $t(sharedMessages.filter) }}</span
                   >
                 </v-card-title>
                 <v-card-text>
                   <v-row>
                     <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">PDF名</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.pdfName)
+                      }}</span>
                       <v-text-field
                         v-model="tempfilterCriteria.pdfName"
                         class="pt-2 pb-2"
@@ -350,7 +378,9 @@
                       ></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">製品名</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.productName)
+                      }}</span>
                       <v-text-field
                         v-model="tempfilterCriteria.productName"
                         class="pt-2 pb-2"
@@ -360,7 +390,9 @@
                       ></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">メモ</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.note)
+                      }}</span>
                       <v-text-field
                         v-model="tempfilterCriteria.note"
                         class="pt-2 pb-2"
@@ -370,7 +402,9 @@
                       ></v-text-field>
                     </v-col>
                     <v-col cols="3" class="p-2">
-                      <span class="subtitle-2">要因</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.cause)
+                      }}</span>
                       <v-text-field
                         v-model="tempfilterCriteria.cause"
                         class="pt-2 pb-2"
@@ -382,9 +416,13 @@
                   </v-row>
                   <v-row>
                     <v-col cols="4" class="p-2">
-                      <span class="subtitle-2">SDS改訂日</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.sdsRevisedAt)
+                      }}</span>
                       <div class="d-flex pt-2 pb-2" style="height: 48px">
-                        <span class="subtitle-2 pt-1">開始</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.from)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleRevisedAtStartDate"
@@ -408,18 +446,20 @@
                             v-model="tempfilterCriteria.revisedAtStartDate"
                             no-title
                             dense
-                            locale="ja-jp"
+                            :locale="locale"
                             :max="tempfilterCriteria.revisedAtEndDate"
                           >
                             <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(1)"
-                              >OK</v-btn
-                            >
+                            <v-btn text color="primary" @click="saveDate(1)">{{
+                              $t(sharedMessages.ok)
+                            }}</v-btn>
                           </v-date-picker>
                         </v-dialog>
                       </div>
                       <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">終了</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.until)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleRevisedAtEndDate"
@@ -443,21 +483,25 @@
                             v-model="tempfilterCriteria.revisedAtEndDate"
                             no-title
                             dense
-                            locale="ja-jp"
+                            :locale="locale"
                             :min="tempfilterCriteria.revisedAtStartDate"
                           >
                             <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(2)"
-                              >OK</v-btn
-                            >
+                            <v-btn text color="primary" @click="saveDate(2)">{{
+                              $t(sharedMessages.ok)
+                            }}</v-btn>
                           </v-date-picker>
                         </v-dialog>
                       </div>
                     </v-col>
                     <v-col cols="4" class="p-2">
-                      <span class="subtitle-2">PDFアップロード日</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.pdfUploadDate)
+                      }}</span>
                       <div class="d-flex pt-2 pb-2" style="height: 48px">
-                        <span class="subtitle-2 pt-1">開始</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.from)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleCreatedAtStartDate"
@@ -481,18 +525,20 @@
                             v-model="tempfilterCriteria.createdAtStartDate"
                             no-title
                             dense
-                            locale="ja-jp"
+                            :locale="locale"
                             :max="tempfilterCriteria.createdAtEndDate"
                           >
                             <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(3)"
-                              >OK</v-btn
-                            >
+                            <v-btn text color="primary" @click="saveDate(3)">{{
+                              $t(sharedMessages.ok)
+                            }}</v-btn>
                           </v-date-picker>
                         </v-dialog>
                       </div>
                       <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">終了</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.until)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleCreatedAtEndDate"
@@ -516,21 +562,25 @@
                             v-model="tempfilterCriteria.createdAtEndDate"
                             no-title
                             dense
-                            locale="ja-jp"
+                            :locale="locale"
                             :min="tempfilterCriteria.createdAtStartDate"
                           >
                             <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(4)"
-                              >OK</v-btn
-                            >
+                            <v-btn text color="primary" @click="saveDate(4)">{{
+                              $t(sharedMessages.ok)
+                            }}</v-btn>
                           </v-date-picker>
                         </v-dialog>
                       </div>
                     </v-col>
                     <v-col cols="4" class="p-2">
-                      <span class="subtitle-2"> チェックリスト追加日</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.checklistAddDate)
+                      }}</span>
                       <div class="d-flex pt-2 pb-2" style="height: 48px">
-                        <span class="subtitle-2 pt-1">開始</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.from)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleUpdatedAtStartDate"
@@ -554,18 +604,20 @@
                             v-model="tempfilterCriteria.updatedAtStartDate"
                             no-title
                             dense
-                            locale="ja-jp"
+                            :locale="locale"
                             :max="tempfilterCriteria.updatedAtEndDate"
                           >
                             <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(5)"
-                              >OK</v-btn
-                            >
+                            <v-btn text color="primary" @click="saveDate(5)">{{
+                              $t(sharedMessages.ok)
+                            }}</v-btn>
                           </v-date-picker>
                         </v-dialog>
                       </div>
                       <div class="d-flex pt-2 pb-2">
-                        <span class="subtitle-2 pt-1">終了</span>
+                        <span class="subtitle-2 pt-1">{{
+                          $t(sharedMessages.until)
+                        }}</span>
                         <v-dialog
                           ref="dialog"
                           v-model="isDialogVisibleUpdatedAtEndDate"
@@ -589,13 +641,13 @@
                             v-model="tempfilterCriteria.updatedAtEndDate"
                             no-title
                             dense
-                            locale="ja-jp"
+                            :locale="locale"
                             :min="tempfilterCriteria.revisedAtStartDate"
                           >
                             <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="saveDate(6)"
-                              >OK</v-btn
-                            >
+                            <v-btn text color="primary" @click="saveDate(6)">{{
+                              $t(sharedMessages.ok)
+                            }}</v-btn>
                           </v-date-picker>
                         </v-dialog>
                       </div>
@@ -603,7 +655,9 @@
                   </v-row>
                   <v-row>
                     <v-col cols="4">
-                      <span class="subtitle-2"> アップロードユーザー</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.uploadUser)
+                      }}</span>
                       <v-select
                         v-model="tempfilterCriteria.uploadUsers"
                         :items="filteredUsers"
@@ -626,7 +680,9 @@
                       </v-select>
                     </v-col>
                     <v-col cols="4">
-                      <span class="subtitle-2"> タグ</span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.tag)
+                      }}</span>
                       <v-select
                         v-model="tempfilterCriteria.tags"
                         :items="filteredTags"
@@ -650,7 +706,9 @@
                       </v-select>
                     </v-col>
                     <v-col cols="4">
-                      <span class="subtitle-2"> 部署 </span>
+                      <span class="subtitle-2">{{
+                        $t(sharedMessages.departments)
+                      }}</span>
                       <v-select
                         v-model="tempfilterCriteria.departments"
                         :items="filteredDepartments"
@@ -679,9 +737,9 @@
                       class="mr-2 ml-4"
                     >
                       <template #label>
-                        <v-chip color="primary" class="chip" small
-                          >新規SDS</v-chip
-                        >
+                        <v-chip color="primary" class="chip" small>{{
+                          $t(sharedMessages.newSds)
+                        }}</v-chip>
                       </template>
                     </v-checkbox>
                     <v-checkbox
@@ -694,19 +752,19 @@
                           text-color="white"
                           class="chip"
                           small
-                          >新規追加</v-chip
+                          >{{ $t(sharedMessages.newAddition) }}</v-chip
                         >
                       </template>
                     </v-checkbox>
                   </v-row>
                 </v-card-text>
                 <v-card-actions class="justify-end">
-                  <v-btn color="cancel" text @click="cancelFilters"
-                    >閉じる</v-btn
-                  >
-                  <v-btn color="primary" text @click="setFilters"
-                    >適用する</v-btn
-                  >
+                  <v-btn color="cancel" text @click="cancelFilters">{{
+                    $t(sharedMessages.close)
+                  }}</v-btn>
+                  <v-btn color="primary" text @click="setFilters">{{
+                    $t(sharedMessages.apply)
+                  }}</v-btn>
                 </v-card-actions>
               </v-sheet>
             </div>
@@ -786,10 +844,12 @@
     <v-dialog v-model="reanalysisSdsModalShow" width="500">
       <v-card>
         <v-card-title>
-          <span class="text-h5 mb-2">再データ化依頼</span>
+          <span class="text-h5 mb-2">{{
+            $t(sharedMessages.reanalysisRequest)
+          }}</span>
         </v-card-title>
         <v-card-text>
-          <p class="mb-3">問題のあった項目、不足点を記入してください</p>
+          <p class="mb-3">{{ $t(sharedMessages.reanalysisPrompt) }}</p>
 
           <v-textarea
             v-model="reanalysisSdsComment.comment"
@@ -800,7 +860,7 @@
         </v-card-text>
         <v-card-actions>
           <v-btn color="gray" text @click="closeReanalysisSdsModal">
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -809,7 +869,7 @@
             text
             @click="reanalysisSds()"
           >
-            再データ化依頼
+            {{ $t(sharedMessages.reanalysisRequest) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -820,6 +880,9 @@
 <script lang="ts">
 import { computed, defineComponent, onMounted, ref, watch, Ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import { readUserLocale } from '@/store/main/getters';
 
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -830,7 +893,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { MAX_LIMIT } from '@/lib/constant';
 import { NewDynamicList } from '@/lib/constructor/model/general/dynamicList';
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { removeLastPdfExtension } from '@/lib/formatter';
 import { formatToDate } from '@/utils/datetime';
 import router from '@/router';
@@ -860,6 +923,23 @@ import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
+import { formatToDateTime } from '@/utils/datetime';
+import sharedMessages from '@/lib/shared-messages';
+
+const locale = computed(() => readUserLocale(store));
+
+const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
+
+const m = defineMessages({
+  backToList: '一覧に戻る',
+  bulkExport: '一括エクスポート',
+  extractionConditionUpdateHistory: '抽出条件更新履歴',
+  dateUpdated: '更新日',
+  updatedBy: '更新者',
+  updatedContent: '更新内容',
+});
 
 export default defineComponent({
   components: {
@@ -871,7 +951,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        '編集中の作業は保存されませんが、よろしいですか？'
+        $t(sharedMessages.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -897,13 +977,7 @@ export default defineComponent({
         })
       );
 
-      const year = nextUpdateTime.getFullYear();
-      const month = nextUpdateTime.getMonth() + 1;
-      const date = nextUpdateTime.getDate();
-      const hours = nextUpdateTime.getHours();
-      const minutes = nextUpdateTime.getMinutes();
-
-      return `${year}年${month}月${date}日${hours}時${minutes}分`;
+      return formatToDateTime(nextUpdateTime.toISOString());
     };
     const showSdsDetailView = ref<boolean>(false);
     const pdfName = ref<string>('');
@@ -1322,7 +1396,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
+        event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
@@ -1567,7 +1641,7 @@ export default defineComponent({
             const now = new Date();
 
             // 日本のタイムゾーンに変換
-            const japanTime = new Intl.DateTimeFormat('ja-JP', {
+            const japanTime = new Intl.DateTimeFormat(locale, {
               timeZone: 'Asia/Tokyo',
               year: 'numeric',
               month: '2-digit',
@@ -1615,7 +1689,7 @@ export default defineComponent({
             const now = new Date();
 
             // 日本のタイムゾーンに変換
-            const japanTime = new Intl.DateTimeFormat('ja-JP', {
+            const japanTime = new Intl.DateTimeFormat(locale, {
               timeZone: 'Asia/Tokyo',
               year: 'numeric',
               month: '2-digit',
@@ -1631,7 +1705,7 @@ export default defineComponent({
               .replace(/:/g, '');
 
             link.href = URL.createObjectURL(blob);
-            link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.3.zip`;
+            link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.4.zip`;
             link.click();
             URL.revokeObjectURL(link.href);
           }
@@ -1700,9 +1774,6 @@ export default defineComponent({
       uploadUsers: [], // Add a filter for the upload user
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
-      pdfName: '',
-      productName: '',
-      note: '',
       cause: '',
       revisedAtStartDate: '',
       revisedAtEndDate: '',
@@ -1718,9 +1789,6 @@ export default defineComponent({
       uploadUsers: [], // Add a filter for the upload user
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
-      pdfName: '',
-      productName: '',
-      note: '',
       cause: '',
       revisedAtStartDate: '',
       revisedAtEndDate: '',
@@ -1820,17 +1888,17 @@ export default defineComponent({
 
     const uploadUsersLabel = computed(() => {
       return tempfilterCriteria.value.uploadUsers.length === 0
-        ? '選択してください'
+        ? $t(sharedMessages.selectPlease)
         : '';
     });
     const tagsLabel = computed(() => {
       return tempfilterCriteria.value.tags.length === 0
-        ? '選択してください'
+        ? $t(sharedMessages.selectPlease)
         : '';
     });
     const departmentsLabel = computed(() => {
       return tempfilterCriteria.value.departments.length === 0
-        ? '選択してください'
+        ? $t(sharedMessages.selectPlease)
         : '';
     });
 
@@ -2004,6 +2072,9 @@ export default defineComponent({
       StatusId,
       P,
       companyDepartments,
+      sharedMessages,
+      m,
+      locale,
     };
   },
 });

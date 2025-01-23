@@ -10,9 +10,9 @@
       :items="textFormList"
       :value="unNumberValue"
       name="name"
-      label="UN番号"
+      :label="$t(sharedMessages.unNumber)"
       type="text"
-      :hint="hint"
+      :hint="$t(m.hint)"
       multiple
       @change="updateUnNumber"
     >
@@ -36,6 +36,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import {
   hasNoNullText,
@@ -45,6 +46,11 @@ import {
 import { textFormList } from '@/lib/formItem';
 import { FormItem } from '@/interfaces/lib/model';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  hint: '入力後にEnterキーを押すと複数の値を入力できます',
+});
 
 const props = defineProps({
   unNumber: {
@@ -59,7 +65,6 @@ const props = defineProps({
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
 const isValid = ref<boolean>(false);
-const hint = '入力後にEnterキーを押すと複数の値を入力できます';
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;

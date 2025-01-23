@@ -14,10 +14,10 @@
             @click="showTagFormDialog = true"
           >
             <v-icon left>mdi-plus</v-icon>
-            タグを追加する
+            {{ $t(m.addTag) }}
           </v-btn>
         </template>
-        <span>タグ名の追加</span>
+        <span>{{ $t(sharedMessages.addTagName) }}</span>
       </v-tooltip>
     </div>
     <div class="d-flex flex-column">
@@ -37,9 +37,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import CompanyTagsTable from '@/views/pages/companyTags/CompanyTagsTable.vue';
+import CompanyTagFormDialog from '@/views/pages/companyTags/CompanyTagFormDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useTagComposable } from '@/composables/useTag';
-import CompanyTagFormDialog from '@/views/pages/companyTags/CompanyTagFormDialog.vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  addTag: 'タグを追加する',
+});
 
 const { isLoading, tags, getCompanyTag } = useTagComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

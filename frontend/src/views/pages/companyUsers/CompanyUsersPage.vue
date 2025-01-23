@@ -13,10 +13,10 @@
             @click="isUserInviteDialogVisible = true"
           >
             <v-icon left>mdi-plus</v-icon>
-            メンバーを追加する
+            {{ $t(m.addMember) }}
           </v-btn>
         </template>
-        <span>同じ企業のメンバーを招待します</span>
+        <span>{{ $t(m.inviteSameCompanyMembers) }}</span>
       </v-tooltip>
       <v-btn
         outlined
@@ -24,7 +24,7 @@
         @click="toggleFilterPanel"
       >
         <v-icon left>mdi-filter</v-icon>
-        フィルター
+        {{ $t(sharedMessages.filter) }}
       </v-btn>
       <v-spacer />
       <v-tooltip bottom>
@@ -38,10 +38,10 @@
             @click="handleCsvDownload"
           >
             <v-icon left>mdi-download</v-icon>
-            CSVダウンロード
+            {{ $t(sharedMessages.csvDownload) }}
           </v-btn>
         </template>
-        <span>同じ企業の全ユーザーをCSVファイルでダウンロードします</span>
+        <span>{{ $t(m.downloadAllUsersCsv) }}</span>
       </v-tooltip>
       <v-tooltip bottom>
         <template #activator="tooltipActivator">
@@ -62,10 +62,10 @@
             @click="handleUploadButtonClick"
           >
             <v-icon left>mdi-upload</v-icon>
-            CSVアップロード
+            {{ $t(m.csvUpload) }}
           </v-btn>
         </template>
-        <span>CSVファイルをアップロードしてユーザーを追加、更新します</span>
+        <span>{{ $t(m.uploadCsvAddUpdateUsers) }}</span>
       </v-tooltip>
     </div>
     <div
@@ -74,12 +74,12 @@
     >
       <div class="py-2 pl-4">
         <div class="d-flex flex-column justify-content-start">
-          <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2"
-            >現在の検索条件 :</span
-          >
+          <span v-if="hasFilterCriteria" class="mr-2 mb-1 body-2">
+            {{ $t(sharedMessages.currentSearchCriteria) }} :
+          </span>
           <div class="d-flex align-left justify-content-start chip-container">
             <div v-if="filterCriteria.name">
-              氏名:
+              {{ $t(sharedMessages.fullName) }}:
               <v-chip close small class="mr-2" @click:close="removeNameFilter">
                 {{ filterCriteria.name }}
               </v-chip>
@@ -93,7 +93,7 @@
             </div>
 
             <div v-if="filterCriteria.departments.length">
-              部署:
+              {{ $t(sharedMessages.department) }}:
               <v-chip
                 v-for="department in filterCriteria.departments"
                 :key="department.uuid"
@@ -108,9 +108,9 @@
           </div>
         </div>
       </div>
-      <v-btn class="text-decoration-underline" text @click="resetFilters"
-        >フィルターをクリアする</v-btn
-      >
+      <v-btn class="text-decoration-underline" text @click="resetFilters">
+        {{ $t(sharedMessages.clearFilters) }}
+      </v-btn>
     </div>
 
     <v-expand-transition>
@@ -118,13 +118,15 @@
         <v-sheet class="pa-5" rounded="lg">
           <v-card-title class="d-flex justify-start">
             <span class="py-1 rounded accent-font">
-              <v-icon>mdi-filter</v-icon> フィルター
+              <v-icon>mdi-filter</v-icon> {{ $t(sharedMessages.filter) }}
             </span>
           </v-card-title>
           <v-card-text>
             <v-row>
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">氏名</span>
+                <span class="subtitle-2">{{
+                  $t(sharedMessages.fullName)
+                }}</span>
                 <v-text-field
                   v-model="filterCriteriaTemp.name"
                   class="pt-2 pb-2"
@@ -144,14 +146,16 @@
                 ></v-text-field>
               </v-col>
               <v-col cols="3" class="p-2">
-                <span class="subtitle-2">部署</span>
+                <span class="subtitle-2">{{
+                  $t(sharedMessages.department)
+                }}</span>
                 <v-select
                   v-model="filterCriteriaTemp.departments"
                   :items="filteredDepartments"
                   item-value="uuid"
                   item-text="name"
                   multiple
-                  placeholder="選択してください"
+                  :placeholder="$t(sharedMessages.selectPlease)"
                   return-object
                 >
                   <template #prepend-item>
@@ -169,8 +173,12 @@
             </v-row>
           </v-card-text>
           <v-card-actions class="justify-end">
-            <v-btn color="cancel" text @click="cancelFilters">閉じる</v-btn>
-            <v-btn color="primary" text @click="applyFilters">適用する</v-btn>
+            <v-btn color="cancel" text @click="cancelFilters">
+              {{ $t(sharedMessages.close) }}
+            </v-btn>
+            <v-btn color="primary" text @click="applyFilters">
+              {{ $t(sharedMessages.apply) }}
+            </v-btn>
           </v-card-actions>
         </v-sheet>
       </div>
@@ -207,6 +215,18 @@ import CompanyUsersTable from '@/views/pages/companyUsers/CompanyUsersTable.vue'
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useUserComposable } from '@/composables/useUser';
 import UserInviteDialog from '@/views/pages/companyUsers/UserInviteDialog.vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  addMember: 'メンバーを追加する',
+  inviteSameCompanyMembers: '同じ企業のメンバーを招待します',
+  downloadAllUsersCsv: '同じ企業の全ユーザーをCSVファイルでダウンロードします',
+  csvUpload: 'CSVアップロード',
+  uploadCsvAddUpdateUsers:
+    'CSVファイルをアップロードしてユーザーを追加、更新します',
+  csvFileError: 'CSVファイルを選択してください。',
+});
 
 const { users, getCompanyUser } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -223,14 +243,12 @@ interface Department {
 const isUserInviteDialogVisible = ref(false);
 const isFilterPanelVisible = ref(false);
 const filterCriteria = ref({
-  name: '',
   email: '',
   departments: [] as Department[],
 });
 
 // 一時的なフィルター設定オブジェクト
 const filterCriteriaTemp = ref({
-  name: '',
   email: '',
   departments: [] as Department[],
 });
@@ -281,7 +299,6 @@ const applyFilters = () => {
 
 const resetFilters = () => {
   filterCriteria.value = {
-    name: '',
     email: '',
     departments: [],
   };
@@ -361,7 +378,7 @@ const handleChangeInput = async (e: Event) => {
     }
     if (file.type !== 'text/csv') {
       commitAddNotification(store, {
-        content: 'CSVファイルを選択してください。',
+        messageKey: m.csvFileError,
         color: 'error',
       });
       return;

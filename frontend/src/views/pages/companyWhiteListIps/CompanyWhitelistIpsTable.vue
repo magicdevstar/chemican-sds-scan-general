@@ -3,10 +3,10 @@
     <v-simple-table class="table-content">
       <thead>
         <tr>
-          <th class="text-left">ホワイトリストIPアドレス</th>
-          <th class="text-left">名前(管理用)</th>
-          <th class="text-left">作成日</th>
-          <th class="text-left">削除ボタン</th>
+          <th class="text-left">{{ $t(sharedMessages.whitelistIpAddress) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.nameForManagement) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
+          <th class="text-left">{{ $t(m.actions) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -35,7 +35,7 @@
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
               </template>
-              <span>このIPアドレスを削除</span>
+              <span>{{ $t(sharedMessages.deleteThisIpAddress) }}</span>
             </v-tooltip>
           </td>
         </tr>
@@ -44,20 +44,24 @@
     <v-dialog v-model="dialog" width="500" :retain-focus="false">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          IPアドレスを削除しますか？
+          {{ $t(m.confirmDeleteIpAddress) }}
         </v-card-title>
-        <v-card-text> この操作は取り消すことができません </v-card-text>
-        <v-card-text> 削除するIPアドレスは {{ deleteTarget }} です</v-card-text>
+        <v-card-text>{{
+          $t(sharedMessages.operationIrreversible)
+        }}</v-card-text>
+        <v-card-text>{{
+          $t(m.ipAddressToDelete, { deleteTarget })
+        }}</v-card-text>
 
         <v-divider></v-divider>
 
         <v-card-actions>
           <v-btn color="error" text @click="deleteCompanyWhitelistIp()">
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="primary" text @click="dialog = false">
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -69,6 +73,14 @@
 import { ref } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { formatToDate } from '@/utils/datetime';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  confirmDeleteIpAddress: 'IPアドレスを削除しますか？',
+  ipAddressToDelete: '削除するIPアドレスは {deleteTarget} です',
+  actions: 'アクション',
+});
 
 interface WhitelistIp {
   ipAddress: string;

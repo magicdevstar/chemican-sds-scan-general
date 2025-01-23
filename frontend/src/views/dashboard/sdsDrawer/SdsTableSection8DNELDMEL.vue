@@ -5,7 +5,7 @@
       :items="dnelDmels"
       :items-per-page="dnelDmels.length || 1"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
     >
       <template #item.materialName="{ item }">
@@ -42,7 +42,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryUserList.find(
+            getSection8DNELDMELCateoryUserList().find(
               (x) => x.value === item.category_user_id
             )?.text
           }}
@@ -53,7 +53,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryTermList.find(
+            getSection8DNELDMELCateoryTermList().find(
               (x) => x.value === item.category_term_id
             )?.text
           }}
@@ -64,7 +64,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryDustRouteList.find(
+            getSection8DNELDMELCateoryDustRouteList().find(
               (x) => x.value === item.category_dust_route_id
             )?.text
           }}
@@ -75,7 +75,7 @@
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{
-            section8DNELDMELCateoryMeasurementList.find(
+            getSection8DNELDMELCateoryMeasurementList().find(
               (x) => x.value === item.category_measurement_id
             )?.text
           }}
@@ -160,7 +160,8 @@
               width="100%"
               @click="openAddDNELDMELModal"
             >
-              <v-icon> mdi-plus </v-icon>暴露限界値・許容濃度を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addExposureLimit) }}
             </v-btn>
           </td>
         </tr>
@@ -169,13 +170,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteDNELDMEL" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -187,11 +188,11 @@
               closeDeleteDNELDMELModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteDNELDMELModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -203,18 +204,18 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第8章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlag) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueDNELDMELModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -225,7 +226,7 @@
               closeRescueDNELDMELModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -233,7 +234,7 @@
     <v-dialog v-if="isEditing" v-model="modalAddDNELDMEL" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          追加する暴露限界値を入力してください
+          {{ $t(sharedMessages.enterExposureLimit) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -264,7 +265,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddDNELDMELModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -277,7 +278,7 @@
               closeAddDNELDMELModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -285,7 +286,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditDNELDMEL" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -320,7 +321,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditDNELDMELModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -332,7 +333,7 @@
               closeEditDNELDMELModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -353,12 +354,25 @@ import { NewSdsSection8DNELDMEL } from '@/lib/constructor/model/general/sds';
 
 import SdsSection8DNELDMELForm from '@/views/dashboard/sdsDrawer/forms/SdsSection8DNELDMELForm.vue';
 import {
-  section8DNELDMELCateoryDustRouteList,
-  section8DNELDMELCateoryMeasurementList,
-  section8DNELDMELCateoryTermList,
-  section8DNELDMELCateoryUserList,
+  getSection8DNELDMELCateoryDustRouteList,
+  getSection8DNELDMELCateoryMeasurementList,
+  getSection8DNELDMELCateoryTermList,
+  getSection8DNELDMELCateoryUserList,
 } from '@/lib/formItem';
 import { VForm } from 'vuetify/lib/components';
+
+import sharedMessages from '@/lib/shared-messages';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  categoryUser: '対象者',
+  categoryTerm: '期間',
+  categoryDustRoute: '経路',
+  categoryMeasurement: '計測区分',
+});
 
 const props = defineProps({
   isEditing: {
@@ -378,15 +392,31 @@ const props = defineProps({
 });
 
 const headerSection8 = [
-  { text: '成分名', value: 'materialName', sortable: false },
-  { text: 'CAS番号', value: 'casNumber', sortable: false },
-  { text: '対象者', value: 'categoryUser', sortable: false },
-  { text: '期間', value: 'categoryTerm', sortable: false },
-  { text: '経路', value: 'categoryDustRoute', sortable: false },
-  { text: '計測区分', value: 'categoryMeasurement', sortable: false },
-  { text: 'ppm', value: 'concentration', sortable: false },
-  { text: 'mg/m3', value: 'amount', sortable: false },
-  { text: 'その他', value: 'other', sortable: false },
+  {
+    text: $t(sharedMessages.materialName),
+    value: 'materialName',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
+  { text: $t(m.categoryUser), value: 'categoryUser', sortable: false },
+  { text: $t(m.categoryTerm), value: 'categoryTerm', sortable: false },
+  {
+    text: $t(m.categoryDustRoute),
+    value: 'categoryDustRoute',
+    sortable: false,
+  },
+  {
+    text: $t(m.categoryMeasurement),
+    value: 'categoryMeasurement',
+    sortable: false,
+  },
+  {
+    text: $t(sharedMessages.ppm),
+    value: 'concentration',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.mgPerM3), value: 'amount', sortable: false },
+  { text: $t(sharedMessages.other), value: 'other', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -402,7 +432,7 @@ const newSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(
   structuredClone({
     ...NewSdsSection8DNELDMEL,
     concentration_unit: 'ppm',
-    amount_unit: 'mg/m3',
+    amount_unit: 'mg/m³',
   })
 );
 const updatedSection8DNELDMEL = reactive<SdsSection8DNELDMEL>(
@@ -555,7 +585,7 @@ const clearNewDNELDMEL = (): void => {
   newSection8DNELDMEL.concentration_unit = 'ppm';
   newSection8DNELDMEL.concentration_note = '';
   newSection8DNELDMEL.amount = null;
-  newSection8DNELDMEL.amount_unit = 'mg/m3';
+  newSection8DNELDMEL.amount_unit = 'mg/m³';
   newSection8DNELDMEL.amount_note = '';
   newSection8DNELDMEL.other = '';
   newSection8DNELDMEL.material_list = [];

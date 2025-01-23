@@ -3,7 +3,7 @@
     <v-simple-table class="table-content">
       <thead>
         <tr>
-          <th class="text-left">タグ名</th>
+          <th class="text-left">{{ $t(sharedMessages.tagName) }}</th>
           <th class="text-left"></th>
         </tr>
       </thead>
@@ -39,7 +39,7 @@
                     <v-icon>mdi-square-edit-outline</v-icon>
                   </v-btn>
                 </template>
-                <span>このタグを編集します。</span>
+                <span>{{ $t(m.editTag) }}</span>
               </v-tooltip>
               <v-tooltip bottom>
                 <template #activator="tooltipActivator">
@@ -58,7 +58,7 @@
                     <v-icon>mdi-delete</v-icon>
                   </v-btn>
                 </template>
-                <span>このタグを削除します</span>
+                <span>{{ $t(m.deleteTag) }}</span>
               </v-tooltip>
             </div>
           </td>
@@ -80,12 +80,19 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 import CompanyTagFormDialog from '@/views/pages/companyTags/CompanyTagFormDialog.vue';
 import CompanyTagDeleteDialog from '@/views/pages/companyTags/CompanyTagDeleteDialog.vue';
 import { getColor } from '@/views/pages/companyTags/colors';
 
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  editTag: 'このタグを編集します。',
+  deleteTag: 'このタグを削除します',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 

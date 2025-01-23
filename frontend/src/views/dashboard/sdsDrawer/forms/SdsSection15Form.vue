@@ -6,8 +6,8 @@
           <v-select
             :readonly="!isEditing"
             :value="applicable"
-            :items="section15TypeList"
-            label="Type"
+            :items="getSection15TypeList()"
+            :label="$t(m.type)"
             outlined
             class="sds-input"
             data-cy="sds__section15--new-applicable"
@@ -15,12 +15,12 @@
           />
 
           <v-autocomplete
-            :items="lawList"
+            :items="getLawList()"
             :value="lawId"
             :rules="[required]"
             name="law"
-            label="法令"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :label="$t(sharedMessages.law)"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             :search-input.sync="searchLawValue"
             class="sds-input"
@@ -33,8 +33,8 @@
             :items="selectedLawRegulation1List"
             :value="regulation1Id"
             name="regulation1"
-            label="規則1"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :label="$t(m.regulation, { count: 1 })"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
             :search-input.sync="searchRegulation1Value"
@@ -49,8 +49,8 @@
             :items="selectedLawRegulation2List"
             :value="regulation2Id"
             name="regulation2"
-            label="規則2"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :label="$t(m.regulation, { count: 2 })"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
             :search-input.sync="searchRegulation2Value"
@@ -65,8 +65,8 @@
             :items="selectedLawRegulation3List"
             :value="regulation3Id"
             name="regulation3"
-            label="規則3"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :label="$t(m.regulation, { count: 3 })"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
             :search-input.sync="searchRegulation3Value"
@@ -81,8 +81,8 @@
             :items="selectedLawRegulation4List"
             :value="regulation4Id"
             name="regulation4"
-            label="規則4"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :label="$t(m.regulation, { count: 4 })"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
             :search-input.sync="searchRegulation4Value"
@@ -100,18 +100,25 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import {
-  section15TypeList,
-  lawList,
-  regulation1List,
-  regulation2List,
-  regulation3List,
-  regulation4List,
+  getSection15TypeList,
+  getLawList,
+  getRegulation1List,
+  getRegulation2List,
+  getRegulation3List,
+  getRegulation4List,
 } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { RegulationId } from '@/lib/enum';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  type: 'タイプ',
+  regulation: '規則{count}',
+});
 
 const props = defineProps({
   isValid: {
@@ -177,7 +184,7 @@ const selectedLawRegulation1List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation1List.filter((item) => {
+    ...getRegulation1List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];
@@ -191,7 +198,7 @@ const selectedLawRegulation2List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation2List.filter((item) => {
+    ...getRegulation2List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];
@@ -205,7 +212,7 @@ const selectedLawRegulation3List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation3List.filter((item) => {
+    ...getRegulation3List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];
@@ -219,7 +226,7 @@ const selectedLawRegulation4List = computed(() => {
       value: RegulationId.DEFAULT.value,
       text: '',
     },
-    ...regulation4List.filter((item) => {
+    ...getRegulation4List().filter((item) => {
       return item.lawId === props.lawId;
     }),
   ];

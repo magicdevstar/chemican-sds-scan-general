@@ -13,7 +13,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # fetch all history so we can access tags
+          fetch-depth: 0 # fetch all history so we can access tags
 
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check
@@ -86,7 +86,8 @@ jobs:
           echo "VUE_APP_ENV=production" >> $GITHUB_ENV
 
           echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://support.chemican.com/hc/ja/requests/new" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE=https://chemican.com/contact" >> $GITHUB_ENV
+          echo "VUE_APP_CHEMICAN_URL=https://chemican.com" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='PROD_BACKEND_API_URL')

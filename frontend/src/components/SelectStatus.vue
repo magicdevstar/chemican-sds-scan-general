@@ -1,8 +1,8 @@
 <template>
   <div>
-    <span class="subtitle-2">ステータス</span>
+    <span class="subtitle-2">{{ $t(sharedMessages.status) }}</span>
     <div class="select-wrap">
-      <span class="select-label">選択してください</span>
+      <span class="select-label">{{ $t(sharedMessages.selectPlease) }}</span>
       <v-select
         :value="props.selectValue"
         :items="props.selectList"
@@ -38,6 +38,7 @@
 import StateChip from '@/components/StateChip.vue';
 import { SdsesFilterParams, UseSdsFilter } from '@/composables/useSdsFilter';
 import { UnwrapRef } from 'vue';
+import sharedMessages from '@/lib/shared-messages';
 
 type StateList = UnwrapRef<UseSdsFilter['statusOptions']>;
 type StatusFilterValue = SdsesFilterParams['statusGroupId'];

@@ -4,7 +4,7 @@
       :headers="headerSection3"
       :items="[section3]"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
       class="pa-5"
     >
@@ -17,7 +17,7 @@
               textDecoration: item.deleted_at ? 'line-through' : 'none',
             }"
           >
-            {{ CompositionId.fromId(section3.composition_id).text }}
+            {{ CompositionId.fromId(section3.composition_id)[textProperty] }}
           </span>
         </td>
       </template>
@@ -47,7 +47,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -60,7 +60,7 @@
         </template>
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditSection3Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -72,7 +72,7 @@
               closeEditSection3Modal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -81,13 +81,26 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, onMounted } from 'vue';
+import { PropType, ref, onMounted, computed } from 'vue';
 
 import { CompositionId } from '@/lib/enum';
 import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 
 import SdsSection3Form from '@/views/dashboard/sdsDrawer/forms/SdsSection3Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+import { defineMessages } from '@/lib/i18n';
+
+const $t = i18n.t.bind(i18n);
+const locale = computed(() => readUserLocale(store));
+const textProperty = locale.value === 'ja-JP' ? 'text' : 'textEn';
+
+const m = defineMessages({
+  composition: '構成',
+});
 
 const props = defineProps({
   isEditing: {
@@ -109,7 +122,11 @@ const props = defineProps({
 });
 
 const headerSection3 = [
-  { text: '構成', value: 'composition', sortable: false },
+  {
+    text: $t(m.composition),
+    value: 'composition',
+    sortable: false,
+  },
   { text: '', value: 'action', sortable: false, align: 'end' },
 ];
 
