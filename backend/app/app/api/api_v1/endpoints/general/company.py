@@ -2127,6 +2127,8 @@ def get_company_sdses(
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
 
+            sds.revision_status = sds.get_revision_status()
+
         res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
 
