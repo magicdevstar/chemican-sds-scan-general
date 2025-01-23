@@ -109,6 +109,12 @@ const headers = [
     value: 'created_at',
     sortable: false,
   },
+  {
+    text: $t(sharedMessages.departments),
+    value: 'departments',
+    sortable: false,
+    width: '200px',
+  },
   { text: $t(m.userComment), value: 'comment', sortable: false },
   { text: $t(m.commentDate), value: 'comment_created_at', sortable: false },
 ];
