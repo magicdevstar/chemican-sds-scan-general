@@ -6,3 +6,4 @@ tsconfig.json
 tslint.json
 vue.config.js
 .eslintrc.js
+src/locales

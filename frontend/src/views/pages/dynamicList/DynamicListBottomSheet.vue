@@ -7,10 +7,11 @@
           class="ml-3"
           :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
           @click="isResumeDialogVisible = true"
-          >更新再開</v-btn
         >
+          {{ $t(m.resumeUpdate) }}
+        </v-btn>
         <div class="sds-selected-bottom-sheet-message">
-          {{ selectedDynamicLists.length }}件選択中
+          {{ selectedDynamicLists.length }}{{ $t(m.selectedCount) }}
         </div>
       </div>
       <div>
@@ -21,7 +22,7 @@
           :disabled="!hasPermission(P.CHECK_LIST_EDIT)"
           @click="isSuspendDialogVisible = true"
         >
-          更新中止
+          {{ $t(sharedMessages.statusUpdateSuspended) }}
         </v-btn>
       </div>
     </BaseBottomSheet>
@@ -45,6 +46,13 @@ import BulkResumeDynamicListDialog from '@/views/dashboard/bottomSheet/BulkResum
 import BulkSuspendDynamicListDialog from '@/views/dashboard/bottomSheet/BulkSuspendDynamicListDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  resumeUpdate: '更新再開',
+  selectedCount: '件選択中',
+});
 
 defineProps<{
   selectedDynamicLists: DynamicList[];

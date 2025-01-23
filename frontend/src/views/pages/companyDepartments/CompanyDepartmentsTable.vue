@@ -3,7 +3,7 @@
     <v-simple-table class="table-content">
       <thead>
         <tr>
-          <th class="text-left">部署名</th>
+          <th class="text-left">{{ $t(sharedMessages.departmentName) }}</th>
           <th></th>
         </tr>
       </thead>
@@ -38,12 +38,12 @@
                         <v-icon>mdi-pencil</v-icon>
                       </v-btn>
                     </template>
-                    <span>部署名を編集します</span>
+                    <span>{{ $t(m.editDepartmentName) }}</span>
                   </v-tooltip>
                 </template>
                 <v-card>
                   <v-card-title class="text-h5 lighten-2">
-                    部署名を編集
+                    {{ $t(m.editDepartmentNameTitle) }}
                   </v-card-title>
                   <v-card-text>
                     <v-form
@@ -55,7 +55,7 @@
                         :value="updateDepartmentForm.name"
                         :rules="[required, isDepartmentName, hasNoComma]"
                         name="name"
-                        label="部署名"
+                        :label="$t(sharedMessages.departmentName)"
                         type="text"
                         outlined
                         dense
@@ -71,7 +71,7 @@
                       text
                       :loading="isUpdating"
                       @click="updateTarget = undefined"
-                      >キャンセル</v-btn
+                      >{{ $t(sharedMessages.cancel) }}</v-btn
                     >
                     <v-btn
                       color="primary"
@@ -80,7 +80,7 @@
                       :loading="isUpdating"
                       @click="updateDepartment(department)"
                     >
-                      更新する
+                      {{ $t(sharedMessages.update) }}
                     </v-btn>
                   </v-card-actions>
                 </v-card>
@@ -110,15 +110,17 @@
                         <v-icon>mdi-delete</v-icon>
                       </v-btn>
                     </template>
-                    <span>この部署を削除します</span>
+                    <span>{{ $t(sharedMessages.deleteDepartment) }}</span>
                   </v-tooltip>
                 </template>
 
                 <v-card>
-                  <v-card-title class="text-h5 lighten-2"
-                    >部署を削除しますか？</v-card-title
-                  >
-                  <v-card-text>この操作は取り消すことができません</v-card-text>
+                  <v-card-title class="text-h5 lighten-2">{{
+                    $t(m.deleteDepartmentTitle)
+                  }}</v-card-title>
+                  <v-card-text>{{
+                    $t(sharedMessages.operationIrreversible)
+                  }}</v-card-text>
                   <v-divider></v-divider>
                   <v-card-actions>
                     <v-btn
@@ -126,7 +128,7 @@
                       text
                       :loading="isDeleting"
                       @click="deleteDepartment(department)"
-                      >削除する</v-btn
+                      >{{ $t(sharedMessages.deleteAction) }}</v-btn
                     >
                     <v-spacer></v-spacer>
                     <v-btn
@@ -134,7 +136,7 @@
                       text
                       :loading="isDeleting"
                       @click="deleteTarget = undefined"
-                      >キャンセル</v-btn
+                      >{{ $t(sharedMessages.cancel) }}</v-btn
                     >
                   </v-card-actions>
                 </v-card>
@@ -153,6 +155,14 @@ import { hasNoComma, isDepartmentName, required } from '@/lib/rule';
 import { Department } from '@/interfaces/model/general/department';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useDepartmentComposable } from '@/composables/useDepartment';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  editDepartmentName: '部署名を編集します',
+  editDepartmentNameTitle: '部署名を編集',
+  deleteDepartmentTitle: '部署を削除しますか？',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const {

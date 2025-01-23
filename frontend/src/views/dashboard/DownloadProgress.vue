@@ -3,7 +3,7 @@
     <v-dialog v-model="localDialogShow" hide-overlay persistent width="300">
       <v-card color="primary" dark>
         <v-card-text class="pt-3">
-          ダウンロード準備中です。ファイル数が多い場合、数分かかる場合があります。
+          {{ $t(m.preparingDownload) }}
           <v-progress-linear
             indeterminate
             color="white"
@@ -12,7 +12,9 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text color="white" @click="cancelExport">キャンセルする</v-btn>
+          <v-btn text color="white" @click="cancelExport">{{
+            $t(sharedMessages.cancel)
+          }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -21,6 +23,13 @@
 
 <script setup lang="ts">
 import { defineProps, defineEmits, ref, watch } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  preparingDownload:
+    'ダウンロード準備中です。ファイル数が多い場合、数分かかる場合があります。',
+});
 
 const props = defineProps({
   dialogShow: {

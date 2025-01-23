@@ -15,10 +15,10 @@
             :readonly="!isEditing"
             name="condition"
             hide-selected
-            label="外観 / Appearance"
+            :label="$t(m.appearance)"
             type="text"
             outlined
-            hint="Enterで入力項目を確定"
+            :hint="$t(m.enterToConfirm)"
             class="sds-input"
             @change="updateCondition"
           />
@@ -29,8 +29,8 @@
             :readonly="!isEditing"
             outlined
             name="physicalState"
-            label="物理的状態 / Physical State"
-            hint="Enterで入力項目を確定"
+            :label="$t(m.physicalState)"
+            :hint="$t(m.enterToConfirm)"
             type="text"
             @change="updatePhysicalCondition"
           />
@@ -40,8 +40,8 @@
             :items="textFormList"
             :value="form"
             outlined
-            hint="Enterで入力項目を確定"
-            label="形状・性状 / Form"
+            :hint="$t(m.enterToConfirm)"
+            :label="$t(m.form)"
             @change="updateForm"
           />
         </v-col>
@@ -52,10 +52,17 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-
+import { defineMessages } from '@/lib/i18n';
 import { textFormList } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { FormItem } from '@/interfaces/lib/model';
+
+const m = defineMessages({
+  appearance: '外観 / Appearance',
+  physicalState: '物理的状態 / Physical State',
+  form: '形状・性状 / Form',
+  enterToConfirm: 'Enterで入力項目を確定',
+});
 
 defineProps({
   isEditing: {

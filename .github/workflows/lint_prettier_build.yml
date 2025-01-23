@@ -50,6 +50,44 @@ jobs:
         with:
           target: stg
 
+      - name: Check translations
+        run: npm run ci:i18n
+        working-directory: frontend
+
+      - name: Check for changes in the build
+        run: git diff --exit-code
+
+      - name: Run auto translation script
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPEN_AI_API_KEY }}
+        run: npm run ci:i18n:translate
+        working-directory: frontend
+
+      - name: Check for changes
+        id: git_diff_check
+        run: |
+          git diff --name-only > changed_files.txt
+          if [ -s changed_files.txt ]; then
+            echo "Changes detected."
+            echo "files_changed=true" >> $GITHUB_ENV
+          else
+            echo "No changes detected."
+            echo "files_changed=false" >> $GITHUB_ENV
+          fi
+
+      - name: Post Suggestion if Changes Found
+        if: env.files_changed == 'true'
+        run: |
+          git diff > diff.patch
+          COMMENT_BODY=$(printf "## Missing translations 🚨\n\nSome introduced messages do not have an English translation yet.\nいくつかの導入されたメッセージには、まだ英語の翻訳がありません。\n\n### Suggested translations:\n\`\`\`diff\n%s\n\`\`\`\n\nPlease add the missing translations to resolve CI.\nCIを解決するために不足している翻訳を追加してください。\n\n**Bonus tip:** If you set \`OPENAI_API_KEY\` in your local environment, the translations will be automatically applied when you add messages.\nローカル環境で\`OPENAI_API_KEY\`を設定すると、メッセージを追加した際に翻訳が自動的に適用されます。" "$(cat diff.patch)")
+          gh pr comment ${{ github.event.pull_request.number }} --body "$COMMENT_BODY"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fail job if changes found
+        if: env.files_changed == 'true'
+        run: exit 1
+
     permissions:
       contents: read
       pull-requests: write

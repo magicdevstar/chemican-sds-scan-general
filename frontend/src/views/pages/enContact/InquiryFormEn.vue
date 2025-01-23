@@ -1,9 +1,9 @@
 <template>
   <v-form ref="formRef" :value="isValidForm" @input="updateIsValidForm">
-    <p class="mb-0">Email</p>
+    <p class="mb-0">{{ $t(m.email) }}</p>
     <v-text-field
       :value="email"
-      :rules="[requiredEn]"
+      :rules="[required]"
       name="email"
       type="text"
       outlined
@@ -11,13 +11,13 @@
       @input="updateEmail"
     />
 
-    <p class="mb-0">Name</p>
+    <p class="mb-0">{{ $t(sharedMessages.name) }}</p>
     <v-row>
       <v-col cols="4">
         <v-text-field
           :value="lastName"
-          :rules="[requiredEn]"
-          label="Last Name"
+          :rules="[required]"
+          :label="$t(m.lastName)"
           name="lastName"
           type="text"
           outlined
@@ -28,8 +28,8 @@
       <v-col cols="4">
         <v-text-field
           :value="firstName"
-          :rules="[requiredEn]"
-          label="First Name"
+          :rules="[required]"
+          :label="$t(sharedMessages.firstName)"
           name="firstName"
           type="text"
           outlined
@@ -40,7 +40,7 @@
       <v-col cols="4">
         <v-text-field
           :value="middleName"
-          label="Middle Name"
+          :label="$t(sharedMessages.middleName)"
           name="middleName"
           type="text"
           outlined
@@ -50,10 +50,10 @@
       </v-col>
     </v-row>
 
-    <p class="mb-0">Company Name</p>
+    <p class="mb-0">{{ $t(m.companyName) }}</p>
     <v-text-field
       :value="companyName"
-      :rules="[requiredEn, isCompanyNameEn]"
+      :rules="[required, isCompanyName]"
       name="companyName"
       type="text"
       outlined
@@ -61,12 +61,10 @@
       @input="updateCompanyName"
     />
 
-    <p class="mb-0">
-      Department (If you do not have a department, please write "none")
-    </p>
+    <p class="mb-0">{{ $t(m.department) }}</p>
     <v-text-field
       :value="department"
-      :rules="[requiredEn, isDepartmentNameEn]"
+      :rules="[required, isDepartmentName]"
       name="department"
       type="text"
       outlined
@@ -74,12 +72,10 @@
       @input="updateDepartment"
     />
 
-    <p class="mb-0">
-      Position or Title (If you do not have a position, please indicate "none")
-    </p>
+    <p class="mb-0">{{ $t(m.position) }}</p>
     <v-text-field
       :value="position"
-      :rules="[requiredEn, isPositionNameEn]"
+      :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
@@ -87,12 +83,12 @@
       @input="updatePosition"
     />
 
-    <p class="mb-0">Phone</p>
+    <p class="mb-0">{{ $t(m.phone) }}</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
       name="phone"
       type="text"
-      :rules="[requiredEn, phoneNumberEn]"
+      :rules="[required, phoneNumber]"
       outlined
       dense
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
@@ -103,13 +99,15 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 import {
-  phoneNumberEn,
-  requiredEn,
-  isCompanyNameEn,
-  isDepartmentNameEn,
-  isPositionNameEn,
+  phoneNumber,
+  required,
+  isCompanyName,
+  isDepartmentName,
+  isPositionName,
 } from '@/lib/rule';
 
 defineProps<{
@@ -123,6 +121,15 @@ defineProps<{
   middleName: string;
   companyName: string;
 }>();
+
+const m = defineMessages({
+  email: 'メール',
+  lastName: '苗字',
+  companyName: '会社名',
+  department: '部署 (部署がない場合は "なし" と記入してください)',
+  position: '役職 (役職がない場合は "なし" と記入してください)',
+  phone: '電話',
+});
 
 const formRef = ref(null);
 

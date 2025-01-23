@@ -27,7 +27,7 @@
                 fetchCompanySdsesCountWithCondition()
             "
           >
-            検索する
+            {{ $t(sharedMessages.search) }}
           </v-btn>
           <v-btn
             class="ml-5 custom-form-item primary--text"
@@ -41,7 +41,7 @@
                 fetchCompanySdsesCountWithCondition()
             "
           >
-            リセット
+            {{ $t(m.reset) }}
           </v-btn>
           <v-spacer></v-spacer>
         </div>
@@ -118,7 +118,7 @@
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
@@ -139,6 +139,17 @@ import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
+
+const m = defineMessages({
+  reset: 'リセット',
+});
 
 const DefaultReconfirmationSds: ReconfirmationSds = {
   comment: '',
@@ -199,7 +210,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        '編集中の作業は保存されませんが、よろしいですか？'
+        $t(sharedMessages.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -846,7 +857,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
+        event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
@@ -896,6 +907,8 @@ export default defineComponent({
       doUpdateCompanySds,
       activeSds,
       companyDepartments,
+      sharedMessages,
+      m,
     };
   },
 });

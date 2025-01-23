@@ -2,8 +2,8 @@
   <v-combobox
     :value="keywordList"
     class="custom-form-item"
-    label="SDS ID/ファイル名/製品名/化学物質名/CAS番号/法令名/細則名から検索できます"
-    hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます。"
+    :label="$t(m.searchLabel)"
+    :hint="$t(m.searchHint)"
     prepend-inner-icon="mdi-magnify"
     multiple
     outlined
@@ -17,6 +17,15 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  searchLabel:
+    'SDS ID/ファイル名/製品名/化学物質名/CAS番号/法令名/細則名から検索できます',
+  searchHint:
+    'Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます。',
+});
+
 defineProps<{
   keywordList: string[];
   disabled?: boolean;

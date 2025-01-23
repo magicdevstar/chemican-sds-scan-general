@@ -9,27 +9,32 @@
       <template #content>
         <v-card-text class="mt-2">
           <v-tabs v-model="activeTab" @change="handleTabChange">
-            <v-tab>追加</v-tab>
-            <v-tab active-class="delete-active">削除</v-tab>
+            <v-tab>{{ $t(sharedMessages.add) }}</v-tab>
+            <v-tab active-class="delete-active">{{
+              $t(sharedMessages.delete)
+            }}</v-tab>
           </v-tabs>
           <v-tabs-items v-model="activeTab">
             <v-tab-item>
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
-                  <p class="mb-0">
-                    追加したい項目を入力し、「追加する」ボタンを押してください。
+                  <p class="mb-0 preline">
+                    {{ $t(m.addInstructions) }}
                   </p>
-                  <p class="mb-0">
-                    追加できるのは自分が所属している部署のみです。
+                  <p class="mb-4">
+                    <i18n :path="sharedMessages.departmentInfo"
+                      ><template #br><br /></template
+                    ></i18n>
                   </p>
-                  <p class="mb-4">管理者はすべての部署が選択できます。</p>
                   <v-row>
                     <v-col cols="12">
                       <SelectInTextField
                         class="mb-4"
-                        label="担当部署"
-                        placeholder="選択してください"
-                        text-field-placeholder="部署を検索"
+                        :label="$t(sharedMessages.department)"
+                        :placeholder="$t(sharedMessages.selectPlease)"
+                        :text-field-placeholder="
+                          $t(sharedMessages.searchDepartment)
+                        "
                         is-disabled-depending-role
                         :select-list="
                           convertAnyListToSelectList(
@@ -65,19 +70,21 @@
                 </div>
                 <div v-else class="my-4">
                   <p class="mb-4">
-                    「実行する」をクリックすると、選択された{{
-                      selectedSdsCount
-                    }}件のSDSファイルに以下の項目が追加されます。
+                    {{ $t(m.addConfirmation, { count: selectedSdsCount }) }}
                   </p>
                   <v-row>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <p class="font-weight-bold mb-2">
+                        {{ $t(sharedMessages.department) }}
+                      </p>
                       <p class="mb-0">
                         {{ selectedDepartments.map((d) => d.name).join('、') }}
                       </p>
                     </v-col>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">タグ</p>
+                      <p class="font-weight-bold mb-2">
+                        {{ $t(sharedMessages.tag) }}
+                      </p>
                       <TagChip
                         v-for="tag in selectedTags"
                         :key="tag.id"
@@ -93,16 +100,19 @@
             <v-tab-item>
               <v-card flat>
                 <div v-if="currentStep === 'select'" class="my-4">
-                  <p class="mb-0">
-                    削除したい項目を選択し、「削除する」ボタンを押してください。
+                  <p class="mb-0 preline">
+                    {{ $t(m.deleteInstructions) }}
                   </p>
-                  <p class="mb-0">
-                    削除できるのは自分が所属している部署のみです。
+                  <p class="mb-4">
+                    <i18n :path="sharedMessages.departmentInfo"
+                      ><template #br><br /></template
+                    ></i18n>
                   </p>
-                  <p class="mb-4">管理者はすべての部署が選択できます。</p>
                   <v-row>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <p class="font-weight-bold mb-2">
+                        {{ $t(sharedMessages.department) }}
+                      </p>
                       <div class="chip-area">
                         <v-chip
                           v-for="department in existingDepartments"
@@ -118,13 +128,15 @@
                         >
                           {{ department.name }}
                         </v-chip>
-                        <span v-if="existingDepartments.length === 0"
-                          >削除可能な部署がありません。</span
-                        >
+                        <span v-if="existingDepartments.length === 0">{{
+                          $t(m.noDeletableDepartment)
+                        }}</span>
                       </div>
                     </v-col>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">タグ</p>
+                      <p class="font-weight-bold mb-2">
+                        {{ $t(sharedMessages.tag) }}
+                      </p>
                       <div class="chip-area">
                         <v-chip
                           v-for="tag in existingTags"
@@ -137,28 +149,34 @@
                         >
                           {{ tag.name }}
                         </v-chip>
-                        <span v-if="existingTags.length === 0"
-                          >削除可能なタグがありません。</span
-                        >
+                        <span v-if="existingTags.length === 0">{{
+                          $t(m.noDeletableTag)
+                        }}</span>
                       </div>
                     </v-col>
                   </v-row>
                 </div>
                 <div v-else class="my-4">
                   <p class="mb-4">
-                    「実行する」をクリックすると、選択された{{
-                      selectedSdsCount
-                    }}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。
+                    {{
+                      $t(m.deleteConfirmation, {
+                        count: selectedSdsCount,
+                      })
+                    }}
                   </p>
                   <v-row>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">担当部署</p>
+                      <p class="font-weight-bold mb-2">
+                        {{ $t(sharedMessages.department) }}
+                      </p>
                       <p class="mb-0">
                         {{ selectedDepartments.map((d) => d.name).join('、') }}
                       </p>
                     </v-col>
                     <v-col cols="12">
-                      <p class="font-weight-bold mb-2">タグ</p>
+                      <p class="font-weight-bold mb-2">
+                        {{ $t(sharedMessages.tag) }}
+                      </p>
                       <TagChip
                         v-for="tag in selectedTags"
                         :key="tag.id"
@@ -183,11 +201,11 @@
             text
             @click="handleBackStepClick"
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="handleCancelClick">
-            キャンセル
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <template v-if="currentStep === 'select'">
             <v-btn
@@ -195,7 +213,11 @@
               :color="isDeleteMode ? 'error' : 'primary'"
               text
               @click="handleNextStepClick"
-              >{{ isDeleteMode ? '削除' : '追加' }}する</v-btn
+              >{{
+                isDeleteMode
+                  ? $t(sharedMessages.deleteAction)
+                  : $t(sharedMessages.addAction)
+              }}</v-btn
             >
           </template>
           <template v-else>
@@ -203,7 +225,7 @@
               :color="isDeleteMode ? 'error' : 'primary'"
               text
               @click="handleExecuteClick"
-              >実行する</v-btn
+              >{{ $t(sharedMessages.execute) }}</v-btn
             >
           </template>
         </v-card-actions>
@@ -226,6 +248,27 @@ import SelectInTextField from '@/components/SelectInTextField.vue';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
+import { defineMessages } from '@/lib/i18n';
+import { i18n as i18nModule } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18nModule.t.bind(i18nModule);
+
+const m = defineMessages({
+  addConfirmationTitle: '選択した項目を一括追加しますか？',
+  addInstructions:
+    '追加したい項目を入力し、「追加する」ボタンを押してください。',
+  addConfirmation:
+    '「実行する」をクリックすると、選択された{count}件のSDSファイルに以下の項目が追加されます。',
+  deleteInstructions:
+    '削除したい項目を選択し、「削除する」ボタンを押してください。',
+  deleteConfirmationTitle: '選択した項目を一括削除しますか？',
+  deleteConfirmation:
+    '「実行する」をクリックすると、選択された{count}件のSDSファイルから以下の項目が削除されます。この操作は取り消すことはできません。',
+  noDeletableDepartment: '削除可能な部署がありません。',
+  noDeletableTag: '削除可能なタグがありません。',
+});
+
 const { getCompanyDepartments } = useDepartmentComposable();
 const { tags, getCompanyTag } = useTagComposable();
 
@@ -377,9 +420,11 @@ const isSelectedTag = (id: number) => {
 };
 const dialogTitle = computed(() => {
   if (currentStep.value === 'select') {
-    return '一括編集';
+    return $t(sharedMessages.bulkEdit);
   }
-  return `選択した項目を一括${isDeleteMode.value ? '削除' : '追加'}しますか？`;
+  return $t(
+    isDeleteMode.value ? m.deleteConfirmationTitle : m.addConfirmationTitle
+  );
 });
 
 const handleDepartmentItemDisabled = (item: Department) => {
@@ -419,5 +464,8 @@ onBeforeMount(async () => {
     color: #757575 !important;
   }
   opacity: 0.3 !important;
+}
+.preline {
+  white-space: pre-line;
 }
 </style>

@@ -1,13 +1,13 @@
 <template>
   <v-form v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0 text-right primary--text">
-      現在のIPアドレス: {{ clientIp }}
+      {{ $t(m.currentIpAddress) }}: {{ clientIp }}
     </p>
     <v-text-field
       :value="ipAddress"
       :rules="[required, isIpAddress]"
       name="ipAddress"
-      label="IPアドレス"
+      :label="$t(m.ipAddress)"
       type="text"
       outlined
       dense
@@ -17,7 +17,7 @@
     <v-text-field
       :value="name"
       name="name"
-      label="名前(管理用)"
+      :label="$t(sharedMessages.nameForManagement)"
       type="text"
       outlined
       dense
@@ -29,6 +29,13 @@
 <script setup lang="ts">
 import { isIpAddress, required } from '@/lib/rule';
 import { ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  currentIpAddress: '現在のIPアドレス',
+  ipAddress: 'IPアドレス',
+});
 
 export interface CompanyWhitelistIpFormData {
   ipAddress: string;
