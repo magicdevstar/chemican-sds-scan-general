@@ -78,21 +78,10 @@ class SendDocumentBody(BaseModel):
 @router.post("/inquiry/document", response_model=schemas.Msg, status_code=201)
 async def inquiry_document(
     body: SendDocumentBody,
-    background_tasks: BackgroundTasks,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
     try:
-        # Zendesk 処理
-        background_tasks.add_task(
-            process_zendesk_request_in_background,
-            body.dict(),
-            SendDocumentBody,
-            "資料請求",  # subject
-            "資料請求",  # description
-        )
-
-
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(

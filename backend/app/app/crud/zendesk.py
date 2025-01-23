@@ -115,6 +115,7 @@ def create_requester(customer: Customer) -> User:
         user_data = {
             "name": customer.name,
             "email": customer.email,
+            "verified": True,
         }
         if customer.phone:
             user_data["phone"] = customer.phone
