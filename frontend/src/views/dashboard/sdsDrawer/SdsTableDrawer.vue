@@ -182,7 +182,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordionDefault>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title> {{ $t(m.basicInfo) }} </template>
                   <template #content>
                     <SdsTableSection0
@@ -206,7 +206,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>{{ $t(m.chemicalAndCompanyInfoManufacturer) }}</div>
                     <v-chip
@@ -229,7 +229,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>{{ $t(m.chemicalAndCompanyInfoImporter) }}</div>
                     <v-chip
@@ -252,7 +252,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>{{ $t(m.summaryOfHazard) }}</div>
                     <v-chip
@@ -275,7 +275,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>{{ $t(m.ghsLabel) }}</div>
                     <v-chip
@@ -299,7 +299,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>{{ $t(m.compositionAndInformation) }}</div>
                     <v-chip
@@ -331,7 +331,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title> {{ $t(m.exposureLimits) }} </template>
                   <template #content>
                     <div class="text-subtitle-1 ml-5">
@@ -382,7 +382,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     <div>{{ $t(m.physicalAndChemicalProperties) }}</div>
                     <v-chip
@@ -425,7 +425,7 @@
                   </template>
                 </SdsTableSectionAccordion>
 
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title>
                     {{ $t(m.transportationPrecautions) }}
                   </template>
@@ -439,7 +439,7 @@
                   </template>
                 </SdsTableSectionAccordion>
 
-                <SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="isCustomerEdit">
                   <template #title> {{ $t(m.applicableLaws) }} </template>
                   <template #content>
                     <!-- Section15 -->
@@ -588,7 +588,7 @@
                   </div>
                 </template>
               </SdsTableSectionAccordion>
-              <SdsTableSectionAccordion>
+              <SdsTableSectionAccordion :is-show="isCustomerEdit">
                 <template #title
                   >{{ $t(sharedMessages.checklist)
                   }}<span v-if="locale !== 'ja-JP'">
@@ -982,6 +982,12 @@ const emits = defineEmits<{
 
 const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
+
+const isCustomerEdit = computed(
+  () =>
+    props.statusId < StatusId.ERROR.value &&
+    props.statusId >= StatusId.SECOND_CHECK_DONE.value
+);
 
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
