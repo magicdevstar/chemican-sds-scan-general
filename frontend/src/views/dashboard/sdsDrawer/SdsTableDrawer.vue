@@ -192,7 +192,7 @@
                       :status-id="statusId"
                       :note="note"
                       :admin-note="adminNote"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       :product-form-items="productFormItems"
                       :status-list="statusList"
                       :product-index.sync="productIndex"
@@ -210,7 +210,7 @@
                   <template #title>
                     <div>{{ $t(m.chemicalAndCompanyInfoManufacturer) }}</div>
                     <v-chip
-                      v-if="isEditing"
+                      v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -224,7 +224,7 @@
                       :manufacturers="
                         products[productIndex].sds_section1_manufacturers
                       "
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       @update:manufacturers="updateSection1Manufacturers"
                     />
                   </template>
@@ -233,7 +233,7 @@
                   <template #title>
                     <div>{{ $t(m.chemicalAndCompanyInfoImporter) }}</div>
                     <v-chip
-                      v-if="isEditing"
+                      v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -247,7 +247,7 @@
                       :importers="
                         products[productIndex].sds_section1_importers ?? []
                       "
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       @update:importers="updateSection1Importers"
                     />
                   </template>
@@ -256,7 +256,7 @@
                   <template #title>
                     <div>{{ $t(m.summaryOfHazard) }}</div>
                     <v-chip
-                      v-if="isEditing"
+                      v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -267,7 +267,7 @@
                   <template #content>
                     <SdsTableSection2Ghs
                       v-if="products.length"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       :sds-section2-list="
                         products[productIndex].sds_section2_list
                       "
@@ -279,7 +279,7 @@
                   <template #title>
                     <div>{{ $t(m.ghsLabel) }}</div>
                     <v-chip
-                      v-if="isEditing"
+                      v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -294,7 +294,7 @@
                       :sds-section2-label="
                         products[productIndex].sds_section2_label
                       "
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       @update:sdsSection2Label="updateSection2Label"
                     />
                   </template>
@@ -303,7 +303,7 @@
                   <template #title>
                     <div>{{ $t(m.compositionAndInformation) }}</div>
                     <v-chip
-                      v-if="isEditing"
+                      v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -317,7 +317,7 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       @update:section3="updateSection3"
                     />
 
@@ -326,7 +326,7 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       @update:section3="updateSection3"
                     />
                   </template>
@@ -342,7 +342,7 @@
                       :key="index"
                       :is-valid.sync="isValidSection8[index]"
                       :section8="section8"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       class="mx-5 mb-2"
                       @update:section8="updateSection8($event, index)"
                     />
@@ -354,7 +354,7 @@
                       :acgihs="currentAcgihs"
                       :products="products"
                       :product-index.sync="productIndex"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       class="mx-5 mb-5"
                       @update:acgih="updateSection8ACGIH"
                     />
@@ -366,7 +366,7 @@
                       v-if="products.length"
                       :jsohs="currentJsohs"
                       :products="products"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       class="mx-5 mb-5"
                       @update:jsoh="updateSection8JSOH"
                     />
@@ -376,7 +376,7 @@
                       v-if="products.length"
                       :dnel-dmels="currentDnelDmels"
                       :products="products"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       class="mx-5 mb-5"
                       @update:dnelDmel="updateSection8DNELDMEL"
                     />
@@ -386,7 +386,7 @@
                   <template #title>
                     <div>{{ $t(m.physicalAndChemicalProperties) }}</div>
                     <v-chip
-                      v-if="isEditing"
+                      v-if="isEditing && isCustomerEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -397,7 +397,7 @@
                   <template #content>
                     <SdsTableSection9
                       v-if="products.length"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       :product-index.sync="productIndex"
                       :products="products"
                       :section9="products[productIndex].sds_section9_list"
@@ -408,7 +408,7 @@
                       :boiling-point-list="
                         products[productIndex].sds_section9_boiling_point_list
                       "
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       :is-valid.sync="isValidSection9NewBoilingPoint"
                       @update:boilingPointList="updateSection9BoilingPoint"
                     />
@@ -418,7 +418,7 @@
                       :flash-point-list="
                         products[productIndex].sds_section9_flash_point_list
                       "
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       :is-valid.sync="isValidSection9NewFlashPoint"
                       @update:flashPointList="updateSection9FlashPoint"
                     />
@@ -432,7 +432,7 @@
                   <template #content>
                     <SdsTableSection14
                       :is-valid.sync="isValidSection14"
-                      :is-editing="isEditing"
+                      :is-editing="isEditing && isCustomerEdit"
                       :un-number="unNumber"
                       @update:unNumber="updateUnNumber"
                     />
@@ -449,7 +449,7 @@
                         :product-index.sync="productIndex"
                         :products="products"
                         :section15="currentSection15"
-                        :is-editing="isEditing"
+                        :is-editing="isEditing && isCustomerEdit"
                         @update:section15="updateSection15"
                       />
                     </div>
@@ -599,7 +599,7 @@
                   <SdsTableSection0DynamicList
                     :dynamic-lists="dynamicLists"
                     :dynamic-list-result="dynamicListResult"
-                    :is-editing="isEditing"
+                    :is-editing="isEditing && isCustomerEdit"
                     :sds-id="uuid"
                     @editDynamicListResult="editDynamicListResult"
                     @addDynamicListResult="addDynamicListResult"
