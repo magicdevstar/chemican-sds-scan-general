@@ -43,7 +43,7 @@
           <div class="font-weight-bold text-center my-4">
             {{ $t(m.noAccount) }}
           </div>
-          <a :href="chemicanUrl + '/signup'" class="px-2">
+          <a :href="signupUrl" class="px-2">
             <BaseButtonSubmit :text="$t(m.signUpFree)" />
           </a>
         </v-flex>
@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { store } from '@/store/index';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 import { dispatchLogIn } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
@@ -77,6 +77,10 @@ const isLoading = ref<boolean>(false);
 const email = ref<string>('');
 const password = ref<string>('');
 const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
+
+const signupUrl = computed(() => {
+  return `${chemicanUrl}/signup`;
+});
 
 const submit = async (): Promise<void> => {
   isLoading.value = true;
