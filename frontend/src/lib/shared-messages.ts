@@ -163,11 +163,12 @@ export default defineMessages({
   rescueWarning:
     '「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。',
   resendCode: 'コードを再送信',
-  sdsRevisionStatus: '改訂ステータス',
   role: '権限',
   sdsName: 'SDS名',
   sdsRevisedAt: 'SDS改訂日',
   riskAssessmentDate: 'SDSリスクアセスメント実施日',
+  supplierConfirmedAt: 'サプライヤーへの確認日',
+  revisionStatus: '改訂ステータス',
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
@@ -183,7 +184,6 @@ export default defineMessages({
   statusUpdateSuspended: '更新中止',
   subjectDeleteConfirmation: '{subject}を削除しますか',
   summary: '概要',
-  sdsSupplierConfirmedAt: 'サプライヤーへの確認日',
   tag: 'タグ',
   tagListLink: 'タグ一覧',
   tagName: 'タグ名',

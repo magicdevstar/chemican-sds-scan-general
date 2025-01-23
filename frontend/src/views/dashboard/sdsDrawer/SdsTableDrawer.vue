@@ -802,8 +802,6 @@ const m = defineMessages({
   sdsOutdated: '※このSDSは改定日から5年が経過しています',
   latest: '最新',
   revisionDate: '改訂日',
-  supplierConfirmedAt: 'サプライヤーへの確認日',
-  revisionStatus: '改訂ステータス',
   viewDetails: '詳細を見る',
   selectProductToInput: '製品を選択すると入力できるようになります',
   copyUrl: 'URLをコピーする',
@@ -1134,12 +1132,12 @@ const checkProperties = computed(() => {
           isLatest: updateInfoType === 'currentLatest',
         },
         {
-          title: $t(m.supplierConfirmedAt),
+          title: $t(sharedMessages.supplierConfirmedAt),
           type: 'text',
           value: formatToDate(supplier_confirmed_at),
         },
         {
-          title: $t(m.revisionStatus),
+          title: $t(sharedMessages.revisionStatus),
           type: 'revision_status',
           value: RevisionStatus[revision_status],
         },
