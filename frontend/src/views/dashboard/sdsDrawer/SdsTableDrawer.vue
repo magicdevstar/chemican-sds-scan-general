@@ -507,6 +507,38 @@
                               {{ $t(m.latest) }}
                             </v-chip>
                           </div>
+                          <div v-else-if="check.type === 'revision_status'" class="mt-1">
+                            <div v-if="check.value">
+                              <v-chip
+                                v-if="check.value.showChip"
+                                small
+                                :color="check.value.fill"
+                                outlined
+                              >
+                                {{ check.value.text }}
+                              </v-chip>
+                              <div v-if="check.value.getDescription" :class="check.value.descriptionClass" class="mt-1">
+                                {{ check.value.getDescription?.(activeSds) }}
+                                <v-tooltip v-if="check.value.tooltip" top color="primary" max-width="338">
+                                  <span>{{ tooltipMessage }}</span>
+                                  <template #activator="{ on, attrs }">
+                                    <v-icon
+                                      small
+                                      :color="check.value.fill"
+                                      v-bind="attrs"
+                                      v-on="on"
+                                    >
+                                      help
+                                    </v-icon>
+                                  </template>
+                                  <div>{{ check.value.tooltip }}</div>
+                                </v-tooltip>
+                              </div>
+                            </div>
+                            <div v-else>
+                              -
+                            </div>
+                          </div>
                           <div v-else-if="check.type === 'list'">
                             <div v-if="check.value?.length">
                               <v-chip
@@ -699,7 +731,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/model/general/user';
 import { getPdfDisplayOptions } from '@/lib/formItem';
-import { StatusId } from '@/lib/enum';
+import { StatusId, RevisionStatus } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
 
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
@@ -731,6 +763,7 @@ import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
+import { formatToDate } from '@/utils/datetime';
 
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
@@ -759,6 +792,8 @@ const m = defineMessages({
   sdsOutdated: '※このSDSは改定日から5年が経過しています',
   latest: '最新',
   revisionDate: '改訂日',
+  supplierConfirmedAt: 'サプライヤーへの確認日',
+  revisionStatus: '改訂ステータス',
   viewDetails: '詳細を見る',
   selectProductToInput: '製品を選択すると入力できるようになります',
   copyUrl: 'URLをコピーする',
@@ -1034,7 +1069,13 @@ const generateUrl = (uuid): string => {
 
 type UpdateInfoType = 'emptySameName' | 'currentLatest' | 'tableLatest';
 const checkProperties = computed(() => {
-  const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
+  const {
+    revision_status,
+    sds_products,
+    revised_at,
+    same_name_sds_info,
+    supplier_confirmed_at,
+  } = props.activeSds;
 
   const updateInfoConditions: Record<UpdateInfoType, string> = {
     emptySameName: $t(m.noOtherRegistrations),
@@ -1079,8 +1120,18 @@ const checkProperties = computed(() => {
         {
           title: $t(m.revisionDate),
           type: 'text',
-          value: revised_at,
+          value: formatToDate(revised_at),
           isLatest: updateInfoType === 'currentLatest',
+        },
+        {
+          title: $t(m.supplierConfirmedAt),
+          type: 'text',
+          value: formatToDate(supplier_confirmed_at),
+        },
+        {
+          title: $t(m.revisionStatus),
+          type: 'revision_status',
+          value: RevisionStatus[revision_status],
         },
         {
           title: $t(m.updateInfo),
