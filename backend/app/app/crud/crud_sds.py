@@ -259,6 +259,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_by_revised_at: str = "",
         order_by_name: str = "",
         order_by_status: str = "",
+        order_by_supplier_confirmed_at: str = "",
         sds_name: str = "",
         product_name: str = "",
         product_code: str = "",
@@ -418,6 +419,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 [(Sds.assessed_at.is_(None), 1)], else_=0
             ))
             order_conditions.append(Sds.assessed_at.desc())
+
+        if order_by_supplier_confirmed_at == 'asc':
+            order_conditions.append(Sds.supplier_confirmed_at.asc())
+        elif order_by_supplier_confirmed_at == 'desc':
+            order_conditions.append(Sds.supplier_confirmed_at.desc())
+
 
         if order_by_revised_at in ['asc', 'desc'] or order_by_created_at in ['asc', 'desc']:
             if order_by_revised_at == 'asc':
