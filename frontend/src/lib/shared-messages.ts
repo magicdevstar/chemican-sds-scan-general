@@ -163,6 +163,7 @@ export default defineMessages({
   rescueWarning:
     '「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。',
   resendCode: 'コードを再送信',
+  revisionStatus: '改訂ステータス',
   role: '権限',
   sdsName: 'SDS名',
   sdsRevisedAt: 'SDS改訂日',
@@ -182,6 +183,7 @@ export default defineMessages({
   statusUpdateSuspended: '更新中止',
   subjectDeleteConfirmation: '{subject}を削除しますか',
   summary: '概要',
+  supplierConfirmedAt: 'サプライヤーへの確認日',
   tag: 'タグ',
   tagListLink: 'タグ一覧',
   tagName: 'タグ名',
