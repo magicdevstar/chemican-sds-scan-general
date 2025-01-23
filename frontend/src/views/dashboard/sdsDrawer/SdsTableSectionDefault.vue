@@ -114,7 +114,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(m.sharedMessages.supplierConfirmedAt) }}
+            {{ $t(sharedMessages.supplierConfirmedAt) }}
           </td>
           <td>
             <div v-if="!isEditing">
@@ -124,7 +124,7 @@
               <v-dialog
                 ref="dialog"
                 v-model="modalSupplierConfirmedAt"
-                :label="$t(m.sharedMessages.supplierConfirmedAt)"
+                :label="$t(sharedMessages.supplierConfirmedAt)"
                 width="290px"
               >
                 <template #activator="{ on, attrs }">
@@ -134,7 +134,7 @@
                         ? formatToDate(supplierConfirmedAt)
                         : ''
                     "
-                    :label="$t(m.sharedMessages.supplierConfirmedAt)"
+                    :label="$t(sharedMessages.supplierConfirmedAt)"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
