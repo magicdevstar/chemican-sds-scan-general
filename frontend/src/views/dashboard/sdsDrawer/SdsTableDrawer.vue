@@ -984,9 +984,7 @@ const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
 
 const isCustomerEdit = computed(
-  () =>
-    props.statusId < StatusId.ERROR.value &&
-    props.statusId >= StatusId.SECOND_CHECK_DONE.value
+  () => props.statusId >= StatusId.SECOND_CHECK_DONE.value
 );
 
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
