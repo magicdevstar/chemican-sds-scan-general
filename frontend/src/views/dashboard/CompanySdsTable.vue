@@ -83,8 +83,12 @@
       <template #[`header.supplier_confirmed_at`]="{ header }">
         <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
-          <v-icon v-if="sortState.supplier_confirmed_at === 'asc'" small>mdi-arrow-up</v-icon>
-          <v-icon v-if="sortState.supplier_confirmed_at === 'desc'" small>mdi-arrow-down</v-icon>
+          <v-icon v-if="sortState.supplier_confirmed_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.supplier_confirmed_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
           <v-icon v-if="sortState.supplier_confirmed_at === 'none'" small
             >mdi-arrow-up-down</v-icon
           >

@@ -16,8 +16,10 @@ export class RevisionStatus {
     text: '要改訂',
     showChip: true,
     descriptionClass: 'body-2 error--text',
-    getDescription: () => '改訂日から5年以上が経過しています。サプライヤーに問い合わせて最新版のSDSを取得してください。',
-    tooltip: '最新版のSDSをアップロードするか、サプライヤーへの確認日を最新の日付に更新すると改訂ステータスが更新されます。',
+    getDescription: () =>
+      '改訂日から5年以上が経過しています。サプライヤーに問い合わせて最新版のSDSを取得してください。',
+    tooltip:
+      '最新版のSDSをアップロードするか、サプライヤーへの確認日を最新の日付に更新すると改訂ステータスが更新されます。',
   };
   static readonly REVISED = {
     fill: '#008000',
@@ -29,6 +31,7 @@ export class RevisionStatus {
     fill: '#58d68d',
     color: '#000',
     text: '確認済み',
-    getDescription: (sds) => `${formatToDate(sds.supplier_confirmed_at)}にサプライヤーに確認済みです`,
+    getDescription: (sds) =>
+      `${formatToDate(sds.supplier_confirmed_at)}にサプライヤーに確認済みです`,
   };
 }

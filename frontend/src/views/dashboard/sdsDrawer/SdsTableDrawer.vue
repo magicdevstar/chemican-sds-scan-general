@@ -507,7 +507,10 @@
                               {{ $t(m.latest) }}
                             </v-chip>
                           </div>
-                          <div v-else-if="check.type === 'revision_status'" class="mt-1">
+                          <div
+                            v-else-if="check.type === 'revision_status'"
+                            class="mt-1"
+                          >
                             <div v-if="check.value">
                               <v-chip
                                 v-if="check.value.showChip"
@@ -517,9 +520,18 @@
                               >
                                 {{ check.value.text }}
                               </v-chip>
-                              <div v-if="check.value.getDescription" :class="check.value.descriptionClass" class="mt-1">
+                              <div
+                                v-if="check.value.getDescription"
+                                :class="check.value.descriptionClass"
+                                class="mt-1"
+                              >
                                 {{ check.value.getDescription?.(activeSds) }}
-                                <v-tooltip v-if="check.value.tooltip" top color="primary" max-width="338">
+                                <v-tooltip
+                                  v-if="check.value.tooltip"
+                                  top
+                                  color="primary"
+                                  max-width="338"
+                                >
                                   <span>{{ tooltipMessage }}</span>
                                   <template #activator="{ on, attrs }">
                                     <v-icon
@@ -535,9 +547,7 @@
                                 </v-tooltip>
                               </div>
                             </div>
-                            <div v-else>
-                              -
-                            </div>
+                            <div v-else>-</div>
                           </div>
                           <div v-else-if="check.type === 'list'">
                             <div v-if="check.value?.length">
