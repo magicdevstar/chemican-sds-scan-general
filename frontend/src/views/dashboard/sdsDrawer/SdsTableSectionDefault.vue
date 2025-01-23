@@ -456,11 +456,13 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
-import { store } from '@/store/index';
+import store from '@/store';
 import {
   dispatchGetAttachmentGcsSignedUrl,
   dispatchGetCompanySdsAttachmentPdf,
 } from '@/store/main/actionsMain';
+import { commitAddNotification } from '@/store/main/mutations';
+import { MAX_FILE_SIZE, MIME_TYPE } from '@/lib/constant';
 import UUID from 'uuidjs';
 
 const props = defineProps({
@@ -780,6 +782,29 @@ const triggerFileInput = () => {
 
 const handleFileUpload = async (event) => {
   const tmp = Array.from(event.target.files);
+
+  if (tmp.length <= 0) return;
+
+  const validMimeTypes = Object.values(MIME_TYPE)
+
+  for (let i = 0; i < tmp.length; i++) {  
+    if (tmp[i].size > MAX_FILE_SIZE) {  
+      commitAddNotification(store, {
+        content: `ファイルサイズが10MBの制限を超えています。: ${tmp[i].name}`,
+        color: 'error',
+      });
+      return;  
+    }  
+
+    if (!validMimeTypes.includes(tmp[i].type as MIME_TYPE)) {
+      commitAddNotification(store, {
+        content: `ファイルタイプが無効です。: ${tmp[i].name}`,
+        color: 'error',
+      });
+      return; 
+    }
+  }
+
   try {
     if (tmp.length > 0) {
       files.value = [...files.value, ...tmp];
