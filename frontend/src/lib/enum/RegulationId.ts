@@ -119,6 +119,14 @@ export class RegulationId {
     '一般化学物質',
     100000000
   );
+  static readonly REGULATION1_LAW_ENCS_0013 = new RegulationId(
+    200000013,
+    '少量新規化学物質;Low Volume New Chemical Substances',
+    '少量新規化学物質',
+    'Low Volume New Chemical Substances',
+    '少量新規化学物質',
+    100000000
+  );
   static readonly REGULATION1_LAW_PRTR_0000 = new RegulationId(
     200010000,
     '指定化学物質',
@@ -206,19 +214,19 @@ export class RegulationId {
 
   static readonly REGULATION1_LAW_PRTR_0010 = new RegulationId(
     200010010,
-    '2023年3月31日まで',
-    '2023年3月31日まで',
-    '2023年3月31日まで',
-    '2023年3月31日まで',
+    '2023年(令和5年)3月31日まで',
+    '2023年(令和5年)3月31日まで',
+    '2023年(令和5年)3月31日まで',
+    '2023年(令和5年)3月31日まで',
     100010000
   );
 
   static readonly REGULATION1_LAW_PRTR_0011 = new RegulationId(
     200010011,
-    '2023年4月1日から',
-    '2023年4月1日から',
-    '2023年4月1日から',
-    '2023年4月1日から',
+    '2023年(令和5年)4月1日から',
+    '2023年(令和5年)4月1日から',
+    '2023年(令和5年)4月1日から',
+    '2023年(令和5年)4月1日から',
     100010000
   );
 
@@ -601,6 +609,14 @@ export class RegulationId {
     '石綿障害予防規則',
     'Ordinance on Prevention of Health Impairment due to Asbestos',
     '石綿障害予防規則',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0044 = new RegulationId(
+    200020044,
+    '法第28条の2(事業者の行うべき調査等);Article 28-2 (Assessments to Be Carried Out by Employers)',
+    '法第28条の2(事業者の行うべき調査等)',
+    'Article 28-2 (Assessments to Be Carried Out by Employers)',
+    '法第28条の2(事業者の行うべき調査等)',
     100020000
   );
 
@@ -1580,6 +1596,14 @@ export class RegulationId {
     '皮膚吸収性有害物質',
     'Skin Absorbable Hazardous Substances',
     '皮膚吸収性有害物質',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION2_LAW_ISHL_0015 = new RegulationId(
+    300020015,
+    '特別管理物質 ; Specially Controlled Substances',
+    '特別管理物質',
+    'Specially Controlled Substances',
+    '特別管理物質',
     LawId.LAW_ISHL.value
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
