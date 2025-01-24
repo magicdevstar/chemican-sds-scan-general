@@ -85,7 +85,14 @@ Cypress.Commands.add('getLabel', { prevSubject: true }, (chain) => {
 
 // Custom command to drop and reseed the database via `yarn db:restore`
 Cypress.Commands.add('dropAndSeedDb', () => {
-  return cy.exec('yarn db:restore')
+  // Including 3 retries as sometimes the restore command arbitrarily fails
+  const retryCommand = `
+    for i in {1..3}; do
+      yarn db:restore && break || sleep 3;
+    done
+  `
+
+  return cy.exec(retryCommand, { shell: '/bin/bash' })
 })
 
 Cypress.Commands.add('setBackendMocks', (mocks, options) => {
