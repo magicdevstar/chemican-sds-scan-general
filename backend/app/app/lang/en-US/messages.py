@@ -69,7 +69,7 @@ Therefore, please note that in some cases, it may take 5-7 business days to comp
 We can also provide you with more information about Chemican online.
 Please use the scheduling tool below to select one date and time that is convenient for you.
 
-https://timerex.net/s/t-shimizu_3545_314c/20de3168
+https://b-book.run/@chemican_aeall
 
 Thank you for your cooperation.
 
@@ -164,7 +164,7 @@ Please note that Chemican's professional staffs make final checks on the data sc
 We can also provide you with more information about Chemican online.<br>
  Please use the scheduling tool below to select one date and time that is convenient for you.<br>
  <br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
  <br>
   Thank you for your cooperation.<br>
  <br>
@@ -267,7 +267,7 @@ Therefore, it may take 5-7 business days to complete the data conversion. We app
 We can also provide a detailed explanation of Chemican online.<br>
 Please select a convenient time from the scheduling tool below:<br>
 <br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
 <br>
 Thank you very much.<br>
 <br>
@@ -450,7 +450,7 @@ Please note that Chemican scans the data with AI, but our expert staff performs 
 <br>
 We can also provide a detailed explanation of Chemican online. Please select a convenient time from the scheduling tool below:<br>
 
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
 
 <br>
 Thank you very much.<br>

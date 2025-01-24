@@ -69,7 +69,7 @@ https://support.chemican.com/hc/ja
 ケミカンについて、オンラインで詳しくご説明することも可能です。
 以下の日程調整ツールでご都合の良い日時を1つお選びください。
 
-https://timerex.net/s/t-shimizu_3545_314c/20de3168
+https://b-book.run/@chemican_aeall
 
 どうぞよろしくお願いいたします。
 
@@ -167,7 +167,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168
  
  <br>
  
- https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+ https://b-book.run/@chemican_aeall<br>
  
  <br>
  
@@ -277,7 +277,7 @@ https://support.chemican.com/hc/ja<br>
 ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
 <br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
@@ -531,7 +531,7 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
  
  <br>
  
- https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+ https://b-book.run/@chemican_aeall<br>
  
  <br>
  
