@@ -408,7 +408,6 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
   'incorrect_request': "不正なリクエストです",
   'company_mismatch_error': "企業が一致しません",
   'status_not_available_for_request': "リクエストできないステータスです",
-  'username_already_exists': "このユーザー名のユーザーはすでにシステムに存在しています。",
   'account_registration_reminder': "[ケミカン]アカウントの登録完了をお願いします - {}様",
   'account_registration_reminder_email': """
  {}様<br>

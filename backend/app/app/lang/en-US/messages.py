@@ -19,9 +19,10 @@ locale = {
   'hubspot_api_failure_csv_registration': "Call to HubSpot API failed. \nProcessing: CSV user batch registration. \nCompany name: {}. \nCompany ID: {}. \nUser Email: {}.",
   'csv_registration_complete': "CSV batch registration of users has been done. Company name: {}. Company ID: {}.",
   'upload_csv_file': "Please upload CSV file.",
-  'duplicate_email_in_csv': "The same email address exists in the CSV file.",
+  'duplicate_email_in_csv': "The same email address exists in the CSV file. {}",
   'already_registered_user': "{} line: already registered user.",
   'user_to_update_not_found': "{} line: The user to be updated does not exist.",
+  'invalid_role': "{} line: invalid role.",
   'invalid_department_name': "{} line: contains a nonexistent department name.",
   'unchanged_user_skipped': "{} line: skipped because the user information to be updated has not changed.",
   'email_address': "Email Address.",
@@ -366,7 +367,6 @@ Support contact: https://chemican.com/contact<br>
   'incorrect_request': "Incorrect request",
   'company_mismatch_error': "Company does not match",
   'status_not_available_for_request': "Status is not available for request.",
-  'username_already_exists': "The user with this username already exists in the system.",
   'account_registration_reminder': '[Chemican]Please complete account registration - Dear {}',
   'account_registration_reminder_email': """
 Dear {},<br>
