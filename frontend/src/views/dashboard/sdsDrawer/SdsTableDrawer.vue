@@ -983,11 +983,8 @@ const emits = defineEmits<{
 const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
 
-const isCustomerEdit = computed(
-  () =>
-    props.statusId < StatusId.ERROR_RECONFIRMATION.value &&
-    props.statusId >= StatusId.SECOND_CHECK_DONE.value
-);
+const updatableValuesNum = StatusId.updatableValues();
+const isCustomerEdit = updatableValuesNum.includes(props.statusId);
 
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
