@@ -776,13 +776,14 @@ const deleteProduct = (): void => {
 };
 
 const noteParts = computed(() => {
-  return splitTextWithLinks(props.note);
+  const test = 'https://www.google.com/#/uuid=12&name=abc';
+  return splitTextWithLinks(test);
 });
 
 const splitTextWithLinks = (
   text: string
 ): { text: string; isLink: boolean }[] => {
-  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#]+/g;
+  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#/#]+/g;
   const parts: { text: string; isLink: boolean }[] = [];
   let lastIndex = 0;
 
