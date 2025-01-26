@@ -399,6 +399,17 @@
                 </div>
               </v-card-text>
             </v-card>
+
+            <v-alert
+              v-if="isAttachmentLimitErrorVisible"
+              dense
+              outlined
+              color="red"
+            >
+              現在ご契約のプランでは、SDSに添付できるのは{{
+                attachmentLimit
+              }}件のファイルです。添付できるファイル数を増やしたい場合は、ケミカンメニューバー右上の「お問い合わせ」から追加オプションの購入をリクエストしてください。
+            </v-alert>
           </td>
         </tr>
       </tbody>
@@ -444,7 +455,7 @@
 import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref, watch } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
-import { StatusId } from '@/lib/enum';
+import { StatusId, AttachmentLimitId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { useTagComposable } from '@/composables/useTag';
 import { formatToDate, formatToDateTime } from '@/lib/formatter';
@@ -456,13 +467,14 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
-import store from '@/store';
+import { store } from '@/store/index';
 import {
   dispatchGetAttachmentGcsSignedUrl,
   dispatchGetCompanySdsAttachmentPdf,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
-import { MAX_FILE_SIZE, MIME_TYPE } from '@/lib/constant';
+import { MAX_FILE_SIZE } from '@/lib/constant';
+import { MIME_TYPE } from '@/lib/enum/MimeType';
 import UUID from 'uuidjs';
 
 const props = defineProps({
@@ -573,6 +585,7 @@ const modalDeleteProduct = ref<boolean>(false);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
+const isAttachmentLimitErrorVisible = ref<boolean>(false);
 const files = ref<File[]>([]);
 const attachments = ref<Attachment[]>([...props.attachments]);
 
@@ -620,6 +633,12 @@ const calcName = computed({
 
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
   },
+});
+
+const attachmentLimit = computed((): number => {
+  return AttachmentLimitId.fromAttachmentLimitId(
+    store.state.main.company.attachment_limit_id
+  ).value;
 });
 
 const updateIsValid = (e: boolean) => {
@@ -785,23 +804,30 @@ const handleFileUpload = async (event) => {
 
   if (tmp.length <= 0) return;
 
-  const validMimeTypes = Object.values(MIME_TYPE)
+  if (attachments.value.length + tmp.length > attachmentLimit.value) {
+    isAttachmentLimitErrorVisible.value = true;
+    return;
+  } else {
+    isAttachmentLimitErrorVisible.value = false;
+  }
 
-  for (let i = 0; i < tmp.length; i++) {  
-    if (tmp[i].size > MAX_FILE_SIZE) {  
+  const validMimeTypes = Object.values(MIME_TYPE);
+
+  for (let i = 0; i < tmp.length; i++) {
+    if (tmp[i].size > MAX_FILE_SIZE) {
       commitAddNotification(store, {
         content: `ファイルサイズが10MBの制限を超えています。: ${tmp[i].name}`,
         color: 'error',
       });
-      return;  
-    }  
+      return;
+    }
 
     if (!validMimeTypes.includes(tmp[i].type as MIME_TYPE)) {
       commitAddNotification(store, {
         content: `ファイルタイプが無効です。: ${tmp[i].name}`,
         color: 'error',
       });
-      return; 
+      return;
     }
   }
 

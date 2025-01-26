@@ -13,6 +13,7 @@ export interface CompanyShowResponse {
   active_features: ActiveFeature[];
   subscription_id: string;
   plan_id: number;
+  attachment_limit_id: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
   subscribed_at: Date | null;
