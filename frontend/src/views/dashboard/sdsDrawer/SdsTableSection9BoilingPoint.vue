@@ -8,7 +8,7 @@
             :items="boilingPointList"
             :items-per-page="boilingPointList.length"
             hide-default-footer
-            no-data-text="データが登録されていません"
+            :no-data-text="$t(sharedMessages.noDataText)"
             data-cy="sds_table_section3_admin_section9_data-table"
             class="primary-bg"
           >
@@ -89,7 +89,8 @@
                     width="100%"
                     @click="openNewBoilingPointModal"
                   >
-                    <v-icon> mdi-plus </v-icon>沸点を追加
+                    <v-icon> mdi-plus </v-icon
+                    >{{ $t(sharedMessages.addBoilingPoint) }}
                   </v-btn>
                 </td>
               </tr>
@@ -101,13 +102,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteBoilingPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}
         </v-card-text>
 
         <v-card-actions>
@@ -119,11 +120,11 @@
               closeDeleteBoilingPointModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -131,18 +132,18 @@
     <v-dialog v-if="isEditing" v-model="modalRescueBoilingPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -153,7 +154,7 @@
               closeRescueBoilingPointModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -161,7 +162,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditBoilingPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -182,7 +183,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -194,7 +195,7 @@
               closeEditBoilingPointModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -202,7 +203,7 @@
     <v-dialog v-if="isEditing" v-model="modalNewBoilingPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          沸点のデータを登録してください
+          {{ $t(m.registerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -223,7 +224,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeNewBoilingPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -236,7 +237,7 @@
               closeNewBoilingPointModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -245,7 +246,7 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
 
 import { SdsSection9BoilingPoint } from '@/interfaces/model/general/sds';
@@ -253,8 +254,17 @@ import { NewSdsSection9BoilingPoint } from '@/lib/constructor/model/general/sds'
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 
 import SdsSection9BoilingPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9BoilingPointForm.vue';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
 
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  registerData: '沸点のデータを登録してください',
+  boilingPoint: '沸点',
+});
 const props = defineProps({
   isEditing: {
     type: Boolean,
@@ -268,9 +278,9 @@ const props = defineProps({
 });
 
 const headerSection9 = [
-  { text: '沸点', value: 'boilingPoint', sortable: false },
+  { text: $t(m.boilingPoint), value: 'boilingPoint', sortable: false },
   {
-    text: '計測方法・測定方法・方法',
+    text: $t(sharedMessages.measurementMethod),
     value: 'boilingPointMeasurement',
     sortable: false,
   },
@@ -434,7 +444,7 @@ const editBoilingPoint = () => {
 
 const deleteBoilingPoint = (): void => {
   const data: Array<SdsSection9BoilingPoint> = [...props.boilingPointList];
-  data[boilingPointIndex.value].deleted_at = DateTime.utc().toString();
+  data[boilingPointIndex.value].deleted_at = now().toString();
 
   emits('update:boilingPointList', data);
 };
@@ -448,35 +458,66 @@ const rescueBoilingPoint = (): void => {
 
 const parseBoilingPoint = (bp: SdsSection9BoilingPoint): string => {
   let parsedBoilingPoint = '';
-  const unit = TemparatureUnitId.fromId(bp.unit_id).text;
+  const unit = TemperatureUnitId.fromId(bp.unit_id).text;
 
   switch (bp.boiling_point_inequality_sign) {
     case 1:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}と等しい(=)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesEqual, {
+        value: bp.boiling_point_min,
+        unit,
+      });
       break;
     case 2:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesGreaterThanOrEqual, {
+        value: bp.boiling_point_min,
+        unit,
+      });
       break;
     case 3:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesGreaterThan, {
+        value: bp.boiling_point_min,
+        unit,
+      });
       break;
     case 4:
-      parsedBoilingPoint = `${bp.boiling_point_max}${unit}以下(≦)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesLessThanOrEqual, {
+        value: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 5:
-      parsedBoilingPoint = `${bp.boiling_point_max}${unit}未満(<)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesLessThan, {
+        value: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 6:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}以下(≦)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenInclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 7:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}以上(≧), ${bp.boiling_point_max}${unit}未満(<)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenExclusiveInclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 8:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}以下(≦)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenExclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     case 9:
-      parsedBoilingPoint = `${bp.boiling_point_min}${unit}より大きい(>), ${bp.boiling_point_max}${unit}未満(<)`;
+      parsedBoilingPoint = $t(sharedMessages.valuesBetweenExclusiveExclusive, {
+        minValue: bp.boiling_point_min,
+        maxValue: bp.boiling_point_max,
+        unit,
+      });
       break;
     default:
       break;

@@ -13,7 +13,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # fetch all history so we can access tags
+          fetch-depth: 0 # fetch all history so we can access tags
 
       # リリース情報の取得と条件チェック
       - id: get_release_info_and_check
@@ -86,7 +86,8 @@ jobs:
           echo "VUE_APP_ENV=production" >> $GITHUB_ENV
 
           echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://support.chemican.com/hc/ja/requests/new" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE=https://chemican.com/contact" >> $GITHUB_ENV
+          echo "VUE_APP_CHEMICAN_URL=https://chemican.com" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='PROD_BACKEND_API_URL')
@@ -102,6 +103,14 @@ jobs:
         uses: ./.github/actions/build_frontend
         with:
           target: prod
+        env:
+          # Hardcoding the Firebase frontend API keys since they are not secret
+          VUE_APP_FIREBASE_API_KEY: AIzaSyBpZpAXs6GhuIPleDg2_QS9WF5PCg3HakY
+          VUE_APP_FIREBASE_AUTH_DOMAIN: prod-chemican.firebaseapp.com
+          VUE_APP_FIREBASE_PROJECT_ID: prod-chemican
+          VUE_APP_FIREBASE_STORAGE_BUCKET: prod-chemican.firebasestorage.app
+          VUE_APP_FIREBASE_MESSAGING_SENDER_ID: 796315097223
+          VUE_APP_FIREBASE_APP_ID: '1:796315097223:web:5fb9fd3f0af321c8460022'
 
       # Netlifyデプロイ
       - name: Deploy to Netlify

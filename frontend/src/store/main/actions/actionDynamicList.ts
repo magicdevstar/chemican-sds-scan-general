@@ -8,6 +8,14 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { SortState } from '@/composables/useSds';
 import { AxiosError } from 'axios';
 import { GetDynamicListResultsRequestBody } from '@/interfaces/api/general/dynamicList';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  requestDynamicListSuccess: 'リスト作成を依頼しました',
+  checklistCreated: 'チェックリストを作成しました',
+  checklistUpdatesResumed: 'チェックリストの更新を再開しました',
+  checklistUpdatesSuspended: 'チェックリストの更新を停止しました',
+});
 
 export const actionGetDynamicList = async (
   context: MainContext,
@@ -114,7 +122,7 @@ export const actionRequestDynamicList = async (
     );
     if (response) {
       commitAddNotification(context, {
-        content: 'リスト作成を依頼しました',
+        messageKey: m.requestDynamicListSuccess,
         color: 'success',
       });
     }
@@ -142,7 +150,7 @@ export const actionCreateDynamicList = async (
     });
     if (response) {
       commitAddNotification(context, {
-        content: 'チェックリストを作成しました',
+        messageKey: m.checklistCreated,
         color: 'success',
       });
     }
@@ -168,7 +176,7 @@ export const actionResumeDynamicLists = async (
     });
     if (response) {
       commitAddNotification(context, {
-        content: 'チェックリストの更新を再開しました',
+        messageKey: m.checklistUpdatesResumed,
         color: 'success',
       });
     }
@@ -194,7 +202,7 @@ export const actionSuspendDynamicLists = async (
     });
     if (response) {
       commitAddNotification(context, {
-        content: 'チェックリストの更新を停止しました',
+        messageKey: m.checklistUpdatesSuspended,
         color: 'success',
       });
     }

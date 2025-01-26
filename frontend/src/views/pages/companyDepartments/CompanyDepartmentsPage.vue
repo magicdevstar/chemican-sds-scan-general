@@ -16,15 +16,17 @@
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
               >
                 <v-icon left>mdi-plus</v-icon>
-                部署を作成する
+                {{ $t(sharedMessages.createDepartment) }}
               </v-btn>
             </template>
-            <span>新しく部署を作成します</span>
+            <span>{{ $t(sharedMessages.createDepartmentTooltip) }}</span>
           </v-tooltip>
         </template>
 
         <v-card>
-          <v-card-title class="text-h5 lighten-2"> 部署を作成 </v-card-title>
+          <v-card-title class="text-h5 lighten-2">
+            {{ $t(sharedMessages.createDepartmentTitle) }}
+          </v-card-title>
           <v-card-text>
             <v-form
               ref="form"
@@ -35,7 +37,7 @@
                 :value="newDepartmentForm.name"
                 :rules="[required, isDepartmentName, hasNoComma]"
                 name="name"
-                label="部署名"
+                :label="$t(sharedMessages.departmentName)"
                 type="text"
                 outlined
                 dense
@@ -51,7 +53,7 @@
               text
               :loading="isCreating"
               @click="showCreateDialog = false"
-              >キャンセル</v-btn
+              >{{ $t(sharedMessages.cancel) }}</v-btn
             >
             <v-btn
               color="primary"
@@ -60,7 +62,7 @@
               :loading="isCreating"
               @click="createDepartment"
             >
-              作成する
+              {{ $t(sharedMessages.create) }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -80,6 +82,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { computed, onMounted, reactive, ref } from 'vue';
 import store from '@/store';
 import { readDepartments } from '@/store/main/getters';
+import sharedMessages from '@/lib/shared-messages';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const { isCreating, getCompanyDepartments, createCompanyDepartment } =

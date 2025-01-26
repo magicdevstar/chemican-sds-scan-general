@@ -1,6 +1,6 @@
 <template>
   <v-form v-model="isValidForm" @input="updateIsValidForm">
-    <p class="mb-0">メールアドレス</p>
+    <p class="mb-0">{{ $t(sharedMessages.email) }}</p>
     <v-text-field
       :rules="[required]"
       name="login"
@@ -10,7 +10,7 @@
       dense
       @input="updateEmail"
     />
-    <p class="mb-0">パスワード</p>
+    <p class="mb-0">{{ $t(sharedMessages.password) }}</p>
     <v-text-field
       id="password"
       :rules="[required, isRightLengthPasswordForLogin]"
@@ -18,7 +18,7 @@
       data-cy="password-input"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       :type="showPassword ? 'text' : 'password'"
-      :hint="passwordHintForLogin"
+      :hint="$t(sharedMessages.passwordFormatInfoLogin)"
       outlined
       dense
       @input="updatePassword"
@@ -31,7 +31,7 @@
 import { ref } from 'vue';
 
 import { isRightLengthPasswordForLogin, required } from '@/lib/rule';
-import { passwordHintForLogin } from '@/lib/constant';
+import sharedMessages from '@/lib/shared-messages';
 
 defineProps<{
   email: string;

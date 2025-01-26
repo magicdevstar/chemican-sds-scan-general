@@ -1,6 +1,7 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Attachment } from '@/interfaces/model/general/attachment';
+import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
@@ -111,6 +112,10 @@ export type UpdateCompanyUserRequestBody = {
   is_subscribe: boolean;
   role_id: number;
   department_id_list: string[];
+};
+
+export type UpdateMe2FaRequestBody = {
+  tfa_phone_number?: string;
 };
 
 export interface CompanyDepartmentCreateRequestBody {
@@ -256,6 +261,7 @@ export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
   attachments: Attachment[];
+  product_codes: ProductCode[];
   status_id: number;
   published_at: string | null;
   revised_at: string | null;
@@ -539,7 +545,6 @@ export interface CompanyTagCreateRequestBody {
 }
 
 export interface CompanyTagUpdateRequestBody {
-  id: number;
   name: string;
   color: number;
 }
@@ -586,6 +591,8 @@ export interface SdsFilters {
   is_latest_only?: boolean;
   keyword_list?: Array<string>;
   product_name?: string;
+  manufacturer_name?: string;
+  product_code?: string;
   revised_at_end_date?: string;
   revised_at_start_date?: string;
   sds_name?: string;
@@ -609,8 +616,9 @@ export interface GetCompanySdsesAsExcelRequestQuery
   extends SdsFilters,
     SdsAttributeIncludes {
   is_selected_whole_sdses?: boolean;
-  export_type: 'normal' | 'csv' | 'simple';
-  export_format: 'sds' | 'product' | 'chemical' | undefined;
+  export_type: 'normal' | 'custom';
+  file_format: string;
+  export_format: string | undefined;
   character_code: 'utf-8' | 'shift-jis';
   status_id_list: Array<number>;
   sds_uuid_list?: Array<string>;

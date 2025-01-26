@@ -5,6 +5,13 @@ export interface GetDynamicLists {
   items: Array<DynamicList>;
 }
 
+export interface VersionDetail {
+  version_name: string;
+  update_content: string | null;
+  updated_user_name: string | null;
+  updated_at: string;
+}
+
 export interface GetDynamicList {
   id: number;
   name: string;
@@ -23,6 +30,8 @@ export interface DynamicList {
   total: number;
   last_count: number;
   updated_at: string;
+  version_updated_at: string | null;
+  version_details: VersionDetail[];
 }
 
 export type CreateDynamicListRequestBody = {

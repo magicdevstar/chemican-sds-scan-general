@@ -2,7 +2,7 @@ module.exports = {
   env: {
     browser: true,
     es2022: true,
-    node: true
+    node: true,
   },
   extends: [
     'eslint:recommended',
@@ -15,7 +15,7 @@ module.exports = {
     parser: '@typescript-eslint/parser',
     sourceType: 'module',
     project: './tsconfig.json',
-    extraFileExtensions: ['.vue']
+    extraFileExtensions: ['.vue'],
   },
   plugins: ['vue'],
   rules: {
@@ -27,7 +27,7 @@ module.exports = {
     '@typescript-eslint/ban-types': 'error',
     '@typescript-eslint/no-non-null-assertion': 'error',
     '@typescript-eslint/consistent-type-assertions': 'error',
-    'vue/valid-v-slot': ['error',{ allowModifiers: true }],
+    'vue/valid-v-slot': ['error', { allowModifiers: true }],
   },
   overrides: [
     {
@@ -35,9 +35,14 @@ module.exports = {
       rules: {
         '@typescript-eslint/ban-ts-comment': 'off',
         '@typescript-eslint/no-empty-interface': 'off',
-        'no-useless-escape': 'off'
+        'no-useless-escape': 'off',
       },
     },
   ],
-  ignorePatterns: ['.eslintrc.*', 'babel.config.*', 'vue.config.*'],
+  ignorePatterns: [
+    '.eslintrc.*',
+    'babel.config.*',
+    'vue.config.*',
+    'babel-plugin-i18n-extract.js',
+  ],
 };

@@ -5,8 +5,6 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
-  CompanyTagCreateRequestBody,
-  CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
@@ -25,11 +23,18 @@ import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
 import {
+  actionCreateCompanyTag,
+  actionDeleteCompanyTag,
+  actionGetCompanyTags,
+  actionUpdateCompanyTag,
+} from '@/store/main/actions/actionCompanyTag';
+import {
   actionCreateCompanyUser,
   actionDeleteCompanyUser,
   actionGetCompanyUser,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
+  actionResetCompanyUserPassword,
   actionUpdateCompanyUser,
 } from '@/store/main/actions/actionCompanyUser';
 import {
@@ -58,7 +63,6 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
-  commitSetLogInError,
   commitSetLoggedIn,
   commitSetToken,
   commitSetUserLocale,
@@ -66,6 +70,61 @@ import {
   commitSetDepartments,
 } from './mutations';
 import { AppNotification, MainState } from './state';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  documentSent:
+    '入力されたメールアドレスに資料を送信しました。メールボックスをご確認ください。',
+  inquiryAcknowledgement:
+    'お問い合わせいただきありがとうございます。2〜3営業日以内にご返信いたします。',
+  estimateAcknowledgement: 'お見積頂きありがとうございます。',
+  loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
+  companyInfoUpdated: '企業情報の更新が完了しました',
+  userInfoUpdated: 'ユーザー情報を更新しました。',
+  tfaUpdated: '2段階認証の設定を更新しました。',
+  logoutSuccess: 'ログアウトしました',
+  tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
+  noPermission: '権限がありません。{details}',
+  resourceNotFound: 'リソースが見つかりませんでした。{details}',
+  invalidFileFormat: 'ファイル形式が不正です。{details}',
+  serverError: 'サーバーエラーです。{details}',
+  unknownError: '不明なエラーです。{details}',
+  checkingEmail: '入力されたメールアドレスをチェックしています。',
+  passwordRecoveryEmailSent:
+    '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
+  invalidEmail: 'メールアドレスが正しくありません。',
+  passwordResetComplete: 'パスワードのリセット処理が完了しました',
+  passwordResetFailed:
+    'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+  processingError:
+    '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+  ipAddressAdded: 'IPアドレスを追加しました',
+  ipAddressDeleted: 'IPアドレスを削除しました',
+  uploadFailed:
+    'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
+  fileDeleted: '選択したファイルを削除しました。',
+  updateSuccess: '更新しました',
+  redataRequested: '再データ化依頼を行いました',
+  checklistUpdated: 'チェックリストを更新しました',
+  checklistAdded: 'チェックリストに追加しました',
+  processFailed:
+    '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+  checklistRemoved: 'チェックリストから削除しました',
+  notificationActivating: 'アカウント登録完了しています。',
+  accountRegistrationComplete:
+    'アカウント登録完了が完了しました。ログインをお願いいたします。',
+  accountActivationMailSent: 'アカウント登録完了メールを送信しています。',
+  accountActivationReceived:
+    'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
+  pleaseCheck: '以下の{detail}\n{issues}',
+  errorReceivingData: 'データ取得エラーです。{details}',
+  errorUpdatingData: '入力内容に誤りがあります。{details}',
+  accountActivationExpired:
+    'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
+  saving: '保存中',
+  resettingPassword: 'パスワードをリセットしています',
+});
 
 export type MainContext = ActionContext<MainState, State>;
 
@@ -80,8 +139,7 @@ export const actionsMain = {
       const response = await generalApi.inquiry(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
-          content:
-            '入力されたメールアドレスに資料を送信しました。メールボックスをご確認ください。',
+          messageKey: m.documentSent,
           color: 'success',
         });
       }
@@ -101,8 +159,7 @@ export const actionsMain = {
       const response = await generalApi.inquiryEn(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
-          content:
-            'Thank you for your inquiry, we will reply within 2-3 business days.',
+          messageKey: m.inquiryAcknowledgement,
           color: 'success',
         });
       }
@@ -122,7 +179,7 @@ export const actionsMain = {
       const response = await generalApi.quotation(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
-          content: 'お見積頂きありがとうございます。',
+          messageKey: m.estimateAcknowledgement,
           color: 'success',
         });
       }
@@ -142,19 +199,71 @@ export const actionsMain = {
         payload.username,
         payload.password
       );
+      // Check if 2FA is required.
+      if (!response.data.access_token) {
+        if (!response.data.tfa_phone_number) {
+          // Currently only SMS is supported, so the phone number must be present.
+          await dispatchRouteLogOut(context, {
+            messageKey: sharedMessages.genericError,
+            messageType: 'error',
+          });
+          return;
+        }
+        await dispatchRoute2FaVerify(context, {
+          tfaToken: response.data.tfa_token,
+          tfaPhoneNumber: response.data.tfa_phone_number,
+          mode: 'sms',
+        });
+
+        return;
+      }
       const token = response.data.access_token;
       if (token) {
         saveLocalToken(token);
         commitSetToken(context, token);
         commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'ログインに成功しました。引き続きケミカンをご利用ください。',
+          messageKey: m.loginSuccess,
+          color: 'success',
+        });
+      } else {
+        await dispatchRemoveLogIn(context);
+        await dispatchRouteLogOut(context, undefined);
+      }
+    } catch (err) {
+      const axiosError = err as AxiosError<any>;
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
+      });
+    }
+  },
+  async actionVerify2Fa(
+    context: MainContext,
+    payload: { idToken: string; tfaToken: string }
+  ) {
+    try {
+      const response = await generalApi.login2FaVerify(
+        payload.idToken,
+        payload.tfaToken
+      );
+      if (response.data) {
+        saveLocalToken(response.data.access_token);
+        commitSetToken(context, response.data.access_token);
+        commitSetLoggedIn(context, true);
+        await dispatchGetCurrentUser(context);
+        await dispatchGetCompany(context, {
+          companyId: context.state.userProfile?.company_id ?? '',
+        });
+        await dispatchRouteLoggedIn(context);
+        commitAddNotification(context, {
+          messageKey: m.loginSuccess,
           color: 'success',
         });
       } else {
@@ -162,12 +271,11 @@ export const actionsMain = {
       }
     } catch (err) {
       const axiosError = err as AxiosError<any>;
-      commitAddNotification(context, {
-        content: axiosError?.response?.data?.detail,
-        color: 'error',
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
       });
-      commitSetLogInError(context, true);
-      await dispatchLogOut(context);
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
@@ -217,7 +325,7 @@ export const actionsMain = {
       );
       if (response.data) {
         commitAddNotification(context, {
-          content: '企業情報の更新が完了しました',
+          messageKey: m.companyInfoUpdated,
           color: 'success',
         });
       }
@@ -259,6 +367,7 @@ export const actionsMain = {
   actionGetCompanyUser,
   actionCreateCompanyUser,
   actionUpdateCompanyUser,
+  actionResetCompanyUserPassword,
   actionDeleteCompanyUser,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
@@ -282,6 +391,7 @@ export const actionsMain = {
           role_id: response.data.role_id,
           role: response.data.role,
           created_at: response.data.created_at,
+          tfa_phone_number: response.data.tfa_phone_number,
         });
       }
     } catch (error) {
@@ -298,7 +408,10 @@ export const actionsMain = {
     payload: UserUpdateRequestBody
   ) {
     try {
-      const loadingNotification = { content: 'saving', showProgress: true };
+      const loadingNotification = {
+        messageKey: m.saving,
+        showProgress: true,
+      };
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
@@ -321,10 +434,11 @@ export const actionsMain = {
         role_id: response.data.role_id,
         role: response.data.role,
         created_at: response.data.created_at,
+        tfa_phone_number: response.data.tfa_phone_number,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
-        content: 'ユーザー情報を更新しました。',
+        messageKey: m.userInfoUpdated,
         color: 'success',
       });
     } catch (error) {
@@ -337,6 +451,34 @@ export const actionsMain = {
     }
   },
 
+  async actionUpdateCurrentUser2Fa(
+    context: MainContext,
+    payload: {
+      noNotification?: boolean;
+      patch: {
+        tfa_phone_number: string;
+      };
+    }
+  ) {
+    try {
+      const response = await generalApi.updateMe2Fa(
+        context.state.token,
+        payload.patch
+      );
+      if (response.data && !payload.noNotification) {
+        commitAddNotification(context, {
+          messageKey: m.tfaUpdated,
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      if (!payload.noNotification) {
+        await dispatchCheckApiError(context, axiosError);
+      }
+      throw axiosError;
+    }
+  },
   async actionCheckLoggedIn(context: MainContext) {
     if (!context.state.isLoggedIn) {
       let token = context.state.token;
@@ -351,7 +493,7 @@ export const actionsMain = {
         try {
           const response = await generalApi.getMe(token);
           await commitSetLoggedIn(context, true);
-          await commitSetCurrentUser(context, {
+          commitSetCurrentUser(context, {
             uuid: response.data.uuid,
             first_name: response.data.first_name,
             last_name: response.data.last_name,
@@ -366,6 +508,7 @@ export const actionsMain = {
             role_id: response.data.role_id,
             role: response.data.role,
             created_at: response.data.created_at,
+            tfa_phone_number: response.data.tfa_phone_number,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
@@ -386,71 +529,112 @@ export const actionsMain = {
     commitSetCompany(context, { ...initialCompanyState });
     commitSetDepartments(context, []);
   },
-  async actionLogOut(context: MainContext) {
+  async actionLogOut(
+    context: MainContext,
+    params: {
+      messageKey: string;
+      messageType: string;
+    } = {
+      messageKey: m.logoutSuccess,
+      messageType: 'success',
+    }
+  ) {
+    console.log(params);
     await dispatchRemoveLogIn(context);
-    await dispatchRouteLogOut(context);
+    await dispatchRouteLogOut(context, params);
   },
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
-    commitAddNotification(context, {
-      content: 'ログアウトしました',
-      color: 'success',
+  },
+  actionRouteLogOut(
+    context: MainContext,
+    payload:
+      | { messageKey?: string; messageText?: string; messageType: string }
+      | undefined
+  ) {
+    router.push({
+      name: 'login',
+      params: payload,
+      // Add query to force reload of the page when a message is present.
+      query:
+        payload?.messageKey || payload?.messageText
+          ? { r: Date.now().toString() }
+          : undefined,
     });
   },
-  actionRouteLogOut() {
-    router.push({ name: 'login' });
-  },
   async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
-    if (payload.response?.status === 401) {
-      commitAddNotification(context, {
-        content: 'トークンの有効期限が切れました再度ログインしてください。',
-        color: 'error',
-      });
-      await dispatchLogOut(context);
-    } else if (payload.response?.status === 403) {
-      commitAddNotification(context, {
-        content: '権限がありません。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 400) {
-      let errorMessage = '';
+    const errorStatus = payload.response?.status || payload.status;
+    const errorDetail = payload.response?.data.detail || '';
 
-      if (payload.config?.method === 'get') {
-        errorMessage = 'データ取得エラーです。';
-      } else {
-        errorMessage = '入力内容に誤りがあります。';
+    switch (errorStatus) {
+      case 401: {
+        commitAddNotification(context, {
+          messageKey: m.tokenExpired,
+          color: 'error',
+        });
+        await dispatchLogOut(context);
+        break;
       }
+      case 403: {
+        commitAddNotification(context, {
+          messageKey: m.noPermission,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
+      case 400: {
+        let errorMessage = '';
 
-      commitAddNotification(context, {
-        content: errorMessage + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 404) {
-      commitAddNotification(context, {
-        content:
-          'リソースが見つかりませんでした。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 415) {
-      commitAddNotification(context, {
-        content: 'ファイル形式が不正です。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else if (payload.response?.status === 500) {
-      commitAddNotification(context, {
-        content: 'サーバーエラーです。' + payload.response?.data.detail,
-        color: 'error',
-      });
-    } else {
-      commitAddNotification(context, {
-        content: '不明なエラーです。' + payload.response?.data.detail,
-        color: 'error',
-      });
+        if (payload.config?.method === 'get') {
+          errorMessage = m.errorReceivingData;
+        } else {
+          errorMessage = m.errorUpdatingData;
+        }
+        commitAddNotification(context, {
+          messageKey: errorMessage,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
+      case 404: {
+        commitAddNotification(context, {
+          messageKey: m.resourceNotFound,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
+      case 415: {
+        commitAddNotification(context, {
+          messageKey: m.invalidFileFormat,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
+      case 500: {
+        commitAddNotification(context, {
+          messageKey: m.serverError,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
+      default: {
+        commitAddNotification(context, {
+          messageKey: m.unknownError,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
     }
   },
   actionRouteLoggedIn() {
     if (
-      router.currentRoute.path === '/login' ||
+      router.currentRoute.path?.startsWith('/login') ||
       router.currentRoute.path === '/signup'
     ) {
       const redirect = router.currentRoute.query.redirect;
@@ -460,6 +644,12 @@ export const actionsMain = {
         router.push({ name: 'sdsUpload' });
       }
     }
+  },
+  actionRoute2FaVerify(
+    context: MainContext,
+    payload: { tfaToken: string; tfaPhoneNumber: string; mode: string }
+  ) {
+    router.push({ name: 'loginVerify', params: payload });
   },
   async removeNotification(
     context: MainContext,
@@ -474,7 +664,7 @@ export const actionsMain = {
   },
   async passwordRecovery(context: MainContext, payload: { username: string }) {
     const loadingNotification = {
-      content: '入力されたメールアドレスをチェックしています。',
+      messageKey: m.checkingEmail,
       showProgress: true,
     };
 
@@ -484,8 +674,7 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
 
       commitAddNotification(context, {
-        content:
-          '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
+        messageKey: m.passwordRecoveryEmailSent,
         color: 'success',
       });
 
@@ -494,7 +683,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       commitAddNotification(context, {
         color: 'error',
-        content: 'メールアドレスが正しくありません。',
+        messageKey: m.invalidEmail,
       });
       throw axiosError;
     }
@@ -504,7 +693,7 @@ export const actionsMain = {
     payload: { password: string; token: string }
   ) {
     const loadingNotification = {
-      content: 'パスワードをリセットしています',
+      messageKey: m.resettingPassword,
       showProgress: true,
     };
     try {
@@ -515,7 +704,7 @@ export const actionsMain = {
       ]);
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
-        content: 'パスワードのリセット処理が完了しました',
+        messageKey: m.passwordResetComplete,
         color: 'success',
       });
       await dispatchLogOut(context);
@@ -524,18 +713,17 @@ export const actionsMain = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
+        messageKey: m.passwordResetFailed,
       });
     }
   },
   async actionActivateUser(context: MainContext, payload: { token: string }) {
     const notificationActivating = {
-      content: 'アカウント登録完了しています。',
+      messageKey: m.notificationActivating,
       showProgress: true,
     };
     const notificationActivated = {
-      content: 'アカウント登録完了が完了しました。ログインをお願いいたします。',
+      messageKey: m.accountRegistrationComplete,
       showProgress: false,
     };
     try {
@@ -547,8 +735,7 @@ export const actionsMain = {
       commitRemoveNotification(context, notificationActivating);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+        messageKey: m.accountActivationExpired,
       });
     }
   },
@@ -557,12 +744,11 @@ export const actionsMain = {
     payload: { email: string }
   ) {
     const notificationActivating = {
-      content: 'アカウント登録完了メールを送信しています。',
+      messageKey: m.accountActivationMailSent,
       showProgress: true,
     };
     const notificationActivated = {
-      content:
-        'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
+      messageKey: m.accountActivationReceived,
       showProgress: false,
     };
     try {
@@ -574,12 +760,10 @@ export const actionsMain = {
       commitRemoveNotification(context, notificationActivating);
       commitAddNotification(context, {
         color: 'error',
-        content:
-          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+        messageKey: m.processingError,
       });
     }
   },
-
   async actionGetCompanyWhitelistIp(
     context: MainContext,
     payload: {
@@ -626,7 +810,7 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: 'IPアドレスを追加しました',
+          messageKey: m.ipAddressAdded,
           color: 'success',
         });
       }
@@ -655,7 +839,7 @@ export const actionsMain = {
       );
       if (response) {
         commitAddNotification(context, {
-          content: 'IPアドレスを削除しました',
+          messageKey: m.ipAddressDeleted,
           color: 'success',
         });
       }
@@ -740,22 +924,36 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+  // エクスポートモーダルで実行可能な操作情報を取得する
+  async actionGetCompanyExportOperations(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyExportOperations(
+        context.state.token,
+        payload.companyId
+      );
 
-  async actionGetCompanySdsesAsExcel(
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
+  async actionExportCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
       data: GetCompanySdsesAsExcelRequestQuery;
     }
   ) {
-    if (payload.data.export_type === 'csv') {
-      if (!payload.data.export_format) {
-        throw new Error('エクスポート単位が設定されていません');
-      }
-    }
-
     try {
-      const response = await generalApi.getCompanySdsesExport(
+      const response = await generalApi.exportCompanySdses(
         context.state.token,
         payload.companyId,
         payload.data
@@ -770,9 +968,13 @@ export const actionsMain = {
         const { detail, denied_sds_list: deniedSdsList } =
           axiosError.response.data;
         commitAddNotification(context, {
-          content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => `● ${s.name}`)
-            .join('\n')}`,
+          messageKey: m.pleaseCheck,
+          messageValues: {
+            detail,
+            issues: deniedSdsList
+              .map((s: { name: string }) => s.name)
+              .join(', '),
+          },
           color: 'error',
         });
       }
@@ -930,11 +1132,9 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.log(axiosError);
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
+        messageKey: m.uploadFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -986,7 +1186,7 @@ export const actionsMain = {
         data
       );
       commitAddNotification(context, {
-        content: '選択したファイルを削除しました。',
+        messageKey: m.fileDeleted,
         color: 'success',
       });
 
@@ -999,9 +1199,13 @@ export const actionsMain = {
         const { detail, denied_sds_list: deniedSdsList } =
           axiosError.response.data;
         commitAddNotification(context, {
-          content: `以下の${detail}\n${deniedSdsList
-            .map((s: { name: string }) => s.name)
-            .join(', ')}`,
+          messageKey: m.pleaseCheck,
+          messageValues: {
+            detail,
+            issues: deniedSdsList
+              .map((s: { name: string }) => s.name)
+              .join(', '),
+          },
           color: 'error',
         });
       }
@@ -1028,7 +1232,7 @@ export const actionsMain = {
         payload.form
       );
       commitAddNotification(context, {
-        content: '更新しました',
+        messageKey: m.updateSuccess,
         color: 'success',
       });
 
@@ -1037,8 +1241,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1073,7 +1276,7 @@ export const actionsMain = {
         payload.form
       );
       commitAddNotification(context, {
-        content: '更新しました',
+        messageKey: m.updateSuccess,
         color: 'success',
       });
 
@@ -1082,8 +1285,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1171,7 +1373,7 @@ export const actionsMain = {
       );
 
       commitAddNotification(context, {
-        content: '再データ化依頼を行いました',
+        messageKey: m.redataRequested,
         color: 'success',
       });
 
@@ -1198,7 +1400,7 @@ export const actionsMain = {
         payload.dynamicListResult
       );
       commitAddNotification(context, {
-        content: 'チェックリストを更新しました',
+        messageKey: m.checklistUpdated,
         color: 'success',
       });
 
@@ -1207,8 +1409,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1232,7 +1433,7 @@ export const actionsMain = {
         payload.dynamicListId
       );
       commitAddNotification(context, {
-        content: 'チェックリストに追加しました',
+        messageKey: m.checklistAdded,
         color: 'success',
       });
 
@@ -1241,8 +1442,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1266,7 +1466,7 @@ export const actionsMain = {
         payload.dynamicListId
       );
       commitAddNotification(context, {
-        content: 'チェックリストから削除しました',
+        messageKey: m.checklistRemoved,
         color: 'success',
       });
 
@@ -1275,8 +1475,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey: m.processFailed,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1287,116 +1486,13 @@ export const actionsMain = {
   },
 
   actionSetUserLocale(context: MainContext, locale: string) {
-    console.log(locale);
     commitSetUserLocale(context, locale);
   },
 
-  async actionCreateCompanyTag(
-    context: MainContext,
-    payload: {
-      payload: CompanyTagCreateRequestBody;
-      companyId: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.createCompanyTag(
-        context.state.token,
-        payload.companyId,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'タグが追加されました。',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      commitAddNotification(context, {
-        content: 'タグは既に存在します。',
-        color: 'error',
-      });
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionGetGompanyTag(
-    context: MainContext,
-    payload: {
-      companyId: string;
-    }
-  ) {
-    try {
-      return await generalApi.getCompanyTag(
-        context.state.token,
-        payload.companyId
-      );
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionDeleteCompanyTag(
-    context: MainContext,
-    payload: {
-      id: number;
-    }
-  ) {
-    try {
-      const response = await generalApi.deleteCompanyTag(
-        context.state.token,
-        payload.id
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'タグが削除されました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionUpdateCompanyTag(
-    context: MainContext,
-    payload: {
-      payload: CompanyTagUpdateRequestBody;
-    }
-  ) {
-    try {
-      const response = await generalApi.updateCompanyTag(
-        context.state.token,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: '更新に成功',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
+  actionGetCompanyTags,
+  actionCreateCompanyTag,
+  actionUpdateCompanyTag,
+  actionDeleteCompanyTag,
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1430,15 +1526,25 @@ export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
   actionsMain.actionRegenerateActivationMail
 );
+export const dispatchResetCompanyUserPassword = dispatch(
+  actionsMain.actionResetCompanyUserPassword
+);
 export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
 export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
+export const dispatchVerify2Fa = dispatch(actionsMain.actionVerify2Fa);
+export const dispatchRoute2FaVerify = dispatch(
+  actionsMain.actionRoute2FaVerify
+);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
 export const dispatchUpdateCompanyUser = dispatch(
   actionsMain.actionUpdateCompanyUser
+);
+export const dispatchUpdateCurrentUser2Fa = dispatch(
+  actionsMain.actionUpdateCurrentUser2Fa
 );
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
@@ -1468,8 +1574,11 @@ export const dispatchGetCompanyUploadUsers = dispatch(
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );
-export const dispatchGetCompanySdsesAsExcel = dispatch(
-  actionsMain.actionGetCompanySdsesAsExcel
+export const dispatchGetCompanyExportOperations = dispatch(
+  actionsMain.actionGetCompanyExportOperations
+);
+export const dispatchExportSdses = dispatch(
+  actionsMain.actionExportCompanySdses
 );
 export const dispatchGetCompanySdsesCount = dispatch(
   actionsMain.actionGetCompanySdsesCount
@@ -1566,7 +1675,9 @@ export const dispatchCreateCompanyTag = dispatch(
   actionsMain.actionCreateCompanyTag
 );
 
-export const dispatchGetCompanyTag = dispatch(actionsMain.actionGetGompanyTag);
+export const dispatchGetCompanyTags = dispatch(
+  actionsMain.actionGetCompanyTags
+);
 
 export const dispatchDeleteCompanyTag = dispatch(
   actionsMain.actionDeleteCompanyTag

@@ -1,17 +1,27 @@
 import { computed } from 'vue';
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  inactiveMessage:
+    '「{feature}」を追加購入いただいたお客様がご利用になれる機能です。\nお求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
+});
 
 const COMPANY_FEATURES = {
   MANAGE_IP_ADDRESS: 'MANAGE_IP_ADDRESS',
   MANAGE_USER_PERMISSION: 'MANAGE_USER_PERMISSION',
   CREATE_CHECKLIST: 'CREATE_CHECKLIST',
+  MANAGE_SMS_AUTHENTICATION: 'MANAGE_SMS_AUTHENTICATION',
 } as const;
 export type CompanyFeature =
   (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
 
 const generateInactiveMessage = (feature: string) => {
-  return `「${feature}」を追加購入いただいたお客様がご利用になれる機能です。\nお求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。`;
+  return $t(m.inactiveMessage, { feature });
 };
 
 const EXCLUDE_CHECKLISTS = [
@@ -30,11 +40,11 @@ const EXCLUDE_CHECKLISTS = [
 
 export const useCompanyFeatureComposable = () => {
   const companyActiveFeatures = computed(() => {
-    return readCompany(store).active_features.map((f) => f.id);
+    return readCompany(store).active_features?.map((f) => f.id);
   });
 
   const isFeatureActive = (required: CompanyFeature) => {
-    return companyActiveFeatures.value.includes(required);
+    return companyActiveFeatures.value?.includes(required);
   };
 
   return {

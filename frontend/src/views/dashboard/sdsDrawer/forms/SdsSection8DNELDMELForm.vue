@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            label="化学物質名 / Chemical Name"
+            :label="$t(sharedMessages.chemicalName)"
             outlined
             hide-details
             @change="updateMaterialName($event, index)"
@@ -32,7 +32,7 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            label="CAS番号 / CAS Number・CAS RN"
+            :label="$t(sharedMessages.casNumberLong)"
             outlined
             multiple
             chips
@@ -53,7 +53,7 @@
             width="100%"
             @click="addMaterial"
           >
-            <v-icon> mdi-plus </v-icon>化学物質を追加
+            <v-icon>mdi-plus</v-icon>{{ $t(sharedMessages.addChemical) }}
           </v-btn>
         </v-col>
       </v-row>
@@ -62,8 +62,8 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryUserId"
-            :items="section8DNELDMELCateoryUserList"
-            label="対象者 / DNEL/DMEL Concerned"
+            :items="getSection8DNELDMELCateoryUserList()"
+            :label="$t(m.concerned)"
             outlined
             hide-details
             @input="updateCategoryUserId"
@@ -75,8 +75,8 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryTermId"
-            :items="section8DNELDMELCateoryTermList"
-            label="期間 / DNEL/DMEL Term"
+            :items="getSection8DNELDMELCateoryTermList()"
+            :label="$t(m.term)"
             outlined
             hide-details
             @input="updateCategoryTermId"
@@ -88,8 +88,8 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryDustRouteId"
-            :items="section8DNELDMELCateoryDustRouteList"
-            label="経路 / DNEL/DMEL Path"
+            :items="getSection8DNELDMELCateoryDustRouteList()"
+            :label="$t(m.path)"
             outlined
             hide-details
             @input="updateCategoryDustRouteId"
@@ -99,13 +99,13 @@
       <v-row>
         <v-col>
           <v-autocomplete
-            :items="section8DNELDMELCateoryMeasurementList"
+            :items="getSection8DNELDMELCateoryMeasurementList()"
             :value="categoryMeasurementId"
             :readonly="!isEditing"
             name="categoryMeasurement"
-            label="計測区分 / DNEL/DMEL Measurement"
+            :label="$t(m.measurement)"
             type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+            :hint="$t(sharedMessages.selectionHint)"
             outlined
             hide-details
             @input="updateCategoryMeasurementId"
@@ -130,7 +130,7 @@
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            label="mg/m3"
+            label="mg/m³"
             clearable
             outlined
             type="number"
@@ -145,7 +145,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            label="その他"
+            :label="$t(sharedMessages.other)"
             outlined
             class="sds-input"
             @input="updateOther"
@@ -157,8 +157,9 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -169,14 +170,22 @@ import {
 } from '@/interfaces/model/general/sds';
 
 import {
-  section8DNELDMELCateoryUserList,
-  section8DNELDMELCateoryTermList,
-  section8DNELDMELCateoryDustRouteList,
-  section8DNELDMELCateoryMeasurementList,
-  materialNameList,
+  getSection8DNELDMELCateoryUserList,
+  getSection8DNELDMELCateoryTermList,
+  getSection8DNELDMELCateoryDustRouteList,
+  getSection8DNELDMELCateoryMeasurementList,
+  getMaterialNameList,
 } from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  concerned: '対象者 / DNEL/DMEL Concerned',
+  term: '期間 / DNEL/DMEL Term',
+  path: '経路 / DNEL/DMEL Path',
+  measurement: '計測区分 / DNEL/DMEL Measurement',
+});
 
 const props = defineProps({
   isEditing: {
@@ -311,12 +320,12 @@ const updateOther = (e: string): void => {
 
 const filteredMaterialList = computed(
   (): Array<SdsSection8DNELDMELMaterial> => {
-    return props.materialList.filter((m) => !m.deleted_at);
+    return props.materialList.filter((mat) => !mat.deleted_at);
   }
 );
 
 const materialFormItems = computed((): Array<FormItem> => {
-  const material_names: Array<FormItem> = [...materialNameList];
+  const material_names: Array<FormItem> = [...getMaterialNameList()];
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
@@ -330,11 +339,11 @@ const materialFormItems = computed((): Array<FormItem> => {
   return material_names;
 });
 
-const casFormItems = (m: SdsSection8DNELDMELMaterial): Array<FormItem> => {
+const casFormItems = (mat: SdsSection8DNELDMELMaterial): Array<FormItem> => {
   const materialList: Array<SdsSection3Material> = [];
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
-      if (material.material_name === m.material_name) {
+      if (material.material_name === mat.material_name) {
         materialList.push(material);
       }
     }
@@ -360,8 +369,8 @@ const updateCas = (e: Array<string | FormItem>, index: number): void => {
     sds_id: props.sdsId,
     sds_section8_dnel_dmel_material_id: materialList[index].id,
     cas_number: c,
-    created_at: DateTime.now().toISO(),
-    updated_at: DateTime.now().toISO(),
+    created_at: now().toISO(),
+    updated_at: now().toISO(),
     deleted_at: null,
   }));
 
@@ -380,9 +389,9 @@ const parseCasList = (
 
 const deleteMaterial = (index: number): void => {
   const materialList = structuredClone(props.materialList);
-  materialList[index].deleted_at = DateTime.now().toISO();
+  materialList[index].deleted_at = now().toISO();
   materialList[index].cas_list.forEach((cas) => {
-    cas.deleted_at = DateTime.now().toISO();
+    cas.deleted_at = now().toISO();
   });
 
   emits('update:materialList', materialList);
@@ -403,8 +412,8 @@ const addMaterial = (): void => {
     sds_section8_dnel_dmel_id: props.sdsSection8DNELDMELId,
     material_name: '',
     cas_list: [],
-    created_at: DateTime.now().toISO(),
-    updated_at: DateTime.now().toISO(),
+    created_at: now().toISO(),
+    updated_at: now().toISO(),
     deleted_at: null,
   });
 

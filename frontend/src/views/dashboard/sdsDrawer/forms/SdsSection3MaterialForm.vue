@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :rules="[required]"
             :value="materialName"
-            label="化学物質名 / Chemical Name"
+            :label="$t(sharedMessages.chemicalName)"
             outlined
             hide-details
             @input="updateMaterialName"
@@ -25,7 +25,7 @@
             item-text="text"
             item-value="value"
             hide-details
-            label="CAS番号 / CAS Number・CAS RN"
+            :label="$t(sharedMessages.casNumberLong)"
             outlined
             multiple
             chips
@@ -49,7 +49,7 @@
             chips
             small-chips
             deletable-chips
-            label="官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number"
+            :label="$t(m.encsNumber)"
             hide-details
             @change="updateEncsNumber"
           />
@@ -69,7 +69,7 @@
             chips
             small-chips
             deletable-chips
-            label="官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number"
+            :label="$t(m.ishlNumber)"
             hide-details
             @change="updateIshlNumber"
           />
@@ -79,7 +79,7 @@
         <v-col>
           <v-checkbox
             v-model="isMaterialConcentrationSecret"
-            label="含有量が非公開または不明の場合はチェック"
+            :label="$t(m.concentrationSecret)"
             color="primary"
             @change="updateConcentrationSecret"
           />
@@ -90,7 +90,7 @@
           <v-checkbox
             v-model="isNotStated"
             style="margin-top: 0px"
-            label="SDS記載なし"
+            :label="$t(m.sdsNotStated)"
             color="primary"
             @change="updateisStated"
           />
@@ -101,10 +101,10 @@
           <v-select
             :readonly="!isEditing"
             :rules="[required]"
-            :items="concentrationInequalityList"
+            :items="getConcentrationInequalityList()"
             :value="concentrationInequalitySign"
             name="concentrationInequality"
-            label="重量%・含有割合・含有量・濃度 / Concentration・Content %"
+            :label="$t(m.concentration)"
             outlined
             hide-details
             @input="updateConcentrationInequalitySign"
@@ -118,7 +118,9 @@
             outlined
             type="number"
             hide-details
-            :label="concentrationInequalitySign == 1 ? '値' : '最小値'"
+            :label="
+              concentrationInequalitySign == 1 ? $t(m.value) : $t(m.minValue)
+            "
             :suffix="
               concentrationUnit +
               ' ' +
@@ -135,7 +137,7 @@
             outlined
             type="number"
             hide-details
-            label="最大値"
+            :label="$t(m.maxValue)"
             :suffix="
               concentrationUnit +
               ' ' +
@@ -150,7 +152,7 @@
             :items="concentrationUnitList"
             :rules="[required]"
             :value="concentrationUnit"
-            label="単位"
+            :label="$t(sharedMessages.unit)"
             outlined
             hide-details
             @change="updateConcentrationUnit"
@@ -163,11 +165,12 @@
 
 <script setup lang="ts">
 import { PropType, onMounted, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsSection3Cas } from '@/interfaces/model/general/sds';
 import {
-  concentrationInequalityList,
+  getConcentrationInequalityList,
   concentrationUnitList,
   textFormList,
 } from '@/lib/formItem';
@@ -179,6 +182,23 @@ import {
   requiredSelection,
 } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  encsNumber:
+    '官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number',
+  ishlNumber:
+    '官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number',
+  concentrationSecret: '含有量が非公開または不明の場合はチェック',
+  sdsNotStated: 'SDS記載なし',
+  concentration: '重量%・含有割合・含有量・濃度 / Concentration・Content %',
+  value: '値',
+  minValue: '最小値',
+  maxValue: '最大値',
+});
 
 const props = defineProps({
   isEditing: {
@@ -317,23 +337,23 @@ const showInequalityMax = (concentrationInequalitySign: number): boolean => {
 const inequalityMin = (concentrationInequalitySign: number): string => {
   switch (concentrationInequalitySign) {
     case 1:
-      return 'と等しい';
+      return $t(sharedMessages.equal);
     case 2:
-      return '以上';
+      return $t(sharedMessages.greaterThanOrEqual);
     case 3:
-      return 'より大きい';
+      return $t(sharedMessages.greaterThan);
     case 4:
       return '';
     case 5:
       return '';
     case 6:
-      return '以上';
+      return $t(sharedMessages.greaterThanOrEqual);
     case 7:
-      return '以上';
+      return $t(sharedMessages.greaterThanOrEqual);
     case 8:
-      return 'より大きい';
+      return $t(sharedMessages.greaterThan);
     case 9:
-      return 'より大きい';
+      return $t(sharedMessages.greaterThan);
     default:
       return '';
   }
@@ -348,17 +368,17 @@ const inequalityMax = (concentrationInequalitySign: number): string => {
     case 3:
       return '';
     case 4:
-      return '以下';
+      return $t(sharedMessages.lessThanOrEqual);
     case 5:
-      return '未満';
+      return $t(sharedMessages.lessThan);
     case 6:
-      return '以下';
+      return $t(sharedMessages.lessThanOrEqual);
     case 7:
-      return '未満';
+      return $t(sharedMessages.lessThan);
     case 8:
-      return '以下';
+      return $t(sharedMessages.lessThanOrEqual);
     case 9:
-      return '未満';
+      return $t(sharedMessages.lessThan);
     default:
       return '';
   }

@@ -8,7 +8,7 @@
             :items="flashPointList"
             :items-per-page="flashPointList.length"
             hide-default-footer
-            no-data-text="データが登録されていません"
+            :no-data-text="$t(sharedMessages.noDataText)"
             data-cy="sds_table_section3_admin_section9_data-table"
             class="primary-bg"
           >
@@ -89,7 +89,8 @@
                     width="100%"
                     @click="openNewFlashPointModal"
                   >
-                    <v-icon> mdi-plus </v-icon>沸点を追加
+                    <v-icon> mdi-plus </v-icon
+                    >{{ $t(sharedMessages.addBoilingPoint) }}
                   </v-btn>
                 </td>
               </tr>
@@ -101,13 +102,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteFlashPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -119,11 +120,11 @@
               closeDeleteFlashPointModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -131,18 +132,18 @@
     <v-dialog v-if="isEditing" v-model="modalRescueFlashPoint" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -153,7 +154,7 @@
               closeRescueFlashPointModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -161,7 +162,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditFlashPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -182,7 +183,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -194,7 +195,7 @@
               closeEditFlashPointModal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -202,7 +203,7 @@
     <v-dialog v-if="isEditing" v-model="modalNewFlashPoint">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          引火点のデータを作成してください
+          {{ $t(m.createFlashPoint) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -229,7 +230,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeNewFlashPointModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -242,7 +243,7 @@
               clearNewForm();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -251,13 +252,23 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
 import { SdsSection9FlashPoint } from '@/interfaces/model/general/sds';
 import { NewSdsSection9FlashPoint } from '@/lib/constructor/model/general/sds';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import SdsSection9FlashPointForm from '@/views/dashboard/sdsDrawer/forms/SdsSection9FlashPointForm.vue';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  createFlashPoint: '引火点のデータを作成してください',
+  flashPoint: '引火点',
+});
 
 const props = defineProps({
   isEditing: {
@@ -272,9 +283,9 @@ const props = defineProps({
 });
 
 const headerSection9 = [
-  { text: '引火点', value: 'flashPoint', sortable: false },
+  { text: $t(m.flashPoint), value: 'flashPoint', sortable: false },
   {
-    text: '計測方法・測定方法・方法',
+    text: $t(sharedMessages.measurementMethod),
     value: 'flashPointMeasurement',
     sortable: false,
   },
@@ -357,7 +368,7 @@ const clearNewForm = () => {
   newFlashPoint.flash_point_inequality_sign = 1;
   newFlashPoint.flash_point_min = 0;
   newFlashPoint.flash_point_max = 0;
-  newFlashPoint.unit_id = TemparatureUnitId.CELSIUS.value;
+  newFlashPoint.unit_id = TemperatureUnitId.CELSIUS.value;
   newFlashPoint.measurement_method = '';
 };
 
@@ -439,7 +450,7 @@ const editFlashPoint = () => {
 
 const deleteFlashPoint = (): void => {
   const data: Array<SdsSection9FlashPoint> = [...props.flashPointList];
-  data[flashPointIndex.value].deleted_at = DateTime.utc().toString();
+  data[flashPointIndex.value].deleted_at = now().toString();
 
   emits('update:flashPointList', data);
 };
@@ -453,37 +464,69 @@ const rescueFlashPoint = (): void => {
 
 const parseFlashPoint = (fp: SdsSection9FlashPoint): string => {
   let parsedFlashPoint = '';
-  const unit = TemparatureUnitId.fromId(fp.unit_id).text;
+  const unit = TemperatureUnitId.fromId(fp.unit_id).text;
 
   switch (fp.flash_point_inequality_sign) {
     case 1:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}と等しい(=)`;
+      parsedFlashPoint = $t(sharedMessages.valuesEqual, {
+        value: fp.flash_point_min,
+        unit,
+      });
       break;
     case 2:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧)`;
+      parsedFlashPoint = $t(sharedMessages.valuesGreaterThanOrEqual, {
+        value: fp.flash_point_min,
+        unit,
+      });
       break;
     case 3:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>)`;
+      parsedFlashPoint = $t(sharedMessages.valuesGreaterThan, {
+        value: fp.flash_point_min,
+        unit,
+      });
       break;
     case 4:
-      parsedFlashPoint = `${fp.flash_point_max}${unit}以下(≦)`;
+      parsedFlashPoint = $t(sharedMessages.valuesLessThanOrEqual, {
+        value: fp.flash_point_max,
+        unit,
+      });
       break;
     case 5:
-      parsedFlashPoint = `${fp.flash_point_max}${unit}未満(<)`;
+      parsedFlashPoint = $t(sharedMessages.valuesLessThan, {
+        value: fp.flash_point_max,
+        unit,
+      });
       break;
     case 6:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧), ${fp.flash_point_max}${unit}以下(≦)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenInclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     case 7:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}以上(≧), ${fp.flash_point_max}${unit}未満(<)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenExclusiveInclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     case 8:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>), ${fp.flash_point_max}${unit}以下(≦)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenExclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     case 9:
-      parsedFlashPoint = `${fp.flash_point_min}${unit}より大きい(>), ${fp.flash_point_max}${unit}未満(<)`;
+      parsedFlashPoint = $t(sharedMessages.valuesBetweenExclusiveExclusive, {
+        minValue: fp.flash_point_min,
+        maxValue: fp.flash_point_max,
+        unit,
+      });
       break;
     default:
+      parsedFlashPoint = ''; // Handle invalid or missing condition
       break;
   }
 

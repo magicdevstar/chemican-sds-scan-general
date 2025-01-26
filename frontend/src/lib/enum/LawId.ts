@@ -520,6 +520,14 @@ export class LawId {
     'Act on Temporary Measures concerning Customs',
     '関税暫定措置法'
   );
+  static readonly LAW_ACT_ON_RATIONAL_USE_AND_PROPER_MANAGEMENT_OF_FLUOROCARBONS =
+    new LawId(
+      100710000,
+      'フロン類の使用の合理化及び管理の適正化に関する法律 ; フロン排出抑制法 ; Act on Rational Use and Proper Management of Fluorocarbons',
+      'フロン類の使用の合理化及び管理の適正化に関する法律',
+      'Act on Rational Use and Proper Management of Fluorocarbons',
+      'フロン排出抑制法'
+    );
 
   static fromId(value: number): LawId {
     const res = LawId._values.find((x) => x.value === value);

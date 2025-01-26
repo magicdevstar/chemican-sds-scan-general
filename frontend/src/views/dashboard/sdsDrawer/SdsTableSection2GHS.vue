@@ -5,7 +5,7 @@
       :items="sdsSection2List"
       :items-per-page="sdsSection2List.length"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section2_admin_section2_data-table"
       class="primary-bg"
     >
@@ -26,70 +26,70 @@
                   <v-icon>mdi-menu</v-icon>
                 </v-btn>
               </template>
-              <span>一括編集メニュー</span>
+              <span>{{ $t(m.bulkEditMenu) }}</span>
             </v-tooltip>
           </template>
 
           <v-list subheader>
             <v-list-item-group color="primary">
-              <v-subheader class="text-right"
-                >物理化学的危険性
+              <v-subheader class="text-right">
+                {{ $t(m.physicochemicalHazard) }}
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
                 <v-list-item-title
                   @click="addGHSPhysicochemicalHazardAsNonClassified"
                 >
-                  区分外にする
+                  {{ $t(m.nonClassified) }}
                 </v-list-item-title>
               </v-list-item>
               <v-list-item>
                 <v-list-item-title @click="addGHSPhysicochemicalHazardAsHyphen">
-                  ハイフンに戻す
+                  {{ $t(m.returnToHyphen) }}
                 </v-list-item-title>
               </v-list-item>
-              <v-subheader class="text-right"
-                >健康に対する有害性
+              <v-subheader class="text-right">
+                {{ $t(m.healthHazard) }}
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
                 <v-list-item-title @click="addGHSHealthHazardAsNonClassified">
-                  区分外にする
+                  {{ $t(m.nonClassified) }}
                 </v-list-item-title>
               </v-list-item>
               <v-list-item>
                 <v-list-item-title @click="addGHSHealthHazardAsHyphen">
-                  ハイフンに戻す
+                  {{ $t(m.returnToHyphen) }}
                 </v-list-item-title>
               </v-list-item>
-              <v-subheader class="text-right"
-                >環境に対する有害性
+              <v-subheader class="text-right">
+                {{ $t(m.environmentalHazard) }}
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
                 <v-list-item-title
                   @click="addGHSEnvironmentalHazardAsNonClassified"
                 >
-                  区分外にする
+                  {{ $t(m.nonClassified) }}
                 </v-list-item-title>
               </v-list-item>
               <v-list-item>
                 <v-list-item-title @click="addGHSEnvironmentalHazardAsHyphen">
-                  ハイフンに戻す
+                  {{ $t(m.returnToHyphen) }}
                 </v-list-item-title>
               </v-list-item>
-              <v-subheader class="text-right"
-                >全ての項目
+              <v-subheader class="text-right">
+                {{ $t(m.allItems) }}
                 <v-divider inset />
               </v-subheader>
               <v-list-item>
                 <v-list-item-title @click="addGHSAsNonClassified">
-                  区分外にする
+                  {{ $t(m.nonClassified) }}
                 </v-list-item-title>
               </v-list-item>
               <v-list-item>
                 <v-list-item-title @click="addGHSAsHyphen">
-                  ハイフンに戻す
+                  {{ $t(m.returnToHyphen) }}
                 </v-list-item-title>
               </v-list-item>
             </v-list-item-group>
@@ -98,18 +98,14 @@
       </template>
       <template #item.itemId="{ item }">
         <div
-          :style="{
-            textDecoration: item.deleted_at ? 'line-through' : 'none',
-          }"
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{ parseSection2Item(item) }}
         </div>
       </template>
       <template #item.categoryId="{ item }">
         <div
-          :style="{
-            textDecoration: item.deleted_at ? 'line-through' : 'none',
-          }"
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
         >
           {{ parseSection2Category(item) }}
         </div>
@@ -182,7 +178,8 @@
               width="100%"
               @click="openAddSection2Modal"
             >
-              <v-icon> mdi-plus </v-icon>成分情報を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addComponentInfo) }}
             </v-btn>
           </td>
         </tr>
@@ -195,15 +192,21 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ parseSection2Item(sdsSection2List[section2Index]) }}を削除しますか
+          {{
+            $t(sharedMessages.subjectDeleteConfirmation, {
+              subject: parseSection2Item(sdsSection2List[section2Index]),
+            })
+          }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
-          <p>削除するデータ</p>
-          項目:{{ parseSection2Item(sdsSection2List[section2Index]) }}
+          {{ $t(sharedMessages.deleteWarning) }}<br />
+          <p>{{ $t(sharedMessages.dataToDelete) }}</p>
+          {{ $t(m.item) }}:{{
+            parseSection2Item(sdsSection2List[section2Index])
+          }}
           <br />
         </v-card-text>
 
@@ -216,11 +219,11 @@
               closeDeleteSection2Modal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer />
           <v-btn color="cancel" text @click="closeDeleteSection2Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -232,23 +235,24 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{
-            parseSection2Item(sdsSection2List[section2Index])
-          }}の削除フラグを取り消しますか
+          {{ parseSection2Item(sdsSection2List[section2Index])
+          }}{{ $t(m.cancelDeleteFlag) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを取り消す」をクリックすると、データの削除フラグが取り消されます。<br />
-          <p>削除フラグを取り消しするデータ</p>
-          項目:{{ parseSection2Item(sdsSection2List[section2Index]) }}
+          {{ $t(m.cancelDeleteFlagWarning) }}<br />
+          <p>{{ $t(m.dataToCancelDeleteFlag) }}</p>
+          {{ $t(m.item) }}:{{
+            parseSection2Item(sdsSection2List[section2Index])
+          }}
           <br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueSection2Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer />
           <v-btn
@@ -259,7 +263,7 @@
               closeRescueSection2Modal();
             "
           >
-            削除フラグを取り消す
+            {{ $t(m.cancelDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -271,7 +275,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          編集を行なってください
+          {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -294,7 +298,7 @@
               clearForm();
             "
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer />
           <v-btn
@@ -307,7 +311,7 @@
               closeEditSection2Modal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.update) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -319,7 +323,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          危険有害性の要約情報の追加
+          {{ $t(sharedMessages.addSummaryInfo) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -344,7 +348,7 @@
               clearForm();
             "
           >
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer />
           <v-btn
@@ -358,7 +362,7 @@
               clearForm();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -367,9 +371,9 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
-import { onMounted, PropType, ref, reactive, onUpdated } from 'vue';
-
+import { now } from '@/utils/datetime';
+import { onMounted, PropType, ref, reactive, onUpdated, computed } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 import { SdsSection2, SdsSection2Hazard } from '@/interfaces/model/general/sds';
 import { NewSdsSection2 } from '@/lib/constructor/model/general/sds';
 import {
@@ -379,6 +383,30 @@ import {
 } from '@/lib/enum';
 import SdsSection2Form from '@/views/dashboard/sdsDrawer/forms/SdsSection2Form.vue';
 import { VForm } from 'vuetify/lib/components';
+import { readUserLocale } from '@/store/main/getters';
+import { store } from '@/store/index';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const locale = computed(() => readUserLocale(store));
+const textProperty = locale.value === 'ja-JP' ? 'text' : 'textEn';
+
+const m = defineMessages({
+  bulkEditMenu: '一括編集メニュー',
+  physicochemicalHazard: '物理化学的危険性',
+  nonClassified: '区分外にする',
+  returnToHyphen: 'ハイフンに戻す',
+  healthHazard: '健康に対する有害性',
+  environmentalHazard: '環境に対する有害性',
+  allItems: '全ての項目',
+  item: '項目',
+  toxicity: '毒性',
+  cancelDeleteFlag: 'の削除フラグを取り消しますか',
+  cancelDeleteFlagWarning:
+    '「削除フラグを取り消す」をクリックすると、データの削除フラグが取り消されます。',
+  dataToCancelDeleteFlag: '削除フラグを取り消しするデータ',
+});
 
 const props = defineProps({
   sdsSection2List: {
@@ -399,9 +427,9 @@ const emits = defineEmits<{
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
 const headerSection2 = [
-  { text: '項目', value: 'itemId', sortable: false },
-  { text: '区分', value: 'categoryId', sortable: false },
-  { text: '毒性', value: 'hazardId', sortable: false },
+  { text: $t(m.item), value: 'itemId', sortable: false },
+  { text: $t(sharedMessages.category), value: 'categoryId', sortable: false },
+  { text: $t(m.toxicity), value: 'hazardId', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -443,15 +471,15 @@ const addSection2 = (): void => {
 };
 
 const parseSection2Item = (section2: SdsSection2): string => {
-  return Section2GHSItemId.fromId(section2.item_id).text;
+  return Section2GHSItemId.fromId(section2.item_id)[textProperty];
 };
 
 const parseSection2Category = (section2: SdsSection2): string => {
-  return Section2GHSCategoryId.fromId(section2.category_id).text;
+  return Section2GHSCategoryId.fromId(section2.category_id)[textProperty];
 };
 
 const parseSection2Hazard = (hazard: SdsSection2Hazard): string => {
-  return Section2GHSHazardId.fromId(hazard.hazard_id).text;
+  return Section2GHSHazardId.fromId(hazard.hazard_id)[textProperty];
 };
 
 const openAddSection2Modal = (): void => {
@@ -520,7 +548,7 @@ const rescueSection2 = (): void => {
 
 const deleteSection2 = (): void => {
   const data = props.sdsSection2List;
-  data[section2Index.value].deleted_at = DateTime.now().toISO();
+  data[section2Index.value].deleted_at = now().toISO();
 
   emits('update:sdsSection2List', structuredClone(data));
 };
@@ -536,7 +564,7 @@ const addGHSAsHyphen = (): void => {
   for (const section2 of data) {
     section2.category_id = Section2GHSCategoryId.DEFAULT.value;
     for (const hazard of section2.sds_section2_hazard_list) {
-      hazard.deleted_at = DateTime.now().toISO();
+      hazard.deleted_at = now().toISO();
     }
   }
 
@@ -548,7 +576,7 @@ const addGHSAsNonClassified = (): void => {
   for (const section2 of data) {
     section2.category_id = Section2GHSCategoryId.NOT_CATEGORIZABLE.value;
     for (const hazard of section2.sds_section2_hazard_list) {
-      hazard.deleted_at = DateTime.now().toISO();
+      hazard.deleted_at = now().toISO();
     }
   }
 

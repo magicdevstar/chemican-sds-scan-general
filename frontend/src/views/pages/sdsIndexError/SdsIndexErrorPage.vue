@@ -27,7 +27,7 @@
                 fetchCompanySdsesCountWithCondition()
             "
           >
-            検索する
+            {{ $t(sharedMessages.search) }}
           </v-btn>
           <v-btn
             class="ml-5 custom-form-item primary--text"
@@ -41,7 +41,7 @@
                 fetchCompanySdsesCountWithCondition()
             "
           >
-            リセット
+            {{ $t(m.reset) }}
           </v-btn>
           <v-spacer></v-spacer>
         </div>
@@ -118,7 +118,7 @@
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions, statusList } from '@/lib/formItem';
+import { getPdfDisplayOptions, getStatusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
@@ -128,7 +128,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchUpdateReconfirmationSds,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
+import { readCompany, readCompanyId } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
@@ -139,6 +139,17 @@ import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+const pdfDisplayOptions = getPdfDisplayOptions();
+const statusList = getStatusList();
+
+const m = defineMessages({
+  reset: 'リセット',
+});
 
 const DefaultReconfirmationSds: ReconfirmationSds = {
   comment: '',
@@ -199,7 +210,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        '編集中の作業は保存されませんが、よろしいですか？'
+        $t(sharedMessages.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -308,7 +319,7 @@ export default defineComponent({
 
     const fetchPdfData = async (fileUuid: string): Promise<void> => {
       const res = await dispatchGetCompanySdsPdf(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         fileUuid: fileUuid,
       });
       if (res) {
@@ -358,7 +369,7 @@ export default defineComponent({
     const fetchCompanySds = async (sdsId: string): Promise<void> => {
       const res = await dispatchGetCompanySds(store, {
         sdsId: sdsId,
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
       });
 
       if (res) {
@@ -719,7 +730,7 @@ export default defineComponent({
       reconfirmationSds.value.splice(0);
 
       const res = await dispatchGetCompanySdses(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         data: {
           limit: limit.value,
           page: page.value - 1,
@@ -765,7 +776,7 @@ export default defineComponent({
       isLoadingSdses.value = true;
 
       const res = await dispatchGetCompanySdsesCount(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
           status_id_list: [
@@ -783,7 +794,7 @@ export default defineComponent({
 
     const fetchCompanySdsesCount = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
         },
@@ -803,7 +814,7 @@ export default defineComponent({
       departments: Department[]
     ): Promise<void> => {
       await dispatchUpdateReconfirmationSds(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         sdsId: data.uuid,
         form: {
           department_id_list: departments.map((v) => v.uuid),
@@ -822,7 +833,7 @@ export default defineComponent({
 
     const deleteCompanySds = async (uuidList: Array<string>): Promise<void> => {
       const res = await dispatchDeleteCompanySdses(store, {
-        companyId: store.state.main.company.uuid,
+        companyId: readCompanyId(store),
         data: {
           sds_uuid_list: uuidList,
         },
@@ -846,7 +857,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
+        event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
@@ -896,6 +907,8 @@ export default defineComponent({
       doUpdateCompanySds,
       activeSds,
       companyDepartments,
+      sharedMessages,
+      m,
     };
   },
 });

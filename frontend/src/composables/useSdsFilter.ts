@@ -1,9 +1,12 @@
 import { User } from '@/interfaces/vuex/user';
 import { computed, ref, onMounted, Ref } from 'vue';
 import { StatusId } from '@/lib/enum';
-import { useTagComposable } from '@/composables/useTag';
+import { type useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.tc.bind(i18n);
 
 const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
 
@@ -14,6 +17,8 @@ export type SdsesFilterParams = {
   departmentUuids: string[];
   sdsName: string;
   productName: string;
+  manufacturerName: string;
+  productCode: string;
   revisedAtStartDate: string;
   revisedAtEndDate: string;
   createdAtStartDate: string;
@@ -25,6 +30,7 @@ export type SdsesFilterParamsKeys = keyof SdsesFilterParams;
 export type SdsesFilterParamsValue =
   | string
   | number
+  | boolean
   | string[]
   | number[]
   | undefined;
@@ -36,6 +42,8 @@ const defaultValue: SdsesFilterParams = {
   departmentUuids: [], // Add a filter for the department
   sdsName: '',
   productName: '',
+  manufacturerName: '',
+  productCode: '',
   revisedAtStartDate: '',
   revisedAtEndDate: '',
   createdAtStartDate: '',
@@ -50,6 +58,8 @@ export const convertFilterParamsToRequest = (
 ): SdsFiltersAndIncludes => ({
   sds_name: filterParams.sdsName,
   product_name: filterParams.productName,
+  manufacturer_name: filterParams.manufacturerName,
+  product_code: filterParams.productCode,
   revised_at_start_date: filterParams.revisedAtStartDate,
   revised_at_end_date: filterParams.revisedAtEndDate,
   created_at_start_date: filterParams.createdAtStartDate,
@@ -67,7 +77,7 @@ export const convertFilterParamsToRequest = (
   is_latest_only: filterParams.isLatestOnly || false,
   //以下固定値
   has_product: true,
-  has_section1: false,
+  has_section1: true,
   has_section2: false,
   has_section3: true,
   has_section8: false,
@@ -144,6 +154,7 @@ export const useSdsFilter = (
       new Set(
         selectableStatusList.map((status) => ({
           value: status.groupId,
+          title: $t(status.messageId),
           state: StatusId.getStatusFromStatusId(status.value),
         }))
       )
@@ -158,6 +169,8 @@ export const useSdsFilter = (
         currentFilterParams.value.departmentUuids.length > 0 ||
         currentFilterParams.value.sdsName ||
         currentFilterParams.value.productName ||
+        currentFilterParams.value.manufacturerName ||
+        currentFilterParams.value.productCode ||
         currentFilterParams.value.revisedAtStartDate ||
         currentFilterParams.value.revisedAtEndDate ||
         currentFilterParams.value.createdAtStartDate ||

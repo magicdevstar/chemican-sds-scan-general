@@ -20,7 +20,7 @@
       <v-col cols="12" md="6" lg="4" xl="3">
         <v-row>
           <BaseButtonSubmit
-            text="更新する"
+            :text="$t(sharedMessages.update)"
             :disabled="!isValidForm"
             :is-loading="isLoading"
             @click="updateCurrentUser"
@@ -28,13 +28,17 @@
         </v-row>
       </v-col>
     </div>
+
+    <div class="d-flex flex-column">
+      <TwoFactorSettings />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { store } from '@/store/index';
-import { readCompany, readDepartments } from '@/store/main/getters';
+import { readCompanyId, readDepartments } from '@/store/main/getters';
 import {
   dispatchGetCompanyDepartments,
   dispatchGetCurrentUser,
@@ -42,6 +46,8 @@ import {
 import UserProfileEditForm from '@/views/pages/user/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { useUserComposable } from '@/composables/useUser';
+import sharedMessages from '@/lib/shared-messages';
+import TwoFactorSettings from '@/views/components/views/twoFactorAuth/TwoFactorSettings.vue';
 
 const isValidForm = ref(false);
 const selectableDepartments = computed(() => readDepartments(store));
@@ -50,7 +56,7 @@ const { isLoading, user, updateCurrentUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
   await dispatchGetCurrentUser(store);
   await dispatchGetCompanyDepartments(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
 });
 </script>

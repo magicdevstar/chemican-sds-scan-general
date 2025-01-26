@@ -27,6 +27,7 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
+  UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
   GetCompanySdsesAsExcelRequestQuery,
@@ -53,6 +54,8 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios, { CancelTokenSource } from 'axios';
+import store from '@/store';
+import { readUserLocale } from '@/store/main/getters';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -63,6 +66,17 @@ function authHeaders(token: string) {
     },
   };
 }
+
+axios.interceptors.request.use(
+  async (config) => {
+    const locale = readUserLocale(store);
+    config.headers['locale'] = locale;
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export const generalApi = {
   async inquiry(data: InquiryRequestBody) {
@@ -89,6 +103,12 @@ export const generalApi = {
       `${apiUrl}/api/v1/companies/${companyId}`,
       authHeaders(token)
     );
+  },
+  async login2FaVerify(idToken: string, tfaToken: string) {
+    return axios.post(`${apiUrl}/api/v1/login/2fa-verify`, {
+      id_token: idToken,
+      tfa_token: tfaToken,
+    });
   },
   async updateCompany(
     token: string,
@@ -160,6 +180,18 @@ export const generalApi = {
     );
   },
 
+  async resetCompanyUserPassword(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/reset-password`,
+      null,
+      authHeaders(token)
+    );
+  },
+
   async getMe(token: string) {
     return axios.get<UserShowResponse>(
       `${apiUrl}/api/v1/users/me`,
@@ -172,6 +204,9 @@ export const generalApi = {
       data,
       authHeaders(token)
     );
+  },
+  async updateMe2Fa(token: string, data: UpdateMe2FaRequestBody) {
+    return axios.put(`${apiUrl}/api/v1/users/me`, data, authHeaders(token));
   },
   async passwordRecovery(email: string) {
     return axios.post(`${apiUrl}/api/v1/password-recovery/${email}`);
@@ -283,6 +318,7 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+
   async getCompanySdsAttachmentPdf(
     token: string,
     companyId: string,
@@ -294,6 +330,7 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  
   async getCompanySdsesExport(
     token: string,
     companyId: string,
@@ -301,6 +338,39 @@ export const generalApi = {
   ) {
     const query = qs.stringify(data, { indices: false });
 
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
+      authHeaders(token)
+    );
+  },
+  
+  async getCompanySdsesExport(
+    token: string,
+    companyId: string,
+    data: GetCompanySdsesAsExcelRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyExportOperations(token: string, companyId: string) {
+    return axios.get<any>( // TODO: types
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
+      authHeaders(token)
+    );
+  },
+
+  async exportCompanySdses(
+    token: string,
+    companyId: string,
+    data: GetCompanySdsesAsExcelRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
       authHeaders(token)
@@ -645,16 +715,21 @@ export const generalApi = {
     );
   },
 
-  async deleteCompanyTag(token: string, id: number) {
+  async deleteCompanyTag(token: string, id: number, companyId: string) {
     return axios.delete(
-      `${apiUrl}/api/v1/companies/tags/${id}`,
+      `${apiUrl}/api/v1/companies/${companyId}/tags/${id}`,
       authHeaders(token)
     );
   },
 
-  async updateCompanyTag(token: string, data: CompanyTagUpdateRequestBody) {
+  async updateCompanyTag(
+    token: string,
+    id: number,
+    companyId: string,
+    data: CompanyTagUpdateRequestBody
+  ) {
     return axios.put<CompanyTagUpdateRequestBody>(
-      `${apiUrl}/api/v1/companies/tags/${data.id}`,
+      `${apiUrl}/api/v1/companies/${companyId}/tags/${id}`,
       data,
       authHeaders(token)
     );

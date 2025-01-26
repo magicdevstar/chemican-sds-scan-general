@@ -3,9 +3,13 @@
     <v-expansion-panels v-model="expanded" readonly multiple flat>
       <v-expansion-panel>
         <v-expansion-panel-header>
-          <span class="font-weight-bold"
-            >{{ products[productIndex]?.name }}の物理的及び化学的性質</span
-          >
+          <span class="font-weight-bold">
+            {{
+              $t(m.physicalChemicalProperties, {
+                name: products[productIndex]?.name,
+              })
+            }}
+          </span>
         </v-expansion-panel-header>
         <v-divider></v-divider>
         <v-expansion-panel-content class="pt-3 primary-bg">
@@ -15,7 +19,7 @@
               :items="section9"
               :items-per-page="section9.length"
               hide-default-footer
-              no-data-text="データが登録されていません"
+              :no-data-text="$t(sharedMessages.noDataText)"
               data-cy="sds_table_section3_admin_section9_data-table"
             >
               <template #item.condition="{ item }">
@@ -104,7 +108,8 @@
                       width="100%"
                       @click="openAddSection9Modal"
                     >
-                      <v-icon> mdi-plus </v-icon>物理的・化学的性質を追加
+                      <v-icon> mdi-plus </v-icon
+                      >{{ $t(sharedMessages.addPhysicalChemicalProperties) }}
                     </v-btn>
                   </td>
                 </tr>
@@ -117,13 +122,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteSection9" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -135,11 +140,11 @@
               closeDeleteSection9Modal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteSection9Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -147,18 +152,18 @@
     <v-dialog v-if="isEditing" v-model="modalRescueSection9" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータの削除フラグを外しますか
+          {{ $t(sharedMessages.removeDeleteFlagTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueSection9Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -169,7 +174,7 @@
               closeRescueSection9Modal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlagTitle) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -177,7 +182,7 @@
     <v-dialog v-if="isEditing" v-model="modalAddSection9">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          追加する第9章のデータを入力してください
+          {{ $t(m.enterNewData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -194,7 +199,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddSection9Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -207,7 +212,7 @@
               closeAddSection9Modal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -215,7 +220,7 @@
     <v-dialog v-if="isEditing" v-model="modalEditSection9">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第9章のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -232,7 +237,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditSection9Modal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -244,7 +249,7 @@
               closeEditSection9Modal();
             "
           >
-            変更する
+            {{ $t(sharedMessages.change) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -253,12 +258,25 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { PropType, reactive, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { SdsProduct, SdsSection9 } from '@/interfaces/model/general/sds';
 import { NewSdsSection9 } from '@/lib/constructor/model/general/sds';
 import SdsSection9Form from '@/views/dashboard/sdsDrawer/forms/SdsSection9Form.vue';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  physicalChemicalProperties: '{name}の物理的及び化学的性質',
+  enterNewData: '追加する第9章のデータを入力してください',
+  condition: '外観',
+  physicalCondition: '物理的状態',
+  form: '形状・性状',
+});
 
 const props = defineProps({
   isEditing: {
@@ -281,9 +299,13 @@ const props = defineProps({
 });
 
 const headerSection9 = [
-  { text: '外観', value: 'condition', sortable: false },
-  { text: '物理的状態', value: 'physicalCondition', sortable: false },
-  { text: '形状・性状', value: 'form', sortable: false },
+  { text: $t(m.condition), value: 'condition', sortable: false },
+  {
+    text: $t(m.physicalCondition),
+    value: 'physicalCondition',
+    sortable: false,
+  },
+  { text: $t(m.form), value: 'form', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -379,7 +401,7 @@ const editSection9 = () => {
 
 const deleteSection9 = (): void => {
   const data = props.section9;
-  data[section9Index.value].deleted_at = DateTime.utc().toString();
+  data[section9Index.value].deleted_at = now().toString();
 
   emits('update:section9', data);
 };

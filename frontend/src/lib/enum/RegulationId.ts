@@ -595,6 +595,15 @@ export class RegulationId {
     100020000
   );
 
+  static readonly REGULATION1_LAW_ISHL_0043 = new RegulationId(
+    200020043,
+    '石綿障害予防規則;Ordinance on Prevention of Health Impairment due to Asbestos',
+    '石綿障害予防規則',
+    'Ordinance on Prevention of Health Impairment due to Asbestos',
+    '石綿障害予防規則',
+    100020000
+  );
+
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 =
     new RegulationId(
       200030000,
@@ -855,13 +864,30 @@ export class RegulationId {
   static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0001 =
     new RegulationId(
       200050001,
-      '輸出貿易管理令別表第二 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
-      '輸出貿易管理令別表第二 輸出の承認',
+      '輸出貿易管理令別表第2 輸出の承認 ; Export Trade Control Appended Table 2 (Export Approval)',
+      '輸出貿易管理令別表第2 輸出の承認',
       'Export Trade Control Appended Table 2 (Export Approval)',
-      '輸出貿易管理令別表第二 輸出の承認',
+      '輸出貿易管理令別表第2 輸出の承認',
       100050000
     );
-
+  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0002 =
+    new RegulationId(
+      200050002,
+      '輸出貿易管理令別表第1の1から15の項 リスト規制 ; Paragraphs 1-15 of Appended Table 1 of the Export Trade Control Order List Regulations',
+      '輸出貿易管理令別表第1の1から15の項 リスト規制',
+      'Paragraphs 1-15 of Appended Table 1 of the Export Trade Control Order List Regulations',
+      '輸出貿易管理令別表第1の1から15の項 リスト規制',
+      LawId.LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT.value
+    );
+  static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0003 =
+    new RegulationId(
+      200050003,
+      '輸出貿易管理令;Export Trade Control Order',
+      '輸出貿易管理令',
+      'Export Trade Control Order',
+      '輸出貿易管理令',
+      LawId.LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT.value
+    );
   static readonly REGULATION1_LAW_ACT_ON_THE_PROTECTION_OF_THE_OZONE_LAYER_0000 =
     new RegulationId(
       200060000,
@@ -1428,7 +1454,14 @@ export class RegulationId {
     'エポキシ樹脂の硬化剤による健康障害防止',
     100250000
   );
-
+  static readonly REGULATION1_LAW_PMD_ACT_0000 = new RegulationId(
+    200300000,
+    '日本薬局方;Japanese Pharmaceutical Codex',
+    '日本薬局方',
+    'Japanese Pharmaceutical Codex',
+    '日本薬局方',
+    LawId.LAW_PMD_ACT.value
+  );
   static readonly REGULATION2_LAW_ISHL_0000 = new RegulationId(
     300020000,
     '発火性 ; Ignitable',
@@ -1589,6 +1622,30 @@ export class RegulationId {
     '引火性液体',
     100040000
   );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0006 = new RegulationId(
+    300040006,
+    '可燃性液体類 ; Flammable liquids',
+    '可燃性液体類',
+    'Flammable liquids',
+    '可燃性液体類',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0007 = new RegulationId(
+    300040007,
+    '可燃性固体類 ; Flammable solids',
+    '可燃性固体類',
+    'Flammable solids',
+    '可燃性固体類',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
+  static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0008 = new RegulationId(
+    300040008,
+    '合成樹脂類 ; Synthetic resins',
+    '合成樹脂類',
+    'Synthetic resins',
+    '合成樹脂類',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
     300040000,
     '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
@@ -1687,10 +1744,10 @@ export class RegulationId {
   );
   static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0010 = new RegulationId(
     400040010,
-    '引火性個体 ; Inflammable Solids',
-    '引火性個体',
+    '引火性固体 ; Inflammable Solids',
+    '引火性固体',
     'Inflammable Solids',
-    '引火性個体',
+    '引火性固体',
     100040000
   );
   static readonly REGULATION4_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(

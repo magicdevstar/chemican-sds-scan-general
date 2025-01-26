@@ -1,5 +1,6 @@
 import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
+import { getPreferredLocale } from '@/lib/locales';
 import { actionsMain } from './actionsMain';
 import { getters } from './getters';
 import { mutations } from './mutations';
@@ -8,14 +9,13 @@ import { MainState } from './state';
 const defaultState: MainState = {
   isLoggedIn: null,
   token: '',
-  logInError: false,
   company: { ...initialCompanyState },
   departments: [],
   userProfile: { ...NewUser },
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,
   notifications: [],
-  locale: 'ja', // 一旦ベタ書き
+  locale: getPreferredLocale(),
 };
 
 export const mainModule = {

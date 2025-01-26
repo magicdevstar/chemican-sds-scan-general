@@ -1,12 +1,17 @@
 <template>
   <div class="py-2">
     <div class="d-flex flex-column justify-content-start">
-      <span class="mr-2 mb-1 body-2">現在の検索条件 :</span>
+      <span class="mr-2 mb-1 body-2"
+        >{{ $t(sharedMessages.currentSearchCriteria) }} :</span
+      >
       <div class="d-flex align-center justify-content-start">
         <div>
           <div
             v-if="
-              currentFilterParams.sdsName || currentFilterParams.productName
+              currentFilterParams.sdsName ||
+              currentFilterParams.productName ||
+              currentFilterParams.manufacturerName ||
+              currentFilterParams.productCode
             "
             class="d-flex align-center justify-content-start mb-1"
           >
@@ -17,7 +22,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('sdsName')"
             >
-              SDS名:
+              {{ $t(sharedMessages.sdsName) }}:
               {{ currentFilterParams.sdsName }}
             </v-chip>
             <v-chip
@@ -27,8 +32,28 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('productName')"
             >
-              製品名:
+              {{ $t(sharedMessages.productName) }}:
               {{ currentFilterParams.productName }}
+            </v-chip>
+            <v-chip
+              v-if="currentFilterParams.manufacturerName"
+              close
+              small
+              class="mr-2"
+              @click:close="handleDeleteFilterParam('manufacturerName')"
+            >
+              {{ $t(sharedMessages.manufacturers) }}:
+              {{ currentFilterParams.manufacturerName }}
+            </v-chip>
+            <v-chip
+              v-if="currentFilterParams.productCode"
+              close
+              small
+              class="mr-2"
+              @click:close="handleDeleteFilterParam('productCode')"
+            >
+              {{ $t(sharedMessages.productCode) }}:
+              {{ currentFilterParams.productCode }}
             </v-chip>
           </div>
           <div
@@ -38,7 +63,9 @@
             "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="mr-2 mb-1 body-2">SDS改訂日 :</span>
+            <span class="mr-2 mb-1 body-2"
+              >{{ $t(sharedMessages.sdsRevisedAt) }} :</span
+            >
             <v-chip
               v-if="currentFilterParams.revisedAtStartDate"
               close
@@ -46,7 +73,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('revisedAtStartDate')"
             >
-              開始:
+              {{ $t(sharedMessages.from) }}:
               {{ currentFilterParams.revisedAtStartDate }}
             </v-chip>
             <v-chip
@@ -56,7 +83,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('revisedAtEndDate')"
             >
-              終了:
+              {{ $t(sharedMessages.until) }}:
               {{ currentFilterParams.revisedAtEndDate }}
             </v-chip>
           </div>
@@ -67,7 +94,9 @@
             "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="mr-2 mb-1 body-2">PDFアップロード日 :</span>
+            <span class="mr-2 mb-1 body-2"
+              >{{ $t(sharedMessages.pdfUploadDate) }} :</span
+            >
             <v-chip
               v-if="currentFilterParams.createdAtStartDate"
               close
@@ -75,7 +104,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('createdAtStartDate')"
             >
-              開始:
+              {{ $t(sharedMessages.from) }}:
               {{ currentFilterParams.createdAtStartDate }}
             </v-chip>
             <v-chip
@@ -85,7 +114,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('createdAtEndDate')"
             >
-              終了:
+              {{ $t(sharedMessages.until) }}:
               {{ currentFilterParams.createdAtEndDate }}
             </v-chip>
           </div>
@@ -93,25 +122,27 @@
             v-if="currentFilterParams.statusGroupId.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">ステータス : </span>&nbsp;&nbsp;
-            <v-chip
-              v-for="(statusId, index) in currentFilterParams.statusGroupId"
-              :key="`status-${index}`"
-              close
-              small
-              class="mr-2"
-              @click:close="
+            <span class="body-2">{{ $t(sharedMessages.status) }} : </span
+            >&nbsp;&nbsp;
+            <StateChip
+              v-for="statusId in currentFilterParams.statusGroupId"
+              :key="statusId"
+              :value="
+                props.status.find((state) => state.value === statusId)?.value ||
+                statusId
+              "
+              :class="`${statusChipClass(statusId)} mr-2`"
+              @closeEvent="
                 handleDeleteFilterFromArrayParam('statusGroupId', statusId)
               "
-            >
-              {{ statusId }}
-            </v-chip>
+            />
           </div>
           <div
             v-if="currentFilterParams.uploadUsers.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">アップロードユーザー : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.uploadUser) }} : </span
+            >&nbsp;&nbsp;
             <v-chip
               v-for="(userId, index) in currentFilterParams.uploadUsers"
               :key="`user-${index}`"
@@ -126,26 +157,30 @@
             </v-chip>
           </div>
           <div
-            v-if="currentFilterParams.tagIds.length"
+            v-if="
+              currentFilterParams.tagIds.length &&
+              props.tags.some((tag) =>
+                currentFilterParams.tagIds.includes(tag.id)
+              )
+            "
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">タグ : </span>&nbsp;&nbsp;
-            <v-chip
+            <span class="body-2">{{ $t(sharedMessages.tag) }} : </span
+            >&nbsp;&nbsp;
+            <TagChip
               v-for="tagId in currentFilterParams.tagIds"
               :key="tagId"
-              close
-              small
-              class="mr-2"
-              @click:close="handleDeleteFilterFromArrayParam('tagIds', tagId)"
-            >
-              {{ getTagName(tagId) }}
-            </v-chip>
+              :tag="tags.find((tag) => tag.id === tagId) || props.tags[0]"
+              add-class="mr-2"
+              @closeEvent="handleDeleteFilterFromArrayParam('tagIds', tagId)"
+            />
           </div>
           <div
             v-if="currentFilterParams.departmentUuids.length"
             class="d-flex align-center justify-content-start mb-1"
           >
-            <span class="body-2">部署 : </span>&nbsp;&nbsp;
+            <span class="body-2">{{ $t(sharedMessages.department) }} : </span
+            >&nbsp;&nbsp;
             <v-chip
               v-for="departmentUuid in currentFilterParams.departmentUuids"
               :key="departmentUuid"
@@ -172,7 +207,7 @@
               class="mr-2"
               @click:close="handleDeleteFilterParam('isLatestOnly')"
             >
-              同一判定された商品のSDSは最新版のみ表示する
+              {{ $t(sharedMessages.latestOnly) }}
             </v-chip>
           </div>
         </div>
@@ -180,7 +215,7 @@
         <v-spacer></v-spacer>
 
         <v-btn text class="text-decoration-underline" @click="resetFilters">
-          フィルターをクリアする
+          {{ $t(sharedMessages.clearFilters) }}
         </v-btn>
       </div>
     </div>
@@ -188,18 +223,24 @@
 </template>
 
 <script lang="ts" setup>
+import StateChip from '@/components/StateChip.vue';
+import TagChip from '@/components/TagChip.vue';
 import {
   SdsesFilterParams,
   SdsesFilterParamsKeys,
   SdsesFilterParamsValue,
+  UseSdsFilter,
 } from '@/composables/useSdsFilter';
 import { Department } from '@/interfaces/model/general/department';
-import { TagResponse } from '@/interfaces/model/general/tag';
+import { Tag } from '@/interfaces/model/general/tag';
 import { User } from '@/interfaces/vuex/user';
+import sharedMessages from '@/lib/shared-messages';
+import { UnwrapRef } from 'vue';
 
 const props = defineProps<{
   uploadUsers: User[];
-  tags: TagResponse[];
+  tags: Tag[];
+  status: UnwrapRef<UseSdsFilter['statusOptions']>;
   departments: Department[];
   currentFilterParams: SdsesFilterParams;
   resetFilters;
@@ -240,8 +281,10 @@ const getUserName = (userId: string): string => {
   return `${user.last_name || 'Unknown'} ${user.first_name || ''}`;
 };
 
-const getTagName = (tagId: number) =>
-  props.tags.find((tag) => tag.id === tagId)?.name ?? '';
+const statusChipClass = (stateValue: string): string => {
+  const state = props.status.find((state) => state.value === stateValue);
+  return state ? `${state.state} mr-2` : 'mr-2';
+};
 
 const getDepartmentName = (departmentUuid: string) =>
   props.departments.find((department) => department.uuid === departmentUuid)

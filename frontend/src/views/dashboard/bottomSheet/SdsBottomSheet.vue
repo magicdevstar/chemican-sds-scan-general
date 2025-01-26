@@ -12,36 +12,35 @@
           "
           @click="isBulkUpdateDialogVisible = true"
         >
-          一括編集
+          {{ $t(sharedMessages.bulkEdit) }}
         </v-btn>
 
         <div class="sds-selected-bottom-sheet-message text-button">
           <div v-if="isSelectedWholeSdses">
-            SDS一覧内の{{ total }}件のすべてが選択されています。
+            {{ $t(m.selectedAllSdsInList, { total }) }}
             <v-btn
               depressed
               color="#D9F2EA"
               class="primary--text"
               @click="resetSelectedSdses"
             >
-              選択をクリア
+              {{ $t(m.clearSelection) }}
             </v-btn>
           </div>
           <div v-else-if="isSelectedAllSdses">
-            このページ内のSDS<b>{{ selectedSdses.length }}</b
-            >件のすべてが選択されています。
+            {{ $t(m.selectedAllSdsOnPage, { count: selectedSdses.length }) }}
             <v-btn
               depressed
               color="#D9F2EA"
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              一覧のSDS
-              <b>{{ total }}</b>
-              件をすべて選択
+              {{ $t(m.selectAllSdsInList, { total }) }}
             </v-btn>
           </div>
-          <div v-else>{{ selectedSdses.length }}件選択中</div>
+          <div v-else>
+            {{ $t(m.selectedCount, { count: selectedSdses.length }) }}
+          </div>
         </div>
       </div>
       <div>
@@ -50,7 +49,7 @@
           elevation="0"
           class="ml-3"
           @click="download"
-          >CSVダウンロード</v-btn
+          >{{ $t(sharedMessages.csvDownload) }}</v-btn
         >
 
         <v-btn
@@ -61,7 +60,7 @@
           :disabled="isLoadingDelete || !hasPermission(P.SDS_DELETE)"
           @click="isDeleteDialogVisible = true"
         >
-          ファイル削除
+          {{ $t(m.fileDelete) }}
         </v-btn>
       </div>
     </BaseBottomSheet>
@@ -87,6 +86,18 @@ import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company'
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
+  clearSelection: '選択をクリア',
+  selectedAllSdsOnPage:
+    'このページ内のSDS{count}件のすべてが選択されています。',
+  selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
+  selectedCount: '{count}件選択中',
+  fileDelete: 'ファイル削除',
+});
 
 defineProps({
   total: {

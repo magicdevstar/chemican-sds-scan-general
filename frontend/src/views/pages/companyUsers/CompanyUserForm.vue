@@ -9,7 +9,7 @@
       v-model="localUserForm.email"
       :rules="[required]"
       name="email"
-      label="メールアドレス"
+      :label="$t(sharedMessages.email)"
       type="text"
       outlined
       dense
@@ -22,7 +22,7 @@
         <v-text-field
           v-model="localUserForm.lastName"
           :rules="[required, hasNoComma]"
-          label="姓"
+          :label="$t(sharedMessages.lastName)"
           name="lastName"
           type="text"
           outlined
@@ -33,7 +33,7 @@
         <v-text-field
           v-model="localUserForm.firstName"
           :rules="[required, hasNoComma]"
-          label="名"
+          :label="$t(sharedMessages.firstName)"
           name="firstName"
           type="text"
           outlined
@@ -44,7 +44,7 @@
         <v-text-field
           v-model="localUserForm.middleName"
           :rules="[hasNoComma]"
-          label="ミドルネーム"
+          :label="$t(sharedMessages.middleName)"
           name="middleName"
           type="text"
           outlined
@@ -56,7 +56,7 @@
     <v-autocomplete
       v-model="localUserForm.departments"
       :items="selectableDepartments"
-      label="部署"
+      :label="$t(sharedMessages.department)"
       dense
       outlined
       item-text="name"
@@ -69,7 +69,7 @@
       v-model="localUserForm.position"
       :rules="[isPositionName]"
       name="position"
-      label="役職"
+      :label="$t(sharedMessages.position)"
       type="text"
       outlined
       dense
@@ -78,7 +78,7 @@
     <v-text-field
       :value="parsePhone(localUserForm.phone, 'JP')"
       name="phone"
-      label="電話番号"
+      :label="$t(sharedMessages.phoneNumber)"
       type="text"
       :rules="[phoneNumber]"
       outlined
@@ -94,16 +94,16 @@
       >
         <template #activator="tooltipActivator">
           <div
+            class="flex-grow-1"
             v-bind="{ ...tooltipActivator.attrs }"
             v-on="{ ...tooltipActivator.on }"
           >
             <v-select
               v-model="localUserForm.roleId"
-              class="role-select"
-              :items="roleList"
+              :items="getRoleList()"
               :rules="[required]"
               name="roleId"
-              label="権限"
+              :label="$t(sharedMessages.role)"
               outlined
               dense
               :disabled="
@@ -114,28 +114,49 @@
           </div>
         </template>
         <div class="text-pre-line">
-          {{ generateInactiveMessage('ユーザー権限管理') }}
+          {{ generateInactiveMessage($t(m.userRoleManagement)) }}
         </div>
       </v-tooltip>
       <v-tooltip top>
         <template #activator="{ on, attrs }">
           <span
-            class="ml-2 mt-2 permission-detail d-flex align-center"
+            class="ml-2 mt-2 permission-detail d-flex align-center flex-shrink-0"
             v-bind="attrs"
             v-on="on"
           >
             <v-icon class="mr-1" color="primary" dark small>
               mdi-information-outline
             </v-icon>
-            選択中の権限詳細を確認
+            {{ $t(m.checkSelectedRoleDetails) }}
           </span>
         </template>
         <div>
           <div v-if="localUserForm.roleId === RoleId.USER_VIEWER.value">
-            <span class="role">{{ RoleId.USER_VIEWER.text }}</span>
+            <span class="role">{{ $t(RoleId.USER_VIEWER.messageId) }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_VIEWER.value
+              ]"
+              :key="permission.feature"
+              class="permission"
+            >
+              <li>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div
+            v-if="
+              localUserForm.roleId === RoleId.USER_DOWNLOADABLE_VIEWER.value
+            "
+          >
+            <span class="role">{{ RoleId.USER_DOWNLOADABLE_VIEWER.text }}</span>
+            <ul
+              v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
+                RoleId.USER_DOWNLOADABLE_VIEWER.value
               ]"
               :key="permission.feature"
               class="permission"
@@ -147,7 +168,7 @@
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_EDITOR.value">
-            <span class="role">{{ RoleId.USER_EDITOR.text }}</span>
+            <span class="role">{{ $t(RoleId.USER_EDITOR.messageId) }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_EDITOR.value
@@ -156,13 +177,15 @@
               class="permission"
             >
               <li>
-                <div class="feature">{{ permission.feature }}</div>
-                <div class="action">{{ permission.actions.join(', ') }}</div>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
               </li>
             </ul>
           </div>
           <div v-if="localUserForm.roleId === RoleId.USER_ADMIN.value">
-            <span class="role">{{ RoleId.USER_ADMIN.text }}</span>
+            <span class="role">{{ $t(RoleId.USER_ADMIN.messageId) }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_ADMIN.value
@@ -171,8 +194,10 @@
               class="permission"
             >
               <li>
-                <div class="feature">{{ permission.feature }}</div>
-                <div class="action">{{ permission.actions.join(', ') }}</div>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
               </li>
             </ul>
           </div>
@@ -187,12 +212,19 @@ import { ref, watch } from 'vue';
 import { CompanyUserFormData } from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import { roleList } from '@/lib/formItem';
+import { getRoleList } from '@/lib/formItem';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  checkSelectedRoleDetails: '選択中の権限詳細を確認',
+  userRoleManagement: 'ユーザー権限管理',
+});
 
 const props = defineProps<{
   isEdit?: boolean;
@@ -246,9 +278,6 @@ defineExpose({
 </script>
 
 <style lang="scss">
-.role-select {
-  max-width: 200px;
-}
 .permission-detail {
   font-size: 14px;
 }

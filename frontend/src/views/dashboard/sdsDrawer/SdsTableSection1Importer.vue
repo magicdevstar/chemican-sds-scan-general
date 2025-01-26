@@ -5,7 +5,7 @@
       :items="importers"
       :items-per-page="importers.length"
       hide-default-footer
-      no-data-text="データが登録されていません"
+      :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section1_admin_section1__importer_data-table"
       class="pa-5"
     >
@@ -96,7 +96,8 @@
               color="primary"
               @click="openAddImporterModal"
             >
-              <v-icon> mdi-plus </v-icon>輸入者・販売者情報を追加
+              <v-icon> mdi-plus </v-icon
+              >{{ $t(sharedMessages.addImporterInfo) }}
             </v-btn>
           </td>
         </tr>
@@ -105,13 +106,13 @@
     <v-dialog v-if="isEditing" v-model="modalDeleteImporter" width="500">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          本当に削除しますか
+          {{ $t(sharedMessages.confirmDelete) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除する」をクリックすると、データに削除フラグが付与されます。<br />
+          {{ $t(sharedMessages.deleteWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -123,11 +124,11 @@
               closeDeleteImporterModal();
             "
           >
-            削除する
+            {{ $t(sharedMessages.delete) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="closeDeleteImporterModal">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -139,18 +140,18 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第1章輸入者・販売者のデータの削除フラグを外しますか
+          {{ $t(m.confirmRescue) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text>
-          「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。<br />
+          {{ $t(sharedMessages.rescueWarning) }}<br />
         </v-card-text>
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeRescueImporterModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -161,7 +162,7 @@
               closeRescueImporterModal();
             "
           >
-            削除フラグを外す
+            {{ $t(sharedMessages.removeDeleteFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -169,7 +170,7 @@
     <v-dialog v-if="modalAddImporter" v-model="modalAddImporter" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第1章輸入者・販売者のデータを追加してください
+          {{ $t(m.addImporterTitle) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -187,7 +188,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeAddImporterModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -200,7 +201,7 @@
               closeAddImporterModal();
             "
           >
-            追加する
+            {{ $t(sharedMessages.add) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -208,7 +209,7 @@
     <v-dialog v-if="modalEditImporter" v-model="modalEditImporter" width="1200">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          第1章製造者のデータを編集してください
+          {{ $t(sharedMessages.editManufacturerData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -226,7 +227,7 @@
 
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditImporterModal()">
-            戻る
+            {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
           <v-btn
@@ -238,7 +239,7 @@
               closeEditImporterModal();
             "
           >
-            更新する
+            {{ $t(sharedMessages.update) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -247,13 +248,23 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { reactive, onMounted, PropType, ref, onUpdated } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
 
 import { NewSdsSection1Importer } from '@/lib/constructor/model/general/sds';
 import { SdsSection1Importer } from '@/interfaces/model/general/sds';
 import SdsSection1ImporterForm from '@/views/dashboard/sdsDrawer/forms/SdsSection1ImporterForm.vue';
 import { VForm } from 'vuetify/lib/components';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  confirmRescue: '第1章輸入者・販売者のデータの削除フラグを外しますか',
+  addImporterTitle: '第1章輸入者・販売者のデータを追加してください',
+});
 
 const props = defineProps({
   isEditing: {
@@ -268,10 +279,14 @@ const props = defineProps({
 });
 
 const headerSection1 = [
-  { text: '名前', value: 'name', sortable: false },
-  { text: '住所', value: 'address', sortable: false },
-  { text: '電話番号', value: 'phone', sortable: false },
-  { text: 'メールアドレス', value: 'email', sortable: false },
+  { text: $t(sharedMessages.name), value: 'name', sortable: false },
+  { text: $t(sharedMessages.address), value: 'address', sortable: false },
+  {
+    text: $t(sharedMessages.contactPhoneNumber),
+    value: 'phone',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.email), value: 'email', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 
@@ -369,7 +384,7 @@ const editImporter = () => {
 
 const deleteImporterData = (): void => {
   const data = structuredClone(props.importers);
-  data[importerIndex.value].deleted_at = DateTime.local().toString();
+  data[importerIndex.value].deleted_at = now().toString();
 
   emits('update:importers', data);
 };

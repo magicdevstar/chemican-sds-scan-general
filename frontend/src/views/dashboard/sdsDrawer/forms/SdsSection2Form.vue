@@ -12,9 +12,9 @@
             :disabled="!isEditing"
             :value="itemId"
             :rules="[required]"
-            label="物理化学的危険性 / Physical and Chemical Hazards"
+            :label="$t(m.physicalChemicalHazards)"
             outlined
-            :items="section2GHSItemList"
+            :items="getSection2GHSItemList()"
             data-cy="sds-table-section2-ghs__general__item"
             @input="updateItemId"
           />
@@ -26,7 +26,7 @@
             :items="categoryList"
             :value="categoryId"
             class="sds-input"
-            label="区分"
+            :label="$t(sharedMessages.category)"
             single-line
             outlined
             data-cy="sds-table-section2-ghs__general__classification"
@@ -40,7 +40,7 @@
             :items="hazardList"
             :value="parseSection2HazardList"
             class="sds-input"
-            label="毒性情報"
+            :label="$t(m.toxicityInformation)"
             single-line
             outlined
             multiple
@@ -56,18 +56,25 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { SdsSection2Hazard } from '@/interfaces/model/general/sds';
 import {
-  section2GHSCategoryList,
-  section2GHSItemList,
-  section2HazardList,
+  getSection2GHSCategoryList,
+  getSection2GHSItemList,
+  getSection2HazardList,
 } from '@/lib/formItem';
 import { required } from '@/lib/rule';
 import { Section2GHSItemId } from '@/lib/enum';
 import { VForm } from 'vuetify/lib/components';
+
+const m = defineMessages({
+  physicalChemicalHazards: '物理化学的危険性 / Physical and Chemical Hazards',
+  toxicityInformation: '毒性情報',
+});
 
 const props = defineProps({
   isEditing: {
@@ -102,13 +109,13 @@ const emits = defineEmits<{
 const form = ref<InstanceType<typeof VForm> | null>(null);
 
 const categoryList = computed(() => {
-  return section2GHSCategoryList.filter((x) => {
+  return getSection2GHSCategoryList().filter((x) => {
     return x.itemId == props.itemId || x.itemId == 0;
   });
 });
 
 const hazardList = computed(() => {
-  return section2HazardList.filter((x) => {
+  return getSection2HazardList().filter((x) => {
     return x.itemId == props.itemId || x.itemId == 0;
   });
 });
@@ -146,8 +153,8 @@ const updateHazard = (e: Array<number>) => {
       sds_id: '',
       sds_section2_id: 0,
       hazard_id: hazardId,
-      created_at: DateTime.local().toISO(),
-      updated_at: DateTime.local().toISO(),
+      created_at: now().toISO(),
+      updated_at: now().toISO(),
       deleted_at: null,
     });
   });

@@ -16,14 +16,14 @@
         :value="formData.name"
         :rules="[required]"
         name="name"
-        label="タグ名"
+        :label="$t(sharedMessages.tagName)"
         type="text"
         outlined
         dense
         @input="updateName"
       />
       <div>
-        <span>カラー</span>
+        <span>{{ $t(sharedMessages.color) }}</span>
         <v-row>
           <v-col
             v-for="(color, index) in colors"
@@ -46,8 +46,10 @@
 import { ref, watch, onMounted } from 'vue';
 import { required } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import { CompanyTagFormData } from '@/composables/useTag';
+import sharedMessages from '@/lib/shared-messages';
 
-const props = defineProps<{ formData: object }>();
+const props = defineProps<{ formData: CompanyTagFormData }>();
 
 const colors = [
   '#F44336',

@@ -1,309 +1,117 @@
 <template>
-  <v-simple-table class="table-content">
-    <thead>
-      <tr>
-        <th class="text-left">タグ名</th>
-        <th class="text-left"></th>
-      </tr>
-    </thead>
-    <tbody class="align-center">
-      <tr v-for="(tag, index) in tags" :key="index">
-        <td>
-          <v-icon color="primary" small> mdi-tag </v-icon>
-          <v-chip
-            :style="{
-              backgroundColor: `rgba(${chipColor(tag.color)}, 0.24)`,
-              color: `rgba(${chipColor(tag.color)}, 1)`,
-            }"
-          >
-            {{ tag.name }}
-          </v-chip>
-        </td>
-        <td>
-          <div class="d-flex align-center justify-end">
-            <v-dialog
-              :value="tag.editorDialog"
-              width="500"
-              :retain-focus="false"
+  <div>
+    <v-simple-table class="table-content">
+      <thead>
+        <tr>
+          <th class="text-left">{{ $t(sharedMessages.tagName) }}</th>
+          <th class="text-left"></th>
+        </tr>
+      </thead>
+      <tbody class="align-center">
+        <tr v-for="tag in tags" :key="tag.id">
+          <td>
+            <v-icon color="primary" small> mdi-tag </v-icon>
+            <v-chip
+              :style="{
+                backgroundColor: `rgba(${getColor(tag.color)}, 0.24)`,
+                color: `rgba(${getColor(tag.color)}, 1)`,
+              }"
             >
-              <template #activator="dialogEditor">
-                <v-tooltip bottom>
-                  <template #activator="tooltipEditor">
-                    <v-btn
-                      :disabled="!hasPermission(P.TAG_EDIT)"
-                      class="ma-2"
-                      icon
-                      x-small
-                      color="primary"
-                      v-bind="{
-                        ...tooltipEditor.attrs,
-                        ...dialogEditor.attrs,
-                      }"
-                      v-on="{ ...tooltipEditor.on, ...dialogEditor.on }"
-                      @click="openUpdateDialog(index)"
-                    >
-                      <v-icon>mdi-square-edit-outline</v-icon>
-                    </v-btn>
-                  </template>
-                  <span>このタグを編集します。</span>
-                </v-tooltip>
-              </template>
-              <v-card>
-                <v-card-title class="text-h5 lighten-2">
-                  タグを更新する
-                </v-card-title>
-                <v-divider></v-divider>
-                <v-card-text>
-                  <div class="tag-display">
-                    <v-chip
-                      :style="{
-                        backgroundColor: `rgba(${chipColor(
-                          selectedColor
-                        )}, 0.24)`,
-                        color: `rgba(${chipColor(selectedColor)}, 1)`,
-                      }"
-                    >
-                      {{ editTagName }}
-                    </v-chip>
-                  </div>
-                  <v-text-field
-                    v-model="editTagName"
-                    :rules="[required]"
-                    label="タグ名"
-                    type="text"
-                  />
-                  <div>
-                    <span>カラー</span>
-                    <v-row>
-                      <v-col
-                        v-for="(color, cIndex) in colors"
-                        :key="color"
-                        class="d-flex justify-center"
-                      >
-                        <v-btn
-                          :style="{ backgroundColor: color }"
-                          class="color-btn"
-                          @click="selectColor(cIndex + 1)"
-                        ></v-btn>
-                      </v-col>
-                    </v-row>
-                  </div>
-                </v-card-text>
-                <v-card-actions>
-                  <v-spacer></v-spacer>
-                  <v-btn color="cancel" text @click="closeUpdateDialog(index)">
-                    キャンセル
-                  </v-btn>
+              {{ tag.name }}
+            </v-chip>
+          </td>
+          <td>
+            <div class="d-flex align-center justify-end">
+              <v-tooltip bottom>
+                <template #activator="tooltipEditor">
                   <v-btn
+                    :disabled="!hasPermission(P.TAG_EDIT)"
+                    class="ma-2"
+                    icon
+                    x-small
                     color="primary"
-                    text
-                    :disabled="!editTagName"
-                    @click="submitUpdate(tag.id, index)"
+                    v-bind="{
+                      ...tooltipEditor.attrs,
+                    }"
+                    v-on="{ ...tooltipEditor.on }"
+                    @click="openUpdateDialog(tag)"
                   >
-                    更新する
+                    <v-icon>mdi-square-edit-outline</v-icon>
                   </v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-dialog>
-            <v-dialog
-              :value="tag.deleteDialog"
-              width="500"
-              :retain-focus="false"
-            >
-              <template #activator="dialogActivator">
-                <v-tooltip bottom>
-                  <template #activator="tooltipActivator">
-                    <v-btn
-                      :disabled="!hasPermission(P.TAG_DELETE)"
-                      class="ma-2"
-                      icon
-                      x-small
-                      color="error"
-                      v-bind="{
-                        ...tooltipActivator.attrs,
-                        ...dialogActivator.attrs,
-                      }"
-                      v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
-                      @click="openDelteDialog(index)"
-                    >
-                      <v-icon>mdi-delete</v-icon>
-                    </v-btn>
-                  </template>
-                  <span>このタグを削除します</span>
-                </v-tooltip>
-              </template>
-
-              <v-card>
-                <v-card-title class="text-h5 lighten-2">
-                  タグを削除しますか?
-                </v-card-title>
-                <v-card-text> この操作は取り消すことができません </v-card-text>
-                <v-card-actions>
+                </template>
+                <span>{{ $t(m.editTag) }}</span>
+              </v-tooltip>
+              <v-tooltip bottom>
+                <template #activator="tooltipActivator">
                   <v-btn
+                    :disabled="!hasPermission(P.TAG_DELETE)"
+                    class="ma-2"
+                    icon
+                    x-small
                     color="error"
-                    text
-                    @click="() => deleteCompanyTag(tag.id)"
+                    v-bind="{
+                      ...tooltipActivator.attrs,
+                    }"
+                    v-on="{ ...tooltipActivator.on }"
+                    @click="openDeleteDialog(tag)"
                   >
-                    削除する
+                    <v-icon>mdi-delete</v-icon>
                   </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-btn color="primary" text @click="closeDeleteDialog(index)">
-                    キャンセル
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-dialog>
-          </div>
-        </td>
-      </tr>
-    </tbody>
-  </v-simple-table>
+                </template>
+                <span>{{ $t(m.deleteTag) }}</span>
+              </v-tooltip>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+    <CompanyTagFormDialog
+      v-model="showTagFormDialog"
+      :selected-tag="selectedTag"
+      @submitted="() => emits('dataChanged')"
+    />
+    <CompanyTagDeleteDialog
+      v-model="showTagDeleteDialog"
+      :selected-tag="selectedTag"
+      @deleted="() => emits('dataChanged')"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { required } from '@/lib/rule';
+import { defineMessages } from '@/lib/i18n';
+import CompanyTagFormDialog from '@/views/pages/companyTags/CompanyTagFormDialog.vue';
+import CompanyTagDeleteDialog from '@/views/pages/companyTags/CompanyTagDeleteDialog.vue';
+import { getColor } from '@/views/pages/companyTags/colors';
 
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Tag } from '@/interfaces/model/general/tag';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  editTag: 'このタグを編集します。',
+  deleteTag: 'このタグを削除します',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-const props = defineProps<{ tags: Tag[] }>();
-
-const editTagName = ref('');
-const selectedColor = ref(0);
-
-const selectColor = (index: number): void => {
-  selectedColor.value = index;
-};
-
-const colors = [
-  '#F44336',
-  '#E91E63',
-  '#9C27B0',
-  '#673AB7',
-  '#3F51B5',
-  '#1976D2',
-  '#0288D1',
-  '#00838F',
-  '#00796B',
-  '#2E7D32',
-  '#689F38',
-  '#AFB42B',
-  '#FDD835',
-  '#FFB300',
-  '#F57C00',
-  '#FF5722',
-  '#795548',
-  '#607D8B',
-];
-
+defineProps<{ tags: Tag[] }>();
 const emits = defineEmits<{
-  (e: 'updateCompanyTag', id: number, name: string, color: number): void;
-  (e: 'deleteCompanyTag', id: number): void;
-  (e: 'update:tags', tags: Array<Tag>): void;
+  (e: 'dataChanged'): void;
 }>();
 
-const openUpdateDialog = (index: number): void => {
-  const tag = props.tags[index];
-  editTagName.value = tag.name;
+const showTagFormDialog = ref(false);
+const showTagDeleteDialog = ref(false);
+const selectedTag = ref<Tag>();
 
-  const newTags = [...props.tags];
-  newTags[index].editorDialog = true;
-
-  selectedColor.value = tag.color;
-
-  emits('update:tags', newTags);
+const openUpdateDialog = (tag: Tag) => {
+  selectedTag.value = { ...tag };
+  showTagFormDialog.value = true;
 };
 
-const closeUpdateDialog = (index: number): void => {
-  const newTags = [...props.tags];
-  newTags[index].editorDialog = false;
-
-  emits('update:tags', newTags);
-};
-
-const openDelteDialog = (index: number): void => {
-  const newTags = [...props.tags];
-  newTags[index].deleteDialog = true;
-
-  emits('update:tags', newTags);
-};
-
-const closeDeleteDialog = (index: number): void => {
-  const newTags = [...props.tags];
-  newTags[index].deleteDialog = false;
-
-  emits('update:tags', newTags);
-};
-
-const deleteCompanyTag = (id: number): void => {
-  emits('deleteCompanyTag', id);
-};
-
-const submitUpdate = (id, index) => {
-  emits('updateCompanyTag', id, editTagName.value, selectedColor.value);
-  closeUpdateDialog(index);
-};
-
-const chipColor = (colorCode: number): string => {
-  switch (colorCode) {
-    case 1:
-      return '244,67,54';
-    case 2:
-      return '233,30,99';
-    case 3:
-      return '156,39,176';
-    case 4:
-      return '103,58,183';
-    case 5:
-      return '63,81,181';
-    case 6:
-      return '25,118,210';
-    case 7:
-      return '2,136,209';
-    case 8:
-      return '0,131,143';
-    case 9:
-      return '0,121,107';
-    case 10:
-      return '46,125,50';
-    case 11:
-      return '104,159,56';
-    case 12:
-      return '175,180,43';
-    case 13:
-      return '253,216,53';
-    case 14:
-      return '255,179,0';
-    case 15:
-      return '245,124,0';
-    case 16:
-      return '255,87,34';
-    case 17:
-      return '121,85,72';
-    case 18:
-      return '96,125,139';
-    default:
-      return '0,150,136';
-  }
+const openDeleteDialog = (tag: Tag) => {
+  selectedTag.value = { ...tag };
+  showTagDeleteDialog.value = true;
 };
 </script>
-
-<style scoped>
-.color-btn {
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  border-radius: 4px !important; /* Remove border radius to make them square */
-  margin: 0px !important;
-  padding: 0px !important;
-  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.2) !important; /* Add shadow for better appearance */
-}
-
-.tag-display {
-  display: flex;
-  margin: 16px;
-}
-</style>

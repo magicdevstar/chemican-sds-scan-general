@@ -6,19 +6,21 @@
     @click:outside="closeDialog"
     @keydown.esc="closeDialog"
   >
-    <BaseFormCard header="ユーザーを削除しますか？">
+    <BaseFormCard :header="$t(sharedMessages.deleteUser)">
       <template #content>
         <v-card-text class="mt-4">
-          この操作は取り消すことができません
+          {{ $t(sharedMessages.operationIrreversible) }}
         </v-card-text>
       </template>
       <template #action>
         <v-card-actions>
           <v-btn color="error" text @click="handleDeleteClick">
-            削除する
+            {{ $t(sharedMessages.deleteAction) }}
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="primary" text @click="closeDialog"> キャンセル </v-btn>
+          <v-btn color="primary" text @click="closeDialog">
+            {{ $t(sharedMessages.cancel) }}
+          </v-btn>
         </v-card-actions>
       </template>
     </BaseFormCard>
@@ -29,6 +31,7 @@
 import { User } from '@/interfaces/vuex/user';
 import { ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
+import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps<{
   value: boolean;

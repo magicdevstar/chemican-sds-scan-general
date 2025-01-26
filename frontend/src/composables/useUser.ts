@@ -3,15 +3,17 @@ import { ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
-import { readCompany } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import {
   dispatchGetCurrentUser,
   dispatchUpdateCurrentUser,
+  dispatchUpdateCurrentUser2Fa,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
   dispatchRegenerateActivationMail,
   dispatchUpdateCompanyUser,
+  dispatchResetCompanyUserPassword,
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -37,7 +39,7 @@ export const useUserComposable = () => {
     users.value.splice(0);
 
     const response = await dispatchGetCompanyUser(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
     if (response) {
       users.value.push(
@@ -57,6 +59,7 @@ export const useUserComposable = () => {
             created_at: x.created_at,
             is_active: x.is_active,
             is_subscribe: x.is_subscribe,
+            tfa_phone_number: x.tfa_phone_number,
           };
         })
       );
@@ -83,14 +86,14 @@ export const useUserComposable = () => {
         phone: form.phone,
         role_id: form.roleId,
       },
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
     });
     await getCompanyUser();
   };
 
   const deleteCompanyUser = async (email: string): Promise<void> => {
     await dispatchDeleteCompanyUser(store, {
-      companyId: readCompany(store)['uuid'],
+      companyId: readCompanyId(store),
       email: email,
     });
     await getCompanyUser();
@@ -117,6 +120,30 @@ export const useUserComposable = () => {
     }
   };
 
+  const resetCompanyUserPassword = async (userId: string): Promise<void> => {
+    await dispatchResetCompanyUserPassword(store, {
+      companyId: readCompanyId(store),
+      userId: userId,
+    });
+  };
+
+  const updateCurrentUser2Fa = async (data: {
+    patch: {
+      tfa_phone_number: string;
+    };
+    noNotification?: boolean;
+  }) => {
+    isLoading.value = true;
+    await dispatchUpdateCurrentUser2Fa(store, {
+      noNotification: data.noNotification,
+      patch: {
+        tfa_phone_number: data.patch.tfa_phone_number,
+      },
+    });
+    await dispatchGetCurrentUser(store);
+    isLoading.value = false;
+  };
+
   const updateUser = async (
     userId: string,
     form: Omit<CompanyUserFormData, 'email'>
@@ -124,7 +151,7 @@ export const useUserComposable = () => {
     isLoading.value = true;
     try {
       await dispatchUpdateCompanyUser(store, {
-        companyId: readCompany(store)['uuid'],
+        companyId: readCompanyId(store),
         userId: userId,
         firstName: form.firstName,
         lastName: form.lastName,
@@ -151,8 +178,10 @@ export const useUserComposable = () => {
     users,
     getCompanyUser,
     regenerateActivationMail,
+    resetCompanyUserPassword,
     createCompanyUser,
     updateCurrentUser,
+    updateCurrentUser2Fa,
     deleteCompanyUser,
     updateUser,
   };

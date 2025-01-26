@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :value="material.material_name"
             :items="materialFormItems"
-            label="化学物質名 / Chemical Name"
+            :label="$t(sharedMessages.chemicalName)"
             outlined
             hide-details
             @change="updateMaterialName($event, index)"
@@ -32,7 +32,7 @@
             :items="casFormItems(material)"
             :value="parseCasList(material.cas_list)"
             :disabled="!material.material_name"
-            label="CAS番号 / CAS Number・CAS RN"
+            :label="$t(sharedMessages.casNumberLong)"
             outlined
             multiple
             chips
@@ -53,7 +53,7 @@
             width="100%"
             @click="addMaterial"
           >
-            <v-icon> mdi-plus </v-icon>化学物質を追加
+            <v-icon> mdi-plus </v-icon>{{ $t(sharedMessages.addChemical) }}
           </v-btn>
         </v-col>
       </v-row>
@@ -61,9 +61,9 @@
         <v-col>
           <v-autocomplete
             :readonly="!isEditing"
-            :items="section8JSOHCategoryConcentrationList"
+            :items="getSection8JSOHCategoryConcentrationList()"
             :value="categoryConcentrationId"
-            label="区分 / Class"
+            :label="$t(m.category)"
             outlined
             hide-details
             @change="updateCategoryConcentrationId"
@@ -75,8 +75,8 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryDustId"
-            :items="section8JSOHCategoryDustList"
-            label="粉塵の区分 / JSOH Dust Class"
+            :items="getSection8JSOHCategoryDustList()"
+            :label="$t(m.dustCategory)"
             outlined
             hide-details
             @input="updateCategoryDustId"
@@ -88,8 +88,8 @@
           <v-autocomplete
             :readonly="!isEditing"
             :value="categoryDustRespirableId"
-            :items="section8JSOHCategoryDustRespirableList"
-            label="吸引性区分"
+            :items="getSection8JSOHCategoryDustRespirableList()"
+            :label="$t(sharedMessages.categoryDustRespirable)"
             outlined
             hide-details
             @input="updateCategoryDustRespirableId"
@@ -101,7 +101,7 @@
           <v-text-field
             :value="concentration"
             :rules="[isFloatOrNull]"
-            label="ppm"
+            :label="$t(sharedMessages.ppm)"
             clearable
             outlined
             type="number"
@@ -114,7 +114,7 @@
           <v-text-field
             :value="amount"
             :rules="[isFloatOrNull]"
-            label="mg/m3"
+            :label="$t(sharedMessages.mgPerM3)"
             clearable
             outlined
             type="number"
@@ -129,7 +129,7 @@
           <v-text-field
             :readonly="!isEditing"
             :value="other"
-            label="その他"
+            :label="$t(sharedMessages.other)"
             outlined
             hide-details
             @input="updateOther"
@@ -141,8 +141,9 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
+import { now } from '@/utils/datetime';
 import { computed, onMounted, PropType, ref } from 'vue';
+import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -153,13 +154,19 @@ import {
 } from '@/interfaces/model/general/sds';
 
 import {
-  section8JSOHCategoryDustList,
-  section8JSOHCategoryDustRespirableList,
-  section8JSOHCategoryConcentrationList,
-  materialNameList,
+  getSection8JSOHCategoryDustList,
+  getSection8JSOHCategoryDustRespirableList,
+  getSection8JSOHCategoryConcentrationList,
+  getMaterialNameList,
 } from '@/lib/formItem';
 import { isFloatOrNull } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  category: '区分 / Class',
+  dustCategory: '粉塵の区分 / JSOH Dust Class',
+});
 
 const props = defineProps({
   isEditing: {
@@ -288,7 +295,7 @@ const filteredMaterialList = computed(() => {
 });
 
 const materialFormItems = computed((): Array<FormItem> => {
-  const material_names: Array<FormItem> = [...materialNameList];
+  const material_names: Array<FormItem> = [...getMaterialNameList()];
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
@@ -302,11 +309,11 @@ const materialFormItems = computed((): Array<FormItem> => {
   return material_names;
 });
 
-const casFormItems = (m: SdsSection8JSOHMaterial): Array<FormItem> => {
+const casFormItems = (mat: SdsSection8JSOHMaterial): Array<FormItem> => {
   const materialList: Array<SdsSection3Material> = [];
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
-      if (material.material_name === m.material_name) {
+      if (material.material_name === mat.material_name) {
         materialList.push(material);
       }
     }
@@ -332,8 +339,8 @@ const updateCas = (e: Array<string | FormItem>, index: number): void => {
     sds_id: props.sdsId,
     sds_section8_jsoh_material_id: materialList[index].id,
     cas_number: c,
-    created_at: DateTime.now().toISO(),
-    updated_at: DateTime.now().toISO(),
+    created_at: now().toISO(),
+    updated_at: now().toISO(),
     deleted_at: null,
   }));
 
@@ -350,9 +357,9 @@ const parseCasList = (casList: Array<SdsSection8JSOHCas>): Array<string> => {
 
 const deleteMaterial = (index: number): void => {
   const materialList = structuredClone(props.materialList);
-  materialList[index].deleted_at = DateTime.now().toISO();
+  materialList[index].deleted_at = now().toISO();
   materialList[index].cas_list.forEach((cas) => {
-    cas.deleted_at = DateTime.now().toISO();
+    cas.deleted_at = now().toISO();
   });
 
   emits('update:materialList', materialList);
@@ -373,8 +380,8 @@ const addMaterial = (): void => {
     sds_section8_jsoh_id: props.sdsSection8JSOHId,
     material_name: '',
     cas_list: [],
-    created_at: DateTime.now().toISO(),
-    updated_at: DateTime.now().toISO(),
+    created_at: now().toISO(),
+    updated_at: now().toISO(),
     deleted_at: null,
   });
 

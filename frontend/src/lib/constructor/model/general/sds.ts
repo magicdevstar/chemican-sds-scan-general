@@ -14,7 +14,7 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
-import { TemparatureUnitId } from '@/lib/enum';
+import { TemperatureUnitId } from '@/lib/enum';
 
 export const NewSds: Sds = {
   id: 0,
@@ -49,6 +49,7 @@ export const NewSds: Sds = {
     deleted_at: null,
   },
   assistant_log_cross_checks: [],
+  product_codes: [],
   tags: [],
   attachments: [],
 };
@@ -208,7 +209,7 @@ export const NewSdsSection9FlashPoint: SdsSection9FlashPoint = {
   flash_point_min: 0,
   flash_point_max: 0,
   flash_point_inequality_sign: 0,
-  unit_id: TemparatureUnitId.CELSIUS.value,
+  unit_id: TemperatureUnitId.CELSIUS.value,
   measurement_method: '',
   created_at: '',
   updated_at: '',
@@ -222,7 +223,7 @@ export const NewSdsSection9BoilingPoint: SdsSection9BoilingPoint = {
   boiling_point_min: 0,
   boiling_point_max: 0,
   boiling_point_inequality_sign: 0,
-  unit_id: TemparatureUnitId.CELSIUS.value,
+  unit_id: TemperatureUnitId.CELSIUS.value,
   measurement_method: '',
   created_at: '',
   updated_at: '',

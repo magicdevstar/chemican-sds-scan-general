@@ -16,16 +16,16 @@
                 v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
               >
                 <v-icon left>mdi-plus</v-icon>
-                ホワイトリストIPアドレスを追加する
+                {{ $t(m.addWhitelistIp) }}
               </v-btn>
             </template>
-            <span>アクセスを許可するIPアドレスを追加します。</span>
+            <span>{{ $t(m.addWhitelistIpTooltip) }}</span>
           </v-tooltip>
         </template>
 
         <v-card>
           <v-card-title class="text-h5 lighten-2">
-            ホワイトリストIPアドレスを追加
+            {{ $t(m.addWhitelistIpTitle) }}
           </v-card-title>
           <v-card-text>
             <CompanyWhitelistIpForm
@@ -41,10 +41,10 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="cancel" text @click="dialog = false">
-              キャンセル
+              {{ $t(sharedMessages.cancel) }}
             </v-btn>
             <v-btn color="primary" text @click="createCompanyWhitelistIp">
-              作成する
+              {{ $t(sharedMessages.create) }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -55,20 +55,20 @@
         <v-card-text>
           <div class="text-body1 text-left my-2">
             <v-icon large color="black">mdi-information</v-icon>
-            ホワイトリストIPアドレス登録時の注意事項
+            {{ $t(m.whitelistIpNotice) }}
           </div>
           <ul>
             <li>
-              ホワイトリストIPアドレスが登録されていない場合、全てのIPアドレスからのアクセスが許可されます。
+              {{ $t(m.noticeItem1) }}
             </li>
             <li>
-              ホワイトリストIPアドレスが登録されている場合、登録されているIPアドレスからのアクセスのみが許可されます。
+              {{ $t(m.noticeItem2) }}
             </li>
             <li>
-              最初にIPアドレスを登録する際は、必ず許可したいIPアドレスからアクセスしてください。初回登録IPアドレスとアクセスIPアドレスが一致しない場合は、登録できません。
+              {{ $t(m.noticeItem3) }}
             </li>
             <li>
-              名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。
+              {{ $t(m.noticeItem4) }}
             </li>
           </ul>
         </v-card-text>
@@ -85,7 +85,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-
+import { defineMessages } from '@/lib/i18n';
 import { CompanyWhitelistIpCreateRequestBody } from '@/interfaces/api/general/company';
 import { store } from '@/store/index';
 import {
@@ -94,12 +94,32 @@ import {
   dispatchGetClientIp,
   dispatchGetCompanyWhitelistIp,
 } from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import CompanyWhitelistIpForm from '@/views/pages/companyWhiteListIps/CompanyWhitelistIpForm.vue';
 import CompanyWhitelistIpsTable, {
   WhitelistIp,
 } from '@/views/pages/companyWhiteListIps/CompanyWhitelistIpsTable.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  addWhitelistIp: 'ホワイトリストIPアドレスを追加する',
+  addWhitelistIpTooltip: 'アクセスを許可するIPアドレスを追加します。',
+  addWhitelistIpTitle: 'ホワイトリストIPアドレスを追加',
+  whitelistIpNotice: 'ホワイトリストIPアドレス登録時の注意事項',
+  noticeItem1:
+    'ホワイトリストIPアドレスが登録されていない場合、全てのIPアドレスからのアクセスが許可されます。',
+  noticeItem2:
+    'ホワイトリストIPアドレスが登録されている場合、登録されているIPアドレスからのアクセスのみが許可されます。',
+  noticeItem3:
+    '最初にIPアドレスを登録する際は、必ず許可したいIPアドレスからアクセスしてください。初回登録IPアドレスとアクセスIPアドレスが一致しない場合は、登録できません。',
+  noticeItem4:
+    '名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。',
+  clientIpFetching: 'IPアドレスを取得中です...',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const dialog = ref<boolean>(false);
@@ -107,7 +127,7 @@ const isValidForm = ref<boolean>(false);
 const ipAddress = ref<string>('');
 const name = ref<string>('');
 const whitelistIps = ref<Array<WhitelistIp>>([]);
-const clientIp = ref<string>('IPアドレスを取得中です...');
+const clientIp = ref<string>($t(m.clientIpFetching));
 
 const resetForm = (): void => {
   ipAddress.value = '';
@@ -118,7 +138,7 @@ const getCompanyWhitelistIp = async (): Promise<void> => {
   whitelistIps.value.splice(0);
 
   const response = await dispatchGetCompanyWhitelistIp(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
   if (response) {
     whitelistIps.value.push(
@@ -143,7 +163,7 @@ const createCompanyWhitelistIp = async (): Promise<void> => {
 
   await dispatchCreateCompanyWhitelistIp(store, {
     payload: form,
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
   });
   await getCompanyWhitelistIp();
   resetForm();
@@ -153,7 +173,7 @@ const deleteCompanyWhitelistIp = async (ipAddress: string): Promise<void> => {
   dialog.value = false;
 
   await dispatchDeleteCompanyWhitelistIp(store, {
-    companyId: readCompany(store)['uuid'],
+    companyId: readCompanyId(store),
     ipAddress: ipAddress,
   });
   await getCompanyWhitelistIp();
