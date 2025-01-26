@@ -18,6 +18,7 @@ from .m_law import MLaw  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa
 from .m_permission import MPermission  # noqa
 from .m_plan import MPlan  # noqa
+from .m_attachment_limit import MAttachmentLimit #noqa
 from .m_regulation import MRegulation  # noqa
 from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
