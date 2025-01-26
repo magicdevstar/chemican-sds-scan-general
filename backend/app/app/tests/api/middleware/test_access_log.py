@@ -21,15 +21,33 @@ def test_client(test_app):
     return TestClient(test_app)
 
 
-@pytest.mark.asyncio
-async def test_access_log_middleware(test_app):
+@pytest.mark.parametrize(
+    ["method", "path", "status_code", "content_type", "body"],
+    [
+        ("GET", "/example", 404, "text/plain", None),
+        ("POST", "/example", 200, "application/json", {"message": "test"}),
+        ("POST", "/example", 200, "application/pdf", None),
+    ],
+    ids=[
+        "GET request with 404 status code",
+        "POST request with 200 status code and JSON body",
+        "POST request with 200 status code and other content type",
+    ]
+)
+async def test_access_log_middleware(test_app, method, path, status_code, content_type, body):
     with TestClient(test_app) as client:
-        response = client.get("/example")
-        assert response.status_code == 404
+        response = client.request(
+            method=method, url=path, json=body, headers={
+                "content-type": content_type}
+        )
+        assert response.status_code == status_code
 
     log_entry = await queue.get()
-    assert log_entry["method"] == "GET"
-    assert log_entry["status"] == 404
+    assert log_entry["method"] == method
+    assert log_entry["status"] == status_code
+    assert log_entry["path"] == path
+    assert log_entry["content_type"] == content_type
+    assert log_entry["body"] == body
     assert "duration" in log_entry
 
 
