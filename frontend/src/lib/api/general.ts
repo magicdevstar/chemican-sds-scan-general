@@ -330,20 +330,7 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  
-  async getCompanySdsesExport(
-    token: string,
-    companyId: string,
-    data: GetCompanySdsesAsExcelRequestQuery
-  ) {
-    const query = qs.stringify(data, { indices: false });
 
-    return axios.get(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
-      authHeaders(token)
-    );
-  },
-  
   async getCompanySdsesExport(
     token: string,
     companyId: string,

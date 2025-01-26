@@ -530,7 +530,6 @@ import { MIME_TYPE } from '@/lib/enum/MimeType';
 import UUID from 'uuidjs';
 
 import sharedMessages from '@/lib/shared-messages';
-import UUID from 'uuidjs';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import StateChip from '@/components/StateChip.vue';
