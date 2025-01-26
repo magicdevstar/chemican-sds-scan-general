@@ -38,6 +38,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
+from fastapi.responses import JSONResponse
+import os
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -800,31 +802,41 @@ async def post_sds_get_signed_url(
     has_permission=Depends(deps.has_sds_upload_permission),
 ) -> Any:
     """
-    Args: company_id(str): companyテーブルのuuid。
-    Form: sds_list(list[SdsFileList]): スキャンするファイルのメタデータ
-    Returns SdsFileListにCloud Storageの署名付きURLを追加
+    Args: company_id(str): UUID of the company.
+    Form: sds_list(list[SdsFile]): Metadata of the files to scan.
+    Returns: Adds a signed URL for Cloud Storage to SdsFileList.
     Note:
-        スキャンする前に、現在アップロードしているSDSの件数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
-        Cloud Storageへアップロードする署名付きURLを取得する
+        Before scanning, count the current number of uploaded SDS files.
+        If the limit is reached, return an error. This is also controlled on the frontend.
+        Obtain a signed URL for uploading to Cloud Storage.
     """
     try:
-        # ファイルの数をカウントする
+        # Count the number of files
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
-        # プランごとに設定されたファイル数を超えていたらエラー
+        # If the number exceeds the plan limit, return an error
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(status_code=400, content="Upload limit exceeded")
 
         res = []
         for sds in sds_list:
+            # Extract file extension
+            _, ext = os.path.splitext(sds.replaced_name)
+            ext = ext.lower()
+            if ext != '.pdf':
+                return JSONResponse(status_code=400, content="Only PDF files are allowed")
+
             metadata = {
                 "x-goog-meta-sds_uuid": sds.sds_uuid,
                 "x-goog-meta-timestamp": str(sds.timestamp),
                 "x-goog-meta-company_id": company_id,
             }
+            # Enforce Content-Type to 'application/pdf'
+            content_type = 'application/pdf'
             gcs_signed_url = crud.crud_storage.put_signed_url(
                 metadata=metadata,
                 filepath=f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}",
                 filename=f"{sds.replaced_name}",
+                content_type=content_type  # Add content_type parameter
             )
             sds.gcs_signed_url = gcs_signed_url
             res.append(sds)
@@ -833,7 +845,7 @@ async def post_sds_get_signed_url(
     except Exception as e:
         print(e)
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content="Bad Request")
 
 @router.post(
     "/{company_id}/sdses/{sds_id}/attachments/get_signed_url",
@@ -1213,6 +1225,7 @@ class UpdateSdsBody(BaseModel):
     tag_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
     attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
+    product_codes: List[schemas.sds_product_code.SdsProductCode] = Field(default=[])
     status_id: int = Field(default=0)
     published_at: Optional[datetime.date] = Field(default=None)
     revised_at: Optional[datetime.date] = Field(default=None)
@@ -1317,6 +1330,20 @@ async def update_sds(
 
         for item in to_remove:
             crud.sds_attachment.delete(db, uuid=item.uuid)
+
+        existing_product_codes = crud.sds_product_code.get_by_sds_id(db, sds_id=sds_id)
+        existing_product_code_uuids = {product_code.uuid for product_code in existing_product_codes}
+
+        new_product_code_uuid = {product_code.uuid for product_code in body.product_codes}
+
+        to_add = [product_code for product_code in body.product_codes if product_code.uuid not in existing_product_code_uuids]
+        to_remove = [product_code for product_code in existing_product_codes if product_code.uuid not in new_product_code_uuid]
+
+        for item in to_remove:
+            crud.sds_product_code.delete(db, uuid=item.uuid)
+
+        for item in to_add:
+            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
 
         if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(

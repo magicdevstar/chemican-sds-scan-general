@@ -166,12 +166,14 @@ def test_delete_company_user_success(
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_user(
@@ -353,12 +355,14 @@ def test_create_company_user_fail_when_other_company_user_try(
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER, status.HTTP_200_OK, id="success"),
+      pytest.param(RoleId.USER_ADMIN, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_VIEWER, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company_user(
@@ -511,6 +515,7 @@ def test_update_user_failure_by_change_own_role(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_company_user_csv(
@@ -541,6 +546,7 @@ def test_get_company_user_csv(
       pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
       pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
       pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+      pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_post_company_user_csv(

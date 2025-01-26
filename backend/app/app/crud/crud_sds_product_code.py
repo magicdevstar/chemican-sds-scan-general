@@ -1,0 +1,40 @@
+import datetime
+from sqlalchemy import and_
+from sqlalchemy.orm import Session
+from app.crud.base import CRUDBase
+from app.models import SdsProductCode
+from app.schemas.sds_product_code import SdsProductCodeCreate, SdsProductCodeUpdate
+
+class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProductCodeUpdate]):
+    def get_by_sds_id(self, db: Session, sds_id: str):
+        return db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).all()
+
+    def create_sds_product_code(self, db: Session, *, obj_in: SdsProductCodeCreate) -> SdsProductCode:
+        existing = db.query(SdsProductCode).filter(
+            and_(
+                SdsProductCode.sds_id == obj_in.sds_id,
+                SdsProductCode.product_code == obj_in.product_code
+            )
+        ).first()
+
+        if existing:
+            db.delete(existing)
+            db.commit()
+
+        db_obj = SdsProductCode(
+            uuid=obj_in.uuid,
+            sds_id=obj_in.sds_id,
+            product_code=obj_in.product_code,
+        )
+        db.add(db_obj)
+        db.commit()
+        return db_obj
+
+    def delete(self, db: Session, uuid: str) -> SdsProductCode:
+        sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.uuid == uuid).first()
+        if sds_product_code:
+            db.delete(sds_product_code)
+            db.commit()
+        return sds_product_code
+
+sds_product_code = CRUDSdsProductCode(SdsProductCode)

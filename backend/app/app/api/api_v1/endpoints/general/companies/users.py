@@ -12,7 +12,7 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
-from app.core.security import generate_jwt_token, get_random_password_string
+from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
 from app.models.company import Company
 from app.models.user import User
 from app.utils.sanatizer import escape_html
@@ -33,6 +33,8 @@ from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from fastapi.encoders import jsonable_encoder
+from app.utils.email_templates import generate_password_reset_email_content
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -310,6 +312,54 @@ class UpdateCompanyUserBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
+@router.post("/{user_id}/reset-password", response_model=schemas.Msg)
+def reset_user_password(
+    *,
+    user_id: str,
+    db: Session = Depends(deps.get_db),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=404, content={"detail": "User not found."})
+
+        if user.company_id != company.uuid:
+            return JSONResponse(status_code=403, content={"detail": "Access denied to this user."})
+
+        random_password = get_random_password_string(12)
+        hashed_password = get_password_hash(random_password)
+        user.hashed_password = hashed_password
+        db.add(user)
+        db.commit()
+
+        password_reset_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=datetime.timedelta(
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+        )
+
+        email_content = generate_password_reset_email_content(
+            user_name=user.last_name,
+            reset_token=password_reset_token,
+            origin_url=settings.ORIGIN_URL,
+        )
+
+        send_email(
+            toList=[user.email],
+            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
+            mime_type="html",
+            content=email_content,
+        )
+
+        res = jsonable_encoder({"msg": "success"})
+        return JSONResponse(content=res)
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 @router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def update_company_user(

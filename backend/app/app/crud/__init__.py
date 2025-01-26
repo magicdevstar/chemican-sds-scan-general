@@ -11,6 +11,7 @@ from .crud_department import department  # noqa
 from .crud_department_user import department_user  # noqa
 from .crud_dynamic_list import dynamic_list  # noqa
 from .crud_dynamic_list_result import dynamic_list_result  # noqa
+from .crud_dynamic_list_version import dynamic_list_version  # noqa
 from .crud_sds import sds  # noqa
 from .crud_sds_department import sds_department  # noqa
 from .crud_sds_section_updated_by_ai import sds_section_update_by_ai  # noqa
@@ -24,6 +25,7 @@ from .crud_user_reanalysis_comment import user_reanalysis_comment  # noqa
 from .crud_whitelist_ip import whitelist_ip  # noqa
 from .crud_sds_tag import sdsTag #noqa
 from .crud_sds_attachment import sds_attachment #noqa
+from .crud_sds_product_code import sds_product_code # noqa
 # For a new basic set of CRUD operations you could just do
 
 # from .base import CRUDBase

@@ -100,3 +100,8 @@ class Sds(BaseModel):
         primaryjoin="and_(Sds.uuid==SdsAttachment.sds_id, SdsAttachment.deleted_at.is_(None))",
         lazy='joined'
     )
+    product_codes = relationship(
+        "SdsProductCode",
+        primaryjoin="and_(Sds.uuid==SdsProductCode.sds_id)",
+        lazy='joined'
+    )   
