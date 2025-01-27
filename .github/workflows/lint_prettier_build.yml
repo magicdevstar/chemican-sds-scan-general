@@ -55,7 +55,12 @@ jobs:
         working-directory: frontend
 
       - name: Check for changes in the build
-        run: git diff --exit-code
+        run: |
+          git diff --exit-code || {
+            echo -e "\033[0;31m[ERROR] Changes were detected after extracting the i18n messages. Please make sure to commit all changes in 'locales/en-US.json' and 'locales/ja-JP.json'.\033[0m";
+            echo -e "\033[0;33m[HINT] Sometimes your local build cache can cause irregularities. Please run 'npm run i18n:clean && npm run build:dev' locally and commit the resulting changes to resolve this issue.\033[0m";
+            exit 1;
+          }
 
       - name: Run auto translation script
         env:
@@ -80,10 +85,16 @@ jobs:
         run: |
           git diff > diff.patch
           COMMENT_BODY=$(printf "## Missing translations 🚨\n\nSome introduced messages do not have an English translation yet.\nいくつかの導入されたメッセージには、まだ英語の翻訳がありません。\n\n### Suggested translations:\n\`\`\`diff\n%s\n\`\`\`\n\nPlease add the missing translations to resolve CI.\nCIを解決するために不足している翻訳を追加してください。\n\n**Bonus tip:** If you set \`OPENAI_API_KEY\` in your local environment, the translations will be automatically applied when you add messages.\nローカル環境で\`OPENAI_API_KEY\`を設定すると、メッセージを追加した際に翻訳が自動的に適用されます。" "$(cat diff.patch)")
-          gh pr comment ${{ github.event.pull_request.number }} --body "$COMMENT_BODY"
+
+          # Check for an existing comment
+          existing_comment=$(gh pr view ${{ github.event.pull_request.number }} --json comments -q '.comments[].body' | grep "## Missing translations 🚨" || echo "")
+
+          # Post a comment if not already posted
+          if [ -z "$existing_comment" ]; then
+            gh pr comment ${{ github.event.pull_request.number }} --body "$COMMENT_BODY"
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Fail job if changes found
         if: env.files_changed == 'true'
         run: exit 1
