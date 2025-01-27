@@ -407,7 +407,7 @@ const handleSubmitExport = async () => {
 };
 
 const countSelectedSds = computed((): number => {
-  if (props.is_selected_whole_sdses) {
+  if (props.isSelectedWholeSdses) {
     return props.total;
   } else {
     return props.selectedSdses.length;
