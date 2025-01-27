@@ -1,13 +1,15 @@
 import copy
 import datetime
+import re
 from typing import List, Optional
 
 from app.constant.enum import LanguageId, StatusId
+from app.utils.date import jst_to_utc
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company,
                         Department, MLaw, MRegulation, Sds, SdsDepartment,
-                        SdsProduct, SdsSection1Importer,
+                        SdsProduct, SdsProductCode, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
                         SdsSection3Cas, SdsSection3Material, SdsSection8,
@@ -276,12 +278,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword_list: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
+        manufacturer_name: str = "",
         order_by_created_at: str = "",
         order_by_revised_at: str = "",
         order_by_name: str = "",
         order_by_status: str = "",
         sds_name: str = "",
         product_name: str = "",
+        product_code: str = "",
         revised_at_start_date: str = "",
         revised_at_end_date: str = "",
         created_at_start_date: str = "",
@@ -330,15 +334,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if keyword_list:
             for keyword in keyword_list:
+                escaped_keyword = re.escape(keyword.lower())
                 law_id_row_list = db\
                     .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                    filter(func.lower(MLaw.name).regexp_match(generateRegex(escaped_keyword))).\
                     all()
                 law_ids = set(x.id for x in law_id_row_list)
                 if len(law_ids) == 0:
                     law_ids = [999999999]
                 regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
                 regulation_ids = set(x.id for x in regulation_id_row_list)
                 if len(regulation_ids) == 0:
                     regulation_ids = [999999999]
@@ -356,11 +361,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 section15_id_list = [x.sds_id for x in section15_list]
                 subquery = subquery.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
-                    Sds.uuid.in_(section15_id_list)
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))),
+                    Sds.uuid.in_(section15_id_list),
+                    Sds.uuid == keyword,
                 ))
 
         if sds_name:
@@ -369,6 +375,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
             product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
             subquery = subquery.filter(product_query.exists())
+        if manufacturer_name:
+            manufacturer_query = db.query(SdsSection1Manufacturer).filter(SdsSection1Manufacturer.sds_id == Sds.uuid)
+            manufacturer_query = manufacturer_query.filter(SdsSection1Manufacturer.name.ilike(f"%{manufacturer_name}%"))
+            subquery = subquery.filter(manufacturer_query.exists())
+        if product_code:
+            product_code_query = db.query(SdsProductCode).filter(SdsProductCode.sds_id == Sds.uuid)
+            product_code_query = product_code_query.filter(SdsProductCode.product_code.ilike(f"%{product_code}%"))
+            subquery = subquery.filter(product_code_query.exists())
         if revised_at_start_date:
             revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
@@ -376,11 +390,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
             subquery = subquery.filter(Sds.revised_at <= revised_at_end_date)
         if created_at_start_date:
-            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.created_at >= created_at_start_date)
+            created_at_start_date_utc = jst_to_utc(created_at_start_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.created_at >= created_at_start_date_utc)
         if created_at_end_date:
-            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
-            subquery = subquery.filter(Sds.created_at <= created_at_end_date)
+            created_at_end_date_utc = jst_to_utc(created_at_end_date, "%Y-%m-%d") + datetime.timedelta(days=1)
+            subquery = subquery.filter(Sds.created_at < created_at_end_date_utc)
 
         if tag_id_list:
             subquery = subquery.filter(
@@ -686,6 +700,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         sds_name: str = "",
         product_name: str = "",
+        manufacturer_name: str = "",
+        product_code: str = "",
         revised_at_start_date: str = "",
         revised_at_end_date: str = "",
         created_at_start_date: str = "",
@@ -714,15 +730,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if keyword_list:
             for _, keyword in enumerate(keyword_list):
+                escaped_keyword = re.escape(keyword.lower())
                 law_id_row_list = db\
                     .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).\
+                    filter(func.lower(MLaw.name).regexp_match(generateRegex(escaped_keyword))).\
                     all()
                 law_ids = set(x.id for x in law_id_row_list)
                 if len(law_ids) == 0:
                     law_ids = [999999999]
                 regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
                 regulation_ids = set(x.id for x in regulation_id_row_list)
                 if len(regulation_ids) == 0:
                     regulation_ids = [999999999]
@@ -740,11 +757,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 section15_id_list = [x.sds_id for x in section15_list]
                 inner_sds = aliased(Sds)
                 query = query.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(keyword))),
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))),
                     Sds.uuid.in_(section15_id_list),
+                    Sds.uuid == keyword,
                 ))
 
         if sds_name:
@@ -753,7 +771,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
             product_query = product_query.filter(SdsProduct.name.ilike(f"%{product_name}%"))
             query = query.filter(product_query.exists())
-
+        if manufacturer_name:
+            manufacturer_query = db.query(SdsSection1Manufacturer).filter(SdsSection1Manufacturer.sds_id == Sds.uuid)
+            manufacturer_query = manufacturer_query.filter(SdsSection1Manufacturer.name.ilike(f"%{manufacturer_name}%"))
+            query = query.filter(manufacturer_query.exists())
+        if product_code:
+            product_code_query = db.query(SdsProductCode).filter(SdsProductCode.sds_id == Sds.uuid)
+            product_code_query = product_code_query.filter(SdsProductCode.product_code.ilike(f"%{product_code}%"))
+            query = query.filter(product_code_query.exists())
         if revised_at_start_date:
             revised_at_start_date = datetime.datetime.strptime(revised_at_start_date, "%Y-%m-%d")
             query = query.filter(Sds.revised_at >= revised_at_start_date)
@@ -761,11 +786,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             revised_at_end_date = datetime.datetime.strptime(revised_at_end_date, "%Y-%m-%d")
             query = query.filter(Sds.revised_at <= revised_at_end_date)
         if created_at_start_date:
-            created_at_start_date = datetime.datetime.strptime(created_at_start_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at >= created_at_start_date)
+            created_at_start_date_utc = jst_to_utc(created_at_start_date, "%Y-%m-%d")
+            query = query.filter(Sds.created_at >= created_at_start_date_utc)
         if created_at_end_date:
-            created_at_end_date = datetime.datetime.strptime(created_at_end_date, "%Y-%m-%d")
-            query = query.filter(Sds.created_at <= created_at_end_date)
+            created_at_end_date_utc = jst_to_utc(created_at_end_date, "%Y-%m-%d") + datetime.timedelta(days=1)
+            query = query.filter(Sds.created_at < created_at_end_date_utc)
 
         if tag_id_list:
             query = query.filter(

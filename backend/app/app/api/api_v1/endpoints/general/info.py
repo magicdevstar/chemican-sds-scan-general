@@ -1,6 +1,6 @@
 import os
 import re
-from typing import Any
+from typing import Any, Dict, List, Optional, Union, Type
 
 import requests
 from app import schemas
@@ -8,6 +8,7 @@ from app.constant.enum import PlanId
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN,
                                 POSITION_PATTERN)
 from app.core.config import settings
+from app.crud.zendesk import SubmitInquiryFormBody, submit_form
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
@@ -15,14 +16,16 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendError, sendSlackNotification
 from app.utils.create_recaptcha import create_recaptcha_assessment
+from app.utils.file_validation import validate_files
 from app.utils.regex import disallow_characters
-from fastapi import APIRouter, Body
+from app.utils.sanatizer import escape_html
+from app.utils.translator import Translator
+from fastapi import APIRouter, Body, Form, HTTPException, UploadFile, BackgroundTasks
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 
-from app.utils.sanatizer import escape_html
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -31,9 +34,8 @@ cloud_logger = CloudLogger()
 class SendDocumentBody(BaseModel):
     first_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    middle_name: str = Field(..., pattern=disallow_characters([","]))
-    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
-    position: str = Field(..., pattern=POSITION_PATTERN)
+    department: Optional[str] = Field(..., min_length=1, pattern=disallow_characters([","]))
+    position: Optional[str] = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
@@ -45,10 +47,6 @@ class SendDocumentBody(BaseModel):
 
     @field_validator("last_name")
     def last_name_validator(cls, value):
-        return escape_html(value)
-
-    @field_validator("middle_name")
-    def middle_name_validator(cls, value):
         return escape_html(value)
 
     @field_validator("department")
@@ -71,24 +69,24 @@ class SendDocumentBody(BaseModel):
         return escape_html(value)
 
     @field_validator("company_name")
-    def company_name_validator(cls, value):
+    def validate_company_name(cls, value):
         disallow_words = ["-", "ー", "なし", "個人"]
         if value in disallow_words:
             raise ValueError("company_name is invalid")
         return escape_html(value)
 
-@router.post("/inquiry", response_model=schemas.Msg, status_code=201)
-def send_document(
+@router.post("/inquiry/document", response_model=schemas.Msg, status_code=201)
+async def inquiry_document(
     body: SendDocumentBody,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
     try:
-        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "download")
+        recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+                content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
         contact = api_search_contact_by_email(body.email)
@@ -140,9 +138,209 @@ def send_document(
     except:
         sendError(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=Translator.t('messages.hubspot_api_call_failed').format(body.company_name, body.last_name, body.first_name)
+        )
+
+    try:
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=Translator.t('messages.services_materials_inquiry').format(body.company_name, body.last_name + body.first_name, body.email, body.department, body.position, body.phone, hubspot_url)
+        )
+        file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
+        send_email(
+            toList=[body.email],
+            subject=Translator.t('messages.chemican_materials_overview').format(body.last_name),
+            files=[{"data": file, "name": "3minutes_chemican.pdf"}],
+            mime_type="html",
+            content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.ORIGIN_URL, body.email)
+        )
+
+        res = jsonable_encoder({"message": Translator.t('messages.success_message')})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t('messages.bad_request'),
+        )
+
+async def process_zendesk_request_in_background(body: dict, body_type: Type[BaseModel], subject: str, description: str, attachments: Optional[List[dict]] = None):
+    try:
+        body_instance = body_type(**body)
+
+        body_with_subject = body_instance.dict()
+        body_with_subject["subject"] = subject or body.get("subject", "")
+        body_with_subject["description"] = description or body.get("description", "")
+        body_with_subject_model = SubmitInquiryFormBody(**body_with_subject)
+
+        # Zendesk の処理を呼び出し
+        await submit_form(body_with_subject_model, attachments)
+    except Exception as e:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=(
+                f"Zendesk APIの呼び出しに失敗しました"
+                + f"\n処理: {subject}(JA)"
+                + f"\n企業名: {body.get('company_name', '')}"
+                + f"\n問い合わせした人: {body.get('last_name', '')} {body.get('first_name', '')}"
+                + f"\nエラー内容: {str(e)}"
+            ),
+        )
+        cloud_logger.log_exception(e)
+
+
+async def process_files(files: Optional[Union[UploadFile, List[UploadFile]]]) -> List[Dict[str, bytes]]:
+    """
+    ファイルを処理し、添付ファイルの情報リストを返す関数。
+
+    Args:
+        files (Optional[Union[UploadFile, List[UploadFile]]]): 処理対象のファイル（単一または複数）
+
+    Returns:
+        List[Dict[str, bytes]]: {"name": ファイル名, "data": ファイル内容} のリスト
+    """
+    # Noneの場合は空リストを設定
+    files = files or []
+
+    # 単一ファイルをリストに変換
+    if not isinstance(files, list):
+        files = [files]
+
+    attachments = []
+    for file in files:
+        try:
+            # ファイルポインタを先頭に戻す
+            file.file.seek(0)
+
+            # ファイル内容を読み取る
+            file_content = await file.read()
+
+            # 添付ファイル情報をリストに追加
+            attachments.append({"data": file_content, "name": file.filename})
+
+        except Exception as e:
+            # エラーログと例外スロー
+            cloud_logger.log_exception(e)
+            raise ValueError(f"ファイルの読み込みに失敗しました: {file.filename}")
+
+        finally:
+            try:
+                # ファイルを閉じる
+                await file.close()
+            except Exception as e:
+                cloud_logger.log_warning(f"Warning: Failed to close file {file.filename}. Error: {e}")
+
+    return attachments
+
+## お問い合わせ
+@router.post("/inquiry/contact", response_model=schemas.Msg, status_code=201)
+async def inquiry_contact(
+    background_tasks: BackgroundTasks,
+    first_name: str = Form(..., min_length=1),
+    last_name: str = Form(..., min_length=1),
+    email: EmailStr = Form(...),
+    company_name: str = Form(..., min_length=1),
+    department: Optional[str] = Form(None, min_length=1),
+    position: Optional[str] = Form(None),
+    phone: Optional[str] = Form(None),
+    subject: Optional[str] = Form(..., min_length=1, max_length=100),
+    description: Optional[str] = Form(..., min_length=1, max_length=2000),
+    files: List[UploadFile] = Form(None),
+    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
+) -> Any:
+    hubspot_url = "Error：詳細を確認してください"
+    department = "なし"
+    position = "なし"
+
+    recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
+    if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+        )
+
+    try:
+        await validate_files(files)
+    except HTTPException as e:
+        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
+
+    attachments = await process_files(files)
+
+    body = SubmitInquiryFormBody(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        company_name=company_name,
+        department=department,
+        position=position,
+        phone=phone,
+        subject=subject,
+        description=description,
+    )
+    # HubSpot関連処理（業務エラーにしない）
+    try:
+        # Zendesk 処理
+        background_tasks.add_task(
+            process_zendesk_request_in_background,
+            body.dict(),
+            SubmitInquiryFormBody,
+            subject,
+            description,
+            attachments,
+        )
+
+        contact = api_search_contact_by_email(body.email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+
+            properties = {}
+            hs_department = contact.results[0].properties.get("busyo")
+            hs_position = contact.results[0].properties.get("jobtitle")
+
+            if hs_department is None or hs_department == "":
+                properties["busyo"] = body.department
+            if hs_position is None or hs_position == "":
+                properties["jobtitle"] = body.position
+            if properties:
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties
+                )
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            contact = create_new_contact(
+                mail=body.email,
+                company=body.company_name,
+                phone=body.phone,
+                firstname=body.first_name,
+                lastname=body.last_name,
+                department=body.department,
+                position=body.position,
+                service_name="お問い合わせ",
+            )
+
+            if contact is not None:
+                contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="PAPER"
+                    )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+    except:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=(
                 f"HubSpot APIの呼び出しに失敗しました"
-                + "\n処理: 資料請求(JA)"
+                + "\n処理: お問い合わせ"
                 + f"\n企業名: {body.company_name}"
                 + f"\n問い合わせした人: {body.last_name} {body.first_name}"
             ),
@@ -151,47 +349,51 @@ def send_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"お問い合わせがありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",
         )
-        file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
+
         send_email(
-            toList=[body.email],
-            subject=f"[ケミカン]概要資料の送付 - {body.last_name}様",
-            files=[{"data": file, "name": "3minutes_chemican.pdf"}],
+            toList=[settings.EMAIL_RECIPIENTS],
+            subject=f"お問い合わせ - {body.company_name}: {body.last_name} {body.first_name}様",
+            files=attachments,
             mime_type="html",
             content=f"""
-{body.last_name}様<br>
+- Name: {body.last_name} {body.first_name}<br>
+- Company: {body.company_name}<br>
+- Email: {body.email}<br>
+- Department: {body.department or 'なし'}<br>
+- Position: {body.position or 'なし'}<br>
+- Phone: {body.phone or 'なし'}<br>
+- Subject: {body.subject or 'なし'}<br>
+- Description: {body.description or 'なし'}<br>
+    """,
+)
+
+        attachment_message = (
+            f"- 添付ファイル: {len(files)}件を受け付けました<br>" if files else "- 添付ファイル: なし<br>"
+        )
+
+        send_email(
+            toList=[body.email],
+            subject=f"[ケミカン]お問い合わせを承りました -  {body.last_name}様",
+            files=[],
+            mime_type="html",
+            content=f"""
+{body.last_name} {body.first_name}様
 <br>
-お世話になります。ケミカンです。<br>
-ケミカンに興味を持っていただき、大変ありがとうございます。<br>
-概要資料を送付いたしますので、ご査収ください。<br>
+お世話になります。<br>
+以下の内容で問い合わせを承りました。<br>
 <br>
-ケミカンは、無料アカウントを作成いただくと、10件までなら無料でSDSをデータ化できます。<br>
-ぜひ無料アカウントを作成し、お試しくださいませ。<br>
-<br>
-無料アカウントを作成する<br>
-{settings.ORIGIN_URL}/#/signup<br>
-<br>
-<br>
-<br>
-<br>
-<br>
------<br>
-ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
-https://support.chemican.com/hc/ja<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+- お名前: {body.last_name} {body.first_name}<br>
+- 会社名: {body.company_name or 'なし'}<br>
+- メールアドレス: {body.email}<br>
+- 件名: {body.subject or 'なし'}<br>
+- 問い合わせ内容: {body.description or 'なし'}<br>
+{attachment_message}
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
 <br>
 ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
 <br>
@@ -202,10 +404,10 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
 <br>
 会社ウェブサイト： https://chemican.com/corporate<br>
 ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+お問い合わせ： https://chemican.com/contact<br>
 ===================================<br>
 """,
-        )
+)
 
         res = jsonable_encoder({"message": "success"})
         return JSONResponse(content=res)
@@ -217,6 +419,190 @@ https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
             content="Bad Request",
         )
 
+##　お見積もり
+@router.post("/inquiry/estimate", response_model=schemas.Msg, status_code=201)
+async def inquiry_estimate(
+    background_tasks: BackgroundTasks,
+    first_name: str = Form(..., min_length=1),
+    last_name: str = Form(..., min_length=1),
+    email: EmailStr = Form(...),
+    company_name: str = Form(..., min_length=1),
+    department: Optional[str] = Form(None, min_length=1),
+    position: Optional[str] = Form(None),
+    phone: Optional[str] = Form(None),
+    description: Optional[str] = Form(..., min_length=1, max_length=2000),
+    files: List[UploadFile] = Form(None),
+    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
+) -> Any:
+    hubspot_url = "Error：詳細を確認してください"
+    department = "なし"
+    position = "なし"
+    subject = "お見積もり"
+
+    recaptcha_result = create_recaptcha_assessment(g_recaptcha_response, "signup")
+    if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+        )
+    try:
+        await validate_files(files)
+    except HTTPException as e:
+        return JSONResponse(status_code=e.status_code, content={"error": e.detail})
+
+    attachments = await process_files(files)
+
+    body = SubmitInquiryFormBody(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        company_name=company_name,
+        department=department,
+        position=position,
+        phone=phone,
+        subject=subject,
+        description=description,
+    )
+    # HubSpot関連処理（業務エラーにしない）
+    try:
+        # Zendesk 処理
+        background_tasks.add_task(
+            process_zendesk_request_in_background,
+            body.dict(),
+            SubmitInquiryFormBody,
+            subject,
+            description,
+            attachments,
+        )
+
+
+        contact = api_search_contact_by_email(body.email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+
+            properties = {}
+            hs_department = contact.results[0].properties.get("busyo")
+            hs_position = contact.results[0].properties.get("jobtitle")
+
+            if hs_department is None or hs_department == "":
+                properties["busyo"] = body.department
+            if hs_position is None or hs_position == "":
+                properties["jobtitle"] = body.position
+            if properties:
+                contact = api_update_contact_properties(
+                    contact_id=contact_id,
+                    properties=properties
+                )
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            contact = create_new_contact(
+                mail=body.email,
+                company=body.company_name,
+                phone=body.phone,
+                firstname=body.first_name,
+                lastname=body.last_name,
+                department=body.department,
+                position=body.position,
+                service_name="お見積もり",
+            )
+
+            if contact is not None:
+                contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="PAPER"
+                    )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+    except:
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=(
+                f"HubSpot APIの呼び出しに失敗しました"
+                + "\n処理: お見積もり"
+                + f"\n企業名: {body.company_name}"
+                + f"\n問い合わせした人: {body.last_name} {body.first_name}"
+            ),
+        )
+
+    try:
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=f"お見積もり依頼がありました\n企業名: {body.company_name}\n氏名: {body.last_name + body.first_name}\nEmail: {body.email}\n部署名: {body.department}\n役職: {body.position}\n電話番号: {body.phone}\nHubspot URL: {hubspot_url}",
+        )
+
+        send_email(
+            toList=[settings.EMAIL_RECIPIENTS],
+            subject=f"お見積もり - {body.company_name}: {body.last_name} {body.first_name}様",
+            files=attachments,
+            mime_type="html",
+            content=f"""
+- Name: {body.last_name} {body.first_name}<br>
+- Company: {body.company_name}<br>
+- Email: {body.email}<br>
+- Department: {body.department or 'なし'}<br>
+- Position: {body.position or 'なし'}<br>
+- Phone: {body.phone or 'なし'}<br>
+- Subject: {body.subject or 'なし'}<br>
+- Description: {body.description or 'なし'}<br>
+    """,
+)
+
+        attachment_message = (
+            f"- 添付ファイル: {len(files)}件を受け付けました<br>" if files else "- 添付ファイル: なし<br>"
+        )
+
+        send_email(
+            toList=[body.email],
+            subject=f"[ケミカン]お見積りのご依頼を承りました -  {body.last_name}様",
+            files=[],
+            mime_type="html",
+            content=f"""
+{body.last_name} {body.first_name}様
+<br>
+お世話になります。<br>
+以下の内容でお見積りのご依頼を承りました。<br>
+<br>
+- お名前: {body.last_name} {body.first_name}<br>
+- 会社名: {body.company_name or 'なし'}<br>
+- メールアドレス: {body.email}<br>
+- 問い合わせ内容: {body.description or 'なし'}<br>
+{attachment_message}
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： https://chemican.com/contact<br>
+===================================<br>
+""",
+)
+
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 ## TODO 利用箇所がないため削除する
 @router.post("/en/inquiry", response_model=schemas.Msg, status_code=201)
@@ -248,7 +634,7 @@ def en_send_document(
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": "Invalid or failed reCAPTCHA. Please try again."},
+                content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
         contact = api_search_contact_by_email(email)
@@ -313,37 +699,18 @@ def en_send_document(
         )
         send_email(
             toList=[email],
-            subject=f"Inquiry Regarding Chemican",
+            subject=Translator.t('messages.chemican_inquiry_response'),
             files=[],
             mime_type="html",
-            content=f"""Dear {first_name}.<br>
-<br>
-I trust this message finds you well. <br>We recently received an inquiry through our website regarding Chemican, an AI-OCR for Safety Data Sheets. <br>I'm reaching out personally to address any queries and offer additional information.
-<br>
-<br>
-We take great pride in our ability to ensure precise data extraction and our advantage in identifying potential regulatory violations.<br>
-I would be thrilled to delve deeper into the capabilities of Chemican and provide answers to any questions you may have.<br>
-To facilitate this, we can schedule a brief (15-minute) online meeting at a time that suits you. <br>Please select a suitable date and time from my Calendly.<br>
-https://calendly.com/chemican_schedule/60min<br>
-<br>
-We eagerly anticipate the opportunity to assist you and deliver customized solutions that align with your requirements.<br>
-Best regards,
-<br>
-<br>
----<br>
-Tosh Shimizu<br>
-CEO<br>
-Chemican Inc.<br>
-t-shimizu@chemican.com<br>
-""",
+            content=Translator.t('messages.chemican_inquiry_followup_email').format(first_name)
         )
 
-        res = jsonable_encoder({"message": "success"})
+        res = jsonable_encoder({"message": Translator.t('messages.success_message')})
         return JSONResponse(content=res)
 
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
-            content="Bad Request",
+            content=Translator.t('messages.bad_request'),
         )

@@ -92,6 +92,14 @@ jobs:
       - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
         run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
 
+      # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as /backend/app/serviceAccount/firebase-dev.json
+      # This is only required for the pytest job, the actual deployment will use secrets set via Cloud Run.
+      - name: 'Get DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager'
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/backend/app/serviceAccount
+          echo $(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE') > $GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json
+          echo "FIREBASE_CREDENTIALS=$GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json" >> $GITHUB_ENV
+
       # Slackに通知
       - name: Notify Slack
         uses: 8398a7/action-slack@v3

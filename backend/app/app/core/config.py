@@ -98,8 +98,15 @@ class Settings(BaseSettings):
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
 
+    FIREBASE_CREDENTIALS: str
+
     BOT_USER_UUID: str
     model_config = SettingsConfigDict(case_sensitive=True)
+
+    ZENDESK_SUBDOMAIN: str
+    ZENDESK_API_TOKEN: str
+    ZENDESK_EMAIL: str
+    EMAIL_RECIPIENTS: str
 
 
 settings = Settings()

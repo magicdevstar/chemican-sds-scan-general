@@ -1,8 +1,9 @@
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 from typing import Any, List, Union
+from zoneinfo import ZoneInfo
 
 import xlsxwriter
 from app import crud
@@ -11,18 +12,27 @@ from app.constant.enum import SourceTypeId
 from app.models.dynamic_list_result import DynamicListResult
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-
-from app.schemas.dynamic_list_result import (
-    DynamicListResultCreate,
-    DynamicListResultResponse,
-    DynamicListResultUpdate,
-)
+from app.schemas.dynamic_list_result import (DynamicListResultCreate,
+                                             DynamicListResultResponse,
+                                             DynamicListResultUpdate)
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
+from app.utils.translator import Translator
+
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+
+def utc_to_jst(utc_time):
+    if utc_time is None:
+        return ""
+    if isinstance(utc_time, datetime):
+        if utc_time.tzinfo is None:
+            utc_time = utc_time.replace(tzinfo=timezone.utc)
+        return utc_time.astimezone(ZoneInfo("Asia/Tokyo"))
+    return ""
 
 
 def find_dynamic_list_result_note(
@@ -63,8 +73,8 @@ def export_to_excel(
         worksheet.write(row_num, 3, find_dynamic_list_result_note(dynamic_list_id=dynamic_list_id, dynamic_list_results=item.sds.dynamic_list_result))
         worksheet.write(row_num, 4, item.cause)
         worksheet.write(row_num, 5, str(item.sds.revised_at))
-        worksheet.write(row_num, 6, str(item.sds.created_at))
-        worksheet.write(row_num, 7, str(item.updated_at))
+        worksheet.write(row_num, 6, str(utc_to_jst(item.sds.created_at)))
+        worksheet.write(row_num, 7, str(utc_to_jst(item.updated_at)))
         worksheet.write(row_num, 8, f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name} 部署: {', '.join([department.name for department in item.sds.created_user.departments])}" if item.sds.created_user else "")
         worksheet.write(row_num, 9, ", ".join([department.name for department in item.sds.departments]) if item.sds.departments else "")
         worksheet.write(row_num, 10, " , ".join([tag.name for tag in item.sds.tags]))
@@ -138,7 +148,7 @@ def read_dynamic_list_result(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t("messages.bad_request"),)
 
 @router.get("/{dynamic_list_id}/export", tags=["exports"])
 def export_dynamic_list_result(
@@ -164,7 +174,7 @@ def export_dynamic_list_result(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.post(
@@ -203,7 +213,7 @@ def create_dynamic_list_result(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.delete(
@@ -243,7 +253,7 @@ def delete_dynamic_list_result(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
 @router.put("/{dynamic_list_id}/{sds_id}", response_model=DynamicListResultResponse)
@@ -272,4 +282,4 @@ def update_dynamic_list_result(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)

@@ -23,11 +23,7 @@ class User(BaseModel):
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean(), default=True)
     is_subscribe = Column(Boolean(), default=True)
-    is_tfa = Column(Boolean(), default=False)
-    is_authenticator = Column(Boolean(), default=False)
-    is_sms = Column(Boolean(), default=False)
-    is_email = Column(Boolean(), default=False)
-    tfa_secret = Column(String, default="", nullable=False)
+    tfa_phone_number = Column(String, nullable=True)
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
     role = relationship("MRole", back_populates="users", lazy="noload")
@@ -46,3 +42,4 @@ class User(BaseModel):
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )
+    blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")

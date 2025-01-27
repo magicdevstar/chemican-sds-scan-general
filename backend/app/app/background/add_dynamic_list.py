@@ -1,3 +1,5 @@
+import os
+
 from app import crud
 from app.db.session import SessionLocal
 from app.plugin.cloud_logger import CloudLogger
@@ -9,6 +11,7 @@ cloud_logger = CloudLogger()
 
 def task_add_dynamic_list(company_id: str):
     db = SessionLocal()
+    CHECKLIST_ADMIN_USER_UUID = os.getenv("CHECKLIST_ADMIN_USER_UUID")
 
     try:
         obj_in_ishl = DynamicListCreate(
@@ -18,12 +21,15 @@ def task_add_dynamic_list(company_id: str):
 
 該当法令：　労働安全衛生法（安衛法）
 対象規則：　ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質） 2026年（令和8年）4月1日追加予定分まで
-抽出条件：　SDS3章（組成及び成分情報）に、ラベル表示・SDS交付義務対象物質に指定されている物質のCAS番号が記載されているSDSを抽出
-注意事項：　CAS番号が指定されていないラベル表示・SDS交付義務対象物質は抽出しておりません。SDS3章（組成及び成分情報）にCAS番号が記載されていない場合は抽出しておりません。
+抽出条件：　 以下の①②いずれかに該当するSDS
+① SDS3章（組成及び成分情報）に、安衛法の「ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質」に指定されている物質のCAS番号を含むSDS
+② SDS3章（組成及び成分情報）に、「ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質」に指定されている物質名と完全に同じ物質名が記載されているSDS
+
+注意事項：　
 出典：
 労働安全衛生総合研究所（ https://www.jniosh.johas.go.jp/index.html ）
 NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/sltLst ）""",
-            created_by="ケミカン運営",
+            created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
             is_query_ready=True
             )
@@ -31,14 +37,16 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
         obj_in_svhc = DynamicListCreate(
             company_id=company_id,
             name="REACH規則 SVHC対象物質（第31次まで）を含む可能性のあるSDS",
-            description="""リスト概要：　REACH規則 SVHC対象物質（2024年6月確定 第31次まで）を含む可能性のあるSDSのリスト
+            description="""リスト概要：　REACH規則 SVHC対象物質（2024年11月公表 第31次まで）を含む可能性のあるSDSのリスト
 
 該当法令：　REACH規則
-対象規則：　SVHC 2024年6月確定 第31次まで
-抽出条件：　SDS3章（組成及び成分情報）に、SVHCに指定されている物質のCAS番号が記載されているSDSを抽出
-注意事項：　CAS番号が指定されていないSVHC対象物質は抽出しておりません。SDS3章（組成及び成分情報）にCAS番号が記載されていない場合は抽出しておりません。
-出典：　ECHA（ https://echa.europa.eu/home ）""",
-            created_by="ケミカン運営",
+対象規則：　SVHC 2024年11月公表 第31次まで
+抽出条件：　 以下の①②いずれかに該当するSDS
+① SDS3章（組成及び成分情報）に、SVHCに指定されている物質のCAS番号を含むSDS
+② SDS3章（組成及び成分情報）に、SVHCに指定されている物質名と完全に同じ物質名が記載されているSDS
+注意事項：　
+出典：　ECHA（https://echa.europa.eu/home）""",
+            created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
             is_query_ready=True
         )
@@ -52,7 +60,7 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 抽出条件：　最終更新日・改訂日（作成日しか記載がない場合は作成日）から現在の日付までの経過時間の差が5年以上となるSDSを抽出
 注意事項：　
 出典：　""",
-            created_by="ケミカン運営",
+            created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
             is_query_ready=True
         )

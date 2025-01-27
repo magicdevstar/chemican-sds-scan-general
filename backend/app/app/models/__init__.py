@@ -5,6 +5,7 @@ from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
 from .assistant_log_reconfirmation import AssistantLogReconfirmation  # noqa
+from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
 from .department import Department  # noqa
