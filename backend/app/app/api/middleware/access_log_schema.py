@@ -63,13 +63,6 @@ schema = {
             ]
         },
         {
-            "name": "body",
-            "type": [
-                "null",
-                "string"
-            ]
-        },
-        {
             "name": "query",
             "type": [
                 "null",
@@ -80,29 +73,37 @@ schema = {
             "name": "status",
             "type": [
                 "null",
-                "long"
+                "int"
             ]
         },
         {
             "name": "duration",
             "type": [
                 "null",
-                "long"
+                "int"
             ]
         },
         {
             "name": "requestSize",
             "type": [
                 "null",
-                "long"
+                "int"
             ]
         },
         {
             "name": "responseSize",
             "type": [
                 "null",
-                "long"
+                "int"
             ]
+        },
+        {
+            "name": "body",
+            "type": [
+                "null",
+                "string"
+            ],
+            "default": None
         }
     ]
 }

@@ -1,7 +1,6 @@
 import io
 import os
 import time
-import json
 import logging
 
 import asyncio
@@ -85,6 +84,8 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
 
 
 async def start_log_processing():
+    cloud_logger.log(
+        "info", "api/middleware/access_log: Starting log batch processor...")
     task = asyncio.create_task(log_batch_processor())
     return task
 
@@ -100,9 +101,7 @@ async def log_batch_processor():
                 batch = []
                 for _ in range(batch_size):
                     log_entry = await queue.get()
-                    # Serialize to JSON and encode to bytes
-                    message_data = json.dumps(log_entry).encode('utf-8')
-                    batch.append(PubsubMessage(data=message_data))
+                    batch.append(PubsubMessage(data=log_entry))
                 if batch:
                     await pubsub_client.publish(topic, batch)
                 await asyncio.sleep(BATCH_INTERVAL)
