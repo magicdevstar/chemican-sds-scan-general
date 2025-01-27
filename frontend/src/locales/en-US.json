@@ -17,7 +17,7 @@
   "composables.usePermission.user": "User",
   "composables.usePermission.view": "View",
   "lib.enum.RoleId.roleAdmin": "Administrator",
-  "lib.enum.RoleId.roleDownloadableViewer": "Downloadable Viewer",
+  "lib.enum.RoleId.roleDownloadableViewer": "Download Viewer",
   "lib.enum.RoleId.roleEditor": "Editor",
   "lib.enum.RoleId.roleViewer": "Viewer",
   "lib.enum.StatusId.completed": "Analysis Complete",
