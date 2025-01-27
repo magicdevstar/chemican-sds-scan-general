@@ -153,7 +153,9 @@
               localUserForm.roleId === RoleId.USER_DOWNLOADABLE_VIEWER.value
             "
           >
-            <span class="role">{{ RoleId.USER_DOWNLOADABLE_VIEWER.text }}</span>
+            <span class="role">{{
+              $t(RoleId.USER_DOWNLOADABLE_VIEWER.messageId)
+            }}</span>
             <ul
               v-for="permission in ROLE_PERMISSIONS_DESCRIPTION[
                 RoleId.USER_DOWNLOADABLE_VIEWER.value
@@ -162,8 +164,10 @@
               class="permission"
             >
               <li>
-                <div class="feature">{{ permission.feature }}</div>
-                <div class="action">{{ permission.actions.join(', ') }}</div>
+                <div class="feature">{{ $t(permission.feature) }}</div>
+                <div class="action">
+                  {{ permission.actions.map((m) => $t(m)).join(', ') }}
+                </div>
               </li>
             </ul>
           </div>
