@@ -62,7 +62,7 @@
                   <template #label>
                     {{
                       $t(m.selectedSds, {
-                        count: selectedSdses.length,
+                        count: countSelectedSds,
                       })
                     }}
                   </template></v-radio
@@ -257,7 +257,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -405,6 +405,14 @@ const handleSubmitExport = async () => {
   }
   handleCloseDialog();
 };
+
+const countSelectedSds = computed((): number => {
+  if (props.is_selected_whole_sdses) {
+    return props.total;
+  } else {
+    return props.selectedSdses.length;
+  }
+});
 </script>
 
 <style lang="scss">
