@@ -399,7 +399,7 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">添付ファイル</td>
+          <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
           <td>
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
@@ -445,7 +445,7 @@
               />
               <v-card-text>
                 <div class="text-body1 text-center my-2">
-                  ここにファイルをドロップまたはファイルを選択
+                  {{ $t(m.fileUploadPrompt) }}
                 </div>
               </v-card-text>
             </v-card>
@@ -456,9 +456,7 @@
               outlined
               color="red"
             >
-              現在ご契約のプランでは、SDSに添付できるのは{{
-                attachmentLimit
-              }}件のファイルです。添付できるファイル数を増やしたい場合は、ケミカンメニューバー右上の「お問い合わせ」から追加オプションの購入をリクエストしてください。
+              {{ $t(m.attachmentLimitError, { count: attachmentLimit }) }}
             </v-alert>
           </td>
         </tr>
@@ -503,6 +501,7 @@
 
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
 import { computed, onMounted, PropType, ref, watch } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId, AttachmentLimitId } from '@/lib/enum';
@@ -536,6 +535,8 @@ import StateChip from '@/components/StateChip.vue';
 import SelectInTextField from '@/components/SelectInTextField.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
 
+const t = i18n.tc.bind(i18n);
+
 const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
@@ -553,6 +554,12 @@ const m = defineMessages({
   noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',
   pleaseEnter: '入力してください',
   pleasePressEnter: '入力後はEnterを押して確定してください',
+  attachmentLimitError:
+    '現在ご契約のプランでは、SDSに添付できるのは{count}件のファイルです。添付できるファイル数を増やしたい場合は、ケミカンメニューバー右上の「お問い合わせ」から追加オプションの購入をリクエストしてください。',
+  uploadFileSizeLimitError: 'ファイルサイズが10MBの制限を超えています',
+  uploadFileTypeError: 'ファイルタイプが無効です。',
+  fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
+  attachments: '添付ファイル',
 });
 
 const props = defineProps({
@@ -942,18 +949,18 @@ const triggerFileInput = () => {
 
 const handleFileUpload = async (e: Event) => {
   let tmp: Array<File> = [];
-  
+
   if (
-  !(
-    e instanceof DragEvent &&
-    e.dataTransfer &&
-    e.dataTransfer.files.length
-  ) &&
-  !(
-    e.target &&
-    (e.target as HTMLInputElement).files &&
-    (e.target as HTMLInputElement).files.length
-  )
+    !(
+      e instanceof DragEvent &&
+      e.dataTransfer &&
+      e.dataTransfer.files.length
+    ) &&
+    !(
+      e.target &&
+      (e.target as HTMLInputElement).files &&
+      (e.target as HTMLInputElement).files.length
+    )
   ) {
     return;
   }
@@ -982,7 +989,7 @@ const handleFileUpload = async (e: Event) => {
   for (let i = 0; i < tmp.length; i++) {
     if (tmp[i].size > MAX_FILE_SIZE) {
       commitAddNotification(store, {
-        content: `ファイルサイズが10MBの制限を超えています。: ${tmp[i].name}`,
+        content: `${t(m.uploadFileSizeLimitError)}: ${tmp[i].name}`,
         color: 'error',
       });
       return;
@@ -990,7 +997,7 @@ const handleFileUpload = async (e: Event) => {
 
     if (!validMimeTypes.includes(tmp[i].type as MIME_TYPE)) {
       commitAddNotification(store, {
-        content: `ファイルタイプが無効です。: ${tmp[i].name}`,
+        content: `${t(m.uploadFileTypeError)}: ${tmp[i].name}`,
         color: 'error',
       });
       return;
