@@ -19,9 +19,10 @@ locale = {
   'hubspot_api_failure_csv_registration': "HubSpot APIの呼び出しに失敗しました\n処理: CSVユーザー一括登録\n企業名: {}\n企業ID: {}\nユーザーEmail: {}",
   'csv_registration_complete': "ユーザーのCSV一括登録が行われました\n企業名: {}\n企業ID: {}",
   'upload_csv_file': "CSVファイルをアップロードしてください。",
-  'duplicate_email_in_csv': "CSVファイル内に同じメールアドレスが存在します。",
+  'duplicate_email_in_csv': "CSVファイル内に同じメールアドレスが存在します。{}",
   'already_registered_user': "{}行目: 既に登録されているユーザーです。",
   'user_to_update_not_found': "{}行目: 更新対象のユーザーが存在しません。",
+  'invalid_role': "{}行目: 不正な権限です。",
   'invalid_department_name': "{}行目: 存在しない部署名が含まれています。",
   'unchanged_user_skipped': "{}行目: 更新対象のユーザー情報が変更されていないためスキップされました。",
   'email_address': "メールアドレス",
@@ -407,7 +408,6 @@ https://b-book.run/@chemican_aeall<br>
   'incorrect_request': "不正なリクエストです",
   'company_mismatch_error': "企業が一致しません",
   'status_not_available_for_request': "リクエストできないステータスです",
-  'username_already_exists': "このユーザー名のユーザーはすでにシステムに存在しています。",
   'account_registration_reminder': "[ケミカン]アカウントの登録完了をお願いします - {}様",
   'account_registration_reminder_email': """
  {}様<br>

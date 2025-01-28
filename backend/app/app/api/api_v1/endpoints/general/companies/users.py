@@ -621,7 +621,16 @@ async def post_company_users_csv(
 
         emails = df["email"].to_list()
         if len(emails) != len(set(emails)):
-            return JSONResponse(status_code=400, content={"detail": Translator.t('messages.duplicate_email_in_csv')})
+            seen = set()
+            duplicates = []
+            for email in emails:
+                if email in seen:
+                    duplicates.append(email)
+                seen.add(email)
+            return JSONResponse(
+                status_code=400,
+                content={"detail": Translator.t('messages.duplicate_email_in_csv').format(','.join(sorted(set(duplicates))))}
+            )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
@@ -637,18 +646,20 @@ async def post_company_users_csv(
             email = row["email"]
             user = company_users_dict.get(email)
 
+            row_num = start_row + df.index.get_indexer([index])[0]
+
             if is_new and user is not None:
-                errors.append(Translator.t('messages.already_registered_user').format(index + start_row))
+                errors.append(Translator.t('messages.already_registered_user').format(row_num))
                 continue
             if not is_new and user is None:
-                errors.append(Translator.t('messages.user_to_update_not_found').format(index + start_row))
+                errors.append(Translator.t('messages.user_to_update_not_found').format(row_num))
                 continue
 
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
                 if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
-                    errors.append(f"{index + start_row}行目: 権限が不正です。")
+                    errors.append(Translator.t('messages.invalid_role').format(row_num))
                     continue
 
                 departments = row["departments"].split(",") if row["departments"] else []
@@ -657,7 +668,7 @@ async def post_company_users_csv(
                 for department_name in departments:
                     department = company_departments_dict.get(department_name)
                     if department is None:
-                        errors.append(Translator.t('messages.invalid_department_name').format(index + start_row))
+                        errors.append(Translator.t('messages.invalid_department_name').format(row_num))
                         has_department_error = True
                         break
                     department_in_list.append(DepartmentUserCreate(
@@ -712,7 +723,7 @@ async def post_company_users_csv(
                     ):
                         update_users.append({"user": user_in, "departments": department_in_list})
                     else:
-                        warnings.append(Translator.t('messages.unchanged_user_skipped').format(index + start_row))
+                        warnings.append(Translator.t('messages.unchanged_user_skipped').format(row_num))
 
             except ValidationError as e:
                 error_properties = []
@@ -732,9 +743,9 @@ async def post_company_users_csv(
                     elif error['loc'][0] == "role_id":
                         error_properties.append(Translator.t('messages.role'))
 
-                errors.append(Translator.t('messages.invalid_properties').format(index + start_row, ", ".join(error_properties)))
+                errors.append(Translator.t('messages.invalid_properties').format(row_num, ", ".join(error_properties)))
             except Exception as e:
-                errors.append(Translator.t('messages.error_message').format(index + start_row, str(e)))
+                errors.append(Translator.t('messages.error_message').format(row_num, str(e)))
 
         if errors:
             return JSONResponse(status_code=400, content={"detail": errors})
