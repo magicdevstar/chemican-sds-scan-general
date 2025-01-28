@@ -112,15 +112,6 @@ class AttachmentLimitId(IntEnum):
         if self is self.LIMIT_50:
             return 50
         return 1
-    
-    def to_string(self) -> str:
-        if self is self.LIMIT_1:
-            return "SDS ごとに 1 つの添付ファイル"
-        if self is self.LIMIT_10:
-            return "SDS あたり 10 個の添付ファイル"
-        if self is self.LIMIT_50:
-            return "SDS あたり 50 個の添付ファイル"
-        return ""
 
 
 class StatusId(IntEnum):
