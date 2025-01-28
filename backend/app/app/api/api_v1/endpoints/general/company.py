@@ -869,6 +869,7 @@ async def post_sds_attachment_get_signed_url(
                 metadata=metadata,
                 filepath=f"{prefix}/{company_id}/{sds_id}/{attachment.uuid}",
                 filename=f"{attachment.uuid}",
+                content_type=f"{attachment.mime_type}"
             )
             attachment.gcs_signed_url = gcs_signed_url
             res.append(attachment)
