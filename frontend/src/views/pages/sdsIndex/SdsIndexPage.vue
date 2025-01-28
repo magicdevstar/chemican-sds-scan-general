@@ -125,6 +125,7 @@
       :revised-at.sync="activeSds.revised_at"
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
+      :upload-user="activeSds.created_user"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
       :product-codes.sync="activeSds.product_codes"
@@ -446,7 +447,7 @@ export default defineComponent({
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
-      activeSds.value = sds.value;
+      activeSds.value = { ...sds.value, created_user: item.created_user };
       isLoading.value = true;
 
       canExportCreateSimpleCount.value = 0;
