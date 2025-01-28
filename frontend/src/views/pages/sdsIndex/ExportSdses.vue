@@ -311,6 +311,10 @@ const props = defineProps<{
   total?: number;
 }>();
 
+const emits = defineEmits<{
+  (e: 'successSubmitExportAction'): void;
+}>();
+
 const isDialogOpen = ref<boolean>(false);
 const isExporting = ref<boolean>(false);
 
@@ -396,6 +400,8 @@ const handleSubmitExport = async () => {
         messageKey: m.exportSuccess,
         color: 'success',
       });
+
+      emits('successSubmitExportAction');
     }
   } catch (e) {
     console.error(e);
