@@ -681,7 +681,7 @@ const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
 const isAttachmentLimitErrorVisible = ref<boolean>(false);
 const files = ref<File[]>([]);
-const attachments = ref<Attachment[]>([...props.attachments]);
+const localAttachments = ref<Attachment[]>([]);
 const productCode = ref<string>('');
 const localProductCodes = ref<ProductCode[]>([]);
 
@@ -977,7 +977,7 @@ const handleFileUpload = async (e: Event) => {
     tmp = Array.from((e.target as HTMLInputElement).files);
   }
 
-  if (attachments.value.length + tmp.length > attachmentLimit.value) {
+  if (localAttachments.value.length + tmp.length > attachmentLimit.value) {
     isAttachmentLimitErrorVisible.value = true;
     return;
   } else {
@@ -1019,8 +1019,8 @@ const handleFileUpload = async (e: Event) => {
         })),
       });
 
-      attachments.value = [...attachments.value, ...res.data];
-      emits('update:attachments', attachments.value);
+      const updatedAttachments = [...localAttachments.value, ...res.data];
+      emits('update:attachments', updatedAttachments);
 
       // Upload files to GCS using the signed URLs
       for (const attachment of res.data) {
@@ -1052,9 +1052,9 @@ const handleFileUpload = async (e: Event) => {
 };
 
 const removeAttachment = (index: number) => {
-  if (index >= 0 && index < attachments.value.length) {
-    attachments.value.splice(index, 1);
-    emits('update:attachments', attachments.value);
+  if (index >= 0 && index < localAttachments.value.length) {
+    localAttachments.value.splice(index, 1);
+    emits('update:attachments', localAttachments.value);
   }
 };
 
@@ -1094,6 +1094,14 @@ watch(
   () => props.productCodes,
   (newProductCodes) => {
     localProductCodes.value = [...newProductCodes];
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.attachments,
+  (newAttachments) => {
+    localAttachments.value = [...newAttachments];
   },
   { immediate: true }
 );
