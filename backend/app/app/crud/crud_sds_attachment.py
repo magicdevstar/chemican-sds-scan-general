@@ -20,6 +20,7 @@ class CRUDSdsAttachment(CRUDBase[SdsAttachment, SdsAttachmentCreate, SdsAttachme
             mime_type=obj_in.mime_type
         )
         db.add(db_obj)
+        db.flush()
         db.commit()
         return db_obj
 
