@@ -107,6 +107,7 @@
             :label="$t(m.concentration)"
             outlined
             hide-details
+            class="concentrationInequalitySelect"
             @input="updateConcentrationInequalitySign"
           />
         </v-col>
@@ -493,3 +494,13 @@ onMounted((): void => {
   }
 });
 </script>
+
+<style scoped lang="scss">
+.concentrationInequalitySelect {
+  ::v-deep {
+    legend {
+      max-width: 262px !important;
+    }
+  }
+}
+</style>
