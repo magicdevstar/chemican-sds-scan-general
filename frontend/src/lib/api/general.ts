@@ -326,7 +326,7 @@ export const generalApi = {
     attachmentUuid: string
   ) {
     return axios.get<CompanySdsDataResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsUuid}/attachments/${attachmentUuid}/pdf`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsUuid}/attachments/${attachmentUuid}`,
       authHeaders(token)
     );
   },
