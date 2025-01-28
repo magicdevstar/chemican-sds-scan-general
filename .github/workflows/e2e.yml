@@ -6,7 +6,6 @@ on:
       - frontend/**  # frontendディレクトリ以下のファイルに変更があった時に実行
   push:
     branches:
-      - release/**  # リリースブランチにプッシュされた時に実行
       - master
 
 # Cancel previous runs if a new one comes in
