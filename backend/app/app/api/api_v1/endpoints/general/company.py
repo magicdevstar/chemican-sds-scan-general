@@ -1973,8 +1973,8 @@ def get_company_sds_pdf(
         return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
 
-@router.get("/{company_id}/sdses/{sds_id}/attachments/{attachment_id}/pdf", response_model=schemas.company.CompanyResponse)
-def get_company_sds_attachment_pdf(
+@router.get("/{company_id}/sdses/{sds_id}/attachments/{attachment_id}", response_model=schemas.company.CompanyResponse)
+def get_company_sds_attachment(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
