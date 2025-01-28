@@ -67,19 +67,21 @@ checkout_repo() {
 
   git -C "$context" fetch origin
 
+  echo
   echo "Attempting to check out $context at $commit_ref"
   if git -C "$context" rev-parse -q --verify "$commit_ref" > /dev/null; then
     git -C "$context" checkout "$commit_ref"
   elif [ "$USED_OVERRIDE_REF" = true ]; then
     echo "The commit ref was set explicitly to $commit_ref but could not be found on $context; exiting."
     exit 1
-  elif [ -n "$BASE_REF" ] && git -C "$context" rev-parse -q --verify "origin/$BASE_REF" > /dev/null; then
-    echo "Falling back to origin/$BASE_REF for $context"
-    git -C "$context" checkout "origin/$BASE_REF"
+  elif [ -n "$GITHUB_BASE_REF" ] && git -C "$context" rev-parse -q --verify "origin/$GITHUB_BASE_REF" > /dev/null; then
+    echo "Falling back to the merge target origin/$GITHUB_BASE_REF for $context"
+    git -C "$context" checkout "origin/$GITHUB_BASE_REF"
   else
     echo "Falling back to default branch $default_branch for $context"
     git -C "$context" checkout "$default_branch"
   fi
+  echo
 }
 
 # Checkout frontend repository
