@@ -855,12 +855,7 @@ async def post_sds_attachment_get_signed_url(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_upload_permission),
 ) -> Any:
-    if os.getenv("ENV") == "prod":
-        prefix = "prod-sds-attachment"
-    elif os.getenv("ENV") == "prod":
-        prefix = "stg-sds-attachment"
-    else:
-        prefix = "dev-sds-attachment"
+    prefix = os.getenv("ATTACHMENTS_BLOB")
         
     try:
         res = []
@@ -1998,12 +1993,7 @@ def get_company_sds_attachment_pdf(
         if attachment is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        if os.getenv("ENV") == "prod":
-            prefix = "prod-sds-attachment"
-        elif os.getenv("ENV") == "prod":
-            prefix = "stg-sds-attachment"
-        else:
-            prefix = "dev-sds-attachment"
+        prefix = os.getenv("ATTACHMENTS_BLOB")
 
         filepath = f"{prefix}/{company_id}/{sds_id}/{attachment_id}"
 
