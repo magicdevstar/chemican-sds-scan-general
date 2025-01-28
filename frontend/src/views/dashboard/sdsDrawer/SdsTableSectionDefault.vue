@@ -940,10 +940,35 @@ const triggerFileInput = () => {
   }
 };
 
-const handleFileUpload = async (event) => {
-  const tmp = Array.from(event.target.files);
+const handleFileUpload = async (e: Event) => {
+  let tmp: Array<File> = [];
+  
+  if (
+  !(
+    e instanceof DragEvent &&
+    e.dataTransfer &&
+    e.dataTransfer.files.length
+  ) &&
+  !(
+    e.target &&
+    (e.target as HTMLInputElement).files &&
+    (e.target as HTMLInputElement).files.length
+  )
+  ) {
+    return;
+  }
 
-  if (tmp.length <= 0) return;
+  if (e instanceof DragEvent && e.dataTransfer && e.dataTransfer.files.length) {
+    tmp = Array.from(e.dataTransfer.files);
+  }
+
+  if (
+    e.target &&
+    (e.target as HTMLInputElement).files &&
+    (e.target as HTMLInputElement).files.length
+  ) {
+    tmp = Array.from((e.target as HTMLInputElement).files);
+  }
 
   if (attachments.value.length + tmp.length > attachmentLimit.value) {
     isAttachmentLimitErrorVisible.value = true;
