@@ -866,6 +866,14 @@ export class RegulationId {
     '非危険物',
     100040000
   );
+  static readonly REGULATION1_LAW_FIRE_SERVICE_ACT_0015 = new RegulationId(
+    200040015,
+    '火災予防条例_指定可燃物 ; Fire Prevention Ordinance - Specified Combustibles',
+    '火災予防条例_指定可燃物',
+    'Fire Prevention Ordinance - Specified Combustibles',
+    '火災予防条例_指定可燃物',
+    LawId.LAW_FIRE_SERVICE_ACT.value
+  );
 
   static readonly REGULATION1_LAW_FOREIGN_EXCHANGE_AND_FOREIGN_TRADE_ACT_0000 =
     new RegulationId(
