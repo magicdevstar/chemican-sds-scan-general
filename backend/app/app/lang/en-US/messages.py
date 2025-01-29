@@ -19,9 +19,10 @@ locale = {
   'hubspot_api_failure_csv_registration': "Call to HubSpot API failed. \nProcessing: CSV user batch registration. \nCompany name: {}. \nCompany ID: {}. \nUser Email: {}.",
   'csv_registration_complete': "CSV batch registration of users has been done. Company name: {}. Company ID: {}.",
   'upload_csv_file': "Please upload CSV file.",
-  'duplicate_email_in_csv': "The same email address exists in the CSV file.",
+  'duplicate_email_in_csv': "The same email address exists in the CSV file. {}",
   'already_registered_user': "{} line: already registered user.",
   'user_to_update_not_found': "{} line: The user to be updated does not exist.",
+  'invalid_role': "{} line: invalid role.",
   'invalid_department_name': "{} line: contains a nonexistent department name.",
   'unchanged_user_skipped': "{} line: skipped because the user information to be updated has not changed.",
   'email_address': "Email Address.",
@@ -69,7 +70,7 @@ Therefore, please note that in some cases, it may take 5-7 business days to comp
 We can also provide you with more information about Chemican online.
 Please use the scheduling tool below to select one date and time that is convenient for you.
 
-https://timerex.net/s/t-shimizu_3545_314c/20de3168
+https://b-book.run/@chemican_aeall
 
 Thank you for your cooperation.
 
@@ -164,7 +165,7 @@ Please note that Chemican's professional staffs make final checks on the data sc
 We can also provide you with more information about Chemican online.<br>
  Please use the scheduling tool below to select one date and time that is convenient for you.<br>
  <br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
  <br>
   Thank you for your cooperation.<br>
  <br>
@@ -267,7 +268,7 @@ Therefore, it may take 5-7 business days to complete the data conversion. We app
 We can also provide a detailed explanation of Chemican online.<br>
 Please select a convenient time from the scheduling tool below:<br>
 <br>
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
 <br>
 Thank you very much.<br>
 <br>
@@ -366,7 +367,6 @@ Support contact: https://chemican.com/contact<br>
   'incorrect_request': "Incorrect request",
   'company_mismatch_error': "Company does not match",
   'status_not_available_for_request': "Status is not available for request.",
-  'username_already_exists': "The user with this username already exists in the system.",
   'account_registration_reminder': '[Chemican]Please complete account registration - Dear {}',
   'account_registration_reminder_email': """
 Dear {},<br>
@@ -450,7 +450,7 @@ Please note that Chemican scans the data with AI, but our expert staff performs 
 <br>
 We can also provide a detailed explanation of Chemican online. Please select a convenient time from the scheduling tool below:<br>
 
-https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+https://b-book.run/@chemican_aeall<br>
 
 <br>
 Thank you very much.<br>

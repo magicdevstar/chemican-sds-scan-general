@@ -1,0 +1,162 @@
+name: Run end-to-end tests
+
+on:
+  pull_request:
+    paths:
+      - backend/**  # backendディレクトリ以下のファイルに変更があった時に実行
+  push:
+    branches:
+      - master
+
+# Cancel previous runs if a new one comes in
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      BUILDX_BAKE_ENTITLEMENTS_FS: 0
+
+    steps:
+      # Checkout with submodules
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # fetch all history so we can access tags
+
+      # Set up Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Create Cache Directory (if not exists)
+        run: mkdir -p /tmp/.buildx-cache-frontend /tmp/.buildx-cache-backend
+
+      - name: Add SSH private keys for e2e repository
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: |
+            ${{ secrets.E2E_REPO_DEPLOYMENT_KEY }}
+            ${{ secrets.GENERAL_FRONTEND_REPO_DEPLOYMENT_KEY }}
+            ${{ secrets.DATABASE_REPO_DEPLOYMENT_KEY }}
+
+      - name: Checkout submodules
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --recursive
+
+
+      # Slack Webhook用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
+
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+
+      # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as /backend/app/serviceAccount/firebase-dev.json
+      # This is only required for the pytest job, the actual deployment will use secrets set via Cloud Run.
+      - name: 'Get DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager'
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/backend/app/serviceAccount
+          echo $(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE') > $GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json
+          echo "FIREBASE_CREDENTIALS=$GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json" >> $GITHUB_ENV
+
+      # If this is a push to master wait for 2 minutes to account for
+      # a possible merge into the backend master branch at the same time
+      - name: Wait for 2 minutes
+        if: github.ref == 'refs/heads/master'
+        run: sleep 120
+
+      - name: Initialize e2e setup
+        run: yarn setup:checkout && yarn setup:init
+        working-directory: e2e
+
+      # Restore Backend Docker Cache
+      - name: Restore Backend Docker Cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache-backend
+          key: ${{ runner.os }}-docker-compose-backend-${{ hashFiles('backend/**/*') }}
+          restore-keys: |
+            ${{ runner.os }}-docker-compose-backend-${{ hashFiles('backend/**/*') }}-
+            ${{ runner.os }}-docker-compose-backend-
+
+      # Restore Frontend Docker Cache
+      - name: Restore Frontend Docker Cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache-frontend
+          key: ${{ runner.os }}-docker-compose-frontend-${{ hashFiles('e2e/frontend/**/*') }}
+          restore-keys: |
+            ${{ runner.os }}-docker-compose-frontend-${{ hashFiles('e2e/frontend/**/*') }}-
+            ${{ runner.os }}-docker-compose-frontend-
+
+      - name: Restore Database dump cache
+        id: restore-database-dump
+        uses: actions/cache@v4
+        with:
+          path: e2e/seed.sql
+          key: ${{ runner.os }}-database-dump-${{ hashFiles('sds_scan_database/**/*') }}
+
+      - name: Build Docker Images with BuildKit
+        run: |
+          export DOCKER_BUILDKIT=1
+          docker buildx bake --file docker-compose.yml \
+            --set frontend.cache-from=type=local,src=/tmp/.buildx-cache-frontend \
+            --set frontend.cache-to=type=local,dest=/tmp/.buildx-cache-frontend,mode=max \
+            --set backend.cache-from=type=local,src=/tmp/.buildx-cache-backend \
+            --set backend.cache-to=type=local,dest=/tmp/.buildx-cache-backend,mode=max \
+        working-directory: e2e
+
+      - name: Start services
+        run: docker compose up backend frontend -d
+        working-directory: e2e
+
+      - name: Install dependencies
+        run: yarn install
+        working-directory: e2e
+
+      - name: Initialize the database
+        run: if [ ! -f ./seed.sql ]; then docker compose up database_init; else yarn db:wait && yarn db:restore; fi
+        working-directory: e2e
+
+      - name: Obtain database seed
+        if: steps.restore-database-dump.outputs.cache-hit != 'true'
+        run: yarn db:dump
+        working-directory: e2e
+
+      - name: Wait for services to Start
+        run: yarn wait-on http://localhost:8080
+        working-directory: e2e
+
+      - name: Run Cypress tests
+        run: yarn cy:run
+        working-directory: e2e
+
+      - name: Save Docker logs
+        if: always()
+        run: |
+          docker compose logs > docker-logs.txt
+        working-directory: e2e
+
+      - name: Upload Docker logs artifact
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: docker-logs
+          path: e2e/docker-logs.txt
+
+      - name: Upload Cypress screenshots
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: cypress-screenshots
+          path: e2e/cypress/screenshots
+
