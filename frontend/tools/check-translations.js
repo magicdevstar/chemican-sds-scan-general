@@ -4,21 +4,21 @@ const path = require('path');
 // Configuration
 const LOCALES_FILE_PATH = path.resolve(__dirname, '../src/locales/ja-JP.json');
 const SOURCE_FOLDER = path.resolve(__dirname, '../src');
+const TS_CONFIG_PATH = path.resolve(__dirname, '../tsconfig.json');
 
-// Helper: Recursively read files in a directory
-function getFiles(dir, ext = []) {
-  let results = [];
-  fs.readdirSync(dir).forEach((file) => {
-    const filePath = path.resolve(dir, file);
-    const stat = fs.statSync(filePath);
+const { execSync } = require('child_process');
 
-    if (stat && stat.isDirectory()) {
-      results = results.concat(getFiles(filePath, ext));
-    } else if (ext.some((e) => filePath.endsWith(e))) {
-      results.push(filePath);
-    }
-  });
-  return results;
+function getImportedFiles(entryFile) {
+  try {
+    const command = `npx dependency-tree --directory=${SOURCE_FOLDER} ${entryFile} --list-form -t ${TS_CONFIG_PATH}`;
+    const output = execSync(command).toString();
+    return output
+      .split('\n')
+      .filter((file) => !file.includes('node_modules') && file !== '');
+  } catch (error) {
+    console.error(`Error processing file ${entryFile}: ${error}`);
+    return [];
+  }
 }
 
 // Helper: Extract messages from defineMessages
@@ -65,7 +65,7 @@ function extractSharedMessagesKeys(fileContent) {
 }
 
 // Main function
-function checkLocales() {
+async function checkLocales() {
   let failed = false;
   // Read the defined locales
   const definedLocales = JSON.parse(
@@ -73,8 +73,9 @@ function checkLocales() {
   );
   const definedKeys = new Set(Object.keys(definedLocales));
 
-  // Crawl source files
-  const sourceFiles = getFiles(SOURCE_FOLDER, ['.ts', '.vue']);
+  // Start from the entry point and traverse imports
+  const entryPoint = path.resolve(SOURCE_FOLDER, 'main.ts');
+  const sourceFiles = await getImportedFiles(entryPoint);
   const missingKeys = new Set();
   const consumedKeys = new Set();
 

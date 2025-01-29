@@ -14,14 +14,6 @@ if (!openaiApiKey) {
     );
     process.exit(1);
   }
-  console.warn(
-    '\x1b[33m%s\x1b[0m',
-    '[WARN] No API key provided for OpenAI ($OPENAI_API_KEY). Skipping automatic translation and using empty string instead.'
-  );
-  console.warn(
-    '\x1b[33m%s\x1b[0m',
-    '[WARN] OpenAI ($OPENAI_API_KEY) に対するAPIキーが提供されていません。自動翻訳をスキップし、代わりに空の文字列を使用します。'
-  );
 }
 
 const gatherMessages = async (
