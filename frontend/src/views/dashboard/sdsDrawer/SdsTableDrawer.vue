@@ -147,6 +147,7 @@
                       :name="name"
                       :created-at="createdAt"
                       :last-updated-at="lastUpdatedAt"
+                      :upload-user="uploadUser"
                       :supplier-confirmed-at="supplierConfirmedAt"
                       :assessed-at="assessedAt"
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
@@ -694,6 +695,7 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
+import { User } from '@/interfaces/model/general/user';
 import { getPdfDisplayOptions } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
@@ -840,6 +842,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  uploadUser: {
+    type: Object as PropType<User | null>,
+    default: null,
+  },
   supplierConfirmedAt: {
     type: String as PropType<string | null>,
     required: false,
@@ -983,11 +989,9 @@ const emits = defineEmits<{
 const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
 
-const isCustomerEdit = computed(
-  () =>
-    props.statusId < StatusId.ERROR.value &&
-    props.statusId >= StatusId.SECOND_CHECK_DONE.value
-);
+const updatableValuesNum = StatusId.updatableValues();
+const isCustomerEdit = updatableValuesNum.includes(props.statusId);
+
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
