@@ -489,11 +489,8 @@
                             -
                           </div>
                           <v-chip
-                            v-for="(
-                              item, itemIndex
-                            ) in checkProps.product_names.value.map(
-                              (product) => product.name
-                            )"
+                            v-for="(item, itemIndex) in checkProps.product_names
+                              .value"
                             :key="itemIndex"
                             class="mt-1 mr-1"
                           >
