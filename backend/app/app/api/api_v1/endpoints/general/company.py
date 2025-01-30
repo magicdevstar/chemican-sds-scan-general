@@ -2244,6 +2244,7 @@ async def get_sds_export(
     export_format: Optional[str] = Query(default=None),
     character_code: Optional[str] = Query(default=None),
     # filter
+    is_whole_sdses: bool = Query(default=False),
     is_selected_whole_sdses: bool = Query(default=False),
     keyword_list: List[str] = Query(default=[]),
     order_by_created_at: str = Query(default=""),
@@ -2288,11 +2289,22 @@ async def get_sds_export(
     """
     try:
         to_export_sds_uuid_list = []
+        # Export selected SDS list
         if sds_uuid_list and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,
             )
+        elif is_whole_sdses:
+            status_id_list = [StatusId.SECOND_CHECK_DONE]
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                is_order_by_desc=True,
+                limit=None,
+            )
+        # Export All SDS with filter
         else:
             if status_id_list is None or len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
