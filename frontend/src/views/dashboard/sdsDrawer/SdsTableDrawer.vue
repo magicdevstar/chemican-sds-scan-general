@@ -481,11 +481,19 @@
                         <v-divider class="mt-5" />
                       </li>
                       <li class="body-2">
-                        <div class="font-weight-bold pt-5">{{ checkProps.product_names.title }}</div>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.product_names.title }}
+                        </div>
                         <div class="pb-5">
-                          <div v-if="!checkProps.product_names.value.length">-</div>
+                          <div v-if="!checkProps.product_names.value.length">
+                            -
+                          </div>
                           <v-chip
-                            v-for="(item, itemIndex) in checkProps.product_names.value.map(product => product.name)"
+                            v-for="(
+                              item, itemIndex
+                            ) in checkProps.product_names.value.map(
+                              (product) => product.name
+                            )"
                             :key="itemIndex"
                             class="mt-1 mr-1"
                           >
@@ -495,11 +503,18 @@
                         <v-divider />
                       </li>
                       <li class="body-2">
-                        <div class="font-weight-bold pt-5">{{ checkProps.manufacturer_names.title }}</div>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.manufacturer_names.title }}
+                        </div>
                         <div class="pb-5">
-                          <div v-if="!checkProps.manufacturer_names.value.length">-</div>
+                          <div
+                            v-if="!checkProps.manufacturer_names.value.length"
+                          >
+                            -
+                          </div>
                           <v-chip
-                            v-for="(item, itemIndex) in (checkProps.manufacturer_names.value || [])"
+                            v-for="(item, itemIndex) in checkProps
+                              .manufacturer_names.value || []"
                             :key="itemIndex"
                             class="mt-1 mr-1"
                           >
@@ -509,10 +524,12 @@
                         <v-divider />
                       </li>
                       <li>
-                        <div class="font-weight-bold pt-5">{{ checkProps.revision_date.title }}</div>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.revision_date.title }}
+                        </div>
                         <div class="pb-5">
                           <div>
-                            {{ checkProps.revision_date.value || " " }}
+                            {{ checkProps.revision_date.value || ' - ' }}
                             <v-chip
                               v-if="checkProps.revision_date.isLatest"
                               label
@@ -528,10 +545,16 @@
                         <v-divider />
                       </li>
                       <li class="body-2">
-                        <div class="font-weight-bold pt-5">{{ checkProps.supplier_confirmed_at.title }}</div>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.supplier_confirmed_at.title }}
+                        </div>
                         <div class="pb-5">
                           <div v-if="!isEditing">
-                            {{ supplierConfirmedAt ? formatToDate(supplierConfirmedAt) : '-' }}
+                            {{
+                              supplierConfirmedAt
+                                ? formatToDate(supplierConfirmedAt)
+                                : '-'
+                            }}
                           </div>
                           <div v-else>
                             <v-dialog
@@ -547,14 +570,16 @@
                                       ? formatToDate(supplierConfirmedAt)
                                       : ''
                                   "
-                                  :label="$t(sharedMessages.supplierConfirmedAt)"
+                                  :label="
+                                    $t(sharedMessages.supplierConfirmedAt)
+                                  "
                                   prepend-icon="mdi-calendar"
+                                  hide-details="auto"
                                   readonly
                                   clearable
                                   v-bind="attrs"
                                   @click:clear="updateSupplierConfirmedAt(null)"
                                   v-on="on"
-                                  hide-details="auto"
                                 ></v-text-field>
                               </template>
                               <v-date-picker
@@ -577,7 +602,9 @@
                         <v-divider />
                       </li>
                       <li class="body-2">
-                        <div class="font-weight-bold pt-5">{{ checkProps.revision_status.title }}</div>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.revision_status.title }}
+                        </div>
                         <div class="pb-5">
                           <div v-if="checkProps.revision_status.value">
                             <v-chip
@@ -590,11 +617,20 @@
                               {{ checkProps.revision_status.value.text }}
                             </v-chip>
                             <div
-                              v-if="checkProps.revision_status.value.getDescription"
-                              :class="checkProps.revision_status.value.descriptionClass"
+                              v-if="
+                                checkProps.revision_status.value.getDescription
+                              "
+                              :class="
+                                checkProps.revision_status.value
+                                  .descriptionClass
+                              "
                               class="mt-1"
                             >
-                              {{ checkProps.revision_status.value.getDescription?.(activeSds) }}
+                              {{
+                                checkProps.revision_status.value.getDescription?.(
+                                  activeSds
+                                )
+                              }}
                               <v-tooltip
                                 v-if="checkProps.revision_status.value.tooltip"
                                 top
@@ -605,7 +641,9 @@
                                 <template #activator="{ on, attrs }">
                                   <v-icon
                                     small
-                                    :color="checkProps.revision_status.value.fill"
+                                    :color="
+                                      checkProps.revision_status.value.fill
+                                    "
                                     v-bind="attrs"
                                     v-on="on"
                                   >
@@ -616,19 +654,23 @@
                               </v-tooltip>
                             </div>
                           </div>
-                          <div v-else>
-                            -
-                          </div>
+                          <div v-else>-</div>
                         </div>
                         <v-divider />
                       </li>
                       <li>
-                        <div class="font-weight-bold pt-5">{{ checkProps.update_infos.title }}</div>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.update_infos.title }}
+                        </div>
                         <div class="pb-5">
                           <div>
                             {{ checkProps.update_infos.subtitle }}
                           </div>
-                          <v-simple-table v-if="checkProps.update_infos.value?.length" dense class="mt-4">
+                          <v-simple-table
+                            v-if="checkProps.update_infos.value?.length"
+                            dense
+                            class="mt-4"
+                          >
                             <thead>
                               <tr>
                                 <th class="px-2 text-left font-weight-bold">
@@ -643,7 +685,8 @@
                             </thead>
                             <tbody>
                               <tr
-                                v-for="(update, updateIndex) in checkProps.update_infos.value"
+                                v-for="(update, updateIndex) in checkProps
+                                  .update_infos.value"
                                 :key="updateIndex"
                               >
                                 <td class="px-2">{{ update.name }}</td>
@@ -672,10 +715,7 @@
                         </div>
                       </li>
                     </ul>
-                    <div
-                      v-if="checkProps.alerts"
-                      class="body-2"
-                    >
+                    <div v-if="checkProps.alerts" class="body-2">
                       <div
                         v-for="(alert, index) in checkProps.alerts"
                         :key="index"
@@ -1203,14 +1243,12 @@ const checkProps = computed(() => {
       title: $t(m.updateInfo),
       type: 'table',
       subtitle: subtitle,
-      value: same_name_sds_info?.map(
-        ({ name, revised_at, uuid }, index) => ({
-          name,
-          revised_at,
-          url: generateUrl(uuid),
-          isLatest: index === 0 && updateInfoType === 'tableLatest',
-        })
-      ),
+      value: same_name_sds_info?.map(({ name, revised_at, uuid }, index) => ({
+        name,
+        revised_at,
+        url: generateUrl(uuid),
+        isLatest: index === 0 && updateInfoType === 'tableLatest',
+      })),
     },
     alerts: [],
     check_list: [
