@@ -634,7 +634,7 @@
                                 color="primary"
                                 max-width="338"
                               >
-                                <span>{{ tooltipMessage }}</span>
+                                <span>{{ checkProps.revision_status.value.tooltip }}</span>
                                 <template #activator="{ on, attrs }">
                                   <v-icon
                                     small
@@ -647,7 +647,7 @@
                                     help
                                   </v-icon>
                                 </template>
-                                <div>{{ check.value.tooltip }}</div>
+                                <div>{{ checkProps.revision_status.tooltip }}</div>
                               </v-tooltip>
                             </div>
                           </div>
@@ -712,7 +712,7 @@
                         </div>
                       </li>
                     </ul>
-                    <div v-if="checkProps.alerts" class="body-2">
+                    <div v-if="checkProps.alerts.length" class="body-2">
                       <div
                         v-for="(alert, index) in checkProps.alerts"
                         :key="index"
