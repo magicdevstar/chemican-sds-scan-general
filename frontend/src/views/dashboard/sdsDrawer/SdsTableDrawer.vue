@@ -634,7 +634,9 @@
                                 color="primary"
                                 max-width="338"
                               >
-                                <span>{{ checkProps.revision_status.value.tooltip }}</span>
+                                <span>{{
+                                  checkProps.revision_status.value.tooltip
+                                }}</span>
                                 <template #activator="{ on, attrs }">
                                   <v-icon
                                     small
@@ -647,7 +649,9 @@
                                     help
                                   </v-icon>
                                 </template>
-                                <div>{{ checkProps.revision_status.tooltip }}</div>
+                                <div>
+                                  {{ checkProps.revision_status.tooltip }}
+                                </div>
                               </v-tooltip>
                             </div>
                           </div>
