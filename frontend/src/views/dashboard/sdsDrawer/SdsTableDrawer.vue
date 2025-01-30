@@ -1204,7 +1204,7 @@ const checkProps = computed(() => {
 
   const subtitle = updateInfoConditions[updateInfoType];
 
-  const data = {
+  return {
     product_names: {
       title: $t(sharedMessages.productName),
       type: 'list',
@@ -1257,8 +1257,6 @@ const checkProps = computed(() => {
       },
     ],
   };
-  console.log(data);
-  return data;
 });
 
 const copyText = async () => {
