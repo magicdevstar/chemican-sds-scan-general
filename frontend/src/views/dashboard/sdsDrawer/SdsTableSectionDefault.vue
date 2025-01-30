@@ -114,55 +114,6 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(sharedMessages.supplierConfirmedAt) }}
-          </td>
-          <td>
-            <div v-if="!isEditing">
-              {{ supplierConfirmedAt ? formatToDate(supplierConfirmedAt) : '' }}
-            </div>
-            <div v-else>
-              <v-dialog
-                ref="dialog"
-                v-model="modalSupplierConfirmedAt"
-                :label="$t(sharedMessages.supplierConfirmedAt)"
-                width="290px"
-              >
-                <template #activator="{ on, attrs }">
-                  <v-text-field
-                    :value="
-                      supplierConfirmedAt
-                        ? formatToDate(supplierConfirmedAt)
-                        : ''
-                    "
-                    :label="$t(sharedMessages.supplierConfirmedAt)"
-                    prepend-icon="mdi-calendar"
-                    readonly
-                    clearable
-                    v-bind="attrs"
-                    @click:clear="updateSupplierConfirmedAt(null)"
-                    v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  :value="supplierConfirmedAt"
-                  locale="ja"
-                  scrollable
-                  @input="updateSupplierConfirmedAt"
-                >
-                  <v-spacer></v-spacer>
-                  <v-btn
-                    text
-                    color="primary"
-                    @click="closeSupplierConfirmedAtModal"
-                    >{{ $t(sharedMessages.ok) }}</v-btn
-                  >
-                </v-date-picker>
-              </v-dialog>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">
             {{ $t(sharedMessages.department) }}
           </td>
           <td>
@@ -634,10 +585,6 @@ const props = defineProps({
     type: String,
     default: null,
   },
-  supplierConfirmedAt: {
-    type: String as PropType<string | null>,
-    default: null,
-  },
   assessedAt: {
     type: String as PropType<string | null>,
     required: false,
@@ -744,18 +691,12 @@ const removeProductCode = (uuid: string) => {
 const closeAssessedAtModal = () => {
   modalAssessedAt.value = false;
 };
-const modalSupplierConfirmedAt = ref<boolean>(false);
-
-const closeSupplierConfirmedAtModal = () => {
-  modalSupplierConfirmedAt.value = false;
-};
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
-  (e: 'update:supplierConfirmedAt', data: string | null): void;
   (e: 'update:assessedAt', data: string | null): void;
   (e: 'update:statusId', data: string): void;
   (e: 'update:note', data: string): void;
@@ -798,10 +739,6 @@ const attachmentLimit = computed((): number => {
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
-};
-
-const updateSupplierConfirmedAt = (e: string | null) => {
-  emits('update:supplierConfirmedAt', e);
 };
 
 const updateNote = (e: string) => {

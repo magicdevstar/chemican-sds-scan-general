@@ -421,7 +421,7 @@
   "views.dashboard.sdsDrawer.SdsTableDrawer.selectProductToInput": "製品を選択すると入力できるようになります",
   "views.dashboard.sdsDrawer.SdsTableDrawer.summaryOfHazard": "2. 危険有害性の要約",
   "views.dashboard.sdsDrawer.SdsTableDrawer.transportationPrecautions": "14. 輸送上の注意",
-  "views.dashboard.sdsDrawer.SdsTableDrawer.updateInfo": "更新情報",
+  "views.dashboard.sdsDrawer.SdsTableDrawer.updateInfo": "バージョン情報",
   "views.dashboard.sdsDrawer.SdsTableDrawer.versionInfo": "バージョン情報",
   "views.dashboard.sdsDrawer.SdsTableDrawer.viewDetails": "詳細を見る",
   "views.dashboard.sdsDrawer.SdsTableSection0.creationDate": "SDS作成日",
