@@ -59,9 +59,7 @@ export const useSdsesExport = () => {
       throw new Error('ファイル形式を指定してください');
     }
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
-    const is_whole_sdses = exportSdsesTarget.value === 'all'
-      ? true
-      : false;
+    const is_whole_sdses = exportSdsesTarget.value === 'all' ? true : false;
 
     return await dispatchExportSdses(store, {
       companyId: readCompanyId(store),

@@ -389,7 +389,7 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
-    let params = {...convertFilterParamsToRequest(props.currentFilterParams)};
+    let params = { ...convertFilterParamsToRequest(props.currentFilterParams) };
     params.keyword_list = props.keywordList;
     const response = await exportSdses(
       props.selectedSdses,
