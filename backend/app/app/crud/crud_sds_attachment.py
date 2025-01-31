@@ -21,7 +21,6 @@ class CRUDSdsAttachment(CRUDBase[SdsAttachment, SdsAttachmentCreate, SdsAttachme
         )
         db.add(db_obj)
         db.flush()
-        db.commit()
         return db_obj
 
     def delete(self, db: Session, uuid: str) -> SdsAttachment:
