@@ -512,7 +512,7 @@ def update_dynamic_lists(
                 "化管法対象物質：令和４年度分までの排出量等の把握や令和４年度末までのSDS提供の対象",
                 "化管法対象物質：令和５年度分以降の排出量等の把握や令和５年度以降のSDS提供の対象",
                 "SDSの最終更新日・改訂日（作成日しか記載がない場合は作成日）から5年以上経過している可能性のあるSDS",
-                "REACH規則 SVHC対象物質（第31次まで）を含む可能性のあるSDS",
+                "REACH規則 SVHC対象物質（第32次まで）を含む可能性のあるSDS",
             ]
             for dynamic_list in dynamic_lists:
                 if not dynamic_list.name in exclude_dynamic_list_name:
