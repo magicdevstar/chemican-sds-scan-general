@@ -27,7 +27,7 @@ export class RevisionStatus {
     text: '改訂済み',
     getDescription: (sds) => `${formatToDate(sds.revised_at)} 改訂`,
   };
-  static readonly CONFIRMED = {
+  static readonly SUPPLIER_CONFIRMED = {
     fill: '#58d68d',
     color: '#000',
     text: '確認済み',
