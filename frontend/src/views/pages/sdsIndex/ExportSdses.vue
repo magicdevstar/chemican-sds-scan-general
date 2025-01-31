@@ -246,6 +246,7 @@
             color="primary"
             class="execute-button"
             depressed
+            :loading="isExporting"
             @click="handleSubmitExport"
           >
             {{ $t(m.executeExport) }}
