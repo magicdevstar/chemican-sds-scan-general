@@ -148,14 +148,14 @@ jobs:
 
       - name: Upload Docker logs artifact
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: docker-logs
           path: e2e/docker-logs.txt
 
       - name: Upload Cypress screenshots
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: cypress-screenshots
           path: e2e/cypress/screenshots
