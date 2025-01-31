@@ -604,6 +604,7 @@ export interface GetCompanySdsesRequestQuery
 export interface GetCompanySdsesAsExcelRequestQuery
   extends SdsFilters,
     SdsAttributeIncludes {
+  is_whole_sdses?: boolean;
   is_selected_whole_sdses?: boolean;
   export_type: 'normal' | 'custom';
   file_format: string;
