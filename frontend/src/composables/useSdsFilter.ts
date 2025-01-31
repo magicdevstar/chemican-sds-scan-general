@@ -23,6 +23,7 @@ export type SdsesFilterParams = {
   revisedAtEndDate: string;
   createdAtStartDate: string;
   createdAtEndDate: string;
+  assessedAt: string;
   isLatestOnly: boolean;
 };
 
@@ -48,6 +49,7 @@ const defaultValue: SdsesFilterParams = {
   revisedAtEndDate: '',
   createdAtStartDate: '',
   createdAtEndDate: '',
+  assessedAt: '',
   isLatestOnly: false,
 };
 
@@ -64,6 +66,7 @@ export const convertFilterParamsToRequest = (
   revised_at_end_date: filterParams.revisedAtEndDate,
   created_at_start_date: filterParams.createdAtStartDate,
   created_at_end_date: filterParams.createdAtEndDate,
+  assessed_at: filterParams.assessedAt,
   status_id_list: filterParams.statusGroupId.length
     ? selectableStatusList
         .filter((statusId) =>
