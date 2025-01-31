@@ -219,6 +219,11 @@
                           class="ma-1"
                           small
                           label
+                          :color="
+                            isOwnDepartment(department.uuid)
+                              ? 'teal lighten-5'
+                              : ''
+                          "
                           :close="
                             isEditing &&
                             !handleDepartmentItemDisabled(department)
