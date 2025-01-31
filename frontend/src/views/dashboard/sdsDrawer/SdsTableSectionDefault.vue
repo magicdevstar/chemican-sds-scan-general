@@ -776,8 +776,7 @@ const deleteProduct = (): void => {
 };
 
 const noteParts = computed(() => {
-  const test = 'https://www.google.com/#/uuid=12&name=abc';
-  return splitTextWithLinks(test);
+  return splitTextWithLinks(props.note);
 });
 
 const splitTextWithLinks = (
