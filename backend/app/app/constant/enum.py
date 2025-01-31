@@ -192,7 +192,7 @@ class RevisionStatus(Enum):
     OLD = "OLD"  # 旧版
     NEED_REVISION = "NEED_REVISION"  # 要改訂
     REVISED = "REVISED"  # 改訂済み
-    CONFIRMED = "CONFIRMED"  # 確認済み
+    SUPPLIER_CONFIRMED = "SUPPLIER_CONFIRMED"  # 確認済み
 
 class CompanyFeatureId(Enum):
     MANAGE_IP_ADDRESS = "MANAGE_IP_ADDRESS"

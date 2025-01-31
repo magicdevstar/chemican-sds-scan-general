@@ -182,5 +182,5 @@ class Sds(BaseModel):
                 self.supplier_confirmed_at < five_years_ago  # confirmation expired
             ):
                 return RevisionStatus.NEED_REVISION
-            return RevisionStatus.CONFIRMED
+            return RevisionStatus.SUPPLIER_CONFIRMED
         return RevisionStatus.REVISED
