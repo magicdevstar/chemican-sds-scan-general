@@ -10,17 +10,6 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         return db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).all()
 
     def create_sds_product_code(self, db: Session, *, obj_in: SdsProductCodeCreate) -> SdsProductCode:
-        existing = db.query(SdsProductCode).filter(
-            and_(
-                SdsProductCode.sds_id == obj_in.sds_id,
-                SdsProductCode.product_code == obj_in.product_code
-            )
-        ).first()
-
-        if existing:
-            db.delete(existing)
-            db.commit()
-
         db_obj = SdsProductCode(
             uuid=obj_in.uuid,
             sds_id=obj_in.sds_id,
