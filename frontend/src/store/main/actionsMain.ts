@@ -87,7 +87,9 @@ const m = defineMessages({
   noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
   invalidFileFormat: 'ファイル形式が不正です。{details}',
-  serverError: 'サーバーエラーです。{details}',
+  requestTimeout: 'タイムアウトしました。{details}',
+  payloadTooLarge: 'リクエストが大きすぎます。{details}',
+  serverError: '[{status}] サーバーエラーです。{details}',
   unknownError: '不明なエラーです。{details}',
   checkingEmail: '入力されたメールアドレスをチェックしています。',
   passwordRecoveryEmailSent:
@@ -604,6 +606,22 @@ export const actionsMain = {
         });
         break;
       }
+      case 408: {
+        commitAddNotification(context, {
+          messageKey: m.requestTimeout,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
+      case 413: {
+        commitAddNotification(context, {
+          messageKey: m.payloadTooLarge,
+          messageValues: { details: errorDetail },
+          color: 'error',
+        });
+        break;
+      }
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
@@ -612,10 +630,17 @@ export const actionsMain = {
         });
         break;
       }
-      case 500: {
+      case 500:
+      case 501:
+      case 502:
+      case 503:
+      case 504: {
         commitAddNotification(context, {
           messageKey: m.serverError,
-          messageValues: { details: errorDetail },
+          messageValues: {
+            status: `${errorStatus}`,
+            details: errorDetail,
+          },
           color: 'error',
         });
         break;

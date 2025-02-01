@@ -71,7 +71,7 @@
           <td>{{ getJoinedDepartmentName(user.departments) }}</td>
           <td>{{ user.position }}</td>
           <td>{{ user.phone }}</td>
-          <td>{{ RoleId.fromRoleId(user.role.id).text }}</td>
+          <td>{{ $t(RoleId.fromRoleId(user.role.id).messageId) }}</td>
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
             <span v-if="user.tfa_phone_number" class="text-active d-flex"
