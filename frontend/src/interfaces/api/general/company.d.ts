@@ -576,6 +576,7 @@ type SdsAttributeIncludes = Partial<
 export interface SdsFilters {
   created_at_end_date?: string;
   created_at_start_date?: string;
+  assessed_at?: string;
   department_id_list?: Array<string>;
   is_latest_only?: boolean;
   keyword_list?: Array<string>;

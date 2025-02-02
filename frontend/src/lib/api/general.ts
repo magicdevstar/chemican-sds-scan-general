@@ -287,6 +287,8 @@ export const generalApi = {
         order_by_revised_at: sortState?.revised_at,
         order_by_name: sortState?.name,
         order_by_status: sortState?.status,
+        /* リスクアセスメント実施日列追加 */
+        order_by_assessed_at: sortState?.assessed_at,
       },
       {
         indices: false,
@@ -486,6 +488,8 @@ export const generalApi = {
         order_by_revised_at: sortState?.revised_at,
         order_by_created_at: sortState?.created_at,
         order_by_updated_at: sortState?.updated_at,
+        /* リスクアセスメント実施日列追加 */
+        order_by_assessed_at: sortState?.assessed_at,
       },
       { indices: false }
     );

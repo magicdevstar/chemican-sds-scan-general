@@ -25,6 +25,22 @@
         </span>
       </template>
 
+      <!--リスクアセスメント実施日列を追加-->
+      <template #[`header.assessed_at`]="{ header }">
+        <span class="action-icon" @click="emits('toggleSort', header.value)">
+          {{ header.text }}
+          <v-icon v-if="sortState.assessed_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.assessed_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.assessed_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
       <template #[`header.revised_at`]="{ header }">
         <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
@@ -107,6 +123,13 @@
           <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
+      <!--リスクアセスメント実施日列追加-->
+      <template #[`item.assessed_at`]="{ item }">
+        <div>
+          {{ formatToDate(item.assessed_at) }}
+        </div>
+      </template>
+
       <template #[`item.uuid`]="{ item }">
         <v-chip
           v-for="(product, index) in item.sds_products.slice(0, 3)"
@@ -243,6 +266,8 @@ const props = defineProps({
         company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
         user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
         published_at: '2022-10-03',
+        /*リスクアセスメント実施日追加*/
+        assessed_at: '2022-10-03',
         revised_at: '2022-10-03',
         created_at: '2022-10-03T06:40:48.580289',
         updated_at: '2022-10-03T06:40:48.580289',
@@ -281,6 +306,8 @@ const props = defineProps({
       revised_at: 'none',
       created_at: 'none',
       updated_at: 'none',
+      /*リスクアセスメント実施日列追加*/
+      assessed_at: 'none',
     }),
   },
 });
@@ -314,6 +341,14 @@ const headers = [
   {
     text: $t(sharedMessages.pdfName),
     value: 'name',
+    sortable: false,
+    width: '200px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: 'リスクアセスメント実施日',
+    value: 'assessed_at',
     sortable: false,
     width: '200px',
     divider: true,

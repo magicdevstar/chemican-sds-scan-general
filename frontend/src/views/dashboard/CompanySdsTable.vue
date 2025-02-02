@@ -35,6 +35,7 @@
         </span>
       </template>
 
+      <!--リスクアセスメント実施日列追加-->
       <template #[`header.assessed_at`]="{ header }">
         <span class="action-icon" @click="toggleSort(header.value)">
           {{ header.text }}
@@ -121,6 +122,7 @@
           <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
+      <!--リスクアセスメント実施日列追加-->
       <template #[`item.assessed_at`]="{ item }">
         <div>
           {{ formatToDate(item.assessed_at) }}
