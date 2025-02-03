@@ -69,6 +69,8 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "duration": process_time,
             "requestSize": int(request_size) if request_size else None,
             "responseSize": int(response_size) if response_size else None,
+            "userId": None,
+            "companyId": None,
         }
 
         logger.info(f"Log entry queued successfully for {log_entry}")

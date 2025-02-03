@@ -103,7 +103,23 @@ schema = {
                 "null",
                 "string"
             ],
-            "default": None
+            "default": None,
+        },
+        {
+            "name": "userId",
+            "type": [
+                "null",
+                "string"
+            ],
+            "default": None,
+        },
+        {
+            "name": "companyId",
+            "type": [
+                    "null",
+                    "string"
+            ],
+            "default": None,
         }
     ]
 }
