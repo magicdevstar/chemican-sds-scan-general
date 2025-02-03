@@ -855,8 +855,6 @@ async def post_sds_attachment_get_signed_url(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_upload_permission),
 ) -> Any:
-    prefix = os.getenv("GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT")
-        
     try:
         res = []
         for attachment in attachments:
@@ -867,7 +865,7 @@ async def post_sds_attachment_get_signed_url(
             }
             gcs_signed_url = crud.crud_storage.put_signed_url(
                 metadata=metadata,
-                filepath=f"{prefix}/{company_id}/{sds_id}/{attachment.uuid}",
+                filepath=f"{company_id}/{sds_id}/{attachment.uuid}",
                 filename=f"{attachment.uuid}",
                 content_type=f"{attachment.mime_type}"
             )
@@ -1994,9 +1992,8 @@ def get_company_sds_attachment(
         if attachment is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        prefix = os.getenv("GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT")
 
-        filepath = f"{prefix}/{company_id}/{sds_id}/{attachment_id}"
+        filepath = f"{company_id}/{sds_id}/{attachment_id}"
 
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath)
