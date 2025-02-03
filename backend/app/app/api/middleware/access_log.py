@@ -42,11 +42,14 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next) -> Response:
         start_time = time.time()
-        response: Response = await call_next(request)
 
+        # After executing call_next, you can no longer read the body using
+        # request.json(), so it needs to be done beforehand.
         body = None
         if request.method in ["POST", "PUT", "PATCH"] and request.headers.get("content_type") == "application/json":
             body = await request.json()  # Get the body as dict
+
+        response: Response = await call_next(request)
 
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
         request_size = request.headers.get("content-length", 0)
@@ -72,8 +75,6 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "userId": None,
             "companyId": None,
         }
-
-        logger.info(f"Log entry queued successfully for {log_entry}")
 
         if validate(log_entry, schema):
             # Serialize to Avro
