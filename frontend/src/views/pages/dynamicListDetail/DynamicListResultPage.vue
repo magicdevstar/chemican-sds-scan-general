@@ -1815,8 +1815,6 @@ export default defineComponent({
       revised_at: 'none',
       updated_at: 'none',
       created_at: 'none',
-      /*リスクアセスメント実施日*/
-      assessed_at: 'none',
     });
 
     const getFullName = (userId: string): string => {
