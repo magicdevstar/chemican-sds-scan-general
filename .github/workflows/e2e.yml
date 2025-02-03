@@ -27,7 +27,7 @@ jobs:
 
       # Set up Docker Buildx
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
 
       - name: Create Cache Directory (if not exists)
         run: mkdir -p /tmp/.buildx-cache-frontend /tmp/.buildx-cache-backend
