@@ -46,8 +46,9 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         # After executing call_next, you can no longer read the body using
         # request.json(), so it needs to be done beforehand.
         body = None
-        if request.method in ["POST", "PUT", "PATCH"] and request.headers.get("content_type") == "application/json":
+        if request.method in ["POST", "PUT", "PATCH"] and request.headers.get("content-type") == "application/json":
             body = await request.json()  # Get the body as dict
+            body = str(body)  # Convert to string
 
         response: Response = await call_next(request)
 
