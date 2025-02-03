@@ -278,6 +278,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
         manufacturer_name: str = "",
+        # リスクアセスメント実施日用の変数追加
+        order_by_assessed_at: str = "",
         order_by_created_at: str = "",
         order_by_revised_at: str = "",
         order_by_name: str = "",
@@ -433,6 +435,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             order_conditions.append(Sds.status_id.asc())
         elif order_by_status == 'desc':
             order_conditions.append(Sds.status_id.desc())
+            
+        # リスクアセスメント実施日列ソート
+        if order_by_assessed_at == 'asc':
+            order_conditions.append(Sds.assessed_at.asc())
+        elif order_by_assessed_at == 'desc':
+            order_conditions.append(Sds.assessed_at.desc())
 
         if order_by_revised_at in ['asc', 'desc'] or order_by_created_at in ['asc', 'desc']:
             if order_by_revised_at == 'asc':
