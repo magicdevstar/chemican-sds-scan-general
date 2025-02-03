@@ -102,7 +102,7 @@
                     </template>
                     <span class="tooltip-message">
                       {{
-                        generateInactiveMessage($t(m.dataFormatCustomization))
+                        generateInactiveMessage($tc(m.dataFormatCustomization))
                       }}
                     </span>
                   </v-tooltip>
@@ -246,6 +246,7 @@
             color="primary"
             class="execute-button"
             depressed
+            :loading="isExporting"
             @click="handleSubmitExport"
           >
             {{ $t(m.executeExport) }}
@@ -308,7 +309,7 @@ const props = defineProps<{
   keywordList: string[];
   currentFilterParams: SdsesFilterParams;
   isSelectedWholeSdses: boolean;
-  total?: number;
+  total: number;
 }>();
 
 const emits = defineEmits<{
@@ -381,7 +382,7 @@ const handleSubmitExport = async () => {
 
   if (errorMessage) {
     commitAddNotification(store, {
-      content: errorMessage,
+      messageKey: errorMessage,
       color: 'error',
     });
     return;
