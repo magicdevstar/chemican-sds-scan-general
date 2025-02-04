@@ -867,7 +867,8 @@ async def post_sds_attachment_get_signed_url(
                 metadata=metadata,
                 filepath=f"{company_id}/{sds_id}/{attachment.uuid}",
                 filename=f"{attachment.uuid}",
-                content_type=f"{attachment.mime_type}"
+                content_type=f"{attachment.mime_type}",
+                bucket_name=f"{settings.GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT}"
             )
             attachment.gcs_signed_url = gcs_signed_url
             res.append(attachment)
