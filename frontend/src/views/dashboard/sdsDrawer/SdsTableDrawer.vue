@@ -461,7 +461,7 @@
             </v-tab-item>
             <v-tab-item class="pa-3 scrollable-tab">
               <SdsTableSectionAccordion :is-show="true">
-                <template #title>{{ $t(sharedMessages.versionInfo) }}</template>
+                <template #title>{{ $t(m.versionInfo) }}</template>
                 <template #content>
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
@@ -918,6 +918,8 @@ const m = defineMessages({
     '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
   copiedUrl: 'URLをコピーしました',
   copyFailed: 'URLをコピーに失敗しました',
+  versionInfo: 'バージョン情報',
+  versionList: 'バージョン一覧',
 });
 
 const props = defineProps({
@@ -1246,7 +1248,7 @@ const checkProps = computed(() => {
       value: RevisionStatus[revision_status],
     },
     update_infos: {
-      title: $t(sharedMessages.versionInfo),
+      title: $t(m.versionList),
       type: 'table',
       subtitle: subtitle,
       value: same_name_sds_info?.map(({ name, revised_at, uuid }, index) => ({

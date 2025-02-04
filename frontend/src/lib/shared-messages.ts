@@ -213,7 +213,6 @@ export default defineMessages({
     '{minValue}{unit}より大きい(>), {maxValue}{unit}以下(≦)',
   valuesBetweenExclusiveExclusive:
     '{minValue}{unit}より大きい(>), {maxValue}{unit}未満(<)',
-  versionInfo: 'バージョン情報',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
   categoryDustRespirable: '吸引性区分',
   mgPerM3: 'mg/m³',
