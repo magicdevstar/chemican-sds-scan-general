@@ -42,24 +42,24 @@ class Settings(BaseSettings):
     def assemble_db_connection(cls, v: Optional[str], values: ValidationInfo,) -> Any:
         if isinstance(v, str):
             return v
-        environment = os.getenv("ENV", "development")  
+        environment = os.getenv("ENV", "development")
         uri = None
-        if environment in ("development", "test"):  
-            uri = f"postgresql://{values.data.get('SDS_SCAN_DB_USER_NAME')}:{values.data.get('SDS_SCAN_DB_PASSWORD')}@{values.data.get('SDS_SCAN_DB_HOST')}/{values.data.get('SDS_SCAN_DB_DATABASE')}"  
-        elif environment in ("stg", "preview", "prod"):  
-            uri = str(URL.create(  
-                drivername=os.getenv("SDS_SCAN_DB_DRIVER_NAME", ""),  
-                username=os.getenv("SDS_SCAN_DB_USER_NAME", ""),  
-                password=os.getenv("SDS_SCAN_DB_PASSWORD", ""),  
-                database=os.getenv("SDS_SCAN_DB_DATABASE", ""),  
-                host=os.getenv("SDS_SCAN_DB_HOST", ""),  
-                port=os.getenv("SDS_SCAN_DB_PORT", ""),  
-                query={  
-                    "unix_sock": f"""{os.getenv("SDS_SCAN_DB_SOCKET_DIR", "")}/{os.getenv("SDS_SCAN_DB_CONNECTION_NAME", "")}/.s.PGSQL.5432"""  
-                },  
-            ))  
-        else:  
-            uri = f"postgresql://{values.data.get('SDS_SCAN_DB_USER_NAME')}:{values.data.get('SDS_SCAN_DB_PASSWORD')}@{values.data.get('SDS_SCAN_DB_HOST')}/{values.data.get('SDS_SCAN_DB_DATABASE')}"  
+        if environment in ("development", "test"):
+            uri = f"postgresql://{values.data.get('SDS_SCAN_DB_USER_NAME')}:{values.data.get('SDS_SCAN_DB_PASSWORD')}@{values.data.get('SDS_SCAN_DB_HOST')}/{values.data.get('SDS_SCAN_DB_DATABASE')}"
+        elif environment in ("stg", "preview", "prod"):
+            uri = str(URL.create(
+                drivername=os.getenv("SDS_SCAN_DB_DRIVER_NAME", ""),
+                username=os.getenv("SDS_SCAN_DB_USER_NAME", ""),
+                password=os.getenv("SDS_SCAN_DB_PASSWORD", ""),
+                database=os.getenv("SDS_SCAN_DB_DATABASE", ""),
+                host=os.getenv("SDS_SCAN_DB_HOST", ""),
+                port=os.getenv("SDS_SCAN_DB_PORT", ""),
+                query={
+                    "unix_sock": f"""{os.getenv("SDS_SCAN_DB_SOCKET_DIR", "")}/{os.getenv("SDS_SCAN_DB_CONNECTION_NAME", "")}/.s.PGSQL.5432"""
+                },
+            ))
+        else:
+            uri = f"postgresql://{values.data.get('SDS_SCAN_DB_USER_NAME')}:{values.data.get('SDS_SCAN_DB_PASSWORD')}@{values.data.get('SDS_SCAN_DB_HOST')}/{values.data.get('SDS_SCAN_DB_DATABASE')}"
 
         return uri
 
@@ -101,6 +101,12 @@ class Settings(BaseSettings):
     FIREBASE_CREDENTIALS: str
 
     BOT_USER_UUID: str
+
+    ACCESS_LOG_BATCH_SIZE: int = 100
+    ACCESS_LOG_BATCH_INTERVAL: int = 10  # sec
+    ACCESS_LOG_SHUTDOWN_TIMEOUT: int = 10  # sec
+    ACCESS_LOG_PUBSUB_TOPIC_ID: str
+
     model_config = SettingsConfigDict(case_sensitive=True)
 
     ZENDESK_SUBDOMAIN: str

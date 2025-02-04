@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.api_v1.api import api_router
+from app.api.middleware.access_log import AccessLogMiddleware
 from app.core.config import settings
 
 from app.utils.i18n_middleware import I18nMiddleware
@@ -52,5 +53,9 @@ if settings.BACKEND_CORS_ORIGINS:
         allow_headers=["*"],
     )
 app.add_middleware(I18nMiddleware)
+
+if settings.ENV in ["dev", "stg", "prod"]:
+    # Set middleware for access logging
+    app.add_middleware(AccessLogMiddleware)
 
 app.include_router(api_router, prefix=settings.API_SERVER_PATH_PREFIX)
