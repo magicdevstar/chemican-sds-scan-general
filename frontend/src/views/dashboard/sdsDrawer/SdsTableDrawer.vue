@@ -461,7 +461,7 @@
             </v-tab-item>
             <v-tab-item class="pa-3 scrollable-tab">
               <SdsTableSectionAccordion :is-show="true">
-                <template #title>{{ $t(m.versionInfo) }}</template>
+                <template #title>{{ $t(sharedMessages.versionInfo) }}</template>
                 <template #content>
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
@@ -905,7 +905,6 @@ const m = defineMessages({
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
   applicableLaws: '15. 適用法令',
-  versionInfo: 'バージョン情報',
   sdsOutdated: '※このSDSは改定日から5年が経過しています',
   latest: '最新',
   revisionDate: '改訂日',
@@ -914,9 +913,7 @@ const m = defineMessages({
   copyUrl: 'URLをコピーする',
   noOtherRegistrations: 'このSDSには他に登録がありません',
   currentLatest: 'このSDSは登録されている中で最新のものです',
-  newerRegistration: 'このSDSには改訂日の新しいものが登録されています',
   companyNameManufacturer: '会社名（製造者）',
-  updateInfo: 'バージョン情報',
   possibleContains:
     '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
   copiedUrl: 'URLをコピーしました',
@@ -1200,7 +1197,7 @@ const checkProps = computed(() => {
   const updateInfoConditions: Record<UpdateInfoType, string> = {
     emptySameName: $t(m.noOtherRegistrations),
     currentLatest: $t(m.currentLatest),
-    tableLatest: $t(m.newerRegistration),
+    tableLatest: $t(sharedMessages.hasNewerSdsRevision),
   };
 
   let updateInfoType: UpdateInfoType;
@@ -1249,7 +1246,7 @@ const checkProps = computed(() => {
       value: RevisionStatus[revision_status],
     },
     update_infos: {
-      title: $t(m.updateInfo),
+      title: $t(sharedMessages.versionInfo),
       type: 'table',
       subtitle: subtitle,
       value: same_name_sds_info?.map(({ name, revised_at, uuid }, index) => ({

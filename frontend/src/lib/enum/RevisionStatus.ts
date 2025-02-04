@@ -1,8 +1,8 @@
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '../shared-messages';
 
 const m = defineMessages({
   oldRevision: '旧版',
-  oldRevisionDescription: 'このSDSには改訂日の新しいものが登録されています',
 
   needRevision: '要改訂',
   needRevisionDescription:
@@ -26,7 +26,7 @@ export class RevisionStatus {
     color: '#000',
     text: m.oldRevision,
     showChip: true,
-    description: m.oldDescription,
+    description: sharedMessages.hasNewerSdsRevision,
   };
   static readonly NEED_REVISION = {
     fill: 'error',
