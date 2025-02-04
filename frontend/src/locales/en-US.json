@@ -280,7 +280,7 @@
   "lib.shared-messages.valuesGreaterThanOrEqual": "{value}{unit} or more (≧)",
   "lib.shared-messages.valuesLessThan": "Less than {value}{unit} (<)",
   "lib.shared-messages.valuesLessThanOrEqual": "Less than or equal to {value}{unit}",
-  "lib.shared-messages.versionInfo": "",
+  "lib.shared-messages.versionInfo": "Version Information",
   "lib.shared-messages.whitelistIpAddress": "Whitelist IP address",
   "plugins.jwt-decode.invalidToken": "Invalid token. Please proceed with the password reset process again.",
   "plugins.jwt-decode.missingToken": "Required token not set. Please reset the password again.",
