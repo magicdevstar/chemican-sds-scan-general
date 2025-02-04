@@ -1,6 +1,6 @@
 # Chemican End-to-End Testing Suite 🔬
 
-This repository is designed for end-to-end testing of the SDS Scan application, which includes checking out frontend (`sds_scan_general_frontend`) and backend (`sds_scan_general_server`) automatically at specified commits components. The setup uses Docker and Cypress to facilitate testing.
+This repository is designed for end-to-end testing of the SDS Scan application, which includes checking out frontend (`sds_scan_general_frontend`) and backend (`sds_scan_general_server`) automatically at specified commits. The setup uses Docker and Cypress to facilitate testing.
 
 ## Prerequisites
 
@@ -8,9 +8,19 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
 - Node.js and Yarn installed for managing dependencies.
 - `gcloud` CLI installed and authenticated with the `sds_scan` project.
 
-## Setup
+## Recommended workflow
 
-> Note: Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup.
+If you're working on features within the `sds_scan_general_frontend` or `sds_scan_general_server` repositories that require modifications to the end-to-end tests, you can follow this workflow:
+
+1. Inside the frontend or backend repo, make sure you have checked out submodules by running `git submodule update --init --recursive`.
+2. Enter the `e2e` directory and follow the setup steps below.
+3. Make changes to the tests and run them using `yarn cy:open`.
+4. Once you're satisfied with the changes, commit them and make a PR to this repository.
+5. Once the PR is merged, you can update the e2e submodule in the frontend or backend repository to the latest commit hash.
+
+This workflow allows you to easily adjust the end-to-end tests using the latest changes you are working on in the frontend or backend repository.
+
+## Setup
 
 1. **Install Dependencies**
 
@@ -28,7 +38,9 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
    yarn setup
    ```
 
-   > Note: By default, this setup will use the [environment for the end-to-end tests](backend.env), which mock most API keys and secrets. You should use this environment if you are developing end-to-end tests and [build mocks for **external** APIs](https://docs.cypress.io/app/guides/network-requests) whenever possible. This ensures that the tests are not dependent on external services and are more reliable. If you want to run the test setup using development ENV (which uses real API keys and secrets), you can run `(cd backend/backend/app/scripts/ && ./update_env_dev.sh)` and replace `backend.env` with `backend/backend/app/.env`.
+   > **Note:** By default, this setup will use the [environment for the end-to-end tests](backend.env), which mock most API keys and secrets. You should use this environment if you are developing end-to-end tests and [build mocks for **external** APIs](https://docs.cypress.io/app/guides/network-requests) whenever possible. This ensures that the tests are not dependent on external services and are more reliable. If you want to run the test setup using development ENV (which uses real API keys and secrets), you can run `(cd backend/backend/app/scripts/ && ./update_env_dev.sh)` and replace `backend.env` with `backend/backend/app/.env`.
+
+   > **Note:** Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup.
 
 3. **Start Services**
 
@@ -38,7 +50,9 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
    yarn start
    ```
 
-   > Note: This is just an alias for `docker-compose up -d backend frontend`. If you're already running a postgres database on port 5432, you may need to stop it before running the services, eg. via `brew services stop postgresql`. Similarly, if you're running a frontend or backend server locally on port 8080 or 8000, you may need to stop them before running the services.
+   You should now be able to access the local Chemican app at http://localhost:8080, using the username `test+client@example.com` and password `Test1!Test1!`.
+
+   > **Note:** This is just an alias for `docker-compose up -d backend frontend`. If you're already running a postgres database on port 5432, you may need to stop it before running the services, eg. via `brew services stop postgresql`. Similarly, if you're running a frontend or backend server locally on port 8080 or 8000, you may need to stop them before running the services.
 
 ## Running Tests
 
@@ -68,7 +82,7 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
   yarn setup:update
   ```
 
-  > Note: The frondend/backend repositories have to be clean for this command to work. Also, this command will drop your existing database and reinitialize it with the seed data.
+  > **Note:** The frondend/backend repositories have to be clean for this command to work. Also, this command will drop your existing database and reinitialize it with the seed data.
 
   **Updating the database seed**
 
@@ -78,7 +92,7 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
   yarn db:init
   ```
 
-  > Note: This command will drop your existing database and reinitialize it with the seed data.
+  > **Note:** This command will drop your existing database and reinitialize it with the seed data.
 
 ## Test conventions
 
