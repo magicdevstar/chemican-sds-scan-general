@@ -1,5 +1,5 @@
 import { defineMessages } from '@/lib/i18n';
-import sharedMessages from '../shared-messages';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   oldRevision: '旧版',
