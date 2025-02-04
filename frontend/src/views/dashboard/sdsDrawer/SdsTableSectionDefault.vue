@@ -415,6 +415,68 @@
             </v-card>
           </td>
         </tr>
+        <tr>
+          <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
+          <td>
+            <div v-for="(attachment, index) in attachments" :key="index">
+              <div v-if="!isEditing" style="margin: 5px">
+                <a
+                  href="#"
+                  target="_blank"
+                  class="file-link"
+                  @click.prevent="
+                    downloadFile(attachment.uuid, attachment.name)
+                  "
+                >
+                  {{ attachment.name }}
+                </a>
+              </div>
+              <div v-else class="file-link">
+                <v-chip close @click:close="removeAttachment(index)">
+                  <v-icon left> mdi-file-document-outline </v-icon>
+                  {{ attachment.name }}
+                </v-chip>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr v-if="isEditing">
+          <td colspan="2">
+            <v-card
+              class="my-4"
+              outlined
+              width="100%"
+              style="border: dashed 1px #057857; cursor: pointer"
+              @dragover.prevent
+              @drop.prevent="handleFileUpload"
+              @click.stop="triggerFileInput"
+            >
+              <input
+                ref="fileInputRef"
+                type="file"
+                style="display: none"
+                multiple
+                accept=".pdf, .doc, .docx, .docm, .xlsx, .xlsm, .csv, .ppt, .pptx, .pptm, .jpg, .jpeg, .png, .txt"
+                data-cy="file-input"
+                @change="handleFileUpload"
+              />
+              <v-card-text>
+                <div class="text-body1 text-center my-2">
+                  {{ $t(m.fileUploadPrompt) }}
+                </div>
+              </v-card-text>
+            </v-card>
+
+            <v-alert
+              v-if="isAttachmentLimitErrorVisible"
+              dense
+              outlined
+              color="red"
+            >
+              {{ $t(m.attachmentLimitError, { count: attachmentLimit }) }}
+            </v-alert>
+          </td>
+        </tr>
       </tbody>
     </v-simple-table>
     <v-dialog
@@ -456,28 +518,42 @@
 
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
 import { computed, onMounted, PropType, ref, watch } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
-import { StatusId } from '@/lib/enum';
+import { StatusId, AttachmentLimitId } from '@/lib/enum';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { useTagComposable } from '@/composables/useTag';
 import { formatToDate, formatToDateTime, now } from '@/utils/datetime';
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
+
+import { Attachment } from '@/interfaces/model/general/attachment';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { User } from '@/interfaces/model/general/user';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
-import sharedMessages from '@/lib/shared-messages';
+import { store } from '@/store/index';
+import {
+  dispatchGetAttachmentGcsSignedUrl,
+  dispatchGetCompanySdsAttachmentPdf,
+} from '@/store/main/actionsMain';
+import { commitAddNotification } from '@/store/main/mutations';
+import { MAX_FILE_SIZE } from '@/lib/constant';
+import { MIME_TYPE } from '@/lib/enum/MimeType';
 import UUID from 'uuidjs';
+
+import sharedMessages from '@/lib/shared-messages';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import StateChip from '@/components/StateChip.vue';
 import SelectInTextField from '@/components/SelectInTextField.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
+
+const t = i18n.tc.bind(i18n);
 
 const m = defineMessages({
   sdsId: 'SDS ID',
@@ -496,6 +572,12 @@ const m = defineMessages({
   noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',
   pleaseEnter: '入力してください',
   pleasePressEnter: '入力後はEnterを押して確定してください',
+  attachmentLimitError:
+    '現在ご契約のプランでは、SDSに添付できるのは{count}件のファイルです。添付できるファイル数を増やしたい場合は、ケミカンメニューバー右上の「お問い合わせ」から追加オプションの購入をリクエストしてください。',
+  uploadFileSizeLimitError: 'ファイルサイズが10MBの制限を超えています',
+  uploadFileTypeError: 'ファイルタイプが無効です。',
+  fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
+  attachments: '添付ファイル',
 });
 
 const props = defineProps({
@@ -582,6 +664,10 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  attachments: {
+    type: Array as PropType<Array<Attachment>>,
+    default: () => [],
+  },
   companyDepartments: {
     type: Array as PropType<Array<Department>>,
     required: true,
@@ -615,6 +701,9 @@ const modalDeleteProduct = ref<boolean>(false);
 const selectedTags = ref<TagResponse[]>([...props.fileTags]);
 const selectableTags = ref<Tag[]>([]);
 const modalAssessedAt = ref<boolean>(false);
+const isAttachmentLimitErrorVisible = ref<boolean>(false);
+const files = ref<File[]>([]);
+const localAttachments = ref<Attachment[]>([]);
 const productCode = ref<string>('');
 const localProductCodes = ref<ProductCode[]>([]);
 
@@ -668,6 +757,7 @@ const emits = defineEmits<{
   (e: 'update:productCodes', data: ProductCode[]): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
   (e: 'update:departments', data: Department[]): void;
+  (e: 'update:attachments', data: Array<Attachment>): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
 }>();
@@ -688,6 +778,12 @@ const calcName = computed({
 
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
   },
+});
+
+const attachmentLimit = computed((): number => {
+  return AttachmentLimitId.fromAttachmentLimitId(
+    store.state.main.company.attachment_limit_id
+  ).value;
 });
 
 const updateIsValid = (e: boolean) => {
@@ -863,6 +959,154 @@ const handleDepartmentItemDisabled = (item: Department) => {
   );
 };
 
+const fileInputRef = ref(null);
+
+const triggerFileInput = () => {
+  if (fileInputRef.value) {
+    fileInputRef.value.click();
+  } else {
+    console.error('File input is not available');
+  }
+};
+
+const handleFileUpload = async (e: Event) => {
+  let tmp: Array<File> = [];
+
+  if (
+    !(
+      e instanceof DragEvent &&
+      e.dataTransfer &&
+      e.dataTransfer.files.length
+    ) &&
+    !(
+      e.target &&
+      (e.target as HTMLInputElement).files &&
+      (e.target as HTMLInputElement).files.length
+    )
+  ) {
+    return;
+  }
+
+  if (e instanceof DragEvent && e.dataTransfer && e.dataTransfer.files.length) {
+    tmp = Array.from(e.dataTransfer.files);
+  }
+
+  if (
+    e.target &&
+    (e.target as HTMLInputElement).files &&
+    (e.target as HTMLInputElement).files.length
+  ) {
+    tmp = Array.from((e.target as HTMLInputElement).files);
+  }
+
+  if (localAttachments.value.length + tmp.length > attachmentLimit.value) {
+    isAttachmentLimitErrorVisible.value = true;
+    return;
+  } else {
+    isAttachmentLimitErrorVisible.value = false;
+  }
+
+  const validMimeTypes = Object.values(MIME_TYPE);
+
+  for (let i = 0; i < tmp.length; i++) {
+    if (tmp[i].size > MAX_FILE_SIZE) {
+      commitAddNotification(store, {
+        content: `${t(m.uploadFileSizeLimitError)}: ${tmp[i].name}`,
+        color: 'error',
+      });
+      return;
+    }
+
+    if (!validMimeTypes.includes(tmp[i].type as MIME_TYPE)) {
+      commitAddNotification(store, {
+        content: `${t(m.uploadFileTypeError)}: ${tmp[i].name}`,
+        color: 'error',
+      });
+      return;
+    }
+  }
+
+  try {
+    if (tmp.length > 0) {
+      files.value = [...files.value, ...tmp];
+      const res = await dispatchGetAttachmentGcsSignedUrl(store, {
+        companyId: store.state.main.company.uuid,
+        sdsId: props.uuid,
+        attachments: tmp.map((file) => ({
+          uuid: UUID.generate(),
+          sds_id: props.uuid,
+          name: file.name,
+          mime_type: file.type,
+          gcs_signed_url: '',
+        })),
+      });
+
+      const updatedAttachments = [...localAttachments.value, ...res.data];
+      emits('update:attachments', updatedAttachments);
+
+      // Upload files to GCS using the signed URLs
+      for (const attachment of res.data) {
+        const file = tmp.find((f) => f.name === attachment.name);
+        if (file && attachment.gcs_signed_url) {
+          try {
+            const response = await fetch(attachment.gcs_signed_url, {
+              method: 'PUT',
+              headers: {
+                'x-goog-meta-sds_uuid': attachment.sds_id,
+                'x-goog-meta-company_id': store.state.main.company.uuid,
+                'x-goog-meta-attachment_uuid': attachment.uuid,
+              },
+              body: file,
+            });
+            if (!response.ok) {
+              throw new Error(`Failed to upload file: ${response.statusText}`);
+            }
+            console.log('File uploaded successfully');
+          } catch (error) {
+            console.error('Error uploading file to GCS:', error);
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const removeAttachment = (index: number) => {
+  if (index >= 0 && index < localAttachments.value.length) {
+    localAttachments.value.splice(index, 1);
+    emits('update:attachments', localAttachments.value);
+  }
+};
+
+const downloadFile = async (uuid: string, fileName: string) => {
+  try {
+    const response = await dispatchGetCompanySdsAttachmentPdf(store, {
+      companyId: store.state.main.company.uuid,
+      sdsUuid: props.uuid,
+      attachmentUuid: uuid,
+    });
+
+    if (response.data) {
+      const base64Data = response.data.data;
+      const blob = await fetch(
+        `data:application/octet-stream;base64,${base64Data}`
+      ).then((res) => res.blob());
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+  }
+};
+
 watch(
   () => props.fileTags,
   () => (selectedTags.value = [...props.fileTags])
@@ -872,6 +1116,14 @@ watch(
   () => props.productCodes,
   (newProductCodes) => {
     localProductCodes.value = [...newProductCodes];
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.attachments,
+  (newAttachments) => {
+    localAttachments.value = [...newAttachments];
   },
   { immediate: true }
 );

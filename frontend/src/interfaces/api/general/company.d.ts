@@ -1,5 +1,6 @@
 import { AssistantLogCrossCheck } from '@/interfaces/model/general/assistant_log_cross_check';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { Attachment } from '@/interfaces/model/general/attachment';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
@@ -13,6 +14,7 @@ export interface CompanyShowResponse {
   active_features: ActiveFeature[];
   subscription_id: string;
   plan_id: number;
+  attachment_limit_id: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
   subscribed_at: Date | null;
@@ -225,6 +227,14 @@ export interface CreateCompanySdsRequestUnit {
   tags: TagResponse[];
 }
 
+export interface CreateAttachmentRequestUnit {
+  uuid: string;
+  sds_id: string;
+  name: string;
+  mime_type: string;
+  gcs_signed_url: string;
+}
+
 export interface CreateCompanySdsRequestBody {
   sds_list: CreateCompanySdsRequestUnit[];
   department_id_list: string[];
@@ -250,6 +260,7 @@ export interface UpdateCompanySdsSdsRequestBody {
 export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
+  attachments: Attachment[];
   product_codes: ProductCode[];
   status_id: number;
   published_at: string | null;
