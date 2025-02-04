@@ -99,6 +99,21 @@ class PlanId(IntEnum):
         return ""
 
 
+class AttachmentLimitId(IntEnum):
+    LIMIT_1 = 1
+    LIMIT_10 = 10
+    LIMIT_50 = 50
+    
+    def to_max_upload(self) -> int:
+        if self is self.LIMIT_1:
+            return 1
+        if self is self.LIMIT_10:
+            return 10
+        if self is self.LIMIT_50:
+            return 50
+        return 1
+
+
 class StatusId(IntEnum):
     DEFAULT = 0
     UPLOADING = 10000

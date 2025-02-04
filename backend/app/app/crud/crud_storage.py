@@ -49,10 +49,10 @@ def put_signed_url(
     filepath: str = "path/to/file.pdf",
     filename: str = "timestamp.filename.pdf",
     content_type: str = "application/pdf",
+    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
 ) -> str:
     storage_client = storage.Client()
-    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
-
+    bucket = storage_client.bucket(bucket_name)
     # Cloud Storageから署名付きURLを取得
     blob = bucket.blob(filepath)
     url = blob.generate_signed_url(

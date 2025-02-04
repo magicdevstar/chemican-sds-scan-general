@@ -95,7 +95,11 @@ class Sds(BaseModel):
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
     tags = relationship('Tag', secondary='sds_tag', back_populates='sds')
-
+    attachments = relationship(
+        "SdsAttachment",
+        primaryjoin="and_(Sds.uuid==SdsAttachment.sds_id, SdsAttachment.deleted_at.is_(None))",
+        lazy='joined'
+    )
     product_codes = relationship(
         "SdsProductCode",
         primaryjoin="and_(Sds.uuid==SdsProductCode.sds_id)",

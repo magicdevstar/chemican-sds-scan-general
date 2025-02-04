@@ -840,6 +840,43 @@ async def post_sds_get_signed_url(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
+@router.post(
+    "/{company_id}/sdses/{sds_id}/attachments/get_signed_url",
+    response_model=list[schemas.SdsAttachment],
+)
+async def post_sds_attachment_get_signed_url(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    attachments: list[schemas.SdsAttachment],
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_upload_permission),
+) -> Any:
+    try:
+        res = []
+        for attachment in attachments:
+            metadata = {
+                "x-goog-meta-sds_uuid": sds_id,
+                "x-goog-meta-company_id": company_id,
+                "x-goog-meta-attachment_uuid": attachment.uuid,
+            }
+            gcs_signed_url = crud.crud_storage.put_signed_url(
+                metadata=metadata,
+                filepath=f"{company_id}/{sds_id}/{attachment.uuid}",
+                filename=f"{attachment.uuid}",
+                content_type=f"{attachment.mime_type}"
+            )
+            attachment.gcs_signed_url = gcs_signed_url
+            res.append(attachment)
+        return res
+
+    except Exception as e:
+        print(e)
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 class UpdateCompanySdsesBody(BaseModel):
     sds_uuid_list: List[str] = Field(...)
@@ -1172,6 +1209,7 @@ class UpdateSdsBody(BaseModel):
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
+    attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
     product_codes: List[schemas.sds_product_code.SdsProductCode] = Field(default=[])
     status_id: int = Field(default=0)
     published_at: Optional[datetime.date] = Field(default=None)
@@ -1263,6 +1301,20 @@ async def update_sds(
             tag_id=t,
         ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
+
+        existing_attachments = crud.sds_attachment.get_by_sds_id(db, sds_id=sds_id)
+        existing_attachments_uuids = { attachment.uuid for attachment in existing_attachments }
+
+        new_attachment_uuids = { attachment.uuid for attachment in body.attachments }
+
+        to_add = [attachment for attachment in body.attachments if attachment.uuid not in existing_attachments_uuids]
+        to_remove = [attachment for attachment in existing_attachments if attachment.uuid not in new_attachment_uuids]
+
+        for item in to_add:
+            crud.sds_attachment.create_sds_attachment(db, obj_in=item)
+
+        for item in to_remove:
+            crud.sds_attachment.delete(db, uuid=item.uuid)
 
         existing_product_codes = crud.sds_product_code.get_by_sds_id(db, sds_id=sds_id)
         existing_product_code_uuids = {product_code.uuid for product_code in existing_product_codes}
@@ -1917,6 +1969,42 @@ def get_company_sds_pdf(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
+
+
+@router.get("/{company_id}/sdses/{sds_id}/attachments/{attachment_id}", response_model=schemas.company.CompanyResponse)
+def get_company_sds_attachment(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    attachment_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_read_permission),
+) -> Any:
+    try:
+        sds = crud.sds.get_sds(db, uuid=sds_id,)
+        if sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        attachment = crud.sds_attachment.get(db, uuid=attachment_id)
+
+        if attachment is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+
+        filepath = f"{company_id}/{sds_id}/{attachment_id}"
+
+        # Cloud Storageから署名付きURLを取得
+        content = crud.crud_storage.get_file(filepath=filepath)
+
+        res = jsonable_encoder({"data": base64.b64encode(content), })
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request")
 
 
 @router.get("/{company_id}/sdses", response_model=GetCompanySdsesResponse)
