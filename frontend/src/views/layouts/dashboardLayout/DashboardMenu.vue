@@ -28,7 +28,7 @@
     <div class="right-menu">
       <v-menu offset-y absolute>
         <template #activator="{ attrs, on }">
-          <v-btn icon v-bind="attrs" v-on="on">
+          <v-btn icon v-bind="attrs" v-on="on" data-cy="user-menu-button">
             <v-icon>mdi-cog-outline</v-icon>
           </v-btn>
         </template>

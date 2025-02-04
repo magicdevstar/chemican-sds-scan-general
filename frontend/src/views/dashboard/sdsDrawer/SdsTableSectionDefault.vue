@@ -39,6 +39,18 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.uploadUser) }}
+          </td>
+          <td>
+            <div>
+              {{ uploadUser?.last_name }}
+              {{ uploadUser?.middle_name }}
+              {{ uploadUser?.first_name }}
+            </div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -207,6 +219,11 @@
                           class="ma-1"
                           small
                           label
+                          :color="
+                            isOwnDepartment(department.uuid)
+                              ? 'teal lighten-5'
+                              : ''
+                          "
                           :close="
                             isEditing &&
                             !handleDepartmentItemDisabled(department)
@@ -514,6 +531,7 @@ import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 
 import { Attachment } from '@/interfaces/model/general/attachment';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import { User } from '@/interfaces/model/general/user';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
@@ -590,6 +608,10 @@ const props = defineProps({
   },
   lastUpdatedAt: {
     type: String,
+    default: null,
+  },
+  uploadUser: {
+    type: Object as PropType<User | null>,
     default: null,
   },
   lastCrossCheckEndedAt: {
@@ -878,7 +900,7 @@ const noteParts = computed(() => {
 const splitTextWithLinks = (
   text: string
 ): { text: string; isLink: boolean }[] => {
-  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#]+/g;
+  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#/#]+/g;
   const parts: { text: string; isLink: boolean }[] = [];
   let lastIndex = 0;
 

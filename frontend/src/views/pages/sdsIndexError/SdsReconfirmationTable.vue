@@ -58,6 +58,16 @@
           {{ formatToDate(item.created_at) }}
         </div>
       </template>
+      <template #[`item.departments`]="{ item }">
+        <v-chip
+          v-for="department in item.departments"
+          :key="department.id"
+          class="my-1 mr-1"
+          label
+          small
+          >{{ department.name }}</v-chip
+        >
+      </template>
       <template #[`item.comment`]="{ item }">
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-if="item.comment" v-html="formatToHtml(item.comment)"></div>
@@ -98,6 +108,12 @@ const headers = [
     text: $t(sharedMessages.pdfUploadDate),
     value: 'created_at',
     sortable: false,
+  },
+  {
+    text: $t(sharedMessages.departments),
+    value: 'departments',
+    sortable: false,
+    width: '200px',
   },
   { text: $t(m.userComment), value: 'comment', sortable: false },
   { text: $t(m.commentDate), value: 'comment_created_at', sortable: false },

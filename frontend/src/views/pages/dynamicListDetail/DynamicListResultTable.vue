@@ -186,6 +186,7 @@
           :key="index"
           label
           small
+          :color="isOwnDepartment(department.uuid) ? 'teal lighten-5' : ''"
           class="my-1"
           @click="emits('onClickDepartment', department)"
         >
@@ -225,6 +226,7 @@ import { Department } from '@/interfaces/model/general/department';
 import TagChip from '@/components/TagChip.vue';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { useDepartmentComposable } from '@/composables/useDepartment';
 
 const $t = i18n.t.bind(i18n);
 
@@ -294,6 +296,8 @@ const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
 }>();
+
+const { isOwnDepartment } = useDepartmentComposable();
 
 const updatePage = (e: number) => {
   emits('update:page', e);

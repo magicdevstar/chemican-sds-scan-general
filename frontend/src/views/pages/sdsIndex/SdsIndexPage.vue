@@ -38,6 +38,7 @@
             :current-filter-params="currentFilterParams"
             :is-selected-whole-sdses="isSelectedWholeSdses"
             :total="total"
+            @successSubmitExportAction="handleExportSubmit"
           />
         </div>
 
@@ -125,6 +126,7 @@
       :revised-at.sync="activeSds.revised_at"
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
+      :upload-user="activeSds.created_user"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
       :product-codes.sync="activeSds.product_codes"
@@ -391,6 +393,10 @@ export default defineComponent({
       applyFilterParams();
     };
 
+    const handleExportSubmit = () => {
+      selectedSdses.value = [];
+    };
+
     const toggleSort = (column: string): void => {
       if (sortState.value[column] === 'none') {
         sortState.value[column] = 'asc';
@@ -447,7 +453,7 @@ export default defineComponent({
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
-      activeSds.value = sds.value;
+      activeSds.value = { ...sds.value, created_user: item.created_user };
       isLoading.value = true;
 
       canExportCreateSimpleCount.value = 0;
@@ -799,6 +805,7 @@ export default defineComponent({
           });
         }
         await fetchSdses();
+        selectedSdses.value = [];
       } catch (error) {
         console.log(error);
       } finally {
@@ -952,6 +959,7 @@ export default defineComponent({
       departmentOptions,
       updateFormFilterParam,
       removeFilterParams,
+      handleExportSubmit,
       applyFilterParams,
       handleChangeKeywords,
       sdses,

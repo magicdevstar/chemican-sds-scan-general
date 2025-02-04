@@ -62,7 +62,7 @@
                   <template #label>
                     {{
                       $t(m.selectedSds, {
-                        count: selectedSdses.length,
+                        count: countSelectedSds,
                       })
                     }}
                   </template></v-radio
@@ -102,7 +102,7 @@
                     </template>
                     <span class="tooltip-message">
                       {{
-                        generateInactiveMessage($t(m.dataFormatCustomization))
+                        generateInactiveMessage($tc(m.dataFormatCustomization))
                       }}
                     </span>
                   </v-tooltip>
@@ -246,6 +246,7 @@
             color="primary"
             class="execute-button"
             depressed
+            :loading="isExporting"
             @click="handleSubmitExport"
           >
             {{ $t(m.executeExport) }}
@@ -257,7 +258,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 import store from '@/store';
 import { usePermissionComposable } from '@/composables/usePermission';
@@ -308,7 +309,11 @@ const props = defineProps<{
   keywordList: string[];
   currentFilterParams: SdsesFilterParams;
   isSelectedWholeSdses: boolean;
-  total?: number;
+  total: number;
+}>();
+
+const emits = defineEmits<{
+  (e: 'successSubmitExportAction'): void;
 }>();
 
 const isDialogOpen = ref<boolean>(false);
@@ -377,7 +382,7 @@ const handleSubmitExport = async () => {
 
   if (errorMessage) {
     commitAddNotification(store, {
-      content: errorMessage,
+      messageKey: errorMessage,
       color: 'error',
     });
     return;
@@ -385,9 +390,11 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
+    let params = { ...convertFilterParamsToRequest(props.currentFilterParams) };
+    params.keyword_list = props.keywordList;
     const response = await exportSdses(
       props.selectedSdses,
-      convertFilterParamsToRequest(props.currentFilterParams),
+      params,
       props.isSelectedWholeSdses
     );
 
@@ -396,6 +403,8 @@ const handleSubmitExport = async () => {
         messageKey: m.exportSuccess,
         color: 'success',
       });
+
+      emits('successSubmitExportAction');
     }
   } catch (e) {
     console.error(e);
@@ -405,6 +414,14 @@ const handleSubmitExport = async () => {
   }
   handleCloseDialog();
 };
+
+const countSelectedSds = computed((): number => {
+  if (props.isSelectedWholeSdses) {
+    return props.total;
+  } else {
+    return props.selectedSdses.length;
+  }
+});
 </script>
 
 <style lang="scss">
