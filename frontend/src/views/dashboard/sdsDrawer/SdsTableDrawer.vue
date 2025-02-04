@@ -611,11 +611,11 @@
                               outlined
                               class="mt-2"
                             >
-                              {{ checkProps.revision_status.value.text }}
+                              {{ $t(checkProps.revision_status.value.text) }}
                             </v-chip>
                             <div
                               v-if="
-                                checkProps.revision_status.value.getDescription
+                                checkProps.revision_status.value.description
                               "
                               :class="
                                 checkProps.revision_status.value
@@ -624,8 +624,16 @@
                               class="mt-1"
                             >
                               {{
-                                checkProps.revision_status.value.getDescription?.(
-                                  activeSds
+                                $t(
+                                  checkProps.revision_status.value.description,
+                                  {
+                                    revised_at: formatToDate(
+                                      activeSds.revised_at
+                                    ),
+                                    supplier_confirmed_at: formatToDate(
+                                      activeSds.supplier_confirmed_at
+                                    ),
+                                  }
                                 )
                               }}
                               <v-tooltip
@@ -635,7 +643,7 @@
                                 max-width="338"
                               >
                                 <span>{{
-                                  checkProps.revision_status.value.tooltip
+                                  $t(checkProps.revision_status.value.tooltip)
                                 }}</span>
                                 <template #activator="{ on, attrs }">
                                   <v-icon
@@ -650,7 +658,7 @@
                                   </v-icon>
                                 </template>
                                 <div>
-                                  {{ checkProps.revision_status.tooltip }}
+                                  {{ $t(checkProps.revision_status.tooltip) }}
                                 </div>
                               </v-tooltip>
                             </div>

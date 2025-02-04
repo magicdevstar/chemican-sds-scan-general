@@ -216,7 +216,7 @@
             outlined
             :color="RevisionStatus[item.revision_status].fill"
           >
-            {{ RevisionStatus[item.revision_status].text }}
+            {{ $t(RevisionStatus[item.revision_status].text) }}
           </v-chip>
         </div>
       </template>
