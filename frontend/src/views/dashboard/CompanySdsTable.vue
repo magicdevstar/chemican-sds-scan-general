@@ -122,12 +122,6 @@
           <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
-      <!--リスクアセスメント実施日列追加-->
-      <template #[`item.assessed_at`]="{ item }">
-        <div>
-          {{ formatToDate(item.assessed_at) }}
-        </div>
-      </template>
       <template #[`item.uuid`]="{ item }">
         <v-chip
           v-for="(product, index) in item.sds_products.slice(0, 3)"
@@ -255,6 +249,12 @@
         >
           {{ e.product_code }}
         </v-chip>
+      </template>
+      <!--リスクアセスメント実施日列追加-->
+      <template #[`item.assessed_at`]="{ item }">
+        <div>
+          {{ formatToDate(item.assessed_at) }}
+        </div>
       </template>
       <template #[`item.actions`]="{ item }">
         <div v-if="statusIdList.includes(item.status_id)">
@@ -545,14 +545,6 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'リスクアセスメント実施日',
-    value: 'assessed_at',
-    sortable: false,
-    width: '200px',
-    divider: true,
-    class: 'grey lighten-3 font-weight-bold',
-  },
-  {
     text: $t(sharedMessages.productName),
     value: 'uuid',
     sortable: false,
@@ -621,6 +613,14 @@ const headers = [
     value: 'product_codes',
     sortable: false,
     width: '120px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: 'リスクアセスメント実施日',
+    value: 'assessed_at',
+    sortable: false,
+    width: '200px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },
