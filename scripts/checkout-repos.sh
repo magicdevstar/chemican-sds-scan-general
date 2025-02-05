@@ -44,14 +44,24 @@ if [ "$ROOT_MODE" = false ]; then
     USED_OVERRIDE_REF=true
   else
     echo "Using branch name as commit hash"
-    if [ "${CI}" = "true" ]; then
-      E2E_FRONTEND_COMMIT=origin/${GITHUB_HEAD_REF}
-      E2E_BACKEND_COMMIT=origin/${GITHUB_HEAD_REF}
-    else
-    E2E_FRONTEND_COMMIT=origin/$(git -C "$BASE_REPO_DIR" rev-parse --abbrev-ref HEAD)
-    E2E_BACKEND_COMMIT=origin/$(git -C "$BASE_REPO_DIR" rev-parse --abbrev-ref HEAD)
-    fi
+    E2E_FRONTEND_COMMIT=origin/${GITHUB_HEAD_REF:-$(git -C "$BASE_REPO_DIR" rev-parse --abbrev-ref HEAD)}
+    E2E_BACKEND_COMMIT=origin/${GITHUB_HEAD_REF:-$(git -C "$BASE_REPO_DIR" rev-parse --abbrev-ref HEAD)}
   fi
+# Else, when running in standalone mode, either the user provided the commit ref envs
+# or we prompt the user for the commit hash
+elif [ -z "$E2E_FRONTEND_COMMIT" ] && [ -z "$E2E_BACKEND_COMMIT" ]; then
+  echo
+  echo -e "\033[1;34mEnter the commit ref for the backend (default 'master'):\033[0m"
+  read -r backend_commit
+  E2E_BACKEND_COMMIT=origin/${backend_commit:-master}
+  echo -e "\033[1;34mEnter the commit ref for the frontend (default same as backend: $E2E_BACKEND_COMMIT):\033[0m"
+  read -r frontend_commit
+  if [ -z "$frontend_commit" ]; then
+    E2E_FRONTEND_COMMIT=$E2E_BACKEND_COMMIT
+  else
+    E2E_FRONTEND_COMMIT=origin/$frontend_commit
+  fi
+  USED_OVERRIDE_REF=true
 fi
 
 checkout_repo() {
@@ -66,6 +76,7 @@ checkout_repo() {
   fi
 
   git -C "$context" fetch origin
+  git config --global advice.detachedHead false 
 
   echo
   echo "Attempting to check out $context at $commit_ref"
@@ -81,7 +92,9 @@ checkout_repo() {
     echo "Falling back to default branch $default_branch for $context"
     git -C "$context" checkout "$default_branch"
   fi
-  echo
+
+  git submodule update --recursive --force
+  git config --global --unset advice.detachedHead
 }
 
 # Checkout frontend repository
