@@ -320,14 +320,6 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: 'リスクアセスメント実施日',
-    value: 'assessed_at',
-    sortable: false,
-    width: '200px',
-    divider: true,
-    class: 'grey lighten-3 font-weight-bold',
-  },
-  {
     text: $t(sharedMessages.productName),
     value: 'uuid',
     sortable: false,
