@@ -3,7 +3,7 @@ from typing import Optional, List
 
 from app.schemas.base import BaseSchema
 
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, AttachmentLimitId
 from app.schemas.user import UserCreate, UserResponse, UserUpdate
 from pydantic import ConfigDict
 
@@ -22,6 +22,7 @@ class CompanyBase(BaseSchema):
     active_features: Optional[List[CompanyFeature]] = None
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
+    attachment_limit_id: Optional[int] = AttachmentLimitId.LIMIT_1
     next_paid_at: Optional[datetime] = None
     subscribed_at: Optional[datetime] = None
     renewed_at: Optional[datetime] = None

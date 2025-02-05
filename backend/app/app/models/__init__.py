@@ -19,6 +19,7 @@ from .m_law import MLaw  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa
 from .m_permission import MPermission  # noqa
 from .m_plan import MPlan  # noqa
+from .m_attachment_limit import MAttachmentLimit #noqa
 from .m_regulation import MRegulation  # noqa
 from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
@@ -52,4 +53,5 @@ from .admin_user import AdminUser  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa
 from .sds_tag import SdsTag #noqa
+from .sds_attachment import SdsAttachment #noqa
 from .sds_product_code import SdsProductCode #noqa

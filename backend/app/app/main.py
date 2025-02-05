@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.api_v1.api import api_router
+from app.api.middleware.access_log import AccessLogMiddleware
 from app.core.config import settings
 
 from app.utils.i18n_middleware import I18nMiddleware
@@ -41,13 +42,20 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 # Set all CORS enabled origins
 if settings.BACKEND_CORS_ORIGINS:
+    # Because pydantic automatically appends a trailing slash when converting to a URL format,
+    # remove this unnecessary slash.
+    origins = [str(origin).rstrip('/') for origin in settings.BACKEND_CORS_ORIGINS]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=['*'], #[str(origin) for origin in settings.BACKEND_CORS_ORIGINS],
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 app.add_middleware(I18nMiddleware)
+
+if settings.ENV in ["dev", "stg", "prod"]:
+    # Set middleware for access logging
+    app.add_middleware(AccessLogMiddleware)
 
 app.include_router(api_router, prefix=settings.API_SERVER_PATH_PREFIX)

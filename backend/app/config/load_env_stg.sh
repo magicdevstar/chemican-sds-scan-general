@@ -32,6 +32,7 @@ if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/stg.json"
 fi
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET")
+export GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT")
 
 export SENDGRID_API_KEY=$(gcloud secrets versions access latest --secret="TEST_SENDGRID_API_KEY")
 export STRIPE_SECRET_KEY=$(gcloud secrets versions access latest --secret="STRIPE_SECRET_KEY")
@@ -66,3 +67,5 @@ export ZENDESK_SUBDOMAIN=$(gcloud secrets versions access latest --secret="ZENDE
 export ZENDESK_API_TOKEN=$(gcloud secrets versions access latest --secret="STG_ZENDESK_API_TOKEN")
 export ZENDESK_EMAIL=$(gcloud secrets versions access latest --secret="ZENDESK_EMAIL")
 export EMAIL_RECIPIENTS=$(gcloud secrets versions access latest --secret="STG_ZENDESK_EMAIL_RECIPIENTS")
+
+export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="STG_GENERAL_ACCESS_LOG_PUBSUB_TOPIC_ID")

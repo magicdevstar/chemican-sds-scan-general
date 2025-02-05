@@ -9,13 +9,13 @@ from app.core.config import settings
 
 def upload(
     filebytes: bytes,
-    bucket: str = "sds-scan-dev",
+    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
     path: str = "path/to/file.pdf",
     metadata={},
     content_type="application/pdf",
 ) -> None:
     storage_client = storage.Client()
-    bucket = storage_client.bucket(bucket)
+    bucket = storage_client.bucket(bucket_name)
 
     blob = bucket.blob(path)
     blob.metadata = metadata
@@ -29,9 +29,10 @@ def get_signed_url(
     filepath: str = "path/to/file.pdf",
     filename: str = "timestamp.filename.pdf",
     expiration=3,
+    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
 ) -> str:
     storage_client = storage.Client()
-    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+    bucket = storage_client.bucket(bucket_name)
 
     # Cloud Storageから署名付きURLを取得
     blob = bucket.blob(filepath)
@@ -49,10 +50,10 @@ def put_signed_url(
     filepath: str = "path/to/file.pdf",
     filename: str = "timestamp.filename.pdf",
     content_type: str = "application/pdf",
+    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
 ) -> str:
     storage_client = storage.Client()
-    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
-
+    bucket = storage_client.bucket(bucket_name)
     # Cloud Storageから署名付きURLを取得
     blob = bucket.blob(filepath)
     url = blob.generate_signed_url(
@@ -66,9 +67,12 @@ def put_signed_url(
     return url
 
 
-def get_file(filepath: str = "path/to/file.pdf") -> bytes:
+def get_file(
+    filepath: str = "path/to/file.pdf",
+    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
+) -> bytes:
     storage_client = storage.Client()
-    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+    bucket = storage_client.bucket(bucket_name)
 
     # Cloud Storageからfileをbytes形式で取得
     blob = bucket.blob(filepath)
