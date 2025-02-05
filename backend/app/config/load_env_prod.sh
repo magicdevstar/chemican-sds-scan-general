@@ -68,3 +68,5 @@ export ZENDESK_SUBDOMAIN=$(gcloud secrets versions access latest --secret="ZENDE
 export ZENDESK_API_TOKEN=$(gcloud secrets versions access latest --secret="PROD_ZENDESK_API_TOKEN")
 export ZENDESK_EMAIL=$(gcloud secrets versions access latest --secret="ZENDESK_EMAIL")
 export EMAIL_RECIPIENTS=$(gcloud secrets versions access latest --secret="PROD_ZENDESK_EMAIL_RECIPIENTS")
+
+export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="PROD_GENERAL_ACCESS_LOG_PUBSUB_TOPIC_ID")
