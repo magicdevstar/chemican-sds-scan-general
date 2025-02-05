@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - backend/**  # backendディレクトリ以下のファイルに変更があった時に実行
+      - e2e # e2eディレクトリ以下のファイルに変更があった時に実行
   push:
     branches:
       - master
