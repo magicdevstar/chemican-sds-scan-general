@@ -185,6 +185,7 @@
                       <SelectInTextField
                         is-disabled-depending-role
                         is-chip-item-label-type
+                        is-chip-color-own-type-highlight
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)
                         "
