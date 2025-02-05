@@ -1961,7 +1961,10 @@ def get_company_sds_pdf(
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}"
 
         # Cloud Storageから署名付きURLを取得
-        content = crud.crud_storage.get_file(filepath=filepath)
+        content = crud.crud_storage.get_file(
+            filepath=filepath,
+            bucket_name=settings.GOOGLE_STORAGE_BUCKET
+        )
 
         res = jsonable_encoder({"data": base64.b64encode(content), })
         return JSONResponse(content=res)
@@ -1997,7 +2000,10 @@ def get_company_sds_attachment(
         filepath = f"{company_id}/{sds_id}/{attachment_id}"
 
         # Cloud Storageから署名付きURLを取得
-        content = crud.crud_storage.get_file(filepath=filepath)
+        content = crud.crud_storage.get_file(
+            filepath=filepath,
+            bucket_name=settings.GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT,
+        )
 
         res = jsonable_encoder({"data": base64.b64encode(content), })
         return JSONResponse(content=res)
