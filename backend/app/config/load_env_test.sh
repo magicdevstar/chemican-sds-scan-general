@@ -26,6 +26,7 @@ if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/dev.json"
 fi
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_STORAGE_BUCKET")
+export GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT")
 
 export SENDGRID_API_KEY=$(gcloud secrets versions access latest --secret="TEST_SENDGRID_API_KEY")
 export STRIPE_SECRET_KEY=$(gcloud secrets versions access latest --secret="TEST_STRIPE_SECRET_KEY")
