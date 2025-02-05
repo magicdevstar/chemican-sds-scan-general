@@ -3,6 +3,7 @@ export interface Company {
   uuid: string;
   phone: string;
   plan_id: number;
+  attachment_limit_id: number;
   uploaded_file_number: number;
   customer_id: string;
   subscription_id: string;

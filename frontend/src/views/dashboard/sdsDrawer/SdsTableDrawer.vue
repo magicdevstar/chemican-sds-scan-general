@@ -162,6 +162,7 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :file-tags.sync="fileTags"
+                      :attachments="attachments"
                       :departments="departments"
                       :company-departments="companyDepartments"
                       :can-export-create-simple-count="
@@ -172,6 +173,7 @@
                       "
                       @update:name="updateName"
                       @update:note="updateNote"
+                      @update:attachments="updateAttachments"
                       @update:productCodes="updateProductCodes"
                       @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                       @update:assessedAt="updateAssessedAt"
@@ -723,6 +725,7 @@ import SdsTableSection9BoilingPoint from '@/views/dashboard/sdsDrawer/SdsTableSe
 import SdsTableSection9FlashPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectionAccordion.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { Attachment } from '@/interfaces/model/general/attachment';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
@@ -918,6 +921,10 @@ const props = defineProps({
     // required: true, // TODO: 利用箇所で設定されていない場合があったので、コメントアウト
     default: () => [],
   },
+  attachments: {
+    type: Array as PropType<Array<Attachment>>,
+    default: () => [],
+  },
   productCodes: {
     type: Array as PropType<Array<ProductCode>>,
     default: () => [],
@@ -960,6 +967,7 @@ const emits = defineEmits<{
   (e: 'update:statusId', d: number): void;
   (e: 'update:note', d: string): void;
   (e: 'update:pdf', d: string): void;
+  (e: 'update:attachments', d: Array<Attachment>): void;
   (e: 'update:departments', departments: Department[]): void;
   (e: 'updateCompanySds', tags: TagResponse[], departments: Department[]): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
@@ -1171,6 +1179,10 @@ const closeSdsDetail = () => {
 
 const updateProductFormItems = (data: Array<FormItem>): void => {
   emits('update:productFormItems', data);
+};
+
+const updateAttachments = (data: Array<Attachment>): void => {
+  emits('update:attachments', data);
 };
 
 const updateProducts = (data: Array<SdsProduct>): void => {

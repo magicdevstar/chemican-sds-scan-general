@@ -154,6 +154,10 @@ export const useSdsComposable = (): UseSdsComposable => {
       sds.value.admin_note = res.data.sds.admin_note;
       sds.value.company_id = res.data.sds.company_id;
       sds.value.departments = res.data.sds.departments;
+      sds.value.attachments = res.data.sds.attachments.map((att) => ({
+        ...att,
+        gcs_signed_url: att.gcs_signed_url || '',
+      }));
       sds.value.status_id = res.data.sds.status_id;
       sds.value.updated_by = res.data.sds.updated_by;
       sds.value.timestamp = res.data.sds.timestamp;
@@ -555,6 +559,7 @@ const convertSdsToSdsRequestBody = (
   tag_id_list: tags.map((t) => t.id.toString()),
   product_codes: sds.product_codes,
   note: sds.note,
+  attachments: sds.attachments,
   status_id: sds.status_id,
   published_at: sds.published_at,
   revised_at: sds.revised_at,
