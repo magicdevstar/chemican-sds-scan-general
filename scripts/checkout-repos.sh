@@ -76,7 +76,7 @@ checkout_repo() {
   fi
 
   git -C "$context" fetch origin
-  git config --global advice.detachedHead false 
+  git -C "$context" config --global advice.detachedHead false 
 
   echo
   echo "Attempting to check out $context at $commit_ref"
@@ -93,8 +93,8 @@ checkout_repo() {
     git -C "$context" checkout "$default_branch"
   fi
 
-  git submodule update --recursive --force
-  git config --global --unset advice.detachedHead
+  git -C "$context" submodule update --recursive --force
+  git -C "$context" config --global --unset advice.detachedHead
 }
 
 # Checkout frontend repository
