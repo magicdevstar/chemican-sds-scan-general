@@ -134,8 +134,6 @@ class CRUDDynamicListResult(
         company_id: str,
         keyword_list: list[str],
         order_by_name: str = "",
-        # リスクアセスメント実施日列ソート内容追加(当ては違うかも？)
-        order_by_assessed_at: str = "",
         order_by_revised_at: str = "",
         order_by_created_at: str = "",
         order_by_updated_at: str = "",
@@ -222,13 +220,6 @@ class CRUDDynamicListResult(
             if order_by_name == "asc":
                 query = query.order_by(Sds.name.asc())
             elif order_by_name == "desc":
-                query = query.order_by(Sds.name.desc())
-                
-        # フロントのクエリを取得してデータの並び替え
-        if order_by_assessed_at:
-            if order_by_assessed_at == "asc":
-                query = query.order_by(Sds.name.asc())
-            elif order_by_assessed_at:
                 query = query.order_by(Sds.name.desc())
 
         if order_by_revised_at:
