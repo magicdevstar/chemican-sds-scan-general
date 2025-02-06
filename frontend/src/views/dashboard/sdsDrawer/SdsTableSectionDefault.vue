@@ -421,16 +421,18 @@
           <td>
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
-                <a
-                  href="#"
-                  target="_blank"
-                  class="file-link"
-                  @click.prevent="
-                    downloadFile(attachment.uuid, attachment.name)
-                  "
-                >
-                  {{ attachment.name }}
-                </a>
+                <span :class="{ disabled: role === RoleId.USER_VIEWER.value }">
+                  <a
+                    href="#"
+                    target="_blank"
+                    class="file-link"
+                    @click.prevent="
+                      downloadFile(attachment.uuid, attachment.name)
+                    "
+                  >
+                    {{ attachment.name }}
+                  </a>
+                </span>
               </div>
               <div v-else class="file-link">
                 <v-chip close @click:close="removeAttachment(index)">
@@ -538,6 +540,7 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { store } from '@/store/index';
+import { readUserProfile } from '@/store/main/getters';
 import {
   dispatchGetAttachmentGcsSignedUrl,
   dispatchGetCompanySdsAttachmentPdf,
@@ -545,6 +548,7 @@ import {
 import { commitAddNotification } from '@/store/main/mutations';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { MIME_TYPE } from '@/lib/enum/MimeType';
+import { RoleId } from '@/lib/enum';
 import UUID from 'uuidjs';
 
 import sharedMessages from '@/lib/shared-messages';
@@ -780,6 +784,8 @@ const calcName = computed({
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
   },
 });
+
+const role = readUserProfile(store).role.id;
 
 const attachmentLimit = computed((): number => {
   return AttachmentLimitId.fromAttachmentLimitId(
@@ -1082,6 +1088,8 @@ const removeAttachment = (index: number) => {
 };
 
 const downloadFile = async (uuid: string, fileName: string) => {
+  if (role === RoleId.USER_VIEWER.value) return;
+
   try {
     const response = await dispatchGetCompanySdsAttachmentPdf(store, {
       companyId: store.state.main.company.uuid,
