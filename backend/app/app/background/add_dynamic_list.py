@@ -37,7 +37,7 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
         obj_in_svhc = DynamicListCreate(
             company_id=company_id,
             name="REACH規則 SVHC対象物質（第32次まで）を含む可能性のあるSDS",
-            description="""リスト概要：　REACH規則 SVHC対象物質（2024年11月公表 第32次まで）を含む可能性のあるSDSのリスト
+            description="""リスト概要：　REACH規則 SVHC対象物質（2025年1月公表 第32次まで）を含む可能性のあるSDSのリスト
 
 該当法令：　REACH規則
 対象規則：　SVHC 2024年11月公表 第32次まで
