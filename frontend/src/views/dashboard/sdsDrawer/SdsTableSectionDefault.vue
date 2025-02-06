@@ -1018,7 +1018,7 @@ const handleFileUpload = async (e: Event) => {
       return;
     }
 
-    if (!validMimeTypes.includes(tmp[i].type as MIME_TYPE)) {
+    if (!validMimeTypes.includes(tmp[i].type.toLowerCase() as MIME_TYPE)) {
       commitAddNotification(store, {
         content: `${t(m.uploadFileTypeError)}: ${tmp[i].name}`,
         color: 'error',
