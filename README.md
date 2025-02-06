@@ -1,5 +1,7 @@
 # Chemican End-to-End Testing Suite 🔬
 
+## [日本語のREADMEはこちら](README.ja.md)
+
 This repository is designed for end-to-end testing of the SDS Scan application, which includes checking out frontend (`sds_scan_general_frontend`) and backend (`sds_scan_general_server`) automatically at specified commits. The setup uses Docker and Cypress to facilitate testing.
 
 ## Prerequisites
@@ -7,18 +9,26 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
 - Docker and Docker Compose installed on your machine.
 - Node.js and Yarn installed for managing dependencies.
 - `gcloud` CLI installed and authenticated with the `sds_scan` project.
+- Ensure all branch names of connected features match across repositories for cross-repository testing.
+- **Stop all local services running on ports 5432 (postgres), 8080 (frontend), and 8000 (backend)**.
 
-## Recommended workflow
+## Workflow (please read carefully)
 
-If you're working on features within the `sds_scan_general_frontend` or `sds_scan_general_server` repositories that require modifications to the end-to-end tests, you can follow this workflow:
+### When working on a feature in the `sds_scan_general_frontend` or `sds_scan_general_server` repositories
 
-1. Inside the frontend or backend repo, make sure you have checked out submodules by running `git submodule update --init --recursive`.
-2. Enter the `e2e` directory and follow the setup steps below.
-3. Make changes to the tests and run them using `yarn cy:open`.
-4. Once you're satisfied with the changes, commit them and make a PR to this repository.
-5. Once the PR is merged, you can update the e2e submodule in the frontend or backend repository to the latest commit hash.
+If you're working on features within the frontend/backend repositories that require modifications to the end-to-end tests, follow this workflow:
 
-This workflow allows you to easily adjust the end-to-end tests using the latest changes you are working on in the frontend or backend repository.
+0. Make sure you're on the branch you want to modify the e2e tests for in your local frontend/backend repository.
+1. Ensure you have checked out submodules by running `git submodule update --init --recursive`.
+2. Enter the `e2e` directory and follow the [Setup](#setup) instructions, or run `yarn setup:update` if you have already run the setup.
+3. Make changes to the tests and run them using `yarn cy:open` or `yarn cy:run`.
+4. Once done, commit them and make a PR to this repository.
+5. Set the e2e submodule commit of the frontend/backend repository to the commit hash of the PR branch.
+6. Run the tests in the CI/CD pipeline to ensure they pass.
+7. One all PRs are approved and green, merge the PR in this repository.
+8. Right thereafter, update the e2e submodule in the frontend or backend repository to the latest commit hash just before merging the PR in the frontend/backend repository.
+
+It's important to synchronize merges between the frontend/backend repositories and this repository since the tests are interdependent based on branch names.
 
 ## Setup
 
@@ -40,7 +50,7 @@ This workflow allows you to easily adjust the end-to-end tests using the latest 
 
    > **Note:** By default, this setup will use the [environment for the end-to-end tests](backend.env), which mock most API keys and secrets. You should use this environment if you are developing end-to-end tests and [build mocks for **external** APIs](https://docs.cypress.io/app/guides/network-requests) whenever possible. This ensures that the tests are not dependent on external services and are more reliable. If you want to run the test setup using development ENV (which uses real API keys and secrets), you can run `(cd backend/backend/app/scripts/ && ./update_env_dev.sh)` and replace `backend.env` with `backend/backend/app/.env`.
 
-   > **Note:** Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup.
+   > **Note:** Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup. In this case, the setup will ask you to specify the commit hash to checkout for the frontend and backend repositories, e.g. `release/xxxxxx`.
 
 3. **Start Services**
 
@@ -132,7 +142,7 @@ This mode is the default scenario and is used to run the tests in the context of
 
 ### Standalone
 
-In standalone mode, the setup checks out the frontend and backend repositories into the `./frontend` and `./backend` directories, respectively, at a specified commit hash (or `master`) by default. The `.env` file is generated with paths to these directories.
+In standalone mode, the setup checks out the frontend and backend repositories into the `./frontend` and `./backend` directories, respectively, at a specified commit hash (or `master`) by default.
 
 ## Configuration
 
