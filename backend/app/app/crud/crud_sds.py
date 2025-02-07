@@ -357,14 +357,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection15.regulation3_id.in_(regulation_ids),
                         SdsSection15.regulation4_id.in_(regulation_ids),
                     ),
-                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
+                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id).where(SdsSection15.deleted_at.is_(None))
                 )
                 section15_id_list = [x.sds_id for x in section15_list]
                 subquery = subquery.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))).where(inner_sds.deleted_at.is_(None)),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))).where(SdsProduct.deleted_at.is_(None)),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Material.deleted_at.is_(None)),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Cas.deleted_at.is_(None)),
                     Sds.uuid.in_(section15_id_list),
                     Sds.uuid == keyword,
                 ))
@@ -752,15 +752,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection15.regulation3_id.in_(regulation_ids),
                         SdsSection15.regulation4_id.in_(regulation_ids),
                     ),
-                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id)
+                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id).where(SdsSection15.deleted_at.is_(None))
                 )
                 section15_id_list = [x.sds_id for x in section15_list]
                 inner_sds = aliased(Sds)
                 query = query.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))),
+                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))).where(inner_sds.deleted_at.is_(None)),
+                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))).where(SdsProduct.deleted_at.is_(None)),
+                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Material.deleted_at.is_(None)),
+                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Cas.deleted_at.is_(None)),
                     Sds.uuid.in_(section15_id_list),
                     Sds.uuid == keyword,
                 ))
