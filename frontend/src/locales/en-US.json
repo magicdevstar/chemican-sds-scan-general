@@ -476,6 +476,7 @@
   "views.dashboard.sdsDrawer.SdsTableSection9FlashPoint.createFlashPoint": "Create Flash Point Data",
   "views.dashboard.sdsDrawer.SdsTableSection9FlashPoint.flashPoint": "Flash Point",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.analysisCompletionDate": "Analysis Completion Date",
+  "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachmentDenied": "As a viewer you don't have permission to view attachments",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachmentLimitError": "Your current contract plan allows you to attach {count} files to an SDS. If you would like to attach more files, please request to purchase additional options by clicking 'Contact Us' on the top right of the Kemikan menu bar.",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachments": "Attachments",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.commentFromChemican": "Comment from Chemican",

@@ -421,18 +421,20 @@
           <td>
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
-                <span :class="{ disabled: role === RoleId.USER_VIEWER.value }">
-                  <a
-                    href="#"
-                    target="_blank"
-                    class="file-link"
-                    @click.prevent="
-                      downloadFile(attachment.uuid, attachment.name)
-                    "
-                  >
-                    {{ attachment.name }}
-                  </a>
+                <span v-if="role === RoleId.USER_VIEWER.value">
+                  {{ $t(m.attachmentDenied) }}
                 </span>
+                <a
+                  v-else
+                  href="#"
+                  target="_blank"
+                  class="file-link"
+                  @click.prevent="
+                    downloadFile(attachment.uuid, attachment.name)
+                  "
+                >
+                  {{ attachment.name }}
+                </a>
               </div>
               <div v-else class="file-link">
                 <v-chip close @click:close="removeAttachment(index)">
@@ -583,6 +585,7 @@ const m = defineMessages({
   uploadFileTypeError: 'ファイルタイプが無効です。',
   fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
   attachments: '添付ファイル',
+  attachmentDenied: '閲覧者として添付ファイルを閲覧する権限がありません',
 });
 
 const props = defineProps({
