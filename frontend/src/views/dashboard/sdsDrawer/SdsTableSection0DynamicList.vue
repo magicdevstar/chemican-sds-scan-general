@@ -276,6 +276,7 @@ const closeDeleteDynamicListModal = (): void => {
 };
 
 const editDynamicListResultNote = (): void => {
+  updateNoteInline(dynamicListId.value, dynamicListResultNote.value.note);
   emits(
     'editDynamicListResult',
     props.sdsId,
@@ -326,6 +327,15 @@ const findNote = (dynamicList): string => {
     return result.note;
   }
   return '-';
+};
+
+const updateNoteInline = (dynamicListId: number, newNote: string) => {
+  const target = props.dynamicListResult.find(
+    (item) => item.dynamic_list_id === dynamicListId
+  );
+  if (target) {
+    target.note = newNote;
+  }
 };
 
 onMounted((): void => {
