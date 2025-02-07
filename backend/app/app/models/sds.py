@@ -1,3 +1,4 @@
+import importlib
 from app.constant.enum import StatusId, RevisionStatus
 from app.models.base_model import BaseModel
 from sqlalchemy import (Column, Date, DateTime, ForeignKey, Integer, Sequence,
@@ -121,8 +122,13 @@ class Sds(BaseModel):
         lazy='joined'
     )   
 
-    def get_revisions(self, include_self: Optional[bool] = False) -> List[SdsRevision]:
-        from app.models import SdsProduct, SdsSection1Manufacturer
+    def get_revisions(
+        self,
+        include_self: Optional[bool] = False
+    ) -> List[SdsRevision]:
+        models = importlib.import_module("app.models")
+        SdsProduct = models.SdsProduct
+        SdsSection1Manufacturer = models.SdsSection1Manufacturer
         db = object_session(self)
         if db is None:
             raise ValueError("No session bound to the object.")
