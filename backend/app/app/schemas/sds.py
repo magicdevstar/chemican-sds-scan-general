@@ -59,6 +59,8 @@ class SdsResponse(SdsBase):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
+    # リスクアセスメント実施日列追加
+    assessed_at: Optional[date] = None
     tags: List[TagBase] = Field(
         default=[], description="Tags associated with the SDS")
 
