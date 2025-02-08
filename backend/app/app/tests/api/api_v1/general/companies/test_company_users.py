@@ -5,12 +5,8 @@ from types import SimpleNamespace
 
 import pandas
 import pytest
-from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import (CompanyFeatureId, PlanId, RoleId)
 from app.core.config import settings
-from app.core.security import generate_jwt_token
-from app.crud import department
 from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_user_name,
@@ -19,7 +15,6 @@ from app.tests.constant.seed import (customer_company_other_user_email,
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
-from app.tests.utils.utils import random_email
 from app.tests.utils.company import create_company_v2, create_department_v2, create_user_v2
 
 
@@ -93,63 +88,26 @@ def test_delete_company_user_success(
     expected_status,
     mocker,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user1_email = random_email()
-    user1_uuid = str(uuid.uuid4())
-    user1_in = schemas.UserCreate(
-        uuid=user1_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user1_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user1_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user1_in)  # noqa: F841
 
-    user2_email = random_email()
-    user2_uuid = str(uuid.uuid4())
-    user2_in = schemas.UserCreate(
-        uuid=user2_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user2_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    user2_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=RoleId.USER_VIEWER,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user2_in)  # noqa: F841
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user1_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/users/{user2_email}",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user2_info['user'].email}",  # noqa
+        headers=user1_info["token_headers"],
     )
 
     response = r.json()

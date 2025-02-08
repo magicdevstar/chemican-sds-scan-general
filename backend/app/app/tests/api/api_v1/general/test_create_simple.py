@@ -7,9 +7,6 @@ from types import SimpleNamespace
 import pytest
 from app import crud, schemas
 from app.core.config import settings
-from app.core.security import generate_jwt_token
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
-from app.tests.utils.utils import random_email
 from app.constant.enum import (
     LanguageId,
     PlanId,
@@ -21,6 +18,8 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 from sqlalchemy.orm import Session
 from fastapi import status
+
+from app.tests.utils.company import create_user_v2
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -59,22 +58,8 @@ def test_export_create_simple_files(
     )
     create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user_info = create_user_v2(db=db, client=client, company_id=company_uuid, role_id=role_id)
+    user = user_info["user"]
 
     sds_uuid = str(uuid.uuid4())
     sds_in = schemas.sds.SdsCreate(
@@ -85,8 +70,8 @@ def test_export_create_simple_files(
         name="test.pdf",
         replaced_name="test.pdf",
         timestamp=19000000,
-        created_by=user_uuid,
-        updated_by=user_uuid,
+        created_by=user.uuid,
+        updated_by=user.uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_DONE,
@@ -351,13 +336,9 @@ def test_export_create_simple_files(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/create_simple/{sds_uuid}",
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == expected_status
@@ -432,22 +413,8 @@ def test_export_create_simple_files_v3(
     )
     create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user_info = create_user_v2(db=db, client=client, company_id=company_uuid, role_id=role_id)
+    user = user_info["user"]
 
     sds_uuid = str(uuid.uuid4())
     sds_in = schemas.sds.SdsCreate(
@@ -458,8 +425,8 @@ def test_export_create_simple_files_v3(
         name="test.pdf",
         replaced_name="test.pdf",
         timestamp=19000000,
-        created_by=user_uuid,
-        updated_by=user_uuid,
+        created_by=user.uuid,
+        updated_by=user.uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_DONE,
@@ -724,13 +691,9 @@ def test_export_create_simple_files_v3(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/create_simple/v3/{sds_uuid}",
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == expected_status
