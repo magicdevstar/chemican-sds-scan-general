@@ -541,7 +541,6 @@ export const actionsMain = {
       messageType: 'success',
     }
   ) {
-    console.log(params);
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context, params);
   },
