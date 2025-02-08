@@ -51,27 +51,41 @@ const isLoading = ref<boolean>(false);
 const password = ref<string>('');
 const passwordConfirmation = ref<string>('');
 
-const validateToken = () => {
+const validateToken = async (): Promise<string | null> => {
   const token = router.currentRoute.query.token as string;
-  const result = checkToken(token, store, router);
+  const result = await checkToken(token, store);
+  if (!result.isValid) {
+    router.replace({ name: 'passwordRecovery' });
+    return null;
+  }
   return result.token;
 };
 
 const submit = async (): Promise<void> => {
-  if (isValidForm.value) {
-    const token = validateToken();
-    if (token) {
-      await dispatchResetPassword(store, {
-        token,
-        password: password.value,
-      });
-
-      router.push({ name: 'top' });
-    }
+  if (!isValidForm.value) {
+    return;
   }
+
+  isLoading.value = true;
+  try {
+    const token = await validateToken();
+    if (!token) {
+      return;
+    }
+
+    await dispatchResetPassword(store, {
+      token,
+      password: password.value,
+    });
+  } catch (e) {
+    console.error(e);
+  } finally {
+    isLoading.value = false;
+  }
+  router.push({ name: 'login' });
 };
 
-onMounted(() => {
-  validateToken();
+onMounted(async () => {
+  await validateToken();
 });
 </script>
