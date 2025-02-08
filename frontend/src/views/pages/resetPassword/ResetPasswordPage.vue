@@ -8,7 +8,7 @@
               <v-card-text>
                 <ResetPasswordForm
                   :password.sync="password"
-                  :password-comfirmation.sync="passwordComfirmation"
+                  :password-comfirmation.sync="passwordConfirmation"
                   @update:isValidForm="isValidForm = $event"
                 />
               </v-card-text>
@@ -49,7 +49,7 @@ const m = defineMessages({
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const password = ref<string>('');
-const passwordComfirmation = ref<string>('');
+const passwordConfirmation = ref<string>('');
 
 const validateToken = () => {
   const token = router.currentRoute.query.token as string;
