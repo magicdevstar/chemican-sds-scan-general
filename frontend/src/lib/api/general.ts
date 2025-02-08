@@ -217,6 +217,11 @@ export const generalApi = {
       token,
     });
   },
+  async verifyToken(token: string): Promise<void> {
+    return axios.post(`${apiUrl}/api/v1/verify-token`, {
+      token,
+    });
+  },
   async regenerateActivationMail(data: { email: string }) {
     return axios.post(`${apiUrl}/api/v1/activation/regeneration`, data);
   },
