@@ -23,6 +23,7 @@ import { store } from '@/store/index';
 import { dispatchActivateUser } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { onMounted } from 'vue';
+import { generalApi } from '@/lib/api/general';
 
 const m = defineMessages({
   registrationComplete: 'アカウント登録完了しました！',
@@ -31,9 +32,10 @@ const m = defineMessages({
   loginInstruction: 'より、ログインしてください。',
   redirectMessage: '5秒後に自動的にログイン画面に遷移します。',
   tokenError: '必要なトークンがセットされていません。',
+  invalidToken: 'トークンが無効です。',
 });
 
-const checkToken = () => {
+const checkToken = async () => {
   const token = router.currentRoute.query.token as string;
   if (!token) {
     commitAddNotification(store, {
@@ -42,9 +44,20 @@ const checkToken = () => {
     });
 
     router.push({ name: 'top' });
-  } else {
-    return token;
+    return;
   }
+
+  try {
+    await generalApi.verifyToken(token);
+  } catch (e) {
+    commitAddNotification(store, {
+      messageKey: m.invalidToken,
+      color: 'error',
+    });
+    router.push({ name: 'top' });
+    return;
+  }
+  return token;
 };
 
 const submit = async (token: string): Promise<void> => {
@@ -54,7 +67,7 @@ const submit = async (token: string): Promise<void> => {
 };
 
 onMounted(async (): Promise<void> => {
-  const token = checkToken();
+  const token = await checkToken();
   if (token) {
     await submit(token);
     setTimeout(function () {

@@ -754,6 +754,7 @@
   "views.pages.signUp.SignUpPage.tryScanFeature": "SDSスキャン機能を10件までお試しいただけます",
   "views.pages.signUp.SignUpPage.useImmediately": "登録後、すぐにお使いいただけます",
   "views.pages.signUp.SignUpPage.useKemikanFree": "ケミカンを無料で使う",
+  "views.pages.signUpActivation.UserActivationPage.invalidToken": "トークンが無効です。",
   "views.pages.signUpActivation.UserActivationPage.loginInstruction": "より、ログインしてください。",
   "views.pages.signUpActivation.UserActivationPage.loginPage": "ログイン画面",
   "views.pages.signUpActivation.UserActivationPage.pleaseLogin": "お手数ですが、",

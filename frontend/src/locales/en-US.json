@@ -754,6 +754,7 @@
   "views.pages.signUp.SignUpPage.tryScanFeature": "Try the SDS scanning feature up to 10 times",
   "views.pages.signUp.SignUpPage.useImmediately": "You can start using it immediately after registration",
   "views.pages.signUp.SignUpPage.useKemikanFree": "Use Chemican for Free",
+  "views.pages.signUpActivation.UserActivationPage.invalidToken": "Invalid token",
   "views.pages.signUpActivation.UserActivationPage.loginInstruction": "Please log in via",
   "views.pages.signUpActivation.UserActivationPage.loginPage": "Login Page",
   "views.pages.signUpActivation.UserActivationPage.pleaseLogin": "Please log in",
