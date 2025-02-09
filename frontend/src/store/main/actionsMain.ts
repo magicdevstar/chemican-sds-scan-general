@@ -541,6 +541,11 @@ export const actionsMain = {
       messageType: 'success',
     }
   ) {
+    try {
+      await generalApi.logout(context.state.token);
+    } catch (e) {
+      // Do nothing
+    }
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context, params);
   },

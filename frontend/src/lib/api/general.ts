@@ -98,6 +98,9 @@ export const generalApi = {
 
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
   },
+  async logout(token: string) {
+    return axios.post(`${apiUrl}/api/v1/logout`, null, authHeaders(token));
+  },
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}`,
