@@ -52,6 +52,14 @@ def get_current_user(
     if not user:
         raise HTTPException(status_code=404, detail=Translator.t('messages.user_not_found'))
 
+    token = crud.used_user_token.get_by_id_and_user_id(db, id=token_data.jti, user_id=user.uuid)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=Translator.t('messages.login_expired'),
+        )
+
+    # TODO: 強制ログアウトは used_user_token で管理するため削除する
     if user.blocked is not None:
         if user.blocked.block_type == BlockType.FORCE_LOGOUT:
             crud.blocked_user.delete_by_user_id(db, user_id=user.uuid)
