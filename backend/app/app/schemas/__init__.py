@@ -91,6 +91,7 @@ from .sds_section_updated_by_ai import (SdsSectionUpdatedByAiCreate,
                                         SdsSectionUpdatedByAiUpdate)
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
 from .token import Token, TokenPayload  # noqa
+from .used_user_token import UsedUserTokenCreate  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
 from .admin_user import AdminUser, AdminUserCreate, AdminUserInDB, AdminUserUpdate  # noqa
 from .user_reanalysis_comment import UserReanalysisCommentBase  # noqa; noqa
