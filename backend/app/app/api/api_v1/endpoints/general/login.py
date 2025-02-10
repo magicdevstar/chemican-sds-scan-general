@@ -69,6 +69,7 @@ def login_access_token(
                 db=db,
                 user_uuid=user.uuid,
                 company_id=user.company_id,
+                used_token_type=UsedTokenType.TFA_TOKEN,
                 delta=timedelta(minutes=5 * 60),
                 token_type="tfa",
             )
@@ -253,7 +254,12 @@ def reset_password(
             return JSONResponse(status_code=400, content=Translator.t('messages.inactive_user'))
 
         jti = decrypted_token["jti"]
-        used_user_token = crud.used_user_token.get_by_id_and_user_id(db, id=jti, user_id=uuid)
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=jti,
+            user_id=uuid,
+            type=UsedTokenType.PASSWORD_RESET.value
+        )
         if not used_user_token:
             return JSONResponse(
                 status_code=400,
@@ -435,7 +441,7 @@ def verify_token(
         if not decrypted_token:
             return JSONResponse(status_code=400, content=Translator.t('messages.invalid_token'))
 
-        used_user_token = crud.used_user_token.get_by_id_and_user_id(
+        used_user_token = crud.used_user_token.get_for_verify(
             db,
             id=decrypted_token["jti"],
             user_id=decrypted_token["sub"]
@@ -470,7 +476,12 @@ def logout(
         if not user:
             raise Exception("User not found")
 
-        used_user_token = crud.used_user_token.get_by_id_and_user_id(db, id=token_data.jti, user_id=user.uuid)
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=token_data.jti,
+            user_id=user.uuid,
+            type=UsedTokenType.ACCESS_TOKEN.value
+        )
         if not used_user_token:
             raise Exception("Token not found")
         crud.used_user_token.delete_by_id(db, id=used_user_token.id)

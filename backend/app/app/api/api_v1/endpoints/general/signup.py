@@ -306,7 +306,12 @@ def activate_user(
             )
 
         jti = decrypted_token["jti"]
-        used_user_token = crud.used_user_token.get_by_id_and_user_id(db, id=jti, user_id=uuid)
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=jti,
+            user_id=uuid,
+            type=UsedTokenType.ACTIVATION.value
+        )
         if not used_user_token:
             return JSONResponse(
                 status_code=400,

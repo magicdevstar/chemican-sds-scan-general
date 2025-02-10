@@ -9,12 +9,23 @@ from app.schemas.used_user_token import UsedUserTokenCreate
 
 
 class CRUDUsedUserToken(CRUDBase[UsedUserToken, UsedUserTokenCreate, None]):
-    def get_by_id_and_user_id(self, db: Session, *, id: str, user_id: str) -> Optional[UsedUserToken]:
+    def get_by_id_and_user_id_and_type(self, db: Session, *, id: str, user_id: str, type: int) -> Optional[UsedUserToken]:
         return (db
                 .query(UsedUserToken)
                 .filter(UsedUserToken.id == id)
                 .filter(UsedUserToken.user_id == user_id)
+                .filter(UsedUserToken.type == type)
                 .first())
+
+    # フロントエンドでの token の検証に使用。 access_token, tfa_token に関しては検証しない
+    def get_for_verify(self, db: Session, *, id: str, user_id: str) -> Optional[UsedUserToken]:
+        return (db
+                .query(UsedUserToken)
+                .filter(UsedUserToken.id == id)
+                .filter(UsedUserToken.user_id == user_id)
+                .filter(UsedUserToken.type.in_([UsedTokenType.PASSWORD_RESET.value, UsedTokenType.ACTIVATION.value]))
+                .first())
+
 
     def create(self, db: Session, *, obj_in: UsedUserTokenCreate) -> UsedUserToken:
         db_obj = UsedUserToken(

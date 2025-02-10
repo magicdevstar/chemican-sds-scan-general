@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Generator, Optional
 
 from app import crud, models, schemas
-from app.constant.enum import BlockType, CompanyFeatureId, RoleId, Permission
+from app.constant.enum import BlockType, CompanyFeatureId, RoleId, Permission, UsedTokenType
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -52,7 +52,12 @@ def get_current_user(
     if not user:
         raise HTTPException(status_code=404, detail=Translator.t('messages.user_not_found'))
 
-    token = crud.used_user_token.get_by_id_and_user_id(db, id=token_data.jti, user_id=user.uuid)
+    token = crud.used_user_token.get_by_id_and_user_id_and_type(
+        db,
+        id=token_data.jti,
+        user_id=user.uuid,
+        type=UsedTokenType.ACCESS_TOKEN.value
+    )
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

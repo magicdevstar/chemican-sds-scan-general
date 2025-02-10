@@ -3558,3 +3558,4 @@ class UsedTokenType(IntEnum):
     ACCESS_TOKEN = 0
     PASSWORD_RESET = 1
     ACTIVATION = 2
+    TFA_TOKEN = 3
