@@ -68,7 +68,7 @@ checkout_repo() {
   local context=$1
   local repo_url=$2
   local commit_ref=$3
-  local default_branch=${4:-master}
+  local default_branch=${4:-origin/master}
 
   if [ ! -d "$context" ]; then
     echo "Cloning repository: $repo_url into $context"

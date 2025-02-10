@@ -142,7 +142,7 @@ This mode is the default scenario and is used to run the tests in the context of
 
 ### Standalone
 
-In standalone mode, the setup checks out the frontend and backend repositories into the `./frontend` and `./backend` directories, respectively, at a specified commit hash (or `master`) by default.
+In standalone mode, the setup checks out the frontend and backend repositories into the `./frontend` and `./backend` directories, respectively, at a specified commit hash (or `main`) by default.
 
 ## Configuration
 
@@ -155,7 +155,7 @@ In standalone mode, the setup checks out the frontend and backend repositories i
   1. (When used as submodule) If `../e2e.env` file is present, it uses the `E2E_FRONTEND_COMMIT` and `E2E_BACKEND_COMMIT` values from it.
   2. If environment variables `E2E_FRONTEND_COMMIT` and `E2E_BACKEND_COMMIT` are set, it uses those.
   3. If neither of the above is available, it defaults to using the current branch name as the commit ref.
-  4. If the specified commit hash or branch name does not exist, it falls back to the `master` branch.
+  4. If the specified commit hash or branch name does not exist, it falls back to the `main` branch.
 
 ### Working on cross-repository features
 
