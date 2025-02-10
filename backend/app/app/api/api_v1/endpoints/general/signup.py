@@ -305,6 +305,15 @@ def activate_user(
                 content=Translator.t('messages.username_already_exists'),
             )
 
+        jti = decrypted_token["jti"]
+        used_user_token = crud.used_user_token.get_by_id_and_user_id(db, id=jti, user_id=uuid)
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.token_expired_retry_registration'),
+            )
+        crud.used_user_token.delete_activation_token_by_user_id(db, user_id=uuid)
+
         obj_in_user = UserUpdate(
             uuid=user.uuid,
             first_name=user.first_name,

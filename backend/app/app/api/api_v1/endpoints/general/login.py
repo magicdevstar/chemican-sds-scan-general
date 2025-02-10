@@ -178,6 +178,9 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 status_code=404,
                 content=Translator.t('messages.login_failed_user_not_found'),
             )
+
+        # 発行済のパスワードリセット用トークンを削除してから再発行
+        crud.used_user_token.delete_password_reset_token_by_user_id(db, user_id=user.uuid)
         password_reset_token = generate_jwt_token(
             db=db,
             user_uuid=user.uuid,
@@ -248,6 +251,16 @@ def reset_password(
         elif not user.is_active:
             return JSONResponse(status_code=400, content=Translator.t('messages.inactive_user'))
 
+        jti = decrypted_token["jti"]
+        used_user_token = crud.used_user_token.get_by_id_and_user_id(db, id=jti, user_id=uuid)
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.invalid_token'),
+            )
+        # 使用中のトークンを無効化(複数ブラウザでログインしている場合も強制ログアウトする）
+        crud.used_user_token.delete_by_user_id(db, user_id=uuid)
+
         hashed_password = get_password_hash(new_password)
         user.hashed_password = hashed_password
         db.add(user)
@@ -281,6 +294,8 @@ def regenerate_activation_email(
                 content=Translator.t('messages.user_not_found'),
             )
 
+        # 発行済のアクティベーション用トークンを削除してから再発行
+        crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
         activation_token = generate_jwt_token(
             db=db,
             user_uuid=user.uuid,
@@ -332,6 +347,8 @@ def activation_remind_email(
         count = 0
 
         for user in users:
+            # 発行済みのアクティベーション用トークンを削除してから再発行
+            crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
             activation_token = generate_jwt_token(
                 db=db,
                 user_uuid=user.uuid,

@@ -333,6 +333,8 @@ def reset_user_password(
         user.hashed_password = hashed_password
         db.add(user)
 
+        # 発行済のパスワードリセット用トークンを削除してから再発行
+        crud.used_user_token.delete_password_reset_token_by_user_id(db, user_id=user_id)
         password_reset_token = generate_jwt_token(
             db=db,
             user_uuid=user.uuid,
