@@ -70,4 +70,12 @@ class CRUDUsedUserToken(CRUDBase[UsedUserToken, UsedUserTokenCreate, None]):
         db.flush()
 
 
+    def delete_tfa_token_by_user_id(self, db: Session, *, user_id: str):
+        (db.query(UsedUserToken)
+         .filter(UsedUserToken.user_id == user_id)
+         .filter(UsedUserToken.type == UsedTokenType.TFA_TOKEN.value)
+         .delete())
+        db.flush()
+
+
 used_user_token = CRUDUsedUserToken(UsedUserToken)

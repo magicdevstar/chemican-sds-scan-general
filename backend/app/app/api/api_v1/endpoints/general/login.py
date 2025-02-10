@@ -64,7 +64,8 @@ def login_access_token(
         elif not user.is_active:
             return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
         elif user.tfa_phone_number:
-            # Generate a JwT token containing the user's UUID.
+            # 発行済の tfa_token を削除してから再発行
+            crud.used_user_token.delete_tfa_token_by_user_id(db, user_id=user.uuid)
             tfa_token = generate_jwt_token(
                 db=db,
                 user_uuid=user.uuid,
@@ -73,6 +74,7 @@ def login_access_token(
                 delta=timedelta(minutes=5 * 60),
                 token_type="tfa",
             )
+            db.commit()
             return {
                 "is_tfa": True,
                 "tfa_phone_number": user.tfa_phone_number,
@@ -128,6 +130,19 @@ def login_2fa_verify(
                 content="Invalid token",
             )
 
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=decrypted_token["jti"],
+            user_id=user.uuid,
+            type=UsedTokenType.TFA_TOKEN.value
+        )
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content="Invalid token",
+            )
+
+
         # Verify the ID token via firebase
         decoded_token = auth.verify_id_token(id_token)
         if decoded_token["phone_number"] != user.tfa_phone_number:
@@ -150,6 +165,8 @@ def login_2fa_verify(
             company_id=user.company_id,
             delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
+        # 使用した tfa_token を削除
+        crud.used_user_token.delete_by_id(db, id=used_user_token.id)
 
         db.commit()
 
