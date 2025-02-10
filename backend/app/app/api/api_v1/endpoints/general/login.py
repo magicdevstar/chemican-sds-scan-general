@@ -7,7 +7,7 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
                                    LIMITED_LOGIN_WEEKS)
-from app.constant.enum import BlockType
+from app.constant.enum import BlockType, UsedTokenType
 from app.constant.regex import NOT_FREE_DOMAIN_EMAIL
 from app.core import security
 from app.core.config import settings
@@ -66,7 +66,9 @@ def login_access_token(
         elif user.tfa_phone_number:
             # Generate a JwT token containing the user's UUID.
             tfa_token = generate_jwt_token(
-                uuid=user.uuid,
+                db=db,
+                user_uuid=user.uuid,
+                company_id=user.company_id,
                 delta=timedelta(minutes=5 * 60),
                 token_type="tfa",
             )
@@ -80,12 +82,14 @@ def login_access_token(
             if user.blocked.block_type == BlockType.FORCE_LOGOUT:
                 crud.blocked_user.delete_by_user_id(db, user_id=user.uuid)
 
-        db.commit()
-
         access_token = generate_jwt_token(
-            uuid=user.uuid,
+            db=db,
+            user_uuid=user.uuid,
+            company_id=user.company_id,
             delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
+
+        db.commit()
 
         return {
             "access_token": access_token,
@@ -139,9 +143,13 @@ def login_2fa_verify(
 
         # After successful verification, create an access token and return it
         access_token = generate_jwt_token(
-            uuid=user.uuid,
+            db=db,
+            user_uuid=user.uuid,
+            company_id=user.company_id,
             delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
+
+        db.commit()
 
         return {
             "access_token": access_token,
@@ -171,10 +179,15 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 content=Translator.t('messages.login_failed_user_not_found'),
             )
         password_reset_token = generate_jwt_token(
-            uuid=user.uuid,
+            db=db,
+            user_uuid=user.uuid,
+            company_id=user.company_id,
+            used_token_type=UsedTokenType.PASSWORD_RESET,
             delta=timedelta(
                 days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
         )
+
+        db.commit()
 
         send_email(
             toList=[email],
@@ -269,7 +282,11 @@ def regenerate_activation_email(
             )
 
         activation_token = generate_jwt_token(
-            uuid=user.uuid, delta=timedelta(hours=24))
+            db=db,
+            user_uuid=user.uuid,
+            company_id=user.company_id,
+            used_token_type=UsedTokenType.ACTIVATION.value,
+            delta=timedelta(hours=24))
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
@@ -316,7 +333,11 @@ def activation_remind_email(
 
         for user in users:
             activation_token = generate_jwt_token(
-                uuid=user.uuid, delta=timedelta(hours=24))
+                db=db,
+                user_uuid=user.uuid,
+                company_id=user.company_id,
+                used_token_type=UsedTokenType.ACTIVATION.value,
+                delta=timedelta(hours=24))
             send_email(
                 toList=[user.email],
                 subject=Translator.t('messages.account_registration_incomplete'),
@@ -324,6 +345,7 @@ def activation_remind_email(
                 content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
             )
             count += 1
+        db.commit()
 
         return JSONResponse(content={"data": Translator.t('messages.emails_sent_count').format(count)})
 

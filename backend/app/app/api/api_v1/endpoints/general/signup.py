@@ -8,7 +8,7 @@ from typing import Any
 from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
-from app.constant.enum import PlanId, RoleId
+from app.constant.enum import PlanId, RoleId, UsedTokenType
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN,
                                 PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.core.config import settings
@@ -245,7 +245,11 @@ async def create_company_with_user(
             )
 
         activation_token = generate_jwt_token(
-            uuid=user_id, delta=timedelta(hours=24))
+            db=db,
+            user_uuid=user_id,
+            company_id=company_id,
+            used_token_type=UsedTokenType.ACTIVATION.value,
+            delta=timedelta(hours=24))
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_reminder').format(body.last_name),

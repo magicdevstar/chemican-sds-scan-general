@@ -10,3 +10,4 @@ class Token(BaseModel):
 
 class TokenPayload(BaseModel):
     sub: Optional[str] = None
+    jti: Optional[str] = None

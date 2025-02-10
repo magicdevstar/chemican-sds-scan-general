@@ -1,17 +1,27 @@
 import random
 import string
+import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional, Union
+from typing import Optional
 
 import bcrypt
+from sqlalchemy.orm import Session
+
+from app import crud
+from app.constant.enum import UsedTokenType
 from app.core.config import settings
+from app.schemas import UsedUserTokenCreate
 from jose import jwt
+
 
 ALGORITHM = "HS256"
 
 
 def generate_jwt_token(
-    uuid: str,
+    db: Session,
+    user_uuid: str,
+    company_id: str,
+    used_token_type: Optional[int] = UsedTokenType.ACCESS_TOKEN.value,
     delta: timedelta = timedelta(minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES),
     token_type: str = "access_token",  # or "refresh_token"
     issuer: str = settings.ORIGIN_URL,
@@ -19,14 +29,27 @@ def generate_jwt_token(
     now = datetime.now(timezone.utc)
     expires = now + delta
     exp = int(expires.timestamp())
+    token_uuid = str(uuid.uuid4())
+
+    crud.used_user_token.create(
+        db,
+        obj_in=UsedUserTokenCreate(
+            id=token_uuid,
+            user_id=user_uuid,
+            company_id=company_id,
+            type=used_token_type,
+            expired_at=expires
+        )
+    )
     encoded_jwt = jwt.encode(
         {
             "iss": issuer,
             "exp": exp,
             "nbf": now,
-            "sub": uuid,
+            "sub": user_uuid,
             "iat": now,
             "typ": token_type,
+            "jti": token_uuid,
         },
         settings.SECRET_KEY,
         algorithm=ALGORITHM,
