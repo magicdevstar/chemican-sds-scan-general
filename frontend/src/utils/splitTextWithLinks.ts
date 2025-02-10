@@ -1,7 +1,7 @@
 export const splitTextWithLinks = (
   text: string
 ): { text: string; isLink: boolean }[] => {
-  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#]+/g;
+  const urlRegex = /https:\/\/[-_.!~*'()a-zA-Z0-9;:?@&=+$,%#\/]+/g;
   const parts: { text: string; isLink: boolean }[] = [];
   let lastIndex = 0;
   text.replace(urlRegex, (url, index) => {
