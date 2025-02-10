@@ -78,6 +78,7 @@ def login_access_token(
                 "tfa_token": tfa_token,
             }
 
+        # TODO: 強制ログアウトは used_user_token で管理するため削除する
         if user.blocked is not None:
             if user.blocked.block_type == BlockType.FORCE_LOGOUT:
                 crud.blocked_user.delete_by_user_id(db, user_id=user.uuid)
@@ -412,6 +413,72 @@ def delete_expired_unactivated_users(
 
         return JSONResponse(content={"data": f"{count}件のユーザーを削除しました"})
 
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t('messages.bad_request'),
+        )
+
+
+class VerifyTokenBody(BaseModel):
+    token: str = Field(...)
+
+@router.post("/verify-token")
+def verify_token(
+    body: VerifyTokenBody,
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    try:
+        decrypted_token = verify_jwt_token(body.token)
+        if not decrypted_token:
+            return JSONResponse(status_code=400, content=Translator.t('messages.invalid_token'))
+
+        used_user_token = crud.used_user_token.get_by_id_and_user_id(
+            db,
+            id=decrypted_token["jti"],
+            user_id=decrypted_token["sub"]
+        )
+        if not used_user_token:
+            return JSONResponse(status_code=400, content=Translator.t('messages.invalid_token'))
+
+        return JSONResponse(status_code=200, content="")
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t('messages.bad_request'),
+        )
+
+
+@router.post("/logout")
+def logout(
+    *,
+    db: Session = Depends(deps.get_db),
+    token: str = Depends(deps.reusable_oauth2)
+):
+    try:
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
+        )
+        token_data = schemas.TokenPayload(**payload)
+
+        user = crud.user.get_by_uuid(db, uuid=token_data.sub)
+        if not user:
+            raise Exception("User not found")
+
+        used_user_token = crud.used_user_token.get_by_id_and_user_id(db, id=token_data.jti, user_id=user.uuid)
+        if not used_user_token:
+            raise Exception("Token not found")
+        crud.used_user_token.delete_by_id(db, id=used_user_token.id)
+        db.commit()
+        return JSONResponse(
+            status_code=200,
+            content="",
+        )
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
