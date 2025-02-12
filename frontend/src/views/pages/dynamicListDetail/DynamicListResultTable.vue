@@ -24,7 +24,6 @@
           >
         </span>
       </template>
-
       <template #[`header.revised_at`]="{ header }">
         <span class="action-icon" @click="emits('toggleSort', header.value)">
           {{ header.text }}
@@ -107,6 +106,7 @@
           <span>{{ $t(sharedMessages.deletedSdsWarning) }}</span>
         </v-tooltip>
       </template>
+
       <template #[`item.uuid`]="{ item }">
         <v-chip
           v-for="(product, index) in item.sds_products.slice(0, 3)"
