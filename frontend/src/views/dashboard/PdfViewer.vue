@@ -11,6 +11,7 @@
 <script setup lang="ts">
 import WebViewer from '@pdftron/pdfjs-express-viewer';
 import { onMounted, ref, watch } from 'vue';
+import { usePermissionComposable } from '@/composables/usePermission';
 // https://pdfjs.express/
 const props = defineProps({
   pdf: {
@@ -25,6 +26,8 @@ const props = defineProps({
 const pdfview = ref('');
 let instance: WebViewer | null = null;
 const loading = ref(true);
+
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const base64ToBlob = (base64: string): Blob | null => {
   const bin = atob(base64.replace(/^.*,/, ''));
@@ -53,6 +56,20 @@ const initPdfjsExpressInstance = async () => {
     },
     pdfview.value
   );
+
+  // NOTES: Hide header items
+  // @see https://pdfjs.express/documentation/ui-customization/customizing-header
+
+  // NOTES: Hide settings menu items
+  // @see https://pdfjs.express/api/7.0/WebViewerInstance.MenuOverlay.html
+  if (!hasPermission(P.SDS_DOWNLOAD)) {
+    const menuItems = instance.settingsMenuOverlay.getItems();
+    instance.settingsMenuOverlay.update(
+      menuItems.filter((item) => {
+        return !['downloadButton', 'printButton'].includes(item.dataElement);
+      })
+    );
+  }
 };
 
 const renderPdf = async () => {
