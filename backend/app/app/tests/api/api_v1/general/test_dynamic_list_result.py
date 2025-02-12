@@ -1,18 +1,17 @@
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from io import BytesIO
 
 import pytest
 from app import crud, schemas
-from app.constant.constant import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSItemId,
                                SourceTypeId, StatusId)
 from app.core.config import settings
-from app.core.security import generate_jwt_token
-from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
+
+from app.tests.utils.company import create_company_v2, create_user_v2
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
@@ -169,48 +168,21 @@ def test_export_dynamic_list_result(
     teardown,
     db,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=role_id)
+    user = user_info["user"]
 
     sds_uuid = str(uuid.uuid4())
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=sds_uuid,
-        company_id=company_uuid,
+        company_id=company.uuid,
         deleted_at=None,
         name="test.pdf",
         replaced_name="test.pdf",
         timestamp=19000000,
-        created_by=user_uuid,
-        updated_by=user_uuid,
+        created_by=user.uuid,
+        updated_by=user.uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_DONE,
@@ -478,14 +450,14 @@ def test_export_dynamic_list_result(
         description="テスト",
         created_by="テスト",
         query="SELECT * FROM sds WHERE company_id = 'd0496d6f-c444-0b45-f051-1b27435723b6'",
-        company_id=company_uuid,
+        company_id=company.uuid,
     )
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=dynamic_list_in)  # noqa: F841
 
     db.flush()
 
     dynamic_list_result_in = schemas.DynamicListResultCreate(
-        company_id=company_uuid,
+        company_id=company.uuid,
         dynamic_list_id=dynamic_list.id,
         sds_id=sds_uuid,
     )
@@ -493,13 +465,9 @@ def test_export_dynamic_list_result(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/dynamic_list_results/{dynamic_list.id}/export",
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == expected_status

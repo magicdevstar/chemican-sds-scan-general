@@ -12,7 +12,6 @@ from app.constant.enum import (CompanyFeatureId, LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
 from app.core.config import settings
-from app.core.security import generate_jwt_token
 from app.tests.constant.seed import (customer_company_sds_note,
                                      customer_company_sds_uuid)
 from app.tests.utils.company import (create_company_v2, create_department_v2,
@@ -296,73 +295,41 @@ def test_update_company(
     teardown,
     mocker,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    company = create_company_v2(db=db)
+    user_info = create_user_v2(
+        db=db, client=client, company_id=company.uuid, role_id=role_id)
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     data = {
         "name": name,
         "phone": phone,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}",  # noqa
         json=data,
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == expected_status
 
     if expected_status != status.HTTP_200_OK:
         return
-    create_company = db.merge(create_company)
     updated_company = crud.company.get_by_uuid(
-        db=db, uuid=company_uuid,)
+        db=db, uuid=company.uuid,)
     if updated_company is None:
         raise Exception
 
     assert r.status_code == 200
     assert updated_company.name == data["name"]
     assert updated_company.phone == data["phone"]
-    assert updated_company.customer_id == create_company.customer_id
-    assert updated_company.subscription_id == create_company.subscription_id
-    assert updated_company.subscribed_at == create_company.subscribed_at
-    assert updated_company.next_paid_at == create_company.next_paid_at
-    assert updated_company.renewed_at == create_company.renewed_at
-    assert updated_company.plan_id == create_company.plan_id
-    assert updated_company.deleted_at == create_company.deleted_at
+    assert updated_company.customer_id == company.customer_id
+    assert updated_company.subscription_id == company.subscription_id
+    assert updated_company.subscribed_at == company.subscribed_at
+    assert updated_company.next_paid_at == company.next_paid_at
+    assert updated_company.renewed_at == company.renewed_at
+    assert updated_company.plan_id == company.plan_id
+    assert updated_company.deleted_at == company.deleted_at
 
 
 def test_update_company_fail_when_other_company_user_request(
@@ -542,43 +509,12 @@ def test_post_sds_get_signed_url(
         return_value="https://mock.com",
     )
 
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=plan_id,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    company = create_company_v2(db=db, plan_id=plan_id)
+    user_info = create_user_v2(
+        db=db, client=client, company_id=company.uuid, role_id=role_id)
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     with open("app/tests/files/test.pdf", "rb") as f:
         sds_uuid = str(uuid.uuid4())
         filename = "test.pdf"
@@ -595,8 +531,8 @@ def test_post_sds_get_signed_url(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/get_signed_url",  # noqa
-            headers={"Authorization": f"Bearer {access_token}"},
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/get_signed_url",  # noqa
+            headers=user_info["token_headers"],
             json=[sds],
         )
 
@@ -720,57 +656,21 @@ def test_post_sds(
         ),
     )
 
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=plan_id,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
+    company = create_company_v2(db=db, plan_id=plan_id)
+    department = create_department_v2(
+        db=db, company_id=company.uuid, name="開発部門"
     )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
+        departments=[department],
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
-
-    department_id = str(uuid.uuid4())
-    obj_in_department = schemas.DepartmentCreate(
-        uuid=department_id,
-        name="開発部門",
-        company_id=company_uuid,
-    )
-    crud.department.create(db, obj_in=obj_in_department)
-
-    obj_in_department_user = schemas.DepartmentUserCreate(
-        department_id=department_id,
-        user_id=user_uuid,
-    )
-    crud.department_user.create(db, obj_in=obj_in_department_user)
+    user = user_info["user"]
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     sds_uuid = str(uuid.uuid4())
     filename = "sample_ja.pdf"
     timestamp = int(time.time())
@@ -786,9 +686,9 @@ def test_post_sds(
     }
 
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses",  # noqa
-        headers={"Authorization": f"Bearer {access_token}"},
-        json={"sds_list": [sds], "department_id_list": [department_id]},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses",  # noqa
+        headers=user_info["token_headers"],
+        json={"sds_list": [sds], "department_id_list": [department.uuid]},
     )
 
     assert r.status_code == expected_status
@@ -798,7 +698,7 @@ def test_post_sds(
 
     sdses = crud.sds.get_sdses(
         db=db,
-        company_id=company_uuid,
+        company_id=company.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -821,8 +721,8 @@ def test_post_sds(
         assert sds.uuid == sds_uuid
         assert sds.name == filename
         assert sds.replaced_name == filename
-        assert sds.company_id == company_uuid
-        assert sds.updated_by == user_uuid
+        assert sds.company_id == company.uuid
+        assert sds.updated_by == user.uuid
         assert sds.deleted_at is None
         assert sds.published_at is None
         assert sds.note == customer_company_sds_note
@@ -1250,48 +1150,22 @@ def test_delete_company_sdses(
     db: Session,
     teardown,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db, client=client, company_id=company.uuid, role_id=role_id)
+    user = user_info["user"]
 
     sds_uuid = str(uuid.uuid4())
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=sds_uuid,
-        company_id=company_uuid,
+        company_id=company.uuid,
         deleted_at=None,
         name="test.pdf",
         replaced_name="test.pdf",
         timestamp=19000000,
-        created_by=user_uuid,
-        updated_by=user_uuid,
+        created_by=user.uuid,
+        updated_by=user.uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
         status_id=status_id,
@@ -1556,21 +1430,17 @@ def test_delete_company_sdses(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/delete",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/delete",  # noqa
         json={"sds_uuid_list": [sds_uuid]},
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == expected_status
     if expected_status == status.HTTP_200_OK:
         sds_list = crud.sds.get_sdses(
             db=db,
-            company_id=company_uuid
+            company_id=company.uuid
         )
         assert len(sds_list) == 0
 
@@ -1594,48 +1464,22 @@ def test_update_company_sds(
     teardown,
     mocker,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
-        role_id=RoleId.USER_ADMIN,
-        phone="+819012345678",
-        position="",
-        is_active=True,
-    )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db, client=client, company_id=company.uuid, role_id=RoleId.USER_ADMIN)
+    user = user_info["user"]
 
     sds_uuid = str(uuid.uuid4())
     sds_in = schemas.sds.SdsCreate(
         id=0,
         uuid=sds_uuid,
-        company_id=company_uuid,
+        company_id=company.uuid,
         deleted_at=None,
         name="test.pdf",
         replaced_name="test.pdf",
         timestamp=19000000,
-        created_by=user_uuid,
-        updated_by=user_uuid,
+        created_by=user.uuid,
+        updated_by=user.uuid,
         published_at=date(2015, 4, 14),
         revised_at=date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_DONE,
@@ -1898,10 +1742,6 @@ def test_update_company_sds(
     )
     sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     sds = crud.sds.get_sds(
         db=db,
         uuid=sds_uuid,
@@ -1934,7 +1774,7 @@ def test_update_company_sds(
             "sds_id": sds_uuid,
             "un_number": "1294|1295",
         },
-        "updated_by": user_uuid,
+        "updated_by": user.uuid,
         "sds_section8_list": [
             {
                 "id": section8.id,
@@ -2245,9 +2085,9 @@ def test_update_company_sds(
     db.commit()
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{sds_uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/{sds_uuid}",  # noqa
         json=data,
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == expected_status
@@ -2280,7 +2120,7 @@ def test_update_company_sds(
     assert sds.replaced_name == sds.replaced_name
     assert sds.timestamp == sds.timestamp
     assert sds.company_id == sds.company_id
-    assert sds.updated_by == user_uuid
+    assert sds.updated_by == user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.now().strftime(
         "%Y-%m-%d"
     )
@@ -3165,48 +3005,18 @@ def test_get_company_sds_export(
         "fastapi.BackgroundTasks.add_task",
         return_value="",
     )
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
-
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export?export_type=normal&file_format=Excel&character_code=shift-jis",
-        headers={
-            "Authorization": f"Bearer {access_token}",
-        },
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export?export_type=normal&file_format=Excel&character_code=shift-jis",
+        headers=user_info["token_headers"],
     )
     assert r.status_code == expected_status
 
@@ -3234,48 +3044,20 @@ def test_get_company_sds_create_simple_export(
         "fastapi.BackgroundTasks.add_task",
         return_value="",
     )
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    crud.company.create(db, obj_in=company_in)  # noqa: F841
 
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=role_id,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/export?export_type=normal&file_format=標準CREATE SIMPLE 製品DB CSV&character_code=utf-8",
-        headers={
-            "Authorization": f"Bearer {access_token}",
-        },
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export?export_type=normal&file_format=標準CREATE SIMPLE 製品DB CSV&character_code=utf-8",
+        headers=user_info["token_headers"],
     )
     assert r.status_code == expected_status
 
@@ -3426,87 +3208,65 @@ def test_get_company_sdses_latest_only(
     db: Session,
     teardown,
 ) -> None:
-    company_uuid = str(uuid.uuid4())
-    company_in = schemas.CompanyCreate(
-        name="株式会社ケミカン",
-        customer_id="",
-        phone="03-1111-1111",
-        uuid=company_uuid,
-        next_paid_at=None,
-        plan_id=PlanId.PAID_UNLIMITED,
-        subscription_id="",
-        renewed_at=None,
-        subscribed_at=None,
-    )
-    create_company = crud.company.create(db, obj_in=company_in)  # noqa: F841
-
-    user_email = random_email()
-    user_uuid = str(uuid.uuid4())
-    user_in = schemas.UserCreate(
-        uuid=user_uuid,
-        first_name="test",
-        last_name="test",
-        middle_name="",
-        email=user_email,
-        password=settings.FIRST_SUPERUSER_PASSWORD,
-        company_id=company_uuid,
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
         role_id=RoleId.USER_ADMIN,
-        phone="+819012345678",
-        position="",
-        is_active=True,
     )
-    crud.user.create(db, obj_in=user_in)  # noqa: F841
+    user = user_info["user"]
 
     sds_uuid = str(uuid.uuid4())
 
     sds_params = [
         # SDS with product and manufacturer (should be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
 
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
 
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS3", "product1", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS3", "product1", "manufacturer2"),
 
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "SDS4", "product2", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS4", "product2", "manufacturer1"),
 
         # SDS with empty product name and manufacturer (should not be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer"),
 
         # SDS with empty product name and empty manufacturer name (should not be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product name and no manufacturer name", "", ""),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product name and no manufacturer name", "", ""),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product name and no manufacturer name", "", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name and no manufacturer name", "", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name and no manufacturer name", "", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name and no manufacturer name", "", ""),
 
         # SDS with no product (should not be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no product"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product"),
 
         # SDS with product but no manufacturer (should not be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "product but no manufacturer", "product"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "product but no manufacturer", "product"),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "product but no manufacturer", "product"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "product but no manufacturer", "product"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "product but no manufacturer", "product"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "product but no manufacturer", "product"),
 
         # SDS with product name and empty manufacturer name (should not be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no manufacturer name", "product", ""),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no manufacturer name", "product", ""),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "no manufacturer name", "product", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no manufacturer name", "product", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no manufacturer name", "product", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no manufacturer name", "product", ""),
 
         # SDS with empty product name no manufacturer (should not be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "empty product no manufacturer", ""),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "empty product no manufacturer", ""),
-        get_sds_create_params(str(uuid.uuid4()), company_uuid, user_uuid, StatusId.FIRST_CHECK_DONE, "empty product no manufacturer", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "empty product no manufacturer", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "empty product no manufacturer", ""),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "empty product no manufacturer", ""),
     ]
 
     for sds_param in sds_params:
@@ -3515,21 +3275,17 @@ def test_get_company_sdses_latest_only(
 
     db.commit()
 
-    access_token = generate_jwt_token(
-        uuid=user_uuid,
-        delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company_uuid}/sdses/delete",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/delete",  # noqa
         json={"sds_uuid_list": [sds_uuid]},
-        headers={"Authorization": f"Bearer {access_token}"},
+        headers=user_info["token_headers"],
     )
 
     assert r.status_code == 200
     if 200 == status.HTTP_200_OK:
         sds_list = crud.sds.get_sdses(
             db=db,
-            company_id=company_uuid,
+            company_id=company.uuid,
             is_latest_only=True,
             limit=100
         )
