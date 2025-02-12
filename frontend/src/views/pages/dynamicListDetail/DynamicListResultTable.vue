@@ -186,6 +186,7 @@
           :key="index"
           label
           small
+          :color="isOwnDepartment(department.uuid) ? 'teal lighten-5' : ''"
           class="my-1"
           @click="emits('onClickDepartment', department)"
         >
@@ -194,7 +195,19 @@
       </template>
       <template #[`item.note`]="{ item }">
         <div class="note">
-          {{ item.note }}
+          <span
+            v-for="(part, index) in splitTextWithLinks(item.note)"
+            :key="index"
+          >
+            <template v-if="part.isLink">
+              <a :href="part.text" target="_blank" rel="noopener noreferrer">{{
+                part.text
+              }}</a>
+            </template>
+            <template v-else>
+              {{ part.text }}
+            </template>
+          </span>
         </div>
       </template>
       <template #[`item.tags`]="{ item }">
@@ -225,6 +238,8 @@ import { Department } from '@/interfaces/model/general/department';
 import TagChip from '@/components/TagChip.vue';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { useDepartmentComposable } from '@/composables/useDepartment';
+import { splitTextWithLinks } from '@/utils/splitTextWithLinks';
 
 const $t = i18n.t.bind(i18n);
 
@@ -294,6 +309,8 @@ const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
 }>();
+
+const { isOwnDepartment } = useDepartmentComposable();
 
 const updatePage = (e: number) => {
   emits('update:page', e);

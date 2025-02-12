@@ -51,6 +51,7 @@ export const NewSds: Sds = {
   assistant_log_cross_checks: [],
   product_codes: [],
   tags: [],
+  attachments: [],
 };
 
 export const NewSdsSection1Manufacturer: SdsSection1Manufacturer = {

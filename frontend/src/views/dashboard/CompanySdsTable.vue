@@ -219,6 +219,7 @@
           :key="department.uuid"
           label
           small
+          :color="isOwnDepartment(department.uuid) ? 'teal lighten-5' : ''"
           class="my-1"
           @click="onClickDepartment(department)"
         >
@@ -369,6 +370,7 @@ import { TagResponse } from '@/interfaces/model/general/tag';
 import TagChip from '@/components/TagChip.vue';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { useDepartmentComposable } from '@/composables/useDepartment';
 
 const $t = i18n.t.bind(i18n);
 
@@ -501,6 +503,7 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const { isOwnDepartment } = useDepartmentComposable();
 
 const updatePage = (e: number) => {
   emits('update:page', e);

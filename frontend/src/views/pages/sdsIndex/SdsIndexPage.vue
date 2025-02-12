@@ -147,6 +147,7 @@
       :dynamic-list-result="activeSds.dynamic_list_result"
       :assistant-log-cross-checks="activeSds.assistant_log_cross_checks"
       :file-tags="activeSds.tags"
+      :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="activeSds"

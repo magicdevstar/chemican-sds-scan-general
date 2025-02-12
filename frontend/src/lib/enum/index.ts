@@ -2,6 +2,7 @@ export * from './CompositionId';
 export * from './LanguageId';
 export * from './LawId';
 export * from './PlanId';
+export * from './AttachmentLimitId';
 export * from './RegulationId';
 export * from './RoleId';
 export * from './Section2GHSCategoryId';
