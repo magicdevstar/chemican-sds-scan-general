@@ -13,21 +13,21 @@ jobs:
         with:
           fetch-depth: 0  # すべての履歴を取得
 
-      - name: Fetch master branch
-        run: git fetch origin master
+      - name: Fetch main branch
+        run: git fetch origin main
 
-      - name: Check if PR branch is up-to-date with master
+      - name: Check if PR branch is up-to-date with main
         id: check
         run: |
-          BASE_BRANCH=$(git merge-base origin/master HEAD)
-          MASTER_LATEST=$(git rev-parse origin/master)
+          BASE_BRANCH=$(git merge-base origin/main HEAD)
+          MAIN_LATEST=$(git rev-parse origin/main)
 
-          if [ "$BASE_BRANCH" != "$MASTER_LATEST" ]; then
-            echo "This branch is not up to date with master."
+          if [ "$BASE_BRANCH" != "$MAIN_LATEST" ]; then
+            echo "This branch is not up to date with main."
             echo "status=fail" >> $GITHUB_ENV
             exit 1
           else
-            echo "This branch is up to date with master."
+            echo "This branch is up to date with main."
             echo "status=success" >> $GITHUB_ENV
           fi
 
@@ -43,7 +43,7 @@ jobs:
               owner,
               repo,
               issue_number: number,
-              body: "🚨 @${prAuthor} This branch is not up to date with `master`. Please rebase (preferred!) or merge the latest changes before merging this PR."
+              body: "🚨 @${prAuthor} This branch is not up to date with `main`. Please rebase (preferred!) or merge the latest changes before merging this PR."
             });
 
       - name: Fail the workflow if PR is out-of-date
