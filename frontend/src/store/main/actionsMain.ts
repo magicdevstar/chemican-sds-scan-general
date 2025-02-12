@@ -1262,7 +1262,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        content:
+        messageKey:
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });

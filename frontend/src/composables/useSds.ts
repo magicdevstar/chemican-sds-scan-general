@@ -535,7 +535,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const downloadSelectedSdsesCSV = async (data: {
     companyId: string;
     data: DownloadCompanySdsesCSVRequestQuery;
-  }): Promise<void> => {
+  }): Promise<any> => {
     const response = await dispatchDownloadCompanySdsesCSV(store, data);
     return response;
   };
