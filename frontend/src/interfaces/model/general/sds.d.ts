@@ -57,7 +57,6 @@ export interface SdsProduct {
   sds_section9_flash_point_list: Array<SdsSection9FlashPoint>;
   sds_section9_boiling_point_list: Array<SdsSection9BoilingPoint>;
   sds_section15_list: Array<SdsSection15>;
-  assessed_at: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
