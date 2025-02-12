@@ -7,7 +7,7 @@ on:
       - e2e # e2eディレクトリ以下のファイルに変更があった時に実行
   push:
     branches:
-      - master
+      - main
 
 # Cancel previous runs if a new one comes in
 concurrency:
@@ -69,10 +69,10 @@ jobs:
           echo $(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE') > $GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json
           echo "FIREBASE_CREDENTIALS=$GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json" >> $GITHUB_ENV
 
-      # If this is a push to master wait for 2 minutes to account for
-      # a possible merge into the backend master branch at the same time
+      # If this is a push to main wait for 2 minutes to account for
+      # a possible merge into the backend main branch at the same time
       - name: Wait for 2 minutes
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/main'
         run: sleep 120
 
       - name: Initialize e2e setup
