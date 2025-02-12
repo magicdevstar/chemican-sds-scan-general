@@ -23,7 +23,6 @@ export type SdsesFilterParams = {
   revisedAtEndDate: string;
   createdAtStartDate: string;
   createdAtEndDate: string;
-  assessedAt: string;
   isLatestOnly: boolean;
 };
 
@@ -49,7 +48,6 @@ const defaultValue: SdsesFilterParams = {
   revisedAtEndDate: '',
   createdAtStartDate: '',
   createdAtEndDate: '',
-  assessedAt: '',
   isLatestOnly: false,
 };
 
