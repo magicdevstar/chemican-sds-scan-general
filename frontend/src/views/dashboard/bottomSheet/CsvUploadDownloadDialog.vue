@@ -35,7 +35,10 @@
               </div>
             </v-card>
             <v-card-text>
-              <a href="#" style="text-decoration: none"
+              <a
+                href="#"
+                style="text-decoration: none"
+                @click="handleDownloadClick"
                 >選択中のSDSから一括編集用のCSVファイルをダウンロードする</a
               >
             </v-card-text>
@@ -68,6 +71,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
+  (e: 'downloadCSV'): void;
 }>();
 
 const model = computed({
@@ -85,6 +89,10 @@ const handleExecuteClick = () => {
 
 const handleCancelClick = () => {
   closeDialog();
+};
+
+const handleDownloadClick = () => {
+  emit('downloadCSV');
 };
 
 const fileInputRef = ref(null);

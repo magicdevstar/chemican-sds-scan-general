@@ -10,6 +10,7 @@ import {
   GetCompanySdsesRequestQuery,
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
+  DownloadCompanySdsesCSVRequestQuery,
   CreateAttachmentRequestUnit,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
@@ -1241,6 +1242,37 @@ export const actionsMain = {
     }
   },
 
+  async actionDownloadCompanySdsesCSV(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: DownloadCompanySdsesCSVRequestQuery;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.downloadCompanySdsesCSV(
+        context.state.token,
+        companyId,
+        data
+      );
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionUpdateCompanySds(
     context: MainContext,
     payload: {
@@ -1626,6 +1658,9 @@ export const dispatchUpdateCompanySds = dispatch(
 );
 export const dispatchUpdateCompanySdses = dispatch(
   actionsMain.actionUpdateCompanySdses
+);
+export const dispatchDownloadCompanySdsesCSV = dispatch(
+  actionsMain.actionDownloadCompanySdsesCSV
 );
 export const dispatchUpdateReconfirmationSds = dispatch(
   actionsMain.actionUpdateReconfirmationSds

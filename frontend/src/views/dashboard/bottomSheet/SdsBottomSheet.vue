@@ -31,6 +31,8 @@
           <v-btn
             elevation="0"
             class="ml-3"
+            :loading="isLoadingUpdate"
+            :disabled="isLoadingUpdate"
             @click="isCsvUploadDownloadDialogVisible = true"
           >
             CSVダウンロード
@@ -87,7 +89,10 @@
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @update="updateSelectedSdses"
     />
-    <CsvUploadDownloadDialog v-model="isCsvUploadDownloadDialogVisible" />
+    <CsvUploadDownloadDialog
+      v-model="isCsvUploadDownloadDialogVisible"
+      @downloadCSV="downloadSelectedSdsesCSV"
+    />
     <CsvValidationDialog v-model="isCsvValidationDialogVisible" />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
@@ -115,7 +120,7 @@ const m = defineMessages({
   clearSelection: '選択をクリア',
   selectedAllSdsOnPage:
     'このページ内のSDS{count}件のすべてが選択されています。',
-  selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
+  // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
 });
@@ -178,6 +183,7 @@ const emits = defineEmits<{
     e: 'update',
     form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
   ): void;
+  (e: 'downloadCSV'): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -188,6 +194,10 @@ const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const deleteSelectedSdses = (): void => {
   emits('delete');
+};
+
+const downloadSelectedSdsesCSV = (): void => {
+  emits('downloadCSV');
 };
 
 const toggleVisible = () => {

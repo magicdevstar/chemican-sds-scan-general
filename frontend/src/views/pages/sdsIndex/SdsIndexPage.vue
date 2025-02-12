@@ -110,6 +110,7 @@
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
+        @downloadCSV="doDownloadSelectedSdsesCSV"
       />
     </v-main>
     <SdsTableDrawer
@@ -300,6 +301,7 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
       deleteCompanySdses,
+      downloadSelectedSdsesCSV,
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
@@ -815,6 +817,41 @@ export default defineComponent({
       }
     };
 
+    const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
+      isLoading.value = true;
+      try {
+        const response = await downloadSelectedSdsesCSV({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+            limit: isSelectedWholeSdses.value
+              ? limit.value
+              : selectedSdses.value.length,
+            page: page.value - 1,
+          },
+        });
+        if (response) {
+          const blob = new Blob([response.data], {
+            type: 'application/csv',
+          });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'sds-data.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoading.value = false;
+      }
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -1010,6 +1047,7 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      doDownloadSelectedSdsesCSV,
       hasPermission,
       P,
       handleClickProductName,
