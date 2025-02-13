@@ -72,6 +72,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'downloadCSV'): void;
+  (e: 'uploadCSV', file: any): void;
 }>();
 
 const model = computed({
@@ -105,7 +106,17 @@ const triggerFileInput = () => {
   }
 };
 
-const handleFileUpload = () => {
-  console.log('file uploaded');
-};
+const handleFileUpload = (e: Event) => {  
+  let file: File | null = null;
+  // Handle DragEvent  
+  if (e instanceof DragEvent && e.dataTransfer?.files.length) {  
+    file = e.dataTransfer.files[0];  
+  }  
+  // Handle Input event for file input  
+  if (e.target && (e.target as HTMLInputElement).files?.length) {  
+    file = (e.target as HTMLInputElement).files[0];  
+  }  
+  closeDialog();
+  emit('uploadCSV', file)
+}; 
 </script>

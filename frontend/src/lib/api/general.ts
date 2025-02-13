@@ -427,6 +427,18 @@ export const generalApi = {
     );
   },
 
+  async uploadCompanySdsesCSV(
+    token: string,
+    companyId: string,
+    data: UploadCompanySdsesCSVRequestBody
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/upload/csv`,
+      data,
+      authHeaders(token)
+    );
+  },
+
   async updateCompanySds(
     token: string,
     companyId: string,

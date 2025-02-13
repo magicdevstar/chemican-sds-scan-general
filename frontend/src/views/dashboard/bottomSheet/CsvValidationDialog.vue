@@ -6,7 +6,7 @@
     @click:outside="closeDialog"
   >
     <BaseFormCard
-      :header="`このCSVファイルで〇〇件のSDSが更新されます。実行しますか？`"
+      :header="`このCSVファイルで${props.totalChangedNumber}件のSDSが更新されます。実行しますか？`"
     >
       <template #content>
         <v-container>
@@ -21,48 +21,38 @@
             必ず以下の更新内容にお間違いがないかご確認のうえ実行してください。
           </v-alert>
           <v-card-text>
-            「実行する」をクリックすると、選択された〇〇件のSDSファイルに以下の更新が適用されます。
+            「実行する」をクリックすると、選択された{{ props.totalChangedNumber }}件のSDSファイルに以下の更新が適用されます。
           </v-card-text>
           <v-divider></v-divider>
           <div>
             <v-card-text>
               <strong>SDS名</strong><br />
-              〇〇件の更新
+              {{ props.nameChangedNumber }}件の更新
             </v-card-text>
             <v-divider></v-divider>
             <v-card-text>
               <strong>リスクアセスメント実施日</strong><br />
-              〇〇件の更新
+              {{ props.riskAssessDateChangedNumber }}件の更新
             </v-card-text>
             <v-divider></v-divider>
             <v-card-text>
               <strong>サプライヤーへの確認日</strong><br />
-              〇〇件の更新
+              {{ props.supplierConfirmationDateChangedNumber }}件の更新
             </v-card-text>
             <v-divider></v-divider>
             <v-card-text>
               <strong>タグ</strong><br />
-              〇〇件の更新
+              {{ props.tagChangedNumber }}件の更新
             </v-card-text>
             <v-divider></v-divider>
             <v-card-text>
               <strong>部署</strong><br />
-              〇〇件の更新
+              {{ props.departmentChangedNumber }}件の更新
             </v-card-text>
             <v-divider></v-divider>
             <v-card-text>
               <strong>製品コード情報</strong><br />
-              〇〇件の更新
-            </v-card-text>
-            <v-divider></v-divider>
-            <v-card-text>
-              <strong>会社情報（製造者）</strong><br />
-              〇〇件の更新
-            </v-card-text>
-            <v-divider></v-divider>
-            <v-card-text>
-              <strong>会社情報（輸入車・販売者）</strong><br />
-              〇〇件の更新
+              {{ props.productCodeChangedNumber }}件の更新
             </v-card-text>
           </div>
         </v-container>
@@ -88,12 +78,50 @@
 import { computed } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 
-const props = defineProps<{
-  value: boolean;
-}>();
+const props = defineProps({
+  value: {
+    type: Boolean,
+  },
+  totalChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+  nameChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+  riskAssessDateChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+  supplierConfirmationDateChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+  departmentChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+  tagChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+  productCodeChangedNumber: {
+    type: Number,
+    default: false,
+    required: false,
+  },
+});
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
+  (e: 'uploadCSV', value: boolean): void;
 }>();
 
 const model = computed({
@@ -106,6 +134,7 @@ const closeDialog = () => {
 };
 
 const handleExecuteClick = () => {
+  emit('uploadCSV', true);
   closeDialog();
 };
 

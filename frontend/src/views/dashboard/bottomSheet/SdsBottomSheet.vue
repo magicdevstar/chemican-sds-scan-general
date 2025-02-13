@@ -92,8 +92,11 @@
     <CsvUploadDownloadDialog
       v-model="isCsvUploadDownloadDialogVisible"
       @downloadCSV="downloadSelectedSdsesCSV"
+      @uploadCSV="uploadSelectedSdsesCSV"
     />
-    <CsvValidationDialog v-model="isCsvValidationDialogVisible" />
+    <CsvValidationDialog
+      v-model="isCsvValidationDialogVisible" 
+    />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
@@ -184,6 +187,7 @@ const emits = defineEmits<{
     form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
   ): void;
   (e: 'downloadCSV'): void;
+  (e: 'uploadCSV', file: File): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -198,6 +202,10 @@ const deleteSelectedSdses = (): void => {
 
 const downloadSelectedSdsesCSV = (): void => {
   emits('downloadCSV');
+};
+
+const uploadSelectedSdsesCSV = (file: File): void => {
+  emits('uploadCSV', file);
 };
 
 const toggleVisible = () => {
