@@ -422,7 +422,7 @@
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
                 <span v-if="role === RoleId.USER_VIEWER.value">
-                  {{ $t(m.attachmentDenied) }}
+                  {{ attachment.name }}
                 </span>
                 <a
                   v-else
@@ -586,7 +586,6 @@ const m = defineMessages({
   uploadFileTypeError: 'ファイルタイプが無効です。',
   fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
   attachments: '添付ファイル',
-  attachmentDenied: '閲覧者として添付ファイルを閲覧する権限がありません',
 });
 
 const props = defineProps({
