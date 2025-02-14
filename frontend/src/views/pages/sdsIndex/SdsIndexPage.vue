@@ -931,7 +931,8 @@ export default defineComponent({
     const readCSVFile = (file: File) => {  
       return new Promise((resolve, reject) => {  
         Papa.parse(file, {  
-          header: true,                           
+          header: true,
+          skipEmptyLines: true,                           
           complete: (results) => {  
             resolve(results.data);  
           },  
