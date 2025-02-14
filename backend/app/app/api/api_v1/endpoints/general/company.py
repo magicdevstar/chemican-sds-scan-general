@@ -1988,7 +1988,7 @@ def get_company_sds_attachment(
     has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
-        if (current_user.role_id == RoleId.USER_VIEWER):
+        if current_user.role_id not in {RoleId.USER_DOWNLOADABLE_VIEWER, RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
             return JSONResponse(status_code=403, content="Forbidden")
 
         sds = crud.sds.get_sds(db, uuid=sds_id,)
