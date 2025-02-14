@@ -476,6 +476,7 @@
   "views.dashboard.sdsDrawer.SdsTableSection9FlashPoint.createFlashPoint": "引火点のデータを作成してください",
   "views.dashboard.sdsDrawer.SdsTableSection9FlashPoint.flashPoint": "引火点",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.analysisCompletionDate": "分析完了日時",
+  "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachmentDenied": "閲覧者として添付ファイルを閲覧する権限がありません",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachmentLimitError": "現在ご契約のプランでは、SDSに添付できるのは{count}件のファイルです。添付できるファイル数を増やしたい場合は、ケミカンメニューバー右上の「お問い合わせ」から追加オプションの購入をリクエストしてください。",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachments": "添付ファイル",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.commentFromChemican": "ケミカンからのコメント",
