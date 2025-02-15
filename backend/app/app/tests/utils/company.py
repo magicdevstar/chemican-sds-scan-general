@@ -155,10 +155,10 @@ def create_user_v2(
     user = crud.user.get(db, uuid=user_uuid)
     if user is None:
         raise ValueError(f"Failed to create user with uuid: {user_uuid}")
-
+    copied_user = copy.deepcopy(user)
     token_headers = user_authentication_headers(
         client=client, email=user.email, password=user_password)
-    return {"user": copy.deepcopy(user), "token_headers": token_headers}
+    return {"user": copied_user, "token_headers": token_headers}
 
 
 def create_department_v2(
