@@ -41,6 +41,7 @@ def generate_jwt_token(
             expired_at=expires
         )
     )
+    db.flush()
     encoded_jwt = jwt.encode(
         {
             "iss": issuer,
