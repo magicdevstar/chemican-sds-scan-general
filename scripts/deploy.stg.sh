@@ -53,3 +53,6 @@ npm run build:stg
 netlify deploy --dir=dist --branch=$current_branch --prod
 
 echo "デプロイが成功しました。"
+
+# バックエンドのデプロイ
+./scripts/deploy.backend.sh stg

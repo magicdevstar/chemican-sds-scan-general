@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - frontend/**  # frontendディレクトリ以下のファイルに変更があった時に実行
+      - backend/**  # backendディレクトリ以下のファイルに変更があった時に実行
       - e2e # e2eディレクトリ以下のファイルに変更があった時に実行
   push:
     branches:
@@ -39,6 +40,7 @@ jobs:
           ssh-private-key: |
             ${{ secrets.E2E_REPO_DEPLOYMENT_KEY }}
             ${{ secrets.GENERAL_SERVER_REPO_DEPLOYMENT_KEY }}
+            ${{ secrets.GENERAL_FRONTEND_REPO_DEPLOYMENT_KEY }}
             ${{ secrets.DATABASE_REPO_DEPLOYMENT_KEY }}
 
       - name: Checkout submodules

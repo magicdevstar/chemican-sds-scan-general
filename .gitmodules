@@ -1,3 +1,7 @@
+[submodule "sds_scan_database"]
+	path = sds_scan_database
+	url = git@github.com:GoodMoneyger/sds_scan_database.git
+
 [submodule "e2e"]
 	path = e2e
 	url = git@github.com:GoodMoneyger/sds_scan_general_e2e.git

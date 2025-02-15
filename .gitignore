@@ -11,3 +11,6 @@ cookiecutter-config-file.yml
 .vscode/
 
 .DS_Store
+**/.DS_Store
+
+.idea/
