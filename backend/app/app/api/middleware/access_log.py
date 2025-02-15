@@ -54,8 +54,9 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             body = await request.json()  # Get the body as dict
             body = str(body)  # Convert to string
 
-        # Get user_id from token
+        # Get user_id&company_id from token
         user_id = None
+        company_id = None
         if request.headers.get("authorization"):
             token = request.headers.get("authorization").split(" ")[1]
             try:
@@ -68,7 +69,8 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             except (jwt.JWTError, ValidationError) as e:
                 print(e)
             user_id = token_data.sub
-
+            company_id = token_data.cid
+        
         response: Response = await call_next(request)
 
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
@@ -93,7 +95,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "requestSize": int(request_size) if request_size else None,
             "responseSize": int(response_size) if response_size else None,
             "userId": user_id,
-            "companyId": None,
+            "companyId": company_id,
         }
 
         if validate(log_entry, schema):
