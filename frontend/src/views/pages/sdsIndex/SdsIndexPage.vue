@@ -114,16 +114,22 @@
         @uploadCSV="handleFileUpload"
       />
 
-      <CsvValidationDialog 
+      <CsvValidationDialog
         v-model="isVisibleCSVValidationDialog"
         :total-changed-number="totalChangedNumber"
         :name-changed-number="nameChangedNumber"
         :risk-assess-date-changed-number="riskAssessDateChangedNumber"
-        :supplier-confirmation-date-changed-number="supplierConfirmationDateChangedNumber"
+        :supplier-confirmation-date-changed-number="
+          supplierConfirmationDateChangedNumber
+        "
         :department-changed-number="departmentChangedNumber"
         :tag-changed-number="tagChangedNumber"
         :product-code-changed-number="productCodeChangedNumber"
         @uploadCSV="doUploadSelectedSdsesCSV"
+      />
+
+      <CsvBulkUpdateProcessingDialog
+        v-model="isVisibleCsvBulkUpdateProcessingDialog"
       />
     </v-main>
     <SdsTableDrawer
@@ -214,6 +220,7 @@ import {
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
+import CsvBulkUpdateProcessingDialog from '@/views/dashboard/bottomSheet/CsvBulkUpdateProcessingDialog.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -262,6 +269,7 @@ export default defineComponent({
   components: {
     SdsBottomSheet,
     CsvValidationDialog,
+    CsvBulkUpdateProcessingDialog,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -304,8 +312,9 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
-    const parsedCSVData = ref<string>("");
+    const parsedCSVData = ref<string>('');
     const isVisibleCSVValidationDialog = ref<boolean>(false);
+    const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
     const nameChangedNumber = ref<number>(0);
     const riskAssessDateChangedNumber = ref<number>(0);
@@ -879,7 +888,9 @@ export default defineComponent({
       }
     };
 
-    const doUploadSelectedSdsesCSV = async (isApproved: boolean): Promise<void> => {
+    const doUploadSelectedSdsesCSV = async (
+      isApproved: boolean
+    ): Promise<void> => {
       isLoading.value = true;
       try {
         const response = await uploadSelectedSdsesCSV({
@@ -887,15 +898,17 @@ export default defineComponent({
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
-            ? []
-            : selectedSdses.value.map((sds) => sds.uuid),
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
             keyword_list: keywordList.value,
             sds_data: parsedCSVData.value,
-            limit: isSelectedWholeSdses.value ? limit.value : selectedSdses.value.length,
+            limit: isSelectedWholeSdses.value
+              ? limit.value
+              : selectedSdses.value.length,
             page: page.value - 1,
             isApproved,
-          }
+          },
         });
         if (isApproved) {
           if (response && response.data) {
@@ -903,46 +916,50 @@ export default defineComponent({
               content: '選択したSDSを更新しました。',
               color: 'success',
             });
+            isVisibleCsvBulkUpdateProcessingDialog.value = true;
           }
         } else {
           if (response) {
             isVisibleCSVValidationDialog.value = true;
             totalChangedNumber.value = response.data.total_number;
             nameChangedNumber.value = response.data.name_changed_number;
-            riskAssessDateChangedNumber.value = response.data.risk_assess_date_changed_number;
-            supplierConfirmationDateChangedNumber.value = response.data.supplier_confirmation_date_changed_number;
-            departmentChangedNumber.value = response.data.department_changed_number;
+            riskAssessDateChangedNumber.value =
+              response.data.risk_assess_date_changed_number;
+            supplierConfirmationDateChangedNumber.value =
+              response.data.supplier_confirmation_date_changed_number;
+            departmentChangedNumber.value =
+              response.data.department_changed_number;
             tagChangedNumber.value = response.data.tag_changed_number;
-            productCodeChangedNumber.value = response.data.product_code_changed_number;
+            productCodeChangedNumber.value =
+              response.data.product_code_changed_number;
           }
         }
-        
       } catch (error) {
         console.log(error);
       } finally {
         isLoading.value = false;
       }
-    }
+    };
     const handleFileUpload = async (file: File): Promise<void> => {
       const parsedData = await readCSVFile(file);
       parsedCSVData.value = JSON.stringify(parsedData);
       await doUploadSelectedSdsesCSV(false);
-    }
-    const readCSVFile = (file: File) => {  
-      return new Promise((resolve, reject) => {  
-        Papa.parse(file, {  
+    };
+    const readCSVFile = (file: File) => {
+      return new Promise((resolve, reject) => {
+        Papa.parse(file, {
           header: true,
-          skipEmptyLines: true,                           
-          complete: (results) => {  
-            resolve(results.data);  
-          },  
-          error: (error) => {  
-            console.error("Error parsing CSV:", error);  
-            reject(error);  
-          }  
-        });  
-      });  
-    }; 
+          skipEmptyLines: true,
+          complete: (results) => {
+            resolve(results.data);
+          },
+          error: (error) => {
+            console.error('Error parsing CSV:', error);
+            reject(error);
+          },
+        });
+      });
+    };
 
     const resetStatuses = () => {
       resetSelectedSdses();
@@ -1106,6 +1123,7 @@ export default defineComponent({
       isEditing,
       showSdsDetailView,
       isVisibleCSVValidationDialog,
+      isVisibleCsvBulkUpdateProcessingDialog,
       totalChangedNumber,
       nameChangedNumber,
       riskAssessDateChangedNumber,
