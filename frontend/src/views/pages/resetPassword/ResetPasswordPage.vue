@@ -82,7 +82,6 @@ const submit = async (): Promise<void> => {
   } finally {
     isLoading.value = false;
   }
-  router.push({ name: 'login' });
 };
 
 onMounted(async () => {
