@@ -69,7 +69,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             except (jwt.JWTError, ValidationError) as e:
                 print(e)
             user_id = token_data.sub
-            company_id = token_data.get("cid", None)
+            company_id = token_data.cid
         
         response: Response = await call_next(request)
 
