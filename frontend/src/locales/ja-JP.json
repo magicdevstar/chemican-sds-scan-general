@@ -503,7 +503,6 @@
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.pleasePressEnter": "入力後はEnterを押して確定してください",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.remarks": "備考",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.sdsId": "SDS ID",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.supplierConfirmationDate": "サプライヤーへの確認日",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.uploadFileSizeLimitError": "ファイルサイズが10MBの制限を超えています",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.uploadFileTypeError": "ファイルタイプが無効です。",
   "views.dashboard.sdsDrawer.forms.SdsSection14Form.hint": "入力後にEnterキーを押すと複数の値を入力できます",
