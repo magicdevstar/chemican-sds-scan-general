@@ -7,11 +7,15 @@ import asyncio
 import aiohttp
 import fastavro
 from fastapi import FastAPI, Request, Response
+from jose import jwt
+from pydantic import ValidationError
 from contextlib import asynccontextmanager
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastavro.validation import validate
 from gcloud.aio.pubsub import PubsubMessage, PublisherClient
 
+from app import schemas
+from app.core import security
 from app.api.middleware.access_log_schema import schema
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
@@ -50,6 +54,23 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             body = await request.json()  # Get the body as dict
             body = str(body)  # Convert to string
 
+        # Get user_id&company_id from token
+        user_id = None
+        company_id = None
+        if request.headers.get("authorization"):
+            token = request.headers.get("authorization").split(" ")[1]
+            try:
+                payload = jwt.decode(
+                    token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
+                )
+                token_data = schemas.TokenPayload(**payload)
+            except jwt.ExpiredSignatureError as e:
+                print(e)
+            except (jwt.JWTError, ValidationError) as e:
+                print(e)
+            user_id = token_data.sub
+            company_id = token_data.cid
+        
         response: Response = await call_next(request)
 
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
@@ -73,8 +94,8 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             "duration": process_time,
             "requestSize": int(request_size) if request_size else None,
             "responseSize": int(response_size) if response_size else None,
-            "userId": None,
-            "companyId": None,
+            "userId": user_id,
+            "companyId": company_id,
         }
 
         if validate(log_entry, schema):

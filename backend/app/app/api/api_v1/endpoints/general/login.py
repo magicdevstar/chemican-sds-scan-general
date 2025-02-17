@@ -69,6 +69,7 @@ def login_access_token(
                 uuid=user.uuid,
                 delta=timedelta(minutes=5 * 60),
                 token_type="tfa",
+                company_id=user.company_id,
             )
             return {
                 "is_tfa": True,
@@ -85,6 +86,7 @@ def login_access_token(
         access_token = generate_jwt_token(
             uuid=user.uuid,
             delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+            company_id=user.company_id,
         )
 
         return {
@@ -141,6 +143,7 @@ def login_2fa_verify(
         access_token = generate_jwt_token(
             uuid=user.uuid,
             delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+            company_id=user.company_id,
         )
 
         return {
@@ -173,7 +176,11 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
             delta=timedelta(
-                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+                days=0,
+                hours=0,
+                minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES
+            ),
+            company_id=user.company_id,
         )
 
         send_email(
@@ -269,7 +276,10 @@ def regenerate_activation_email(
             )
 
         activation_token = generate_jwt_token(
-            uuid=user.uuid, delta=timedelta(hours=24))
+            uuid=user.uuid,
+            delta=timedelta(hours=24),
+            company_id=user.company_id,
+        )
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
@@ -316,7 +326,10 @@ def activation_remind_email(
 
         for user in users:
             activation_token = generate_jwt_token(
-                uuid=user.uuid, delta=timedelta(hours=24))
+                uuid=user.uuid,
+                delta=timedelta(hours=24),
+                company_id=user.company_id,
+            )
             send_email(
                 toList=[user.email],
                 subject=Translator.t('messages.account_registration_incomplete'),
