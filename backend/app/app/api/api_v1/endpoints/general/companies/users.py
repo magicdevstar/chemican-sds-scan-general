@@ -183,7 +183,10 @@ def create_company_user(
             crud.department_user.bulk_create(db, list_obj_in=department_user_in_list)
 
         activation_token = generate_jwt_token(
-            uuid=user_id, delta=datetime.timedelta(hours=24))
+            uuid=user_id,
+            delta=datetime.timedelta(hours=24),
+            company_id=user.company_id,
+        )
 
         send_email(
             toList=[body.email],
@@ -333,7 +336,8 @@ def reset_user_password(
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
             delta=datetime.timedelta(
-                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES),
+            company_id=user.company_id,
         )
 
         send_email(
@@ -777,7 +781,9 @@ async def post_company_users_csv(
             last_name = new_user["user"].last_name
             password = new_user["user"].password
             activation_token = generate_jwt_token(
-                uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24))
+                uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24),
+                company_id=user.company_id,
+            )
             send_email(
                 toList=[email],
                 subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),
