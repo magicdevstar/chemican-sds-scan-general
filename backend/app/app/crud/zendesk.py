@@ -146,16 +146,18 @@ def upload_files(files: Optional[List[dict]]) -> List[str]:
             file_data = file["data"]
 
             # ファイルアップロード用のリクエストを直接送信
-            url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads.json?filename={file_name}"
+            url = f"https://{settings.ZENDESK_SUBDOMAIN}.zendesk.com/api/v2/uploads?filename={file_name}"
             auth = (f"{settings.ZENDESK_EMAIL}/token", settings.ZENDESK_API_TOKEN)
+            headers = {"Content-Type": "application/octet-stream"}
 
             response = requests.post(
                 url,
                 auth=auth,
-                files={"file": (file_name, file_data)},
+                headers=headers,
+                data=file_data,
             )
 
-            if response.status_code == 201:
+            if 200 <= response.status_code < 300:
                 upload_token = response.json()["upload"]["token"]
                 file_ids.append(upload_token)
             else:
