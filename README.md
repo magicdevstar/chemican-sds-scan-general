@@ -16,19 +16,21 @@ This repository is designed for end-to-end testing of the SDS Scan application, 
 
 ### When working on a feature in the `sds_scan_general_frontend` or `sds_scan_general_server` repositories
 
-If you're working on features within the frontend/backend repositories that require modifications to the end-to-end tests, follow this workflow:
+If you're working on features within the [frontend](https://github.com/GoodMoneyger/sds_scan_general_frontend) or [backend](https://github.com/GoodMoneyger/sds_scan_general_server) repositories that require modifications to the end-to-end tests, follow this workflow:
 
-0. Make sure you're on the branch you want to modify the e2e tests for in your local frontend/backend repository.
-1. Ensure you have checked out submodules by running `git submodule update --init --recursive`.
-2. Enter the `e2e` directory and follow the [Setup](#setup) instructions, or run `yarn setup:update` if you have already run the setup.
-3. Make changes to the tests and run them using `yarn cy:open` or `yarn cy:run`.
-4. Once done, commit them and make a PR to this repository.
-5. Set the e2e submodule commit of the frontend/backend repository to the commit hash of the PR branch.
-6. Run the tests in the CI/CD pipeline to ensure they pass.
-7. One all PRs are approved and green, merge the PR in this repository.
-8. Right thereafter, update the e2e submodule in the frontend or backend repository to the latest commit hash just before merging the PR in the frontend/backend repository.
+1. On your local frontend/backend repo, make sure you're on the branch you want to modify the e2e tests for.
+2. Ensure you have checked out submodules by running `git submodule update --init --recursive`.
+3. Enter the `e2e` directory and follow the [Setup](#setup) instructions, or run `yarn setup:update` if you have already run the setup.
+4. Make changes to the tests and run them using `yarn cy:open` or `yarn cy:run`.
+5. Once done, commit them and make a PR to this repository.
+6. Set the e2e submodule commit of the frontend/backend repository to the commit hash of the PR branch.
+7. Run the tests in the CI/CD pipeline to ensure they pass.
+8. Once all PRs are approved and green, merge the PR in this repository.
+9. Right thereafter, update the e2e submodule in the frontend or backend repository to the latest commit hash just before merging the PR in the frontend/backend repository.
 
 It's important to synchronize merges between the frontend/backend repositories and this repository since the tests are interdependent based on branch names.
+
+**Please also check how the [commit hash is determined](#how-does-the-setup-determine-the-commit-hash-to-checkout) when running the tests in CI/CD pipelines.**
 
 ## Setup
 
@@ -47,8 +49,6 @@ It's important to synchronize merges between the frontend/backend repositories a
    ```bash
    yarn setup
    ```
-
-   > **Note:** By default, this setup will use the [environment for the end-to-end tests](backend.env), which mock most API keys and secrets. You should use this environment if you are developing end-to-end tests and [build mocks for **external** APIs](https://docs.cypress.io/app/guides/network-requests) whenever possible. This ensures that the tests are not dependent on external services and are more reliable. If you want to run the test setup using development ENV (which uses real API keys and secrets), you can run `(cd backend/backend/app/scripts/ && ./update_env_dev.sh)` and replace `backend.env` with `backend/backend/app/.env`.
 
    > **Note:** Usually, you would automatically checkout this repository as a submodule in the `sds_scan_general_frontend` and `sds_scan_general_server` repositories. But it is also possible to run it as a standalone setup. In this case, the setup will ask you to specify the commit hash to checkout for the frontend and backend repositories, e.g. `release/xxxxxx`.
 
@@ -149,13 +149,16 @@ In standalone mode, the setup checks out the frontend and backend repositories i
 - **Docker Compose**: The `docker-compose.yml` file defines the services and their configurations.
 - **Environment Variables**: The `.env` file is generated during setup and contains paths for frontend and backend contexts, based on whether you run the tests as a submodule or standalone.
 
-## Notes
+## How does the setup determine the commit hash to checkout?
 
-- The script determines the commit hash to checkout in the following order:
-  1. (When used as submodule) If `../e2e.env` file is present, it uses the `E2E_FRONTEND_COMMIT` and `E2E_BACKEND_COMMIT` values from it.
-  2. If environment variables `E2E_FRONTEND_COMMIT` and `E2E_BACKEND_COMMIT` are set, it uses those.
-  3. If neither of the above is available, it defaults to using the current branch name as the commit ref.
-  4. If the specified commit hash or branch name does not exist, it falls back to the `main` branch.
+In CI, the tests are run in the context of the parent repository. The commit hash to checkout the other repo is chosen in the following order, whichever is available:
+
+- 1. Branch with the same name as the parent repository's branch. (e.g. `feature/xxxxxx` in `sds_scan_general_frontend` will checkout `feature/xxxxxx` in `sds_scan_general_server`).
+- 2. The merge target of the PR that the test is running for (e.g. `release/xxxxxx` in `sds_scan_general_frontend` will checkout `release/xxxxxx` in `sds_scan_general_server`).
+- 3. The `main` branch.
+
+You can check the exact commit hash that was used by checking the `Initialize e2e setup` step in the workflow run. This is useful if you see different results of the test when running locally and in CI.
+
 
 ### Working on cross-repository features
 
