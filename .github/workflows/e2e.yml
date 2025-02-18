@@ -135,23 +135,21 @@ jobs:
       - name: Build Docker Images with BuildKit
         run: |
           export DOCKER_BUILDKIT=1
-          docker buildx bake --file docker-compose.yml \
+          docker buildx bake --file docker-compose.e2e.yml \
             --set frontend.cache-from=type=local,src=/tmp/.buildx-cache-frontend \
             --set frontend.cache-to=type=local,dest=/tmp/.buildx-cache-frontend,mode=max \
             --set backend.cache-from=type=local,src=/tmp/.buildx-cache-backend \
             --set backend.cache-to=type=local,dest=/tmp/.buildx-cache-backend,mode=max \
-        working-directory: e2e
 
       - name: Start services
-        run: docker compose up backend frontend -d
-        working-directory: e2e
+        run: docker compose -f docker-compose.e2e.yml up backend frontend -d
 
       - name: Install dependencies
         run: yarn install
         working-directory: e2e
 
       - name: Initialize the database
-        run: if [ ! -f ./seed.sql ]; then docker compose up database_init; else yarn db:wait && yarn db:restore; fi
+        run: if [ ! -f ./seed.sql ]; then docker compose -f ../docker-compose.e2e.yml up database_init; else yarn db:wait && yarn db:restore; fi
         working-directory: e2e
 
       - name: Obtain database seed

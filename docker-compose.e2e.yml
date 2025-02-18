@@ -3,29 +3,29 @@ version: '3.8'
 services:
   frontend:
     build:
-      context: ${FRONTEND_CONTEXT}/frontend
+      context: ./frontend
       dockerfile: dev.Dockerfile
     ports:
       - '8080:8080'
     env_file:
-      - ./frontend.env
+      - e2e/frontend.env
     depends_on:
       - backend
 
   backend:
     build:
-      context: ${BACKEND_CONTEXT}/backend/app
+      context: ./backend/app
       dockerfile: dev.Dockerfile
     volumes:
-      - ${BACKEND_CONTEXT}/backend/app:/app
+      - ./backend/app:/app
       - ./artifacts:/app/artifacts
     ports:
       - '8000:8000'
     working_dir: /app
     command: 'uvicorn app.main:app --host 0.0.0.0 --reload'
     env_file:
-      - ./backend.env
-      - ./test-db.env
+      - e2e/backend.env
+      - e2e/test-db.env
 
     depends_on:
       - database
@@ -52,14 +52,14 @@ services:
   # It's only supposed to run once before the tests
   database_init:
     build:
-      context: ${BACKEND_CONTEXT}/sds_scan_database
+      context: ./sds_scan_database
       dockerfile: dev.Dockerfile
     working_dir: /app
     command: sh -c "poetry run alembic upgrade head && poetry run python app/db/init.py test@example.com Test1!Test1!"
     volumes:
-      - ${BACKEND_CONTEXT}/sds_scan_database:/app
+      - ./sds_scan_database:/app
     env_file:
-      - ./test-db.env
+      - e2e/test-db.env
     depends_on:
       database:
         condition: service_healthy

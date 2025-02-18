@@ -1,7 +1,8 @@
 .mypy_cache
 docker-stack.yml
 
-**/*.env
+/frontend/**/*.env
+/backend/**/*.env
 cookiecutter-config-file.yml
 
 .firebase
