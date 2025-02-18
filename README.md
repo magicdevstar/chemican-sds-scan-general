@@ -153,12 +153,11 @@ In standalone mode, the setup checks out the frontend and backend repositories i
 
 In CI, the tests are run in the context of the parent repository. The commit hash to checkout the other repo is chosen in the following order, whichever is available:
 
-- 1. Branch with the same name as the parent repository's branch. (e.g. `feature/xxxxxx` in `sds_scan_general_frontend` will checkout `feature/xxxxxx` in `sds_scan_general_server`).
-- 2. The merge target of the PR that the test is running for (e.g. `release/xxxxxx` in `sds_scan_general_frontend` will checkout `release/xxxxxx` in `sds_scan_general_server`).
-- 3. The `main` branch.
+1. Branch with the same name as the parent repository's branch. (e.g. `feature/xxxxxx` in `sds_scan_general_frontend` will checkout `feature/xxxxxx` in `sds_scan_general_server`).
+2. The merge target of the PR that the test is running for (e.g. `release/xxxxxx` in `sds_scan_general_frontend` will checkout `release/xxxxxx` in `sds_scan_general_server`).
+3. The `main` branch.
 
 You can check the exact commit hash that was used by checking the `Initialize e2e setup` step in the workflow run. This is useful if you see different results of the test when running locally and in CI.
-
 
 ### Working on cross-repository features
 
