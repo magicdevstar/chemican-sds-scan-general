@@ -72,7 +72,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(m.riskAssessmentDate) }}
+            {{ $t(sharedMessages.riskAssessmentDate) }}
           </td>
           <td>
             <div v-if="!isEditing">
@@ -82,13 +82,13 @@
               <v-dialog
                 ref="dialog"
                 v-model="modalAssessedAt"
-                :label="$t(m.riskAssessmentDate)"
+                :label="$t(sharedMessages.riskAssessmentDate)"
                 width="290px"
               >
                 <template #activator="{ on, attrs }">
                   <v-text-field
                     :value="assessedAt ? formatToDate(assessedAt) : ''"
-                    :label="$t(m.riskAssessmentDate)"
+                    :label="$t(sharedMessages.riskAssessmentDate)"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable

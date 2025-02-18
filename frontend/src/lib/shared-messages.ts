@@ -166,8 +166,7 @@ export default defineMessages({
   role: '権限',
   sdsName: 'SDS名',
   sdsRevisedAt: 'SDS改訂日',
-  sdsRiskAssessedAt: 'SDSリスクアセスメント実施日',
-  riskAssessmentDate: 'リスクアセスメント実施日',
+  riskAssessmentDate: 'SDSリスクアセスメント実施日',
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
