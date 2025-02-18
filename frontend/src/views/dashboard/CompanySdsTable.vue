@@ -620,7 +620,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.sdsRiskAssessedAt),
+    text: $t(sharedMessages.riskAssessmentDate),
     value: 'assessed_at',
     sortable: false,
     width: '220px',
