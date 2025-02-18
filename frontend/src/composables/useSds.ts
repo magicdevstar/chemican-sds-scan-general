@@ -548,7 +548,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   }): Promise<any> => {
     const response = await dispatchUploadCompanySdsesCSV(store, data);
     return response;
-  }
+  };
 
   return {
     sds,

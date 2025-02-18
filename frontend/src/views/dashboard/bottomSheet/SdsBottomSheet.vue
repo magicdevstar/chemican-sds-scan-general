@@ -94,9 +94,7 @@
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
     />
-    <CsvValidationDialog
-      v-model="isCsvValidationDialogVisible" 
-    />
+    <CsvValidationDialog v-model="isCsvValidationDialogVisible" />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"

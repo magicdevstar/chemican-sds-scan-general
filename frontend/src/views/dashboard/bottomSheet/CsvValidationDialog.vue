@@ -21,7 +21,9 @@
             必ず以下の更新内容にお間違いがないかご確認のうえ実行してください。
           </v-alert>
           <v-card-text>
-            「実行する」をクリックすると、選択された{{ props.totalChangedNumber }}件のSDSファイルに以下の更新が適用されます。
+            「実行する」をクリックすると、選択された{{
+              props.totalChangedNumber
+            }}件のSDSファイルに以下の更新が適用されます。
           </v-card-text>
           <v-divider></v-divider>
           <div>

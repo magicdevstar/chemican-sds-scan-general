@@ -106,17 +106,17 @@ const triggerFileInput = () => {
   }
 };
 
-const handleFileUpload = (e: Event) => {  
+const handleFileUpload = (e: Event) => {
   let file: File | null = null;
-  // Handle DragEvent  
-  if (e instanceof DragEvent && e.dataTransfer?.files.length) {  
-    file = e.dataTransfer.files[0];  
-  }  
-  // Handle Input event for file input  
-  if (e.target && (e.target as HTMLInputElement).files?.length) {  
-    file = (e.target as HTMLInputElement).files[0];  
-  }  
+  // Handle DragEvent
+  if (e instanceof DragEvent && e.dataTransfer?.files.length) {
+    file = e.dataTransfer.files[0];
+  }
+  // Handle Input event for file input
+  if (e.target && (e.target as HTMLInputElement).files?.length) {
+    file = (e.target as HTMLInputElement).files[0];
+  }
   closeDialog();
-  emit('uploadCSV', file)
-}; 
+  emit('uploadCSV', file);
+};
 </script>

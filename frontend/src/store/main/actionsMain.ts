@@ -1278,7 +1278,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: UploadCompanySdsesCSVRequestBody
+      data: UploadCompanySdsesCSVRequestBody;
     }
   ) {
     try {

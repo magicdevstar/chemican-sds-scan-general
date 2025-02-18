@@ -432,8 +432,8 @@ export const generalApi = {
     companyId: string,
     data: UploadCompanySdsesCSVRequestBody
   ) {
-    return axios.post(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/upload/csv`,
+    return axios.patch(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
       authHeaders(token)
     );
