@@ -1,0 +1,30 @@
+{
+  "name": "sds_scan_general_e2e",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "setup:checkout": "scripts/checkout-repos.sh",
+    "setup:init": "scripts/init-repos.sh",
+    "setup:update": "yarn setup:checkout && yarn db:init && yarn build",
+    "setup": "yarn setup:checkout && yarn setup:init && yarn db:init",
+    "start": "docker-compose up -d backend frontend",
+    "start:frontend": "docker-compose up -d frontend",
+    "start:backend": "docker-compose up -d backend",
+    "stop": "docker-compose down",
+    "build": "docker-compose build",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "db:init": "docker-compose down && docker-compose up -d database && docker-compose up database_init && yarn db:dump",
+    "db:dump": "PGPASSWORD=postgres pg_dump -h localhost -p 5432 -U postgres -d app_e2e_tests -f seed.sql",
+    "db:restore": "scripts/drop_and_seed_db.sh",
+    "db:query": "PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d app_e2e_tests -c",
+    "db:wait": "wait-on tcp:localhost:5432 --timeout 40000 && sleep 3"
+  },
+  "devDependencies": {
+    "@testing-library/cypress": "^10.0.2",
+    "cypress": "^13.16.1",
+    "cypress-iframe": "^1.0.1",
+    "prettier": "^3.4.2",
+    "wait-on": "^8.0.1"
+  }
+}

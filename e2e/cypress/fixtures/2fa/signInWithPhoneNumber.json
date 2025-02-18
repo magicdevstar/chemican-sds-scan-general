@@ -1,0 +1,8 @@
+{
+  "refreshToken": "test-refresh-token",
+  "idToken": "test-id-token",
+  "isNewUser": false,
+  "localId": "test-local-id",
+  "phoneNumber": "+811234567890",
+  "expiresIn": "3600"
+}
