@@ -72,7 +72,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(m.riskAssessmentDate) }}
+            {{ $t(sharedMessages.riskAssessmentDate) }}
           </td>
           <td>
             <div v-if="!isEditing">
@@ -82,13 +82,13 @@
               <v-dialog
                 ref="dialog"
                 v-model="modalAssessedAt"
-                :label="$t(m.riskAssessmentDate)"
+                :label="$t(sharedMessages.riskAssessmentDate)"
                 width="290px"
               >
                 <template #activator="{ on, attrs }">
                   <v-text-field
                     :value="assessedAt ? formatToDate(assessedAt) : ''"
-                    :label="$t(m.riskAssessmentDate)"
+                    :label="$t(sharedMessages.riskAssessmentDate)"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
@@ -421,7 +421,11 @@
           <td>
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
+                <span v-if="role === RoleId.USER_VIEWER.value">
+                  {{ attachment.name }}
+                </span>
                 <a
+                  v-else
                   href="#"
                   target="_blank"
                   class="file-link"
@@ -538,6 +542,7 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { store } from '@/store/index';
+import { readUserProfile } from '@/store/main/getters';
 import {
   dispatchGetAttachmentGcsSignedUrl,
   dispatchGetCompanySdsAttachmentPdf,
@@ -545,6 +550,7 @@ import {
 import { commitAddNotification } from '@/store/main/mutations';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { MIME_TYPE } from '@/lib/enum/MimeType';
+import { RoleId } from '@/lib/enum';
 import UUID from 'uuidjs';
 
 import sharedMessages from '@/lib/shared-messages';
@@ -561,7 +567,6 @@ const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
   analysisCompletionDate: '分析完了日時',
-  riskAssessmentDate: 'リスクアセスメント実施日',
   supplierConfirmationDate: 'サプライヤーへの確認日',
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
@@ -781,6 +786,8 @@ const calcName = computed({
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
   },
 });
+
+const role = readUserProfile(store).role.id;
 
 const attachmentLimit = computed((): number => {
   return AttachmentLimitId.fromAttachmentLimitId(
@@ -1060,6 +1067,8 @@ const removeAttachment = (index: number) => {
 };
 
 const downloadFile = async (uuid: string, fileName: string) => {
+  if (role === RoleId.USER_VIEWER.value) return;
+
   try {
     const response = await dispatchGetCompanySdsAttachmentPdf(store, {
       companyId: store.state.main.company.uuid,

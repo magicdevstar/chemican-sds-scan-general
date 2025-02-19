@@ -820,6 +820,7 @@
       :dynamic-list-result="sds.dynamic_list_result"
       :assistant-log-cross-checks="sds.assistant_log_cross_checks"
       :file-tags="sds.tags"
+      :attachments.sync="sds.attachments"
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="sds"

@@ -98,6 +98,7 @@
       :material-form-items="[]"
       :cas-form-items="[]"
       :file-tags="activeSds.tags"
+      :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
       :company-departments="companyDepartments"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
