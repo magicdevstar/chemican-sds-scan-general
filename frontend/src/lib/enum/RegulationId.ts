@@ -127,6 +127,22 @@ export class RegulationId {
     '少量新規化学物質',
     100000000
   );
+  static readonly REGULATION1_LAW_ENCS_0014 = new RegulationId(
+    200000014,
+    '特定新規化学物質;Specified New Chemical Substance',
+    '特定新規化学物質',
+    'Specified New Chemical Substance',
+    '特定新規化学物質',
+    LawId.LAW_ENCS.value
+  );
+  static readonly REGULATION1_LAW_ENCS_0015 = new RegulationId(
+    200000015,
+    '特定一般化学物質;Specified General Chemical Substance',
+    '特定一般化学物質',
+    'Specified General Chemical Substance',
+    '特定一般化学物質',
+    LawId.LAW_ENCS.value
+  );
   static readonly REGULATION1_LAW_PRTR_0000 = new RegulationId(
     200010000,
     '指定化学物質',
@@ -619,7 +635,30 @@ export class RegulationId {
     '法第28条の2(事業者の行うべき調査等)',
     100020000
   );
-
+  static readonly REGULATION1_LAW_ISHL_0045 = new RegulationId(
+    200020045,
+    '2024年(令和6年)4月1日から_皮膚等障害化学物質等(規則 第594条の2 第1項);Substances Harmful to Skin (notified on and after April 1, 2024)',
+    '2024年(令和6年)4月1日から_皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    'Substances Harmful to Skin (notified on and after April 1, 2024)',
+    '2024年(令和6年)4月1日から_皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0046 = new RegulationId(
+    200020046,
+    '2025年(令和7年)4月1日から_皮膚等障害化学物質等(規則 第594条の2 第1項);Substances Harmful to Skin (notified on and after April 1, 2025)',
+    '2025年(令和7年)4月1日から_皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    'Substances Harmful to Skin (notified on and after April 1, 2025)',
+    '2025年(令和7年)4月1日から_皮膚等障害化学物質等(規則 第594条の2 第1項)',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0047 = new RegulationId(
+    200020047,
+    '少量新規化学物質;Low Volume New Chemical Substances',
+    '少量新規化学物質',
+    'Low Volume New Chemical Substances',
+    '少量新規化学物質',
+    100020000
+  );
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 =
     new RegulationId(
       200030000,
@@ -1431,7 +1470,78 @@ export class RegulationId {
       '産業廃棄物',
       100150000
     );
-
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0000 =
+    new RegulationId(
+      200160000,
+      '特定物質（毒性物質）;Specific Chemicals - Toxic Chemicals',
+      '特定物質（毒性物質）',
+      'Specific Chemicals - Toxic Chemicals',
+      '特定物質（毒性物質）',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0001 =
+    new RegulationId(
+      200160001,
+      '特定物質（原料物質）;Specific Chemicals - Precursors',
+      '特定物質（原料物質）',
+      'Specific Chemicals - Precursors',
+      '特定物質（原料物質）',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0002 =
+    new RegulationId(
+      200160002,
+      '第一種指定物質（毒性物質）;First-Class Designated Chemicals - Toxic Chemicals',
+      '第一種指定物質（毒性物質）',
+      'First-Class Designated Chemicals - Toxic Chemicals',
+      '第一種指定物質（毒性物質）',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0003 =
+    new RegulationId(
+      200160003,
+      '第一種指定物質（原料物質）;First-Class Designated Chemicals - Precursors',
+      '第一種指定物質（原料物質）',
+      'First-Class Designated Chemicals - Precursors',
+      '第一種指定物質（原料物質）',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0004 =
+    new RegulationId(
+      200160004,
+      '第二種指定物質（毒性物質）;Second-Class Designated Chemicals - Toxic Chemicals',
+      '第二種指定物質（毒性物質）',
+      'Second-Class Designated Chemicals - Toxic Chemicals',
+      '第二種指定物質（毒性物質）',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0005 =
+    new RegulationId(
+      200160005,
+      '第二種指定物質（原料物質）;Second-Class Designated Chemicals - Precursors',
+      '第二種指定物質（原料物質）',
+      'Second-Class Designated Chemicals - Precursors',
+      '第二種指定物質（原料物質）',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0006 =
+    new RegulationId(
+      200160006,
+      '有機化学物質;Organic Chemicals',
+      '有機化学物質',
+      'Organic Chemicals',
+      '有機化学物質',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0007 =
+    new RegulationId(
+      200160007,
+      '特定有機化学物質;Specific Organic Chemicals',
+      '特定有機化学物質',
+      'Specific Organic Chemicals',
+      '特定有機化学物質',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
   static readonly REGULATION1_LAW_ACT_ON_THE_CONTROL_OF_HOUSEHOLD_PRODUCTS_CONTAINING_HARMFUL_SUBSTANCES_0000 =
     new RegulationId(
       200170000,
