@@ -3,6 +3,7 @@
 
 services:
   general_frontend:
+    volumes: !reset
     env_file:
       - ./e2e/frontend.env
 
@@ -11,11 +12,12 @@ services:
       - ./artifacts:/app/artifacts
     command: 'uvicorn app.main:app --host 0.0.0.0 --reload'
     working_dir: /app
-    env_file:
+    env_file: !override
       - ./e2e/backend.env
       - ./e2e/test-db.env
     depends_on:
       - general_database
+    networks: !reset
 
   general_database:
     environment:
@@ -44,3 +46,5 @@ services:
 
 volumes:
   postgres_data:
+
+networks: !reset

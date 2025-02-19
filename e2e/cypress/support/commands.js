@@ -131,7 +131,7 @@ Cypress.on('window:before:load', (win) => {
 
 // Custom command to check whether a text is in the emails
 Cypress.Commands.add('emailsIncludeText', (textOrRegexp) => {
-  cy.readFile('artifacts/mock_emails.log').then((emails) => {
+  cy.readFile('../artifacts/mock_emails.log').then((emails) => {
     cy.log('Looking for text in emails', textOrRegexp)
     const found = emails.includes(textOrRegexp)
     expect(found).to.be.true
@@ -139,7 +139,7 @@ Cypress.Commands.add('emailsIncludeText', (textOrRegexp) => {
 })
 
 Cypress.Commands.add('getEmailText', () => {
-  return cy.readFile('artifacts/mock_emails.log')
+  return cy.readFile('../artifacts/mock_emails.log')
 })
 
 // Custom command to select toast style notifications

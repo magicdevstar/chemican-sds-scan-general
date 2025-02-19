@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BUILDX_BAKE_ENTITLEMENTS_FS: 0
+      FRONTEND_CONTEXT: .
+      BACKEND_CONTEXT: .
 
     steps:
       # Checkout with submodules
@@ -93,17 +95,16 @@ jobs:
           echo "VUE_APP_FIREBASE_APP_ID="1:254410853300:web:af919a96b7bdfd5e4f80e1" >> $GITHUB_ENV
 
       - name: Initialize e2e setup
-        run: npm run setup:init
-        working-directory: e2e
+        run: npm run e2e setup:init
 
       # Restore Backend Docker Cache
       - name: Restore Backend Docker Cache
         uses: actions/cache@v4
         with:
           path: /tmp/.buildx-cache-backend
-          key: ${{ runner.os }}-docker-compose-backend-${{ hashFiles('e2e/backend/**/*') }}
+          key: ${{ runner.os }}-docker-compose-backend-${{ hashFiles('backend/**/*') }}
           restore-keys: |
-            ${{ runner.os }}-docker-compose-backend-${{ hashFiles('e2e/backend/**/*') }}-
+            ${{ runner.os }}-docker-compose-backend-${{ hashFiles('backend/**/*') }}-
             ${{ runner.os }}-docker-compose-backend-
 
       # Restore Frontend Docker Cache
@@ -121,55 +122,49 @@ jobs:
         uses: actions/cache@v4
         with:
           path: e2e/seed.sql
-          key: ${{ runner.os }}-database-dump-${{ hashFiles('e2e/backend/sds_scan_database/**/*') }}
+          key: ${{ runner.os }}-database-dump-${{ hashFiles('sds_scan_database/**/*') }}
 
       - name: Build Docker Images with BuildKit
         run: |
+          docker compose -f docker-compose.yml -f docker-compose.e2e.yml config > docker-compose-merged.yml
           export DOCKER_BUILDKIT=1
-          docker buildx bake --file docker-compose.yml \
-            --set frontend.cache-from=type=local,src=/tmp/.buildx-cache-frontend \
-            --set frontend.cache-to=type=local,dest=/tmp/.buildx-cache-frontend,mode=max \
-            --set backend.cache-from=type=local,src=/tmp/.buildx-cache-backend \
-            --set backend.cache-to=type=local,dest=/tmp/.buildx-cache-backend,mode=max \
-        working-directory: e2e
+          docker buildx bake --file docker-compose-merged.yml \
+            --set general_frontend.cache-from=type=local,src=/tmp/.buildx-cache-frontend \
+            --set general_frontend.cache-to=type=local,dest=/tmp/.buildx-cache-frontend,mode=max \
+            --set general_server.cache-from=type=local,src=/tmp/.buildx-cache-backend \
+            --set general_server.cache-to=type=local,dest=/tmp/.buildx-cache-backend,mode=max \
 
       - name: Start services
-        run: docker compose up general_server general_frontend -d
-        working-directory: e2e
+        run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up general_server general_frontend -d
 
       - name: Install dependencies
-        run: npm install
-        working-directory: e2e
+        run: npm run e2e:install
 
       - name: Initialize the database
-        run: if [ ! -f ./seed.sql ]; then docker compose up database_init; else npm run db:wait && npm run db:restore; fi
-        working-directory: e2e
+        run: if [ ! -f ./seed.sql ]; then docker compose -f docker-compose.yml -f docker-compose.e2e.yml up database_init; else npm run db:wait && npm run db:restore; fi
 
       - name: Obtain database seed
         if: steps.restore-database-dump.outputs.cache-hit != 'true'
-        run: npm run db:dump
-        working-directory: e2e
+        run: npm run e2e db:dump
 
       - name: Wait for services to Start
         run: npx run wait-on http://localhost:8080
         working-directory: e2e
 
       - name: Run Cypress tests
-        run: npm run cy:run
-        working-directory: e2e
+        run: npm run e2e cy:run
 
       - name: Save Docker logs
         if: always()
         run: |
-          docker compose logs > docker-logs.txt
-        working-directory: e2e
+          docker compose -f docker-compose.yml -f docker-compose.e2e.yml logs > docker-logs.txt
 
       - name: Upload Docker logs artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: docker-logs
-          path: e2e/docker-logs.txt
+          path: ./docker-logs.txt
 
       - name: Upload Cypress screenshots
         if: always()
