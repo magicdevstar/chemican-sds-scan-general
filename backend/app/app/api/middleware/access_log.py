@@ -64,12 +64,12 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
                     token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
                 )
                 token_data = schemas.TokenPayload(**payload)
+                user_id = token_data.sub
+                company_id = token_data.cid
             except jwt.ExpiredSignatureError as e:
                 print(e)
             except (jwt.JWTError, ValidationError) as e:
                 print(e)
-            user_id = token_data.sub
-            company_id = token_data.cid
         
         response: Response = await call_next(request)
 
