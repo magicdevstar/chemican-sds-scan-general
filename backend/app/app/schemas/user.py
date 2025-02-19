@@ -9,6 +9,7 @@ from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
+from app.schemas.sanitized_form import SanitizedEmailStr, SanitizedStr
 from app.schemas.role import RoleResponse
 from app.utils.regex import disallow_characters
 
@@ -63,7 +64,15 @@ class UserResponse(UserBase):
     deleted_at: Optional[datetime] = None
 
 
-class UserRequest(UserBase):
+class UserRequest(BaseSchema):
+    email: SanitizedEmailStr
+    first_name: SanitizedStr = Field(..., min_length=1, pattern=disallow_characters([","]))
+    last_name: SanitizedStr = Field(..., min_length=1, pattern=disallow_characters([","]))
+    middle_name: SanitizedStr = Field(..., pattern=disallow_characters([","]))
+    position: Optional[SanitizedStr] = Field("", pattern=POSITION_PATTERN)
+    phone: Optional[SanitizedStr] = Field("")
+    role_id: int
+    deleted_at: Optional[datetime] = None
     @field_validator("phone")
     def validate_and_transform_phone(cls, input_value):
         try:
@@ -81,7 +90,6 @@ class UserCreate(UserRequest):
     password: str
     company_id: str
     is_active: bool
-    deleted_at: Optional[datetime] = None
 
 
 class UserUpdate(UserRequest):
@@ -90,7 +98,6 @@ class UserUpdate(UserRequest):
     is_active: bool
     is_subscribe: bool
     tfa_phone_number: Optional[str] = None
-    deleted_at: Optional[datetime] = None
 
 
 class UserUpdatePassword(BaseSchema):

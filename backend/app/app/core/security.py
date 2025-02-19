@@ -15,6 +15,7 @@ def generate_jwt_token(
     delta: timedelta = timedelta(minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES),
     token_type: str = "access_token",  # or "refresh_token"
     issuer: str = settings.ORIGIN_URL,
+    company_id: Optional[str] = None,
 ) -> str:
     now = datetime.now(timezone.utc)
     expires = now + delta
@@ -27,6 +28,7 @@ def generate_jwt_token(
             "sub": uuid,
             "iat": now,
             "typ": token_type,
+            "cid": company_id,
         },
         settings.SECRET_KEY,
         algorithm=ALGORITHM,

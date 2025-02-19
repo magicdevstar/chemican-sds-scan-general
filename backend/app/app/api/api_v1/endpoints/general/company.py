@@ -10,7 +10,7 @@ from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
 from app.api.api_v1.endpoints.general.companies import tags
 from app.constant.constant import LIMIT
-from app.constant.enum import LanguageId, Permission, PlanId, StatusId
+from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
 from app.models.company import Company
 from app.models.user import User
@@ -1990,11 +1990,15 @@ def get_company_sds_attachment(
     company_id: str = "",
     sds_id: str = "",
     attachment_id: str = "",
+    current_user: User = Depends(deps.get_current_active_user),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_sds_read_permission),
 ) -> Any:
     try:
+        if current_user.role_id not in {RoleId.USER_DOWNLOADABLE_VIEWER, RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
+            return JSONResponse(status_code=403, content="Forbidden")
+
         sds = crud.sds.get_sds(db, uuid=sds_id,)
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
