@@ -1848,6 +1848,7 @@ class UpdateReconfirmationSdsBody(BaseModel):
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
     note: str = Field(default="")
+    attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
 
     @field_validator("note")
     def note_validator(cls, value):
@@ -1927,6 +1928,22 @@ def update_reconfirmation_sds(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
         )
 
+        # Update file attachments
+        existing_attachments = crud.sds_attachment.get_by_sds_id(db, sds_id=sds_id)
+        existing_attachments_uuids = { attachment.uuid for attachment in existing_attachments }
+
+        new_attachment_uuids = { attachment.uuid for attachment in body.attachments }
+
+        to_add = [attachment for attachment in body.attachments if attachment.uuid not in existing_attachments_uuids]
+        to_remove = [attachment for attachment in existing_attachments if attachment.uuid not in new_attachment_uuids]
+
+        for item in to_add:
+            crud.sds_attachment.create_sds_attachment(db, obj_in=item)
+
+        for item in to_remove:
+            crud.sds_attachment.delete(db, uuid=item.uuid)
+
+        # Update specific SDS fields
         crud.sds_section.update_user_managed(
             db=db,
             sds_id=sds_id,
