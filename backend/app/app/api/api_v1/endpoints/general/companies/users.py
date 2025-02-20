@@ -782,7 +782,7 @@ async def post_company_users_csv(
             password = new_user["user"].password
             activation_token = generate_jwt_token(
                 uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24),
-                company_id=user.company_id,
+                company_id=company_id,
             )
             send_email(
                 toList=[email],
