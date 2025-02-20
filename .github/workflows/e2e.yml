@@ -5,7 +5,7 @@ on:
     paths:
       - frontend/**  # frontendディレクトリ以下のファイルに変更があった時に実行
       - backend/**  # backendディレクトリ以下のファイルに変更があった時に実行
-      - e2e # e2eディレクトリ以下のファイルに変更があった時に実行
+      - e2e/** # e2eディレクトリ以下のファイルに変更があった時に実行
   push:
     branches:
       - main
@@ -36,7 +36,7 @@ jobs:
       - name: Create Cache Directory (if not exists)
         run: mkdir -p /tmp/.buildx-cache-frontend /tmp/.buildx-cache-backend
 
-      - name: Add SSH private keys for e2e repository
+      - name: Add SSH private key for database repo
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: |
@@ -62,7 +62,7 @@ jobs:
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           gcloud config set project sds-scan
 
-# Setup node and npm cache
+      # Setup node and npm cache
       - name: Setup node
         uses: actions/setup-node@v4
         with:
@@ -148,7 +148,7 @@ jobs:
         run: npm run e2e db:dump
 
       - name: Wait for services to Start
-        run: npx run wait-on http://localhost:8080
+        run: npx wait-on http://localhost:8080
         working-directory: e2e
 
       - name: Run Cypress tests

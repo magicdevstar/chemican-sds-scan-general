@@ -39,6 +39,12 @@ checkout_repo() {
   local commit_ref=$3
   local default_branch=${4:-origin/master}
 
+  if [ "$commit_ref" = "." ]; then
+    echo "Using local context for $context"
+    eval "$context='.'"
+    return
+  fi
+
   if [ ! -d "$context" ]; then
     echo "Cloning repository: $repo_url into $context"
     git clone --recurse-submodules "$repo_url" "$context"
@@ -67,15 +73,19 @@ checkout_repo() {
 }
 
 # Checkout frontend repository
-if [ "$FRONTEND_CONTEXT" = "./frontend" ]; then
+if [ "$E2E_FRONTEND_COMMIT" != "." ]; then
   checkout_repo "$FRONTEND_CONTEXT" "${FRONTEND_CLONE_URL:-git@github.com:GoodMoneyger/sds_scan_general_frontend.git}" "$E2E_FRONTEND_COMMIT"
+else
+  FRONTEND_CONTEXT='.'
 fi
 
 # Checkout backend repository
-if [ "$BACKEND_CONTEXT" = "./backend" ]; then
+if [ "$E2E_BACKEND_COMMIT" != "." ]; then
   checkout_repo "$BACKEND_CONTEXT" "${BACKEND_CLONE_URL:-git@github.com:GoodMoneyger/sds_scan_general_server.git}" "$E2E_BACKEND_COMMIT"
+else
+  BACKEND_CONTEXT='.'
 fi
 
 # Create an .env file in the current directory containing FRONTEND_CONTEXT and BACKEND_CONTEXT
-echo "FRONTEND_CONTEXT=$FRONTEND_CONTEXT" > .env
-echo "BACKEND_CONTEXT=$BACKEND_CONTEXT" >> .env
+echo "FRONTEND_CONTEXT=./e2e/$FRONTEND_CONTEXT" > .env
+echo "BACKEND_CONTEXT=./e2e/$BACKEND_CONTEXT" >> .env
