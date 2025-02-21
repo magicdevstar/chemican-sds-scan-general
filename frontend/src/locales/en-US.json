@@ -92,6 +92,7 @@
   "lib.shared-messages.addTagName": "Add Tag Name",
   "lib.shared-messages.address": "Address",
   "lib.shared-messages.addressLong": "Address",
+  "lib.shared-messages.analysis_status": "Analysis Status",
   "lib.shared-messages.analyzing": "Analyzing",
   "lib.shared-messages.and": "And",
   "lib.shared-messages.apply": "Apply",

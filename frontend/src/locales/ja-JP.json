@@ -92,6 +92,7 @@
   "lib.shared-messages.addTagName": "タグ名の追加",
   "lib.shared-messages.address": "住所",
   "lib.shared-messages.addressLong": "住所 / Address",
+  "lib.shared-messages.analysis_status": "分析ステータス",
   "lib.shared-messages.analyzing": "分析中",
   "lib.shared-messages.and": "及び",
   "lib.shared-messages.apply": "適用する",

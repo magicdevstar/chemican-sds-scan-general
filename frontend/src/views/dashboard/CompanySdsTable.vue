@@ -591,10 +591,10 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.status),
+    text: $t(sharedMessages.analysis_status),
     value: 'status_id',
     sortable: false,
-    width: '95px',
+    width: '120px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },
