@@ -465,21 +465,6 @@
                 <template #content>
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
-                      <li
-                        v-if="
-                          activeSds.revised_at &&
-                          new Date(activeSds.revised_at) <
-                            new Date(
-                              new Date().setFullYear(
-                                new Date().getFullYear() - 5
-                              )
-                            )
-                        "
-                        class="error--text"
-                      >
-                        {{ $t(m.sdsOutdated) }}
-                        <v-divider class="mt-5" />
-                      </li>
                       <li class="body-2">
                         <div class="font-weight-bold pt-5">
                           {{ checkProps.product_names.title }}
@@ -905,7 +890,6 @@ const m = defineMessages({
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
   applicableLaws: '15. 適用法令',
-  sdsOutdated: '※このSDSは改定日から5年が経過しています',
   latest: '最新',
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',

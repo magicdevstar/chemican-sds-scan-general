@@ -195,12 +195,6 @@
       <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <p
-            v-if="!!overageWarning(item.revised_at)"
-            class="red--text text--accent-2"
-          >
-            {{ overageWarning(item.revised_at) }}
-          </p>
         </div>
       </template>
       <template #[`item.supplier_confirmed_at`]="{ item }">
@@ -396,7 +390,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId, RevisionStatus } from '@/lib/enum';
 import { omitString } from '@/lib/formatter';
-import { formatToDate, fromISO } from '@/utils/datetime';
+import { formatToDate } from '@/utils/datetime';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -690,16 +684,6 @@ const statusIdList = [StatusId.SECOND_CHECK_DONE.value];
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
   'items-per-page-text': $t(sharedMessages.itemsPerPageText),
-};
-
-const overageWarning = (reviseDate: string | undefined): string => {
-  if (!reviseDate) {
-    return '';
-  }
-
-  return fromISO(reviseDate).diffNow('years').years <= -5
-    ? $t(sharedMessages.fiveYearsPassed)
-    : '';
 };
 
 const disabledExportCreateSimple = (item: Sds): boolean => {

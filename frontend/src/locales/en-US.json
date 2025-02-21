@@ -425,7 +425,6 @@
   "views.dashboard.sdsDrawer.SdsTableDrawer.revisionDate": "Revision Date",
   "views.dashboard.sdsDrawer.SdsTableDrawer.save": "Save",
   "views.dashboard.sdsDrawer.SdsTableDrawer.sdsInfo": "SDS Information",
-  "views.dashboard.sdsDrawer.SdsTableDrawer.sdsOutdated": "This SDS is over five years old from the revision date",
   "views.dashboard.sdsDrawer.SdsTableDrawer.selectProductToInput": "Select a product to enable input",
   "views.dashboard.sdsDrawer.SdsTableDrawer.summaryOfHazard": "2. Summary of Hazards",
   "views.dashboard.sdsDrawer.SdsTableDrawer.transportationPrecautions": "14. Transportation Precautions",
