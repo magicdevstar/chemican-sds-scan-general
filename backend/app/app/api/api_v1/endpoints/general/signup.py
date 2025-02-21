@@ -245,7 +245,10 @@ async def create_company_with_user(
             )
 
         activation_token = generate_jwt_token(
-            uuid=user_id, delta=timedelta(hours=24))
+            uuid=user_id,
+            delta=timedelta(hours=24),
+            company_id=company_id,
+        )
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_reminder').format(body.last_name),

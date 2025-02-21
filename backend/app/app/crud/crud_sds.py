@@ -437,10 +437,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         elif order_by_status == 'desc':
             order_conditions.append(Sds.status_id.desc())
             
-        # リスクアセスメント実施日列ソート
         if order_by_assessed_at == 'asc':
             order_conditions.append(Sds.assessed_at.asc())
         elif order_by_assessed_at == 'desc':
+            order_conditions.append(case(
+                [(Sds.assessed_at.is_(None), 1)], else_=0
+            ))
             order_conditions.append(Sds.assessed_at.desc())
 
         if order_by_revised_at in ['asc', 'desc'] or order_by_created_at in ['asc', 'desc']:
