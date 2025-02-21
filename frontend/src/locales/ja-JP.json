@@ -502,7 +502,6 @@
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.pleaseEnter": "入力してください",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.pleasePressEnter": "入力後はEnterを押して確定してください",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.remarks": "備考",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.riskAssessmentDate": "リスクアセスメント実施日",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.sdsId": "SDS ID",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.uploadFileSizeLimitError": "ファイルサイズが10MBの制限を超えています",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.uploadFileTypeError": "ファイルタイプが無効です。",

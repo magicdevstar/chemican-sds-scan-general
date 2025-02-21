@@ -502,7 +502,6 @@
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.pleaseEnter": "Please enter",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.pleasePressEnter": "Press Enter to confirm after inputting",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.remarks": "Remarks",
-  "views.dashboard.sdsDrawer.SdsTableSectionDefault.riskAssessmentDate": "Risk Assessment Date",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.sdsId": "SDS ID",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.uploadFileSizeLimitError": "File size exceeds 10MB limit",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.uploadFileTypeError": "Invalid file type",
