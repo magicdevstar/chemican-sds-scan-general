@@ -882,8 +882,6 @@ const m = defineMessages({
   viewDetails: '詳細を見る',
   selectProductToInput: '製品を選択すると入力できるようになります',
   copyUrl: 'URLをコピーする',
-  noOtherRegistrations: 'このSDSには他に登録がありません',
-  currentLatest: 'このSDSは登録されている中で最新のものです',
   companyNameManufacturer: '会社名（製造者）',
   possibleContains:
     '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
