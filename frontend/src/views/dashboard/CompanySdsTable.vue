@@ -195,12 +195,6 @@
       <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <p
-            v-if="!!overageWarning(item.revised_at)"
-            class="red--text text--accent-2"
-          >
-            {{ overageWarning(item.revised_at) }}
-          </p>
         </div>
       </template>
       <template #[`item.supplier_confirmed_at`]="{ item }">
@@ -396,7 +390,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { StatusId, RevisionStatus } from '@/lib/enum';
 import { omitString } from '@/lib/formatter';
-import { formatToDate, fromISO } from '@/utils/datetime';
+import { formatToDate } from '@/utils/datetime';
 import { casNumberPattern } from '@/lib/regex';
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -597,10 +591,26 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.status),
+    text: $t(sharedMessages.analysis_status),
     value: 'status_id',
     sortable: false,
-    width: '95px',
+    width: '120px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: $t(sharedMessages.pdfUploadDate),
+    value: 'created_at',
+    sortable: false,
+    width: '160px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: $t(sharedMessages.uploadUser),
+    value: 'created_user',
+    sortable: false,
+    width: '155px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },
@@ -625,22 +635,6 @@ const headers = [
     sortable: false,
     value: 'revision_status',
     width: '120px',
-    divider: true,
-    class: 'grey lighten-3 font-weight-bold',
-  },
-  {
-    text: $t(sharedMessages.pdfUploadDate),
-    value: 'created_at',
-    sortable: false,
-    width: '160px',
-    divider: true,
-    class: 'grey lighten-3 font-weight-bold',
-  },
-  {
-    text: $t(sharedMessages.uploadUser),
-    value: 'created_user',
-    sortable: false,
-    width: '155px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },
@@ -690,16 +684,6 @@ const statusIdList = [StatusId.SECOND_CHECK_DONE.value];
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
   'items-per-page-text': $t(sharedMessages.itemsPerPageText),
-};
-
-const overageWarning = (reviseDate: string | undefined): string => {
-  if (!reviseDate) {
-    return '';
-  }
-
-  return fromISO(reviseDate).diffNow('years').years <= -5
-    ? $t(sharedMessages.fiveYearsPassed)
-    : '';
 };
 
 const disabledExportCreateSimple = (item: Sds): boolean => {

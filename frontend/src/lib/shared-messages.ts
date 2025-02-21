@@ -17,6 +17,7 @@ export default defineMessages({
   address: '住所',
   addressLong: '住所 / Address',
   analyzing: '分析中',
+  analysis_status: '分析ステータス',
   and: '及び',
   apply: '適用する',
   back: '戻る',

@@ -341,7 +341,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(sharedMessages.status) }}
+            {{ $t(sharedMessages.analysis_status) }}
           </td>
           <td>
             <v-card class="pa-1 pl-4">

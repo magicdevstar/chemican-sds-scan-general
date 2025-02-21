@@ -465,21 +465,6 @@
                 <template #content>
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
-                      <li
-                        v-if="
-                          activeSds.revised_at &&
-                          new Date(activeSds.revised_at) <
-                            new Date(
-                              new Date().setFullYear(
-                                new Date().getFullYear() - 5
-                              )
-                            )
-                        "
-                        class="error--text"
-                      >
-                        {{ $t(m.sdsOutdated) }}
-                        <v-divider class="mt-5" />
-                      </li>
                       <li class="body-2">
                         <div class="font-weight-bold pt-5">
                           {{ checkProps.product_names.title }}
@@ -527,16 +512,6 @@
                         <div class="pb-5">
                           <div>
                             {{ checkProps.revision_date.value || ' - ' }}
-                            <v-chip
-                              v-if="checkProps.revision_date.isLatest"
-                              label
-                              x-small
-                              color="error"
-                              outlined
-                              class="ml-1"
-                            >
-                              {{ $t(m.latest) }}
-                            </v-chip>
                           </div>
                         </div>
                         <v-divider />
@@ -672,13 +647,10 @@
                           {{ checkProps.update_infos.title }}
                         </div>
                         <div class="pb-5">
-                          <div>
-                            {{ checkProps.update_infos.subtitle }}
-                          </div>
                           <v-simple-table
                             v-if="checkProps.update_infos.value?.length"
                             dense
-                            class="mt-4"
+                            class="mt-2"
                           >
                             <thead>
                               <tr>
@@ -905,14 +877,11 @@ const m = defineMessages({
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
   applicableLaws: '15. 適用法令',
-  sdsOutdated: '※このSDSは改定日から5年が経過しています',
   latest: '最新',
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',
   selectProductToInput: '製品を選択すると入力できるようになります',
   copyUrl: 'URLをコピーする',
-  noOtherRegistrations: 'このSDSには他に登録がありません',
-  currentLatest: 'このSDSは登録されている中で最新のものです',
   companyNameManufacturer: '会社名（製造者）',
   possibleContains:
     '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
@@ -1186,7 +1155,6 @@ const generateUrl = (uuid): string => {
   return url;
 };
 
-type UpdateInfoType = 'emptySameName' | 'currentLatest' | 'tableLatest';
 const checkProps = computed(() => {
   const {
     revision_status,
@@ -1195,25 +1163,6 @@ const checkProps = computed(() => {
     same_name_sds_info,
     supplier_confirmed_at,
   } = props.activeSds;
-
-  const updateInfoConditions: Record<UpdateInfoType, string> = {
-    emptySameName: $t(m.noOtherRegistrations),
-    currentLatest: $t(m.currentLatest),
-    tableLatest: $t(sharedMessages.hasNewerSdsRevision),
-  };
-
-  let updateInfoType: UpdateInfoType;
-  if (!same_name_sds_info?.length) {
-    updateInfoType = 'emptySameName';
-  } else if (
-    new Date(same_name_sds_info?.[0]?.revised_at) <= new Date(revised_at)
-  ) {
-    updateInfoType = 'currentLatest';
-  } else {
-    updateInfoType = 'tableLatest';
-  }
-
-  const subtitle = updateInfoConditions[updateInfoType];
 
   return {
     product_names: {
@@ -1236,7 +1185,6 @@ const checkProps = computed(() => {
     revision_date: {
       title: $t(m.revisionDate),
       value: formatToDate(revised_at),
-      isLatest: updateInfoType === 'currentLatest',
     },
     supplier_confirmed_at: {
       title: $t(sharedMessages.supplierConfirmedAt),
@@ -1250,13 +1198,24 @@ const checkProps = computed(() => {
     update_infos: {
       title: $t(m.versionList),
       type: 'table',
-      subtitle: subtitle,
-      value: same_name_sds_info?.map(({ name, revised_at, uuid }, index) => ({
-        name,
-        revised_at,
-        url: generateUrl(uuid),
-        isLatest: index === 0 && updateInfoType === 'tableLatest',
-      })),
+      value: same_name_sds_info
+        ?.sort((a, b) => new Date(a.revised_at) - new Date(b.revised_at))
+        .map(
+          (
+            {
+              name,
+              revised_at,
+              uuid,
+              /* TODO: put revision_status here after revision_group_uuid is implemented */
+            },
+            index
+          ) => ({
+            name,
+            revised_at,
+            url: generateUrl(uuid),
+            isLatest: index === 0 && revision_status !== 'REVISED',
+          })
+        ),
     },
     alerts: [],
     check_list: [
