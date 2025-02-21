@@ -80,6 +80,21 @@
           >
         </span>
       </template>
+      <template #[`header.supplier_confirmed_at`]="{ header }">
+        <span class="action-icon" @click="toggleSort(header.value)">
+          {{ header.text }}
+          <v-icon v-if="sortState.supplier_confirmed_at === 'asc'" small
+            >mdi-arrow-up</v-icon
+          >
+          <v-icon v-if="sortState.supplier_confirmed_at === 'desc'" small
+            >mdi-arrow-down</v-icon
+          >
+          <v-icon v-if="sortState.supplier_confirmed_at === 'none'" small
+            >mdi-arrow-up-down</v-icon
+          >
+        </span>
+      </template>
+
       <template #[`item.check`]="{ item }">
         <v-simple-checkbox
           :value="isSelectedSds(item.uuid)"
@@ -188,6 +203,24 @@
           </p>
         </div>
       </template>
+      <template #[`item.supplier_confirmed_at`]="{ item }">
+        <div>
+          {{ formatToDate(item.supplier_confirmed_at) }}
+        </div>
+      </template>
+
+      <template #[`item.revision_status`]="{ item }">
+        <div v-if="RevisionStatus[item.revision_status]?.showChip">
+          <v-chip
+            small
+            outlined
+            :color="RevisionStatus[item.revision_status].fill"
+          >
+            {{ $t(RevisionStatus[item.revision_status].text) }}
+          </v-chip>
+        </div>
+      </template>
+
       <template #[`item.created_at`]="{ item }">
         <div>
           {{ formatToDate(item.created_at) }}
@@ -361,7 +394,7 @@ import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
-import { StatusId } from '@/lib/enum';
+import { StatusId, RevisionStatus } from '@/lib/enum';
 import { omitString } from '@/lib/formatter';
 import { formatToDate, fromISO } from '@/utils/datetime';
 import { casNumberPattern } from '@/lib/regex';
@@ -576,6 +609,22 @@ const headers = [
     value: 'revised_at',
     sortable: false,
     width: '140px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: $t(sharedMessages.supplierConfirmedAt),
+    value: 'supplier_confirmed_at',
+    sortable: false,
+    width: '190px',
+    divider: true,
+    class: 'grey lighten-3 font-weight-bold',
+  },
+  {
+    text: $t(sharedMessages.revisionStatus),
+    sortable: false,
+    value: 'revision_status',
+    width: '120px',
     divider: true,
     class: 'grey lighten-3 font-weight-bold',
   },

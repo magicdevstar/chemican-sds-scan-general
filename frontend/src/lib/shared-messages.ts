@@ -96,6 +96,7 @@ export default defineMessages({
   greaterThanOrEqual: '以上(≧)',
   greaterThanOrEqualLess: '以上(≧)、未満(<)',
   greaterThanOrEqualLessOrEqual: '以上(≧)、以下(≦)',
+  hasNewerSdsRevision: 'このSDSには改訂日の新しいものが登録されています',
   invite: '招待',
   itemsPerPageText: '行/ページ:',
   lastName: '姓',
@@ -167,6 +168,8 @@ export default defineMessages({
   sdsName: 'SDS名',
   sdsRevisedAt: 'SDS改訂日',
   riskAssessmentDate: 'SDSリスクアセスメント実施日',
+  supplierConfirmedAt: 'サプライヤーへの確認日',
+  revisionStatus: '改訂ステータス',
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
