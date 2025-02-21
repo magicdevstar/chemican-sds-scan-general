@@ -254,7 +254,6 @@
   "lib.shared-messages.statusUpdateSuspended": "Cancel Update",
   "lib.shared-messages.subjectDeleteConfirmation": "Are you sure you want to delete {subject}",
   "lib.shared-messages.summary": "Summary",
-  "lib.shared-messages.supplierConfirmedAt": "Supplier Confirmation Date",
   "lib.shared-messages.tag": "Tag",
   "lib.shared-messages.tagListLink": "Tag List",
   "lib.shared-messages.tagName": "Tag Name",

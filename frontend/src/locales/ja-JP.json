@@ -254,7 +254,6 @@
   "lib.shared-messages.statusUpdateSuspended": "更新中止",
   "lib.shared-messages.subjectDeleteConfirmation": "{subject}を削除しますか",
   "lib.shared-messages.summary": "概要",
-  "lib.shared-messages.supplierConfirmedAt": "サプライヤーへの確認日",
   "lib.shared-messages.tag": "タグ",
   "lib.shared-messages.tagListLink": "タグ一覧",
   "lib.shared-messages.tagName": "タグ名",
