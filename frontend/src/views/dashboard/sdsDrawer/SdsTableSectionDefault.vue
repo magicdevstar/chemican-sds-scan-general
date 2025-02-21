@@ -518,7 +518,6 @@ const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
   analysisCompletionDate: '分析完了日時',
-  supplierConfirmationDate: 'サプライヤーへの確認日',
   riskAssessmentDate: 'リスクアセスメント実施日',
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
