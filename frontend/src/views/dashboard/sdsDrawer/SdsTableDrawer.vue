@@ -512,16 +512,6 @@
                         <div class="pb-5">
                           <div>
                             {{ checkProps.revision_date.value || ' - ' }}
-                            <v-chip
-                              v-if="checkProps.revision_date.isLatest"
-                              label
-                              x-small
-                              color="error"
-                              outlined
-                              class="ml-1"
-                            >
-                              {{ $t(m.latest) }}
-                            </v-chip>
                           </div>
                         </div>
                         <v-divider />
