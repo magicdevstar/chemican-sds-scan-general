@@ -398,7 +398,7 @@ describe('Smoke Tests', () => {
           '製造者',
           'SDS改訂日',
           'PDFアップロード日',
-          'ステータス',
+          '分析ステータス',
           'アップロードユーザー',
           'タグ',
           '部署',
@@ -421,7 +421,7 @@ describe('Smoke Tests', () => {
         cy.findByRole('columnheader', { name: /SDS名/ }).should('be.visible')
         cy.findByRole('columnheader', { name: /製品名/ }).should('be.visible')
         cy.findByRole('columnheader', { name: /製造者/ }).should('be.visible')
-        cy.findByRole('columnheader', { name: 'ステータス' }).should(
+        cy.findByRole('columnheader', { name: '分析ステータス' }).should(
           'be.visible'
         )
         cy.findByRole('columnheader', { name: /SDS改訂日/ }).should('exist')
