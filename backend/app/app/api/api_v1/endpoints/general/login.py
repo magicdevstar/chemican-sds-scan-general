@@ -496,7 +496,10 @@ def logout(
 
         user = crud.user.get_by_uuid(db, uuid=token_data.sub)
         if not user:
-            raise Exception("User not found")
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.bad_request'),
+            )
 
         used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
             db,
@@ -505,7 +508,10 @@ def logout(
             type=UsedTokenType.ACCESS_TOKEN.value
         )
         if not used_user_token:
-            raise Exception("Token not found")
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.bad_request'),
+            )
         crud.used_user_token.delete_by_id(db, id=used_user_token.id)
         db.commit()
         return JSONResponse(
@@ -516,6 +522,6 @@ def logout(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400,
-            content=Translator.t('messages.bad_request'),
+            status_code=500,
+            content=Translator.t('messages.internal_server_error'),
         )
