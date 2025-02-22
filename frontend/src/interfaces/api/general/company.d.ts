@@ -529,6 +529,7 @@ export interface UpdateReconfirmationSdsRequestBody {
   note: string;
   supplier_confirmed_at: string | null;
   assessed_at: string | null;
+  attachments: Attachment[];
 }
 
 export interface CompanySdsShowResponse {

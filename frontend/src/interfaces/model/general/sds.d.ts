@@ -22,6 +22,7 @@ export interface Sds {
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
+  revision_status?: string | null;
   supplier_confirmed_at: string | null;
   created_at: string;
   deleted_at: string | null;

@@ -98,6 +98,7 @@
       :material-form-items="[]"
       :cas-form-items="[]"
       :file-tags="activeSds.tags"
+      :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
       :company-departments="companyDepartments"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
@@ -158,6 +159,8 @@ const DefaultReconfirmationSds: ReconfirmationSds = {
   tags: [],
   created_user: null,
   dynamic_list_result: [],
+  product_codes: [],
+  attachments: [],
   sds_section8_list: [],
   sds_section14: {
     id: 0,
@@ -822,6 +825,7 @@ export default defineComponent({
           note: data.note,
           assessed_at: data.assessed_at,
           supplier_confirmed_at: data.supplier_confirmed_at,
+          attachments: data.attachments,
         },
       });
 

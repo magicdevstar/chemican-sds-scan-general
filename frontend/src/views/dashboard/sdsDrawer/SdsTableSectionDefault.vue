@@ -72,7 +72,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(m.riskAssessmentDate) }}
+            {{ $t(sharedMessages.riskAssessmentDate) }}
           </td>
           <td>
             <div v-if="!isEditing">
@@ -82,13 +82,13 @@
               <v-dialog
                 ref="dialog"
                 v-model="modalAssessedAt"
-                :label="$t(m.riskAssessmentDate)"
+                :label="$t(sharedMessages.riskAssessmentDate)"
                 width="290px"
               >
                 <template #activator="{ on, attrs }">
                   <v-text-field
                     :value="assessedAt ? formatToDate(assessedAt) : ''"
-                    :label="$t(m.riskAssessmentDate)"
+                    :label="$t(sharedMessages.riskAssessmentDate)"
                     prepend-icon="mdi-calendar"
                     readonly
                     clearable
@@ -107,55 +107,6 @@
                   <v-btn text color="primary" @click="closeAssessedAtModal">{{
                     $t(sharedMessages.ok)
                   }}</v-btn>
-                </v-date-picker>
-              </v-dialog>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">
-            {{ $t(m.supplierConfirmationDate) }}
-          </td>
-          <td>
-            <div v-if="!isEditing">
-              {{ supplierConfirmedAt ? formatToDate(supplierConfirmedAt) : '' }}
-            </div>
-            <div v-else>
-              <v-dialog
-                ref="dialog"
-                v-model="modalSupplierConfirmedAt"
-                :label="$t(m.supplierConfirmationDate)"
-                width="290px"
-              >
-                <template #activator="{ on, attrs }">
-                  <v-text-field
-                    :value="
-                      supplierConfirmedAt
-                        ? formatToDate(supplierConfirmedAt)
-                        : ''
-                    "
-                    :label="$t(m.supplierConfirmationDate)"
-                    prepend-icon="mdi-calendar"
-                    readonly
-                    clearable
-                    v-bind="attrs"
-                    @click:clear="updateSupplierConfirmedAt(null)"
-                    v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  :value="supplierConfirmedAt"
-                  locale="ja"
-                  scrollable
-                  @input="updateSupplierConfirmedAt"
-                >
-                  <v-spacer></v-spacer>
-                  <v-btn
-                    text
-                    color="primary"
-                    @click="closeSupplierConfirmedAtModal"
-                    >{{ $t(sharedMessages.ok) }}</v-btn
-                  >
                 </v-date-picker>
               </v-dialog>
             </div>
@@ -390,7 +341,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ $t(sharedMessages.status) }}
+            {{ $t(sharedMessages.analysis_status) }}
           </td>
           <td>
             <v-card class="pa-1 pl-4">
@@ -422,7 +373,7 @@
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
                 <span v-if="role === RoleId.USER_VIEWER.value">
-                  {{ $t(m.attachmentDenied) }}
+                  {{ attachment.name }}
                 </span>
                 <a
                   v-else
@@ -567,8 +518,6 @@ const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
   analysisCompletionDate: '分析完了日時',
-  riskAssessmentDate: 'リスクアセスメント実施日',
-  supplierConfirmationDate: 'サプライヤーへの確認日',
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
   noTags: 'タグはありません。',
@@ -586,7 +535,6 @@ const m = defineMessages({
   uploadFileTypeError: 'ファイルタイプが無効です。',
   fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
   attachments: '添付ファイル',
-  attachmentDenied: '閲覧者として添付ファイルを閲覧する権限がありません',
 });
 
 const props = defineProps({
@@ -633,10 +581,6 @@ const props = defineProps({
   },
   revisedAt: {
     type: String,
-    default: null,
-  },
-  supplierConfirmedAt: {
-    type: String as PropType<string | null>,
     default: null,
   },
   assessedAt: {
@@ -745,18 +689,12 @@ const removeProductCode = (uuid: string) => {
 const closeAssessedAtModal = () => {
   modalAssessedAt.value = false;
 };
-const modalSupplierConfirmedAt = ref<boolean>(false);
-
-const closeSupplierConfirmedAtModal = () => {
-  modalSupplierConfirmedAt.value = false;
-};
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
-  (e: 'update:supplierConfirmedAt', data: string | null): void;
   (e: 'update:assessedAt', data: string | null): void;
   (e: 'update:statusId', data: string): void;
   (e: 'update:note', data: string): void;
@@ -799,10 +737,6 @@ const attachmentLimit = computed((): number => {
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
-};
-
-const updateSupplierConfirmedAt = (e: string | null) => {
-  emits('update:supplierConfirmedAt', e);
 };
 
 const updateNote = (e: string) => {
