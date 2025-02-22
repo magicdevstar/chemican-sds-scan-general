@@ -55,7 +55,7 @@ import {
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import { AxiosError } from 'axios';
+import axios, {  AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -84,6 +84,7 @@ const m = defineMessages({
   userInfoUpdated: 'ユーザー情報を更新しました。',
   tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
+  logoutFailed: '正常にログアウトできませんでした。',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
   noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
@@ -544,7 +545,15 @@ export const actionsMain = {
     try {
       await generalApi.logout(context.state.token);
     } catch (e) {
-      // Do nothing
+      if (axios.isAxiosError(e)) {
+        const errorStatus = e.response?.status || e.status;
+        if (errorStatus && errorStatus >= 500) {
+          commitAddNotification(context, {
+            messageKey: m.logoutFailed,
+            color: 'error',
+          });
+        }
+      }
     }
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context, params);

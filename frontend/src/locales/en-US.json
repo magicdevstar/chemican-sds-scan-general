@@ -322,6 +322,7 @@
   "store.main.actionsMain.ipAddressAdded": "Added IP address",
   "store.main.actionsMain.ipAddressDeleted": "IP address has been deleted",
   "store.main.actionsMain.loginSuccess": "Login successful. Please continue to use Chemican.",
+  "store.main.actionsMain.logoutFailed": "Failed to log out successfully",
   "store.main.actionsMain.logoutSuccess": "You have been logged out",
   "store.main.actionsMain.noPermission": "You do not have permission",
   "store.main.actionsMain.notificationActivating": "Account registration is complete",
