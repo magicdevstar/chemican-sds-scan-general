@@ -185,9 +185,10 @@ def create_company_user(
         activation_token = generate_jwt_token(
             db=db,
             user_uuid=user_id,
-            company_id=company_id,
             used_token_type=UsedTokenType.ACTIVATION.value,
-            delta=datetime.timedelta(hours=24))
+            delta=datetime.timedelta(hours=24),
+            company_id=user.company_id,
+        )
 
         send_email(
             toList=[body.email],
@@ -338,10 +339,10 @@ def reset_user_password(
         password_reset_token = generate_jwt_token(
             db=db,
             user_uuid=user.uuid,
-            company_id=user.company_id,
             used_token_type=UsedTokenType.PASSWORD_RESET.value,
             delta=datetime.timedelta(
-                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES),
+            company_id=user.company_id,
         )
         db.commit()
 
@@ -787,9 +788,10 @@ async def post_company_users_csv(
             activation_token = generate_jwt_token(
                 db=db,
                 user_uuid=new_user["user"].uuid,
-                company_id=new_user["user"].company_id,
                 used_token_type=UsedTokenType.ACTIVATION.value,
-                delta=datetime.timedelta(hours=24))
+                delta=datetime.timedelta(hours=24),
+                company_id=company_id,
+            )
             send_email(
                 toList=[email],
                 subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),

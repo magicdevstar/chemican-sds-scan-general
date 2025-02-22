@@ -73,6 +73,7 @@ def login_access_token(
                 used_token_type=UsedTokenType.TFA_TOKEN,
                 delta=timedelta(minutes=5 * 60),
                 token_type="tfa",
+                company_id=user.company_id,
             )
             db.commit()
             return {
@@ -206,7 +207,10 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
             company_id=user.company_id,
             used_token_type=UsedTokenType.PASSWORD_RESET,
             delta=timedelta(
-                days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES)
+                days=0,
+                hours=0,
+                minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES
+            ),
         )
 
         db.commit()
@@ -325,7 +329,8 @@ def regenerate_activation_email(
             user_uuid=user.uuid,
             company_id=user.company_id,
             used_token_type=UsedTokenType.ACTIVATION.value,
-            delta=timedelta(hours=24))
+            delta=timedelta(hours=24),
+        )
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
@@ -378,7 +383,8 @@ def activation_remind_email(
                 user_uuid=user.uuid,
                 company_id=user.company_id,
                 used_token_type=UsedTokenType.ACTIVATION.value,
-                delta=timedelta(hours=24))
+                delta=timedelta(hours=24),
+            )
             send_email(
                 toList=[user.email],
                 subject=Translator.t('messages.account_registration_incomplete'),

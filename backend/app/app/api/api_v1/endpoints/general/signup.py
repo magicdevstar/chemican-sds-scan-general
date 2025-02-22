@@ -249,7 +249,8 @@ async def create_company_with_user(
             user_uuid=user_id,
             company_id=company_id,
             used_token_type=UsedTokenType.ACTIVATION.value,
-            delta=timedelta(hours=24))
+            delta=timedelta(hours=24),
+        )
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_reminder').format(body.last_name),
