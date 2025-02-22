@@ -32,7 +32,8 @@ const m = defineMessages({
   loginInstruction: 'より、ログインしてください。',
   redirectMessage: '5秒後に自動的にログイン画面に遷移します。',
   tokenError: '必要なトークンがセットされていません。',
-  invalidToken: 'アクティベーションリンクが無効もしくは期限切れです。新しいリンクを発行するか、サポートにお問い合わせください。',
+  invalidToken:
+    'アクティベーションリンクが無効もしくは期限切れです。新しいリンクを発行するか、サポートにお問い合わせください。',
 });
 
 const checkToken = async () => {

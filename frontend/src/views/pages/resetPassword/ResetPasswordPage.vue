@@ -45,8 +45,10 @@ import { defineMessages } from '@/lib/i18n';
 
 const m = defineMessages({
   changePassword: 'パスワードを変更',
-  invalidToken: 'パスワードリセットリンクが無効または期限切れです。再度パスワード再発行の手続きを行ってください。',
-  passwordResetFailed: 'パスワードのリセットに失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。',
+  invalidToken:
+    'パスワードリセットリンクが無効または期限切れです。再度パスワード再発行の手続きを行ってください。',
+  passwordResetFailed:
+    'パスワードのリセットに失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。',
 });
 
 const isValidForm = ref<boolean>(false);
