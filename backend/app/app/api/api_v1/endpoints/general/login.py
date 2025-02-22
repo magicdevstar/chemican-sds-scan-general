@@ -6,7 +6,7 @@ from typing import Any
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
-                                   LIMITED_LOGIN_WEEKS)
+                                   LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES)
 from app.constant.enum import BlockType, UsedTokenType
 from app.constant.regex import NOT_FREE_DOMAIN_EMAIL
 from app.core import security
@@ -71,9 +71,8 @@ def login_access_token(
                 user_uuid=user.uuid,
                 company_id=user.company_id,
                 used_token_type=UsedTokenType.TFA_TOKEN,
-                delta=timedelta(minutes=5 * 60),
+                delta=timedelta(minutes=TFA_TOKEN_EXPIRE_MINUTES),
                 token_type="tfa",
-                company_id=user.company_id,
             )
             db.commit()
             return {
