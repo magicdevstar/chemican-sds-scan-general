@@ -133,10 +133,9 @@
                       style="padding-bottom: 0px !important"
                       cols="12"
                     >
-                      <SelectInTextField
+                      <DepartmentSelectInTextField
                         is-disabled-depending-role
                         is-chip-item-label-type
-                        is-chip-color-own-type-highlight
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)
                         "
@@ -501,7 +500,7 @@ import sharedMessages from '@/lib/shared-messages';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import StateChip from '@/components/StateChip.vue';
-import SelectInTextField from '@/components/SelectInTextField.vue';
+import DepartmentSelectInTextField from '@/components/DepartmentSelectInTextField.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
 import { splitTextWithLinks } from '@/utils/splitTextWithLinks';
 

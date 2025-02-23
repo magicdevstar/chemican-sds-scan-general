@@ -42,11 +42,7 @@
       close
       small
       class="mt-2 mr-2"
-      :color="
-        props.isChipColorOwnTypeHighlight && isOwnDepartment(item.value)
-          ? 'teal lighten-5'
-          : ''
-      "
+      :color="chipColorHandler ? chipColorHandler(item) : ''"
       :label="props.isChipItemLabelType"
       :disabled="
         props.isDisabledDependingRole ? handleItemDisabled(item) : undefined
@@ -82,7 +78,7 @@ const props = defineProps<{
   currentFilteredItems?: StateItem[];
   isDisabledDependingRole?: boolean;
   isChipItemLabelType?: boolean;
-  isChipColorOwnTypeHighlight?: boolean;
+  chipColorHandler?: (item: StateItem) => string;
 }>();
 
 const searchKeyword = ref<string>('');
