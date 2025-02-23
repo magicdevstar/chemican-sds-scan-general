@@ -404,7 +404,7 @@
                 v-if="statusId < StatusId.SECOND_CHECK_DONE.value"
                 style="color: red"
               >
-                {{ $t(m.noEditBelowUntilAnalysis)}}
+                {{ $t(m.noEditBelowUntilAnalysis) }}
               </div>
             </v-card>
           </td>

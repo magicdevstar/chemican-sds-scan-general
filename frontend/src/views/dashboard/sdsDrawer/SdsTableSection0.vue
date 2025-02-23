@@ -451,7 +451,7 @@ const addProduct = (): void => {
       disabled: !!x.deleted_at,
     };
   });
-  emits('update:productFormItems', formItems);;
+  emits('update:productFormItems', formItems);
 };
 
 onMounted((): void => {

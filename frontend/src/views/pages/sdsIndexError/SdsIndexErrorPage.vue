@@ -257,9 +257,7 @@ export default defineComponent({
       reconfirmationSds.value,
       (sds1, sds2) => sds1.uuid === sds2.uuid
     );
-    const {
-      statusOptions,
-    } = useSdsFilter([], [], companyDepartments);
+    const { statusOptions } = useSdsFilter([], [], companyDepartments);
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
