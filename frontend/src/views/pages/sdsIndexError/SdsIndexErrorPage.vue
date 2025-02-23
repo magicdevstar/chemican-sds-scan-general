@@ -104,6 +104,7 @@
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
       :assessed-at.sync="activeSds.assessed_at"
       :active-sds.sync="activeSds"
+      :status-options="statusOptions"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -129,6 +130,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchUpdateReconfirmationSds,
 } from '@/store/main/actionsMain';
+import { useSdsFilter } from '@/composables/useSdsFilter';
 import { readCompany, readCompanyId } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -255,6 +257,9 @@ export default defineComponent({
       reconfirmationSds.value,
       (sds1, sds2) => sds1.uuid === sds2.uuid
     );
+    const {
+      statusOptions,
+    } = useSdsFilter([], [], companyDepartments);
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
@@ -874,6 +879,7 @@ export default defineComponent({
     });
 
     return {
+      statusOptions,
       keywordList,
       pdfBlob,
       pdfName,

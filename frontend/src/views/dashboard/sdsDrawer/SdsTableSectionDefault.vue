@@ -401,17 +401,10 @@
                 "
               />
               <div
-                v-if="
-                  statusId >= StatusId.ERROR.value ||
-                  !(statusId >= StatusId.SECOND_CHECK_DONE.value)
-                "
+                v-if="statusId < StatusId.SECOND_CHECK_DONE.value"
                 style="color: red"
               >
-                {{
-                  statusId >= StatusId.ERROR.value
-                    ? $t(m.noEditBelow)
-                    : $t(m.noEditBelowUntilAnalysis)
-                }}
+                {{ $t(m.noEditBelowUntilAnalysis)}}
               </div>
             </v-card>
           </td>
@@ -575,7 +568,6 @@ const m = defineMessages({
   remarks: '備考',
   filesCanBeGenerated: '{count}件ファイルを生成できます',
   noFilesCanBeGenerated: 'ファイルを生成できる対象がありません',
-  noEditBelow: '(以下の情報は編集できません)',
   noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',
   pleaseEnter: '入力してください',
   pleasePressEnter: '入力後はEnterを押して確定してください',

@@ -99,6 +99,24 @@
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"
             >
+              <template v-slot:prepend-item>
+                <v-list-item
+                  v-if="isEditing"
+                  ripple
+                  @mousedown.prevent
+                  @click="addProduct"
+                >
+                  <v-list-item-action>
+                    <v-icon color="primary">mdi-plus-circle</v-icon>
+                  </v-list-item-action>
+                  <v-list-item-content>
+                    <v-list-item-title>
+                      {{ $t(m.addProduct) }}
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-divider class="mt-2"></v-divider>
+              </template>
             </v-combobox>
           </td>
         </tr>
@@ -149,11 +167,13 @@ import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
+import { Section2GHSItemId } from '@/lib/enum';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   creationDate: 'SDS作成日',
   productInformation: '製品情報',
+  addProduct: '製品を追加する',
 });
 
 const props = defineProps({
@@ -358,6 +378,80 @@ const updateProductName = (e: string, index: number) => {
     };
   });
   emits('update:productFormItems', formItems);
+};
+
+const addProduct = (): void => {
+  const updatedData = [...props.products];
+
+  updatedData.push({
+    id: 0,
+    name: '',
+    sds_id: '',
+    sds_section2_label: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      bomb: false,
+      fire: false,
+      fire_circle: false,
+      gas: false,
+      toxic: false,
+      corrosion: false,
+      exclamation: false,
+      health: false,
+      environment: false,
+      signal_words: 'なし',
+      created_at: '2022-10-03T06:40:48.580289',
+      updated_at: '2022-10-03T06:40:48.580289',
+      deleted_at: null,
+    },
+    sds_section2_list: Section2GHSItemId.values().map((x) => {
+      return {
+        id: 0,
+        sds_id: '',
+        sds_product_id: 0,
+        item_id: x.value,
+        category_id: 0,
+        sds_section2_hazard_list: [],
+        created_at: '',
+        updated_at: '',
+        deleted_at: null,
+      };
+    }),
+    sds_section3: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      composition_id: 0,
+      material_list: [],
+      created_at: '',
+      updated_at: '',
+      deleted_at: null,
+    },
+    sds_section1_manufacturers: [],
+    sds_section1_importers: [],
+    sds_section9_list: [],
+    sds_section9_boiling_point_list: [],
+    sds_section9_flash_point_list: [],
+    sds_section8_dnel_dmel_list: [],
+    sds_section8_jsoh_list: [],
+    sds_section8_acgih_list: [],
+    sds_section15_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+      disabled: !!x.deleted_at,
+    };
+  });
+  emits('update:productFormItems', formItems);;
 };
 
 onMounted((): void => {
