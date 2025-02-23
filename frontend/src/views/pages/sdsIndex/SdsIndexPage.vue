@@ -48,6 +48,7 @@
           :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
+          :dynamic-lists="dynamicLists"
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
@@ -60,6 +61,7 @@
           :user-options="userOptions"
           :tag-options="tagOptions"
           :department-options="departmentOptions"
+          :dynamic-list-options="dynamicListOptions"
           :on-apply-filter="applyFilterParams"
           :on-close="toggleSdsFilter"
           @update="updateFormFilterParam"
@@ -372,9 +374,10 @@ export default defineComponent({
       statusOptions,
       userOptions,
       departmentOptions,
+      dynamicListOptions,
       tagOptions,
       hasFilterParams,
-    } = useSdsFilter(uploadUsers, tags, companyDepartments);
+    } = useSdsFilter(uploadUsers, tags, companyDepartments, dynamicLists);
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -1086,6 +1089,7 @@ export default defineComponent({
       updateFormFilterParam('statusGroupId', []);
       updateFormFilterParam('uploadUsers', []);
       updateFormFilterParam('departmentUuids', []);
+      updateFormFilterParam('dynamicListIds', []);
       updateFormFilterParam('sdsName', '');
       updateFormFilterParam('productName', '');
       updateFormFilterParam('manufacturerName', '');
@@ -1098,7 +1102,7 @@ export default defineComponent({
       applyFilterParams();
     };
 
-    const filterSdsesAndShowSdsDetail = async (uuid: string): void => {
+    const filterSdsesAndShowSdsDetail = async (uuid: string): Promise<void> => {
       // preload sds detail to add the name to keywordList
       await doFetchCompanySds(uuid);
       keywordList.value.push(sds.value.name);
@@ -1163,6 +1167,7 @@ export default defineComponent({
       userOptions,
       tagOptions,
       departmentOptions,
+      dynamicListOptions,
       updateFormFilterParam,
       removeFilterParams,
       handleExportSubmit,

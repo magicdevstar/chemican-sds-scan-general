@@ -60,7 +60,7 @@ const m = defineMessages({
   searchPlaceholder: '{label}を検索',
 });
 
-type StateItem = { value: string; title: string };
+type StateItem = { value: string | number; title: string };
 
 const props = defineProps<{
   label?: string;
@@ -68,7 +68,7 @@ const props = defineProps<{
   textFieldPlaceholder?: string;
   noDataText?: string;
   selectList: StateItem[];
-  selectValue: string[];
+  selectValue: string[] | number[];
   currentFilteredItems?: StateItem[];
   isChipItemLabelType?: boolean;
   chipColorHandler?: (item: StateItem) => string;
@@ -78,8 +78,8 @@ const props = defineProps<{
 const searchKeyword = ref<string>('');
 
 const emits = defineEmits<{
-  (e: 'handleInput', value: string[]): void;
-  (e: 'handleRemove', value: string): void;
+  (e: 'handleInput', value: string[] | number[]): void;
+  (e: 'handleRemove', value: string | number): void;
 }>();
 
 const filteredOptions = computed(() =>

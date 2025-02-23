@@ -198,6 +198,28 @@
             </v-chip>
           </div>
           <div
+            v-if="currentFilterParams.dynamicListIds.length"
+            class="d-flex align-center justify-content-start mb-1"
+          >
+            <span class="body-2">{{ $t(sharedMessages.checklist) }} : </span
+            >&nbsp;&nbsp;
+            <v-chip
+              v-for="dynamicListId in currentFilterParams.dynamicListIds"
+              :key="dynamicListId"
+              close
+              small
+              class="mr-2"
+              @click:close="
+                handleDeleteFilterFromArrayParam(
+                  'dynamicListIds',
+                  dynamicListId
+                )
+              "
+            >
+              {{ getDynamicListName(dynamicListId) }}
+            </v-chip>
+          </div>
+          <div
             v-if="currentFilterParams.isLatestOnly"
             class="d-flex align-center justify-content-start mb-1"
           >
@@ -231,6 +253,7 @@ import {
   SdsesFilterParamsValue,
   UseSdsFilter,
 } from '@/composables/useSdsFilter';
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { Department } from '@/interfaces/model/general/department';
 import { Tag } from '@/interfaces/model/general/tag';
 import { User } from '@/interfaces/vuex/user';
@@ -242,6 +265,7 @@ const props = defineProps<{
   tags: Tag[];
   status: UnwrapRef<UseSdsFilter['statusOptions']>;
   departments: Department[];
+  dynamicLists: DynamicList[];
   currentFilterParams: SdsesFilterParams;
   resetFilters;
 }>();
@@ -258,7 +282,10 @@ const handleDeleteFilterFromArrayParam = (
   key: SdsesFilterParamsKeys,
   value: string | number
 ) => {
-  const array = props.currentFilterParams[key] as string[];
+  const array = props.currentFilterParams[key];
+  if (!Array.isArray(array)) {
+    throw new Error(`value is not array. key:${key}`);
+  }
 
   emits(
     'update',
@@ -288,5 +315,9 @@ const statusChipClass = (stateValue: string): string => {
 
 const getDepartmentName = (departmentUuid: string) =>
   props.departments.find((department) => department.uuid === departmentUuid)
+    ?.name ?? '';
+
+const getDynamicListName = (dynamicListId: number) =>
+  props.dynamicLists.find((dynamicList) => dynamicList.id === dynamicListId)
     ?.name ?? '';
 </script>
