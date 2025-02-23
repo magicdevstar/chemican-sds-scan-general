@@ -134,7 +134,6 @@
                       cols="12"
                     >
                       <DepartmentSelectInTextField
-                        is-disabled-depending-role
                         is-chip-item-label-type
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)

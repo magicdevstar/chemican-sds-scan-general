@@ -28,14 +28,14 @@
                   </p>
                   <v-row>
                     <v-col cols="12">
-                      <SelectInTextField
+                      <DepartmentSelectInTextField
                         class="mb-4"
+                        disable-chip-handler
                         :label="$t(sharedMessages.department)"
                         :placeholder="$t(sharedMessages.selectPlease)"
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)
                         "
-                        is-disabled-depending-role
                         :select-list="
                           convertAnyListToSelectList(
                             companyDepartments,
@@ -244,7 +244,7 @@ import { useDepartmentComposable } from '@/composables/useDepartment';
 import { useTagComposable } from '@/composables/useTag';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
-import SelectInTextField from '@/components/SelectInTextField.vue';
+import DepartmentSelectInTextField from '@/components/DepartmentSelectInTextField.vue';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
