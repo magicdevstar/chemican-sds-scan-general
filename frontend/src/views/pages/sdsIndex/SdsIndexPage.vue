@@ -501,7 +501,7 @@ export default defineComponent({
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
-      activeSds.value = { ...sds.value, created_user: item.created_user };
+      activeSds.value = { ...sds.value };
       isLoading.value = true;
 
       canExportCreateSimpleCount.value = 0;
@@ -657,6 +657,9 @@ export default defineComponent({
             }
           }
         }
+
+        // activeSds を直接編集しているため、キャンセル時には元の値に戻す
+        activeSds.value = { ...sds.value };
       } finally {
         isChange.value++;
         isLoading.value = false;
