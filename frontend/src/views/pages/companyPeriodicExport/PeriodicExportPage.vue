@@ -4,11 +4,17 @@
       管理者でないため表示できません
     </div>
     <div v-else class="d-flex flex-row align-center">
+      <PeriodicExportFormDialog
+        :is-open="isOpenCreateDialog"
+        :operations="exportOperations"
+        @onClose="closeCreateDialog"
+      />
       <v-btn
         class="ml-5 custom-form-item"
         outlined
         color="primary"
-        @click="isOpenCreateModal = true"
+        :disabled="isLimitSettings(exportSettings)"
+        @click="showCreateDialog"
       >
         <v-icon left>mdi-plus</v-icon>
         {{ $t(m.createLabel) }}
@@ -18,7 +24,7 @@
 
     <div class="d-flex flex-column">
       <PeriodicExportTable
-        :exportSettings.sync="exportSettings"
+        :export-settings.sync="exportSettings"
         @updateExportSetting="updateExportSetting"
         @deleleExportSetting="deleleExportSetting"
       />
@@ -33,20 +39,40 @@ import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
 import { readUserProfile } from '@/store/main/getters';
 import { usePermissionComposable } from '@/composables/usePermission';
-import { CompanyPeriodicExportSettingDetail } from '@/interfaces/api/general/company';
+import {
+  CompanyPeriodicExportSettingDetail,
+  CompanyPeriodicExportSettingSummary,
+} from '@/interfaces/api/general/company';
+import PeriodicExportFormDialog from '@/views/pages/companyPeriodicExport/PeriodicExportFormDialog.vue';
 import PeriodicExportTable from '@/views/pages/companyPeriodicExport/PeriodicExportTable.vue';
+import { ExportOperations } from '@/composables/useSdsesExport';
+
+const MAX_SETTINGS = 10; // 有効な定期エクスポート設定の上限数
 
 const m = defineMessages({
   createLabel: '定期エクスポートを新規作成する',
 });
 
-const isOpenCreateModal = ref(false);
-const exportSettings = ref([]); // TODO: useに移動
-
+const exportOperations = ref<ExportOperations>({ normal: [] }); // TODO
+const isOpenCreateDialog = ref(false);
+const exportSettings = ref<CompanyPeriodicExportSettingSummary[]>([]); // TODO: useに移動
 const role = readUserProfile(store).role.id;
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-// const dialog = ref<boolean>(false);
+// const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 // const isValidForm = ref<boolean>(false);
+
+const showCreateDialog = () => {
+  isOpenCreateDialog.value = true;
+};
+
+const closeCreateDialog = () => {
+  isOpenCreateDialog.value = false;
+};
+
+const isLimitSettings = (
+  settings: CompanyPeriodicExportSettingSummary[]
+): boolean => {
+  return settings.filter((v) => v.enabled).length >= MAX_SETTINGS;
+};
 
 // TODO: useに移動
 const updateExportSetting = (e: CompanyPeriodicExportSettingDetail) => {
@@ -59,5 +85,7 @@ const deleleExportSetting = (id: number) => {
   console.log('test');
 };
 
-onMounted(async () => {});
+onMounted(async () => {
+  // TODO: operationsの取得
+});
 </script>

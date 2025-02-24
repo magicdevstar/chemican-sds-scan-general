@@ -7,5 +7,12 @@ export default defineMessages({
   exportType: 'エクスポート種別',
   exportFileFormat: 'ファイル形式',
   lastExecutionDate: '最終実行日時',
-  nextScheduleDate: '次回実行予定日時'
+  nextScheduleDate: '次回実行予定日時',
+
+
+
+  formatShiftJis: 'Shift-JIS (Windows推奨)',
+  custom: 'カスタム',
+  whatIsCustom: 'カスタムとは？',
+  dataFormatCustomization: 'データ形式カスタマイズ',
 });
