@@ -45,6 +45,10 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         return bytes_writer.getvalue()
 
     async def dispatch(self, request: Request, call_next) -> Response:
+        # Skip OPTIONS requests
+        if request.method == "OPTIONS":
+            return await call_next(request)
+
         start_time = time.time()
 
         # After executing call_next, you can no longer read the body using
