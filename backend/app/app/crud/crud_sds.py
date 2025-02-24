@@ -8,7 +8,7 @@ from app.utils.date import jst_to_utc
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company,
-                        Department, MLaw, MRegulation, Sds, SdsDepartment,
+                        Department, DynamicListResult, MLaw, MRegulation, Sds, SdsDepartment,
                         SdsProduct, SdsProductCode, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
                         SdsSection2Hazard, SdsSection2Label, SdsSection3,
@@ -270,6 +270,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         user_id_list: list[str] = [],
         department_id_list: list[str] = [],
         tag_id_list: list[int] = [],
+        dynamic_list_id_list: list[int] = [],
         show_deleted_sds: bool = False,
         has_product: bool = False,
         has_section1: bool = False,
@@ -381,6 +382,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ).where(
                     SdsTag.tag_id.in_(tag_id_list)
                 )
+            )
+
+        if dynamic_list_id_list:
+            subquery = subquery.filter(
+                exists()
+                .where(DynamicListResult.sds_id == Sds.uuid)
+                .where(DynamicListResult.dynamic_list_id.in_(dynamic_list_id_list))
             )
 
         if company_id != "":
