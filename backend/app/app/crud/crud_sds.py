@@ -116,6 +116,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> Optional[Sds]:
         query = (db.query(Sds)
                  .options(joinedload(Sds.departments))
+                 .options(joinedload(Sds.assignee_users))
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
@@ -465,6 +466,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         getQuery = (db.query(Sds)
                     .join(Sds.company)
+                    .options(joinedload(Sds.assignee_users))
                     .options(joinedload(Sds.created_user))
                     .options(joinedload(Sds.updated_user))
                     .options(joinedload(Sds.departments))
