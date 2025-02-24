@@ -110,6 +110,26 @@
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
+        @downloadCSV="doDownloadSelectedSdsesCSV"
+        @uploadCSV="handleFileUpload"
+      />
+
+      <CsvValidationDialog
+        v-model="isVisibleCSVValidationDialog"
+        :total-changed-number="totalChangedNumber"
+        :name-changed-number="nameChangedNumber"
+        :risk-assess-date-changed-number="riskAssessDateChangedNumber"
+        :supplier-confirmation-date-changed-number="
+          supplierConfirmationDateChangedNumber
+        "
+        :department-changed-number="departmentChangedNumber"
+        :tag-changed-number="tagChangedNumber"
+        :product-code-changed-number="productCodeChangedNumber"
+        @uploadCSV="doUploadSelectedSdsesCSV"
+      />
+
+      <CsvBulkUpdateProcessingDialog
+        v-model="isVisibleCsvBulkUpdateProcessingDialog"
       />
     </v-main>
     <SdsTableDrawer
@@ -176,6 +196,7 @@ import { readCompanyId } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
+import Papa from 'papaparse';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
@@ -198,6 +219,8 @@ import {
   dispatchGetCompanyUploadUsers,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
+import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
+import CsvBulkUpdateProcessingDialog from '@/views/dashboard/bottomSheet/CsvBulkUpdateProcessingDialog.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -245,6 +268,8 @@ const m = defineMessages({
 export default defineComponent({
   components: {
     SdsBottomSheet,
+    CsvValidationDialog,
+    CsvBulkUpdateProcessingDialog,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -287,6 +312,17 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
+    const parsedCSVData = ref<string>('');
+    const isVisibleCSVValidationDialog = ref<boolean>(false);
+    const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
+    const totalChangedNumber = ref<number>(0);
+    const nameChangedNumber = ref<number>(0);
+    const riskAssessDateChangedNumber = ref<number>(0);
+    const supplierConfirmationDateChangedNumber = ref<number>(0);
+    const departmentChangedNumber = ref<number>(0);
+    const tagChangedNumber = ref<number>(0);
+    const productCodeChangedNumber = ref<number>(0);
+
     const {
       sds,
       sdses,
@@ -300,6 +336,8 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
       deleteCompanySdses,
+      downloadSelectedSdsesCSV,
+      uploadSelectedSdsesCSV,
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
@@ -815,6 +853,114 @@ export default defineComponent({
       }
     };
 
+    const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
+      isLoading.value = true;
+      try {
+        const response = await downloadSelectedSdsesCSV({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+            limit: isSelectedWholeSdses.value
+              ? limit.value
+              : selectedSdses.value.length,
+            page: page.value - 1,
+          },
+        });
+        if (response) {
+          const blob = new Blob([response.data], {
+            type: 'application/csv',
+          });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'sds-data.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoading.value = false;
+      }
+    };
+
+    const doUploadSelectedSdsesCSV = async (
+      isApproved: boolean
+    ): Promise<void> => {
+      isLoading.value = true;
+      try {
+        const response = await uploadSelectedSdsesCSV({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+            sds_data: parsedCSVData.value,
+            limit: isSelectedWholeSdses.value
+              ? limit.value
+              : selectedSdses.value.length,
+            page: page.value - 1,
+            isApproved,
+          },
+        });
+        if (isApproved) {
+          if (response && response.data) {
+            commitAddNotification(store, {
+              content: '選択したSDSを更新しました。',
+              color: 'success',
+            });
+            isVisibleCsvBulkUpdateProcessingDialog.value = true;
+          }
+        } else {
+          if (response) {
+            isVisibleCSVValidationDialog.value = true;
+            totalChangedNumber.value = response.data.total_number;
+            nameChangedNumber.value = response.data.name_changed_number;
+            riskAssessDateChangedNumber.value =
+              response.data.risk_assess_date_changed_number;
+            supplierConfirmationDateChangedNumber.value =
+              response.data.supplier_confirmation_date_changed_number;
+            departmentChangedNumber.value =
+              response.data.department_changed_number;
+            tagChangedNumber.value = response.data.tag_changed_number;
+            productCodeChangedNumber.value =
+              response.data.product_code_changed_number;
+          }
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoading.value = false;
+      }
+    };
+    const handleFileUpload = async (file: File): Promise<void> => {
+      const parsedData = await readCSVFile(file);
+      parsedCSVData.value = JSON.stringify(parsedData);
+      await doUploadSelectedSdsesCSV(false);
+    };
+    const readCSVFile = (file: File) => {
+      return new Promise((resolve, reject) => {
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            resolve(results.data);
+          },
+          error: (error) => {
+            console.error('Error parsing CSV:', error);
+            reject(error);
+          },
+        });
+      });
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -976,6 +1122,15 @@ export default defineComponent({
       isLoading,
       isEditing,
       showSdsDetailView,
+      isVisibleCSVValidationDialog,
+      isVisibleCsvBulkUpdateProcessingDialog,
+      totalChangedNumber,
+      nameChangedNumber,
+      riskAssessDateChangedNumber,
+      supplierConfirmationDateChangedNumber,
+      departmentChangedNumber,
+      tagChangedNumber,
+      productCodeChangedNumber,
       productFormItems,
       materialFormItems,
       casFormItems,
@@ -1010,6 +1165,9 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      doDownloadSelectedSdsesCSV,
+      doUploadSelectedSdsesCSV,
+      handleFileUpload,
       hasPermission,
       P,
       handleClickProductName,

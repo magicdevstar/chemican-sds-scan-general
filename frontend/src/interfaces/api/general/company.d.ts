@@ -257,6 +257,18 @@ export interface UpdateCompanySdsSdsRequestBody {
   sds_id: string;
 }
 
+export interface DownloadCompanySdsesCSVRequestQuery {
+  filters: SdsFilters;
+  sds_uuid_list: Array<string>;
+}
+
+export interface UploadCompanySdsesCSVRequestBody {
+  filters: SdsFilters;
+  sds_uuid_list: Array<string>;
+  sds_data: string;
+  isApproved: boolean;
+}
+
 export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;

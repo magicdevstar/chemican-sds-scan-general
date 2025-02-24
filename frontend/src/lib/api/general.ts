@@ -22,6 +22,7 @@ import {
   CreateAttachmentRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
+  DownloadCompanySdsesCSVRequestQuery,
   CompanyTagCreateRequestBody,
   CompanyTagCreateResponse,
   CompanyTagUpdateRequestBody,
@@ -409,6 +410,30 @@ export const generalApi = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
+      data,
+      authHeaders(token)
+    );
+  },
+
+  async downloadCompanySdsesCSV(
+    token: string,
+    companyId: string,
+    data: DownloadCompanySdsesCSVRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/csv?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async uploadCompanySdsesCSV(
+    token: string,
+    companyId: string,
+    data: UploadCompanySdsesCSVRequestBody
+  ) {
+    return axios.patch(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
       authHeaders(token)
     );

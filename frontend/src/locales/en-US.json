@@ -386,7 +386,6 @@
   "views.dashboard.bottomSheet.BulkUpdateDialog.noDeletableTag": "No deletable tag available",
   "views.dashboard.bottomSheet.SdsBottomSheet.clearSelection": "Clear Selection",
   "views.dashboard.bottomSheet.SdsBottomSheet.fileDelete": "Delete File",
-  "views.dashboard.bottomSheet.SdsBottomSheet.selectAllSdsInList": "Select all {total} SDS in list",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsInList": "All {total} SDS in the list have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsOnPage": "All {count} SDS on this page have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count} selected",
