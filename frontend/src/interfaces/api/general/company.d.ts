@@ -679,3 +679,32 @@ export interface GetCompanySdsesCountRequestQuery extends SdsFilters {}
 export interface SdsFiltersAndIncludes
   extends SdsFilters,
     SdsAttributeIncludes {}
+
+// PeriodicExport
+export interface CompanyPeriodicExportSettingSummary {
+  id: number;
+  name: string;
+  description: string;
+  exportType: string;
+  exportFileFormat: string;
+  exportFormat: string;
+  exportCharacterCode: string;
+  exportDate: string;
+  lastExecutionDate: string;
+  nextScheduleDate: string;
+  createdBy: string;
+  createdAt: string;
+  enabled: boolean;
+}
+export interface CompanyPeriodicExportSettingDetail
+  extends CompanyPeriodicExportSettingSummary {
+  cc_users: any[];  // TODO
+}
+export interface GetCompanyPeriodicExportSettingsResponse {
+  exportSettings: CompanyPeriodicExportSettingSummary[];
+}
+export interface CreateCompanyPeriodicExportSettingRequest {}
+export interface UpdateCompanyPeriodicExportSettingRequest {}
+export interface DeleteCompanyPeriodicExportSettingRequest {
+  //TODO: server側で企業IDもみる
+}
