@@ -1,0 +1,13 @@
+from sqlalchemy import Column, ForeignKey, String
+from sqlalchemy.ext.declarative import declared_attr
+
+from app.models.base_model import BaseModel
+
+
+class SdsAssignee(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_assignee"
+
+    sds_id = Column(String, ForeignKey("sds.uuid"), primary_key=True, nullable=False)
+    user_id = Column(String, ForeignKey("user.uuid"), primary_key=True, nullable=False)
