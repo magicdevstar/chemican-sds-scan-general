@@ -265,6 +265,16 @@ const m = defineMessages({
   totalCount: '全 {total}件',
 });
 
+interface ValidationResult {
+  isError: boolean;
+  departments: string;
+  tags: string;
+}
+
+interface ParsedCSVData {
+  [key: string]: string;
+}
+
 export default defineComponent({
   components: {
     SdsBottomSheet,
@@ -940,11 +950,13 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
+
     const handleFileUpload = async (file: File): Promise<void> => {
       const parsedData = await readCSVFile(file);
       parsedCSVData.value = JSON.stringify(parsedData);
       await doUploadSelectedSdsesCSV(false);
     };
+
     const readCSVFile = (file: File) => {
       return new Promise((resolve, reject) => {
         Papa.parse(file, {
@@ -960,6 +972,29 @@ export default defineComponent({
         });
       });
     };
+
+    const csvFileValidate = (csvDatas) => {
+      const validationMsg: ValidationResult = {
+        isError: false,
+        departments: 0,
+        tags: 0
+      };
+
+      for (const csvData of csvDatas) {
+        const department = csvData['担当部署'];
+        const tag = csvData['タグ']
+        if(department === '' || department === null){
+          validationMsg.departments += 1;
+          validationMsg.isError = true;
+        }
+        if(tag === '' || tag === null){
+          validationMsg.tags += 1;
+          validationMsg.isError = true;
+        }
+      }
+
+      return validationMsg;
+    }
 
     const resetStatuses = () => {
       resetSelectedSdses();

@@ -35,7 +35,7 @@
             :disabled="isLoadingUpdate"
             @click="isCsvUploadDownloadDialogVisible = true"
           >
-            CSVダウンロード
+            CSVファイルでの一括編集
           </v-btn>
           <v-btn elevation="0" class="ml-3">SDSダウンロード</v-btn>
         </div>

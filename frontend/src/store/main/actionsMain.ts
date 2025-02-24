@@ -57,7 +57,7 @@ import {
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import { AxiosError } from 'axios';
+import { AxiosError, ErrorData } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -539,9 +539,9 @@ export const actionsMain = {
       messageKey: string;
       messageType: string;
     } = {
-      messageKey: m.logoutSuccess,
-      messageType: 'success',
-    }
+        messageKey: m.logoutSuccess,
+        messageType: 'success',
+      }
   ) {
     console.log(params);
     await dispatchRemoveLogIn(context);
@@ -1292,12 +1292,18 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
+      const errorData = axiosError.response?.data as ErrorData;
       await dispatchCheckApiError(context, axiosError);
-      commitAddNotification(context, {
-        messageKey:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
-        color: 'error',
-      });
+      for (const [key, value] of Object.entries(errorData.error)) {
+        if (value) {
+          commitAddNotification(context, {
+            messageKey:
+              `${key}: ${value}`,
+            color: 'error',
+          });
+        }
+      }
+
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }

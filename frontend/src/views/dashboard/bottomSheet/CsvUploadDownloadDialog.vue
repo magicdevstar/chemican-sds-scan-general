@@ -64,6 +64,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
+import { commitAddNotification } from '@/store/main/mutations';
+import { store } from '@/store/index';
 
 const props = defineProps<{
   value: boolean;
@@ -108,15 +110,32 @@ const triggerFileInput = () => {
 
 const handleFileUpload = (e: Event) => {
   let file: File | null = null;
+  
   // Handle DragEvent
   if (e instanceof DragEvent && e.dataTransfer?.files.length) {
     file = e.dataTransfer.files[0];
   }
   // Handle Input event for file input
-  if (e.target && (e.target as HTMLInputElement).files?.length) {
+  else if (e.target && (e.target as HTMLInputElement).files?.length) {
     file = (e.target as HTMLInputElement).files[0];
   }
-  closeDialog();
-  emit('uploadCSV', file);
+
+  // Check if file exists and validate file type
+  if (file) {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      commitAddNotification(store, {
+        messageKey: 'CSVファイル以外アップロード不可にする。',
+        color: 'error',
+      });
+
+      // Clear the input if it's from file input
+      if (fileInputRef.value) {
+        fileInputRef.value.value = '';
+      }
+      return;
+    }
+    closeDialog();
+    emit('uploadCSV', file);
+  }
 };
 </script>
