@@ -707,6 +707,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         created_at_end_date: str = "",
         keyword_list: List[str] = [],
         department_id_list: list[str] = [],
+        dynamic_list_id_list: list[int] = [],
         tag_id_list: list[int] = [],
         show_deleted_sds: bool = False,
         is_latest_only: bool = False,
@@ -799,6 +800,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ).where(
                     SdsTag.tag_id.in_(tag_id_list)
                 )
+            )
+
+        if dynamic_list_id_list:
+            query = query.filter(
+                exists()
+                .where(DynamicListResult.sds_id == Sds.uuid)
+                .where(DynamicListResult.dynamic_list_id.in_(dynamic_list_id_list))
             )
 
         if len(department_id_list) > 0:

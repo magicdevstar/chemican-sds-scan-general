@@ -2167,6 +2167,7 @@ def get_company_sdses_count(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     is_latest_only: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -2192,6 +2193,7 @@ def get_company_sdses_count(
             keyword_list=keyword_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
+            dynamic_list_id_list=dynamic_list_id_list,
             is_latest_only=is_latest_only,
         )
 
