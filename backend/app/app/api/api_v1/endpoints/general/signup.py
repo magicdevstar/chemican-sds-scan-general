@@ -117,7 +117,7 @@ async def create_company_with_user(
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": Translator.t('recaptcha_failed_error')},
+                content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
         validated_password = body.password
