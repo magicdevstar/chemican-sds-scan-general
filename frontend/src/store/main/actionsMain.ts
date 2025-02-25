@@ -1261,10 +1261,10 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
+      const errorData = axiosError.response?.data as ErrorData;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        messageKey:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        messageKey:`${errorData}`,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1297,8 +1297,7 @@ export const actionsMain = {
       for (const [key, value] of Object.entries(errorData.error)) {
         if (value) {
           commitAddNotification(context, {
-            messageKey:
-              `${key}: ${value}`,
+            messageKey:`${value}`,
             color: 'error',
           });
         }
