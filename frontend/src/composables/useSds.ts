@@ -193,6 +193,7 @@ export const useSdsComposable = (): UseSdsComposable => {
         gcs_signed_url: att.gcs_signed_url || '',
       }));
       sds.value.status_id = res.data.sds.status_id;
+      sds.value.assignee_users = res.data.sds.assignee_users;
       sds.value.updated_by = res.data.sds.updated_by;
       sds.value.timestamp = res.data.sds.timestamp;
       sds.value.published_at = res.data.sds.published_at;

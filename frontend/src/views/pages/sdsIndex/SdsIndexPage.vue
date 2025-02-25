@@ -157,6 +157,7 @@
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
       :upload-user="activeSds.created_user"
+      :assignee-users="activeSds.assignee_users"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
       :product-codes.sync="activeSds.product_codes"

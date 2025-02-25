@@ -51,6 +51,18 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">
+            {{ `担当者` }}
+          </td>
+          <td>
+            <div v-for="assignee in assigneeUsers" :key="assignee.uuid">
+              {{ assignee?.last_name }}
+              {{ assignee?.middle_name }}
+              {{ assignee?.first_name }}
+            </div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -540,6 +552,10 @@ const props = defineProps({
   uploadUser: {
     type: Object as PropType<User | null>,
     default: null,
+  },
+  assigneeUsers: {
+    type: Array as PropType<User[]>,
+    default: () => [],
   },
   lastCrossCheckEndedAt: {
     type: String,

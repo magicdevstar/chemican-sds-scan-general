@@ -148,6 +148,7 @@
                       :created-at="createdAt"
                       :last-updated-at="lastUpdatedAt"
                       :upload-user="uploadUser"
+                      :assignee-users="assigneeUsers"
                       :supplier-confirmed-at="supplierConfirmedAt"
                       :assessed-at="assessedAt"
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
@@ -966,6 +967,10 @@ const props = defineProps({
   uploadUser: {
     type: Object as PropType<User | null>,
     default: null,
+  },
+  assigneeUsers: {
+    type: Array as PropType<Array<User>>,
+    default: () => [],
   },
   supplierConfirmedAt: {
     type: String as PropType<string | null>,

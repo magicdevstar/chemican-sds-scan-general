@@ -16,6 +16,7 @@ export interface Sds {
   status_id: number;
   timestamp: number;
   departments: Department[];
+  assignee_users: User[];
   created_by: string;
   created_user: User | null;
   updated_by: string;

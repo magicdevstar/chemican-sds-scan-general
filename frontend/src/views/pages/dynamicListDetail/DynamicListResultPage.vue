@@ -824,6 +824,7 @@
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="sds"
+      :assignee-users="sds.assignee_users"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -1479,6 +1480,7 @@ export default defineComponent({
               ),
               cause: x.cause,
               created_user: x.sds.created_user,
+              assignee_users: x.sds.assignee_users,
               departments: x.sds.departments,
               sds_products: x.sds.sds_products,
               revised_at: x.sds.revised_at,
