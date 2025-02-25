@@ -2683,6 +2683,10 @@ def get_company_sds(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
+# ************ SDS LIST UPLOAD AND DOWNLOAD *******************
+#
+#**************************************************************
+
 # Get SDS LIST Function for CSV Upload and Download
 def get_sdses_with_common_params(db: Session, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list):
     if not is_selected_whole_sdses and not sds_uuid_list:
