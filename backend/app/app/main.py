@@ -1,35 +1,38 @@
 import os
-
 import logging
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
-
 from app.api.api_v1.api import api_router
 from app.api.middleware.access_log import AccessLogMiddleware
 from app.core.config import settings
-
 from app.utils.i18n_middleware import I18nMiddleware
 from app.utils.translator import Translator
 
-docs_url = f"{settings.API_SERVER_PATH_PREFIX}/docs"
-redoc_url = f"{settings.API_SERVER_PATH_PREFIX}/redoc"
-openapi_url = f"{settings.API_SERVER_PATH_PREFIX}/openapi.json"
+# Ensure API_SERVER_PATH_PREFIX starts with a slash
+api_prefix = settings.API_SERVER_PATH_PREFIX
+if not api_prefix.startswith('/'):
+    api_prefix = f"/{api_prefix}"
 
+# Define API documentation URLs - ensure they start with /
+docs_url = f"{api_prefix}/docs"
+redoc_url = f"{api_prefix}/redoc"
+openapi_url = f"{api_prefix}/openapi.json"
+
+# Disable docs in production and staging
 if os.getenv("ENV") == "prod" or os.getenv("ENV") == "stg":
     redoc_url = None
     docs_url = None
     openapi_url = None
 
+# Create FastAPI app with all parameters
 app = FastAPI(
     title=settings.PROJECT_NAME,
     docs_url=docs_url,
     redoc_url=redoc_url,
     openapi_url=openapi_url,
 )
-
-app = FastAPI()
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -52,10 +55,13 @@ if settings.BACKEND_CORS_ORIGINS:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
 app.add_middleware(I18nMiddleware)
 
 if settings.ENV in ["dev", "stg", "prod"]:
     # Set middleware for access logging
     app.add_middleware(AccessLogMiddleware)
 
-app.include_router(api_router, prefix=settings.API_SERVER_PATH_PREFIX)
+# Ensure the router prefix starts with a slash
+router_prefix = api_prefix
+app.include_router(api_router, prefix=router_prefix)

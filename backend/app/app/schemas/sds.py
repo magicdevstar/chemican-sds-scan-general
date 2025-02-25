@@ -119,6 +119,17 @@ class SdsUpdateStatusId(BaseSchema):
     status_id: int
     pass
 
+class SdsUpdateName(BaseSchema):
+    name: str
+    pass
+
+class SdsUpdateAssessedDate(BaseSchema):
+    assessed_at: date
+    pass
+
+class SdsUpdateSupplierConfirmedDate(BaseSchema):
+    supplier_confirmed_at: date
+    pass
 
 class SdsFile(BaseSchema):
     sds_uuid: str
