@@ -2828,7 +2828,7 @@ async def download_company_sdses_csv(
         ]  
 
         # Create a temporary directory  
-        temp_dir = mkdtemp(dir="/tmp")
+        temp_dir = mkdtemp()
         os.makedirs(temp_dir, exist_ok=True)  
 
         # Define the path for the temporary CSV file  
