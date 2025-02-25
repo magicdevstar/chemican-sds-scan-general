@@ -103,7 +103,11 @@ const m = defineMessages({
 const headers = [
   { text: '', value: 'check', sortable: false },
   { text: $t(sharedMessages.pdfName), value: 'name', sortable: false },
-  { text: $t(sharedMessages.status), value: 'status_id', sortable: false },
+  {
+    text: $t(sharedMessages.analysis_status),
+    value: 'status_id',
+    sortable: false,
+  },
   {
     text: $t(sharedMessages.pdfUploadDate),
     value: 'created_at',
