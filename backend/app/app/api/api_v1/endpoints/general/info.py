@@ -573,6 +573,7 @@ async def inquiry_estimate(
 - お名前: {body.last_name} {body.first_name}<br>
 - 会社名: {body.company_name or 'なし'}<br>
 - メールアドレス: {body.email}<br>
+- 電話番号: {body.phone or 'なし'}<br>
 - 問い合わせ内容: {body.description or 'なし'}<br>
 {attachment_message}
 <br>
