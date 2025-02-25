@@ -1264,7 +1264,7 @@ export const actionsMain = {
       const errorData = axiosError.response?.data as ErrorData;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        messageKey:`${errorData}`,
+        messageKey:`${errorData.detail}`,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
