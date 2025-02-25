@@ -8,6 +8,7 @@ from sqlalchemy.orm import relationship, object_session
 from datetime import datetime, date, timedelta
 from typing import TypedDict, List, Optional
 from sqlalchemy.ext.hybrid import hybrid_property, hybrid_method
+from dateutil.relativedelta import relativedelta
 
 
 class SdsRevision(TypedDict):
@@ -179,8 +180,8 @@ class Sds(BaseModel):
         if not is_latest:
             return RevisionStatus.OLD
 
-        five_years_ago = (datetime.now() - timedelta(days=5 * 365)).date()
-        if self.revised_at < five_years_ago:  # revision expired
+        five_years_ago = (datetime.now() - relativedelta(years=5)).date()
+        if self.revised_at <= five_years_ago:  # revision expired
             # TODO: also check output when supplier_confirmed_at is None
             if (
                 not self.supplier_confirmed_at
