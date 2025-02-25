@@ -9,6 +9,14 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
     def get_by_sds_id(self, db: Session, sds_id: str):
         return db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).all()
 
+    def get_by_content(sef, db: Session, sds_id: str, content: str):
+        return db.query(SdsProductCode).filter(
+            and_(
+                SdsProductCode.sds_id == sds_id,
+                SdsProductCode.product_code == content
+                )
+        ).first()
+
     def create_sds_product_code(self, db: Session, *, obj_in: SdsProductCodeCreate) -> SdsProductCode:
         db_obj = SdsProductCode(
             uuid=obj_in.uuid,
