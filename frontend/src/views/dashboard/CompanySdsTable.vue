@@ -639,7 +639,7 @@ const headers = [
 const statusIdList = [StatusId.SECOND_CHECK_DONE.value];
 
 const footerProps = {
-  'items-per-page-options': [50, 100, 200],
+  'items-per-page-options': [5, 50, 100, 200],
   'items-per-page-text': $t(sharedMessages.itemsPerPageText),
 };
 
