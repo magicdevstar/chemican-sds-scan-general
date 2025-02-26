@@ -5,15 +5,14 @@ from sqlalchemy import (Column, Date, DateTime, ForeignKey, Integer, Sequence,
                         String, Text)
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship, object_session
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
 from typing import TypedDict, List, Optional
-from sqlalchemy.ext.hybrid import hybrid_property, hybrid_method
 from dateutil.relativedelta import relativedelta
 
 
 class SdsRevision(TypedDict):
     uuid: str
-    revised_at: Optional[datetime.date]
+    revised_at: Optional[date]
     name: str
 
 class Sds(BaseModel):
