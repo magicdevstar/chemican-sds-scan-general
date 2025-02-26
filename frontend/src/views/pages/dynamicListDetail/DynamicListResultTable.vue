@@ -131,12 +131,6 @@
       <template #[`item.revised_at`]="{ item }">
         <div>
           {{ formatToDate(item.revised_at) }}
-          <p
-            v-if="!!overageWarning(item.revised_at)"
-            class="red--text text--accent-2"
-          >
-            {{ overageWarning(item.revised_at) }}
-          </p>
         </div>
       </template>
       <template #[`item.created_at`]="{ item }">
@@ -232,7 +226,7 @@ import { SortState } from '@/composables/useSds';
 import { PropType, ref } from 'vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { omitString } from '@/lib/formatter';
-import { formatToDate, fromISO } from '@/utils/datetime';
+import { formatToDate } from '@/utils/datetime';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Department } from '@/interfaces/model/general/department';
 import TagChip from '@/components/TagChip.vue';
@@ -410,16 +404,6 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
 ];
-
-const overageWarning = (reviseDate: string | undefined): string => {
-  if (!reviseDate) {
-    return '';
-  }
-
-  return fromISO(reviseDate).diffNow('years').years <= -5
-    ? $t(sharedMessages.fiveYearsPassed)
-    : '';
-};
 
 const isActiveSds = (uuid: string): boolean => {
   return uuid === props.activeSds?.uuid;

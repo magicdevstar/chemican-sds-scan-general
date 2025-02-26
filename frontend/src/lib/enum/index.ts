@@ -11,3 +11,4 @@ export * from './Section2GHSItemId';
 export * from './SourceId';
 export * from './StatusId';
 export * from './TemperatureUnitId';
+export * from './RevisionStatus';
