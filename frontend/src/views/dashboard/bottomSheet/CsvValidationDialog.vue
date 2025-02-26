@@ -7,7 +7,7 @@
       @keydown.esc="showCancelConfirmation"
     >
       <BaseFormCard
-        :header="`このCSVファイルで${props.totalChangedNumber}件のSDSが更新されます。実行しますか？`"
+        :header="$t(m.csvValidateModalHeaderTitle) + `${props.totalChangedNumber}` + $t(m.csvValidateModalHeaderSubTitle)"
       >
         <template #content>
           <v-container>
@@ -18,56 +18,56 @@
               icon="mdi-alert-octagon-outline"
               type="error"
             >
-              この操作を実行後には取り消しができません。<br />
-              必ず以下の更新内容にお間違いがないかご確認のうえ実行してください。
+              {{ $t(m.csvValidateWarningFMsg) }}<br />
+              {{ $t(m.csvValidateWarningSMsg) }}
             </v-alert>
             <v-card-text>
-              「実行する」をクリックすると、選択された{{
+              {{ $t(m.csvValidateRefMainFMsg) }} {{
                 props.totalChangedNumber
-              }}件のSDSファイルに以下の更新が適用されます。<br />
-              ※ 他部署のSDSを編集できるのは管理者権限での実行時のみです。
+              }} {{ $t(m.csvValidateRefMainSMsg) }}<br />
+              {{ $t(m.csvValidateRefSubMsg) }}
             </v-card-text>
             <v-divider></v-divider>
             <div>
               <v-card-text>
-                <strong>SDS名</strong><br />
-                {{ props.nameChangedNumber }}件の更新
+                <strong>{{ $t(m.sdsCountTitle) }}</strong><br />
+                {{ props.nameChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>リスクアセスメント実施日</strong><br />
-                {{ props.riskAssessDateChangedNumber }}件の更新
+                <strong>{{ $t(m.sdsRiskDateTitle) }}</strong><br />
+                {{ props.riskAssessDateChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>サプライヤーへの確認日</strong><br />
-                {{ props.supplierConfirmationDateChangedNumber }}件の更新
+                <strong>{{ $t(m.sdsSupConfirmDate) }}</strong><br />
+                {{ props.supplierConfirmationDateChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>タグ</strong><br />
-                {{ props.tagChangedNumber }}件の更新
+                <strong>{{ $t(m.sdsTag) }}</strong><br />
+                {{ props.tagChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>部署</strong><br />
-                {{ props.departmentChangedNumber }}件の更新
+                <strong>{{ $t(m.sdsDepartment) }}</strong><br />
+                {{ props.departmentChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>製品コード情報</strong><br />
-                {{ props.productCodeChangedNumber }}件の更新
+                <strong>{{ $t(m.sdsProductCode) }}</strong><br />
+                {{ props.productCodeChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
             </div>
           </v-container>
         </template>
         <template #action>
           <v-card-actions>
-            <v-btn color="cancel" text @click="showCancelConfirmation">戻る</v-btn>
+            <v-btn color="cancel" text @click="showCancelConfirmation">{{ $t(m.sdsValidateCancel) }}</v-btn>
             <v-spacer></v-spacer>
             <template>
-              <v-btn color="cancel" text @click="showCancelConfirmation">キャンセル</v-btn>
-              <v-btn color="primary" text @click="handleExecuteClick">実行する</v-btn>
+              <v-btn color="cancel" text @click="showCancelConfirmation">{{ $t(m.sdsVaildateBack) }}</v-btn>
+              <v-btn color="primary" text @click="handleExecuteClick">{{ $t(m.sdsValidateRun) }}</v-btn>
             </template>
           </v-card-actions>
         </template>
@@ -77,17 +77,17 @@
     <!-- キャンセル確認用ダイアログ -->
     <v-dialog v-model="cancelConfirmationDialog" max-width="400">
       <v-card>
-        <v-card-title class="headline">操作を中止しますか？</v-card-title>
+        <v-card-title class="headline">{{ $t(m.sdsVaildateModalCancelHeader) }}</v-card-title>
         <v-card-text>
-          更新プロセスをキャンセルすると、変更内容は適用されません。続行しますか？
+          {{ $t(m.sdsValidateModalCancelBody) }}
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn color="primary" text @click="cancelConfirmationDialog = false">
-            更新を続ける
+            {{ $t(m.sdsValidateModalCancelConfirm) }}
           </v-btn>
           <v-btn color="error" text @click="confirmCancel">
-            更新を中止する
+            {{ $t(m.sdsValidateModalCancel) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -98,6 +98,32 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
+
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  csvValidateModalHeaderTitle: 'このCSVファイルで',
+  csvValidateModalHeaderSubTitle: '件のSDSが更新されます。実行しますか？',
+  csvValidateWarningFMsg: 'この操作を実行後には取り消しができません。',
+  csvValidateWarningSMsg: '必ず以下の更新内容にお間違いがないかご確認のうえ実行してください。',
+  csvValidateRefMainFMsg:'「実行する」をクリックすると、選択された',
+  csvValidateRefMainSMsg: '件のSDSファイルに以下の更新が適用されます。',
+  csvValidateRefSubMsg: '※ 他部署のSDSを編集できるのは管理者権限での実行時のみです。',
+  sdsCountTitle:'SDS名',
+  sdsRiskDateTitle:'リスクアセスメント実施日',
+  sdsSupConfirmDate:'サプライヤーへの確認日',
+  sdsTag:'タグ',
+  sdsDepartment:'部署',
+  sdsProductCode: '製品コード情報',
+  sdsCountBody:'件の更新',
+  sdsValidateCancel:'戻る',
+  sdsVaildateBack: 'キャンセル',
+  sdsValidateRun: '実行する',
+  sdsVaildateModalCancelHeader: '操作を中止しますか？',
+  sdsValidateModalCancelBody:'更新プロセスをキャンセルすると、変更内容は適用されません。続行しますか？',
+  sdsValidateModalCancelConfirm: '更新を続ける',
+  sdsValidateModalCancel:'更新を中止する'
+});
 
 const props = defineProps({
   value: {

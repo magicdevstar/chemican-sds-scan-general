@@ -5,7 +5,7 @@
     @keydown.esc="closeDialog"
     @click:outside="closeDialog"
   >
-    <BaseFormCard :header="`CSVファイルでの一括編集`">
+    <BaseFormCard :header="$t(m.csvOperationModalHeaderText)">
       <template #content>
         <v-container>
           <v-row align="center" justify="center">
@@ -35,7 +35,7 @@
                 <v-btn outlined data-cy="add-file-button" 
                   style="background-color: rgb(238, 238, 238);"
                 >
-                  ファイルを追加
+                  {{$t(m.uploadCsvFile)}}
                 </v-btn>
               </div>
             </v-card>
@@ -45,7 +45,7 @@
                 style="text-decoration: none"
                 @click.prevent="handleDownloadClick"
                 data-cy="download-csv-link"
-              >選択中のSDSから一括編集用のCSVファイルをダウンロードする</a>
+              >{{ $t(m.downloadCsvFile) }}</a>
             </v-card-text>
           </v-row>
         </v-container>
@@ -54,10 +54,10 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="handleCancelClick" data-cy="cancel-button">
-            キャンセル
+            {{ $t(m.csvUploadCancel) }}
           </v-btn>
           <v-btn color="primary" text @click="handleExecuteClick" data-cy="execute-button" :disabled="!disableExecutButton">
-            実行する
+            {{ $t(m.csvUploadExecute) }}
           </v-btn>
         </v-card-actions>
       </template>
@@ -70,6 +70,15 @@ import { computed, ref } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  csvOperationModalHeaderText: 'CSVファイルでの一括編集',
+  uploadCsvFile: 'ファイルを追加',
+  downloadCsvFile:'選択中のSDSから一括編集用のCSVファイルをダウンロードする',
+  csvUploadCancel:'キャンセル',
+  csvUploadExecute:'実行する'
+});
 
 const props = defineProps<{
   value: boolean;

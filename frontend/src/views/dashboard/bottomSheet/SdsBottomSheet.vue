@@ -9,7 +9,7 @@
           :class="isVisible ? 'white--text' : ''"
           @click="toggleVisible"
         >
-          一括操作
+          {{ $t(m.bulkOperations) }}
           <v-icon v-if="isVisible" color="white" right>
             mdi-close-circle
           </v-icon>
@@ -25,7 +25,7 @@
             "
             @click="isBulkUpdateDialogVisible = true"
           >
-            一括編集
+            {{ $t(m.bulkOperations) }}
           </v-btn>
 
           <v-btn
@@ -35,7 +35,7 @@
             :disabled="isLoadingUpdate"
             @click="isCsvUploadDownloadDialogVisible = true"
           >
-            CSVファイルでの一括編集
+            {{ $t(m.bulkEditWithCsv) }}
           </v-btn>
           <!-- <v-btn elevation="0" class="ml-3">SDSダウンロード</v-btn> -->
         </div>
@@ -60,9 +60,9 @@
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              全SDS
+              {{ $t(m.allSDS) }}
               <b>{{ total }}</b>
-              件をすべて選択
+              {{ $t(m.selectAll) }}
             </v-btn>
           </div>
           <div v-else>
@@ -123,6 +123,10 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
+  bulkOperations: '一括編集',
+  bulkEditWithCsv: 'CSVファイルでの一括編集',
+  allSDS:'全SDS',
+  selectAll:'件をすべて選択',
 });
 
 const props = defineProps({

@@ -8,24 +8,34 @@
     <v-card outlined>
       <v-progress-linear indeterminate color="secondary"></v-progress-linear>
       <v-card-title style="background-color: #eeeeee">
-        CSVファイルでのSDSの一括編集が進行中です。
+        {{ $t(m.csvProcessModalHeaderTitle) }}
       </v-card-title>
       <v-divider />
       <v-card-text class="mt-2">
-        現在CSVファイルによる一括更新を実行しています。<br />
-        処理が完了しましたら、メールにてお知らせいたしますので今しばらくお待ちください。<br />
-        ※大量のデータを処理する場合、完了までにお時間を要することがございます。<br />
-        ※このウィンドウを閉じても処理は継続されます。
+        {{ $t(m.csvProcessModalBodyFText) }}<br />
+        {{ $t(m.csvProcessModalBodyFText) }}<br />
+        {{ $t(m.csvProcessModalBodyTText) }}<br />
+        {{ $t(m.csvProcessModalBodyLText) }}
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="cancel" text @click="handleCloseClick">閉じる</v-btn>
+        <v-btn color="cancel" text @click="handleCloseClick">{{ $t(m.csvProcessClose) }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
+import { defineMessages } from '@/lib/i18n';
+
+const m = defineMessages({
+  csvProcessModalHeaderTitle: 'CSVファイルでのSDSの一括編集が進行中です。',
+  csvProcessModalBodyFText: '現在CSVファイルによる一括更新を実行しています。',
+  csvProcessModalBodySText: '処理が完了しましたら、メールにてお知らせいたしますので今しばらくお待ちください。',
+  csvProcessModalBodyTText: '※大量のデータを処理する場合、完了までにお時間を要することがございます。',
+  csvProcessModalBodyLText: '※このウィンドウを閉じても処理は継続されます。',
+  csvProcessClose: '閉じる',
+});
 
 const props = defineProps<{
   value: boolean;
