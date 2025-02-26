@@ -23,7 +23,7 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanyUploadUsers,
+  dispatchGetCompanyUsers,
   dispatchUpdateCompanySds,
   dispatchUpdateCompanySdses,
   dispatchDownloadCompanySdsesCSV,
@@ -107,7 +107,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   }): Promise<void> => {
     companyUploadUsers.value.splice(0);
 
-    const res = await dispatchGetCompanyUploadUsers(store, data);
+    const res = await dispatchGetCompanyUsers(store, data);
 
     if (!res) {
       return;

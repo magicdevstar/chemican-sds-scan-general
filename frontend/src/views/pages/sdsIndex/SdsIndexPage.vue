@@ -226,7 +226,7 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
-  dispatchGetCompanyUploadUsers,
+  dispatchGetCompanyUsers,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
@@ -661,7 +661,7 @@ export default defineComponent({
     };
 
     const fetchUploadUsers = async () => {
-      const res = await dispatchGetCompanyUploadUsers(store, {
+      const res = await dispatchGetCompanyUsers(store, {
         companyId: readCompanyId(store),
       });
 

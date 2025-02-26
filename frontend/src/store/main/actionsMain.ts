@@ -925,29 +925,6 @@ export const actionsMain = {
       throw axiosError;
     }
   },
-
-  async actionGetCompanyUploadUsers(
-    context: MainContext,
-    payload: {
-      companyId: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.getCompanyUploadUsers(
-        context.state.token,
-        payload.companyId
-      );
-      return response;
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
@@ -1686,9 +1663,6 @@ export const dispatchPostCompanyUserCsv = dispatch(
   actionsMain.actionPostCompanyUserCsv
 );
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
-export const dispatchGetCompanyUploadUsers = dispatch(
-  actionsMain.actionGetCompanyUploadUsers
-);
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );

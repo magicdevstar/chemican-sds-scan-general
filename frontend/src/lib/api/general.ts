@@ -283,14 +283,6 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-
-  async getCompanyUploadUsers(token: string, companyId: string) {
-    return axios.get<Array<UserShowResponse>>(
-      `${apiUrl}/api/v1/companies/${companyId}/users`,
-      authHeaders(token)
-    );
-  },
-
   async getCompanySdses(
     token: string,
     companyId: string,
