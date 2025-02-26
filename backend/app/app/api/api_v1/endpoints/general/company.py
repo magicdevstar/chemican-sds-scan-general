@@ -2712,8 +2712,31 @@ async def download_company_sdses_csv(
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    # filter
+    keyword_list: List[str] = Query(default=[]),
+    order_by_created_at: str = Query(default=""),
+    order_by_revised_at: str = Query(default=""),
+    order_by_name: str = Query(default=""),
+    order_by_status: str = Query(default=""),
+    # リスクアセスメント実施日列
+    order_by_assessed_at: str = Query(default=""),
+    user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=""),
+    product_name: str = Query(default=""),
+    manufacturer_name: str = Query(default=""),
+    revised_at_start_date: str = Query(default=""),
+    revised_at_end_date: str = Query(default=""),
+    created_at_start_date: str = Query(default=""),
+    created_at_end_date: str = Query(default=""),
+    is_latest_only: bool = Query(default=False),
 ) -> Any:
     try:
+        if not status_id_list:
+            status_id_list = StatusId.to_list()
+
         if sds_uuid_list and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
@@ -2721,12 +2744,28 @@ async def download_company_sdses_csv(
                 with_departments=True,
                 with_tags=True,
             )
-        elif is_whole_sdses:
-            status_id_list = [StatusId.SECOND_CHECK_DONE]
+        else:
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
                 status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_assessed_at=order_by_assessed_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                manufacturer_name=manufacturer_name,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                is_latest_only=is_latest_only,
                 is_order_by_desc=True,
                 limit=None,
             )
