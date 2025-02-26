@@ -124,11 +124,11 @@ class SdsUpdateName(BaseSchema):
     pass
 
 class SdsUpdateAssessedDate(BaseSchema):
-    assessed_at: date
+    assessed_at: Optional[date]
     pass
 
 class SdsUpdateSupplierConfirmedDate(BaseSchema):
-    supplier_confirmed_at: date
+    supplier_confirmed_at: Optional[date]
     pass
 
 class SdsFile(BaseSchema):

@@ -1477,7 +1477,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid == sds_id)
             .first()
         )
-
+        if obj_in.assessed_at is None:
+            sds.assessed_at = None
         sds.assessed_at = obj_in.assessed_at
 
         db.flush()
@@ -1492,7 +1493,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid == sds_id)
             .first()
         )
-
+        if obj_in.supplier_confirmed_at is None:
+            sds.supplier_confirmed_at = None
         sds.supplier_confirmed_at = obj_in.supplier_confirmed_at
 
         db.flush()

@@ -2811,21 +2811,17 @@ async def batch_patch_sdses_csv(
 
         if not isApproved:
             return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
-        process_background_updates(db=db,
+
+        background_tasks.add_task(
+            process_background_updates,
+            db=db,
             company_id=company_id,
             current_user=current_user,
             user_permissions=user_permissions,
             parsed_data=parsed_data,
-            sdses=sdses)
-        # background_tasks.add_task(
-        #     process_background_updates,
-        #     db=db,
-        #     company_id=company_id,
-        #     current_user=current_user,
-        #     user_permissions=user_permissions,
-        #     parsed_data=parsed_data,
-        #     sdses=sdses
-        # )
+            sdses=sdses
+        )
+        
         return JSONResponse(content="success")
 
     except HTTPException as e:
@@ -2848,12 +2844,6 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     departments: List[Department] = []
     tags: List[Tag] = []
 
-    if not risk_assess_date or risk_assess_date.strip() == "":
-        risk_assess_date = None
-
-    if not supplier_confirmation_date or supplier_confirmation_date.strip() == "":
-        supplier_confirmation_date = None
-
     for m_dept in department_names:
         department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
         departments.append(department)
@@ -2865,13 +2855,21 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     obj_in = SdsUpdateName(name=name)
     crud.sds.update_sds_name(db=db, sds_id=uuid, obj_in=obj_in)
 
-    if parse_date(risk_assess_date):
+    # Update the risk_assess_date
+    if risk_assess_date is not None:
         obj_in = SdsUpdateAssessedDate(assessed_at=parse_date(risk_assess_date))
-        crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=obj_in)
+    else:
+        obj_in = SdsUpdateAssessedDate(assessed_at=None)
 
-    if parse_date(supplier_confirmation_date):
+    crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=obj_in)
+
+    # Update the supplier confirmation date
+    if supplier_confirmation_date is not None:
         obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=parse_date(supplier_confirmation_date))
-        crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=obj_in)
+    else:
+        obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=None)
+
+    crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=obj_in)
 
     # 紐づく部署を更新
     department_in_list = [SdsDepartmentCreate(
@@ -2881,12 +2879,15 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
 
     # 紐づくタグを更新
-    tag_obj_in = [SdsTagCreate(
-        company_id=company_id,
-        sds_id=uuid,
-        tag_id=t.id,
-    ) for t in tags]
-    crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
+    if not tags or all(not t for t in tags):
+        crud.sdsTag.delete_tag_by_sid_and_com_id(db=db, company_id=company_id, sds_id=uuid)
+    else:
+        tag_obj_in = [SdsTagCreate(
+            company_id=company_id,
+            sds_id=uuid,
+            tag_id=t.id,
+        ) for t in tags]
+        crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
 
     # 紐づく製品コードを更新
     for product_code in product_codes:
@@ -2896,10 +2897,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
                 sds_id=uuid,
                 product_code=product_code,
             )
-            try:
-                crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
-            except Exception as e:
-                raise e
+            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
 
 # Check the departments
 def validate_departments(db: Session, department_names: List[str], company_id: str) -> bool:
@@ -2912,7 +2910,7 @@ def validate_departments(db: Session, department_names: List[str], company_id: s
 def validate_tags(db: Session, tag_names: List[str], company_id: str) -> bool:
     return all(
         crud.tag.get_by_name(db=db, name=name, company_id=company_id)
-        for name in tag_names
+        for name in tag_names if name
     )
 
 # Helper functions for batch patch
