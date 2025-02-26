@@ -867,9 +867,8 @@ export default defineComponent({
         const response = await downloadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,
           data: {
-            sds_uuid_list: isSelectedWholeSdses.value
-              ? []
-              : selectedSdses.value.map((sds) => sds.uuid),
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
             keyword_list: keywordList.value,
             limit: isSelectedWholeSdses.value
