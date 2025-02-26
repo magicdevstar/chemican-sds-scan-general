@@ -196,7 +196,6 @@ import { readCompanyId } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
-import Papa from 'papaparse';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
 import { Sds, SdsDynamicListResult } from '@/interfaces/model/general/sds';
@@ -250,6 +249,7 @@ import {
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
 import { defineMessages } from '@/lib/i18n';
+import Papa from 'papaparse';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
@@ -267,8 +267,7 @@ const m = defineMessages({
 
 interface ValidationResult {
   isError: boolean;
-  departments: string;
-  tags: string;
+  errorMessages: Array<string>
 }
 
 interface ParsedCSVData {
@@ -869,7 +868,6 @@ export default defineComponent({
         const response = await downloadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,
           data: {
-            ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
@@ -892,7 +890,10 @@ export default defineComponent({
           URL.revokeObjectURL(link.href);
         }
       } catch (error) {
-        console.log(error);
+        commitAddNotification(store, {
+          messageKey: `${error}`,
+          color: 'success',
+        });
       } finally {
         isLoading.value = false;
       }
@@ -945,7 +946,10 @@ export default defineComponent({
           }
         }
       } catch (error) {
-        console.log(error);
+        commitAddNotification(store, {
+          messageKey: `${error}`,
+          color: 'success',
+        });
       } finally {
         isLoading.value = false;
       }
@@ -953,8 +957,17 @@ export default defineComponent({
 
     const handleFileUpload = async (file: File): Promise<void> => {
       const parsedData = await readCSVFile(file);
-      parsedCSVData.value = JSON.stringify(parsedData);
-      await doUploadSelectedSdsesCSV(false);
+      const isValidateMsg = csvFileValidate(parsedData);
+      if(isValidateMsg.isError) {
+        const errorMessage = isValidateMsg.errorMessages.join('\n');
+        commitAddNotification(store, {
+          messageKey: errorMessage,
+          color: 'error',
+        });
+      } else {
+        parsedCSVData.value = JSON.stringify(parsedData);
+        await doUploadSelectedSdsesCSV(false);
+      }
     };
 
     const readCSVFile = (file: File) => {
@@ -966,7 +979,10 @@ export default defineComponent({
             resolve(results.data);
           },
           error: (error) => {
-            console.error('Error parsing CSV:', error);
+            commitAddNotification(store, {
+              messageKey: `Error parsing CSV: ${error}`,
+              color: 'success',
+            });
             reject(error);
           },
         });
@@ -976,25 +992,23 @@ export default defineComponent({
     const csvFileValidate = (csvDatas) => {
       const validationMsg: ValidationResult = {
         isError: false,
-        departments: 0,
-        tags: 0
+        errorMessages: [],
       };
 
-      for (const csvData of csvDatas) {
-        const department = csvData['担当部署'];
-        const tag = csvData['タグ']
-        if(department === '' || department === null){
-          validationMsg.departments += 1;
+      csvDatas.forEach(({ '担当部署': department, 'タグ': tag }, index) => {
+        if (department === '' || department === null) {
           validationMsg.isError = true;
+          validationMsg.errorMessages.push(`Row ${index + 1}: 担当部署 (department) is required.`);
         }
-        if(tag === '' || tag === null){
-          validationMsg.tags += 1;
+        if (tag === '' || tag === null) {
           validationMsg.isError = true;
+          validationMsg.errorMessages.push(`Row ${index + 1}: タグ (tag) is required.`);
         }
-      }
+      });
 
       return validationMsg;
-    }
+    };
+
 
     const resetStatuses = () => {
       resetSelectedSdses();

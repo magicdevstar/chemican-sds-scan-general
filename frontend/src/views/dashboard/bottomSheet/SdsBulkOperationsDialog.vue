@@ -21,6 +21,7 @@
               @dragover.prevent
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
+              data-cy="csv-upload-area"
             >
               <input
                 ref="fileInputRef"
@@ -31,16 +32,21 @@
                 @change="handleFileUpload"
               />
               <div class="text-center my-10">
-                <v-btn color="#EEE">ファイルを追加</v-btn>
+                <v-btn text data-cy="add-file-button" 
+                  style="border: 1px rgb(238, 238, 238) solid;
+                  background-color: rgb(238, 238, 238);"
+                >
+                  ファイルを追加
+                </v-btn>
               </div>
             </v-card>
             <v-card-text>
               <a
                 href="#"
                 style="text-decoration: none"
-                @click="handleDownloadClick"
-                >選択中のSDSから一括編集用のCSVファイルをダウンロードする</a
-              >
+                @click.prevent="handleDownloadClick"
+                data-cy="download-csv-link"
+              >選択中のSDSから一括編集用のCSVファイルをダウンロードする</a>
             </v-card-text>
           </v-row>
         </v-container>
@@ -48,19 +54,18 @@
       <template #action>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <template>
-            <v-btn color="cancel" text @click="handleCancelClick"
-              >キャンセル</v-btn
-            >
-            <v-btn color="primary" text @click="handleExecuteClick"
-              >実行する</v-btn
-            >
-          </template>
+          <v-btn color="cancel" text @click="handleCancelClick" data-cy="cancel-button">
+            キャンセル
+          </v-btn>
+          <v-btn color="primary" text @click="handleExecuteClick" data-cy="execute-button">
+            実行する
+          </v-btn>
         </v-card-actions>
       </template>
     </BaseFormCard>
   </v-dialog>
 </template>
+
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
@@ -74,13 +79,15 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'downloadCSV'): void;
-  (e: 'uploadCSV', file: any): void;
+  (e: 'uploadCSV', file: File): void;
 }>();
 
 const model = computed({
   get: () => props.value,
   set: (value) => emit('input', value),
 });
+
+const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const closeDialog = () => {
   model.value = false;
@@ -97,8 +104,6 @@ const handleCancelClick = () => {
 const handleDownloadClick = () => {
   emit('downloadCSV');
 };
-
-const fileInputRef = ref(null);
 
 const triggerFileInput = () => {
   if (fileInputRef.value) {
@@ -134,7 +139,6 @@ const handleFileUpload = (e: Event) => {
       }
       return;
     }
-    closeDialog();
     emit('uploadCSV', file);
   }
 };

@@ -37,7 +37,7 @@
           >
             CSVファイルでの一括編集
           </v-btn>
-          <v-btn elevation="0" class="ml-3">SDSダウンロード</v-btn>
+          <!-- <v-btn elevation="0" class="ml-3">SDSダウンロード</v-btn> -->
         </div>
 
         <div class="sds-selected-bottom-sheet-message text-button">
@@ -89,7 +89,7 @@
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @update="updateSelectedSdses"
     />
-    <CsvUploadDownloadDialog
+    <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
@@ -110,7 +110,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
-import CsvUploadDownloadDialog from '@/views/dashboard/bottomSheet/CsvUploadDownloadDialog.vue';
+import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
