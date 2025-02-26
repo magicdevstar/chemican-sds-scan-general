@@ -888,15 +888,15 @@ class UpdateCompanySdsesBody(BaseModel):
     is_selected_whole_sdses: bool = Field(default=False)
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
+    order_by_assessed_at: str = Field(default='')
     order_by_name: str = Field(default='')
     order_by_status: str = Field(default='')
     is_selected_whole_sdses: bool = Field(default=False)
+    order_by_supplier_confirmed_at: str = Field(default='')
     keyword_list: List[str] = Field(default=[])
     status_id_list: List[int] = Field(default=[])
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
-    # リスクアセスメント実施日列追加
-    order_by_assessed_at: str = Field(default='')
     order_by_name: str = Field(default='')
     order_by_status: str = Field(default='')
     user_id_list: List[str] = Field(default=[])
@@ -966,8 +966,8 @@ def update_company_sdses(
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
                 order_by_status=body.order_by_status,
+                order_by_supplier_confirmed_at=body.order_by_supplier_confirmed_at,
                 keyword_list=body.keyword_list,
-                # リスクアセスメント実施日列追加
                 order_by_assessed_at=body.order_by_assessed_at,
                 sds_name=body.sds_name,
                 product_name=body.product_name,
@@ -1080,6 +1080,8 @@ class DeleteCompanySdsesBody(BaseModel):
     order_by_revised_at: str = Field(default='')
     order_by_name: str = Field(default='')
     order_by_status: str = Field(default='')
+    order_by_assessed_at: str = Field(default='')
+    order_by_supplier_confirmed_at: str = Field(default='')
     # filter
     is_selected_whole_sdses: bool = Field(default=False)
     keyword_list: List[str] = Field(default=[])
@@ -1087,8 +1089,6 @@ class DeleteCompanySdsesBody(BaseModel):
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
     order_by_name: str = Field(default='')
-    # リスクアセスメント実施日列追加
-    order_by_assessed_at: str = Field(default='')
     order_by_status: str = Field(default='')
     user_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
@@ -1147,12 +1147,12 @@ def delete_company_sdses(
                 user_id_list=body.user_id_list,
                 department_id_list=body.department_id_list,
                 tag_id_list=body.tag_id_list,
-                # リスクアセスメント実施日列追加
                 order_by_assessed_at=body.order_by_assessed_at,
                 order_by_created_at=body.order_by_created_at,
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
                 order_by_status=body.order_by_status,
+                order_by_supplier_confirmed_at=body.order_by_supplier_confirmed_at,
                 keyword_list=body.keyword_list,
                 sds_name=body.sds_name,
                 product_name=body.product_name,
@@ -2054,8 +2054,8 @@ def get_company_sdses(
     order_by_revised_at: str = Query(default=''),
     order_by_name: str = Query(default=''),
     order_by_status: str = Query(default=''),
-    # リスクアセスメント実施日列を追加
     order_by_assessed_at: str = Query(default=''),
+    order_by_supplier_confirmed_at: str = Query(default=''),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
@@ -2101,8 +2101,8 @@ def get_company_sdses(
             order_by_revised_at=order_by_revised_at,
             order_by_name=order_by_name,
             order_by_status=order_by_status,
-            # リスクアセスメント実施日列を追加
             order_by_assessed_at=order_by_assessed_at,
+            order_by_supplier_confirmed_at=order_by_supplier_confirmed_at,
             limit=limit,
             skip=page * limit,
             keyword_list=keyword_list,
@@ -2138,6 +2138,8 @@ def get_company_sdses(
 
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
+
+            sds.revision_status = sds.get_revision_status()
 
         res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
@@ -2379,8 +2381,8 @@ async def get_sds_export(
     order_by_revised_at: str = Query(default=""),
     order_by_name: str = Query(default=""),
     order_by_status: str = Query(default=""),
-    # リスクアセスメント実施日列
     order_by_assessed_at: str = Query(default=""),
+    order_by_supplier_confirmed_at: str = Query(default=""),
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
@@ -2447,10 +2449,10 @@ async def get_sds_export(
                 tag_id_list=tag_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
-                # リスクアセスメント実施日列追加
                 order_by_assessed_at=order_by_assessed_at,
                 order_by_name=order_by_name,
                 order_by_status=order_by_status,
+                order_by_supplier_confirmed_at=order_by_supplier_confirmed_at,
                 keyword_list=keyword_list,
                 sds_name=sds_name,
                 product_name=product_name,
