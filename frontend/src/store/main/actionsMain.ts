@@ -1293,16 +1293,10 @@ export const actionsMain = {
     } catch (error) {
       const axiosError = error as AxiosError;
       const errorData = axiosError.response?.data as ErrorData;
-      await dispatchCheckApiError(context, axiosError);
-      for (const [key, value] of Object.entries(errorData.error)) {
-        if (value) {
-          commitAddNotification(context, {
-            messageKey:`${value}`,
-            color: 'error',
-          });
-        }
-      }
-
+      commitAddNotification(context, {
+        messageKey:`${errorData.error.message}`,
+        color: 'error',
+      });
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }

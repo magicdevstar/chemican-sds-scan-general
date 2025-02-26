@@ -948,8 +948,8 @@ export default defineComponent({
         }
       } catch (error) {
         commitAddNotification(store, {
-          messageKey: `${error}`,
-          color: 'success',
+          messageKey: `${error.response.data.error.msg}`,
+          color: 'error ',
         });
       } finally {
         isLoading.value = false;

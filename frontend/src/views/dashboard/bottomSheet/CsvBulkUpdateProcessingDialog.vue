@@ -13,7 +13,7 @@
       <v-divider />
       <v-card-text class="mt-2">
         {{ $t(m.csvProcessModalBodyFText) }}<br />
-        {{ $t(m.csvProcessModalBodyFText) }}<br />
+        {{ $t(m.csvProcessModalBodySText) }}<br />
         {{ $t(m.csvProcessModalBodyTText) }}<br />
         {{ $t(m.csvProcessModalBodyLText) }}
       </v-card-text>
