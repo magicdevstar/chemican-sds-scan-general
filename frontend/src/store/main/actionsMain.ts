@@ -34,7 +34,7 @@ import {
 import {
   actionCreateCompanyUser,
   actionDeleteCompanyUser,
-  actionGetCompanyUser,
+  actionGetCompanyUsers,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
   actionResetCompanyUserPassword,
@@ -372,7 +372,7 @@ export const actionsMain = {
   actionUpdateCompanyDepartment,
   actionDeleteCompanyDepartment,
 
-  actionGetCompanyUser,
+  actionGetCompanyUsers,
   actionCreateCompanyUser,
   actionUpdateCompanyUser,
   actionResetCompanyUserPassword,
@@ -1670,8 +1670,8 @@ export const dispatchRemoveNotification = dispatch(
 export const dispatchPasswordRecovery = dispatch(actionsMain.passwordRecovery);
 export const dispatchResetPassword = dispatch(actionsMain.resetPassword);
 export const dispatchActivateUser = dispatch(actionsMain.actionActivateUser);
-export const dispatchGetCompanyUser = dispatch(
-  actionsMain.actionGetCompanyUser
+export const dispatchGetCompanyUsers = dispatch(
+  actionsMain.actionGetCompanyUsers
 );
 export const dispatchCreateCompanyUser = dispatch(
   actionsMain.actionCreateCompanyUser
