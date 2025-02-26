@@ -85,7 +85,6 @@ export default defineMessages({
   features: '機能',
   filter: 'フィルター',
   firstName: '名',
-  fiveYearsPassed: '5年以上経過しています',
   freePlan: 'フリープラン',
   freeTrial: '無料トライアル',
   from: '開始',

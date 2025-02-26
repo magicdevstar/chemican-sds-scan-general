@@ -1198,24 +1198,22 @@ const checkProps = computed(() => {
     update_infos: {
       title: $t(m.versionList),
       type: 'table',
-      value: same_name_sds_info
-        ?.sort((a, b) => new Date(a.revised_at) - new Date(b.revised_at))
-        .map(
-          (
-            {
-              name,
-              revised_at,
-              uuid,
-              /* TODO: put revision_status here after revision_group_uuid is implemented */
-            },
-            index
-          ) => ({
+      value: same_name_sds_info.map(
+        (
+          {
             name,
             revised_at,
-            url: generateUrl(uuid),
-            isLatest: index === 0 && revision_status !== 'REVISED',
-          })
-        ),
+            uuid,
+            /* TODO: put revision_status here after revision_group_uuid is implemented */
+          },
+          index
+        ) => ({
+          name,
+          revised_at,
+          url: generateUrl(uuid),
+          isLatest: index === 0 && revision_status !== 'REVISED',
+        })
+      ),
     },
     alerts: [],
     check_list: [
