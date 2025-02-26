@@ -4,7 +4,7 @@ import os
 import traceback
 from typing import Any, List, Optional, Set, Dict
 import csv
-from tempfile import mkdtemp
+from tempfile import mkdtemp, gettempdir
 import json
 import uuid as uuid_lib
 
@@ -2707,7 +2707,6 @@ async def download_company_sdses_csv(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
     sds_uuid_list: Optional[List[str]] = Query(default=None),
     is_selected_whole_sdses: bool = Query(default=False),
     current_user: User = Depends(deps.get_current_active_user),
@@ -2715,7 +2714,7 @@ async def download_company_sdses_csv(
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
 ) -> Any:
     try:
-        sdses = get_sdses_with_common_params(db, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list)
+        sdses = crud.sds.get_sdses(db, company_id=company_id)
         sdses = crud.sds.get_sdses_by_uuid(db, uuid_list=sds_uuid_list)
         db.refresh(current_user)
         user_permissions = [p.id for p in current_user.role.permissions]
@@ -2753,11 +2752,11 @@ def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
     headers = list(csv_data[0].keys()) if csv_data else []
 
     # Create a temporary directory  
-    temp_dir = mkdtemp()
+    temp_dir = mkdtemp(dir=gettempdir())
     os.makedirs(temp_dir, exist_ok=True)  
 
     # Define the path for the temporary CSV file  
-    temp_file_path = os.path.join(temp_dir, filename)  
+    temp_file_path = os.path.join(temp_dir, filename)
 
     # Write the data to the CSV file inside the temporary directory  
     with open(temp_file_path, mode='w', newline='', encoding='utf-8') as temp_file:  
