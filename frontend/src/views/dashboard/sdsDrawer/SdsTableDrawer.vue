@@ -1199,7 +1199,6 @@ const checkProps = computed(() => {
       title: $t(m.versionList),
       type: 'table',
       value: same_name_sds_info
-        ?.sort((a, b) => new Date(a.revised_at) - new Date(b.revised_at))
         .map(
           (
             {
