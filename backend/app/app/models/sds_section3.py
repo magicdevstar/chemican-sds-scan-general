@@ -1,0 +1,116 @@
+from app.models.base_model import BaseModel
+from sqlalchemy import (Column, DateTime, Float, ForeignKey, Integer, Sequence,
+                        String, Boolean)
+from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import current_timestamp
+
+
+class SdsSection3Cas(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section3_cas"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section3_cas_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_section3_material_id = Column(
+        Integer, ForeignKey("sds_section3_material.id"))
+    cas_number = Column(String, server_default="", nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section3_material = relationship(
+        "SdsSection3Material", back_populates="cas_list", lazy="noload"
+    )
+
+
+class SdsSection3Material(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section3_material"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section3_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_section3_id = Column(Integer, ForeignKey("sds_section3.id"))
+    material_name = Column(String, server_default="", nullable=False)
+    concentration = Column(String, server_default="", nullable=False)
+    encs_number = Column(String, server_default="", nullable=False)
+    ishl_number = Column(String, server_default="", nullable=False)
+    is_stated = Column(Boolean, server_default="", nullable=False)
+    concentration_inequality_sign = Column(
+        Integer, server_default="0", nullable=False)
+    concentration_unit = Column(String, server_default="", nullable=False)
+    concentration_min = Column(Float, server_default=None, nullable=True)
+    concentration_max = Column(Float, server_default=None, nullable=True)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section3 = relationship(
+        "SdsSection3", back_populates="material_list", uselist=False, lazy="noload"
+    )
+    cas_list = relationship(
+        "SdsSection3Cas", back_populates="sds_section3_material", uselist=True, lazy="joined",
+        primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))",  # noqa: E501
+    )
+
+
+class SdsSection3(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section3"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section3_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
+    composition_id = Column(Integer, ForeignKey(
+        "m_composition.id"), server_default="0", nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section3", lazy="noload"
+    )
+    material_list = relationship(
+        "SdsSection3Material", back_populates="sds_section3", uselist=True, lazy="joined",
+        primaryjoin="and_(SdsSection3.id==SdsSection3Material.sds_section3_id, SdsSection3Material.deleted_at.is_(None))",  # noqa: E501
+        order_by='SdsSection3Material.id.asc()'
+    )

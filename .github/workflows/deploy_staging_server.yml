@@ -1,0 +1,193 @@
+name: Deploy to Staging(Server)
+
+on:
+  push:
+    branches:
+      - main
+      - release/**
+    tags:
+      - 'release-stg-**'
+jobs:
+  deploy:
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # fetch all history so we can access tags
+      - name: Add SSH private keys for e2e repository
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: |
+            ${{ secrets.E2E_REPO_DEPLOYMENT_KEY }}
+            ${{ secrets.GENERAL_FRONTEND_REPO_DEPLOYMENT_KEY }}
+            ${{ secrets.DATABASE_REPO_DEPLOYMENT_KEY }}
+
+      - name: Checkout submodules
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --recursive
+
+      # 最新のコミットメッセージを取得
+      - id: get_commit
+        run: |
+          msg=$(git log --format=%B -n 1 | sed 's/[\/&: ]/\\&/g' | tr '\n' ' ')
+          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
+      
+      # どのフォルダに変更があったかを検知
+      - name: Check changes in directories
+        id: diff
+        run: |
+          echo "ALEMBIC_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/app/alembic/' | tr '\n' ' ' || true)" >> $GITHUB_ENV
+          echo "BACKEND_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/' | tr '\n' ' ' || true)" >> $GITHUB_ENV
+
+      # Slack Webhook用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Slack Webhook'
+        id: auth_slack_webhook
+        uses: 'google-github-actions/auth@v2'
+        with:
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
+      
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+
+      # SLACK_WEBHOOK_URLを環境変数にセット
+      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
+        run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
+
+      # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as /backend/app/serviceAccount/firebase-dev.json
+      # This is only required for the pytest job, the actual deployment will use secrets set via Cloud Run.
+      - name: 'Get DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager'
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/backend/app/serviceAccount
+          echo $(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE') > $GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json
+          echo "FIREBASE_CREDENTIALS=$GITHUB_WORKSPACE/backend/app/serviceAccount/firebase-dev.json" >> $GITHUB_ENV
+
+      # Slackに通知
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `sds_scan_general_serverリポジトリのmainブランチに変更が加えられたので、Stagingへデプロイを開始します。\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+
+      # backend用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Backend'
+        id: auth_backend
+        uses: 'google-github-actions/auth@v2'
+        with:
+          credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
+
+      #pytest実行のためpythonとpoetryイントール
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9.x'
+
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+
+      - name: Configure Poetry
+        run: |
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Install dependencies(sds_scan_general_server)
+        run: |
+          cd backend/app
+          poetry install
+
+      - name: Install dependencies(sds_scan_database)
+        working-directory: sds_scan_database
+        run: |
+          poetry install
+
+      - name: Setup databases
+        run: |
+          PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw0;"
+          PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw1;"
+          PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw2;"
+          PGPASSWORD=$SDS_SCAN_DB_PASSWORD psql -h localhost -U $SDS_SCAN_DB_USER_NAME -c "CREATE DATABASE app_test_gw3;"
+        env:
+            SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+            SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
+      - name: Migration for pytest
+        working-directory: sds_scan_database
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+          # 環境変数の読み込みとテスト実行
+          cd scripts
+          # alembicのmigrationを実行
+          ./migration.sh test upgrade auto
+        env:
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
+      # pytest実行
+      - name: Run pytest
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          # 環境変数の読み込みとテスト実行
+          cd backend/app/scripts
+          # pytest実行
+          ./test.sh
+        env:
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+      
+      # postgresqlの停止とポートの解放
+      - name: stop postgresql and free up the port
+        if: env.ALEMBIC_CHANGED != '' 
+        run: |
+          sudo service postgresql stop
+          pid=$(sudo lsof -t -i:5432)
+          if [ ! -z "$pid" ]; then
+            sudo kill $pid
+          fi
+        env:
+          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
+
+      # backendをCloud Runにデプロイ
+      - name: Deploy to Google Cloud Run
+        run: |
+          ./scripts/deploy.backend.sh stg
+      
+      # Slackに通知
+      - name: Notify Slack
+        if: ${{ always() }}
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: '${{ job.status }}' === 'success' ? `sds_scan_general_serverのStagingへのデプロイが成功しました。\nVPN接続して https://stg.sdsocr.com の確認を行ってください。 \n\n[最新のコミットメッセージ]\n ${{ env.COMMIT_MESSAGE }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}` : `sds_scan_general_serverのStagingへのデプロイが失敗しました！\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }} \n\n[最新のコミットメッセージ]\n ${{ env.COMMIT_MESSAGE }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+          COMMIT_MESSAGE: ${{ env.COMMIT_MESSAGE }}

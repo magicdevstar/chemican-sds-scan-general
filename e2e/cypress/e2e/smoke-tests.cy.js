@@ -1,0 +1,731 @@
+// Basic smoke tests for critical application flows
+describe('Smoke Tests', () => {
+  beforeEach(() => {
+    // Drop and reseed the database before each test
+    cy.dropAndSeedDb()
+  })
+
+  it('signs up a new user', () => {
+    // Set backend mocks for recaptcha and email sending
+    cy.setBackendMocks({
+      'app.api.api_v1.endpoints.general.signup.create_recaptcha_assessment': {
+        risk_analysis: {
+          score: 0.9,
+        },
+      },
+      'app.api.api_v1.endpoints.general.signup.send_email': {
+        status: 'success',
+      },
+    })
+
+    cy.visit('/#/signup')
+
+    // Enter signup credentials
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
+      'test2@example.com'
+    )
+    cy.findByText('氏名').next().find('input').eq(0).type('Doe')
+    cy.findByText('氏名').next().find('input').eq(1).type('John')
+    cy.findByTextElementThatActsAsLabel('企業名').type('Test Company')
+    cy.findByTextElementThatActsAsLabel('部署名').type('Test Department')
+    cy.findByTextElementThatActsAsLabel(/役職・職位/).type('Test Position')
+    cy.findByTextElementThatActsAsLabel('連絡先電話番号').type('0801234567')
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!')
+    cy.findByTextElementThatActsAsLabel('パスワード(確認用)').type(
+      'Test1!Test1!'
+    )
+    cy.findByTextContent(/に同意に同意する/)
+      .prev()
+      .click()
+
+    // Click on the recaptcha checkbox within its iframe
+    cy.frameLoaded('.recaptcha-wrapper iframe[src*="recaptcha"]')
+    cy.iframe('.recaptcha-wrapper iframe[src*="recaptcha"]')
+      .first()
+      .find('.recaptcha-checkbox-border')
+      .click()
+    cy.findByRole('button', { name: /ケミカンを無料で使う/ })
+      .should('be.visible')
+      .and('not.be.disabled')
+      .click()
+
+    cy.findByTextContent(/登録用メールが送信されました/).should('be.visible')
+    cy.findByRole('button', { name: /ケミカンを無料で使う/ }).should(
+      'not.exist'
+    )
+  })
+
+  it('handles password reset', () => {
+    // Mock the email sending to save them as artifact instead
+    cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
+      path: 'app.api.api_v1.endpoints.general.login.send_email',
+    })
+
+    // Initiate the password reset flow from the login screen
+    cy.visit('/#/login')
+    cy.findByRole('button', { name: /パスワードを忘れた方はこちら/ }).click()
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
+      'test+client@example.com'
+    )
+
+    // Examine the email and extract the password reset URL
+    cy.findByRole('button', { name: /パスワードを再発行/ }).click()
+    cy.findByText(
+      /入力されたメールアドレスにパスワード再発行のメールを送信しました/
+    ).should('be.visible')
+    cy.emailsIncludeText('[ケミカン]パスワードのリセット - ユーザー様')
+    cy.getEmailText().then((emailText) => {
+      cy.log('Email text:', emailText)
+      // Extract the password reset URL from the Email
+      const passwordResetUrl = emailText.match(
+        /#\/reset-password\?token=[A-Za-z0-9._-]+/
+      )[0]
+      // Make the URL relative to the base URL
+      cy.visit(passwordResetUrl)
+    })
+
+    // Enter new password
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!')
+    cy.findByTextElementThatActsAsLabel('パスワード(確認用)').type(
+      'Test2!Test2!'
+    )
+    cy.findByRole('button', { name: /パスワード/ }).click()
+    cy.findByText(/パスワードのリセット処理が完了しました/).should('be.visible')
+
+    // Log in with the new password
+    cy.intercept('POST', 'http://localhost:8000/api/v1/login/access-token').as(
+      'loginRequest'
+    )
+    cy.visit('/#/login')
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
+      'test+client@example.com'
+    )
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!')
+    cy.findByRole('button', { name: /ログイン/ }).click()
+    cy.wait('@loginRequest')
+
+    // Verify navigation to SDS Index page or a known post-login element
+    cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible')
+  })
+
+  it('logs in and checks the dashboard', () => {
+    cy.intercept('POST', 'http://localhost:8000/api/v1/login/access-token').as(
+      'loginRequest'
+    )
+    cy.visit('/#/login')
+
+    // Enter login credentials
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
+      'test+client@example.com'
+    )
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!')
+    cy.findByRole('button', { name: /ログイン/ }).click()
+    cy.wait('@loginRequest')
+
+    // Verify navigation to SDS Index page or a known post-login element
+    cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible')
+  })
+
+  it('logs in with 2FA and checks the dashboard', () => {
+    // Set the user as 2FA enabled
+    cy.runSql(
+      `UPDATE "user" SET "tfa_phone_number" = '+811234567890' WHERE "email" = 'test+client@example.com';`
+    )
+
+    // Set backend mocks for firebase auth
+    cy.setBackendMocks(
+      {
+        'firebase_admin.auth.verify_id_token': {
+          phone_number: '+811234567890',
+          email: '',
+        },
+      },
+      { plain: true } // Set mock as dict, (not object)
+    )
+
+    // Intercept external requests to google for recaptcha
+    cy.intercept(
+      'GET',
+      'https://identitytoolkit.googleapis.com/v2/recaptchaConfig*',
+      { fixture: '2fa/recaptchaConfig.json' }
+    ).as('recaptchaRequest')
+
+    cy.intercept(
+      'GET',
+      'https://identitytoolkit.googleapis.com/v1/recaptchaParams*',
+      { fixture: '2fa/recaptchaParams.json' }
+    )
+
+    // Intercept the 2FA requests to google
+    cy.intercept(
+      'POST',
+      'https://identitytoolkit.googleapis.com/v1/accounts:sendVerificationCode*',
+      { fixture: '2fa/sendVerificationCode.json' }
+    ).as('sendVerificationCodeRequest')
+    cy.intercept(
+      'POST',
+      'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPhoneNumber*',
+      { fixture: '2fa/signInWithPhoneNumber.json' }
+    ).as('signInWithPhoneNumberRequest')
+    cy.intercept(
+      'POST',
+      'https://identitytoolkit.googleapis.com/v1/accounts:lookup*',
+      { fixture: '2fa/accountsLookup.json' }
+    ).as('lookupRequest')
+
+    // Mark internal login requests so we can wait for them
+    cy.intercept('POST', 'http://localhost:8000/api/v1/login/access-token').as(
+      'loginRequest'
+    )
+    cy.intercept('POST', 'http://localhost:8000/api/v1/login/2fa-verify').as(
+      '2faVerifyRequest'
+    )
+
+    // Start test
+    cy.visit('/#/login')
+
+    // Enter login credentials
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
+      'test+client@example.com'
+    )
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!')
+    cy.findByRole('button', { name: /ログイン/ }).click()
+
+    cy.wait('@loginRequest', { timeout: 10000 }) // Can occasionally take a while
+    cy.wait('@recaptchaRequest')
+    cy.wait('@sendVerificationCodeRequest')
+
+    // Verify the 2FA page is displayed
+    cy.findByTextContent(/二要素認証/).should('be.visible')
+
+    // Enter the 2FA code
+    cy.findByTextContent('認証コード')
+      .should('be.visible')
+      .next()
+      .find('input')
+      .first()
+      .type('123456')
+
+    cy.wait('@signInWithPhoneNumberRequest')
+    cy.wait('@lookupRequest')
+    cy.wait('@2faVerifyRequest') // Can occasionally take a while
+
+    cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible')
+  })
+
+  it('logs out correctly', () => {
+    cy.login()
+
+    cy.visit('/#/dashboard/sds/upload')
+
+    // Click the logout button
+    cy.get('button[data-cy="user-menu-button"]').click()
+
+    cy.findByTextContent(/ログアウト/).click()
+
+    // Verify that the user is redirected to the login page
+    cy.url().should('include', '/login')
+    cy.findAllByText(/ログイン/).should('be.visible')
+    cy.get('button[data-cy="login-button"]').should('be.visible')
+
+    // Verify we can not navigate back to the dashboard
+    cy.visit('/#/dashboard/sds/upload')
+    cy.url().should('include', '/#/login?redirect=%2Fdashboard%2Fsds%2Fupload')
+  })
+
+  it('allows navigating pages', () => {
+    cy.login()
+    cy.visit('/#/dashboard/sds/upload')
+
+    // Navigate to the SDS list page
+    cy.findByRole('tab', { name: /SDS一覧/ }).click()
+    cy.findByRole('columnheader', { name: '製品名' }).should('be.visible')
+
+    // Navigate to the SDS upload page
+    cy.findByRole('tab', { name: /チェックリスト/ }).click()
+    cy.findByTextContent(/リストチェック完了/).should('be.visible')
+
+    // Navigate to the 要確認SDS page
+    cy.findByRole('tab', { name: /要確認SDS/ }).click()
+    cy.findByRole('table').should('be.visible')
+
+    // Navigate to the SDS upload page
+    cy.findByRole('tab', { name: /SDS登録/ }).click()
+    cy.findByTextContent(/PDFをアップロード/).should('be.visible')
+
+    // Navigate to the company page
+    cy.get('button[data-cy="user-menu-button"]').click()
+    cy.findByRole('menu').within(() => {
+      cy.findByRole('menuitem', { name: /企業ページ/ }).click()
+    })
+    cy.findByTextElementThatActsAsLabel('企業名').should('be.visible')
+
+    // Navigate to the whitelist IPs page
+    cy.get('button[data-cy="user-menu-button"]').click()
+    cy.findByRole('menu').within(() => {
+      cy.findByRole('menuitem', { name: /ホワイトリストIP一覧/ }).click()
+    })
+    cy.findByTextContent(/ホワイトリストIPアドレス登録時の注意事項/).should(
+      'be.visible'
+    )
+
+    // Navigate to the department management page
+    cy.get('button[data-cy="user-menu-button"]').click()
+    cy.findByRole('menu').within(() => {
+      cy.findByRole('menuitem', { name: /部署一覧/ }).click()
+    })
+    cy.findByText(/部署名/).should('be.visible')
+
+    // Navigate to the user list page
+    cy.get('button[data-cy="user-menu-button"]').click()
+    cy.findByRole('menu').within(() => {
+      cy.findByRole('menuitem', { name: /ユーザー一覧/ }).click()
+    })
+    cy.findByRole('table').should('be.visible')
+
+    // Navigate to the user page
+    cy.get('button[data-cy="user-menu-button"]').click()
+    cy.findByRole('menu').within(() => {
+      cy.findByRole('menuitem', { name: /ユーザーページ/ }).click()
+    })
+    cy.findByTextElementThatActsAsLabel('姓').should('be.visible')
+
+    // Navigate to the tag management page
+    cy.get('button[data-cy="user-menu-button"]').click()
+    cy.findByRole('menu').within(() => {
+      cy.findByRole('menuitem', { name: /タグ一覧/ }).click()
+    })
+    cy.findByRole('columnheader', { name: /タグ名/ }).should('be.visible')
+  })
+
+  it('handles single SDS upload', () => {
+    cy.login()
+    cy.setBackendMocks({
+      // Activate the google cloud storage mock
+      'app.crud.crud_storage.put_signed_url':
+        'http://localhost:8000/mock-gcs-url',
+      // Mock the slack notification request
+      'requests.post': { status: 'success' },
+    })
+
+    // Intercept the mocked gcs upload request and return a successful response
+    cy.intercept('PUT', 'http://localhost:8000/mock-gcs-url', {
+      statusCode: 200,
+      body: {
+        message: 'File uploaded successfully',
+      },
+    }).as('uploadRequest')
+
+    cy.visit('/#/dashboard/sds/upload')
+
+    // Basic verification for SDS upload UI
+    cy.findByTextContent(/PDFをアップロード/).should('be.visible')
+    cy.findByTextContent(/ファイルを選択してアップロード/).should('be.visible')
+    // Check if a file upload dialog is opened
+    cy.get('input[type="file"]').should('exist')
+    cy.get('input[type="file"]').selectFile(
+      'cypress/fixtures/files/ethanol.pdf',
+      { force: true }
+    )
+    // Check if the file is uploaded successfully
+    cy.findByTextContent(/ethanol.pdf/).should('be.visible')
+    cy.findByTextContent(
+      /下記ファイルをアップロードしてよろしいですか？/
+    ).should('be.visible')
+    cy.findByRole('button', { name: /登録/ }).click()
+
+    // Wait for the upload request to complete
+    cy.wait('@uploadRequest')
+  })
+
+  it('handles basic checklist page functionality', () => {
+    cy.login()
+    cy.visit('/#/dashboard/dynamic/list')
+
+    // Verify key elements on Dynamic List page
+    cy.findByTextContent(/リスト作成/).should('be.visible')
+    cy.findByTextContent(/フィルター/).should('be.visible')
+    cy.findByTextContent(/リストチェック完了/).should('be.visible')
+
+    // Verify the filter pane
+    cy.findByRole('button', { name: /フィルター/ }).click()
+    cy.get('div[data-cy="filter-pane"]')
+      .should('be.visible')
+      .within(() => {
+        const labels = [
+          'リスト名',
+          '概要',
+          '最終更新日',
+          '作成日',
+          'ステータス',
+          '作成者',
+        ]
+
+        labels.forEach((label) => {
+          cy.findByTextElementThatActsAsLabel(label)
+            .first()
+            .scrollIntoView()
+            .should('be.visible')
+        })
+      })
+  })
+
+  it('handles basic SDS list functionality', () => {
+    // Set up SDS list request interception, so we can wait for it
+    cy.intercept(
+      'GET',
+      new RegExp('http://localhost:8000/api/v1/companies/.*/sdses')
+    ).as('sdsListRequest')
+
+    cy.login()
+    cy.visit('/#/dashboard/sds/index')
+
+    // Verify key elements on SDS List page
+    cy.findByTextContent(/SDS一覧/).should('be.visible')
+    cy.findByRole('button', { name: /フィルター/ }).should('be.visible')
+    cy.findByRole('button', { name: /エクスポート/ }).should('be.visible')
+    cy.findByRole('button', { name: /検索する/ }).should('be.visible')
+    cy.findByLabelText(/検索できます/).should('be.exist')
+
+    cy.findByRole('button', { name: /フィルター/ }).click()
+    cy.get('div[data-cy="filter-pane"]')
+      .should('be.visible')
+      .within(() => {
+        const labels = [
+          'SDS名',
+          '製品名',
+          '製品コード',
+          '製造者',
+          'SDS改訂日',
+          'PDFアップロード日',
+          '分析ステータス',
+          'アップロードユーザー',
+          'タグ',
+          '部署',
+        ]
+
+        labels.forEach((label) => {
+          cy.findByTextContent(label)
+            .should('be.visible')
+            .next()
+            .find('input')
+            .should('be.visible')
+        })
+      })
+
+    cy.findByRole('table').should('be.visible')
+    cy.findAllByRole('row')
+      .first()
+      .scrollIntoView()
+      .within(() => {
+        cy.findByRole('columnheader', { name: /SDS名/ }).should('be.visible')
+        cy.findByRole('columnheader', { name: /製品名/ }).should('be.visible')
+        cy.findByRole('columnheader', { name: /製造者/ }).should('be.visible')
+        cy.findByRole('columnheader', { name: '分析ステータス' }).should(
+          'be.visible'
+        )
+        cy.findByRole('columnheader', { name: /SDS改訂日/ }).should('exist')
+        cy.findByRole('columnheader', { name: /サプライヤーへの確認日/ }).should('exist')
+        cy.findByRole('columnheader', { name: /改訂ステータス/ }).should('exist')
+        cy.findByRole('columnheader', { name: /PDFアップロード日/ }).should(
+          'exist'
+        )
+        cy.findByRole('columnheader', { name: /担当部署/ }).should('exist')
+        cy.findByRole('columnheader', { name: /タグ/ }).should('exist')
+      })
+
+    cy.wait('@sdsListRequest')
+
+    cy.findAllByRole('row').should('have.length.greaterThan', 1)
+    cy.findAllByRole('row')
+      .eq(2) // Assuming the first row is the header
+      .within(() => {
+        cy.findByRole('cell', { name: /W01W0119-0265JGHEJP\.pdf/ }).should(
+          'be.visible'
+        ) // File name
+        cy.findByRole('cell', { name: /しゅう酸ナトリウム/ }).should(
+          'be.visible'
+        ) // Product name
+        cy.findByRole('cell', { name: /富士フイルム和光純薬株式会社/ }).should(
+          'be.visible'
+        ) // Manufacturer
+        cy.findByRole('cell', { name: /分析前/ }).should('exist') // Status
+        cy.findByRole('cell', { name: /2020年06月11日/ }).should('exist') // SDS revision date
+        cy.findByRole('cell', { name: /2024年10月29日/ }).should('exist') // PDF upload date
+        cy.findByTextContent(/ユーザー  クライアント/).should('exist') // Uploader
+        cy.findByRole('cell', { name: /第1営業部/ }).should('exist') // Department
+        cy.findByRole('cell', { name: /初期データ/ }).should('exist') // Tag
+      })
+
+    // There should be 37 rows in the table +1 header row
+    cy.findAllByRole('row').should('have.length', 38)
+  })
+
+  it('allows SDS list export', () => {
+    cy.login()
+    cy.visit('/#/dashboard/sds/index')
+
+    // Intercept the export request so we can wait for it
+    cy.intercept(
+      'GET',
+      new RegExp('http://localhost:8000/api/v1/companies/.*/sdses/export')
+    ).as('exportRequest')
+
+    cy.findByRole('button', { name: /エクスポート/ }).click()
+
+    cy.findByText(/分析済みのデータをエクスポートしますか？/).should(
+      'be.visible'
+    )
+    cy.findByText('エクスポート対象')
+      .should('be.visible')
+      .next()
+      .findAllByRole('radio')
+      .should('have.length', 2)
+    cy.findByText('エクスポート種別')
+      .should('be.visible')
+      .next()
+      .findAllByRole('radio')
+      .should('have.length', 2)
+    cy.findByText('ファイル形式')
+      .scrollIntoView()
+      .should('be.visible')
+      .next()
+      .findAllByRole('radio')
+      .should('have.length', 3)
+      .first()
+      .scrollIntoView()
+      .click({ force: true })
+
+    cy.findByRole('button', { name: /エクスポートを実行/ })
+      .should('be.visible')
+      .click()
+
+    cy.wait('@exportRequest')
+
+    cy.findByText(/エクスポートを受け付けました/).should('be.visible')
+  })
+
+  it('correctly displays the single SDS drawer', () => {
+    // Intercept the PDF request since it requires google cloud storage
+    cy.readFile('cypress/fixtures/files/ethanol.pdf', 'base64').then((pdf) => {
+      cy.intercept(
+        'GET',
+        'http://localhost:8000/api/v1/companies/*/sds/*/pdf',
+        {
+          body: {
+            data: pdf,
+          },
+        }
+      ).as('pdfRequest')
+    })
+
+    cy.login()
+    cy.visit('/#/dashboard/sds/index')
+
+    // Click the first item and verify the drawer content
+    cy.findByTextContent(/07033250\.pdf/).click()
+    cy.frameLoaded('#webviewer-1')
+    cy.findByRole('button', { name: '編集' })
+      .parents('aside')
+      .should('be.visible')
+      .as('drawer')
+    cy.get('@drawer').within(() => {
+      cy.fixture('sds_text_data.json').then((sds) => {
+        sds.forEach((text) => {
+          cy.findAllByText(text, { timeout: 20000 }).should('exist')
+        })
+      })
+      cy.findByRole('tab', { name: 'チェック項目' }).click()
+      cy.findByText('バージョン情報').should('be.visible')
+      cy.findByText('チェックリスト').should('be.exist')
+    })
+  })
+
+  it('handles basic checklist page functionality', () => {
+    cy.login()
+    cy.visit('/#/dashboard/dynamic/list')
+
+    cy.findByText(/安衛法 \| 労安法の規制対象物質を含む可能性のあるSDS/).click()
+    cy.findByText(/労働安全衛生法/).should('be.visible')
+    cy.findByText(/NITE-CHRIP/).should('be.visible')
+    cy.findByText(/0件?\/37件?/).should('be.visible') // Set to /0件/37件/ when i18n is merged.
+    cy.findAllByRole('row').should('have.length', 6) // 5 rows + 1 header
+  })
+
+  it('displays the company info correctly', () => {
+    cy.login()
+    cy.visit('/#/dashboard/company')
+
+    // Verify the company info page
+    cy.findByTextElementThatActsAsLabel('企業名')
+      .should('be.visible')
+      .and('have.value', '株式会社テスト')
+      .type('{selectall}株式会社テスト2')
+    cy.findByTextElementThatActsAsLabel('連絡先')
+      .should('be.visible')
+      .and('have.value', '03-1111-1111')
+      .type('{selectall}03-2222-2222')
+    cy.findByTextElementThatActsAsLabel('契約日')
+      .should('be.visible')
+      .and('have.attr', 'disabled')
+    cy.findByTextElementThatActsAsLabel('契約更新日')
+      .should('be.visible')
+      .and('have.attr', 'disabled')
+
+    cy.findByRole('button', { name: '更新する' }).click()
+    cy.findByText(/企業情報の更新が完了しました/).should('be.visible')
+
+    // Verify the updated company info
+    cy.reload()
+
+    cy.findByTextElementThatActsAsLabel('企業名')
+      .should('be.visible')
+      .and('have.value', '株式会社テスト2')
+    cy.findByTextElementThatActsAsLabel('連絡先')
+      .should('be.visible')
+      .and('have.value', '03-2222-2222')
+  })
+
+  it('handles basic IP whitelisting functionality', () => {
+    cy.login()
+    cy.visit('/#/dashboard/company/whitelist_ips')
+
+    // Verify the whitelist IPs Page
+    cy.findByText(/ホワイトリストIPアドレスを追加する/).should('be.visible')
+    cy.findByRole('button', {
+      name: /ホワイトリストIPアドレスを追加する/,
+    }).click()
+    let ip = ''
+    cy.findByRole('dialog')
+      .should('be.visible')
+      .within(() => {
+        cy.findByText(/ホワイトリストIPアドレスを追加/).should('be.visible')
+        // Extract the IP that is displayed in the dialog
+        cy.findByText(/現在のIPアドレス: \d+\.\d+\.\d+\.\d+/)
+          .invoke('text')
+          .as('ip')
+        // Extract the IP
+        cy.get('@ip').then((text) => {
+          ip = text.split(': ')[1].trim()
+          cy.findByLabelText(/IPアドレス/).type(ip)
+          cy.findByLabelText(/名前\(管理用\)/).type('Test IP')
+          cy.findByRole('button', { name: /作成する/ }).click()
+        })
+      })
+    cy.findByText(/IPアドレスを追加しました/).should('be.visible')
+    cy.findByText('Test IP').should('be.visible')
+    cy.findAllByRole('row').should('have.length', 2) // 1 row + 1 header
+  })
+
+  it('handles basic department management functionality', () => {
+    cy.login()
+    cy.visit('/#/dashboard/company/departments')
+
+    // Verify the department management page
+    cy.findByText(/第0営業部/).should('be.visible')
+    cy.findAllByRole('row').should('have.length', 6) // 5 row + 1 header
+    cy.findByRole('button', { name: /部署を作成する/ }).click()
+    cy.findByRole('dialog')
+      .should('be.visible')
+      .within(() => {
+        cy.findByText('部署を作成').should('be.visible')
+        cy.findByTextElementThatActsAsLabel('部署名').type('Test Department')
+        cy.findByRole('button', { name: /作成する/ }).click()
+      })
+    cy.findByText(/部署を作成しました/).should('be.visible')
+    cy.findAllByRole('row').should('have.length', 7) // 6 row + 1 header
+    cy.findByText('Test Department')
+      .should('be.visible')
+      .parents('tr')
+      .within(() => {
+        cy.findAllByRole('button').last().click()
+      })
+    cy.findByRole('button', { name: /削除する/ }).click()
+    cy.findAllByRole('row').should('have.length', 6) // 5 row + 1 header
+  })
+
+  it('handles basic own user settings', () => {
+    cy.login()
+    cy.visit('/#/dashboard/user')
+
+    // Verify the user page
+    cy.findByTextElementThatActsAsLabel('姓')
+      .should('be.visible')
+      .and('have.value', 'ユーザー')
+
+    cy.findByTextElementThatActsAsLabel('名')
+      .should('be.visible')
+      .and('have.value', 'クライアント')
+
+    cy.findByTextElementThatActsAsLabel('メールアドレス')
+      .should('be.visible')
+      .and('have.value', 'test+client@example.com')
+      .type('{selectall}test2@example.com')
+
+    cy.findByText('部署')
+      .next()
+      .within(() => {
+        cy.findByTextContent(/第0営業部/).should('be.visible')
+      })
+
+    cy.findByTextElementThatActsAsLabel('役職')
+      .should('be.visible')
+      .and('have.value', 'エンジニア')
+
+    cy.findByTextElementThatActsAsLabel('電話番号')
+      .should('be.visible')
+      .and('have.value', '03-1234-5678')
+      .type(' {backspace}') // This really shouldn't be necessary but needs to be fixed in the frontend later
+
+    cy.findByTextElementThatActsAsLabel('分析結果メールの配信希望')
+      .as('emailCheckbox')
+      .getLabel()
+      .should('be.visible')
+      .and('have.text', '配信しない')
+
+    cy.findByTextElementThatActsAsLabel('権限')
+      .should('be.visible')
+      .and('have.value', '管理者')
+
+    // Verify the update button
+    cy.findByRole('button', { name: '更新する' }).should('be.visible').click()
+
+    // Verify the success message
+    cy.findByText(/ユーザー情報を更新しました/).should('be.visible')
+
+    // Verify the updated user info
+    cy.reload()
+
+    cy.findByTextElementThatActsAsLabel('メールアドレス').should(
+      'have.value',
+      'test2@example.com'
+    )
+  })
+
+  it('handles basic tag management', () => {
+    cy.login()
+    cy.visit('/#/dashboard/company/tags')
+
+    // Verify the tag management page
+    cy.findByText(/初期データ/).should('be.visible')
+    cy.findAllByRole('row').should('have.length', 7) // 6 row + 1 header
+    cy.findByRole('button', { name: /タグを追加する/ }).click()
+    cy.findByRole('dialog')
+      .should('be.visible')
+      .within(() => {
+        cy.findByText('タグ名の追加').should('be.visible')
+        cy.findByTextElementThatActsAsLabel('タグ名').type('Test Tag')
+        cy.findByRole('button', { name: /作成する/ }).click()
+      })
+    cy.findByText(/タグが追加されました/).should('be.visible')
+    cy.findAllByRole('row').should('have.length', 8) // 7 row + 1 header
+    cy.findByText('Test Tag')
+      .should('be.visible')
+      .parents('tr')
+      .within(() => {
+        cy.findAllByRole('button').last().click()
+      })
+    cy.findByRole('button', { name: /削除する/ }).click()
+    cy.findAllByRole('row').should('have.length', 7) // 6 row + 1 header
+  })
+})
