@@ -7,6 +7,7 @@ class SdsProductCodeBase(BaseModel):
 
 class SdsProductCodeCreate(SdsProductCodeBase):
     uuid: str
+    sds_id: str
     product_code: str
 
 class SdsProductCodeUpdate(SdsProductCodeBase):

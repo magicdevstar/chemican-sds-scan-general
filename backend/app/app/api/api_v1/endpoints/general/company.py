@@ -2714,8 +2714,22 @@ async def download_company_sdses_csv(
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
 ) -> Any:
     try:
-        sdses = crud.sds.get_sdses(db, company_id=company_id)
-        sdses = crud.sds.get_sdses_by_uuid(db, uuid_list=sds_uuid_list)
+        if sds_uuid_list and not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(
+                db=db,
+                uuid_list=sds_uuid_list,
+                with_departments=True,
+                with_tags=True,
+            )
+        elif is_whole_sdses:
+            status_id_list = [StatusId.SECOND_CHECK_DONE]
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                is_order_by_desc=True,
+                limit=None,
+            )
         db.refresh(current_user)
         user_permissions = [p.id for p in current_user.role.permissions]
 
@@ -2744,7 +2758,8 @@ async def download_company_sdses_csv(
         raise e
     except Exception as e:
         db.rollback()
-        cloud_logger.log_exception(e)
+        raise e
+        # cloud_logger.log_exception(e)
         raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
 
 # Create CSV file for Download
@@ -2796,16 +2811,21 @@ async def batch_patch_sdses_csv(
 
         if not isApproved:
             return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
-        
-        background_tasks.add_task(
-            process_background_updates,
-            db=db,
+        process_background_updates(db=db,
             company_id=company_id,
             current_user=current_user,
             user_permissions=user_permissions,
             parsed_data=parsed_data,
-            sdses=sdses
-        )
+            sdses=sdses)
+        # background_tasks.add_task(
+        #     process_background_updates,
+        #     db=db,
+        #     company_id=company_id,
+        #     current_user=current_user,
+        #     user_permissions=user_permissions,
+        #     parsed_data=parsed_data,
+        #     sdses=sdses
+        # )
         return JSONResponse(content="success")
 
     except HTTPException as e:
@@ -2827,6 +2847,12 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
 
     departments: List[Department] = []
     tags: List[Tag] = []
+
+    if not risk_assess_date or risk_assess_date.strip() == "":
+        risk_assess_date = None
+
+    if not supplier_confirmation_date or supplier_confirmation_date.strip() == "":
+        supplier_confirmation_date = None
 
     for m_dept in department_names:
         department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
@@ -2864,13 +2890,16 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
 
     # 紐づく製品コードを更新
     for product_code in product_codes:
-        if product_code and not crud.sds_product_code.get_by_content(db, sds_id=uuid, content=product_code):
+        if product_code:
             obj_in = SdsProductCodeCreate(
                 uuid=str(uuid_lib.uuid4()),
                 sds_id=uuid,
                 product_code=product_code,
             )
-            crud.sds_product_code.create_sds_product_code(db=db, obj_in=obj_in)
+            try:
+                crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
+            except Exception as e:
+                raise e
 
 # Check the departments
 def validate_departments(db: Session, department_names: List[str], company_id: str) -> bool:
@@ -2984,41 +3013,23 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
     email_content = f"""
         **{current_user.first_name}様** <br/>
-
         お世話になります。ケミカンです。<br/>
-
         CSVファイルでのSDS一括編集が完了いたしました。<br/>
-
         編集に成功したSDSの件数: {success_num}件 <br/>
-
         編集に失敗したSDSの件数: {failed_num}件 <br/>
-
         SDS一覧から結果のご確認ができるようになっております。<br/>
-
         ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
-
         送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
-
         あらかじめご了承ください。<br/>
-
         ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
-
         =================================== <br/>
-
         株式会社ケミカン <br/>
-
         〒104-0045 <br/>
-
         東京都中央区築地 3-7-1 <br/>
-
         会社ウェブサイト： https://chemican.net/ <br/>
-
         ケミカンウェブサイト： https://sdsocr.com/ <br/>
-
         お問い合わせ： <br/>
-
         https://chemican.com/ja/contact <br/>
-
         ===================================
         >
     """
