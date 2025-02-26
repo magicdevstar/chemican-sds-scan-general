@@ -99,6 +99,14 @@ export default new Router({
         {
           path: 'login',
           name: 'login',
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const isLoggedIn = await isLogin();
+            if (isLoggedIn) {
+              return next({ name: 'sdsUpload' });
+            } else {
+              next();
+            }
+          },
           // route level code-splitting
           // this generates a separate chunk (about.[hash].js) for this route
           // which is lazy-loaded when the route is visited.
@@ -144,6 +152,14 @@ export default new Router({
         {
           path: 'signup',
           name: 'signUp',
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const isLoggedIn = await isLogin();
+            if (isLoggedIn) {
+              return next({ name: 'sdsUpload' });
+            } else {
+              next();
+            }
+          },
           component: () =>
             import(
               /* webpackChunkName: "login" */ './views/pages/signUp/SignUpPage.vue'

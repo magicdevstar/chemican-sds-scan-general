@@ -79,6 +79,7 @@ jobs:
               issue_number: number,
               body: `🚨 @${prAuthor} This branch is not up to date with main. Please rebase (preferred!) or merge the latest changes before merging this PR.`
             });
+
       - name: Fail the workflow if PR is out-of-date
         if: env.status == 'fail'
         run: exit 1
