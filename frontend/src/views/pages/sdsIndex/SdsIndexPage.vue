@@ -998,11 +998,11 @@ export default defineComponent({
 
       csvDatas.forEach(({ '担当部署': department, 'タグ': tag }, index) => {
         if (department === '' || department === null) {
-          validationMsg.isError = true;
+          validationMsg.isError = false;
           validationMsg.errorMessages.push(`Row ${index + 1}: 担当部署 (department) is required.`);
         }
         if (tag === '' || tag === null) {
-          validationMsg.isError = true;
+          validationMsg.isError = false;
           validationMsg.errorMessages.push(`Row ${index + 1}: タグ (tag) is required.`);
         }
       });
