@@ -2983,41 +2983,41 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
     email_content = f"""
-        **{current_user.first_name}様**
+        **{current_user.first_name}様** <br/>
 
-        お世話になります。ケミカンです。
+        お世話になります。ケミカンです。<br/>
 
-        CSVファイルでのSDS一括編集が完了いたしました。
+        CSVファイルでのSDS一括編集が完了いたしました。<br/>
 
-        編集に成功したSDSの件数: {success_num}件
+        編集に成功したSDSの件数: {success_num}件 <br/>
 
-        編集に失敗したSDSの件数: {failed_num}件
+        編集に失敗したSDSの件数: {failed_num}件 <br/>
 
-        SDS一覧から結果のご確認ができるようになっております。
+        SDS一覧から結果のご確認ができるようになっております。<br/>
 
-        ※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+        ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
 
-        送信専用アドレスのため、ご返信いただいてもお返事ができません。
+        送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
 
-        あらかじめご了承ください。
+        あらかじめご了承ください。<br/>
 
-        ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
+        ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
 
-        ===================================
+        =================================== <br/>
 
-        株式会社ケミカン
+        株式会社ケミカン <br/>
 
-        〒104-0045
+        〒104-0045 <br/>
 
-        東京都中央区築地 3-7-1
+        東京都中央区築地 3-7-1 <br/>
 
-        会社ウェブサイト： https://chemican.net/
+        会社ウェブサイト： https://chemican.net/ <br/>
 
-        ケミカンウェブサイト： https://sdsocr.com/
+        ケミカンウェブサイト： https://sdsocr.com/ <br/>
 
-        お問い合わせ：
+        お問い合わせ： <br/>
 
-        https://chemican.com/ja/contact
+        https://chemican.com/ja/contact <br/>
 
         ===================================
         >
