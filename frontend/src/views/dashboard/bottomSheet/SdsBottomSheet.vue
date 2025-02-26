@@ -90,11 +90,11 @@
       @update="updateSelectedSdses"
     />
     <SdsBulkOperationsDialog
+      v-if="isDisableSdsBulkCsvDialog"
       v-model="isCsvUploadDownloadDialogVisible"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
     />
-    <CsvValidationDialog v-model="isCsvValidationDialogVisible" />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
@@ -111,7 +111,6 @@ import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company'
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
-import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 // import sharedMessages from '@/lib/shared-messages';
@@ -165,6 +164,11 @@ const props = defineProps({
     default: false,
     required: false,
   },
+  isDisableSdsBulkCsvDialog: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
   toggleWholeSelectedSdses: {
     type: Function as PropType<(check: boolean) => void>,
     required: false,
@@ -185,14 +189,10 @@ const emits = defineEmits<{
     form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
   ): void;
   (e: 'downloadCSV'): void;
-  (e: 'uploadCSV', file: File): void;
+  (e: 'uploadCSV', file: File, hideModal: boolean): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
-// const download = (): void => {
-//   emits('download');
-// };
 
 const deleteSelectedSdses = (): void => {
   emits('delete');
@@ -202,8 +202,8 @@ const downloadSelectedSdsesCSV = (): void => {
   emits('downloadCSV');
 };
 
-const uploadSelectedSdsesCSV = (file: File): void => {
-  emits('uploadCSV', file);
+const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
+  emits('uploadCSV', file, hideParentModal);
 };
 
 const toggleVisible = () => {
@@ -219,7 +219,6 @@ const updateSelectedSdses = (
 const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
 const isCsvUploadDownloadDialogVisible = ref(false);
-const isCsvValidationDialogVisible = ref(false);
 const isVisible = ref(false);
 
 watch(

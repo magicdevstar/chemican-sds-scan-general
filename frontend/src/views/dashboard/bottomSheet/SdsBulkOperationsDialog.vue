@@ -32,9 +32,8 @@
                 @change="handleFileUpload"
               />
               <div class="text-center my-10">
-                <v-btn text data-cy="add-file-button" 
-                  style="border: 1px rgb(238, 238, 238) solid;
-                  background-color: rgb(238, 238, 238);"
+                <v-btn outlined data-cy="add-file-button" 
+                  style="background-color: rgb(238, 238, 238);"
                 >
                   ファイルを追加
                 </v-btn>
@@ -57,7 +56,7 @@
           <v-btn color="cancel" text @click="handleCancelClick" data-cy="cancel-button">
             キャンセル
           </v-btn>
-          <v-btn color="primary" text @click="handleExecuteClick" data-cy="execute-button">
+          <v-btn color="primary" text @click="handleExecuteClick" data-cy="execute-button" :disabled="!disableExecutButton">
             実行する
           </v-btn>
         </v-card-actions>
@@ -79,7 +78,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'downloadCSV'): void;
-  (e: 'uploadCSV', file: File): void;
+  (e: 'uploadCSV', file: File, hideParentModal: boolean): void;
 }>();
 
 const model = computed({
@@ -87,14 +86,12 @@ const model = computed({
   set: (value) => emit('input', value),
 });
 
+const disableExecutButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const csvFile = ref<File | null>(null);
 
 const closeDialog = () => {
   model.value = false;
-};
-
-const handleExecuteClick = () => {
-  closeDialog();
 };
 
 const handleCancelClick = () => {
@@ -105,29 +102,40 @@ const handleDownloadClick = () => {
   emit('downloadCSV');
 };
 
+const handleExecuteClick = () => {
+  if (csvFile.value) {
+    emit('uploadCSV', csvFile.value, true);
+  } else {
+    commitAddNotification(store, {
+      messageKey: 'No file selected!',
+      color: 'error',
+    });
+  }
+}
+
 const triggerFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.click();
   } else {
-    console.error('File input is not available');
+    commitAddNotification(store, {
+      messageKey: 'CSVファイル以外アップロード不可にする。',
+      color: 'error',
+    });
   }
 };
 
-const handleFileUpload = (e: Event) => {
-  let file: File | null = null;
-  
-  // Handle DragEvent
+const handleFileUpload = (e:  Event | DragEvent) => {
+  const target = e.target as HTMLInputElement;
   if (e instanceof DragEvent && e.dataTransfer?.files.length) {
-    file = e.dataTransfer.files[0];
+    csvFile.value = e.dataTransfer.files[0];
   }
-  // Handle Input event for file input
-  else if (e.target && (e.target as HTMLInputElement).files?.length) {
-    file = (e.target as HTMLInputElement).files[0];
+  else if (target.files && target.files.length > 0) {
+    csvFile.value = target.files[0];
   }
 
   // Check if file exists and validate file type
-  if (file) {
-    if (!file.name.toLowerCase().endsWith('.csv')) {
+  if (csvFile.value) {
+    if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
       commitAddNotification(store, {
         messageKey: 'CSVファイル以外アップロード不可にする。',
         color: 'error',
@@ -139,7 +147,8 @@ const handleFileUpload = (e: Event) => {
       }
       return;
     }
-    emit('uploadCSV', file);
+    disableExecutButton.value = true;
+    emit('uploadCSV', csvFile.value, true);
   }
 };
 </script>

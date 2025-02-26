@@ -106,6 +106,7 @@
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
         :total="total"
+        :isDisableSdsBulkCsvDialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
@@ -270,10 +271,6 @@ interface ValidationResult {
   errorMessages: Array<string>
 }
 
-interface ParsedCSVData {
-  [key: string]: string;
-}
-
 export default defineComponent({
   components: {
     SdsBottomSheet,
@@ -290,7 +287,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        $t(sharedMessages.confirmLeave)
+        $t(sharedMessages?.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -331,6 +328,8 @@ export default defineComponent({
     const departmentChangedNumber = ref<number>(0);
     const tagChangedNumber = ref<number>(0);
     const productCodeChangedNumber = ref<number>(0);
+
+    const isDisableSdsBulkCsvDialog = ref<boolean>(true);
 
     const {
       sds,
@@ -900,9 +899,11 @@ export default defineComponent({
     };
 
     const doUploadSelectedSdsesCSV = async (
-      isApproved: boolean
+      isApproved: boolean,
+      hideParentModal: boolean
     ): Promise<void> => {
       isLoading.value = true;
+      isDisableSdsBulkCsvDialog.value = hideParentModal
       try {
         const response = await uploadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,
@@ -924,7 +925,7 @@ export default defineComponent({
         if (isApproved) {
           if (response && response.data) {
             commitAddNotification(store, {
-              content: '選択したSDSを更新しました。',
+              messageKey: '選択したSDSを更新しました。',
               color: 'success',
             });
             isVisibleCsvBulkUpdateProcessingDialog.value = true;
@@ -955,7 +956,7 @@ export default defineComponent({
       }
     };
 
-    const handleFileUpload = async (file: File): Promise<void> => {
+    const handleFileUpload = async (file: File, hideParentModal: boolean): Promise<void> => {
       const parsedData = await readCSVFile(file);
       const isValidateMsg = csvFileValidate(parsedData);
       if(isValidateMsg.isError) {
@@ -964,9 +965,9 @@ export default defineComponent({
           messageKey: errorMessage,
           color: 'error',
         });
-      } else {
+      } else {;
         parsedCSVData.value = JSON.stringify(parsedData);
-        await doUploadSelectedSdsesCSV(false);
+        await doUploadSelectedSdsesCSV(false, hideParentModal);
       }
     };
 
@@ -1180,6 +1181,7 @@ export default defineComponent({
       departmentChangedNumber,
       tagChangedNumber,
       productCodeChangedNumber,
+      isDisableSdsBulkCsvDialog,
       productFormItems,
       materialFormItems,
       casFormItems,

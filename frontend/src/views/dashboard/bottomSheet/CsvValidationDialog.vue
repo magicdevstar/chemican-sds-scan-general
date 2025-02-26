@@ -142,7 +142,7 @@ const props = defineProps({
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
-  (e: 'uploadCSV', value: boolean): void;
+  (e: 'uploadCSV', value: boolean, hideParentModal: boolean): void;
 }>();
 
 const model = computed({
@@ -165,7 +165,7 @@ const confirmCancel = () => {
 };
 
 const handleExecuteClick = () => {
-  emit('uploadCSV', true);
+  emit('uploadCSV', true, false);
   model.value = false;
 };
 </script>
