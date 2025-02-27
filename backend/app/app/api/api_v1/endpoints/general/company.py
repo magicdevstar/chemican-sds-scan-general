@@ -2734,6 +2734,9 @@ async def download_company_sdses_csv(
     is_latest_only: bool = Query(default=False),
 ) -> Any:
     try:
+        if current_user.role_id not in {RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
+            return JSONResponse(status_code=403, content="Forbidden")
+
         if not status_id_list:
             status_id_list = StatusId.to_list()
 
@@ -2851,15 +2854,17 @@ async def batch_patch_sdses_csv(
         if not isApproved:
             return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
 
-        background_tasks.add_task(
-            process_background_updates,
-            db=db,
-            company_id=company_id,
-            current_user=current_user,
-            user_permissions=user_permissions,
-            parsed_data=parsed_data,
-            sdses=sdses
-        )
+        # background_tasks.add_task(
+        #     process_background_updates,
+        #     db=db,
+        #     company_id=company_id,
+        #     current_user=current_user,
+        #     user_permissions=user_permissions,
+        #     parsed_data=parsed_data,
+        #     sdses=sdses
+        # )
+
+        process_background_updates(db=db, company_id=company_id, current_user=current_user, user_permissions=user_permissions, parsed_data=parsed_data, sdses=sdses)
         
         return JSONResponse(content="success")
 
@@ -2873,7 +2878,7 @@ async def batch_patch_sdses_csv(
 # Update SDS Datas With Uploaded CSV data
 def process_sds_updates(db: Session, update_data: dict, company_id: str):
     uuid = update_data['ファイルの固有ID']
-    name = update_data['PDFのファイル名']
+    pdf_name = update_data['PDFのファイル名']
     risk_assess_date = update_data['リスクアセスメント実施日']
     supplier_confirmation_date = update_data['サプライヤーへの確認日']
     department_names = update_data['担当部署'].split(',')
@@ -2883,52 +2888,54 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     departments: List[Department] = []
     tags: List[Tag] = []
 
-    for m_dept in department_names:
-        department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
-        departments.append(department)
-
-    for m_tag in tag_names:
-        tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
-        tags.append(tag)
-
-    obj_in = SdsUpdateName(name=name)
-    crud.sds.update_sds_name(db=db, sds_id=uuid, obj_in=obj_in)
+    # Udate PDF Name
+    pdf_name_obj_in = SdsUpdateName(name=pdf_name)
+    crud.sds.update_sds_name(db=db, sds_id=uuid, obj_in=pdf_name_obj_in)
 
     # Update the risk_assess_date
     if risk_assess_date is not None:
-        obj_in = SdsUpdateAssessedDate(assessed_at=parse_date(risk_assess_date))
+        risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=parse_date(risk_assess_date))
     else:
-        obj_in = SdsUpdateAssessedDate(assessed_at=None)
-
-    crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=obj_in)
+        risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=None)
+    crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=risk_assess_date_obj_in)
 
     # Update the supplier confirmation date
     if supplier_confirmation_date is not None:
-        obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=parse_date(supplier_confirmation_date))
+        supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=parse_date(supplier_confirmation_date))
     else:
-        obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=None)
+        supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=None)
+    crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=supplier_confirmation_date_obj_in)
 
-    crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=obj_in)
+    # Update Department
+    for m_dept in department_names:
+        if m_dept:
+            department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
+            departments.append(department)
+        else:
+            crud.sds_department.delete_by_sds_id(db=db, sds_id=uuid)
 
-    # 紐づく部署を更新
     department_in_list = [SdsDepartmentCreate(
         sds_id=uuid,
         department_id=d.uuid,
     ) for d in departments]
     crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
 
-    # 紐づくタグを更新
-    if not tags or all(not t for t in tags):
-        crud.sdsTag.delete_tag_by_sid_and_com_id(db=db, company_id=company_id, sds_id=uuid)
-    else:
-        tag_obj_in = [SdsTagCreate(
+    # Update Tag
+    for m_tag in tag_names:
+        if m_tag:
+            tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
+            tags.append(tag)
+        else:
+            crud.sdsTag.delete_tag_by_sid_and_com_id(db=db, company_id=company_id, sds_id=uuid)
+
+    tag_obj_in = [SdsTagCreate(
             company_id=company_id,
             sds_id=uuid,
             tag_id=t.id,
         ) for t in tags]
-        crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
+    crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
 
-    # 紐づく製品コードを更新
+    # Update Productcode
     for product_code in product_codes:
         if product_code:
             obj_in = SdsProductCodeCreate(
@@ -2937,18 +2944,20 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
                 product_code=product_code,
             )
             crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
+        else:
+            crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
 
 # Check the departments
-def validate_departments(db: Session, department_names: List[str], company_id: str) -> bool:
+def validate_departments(db: Session, department_names: List[Optional[str]], company_id: str) -> bool:
     return all(
-        crud.department.get_by_name(db=db, name=name, company_id=company_id)
+        name is None or name == "" or crud.department.get_by_name(db=db, name=name, company_id=company_id)
         for name in department_names
     )
 
 # Checked the tags
 def validate_tags(db: Session, tag_names: List[str], company_id: str) -> bool:
     return all(
-        crud.tag.get_by_name(db=db, name=name, company_id=company_id)
+         name is None or name == "" or crud.tag.get_by_name(db=db, name=name, company_id=company_id)
         for name in tag_names if name
     )
 
@@ -2981,18 +2990,24 @@ def initialize_preview_response(total: int) -> dict:
         'error': {'msg': ''}
     }
 
-def collect_changes(response: dict, sds: Sds, item: dict):
+from datetime import datetime, date
+
+def collect_changes(response: dict, sds: Sds, item: dict):    
     fields = [
         ('PDFのファイル名', 'name_changed_number', sds.name),
-        ('リスクアセスメント実施日', 'risk_assess_date_changed_number', format_date(sds.assessed_at)),
-        ('サプライヤーへの確認日', 'supplier_confirmation_date_changed_number', format_date(sds.supplier_confirmed_at)),
+        ('リスクアセスメント実施日', 'risk_assess_date_changed_number', sds.assessed_at),
+        ('サプライヤーへの確認日', 'supplier_confirmation_date_changed_number', sds.supplier_confirmed_at),
         ('担当部署', 'department_changed_number', ",".join(d.name for d in sds.departments)),
         ('タグ', 'tag_changed_number', ",".join(t.name for t in sds.tags)),
         ('製品コード', 'product_code_changed_number', ",".join(pc.product_code for pc in sds.product_codes)),
     ]
     
     for field, key, current_value in fields:
-        if item[field] != current_value:
+        if field in ['リスクアセスメント実施日', 'サプライヤーへの確認日']:
+            parsed_item = parse_date(item[field])
+            if parsed_item != current_value:
+                response[key] += 1
+        elif item[field] != current_value:
             response[key] += 1
 
 def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_permissions: list, current_user: User):

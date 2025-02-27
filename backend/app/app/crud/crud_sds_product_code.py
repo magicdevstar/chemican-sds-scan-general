@@ -32,6 +32,13 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         db_create_obj = self.create_sds_product_code(db=db, obj_in=obj_in)
         db.commit()
         return db_create_obj
+    
+    def delete_by_sds_id(self, db: Session, sds_id: str) -> SdsProductCode:
+        sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).first()
+        if sds_product_code:
+            db.delete(sds_product_code)
+            db.commit()
+        return sds_product_code
 
     def delete(self, db: Session, uuid: str) -> SdsProductCode:
         sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.uuid == uuid).first()

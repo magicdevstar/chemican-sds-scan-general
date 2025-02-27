@@ -1482,7 +1482,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.assessed_at = obj_in.assessed_at
 
         db.flush()
-
+        
         return sds
 
     def update_sds_supplier_confirmed_date (

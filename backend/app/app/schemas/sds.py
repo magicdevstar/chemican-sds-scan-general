@@ -112,24 +112,18 @@ class SdsUpdate(SdsBase):
 # Properties to receive via API on update
 class SdsDelete(BaseSchema):
     deleted_at: Optional[datetime] = None
-    pass
-
 
 class SdsUpdateStatusId(BaseSchema):
     status_id: int
-    pass
 
 class SdsUpdateName(BaseSchema):
     name: str
-    pass
 
 class SdsUpdateAssessedDate(BaseSchema):
     assessed_at: Optional[date]
-    pass
 
 class SdsUpdateSupplierConfirmedDate(BaseSchema):
     supplier_confirmed_at: Optional[date]
-    pass
 
 class SdsFile(BaseSchema):
     sds_uuid: str
