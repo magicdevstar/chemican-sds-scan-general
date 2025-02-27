@@ -2854,18 +2854,16 @@ async def batch_patch_sdses_csv(
         if not isApproved:
             return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
 
-        # background_tasks.add_task(
-        #     process_background_updates,
-        #     db=db,
-        #     company_id=company_id,
-        #     current_user=current_user,
-        #     user_permissions=user_permissions,
-        #     parsed_data=parsed_data,
-        #     sdses=sdses
-        # )
+        background_tasks.add_task(
+            process_background_updates,
+            db=db,
+            company_id=company_id,
+            current_user=current_user,
+            user_permissions=user_permissions,
+            parsed_data=parsed_data,
+            sdses=sdses
+        )
 
-        process_background_updates(db=db, company_id=company_id, current_user=current_user, user_permissions=user_permissions, parsed_data=parsed_data, sdses=sdses)
-        
         return JSONResponse(content="success")
 
     except HTTPException as e:
