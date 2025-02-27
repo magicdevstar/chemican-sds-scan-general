@@ -412,6 +412,7 @@
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateModalCancelConfirm": "更新を続ける",
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateRun": "実行する",
   "views.dashboard.bottomSheet.SdsBottomSheet.allSDS": "全SDS",
+  "views.dashboard.bottomSheet.SdsBottomSheet.selectAllSdsInList": "一覧のSDS{total}件をすべて選択",
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkEditWithCsv": "CSVファイルでの一括編集",
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkOperations": "一括編集",
   "views.dashboard.bottomSheet.SdsBottomSheet.clearSelection": "選択をクリア",

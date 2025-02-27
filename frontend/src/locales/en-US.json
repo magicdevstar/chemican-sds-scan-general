@@ -412,6 +412,7 @@
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateModalCancelConfirm": "Keep updating",
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateRun": "Execute",
   "views.dashboard.bottomSheet.SdsBottomSheet.allSDS": "All SDS",
+  "views.dashboard.bottomSheet.SdsBottomSheet.selectAllSdsInList": "Select all {total} SDS in list",
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkEditWithCsv": "Bulk Edit With CSV",
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkOperations": "Bulk Edit",
   "views.dashboard.bottomSheet.SdsBottomSheet.clearSelection": "Clear Selection",
