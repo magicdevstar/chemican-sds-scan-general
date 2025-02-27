@@ -11,9 +11,7 @@ from app.utils.i18n_middleware import I18nMiddleware
 from app.utils.translator import Translator
 
 # Ensure API_SERVER_PATH_PREFIX starts with a slash
-api_prefix = settings.API_SERVER_PATH_PREFIX
-if not api_prefix.startswith('/'):
-    api_prefix = f"/{api_prefix}"
+api_prefix = '/api/v1'
 
 # Define API documentation URLs - ensure they start with /
 docs_url = f"{api_prefix}/docs"
