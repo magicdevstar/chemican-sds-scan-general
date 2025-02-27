@@ -34,6 +34,7 @@ from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
 from app.models.sds_department import SdsDepartment
 from app.models.sds_product import SdsProduct
+from app.models.sds_product_code import SdsProductCode
 from app.models.sds_section1 import (SdsSection1Importer,
                                      SdsSection1Manufacturer)
 from app.models.sds_section2 import SdsSection2, SdsSection2Hazard
@@ -3900,6 +3901,8 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(SdsTag).delete()
 
+    db.query(SdsProductCode).delete()
+
     db.query(Tag).delete()
 
     db.query(Sds).delete()
@@ -4004,6 +4007,8 @@ def teardown(db: Session, worker_id):
     db.query(SdsDepartment).delete()
 
     db.query(SdsTag).delete()
+
+    db.query(SdsProductCode).delete()
 
     db.query(Tag).delete()
 
