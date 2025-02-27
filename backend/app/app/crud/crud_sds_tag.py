@@ -9,6 +9,18 @@ from app.schemas.sds_tag import SdsTagCreate, SdsTagUpdate
 
 class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
 
+    def create(self, db: Session, *, obj_in: SdsTagCreate) -> SdsTag:
+        sds_tag = SdsTag(
+          company_id=obj_in.company_id,
+          sds_id=obj_in.sds_id,
+          tag_id=obj_in.tag_id,
+        )
+      
+        db.add(sds_tag)
+        db.flush()
+
+        return sds_tag
+
     def create_bulk(self, db: Session, *, list_obj_in: list[SdsTagCreate]) -> list[SdsTag]:
         list_obj_in = [
           SdsTag(
