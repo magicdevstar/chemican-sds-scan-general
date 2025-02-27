@@ -5,7 +5,7 @@
     @keydown.esc="closeDialog"
     @click:outside="closeDialog"
   >
-    <BaseFormCard :header="$t(m.csvOperationModalHeaderText)">
+    <BaseFormCard :header="$t(m.bulkEditWithCsv)">
       <template #content>
         <v-container>
           <v-row align="center" justify="center">
@@ -73,7 +73,7 @@ import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
 
 const m = defineMessages({
-  csvOperationModalHeaderText: 'CSVファイルでの一括編集',
+  bulkEditWithCsv: 'CSVファイルでの一括編集',
   uploadCsvFile: 'ファイルを追加',
   downloadCsvFile:'選択中のSDSから一括編集用のCSVファイルをダウンロードする',
   csvUploadCancel:'キャンセル',

@@ -429,7 +429,7 @@
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsInList": "All {total} SDS in the list have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsOnPage": "All {count} SDS on this page have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count} selected",
-  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvOperationModalHeaderText": "Bulk editing with CSV files",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.bulkEditWithCsv": "Bulk Edit With CSV",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvUploadCancel": "Cancel",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvUploadExecute": "Execute",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "Download a CSV file for bulk editing from the selected SDS",

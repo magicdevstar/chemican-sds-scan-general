@@ -429,7 +429,7 @@
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsInList": "SDS一覧内の{total}件のすべてが選択されています。",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsOnPage": "このページ内のSDS{count}件のすべてが選択されています。",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count}件選択中",
-  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvOperationModalHeaderText": "CSVファイルでの一括編集",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.bulkEditWithCsv": "CSVファイルでの一括編集",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvUploadCancel": "キャンセル",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvUploadExecute": "実行する",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "選択中のSDSから一括編集用のCSVファイルをダウンロードする",

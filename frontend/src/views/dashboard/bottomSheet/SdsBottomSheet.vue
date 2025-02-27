@@ -37,7 +37,6 @@
           >
             {{ $t(m.bulkEditWithCsv) }}
           </v-btn>
-          <!-- <v-btn elevation="0" class="ml-3">SDSダウンロード</v-btn> -->
         </div>
 
         <div class="sds-selected-bottom-sheet-message text-button">
