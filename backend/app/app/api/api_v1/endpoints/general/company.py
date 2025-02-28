@@ -2990,8 +2990,6 @@ def initialize_preview_response(total: int) -> dict:
         'error': {'msg': ''}
     }
 
-from datetime import datetime, date
-
 def collect_changes(response: dict, sds: Sds, item: dict):    
     fields = [
         ('PDFのファイル名', 'name_changed_number', sds.name),
