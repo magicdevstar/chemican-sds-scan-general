@@ -8,6 +8,8 @@ services:
     volumes:
       - ./frontend:/app       # 現在のディレクトリをコンテナの/appディレクトリにマウント
       - /app/node_modules # node_modulesをホスト側に保持しないようにする
+    env_file:
+      - ./frontend/.dev.shared.env
     stdin_open: true
     tty: true
 
@@ -23,7 +25,7 @@ services:
       default:
         ipv4_address: 172.29.1.6
     env_file:
-      - ./backend/app/.dev.env  # 環境変数ファイル
+      - ./backend/app/.dev.shared.env  # 環境変数ファイル
     ports:
       - "8000:8000"  # 必要なポートをマッピング
     extra_hosts:
@@ -37,15 +39,35 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: app_1
-    tmpfs:
-      - /var/lib/postgresql/data # Store database data in memo
     ports:
       - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # This service initializes the database and seeds it with test data
+  # It's only supposed to run once after the initial database build.
+  database_init:
+    build:
+      context: ./sds_scan_database
+      dockerfile: ./dev.Dockerfile
+    working_dir: /app
+    command: sh -c "poetry run alembic upgrade head && poetry run python app/db/init.py test@example.com Test1!Test1!"
+    volumes:
+      - ${BACKEND_CONTEXT:-.}/sds_scan_database:/app
+      - ./sds_scan_database:/app
+    environment:
+      SDS_SCAN_DB_DATABASE: app_1
+      SDS_SCAN_DB_USER_NAME: postgres
+      SDS_SCAN_DB_PASSWORD: postgres
+      SDS_SCAN_DB_HOST: general_database:5432
+    depends_on:
+      general_database:
+        condition: service_healthy
 
 # ローカルPCのDBに繋ぐためのネットワーク設定
 networks:
@@ -54,3 +76,6 @@ networks:
   ipam:
     config:
       - subnet: 172.29.1.0/24
+
+volumes:
+  postgres_data:

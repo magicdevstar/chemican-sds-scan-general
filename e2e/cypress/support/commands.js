@@ -88,7 +88,7 @@ Cypress.Commands.add('dropAndSeedDb', () => {
   // Including 3 retries as sometimes the restore command arbitrarily fails
   const retryCommand = `
     for i in {1..3}; do
-      yarn db:restore && break || sleep 3;
+      npm run db:restore && break || sleep 3;
     done
   `
 

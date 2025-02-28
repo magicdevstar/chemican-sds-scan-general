@@ -1,45 +1,28 @@
 # ケミカン
 
-## 開発環境
-
-20240501現在 役割ごとにリポジトリを分割して開発中
-
-|役割|URL|ホスティングマシン|
-|-|-|-|
-|管理画面用サーバー|https://github.com/GoodMoneyger/sds_scan_admin_server|Cloud Run|
-|管理画面用フロントエンド|https://github.com/GoodMoneyger/sds_scan_admin_frontend|Netlify|
-|顧客画面用サーバー|https://github.com/GoodMoneyger/sds_scan_general_server|Cloud Run|
-|顧客画面用フロントエンド|https://github.com/GoodMoneyger/sds_scan_general_frontend|Netlify|
-|データベース管理|https://github.com/GoodMoneyger/sds_scan_database|Cloud SQL|
-|エクスポート用サーバー|https://github.com/GoodMoneyger/sds_scan_export|Cloud Run|
-|SDSからデータを抽出するAIサーバー|https://github.com/GoodMoneyger/sds_scan_pdf_analysis|Cloud Run Jobs|
-|直近アップロードされたSDSをピックアップするサーバー|https://github.com/GoodMoneyger/sds_scan_pdf_analysis_handler|Cloud Run Jobs|
-|大量アップロードをするサーバー|https://github.com/GoodMoneyger/sds_scan_bulk_pdf_upload|Cloud Run|
-|LP|https://github.com/GoodMoneyger/chemican_lp|Netlify|
-
-
----
-
-## ドキュメント
-
-機能の一覧や進捗などは[Github](https://github.com/orgs/GoodMoneyger/projects)で管理
-
-
----
-
-## ディレクトリ構造
-
-| ディレクトリ | 備考                                           |
-| ------------ | ---------------------------------------------- |
-| /backend     | python: FastAPI を使ったサーバーのディレクトリ |
-| /frontend    | Vue.js を使ったフロントエンドのディレクトリ    |
-| /sds_scan_database    | データベースのリポジトリ(git submoduleの参照)。ファイル自体はgit管理しておらず、commit idの参照のみをgit管理している    |
+このリポジトリには、Chemican SDSスキャンアプリケーションのフロントエンド、バックエンド、およびE2Eテストのモノレポが含まれています。
 
 ---
 
 ## 開発手順
 
-### 環境構築(mac)
+### Docker Composeを使用
+
+#### 前提条件
+
+- DockerとDocker Compose
+- Cloud SDK の[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後は `gcloud`、`gsutil`、`bq` がコマンドライン上で使用可能になる
+- `gcloud config set project sds-scan`を実行し、production 環境と接続できるようにする
+- NPM (例: `brew install npm`でインストール
+
+#### セットアップ
+
+1. `npm run init`
+2. `docker-compose up general_frontend general_server`
+
+これでバックエンドとフロントエンドのサービスが開始されます。バックエンドは `http://localhost:8000` で、フロントエンドは `http://localhost:8080` で利用可能です。`test@example.com` または `test+client@example.com` と `Test1!Test1!` をパスワードとしてログインできます。
+
+### 環境構築(Local, MacOS)
 
 1. `/backend/app/`配下に`.dev.env`と`.test-db.env`を配置
 
@@ -59,7 +42,7 @@
 8. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
 9. [poetry](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
 
-```shell:sh
+```sh
 cd /backend/app
 poetry config --local virtualenvs.in-project true
 poetry install
@@ -70,7 +53,7 @@ poetry shell
 その場合は pyenv でローカルの Python のバージョンを揃える。
 Python のバージョンは 3.9 系で、仮想環境のバージョンしていは以下のようにして行う。
 
-```
+```sh
 pyenv install 3.9.x
 poetry env use /path/to/python3.9
 poetry install
@@ -79,14 +62,14 @@ poetry shell
 
 10. [sds_scan_databaseのリポジトリ](https://github.com/GoodMoneyger/sds_scan_database)を参考に、データベースを作成する
 11. submoduleをupdateする
-```shell:sh
+```sh
 cd /sds_scan_database
 git submodule sync --recursive
 git submodule update --init --force --recursive
 ```
 12. 仮想環境内で DB の初期データ(スーパーユーザー)を追加するシェルスクリプトを実行
 
-```shell:sh
+```sh
 cd /backend/app/scripts
 ./prestart.sh
 ```
@@ -94,10 +77,57 @@ cd /backend/app/scripts
 13. フロント側の README.md を参考に vue をビルドする(`npm run build:dev`)
 14. サーバー起動用のシェルスクリプトを使って、ローカルサーバーを立ち上げる(http://localhost)
 
-```shell:sh
+```sh
 cd /backend/app/scripts
 ./serve.dev.sh
 ```
+
+## End-to-End テスト
+
+E2E テストは、Cypress を使用しています。テストを実行するには、以下の手順に従ってください。
+
+### セットアップ
+
+0. `npm run init:e2e` を実行して必要な依存関係をインストールし、環境を設定します。### テストの実行
+1. `npm run docker:e2e up general_frontend general_backend` を実行してDockerサービスを開始します
+2. `npm run e2e cy:open` を実行してインタラクティブモードでテストを実行するか、`npm run e2e cy:run` を実行してヘッドレスモードでテストを実行します
+
+詳細情報と利用可能なすべてのコマンドについては、[E2E README](e2e/README.md) を参照してください。
+
+---
+
+## 関連リポジトリ
+
+|役割|URL|ホスティングマシン|
+|-|-|-|
+|管理画面用サーバー|https://github.com/GoodMoneyger/sds_scan_admin_server|Cloud Run|
+|管理画面用フロントエンド|https://github.com/GoodMoneyger/sds_scan_admin_frontend|Netlify|
+|顧客画面用フロントエンド|https://github.com/GoodMoneyger/sds_scan_general|Cloud Run (backend), Netlify (frontend)|
+|データベース管理|https://github.com/GoodMoneyger/sds_scan_database|Cloud SQL|
+|エクスポート用サーバー|https://github.com/GoodMoneyger/sds_scan_export|Cloud Run|
+|SDSからデータを抽出するAIサーバー|https://github.com/GoodMoneyger/sds_scan_pdf_analysis|Cloud Run Jobs|
+|直近アップロードされたSDSをピックアップするサーバー|https://github.com/GoodMoneyger/sds_scan_pdf_analysis_handler|Cloud Run Jobs|
+|大量アップロードをするサーバー|https://github.com/GoodMoneyger/sds_scan_bulk_pdf_upload|Cloud Run|
+|LP|https://github.com/GoodMoneyger/chemican_lp|Netlify|
+
+---
+
+## ドキュメント
+
+機能の一覧や進捗などは[Github](https://github.com/orgs/GoodMoneyger/projects)で管理
+
+---
+
+## ディレクトリ構造
+
+| ディレクトリ | 備考                                           |
+| ------------ | ---------------------------------------------- |
+| /backend     | python: FastAPI を使ったサーバーのディレクトリ |
+| /frontend    | Vue.js を使ったフロントエンドのディレクトリ    |
+| /sds_scan_database    | データベースのリポジトリ(git submoduleの参照)。ファイル自体はgit管理しておらず、commit idの参照のみをgit管理している    |
+| /e2e    | テストのディレクトリ |
+
+---
 
 ## ブランチ戦略
 
@@ -130,20 +160,29 @@ cd /backend/app/scripts
 ---
 
 ## リリース
+
 Github Actionsによるデプロイと手動デプロイがあるが、基本はGithub Actionsによるデプロイを実施すること
 
 ## Staging環境
+
 ### Github Actions
+
 1. `git tag release-stg-yyyymmdd`
 2. `git push origin release-stg-yyyymmdd`でGithub Actionsが実行されて、staging環境にデプロイされる
+
 ### 手動
+
 1. `./scripts/deploy.stg.sh`
 
 ## 本番環境(production)
+
 ### Github Actions
+
 1. `git tag release-prod-yyyymmdd`
 2. `git push origin release-prod-yyyymmdd`でGithub Actionsが実行されて、staging環境にデプロイされる
+
 ### 手動
+
 1. `./scripts/deploy.prod.sh`
 
 ### デプロイ後の確認
