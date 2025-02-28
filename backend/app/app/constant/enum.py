@@ -188,6 +188,12 @@ class StatusId(IntEnum):
         return ""
 
 
+class RevisionStatus(Enum):
+    OLD = "OLD"  # 旧版
+    NEED_REVISION = "NEED_REVISION"  # 要改訂
+    REVISED = "REVISED"  # 改訂済み
+    SUPPLIER_CONFIRMED = "SUPPLIER_CONFIRMED"  # 確認済み
+
 class CompanyFeatureId(Enum):
     MANAGE_IP_ADDRESS = "MANAGE_IP_ADDRESS"
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
@@ -3552,3 +3558,10 @@ class TemparatureUnitId(IntEnum):
 class BlockType(IntEnum):
     # A greater number means a more tighter constraint
     FORCE_LOGOUT = 10
+
+
+class UsedTokenType(IntEnum):
+    ACCESS_TOKEN = 0
+    PASSWORD_RESET = 1
+    ACTIVATION = 2
+    TFA_TOKEN = 3

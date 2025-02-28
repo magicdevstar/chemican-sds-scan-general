@@ -17,7 +17,7 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
-from app.models import CompanyActiveFeature
+from app.models import CompanyActiveFeature, UsedUserToken
 from app.models.admin_user import AdminUser
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -739,7 +739,7 @@ def create_user(db: Session, worker_id):
     db.commit()
     res = crud.user.get(db=db, uuid=customer_company_user_uuid)
 
-    return res
+    return copy.deepcopy(res)
 
 
 @pytest.fixture(scope="function")
@@ -3913,6 +3913,8 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(AdminUser).delete()
 
+    db.query(UsedUserToken).delete()
+
     db.query(User).delete()
 
     db.query(WhitelistIp).delete()
@@ -4021,6 +4023,8 @@ def teardown(db: Session, worker_id):
     db.query(WhitelistIp).delete()
 
     db.query(AdminUser).delete()
+
+    db.query(UsedUserToken).delete()
 
     db.query(User).delete()
 

@@ -51,6 +51,7 @@ class SdsResponse(SdsBase):
     company_id: str
     timestamp: int
     created_by: Optional[str] = None
+    revision_status: Optional[str] = None
     replaced_name: str
     sds_products: List[SdsProductResponse]
     sds_section8_list: List[SdsSection8Response]
@@ -59,7 +60,6 @@ class SdsResponse(SdsBase):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime] = None
-    # リスクアセスメント実施日列追加
     assessed_at: Optional[date] = None
     supplier_confirmed_at: Optional[date] = None
     tags: List[TagBase] = Field(
