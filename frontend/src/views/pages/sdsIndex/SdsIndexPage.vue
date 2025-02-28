@@ -863,26 +863,41 @@ export default defineComponent({
 
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
+      console.log(selectedSdses.value.length, limit.value, isSelectedWholeSdses.value);
+
+      const MAX_LIMIT = limit.value;
+      let currentPage = 0;
+      let allData: BlobPart[] = [];
+
       try {
-        const response = await downloadSelectedSdsesCSV({
-          companyId: store.state.main.company.uuid,
-          data: {
-            ...convertFilterParamsToRequest(currentFilterParams.value),
-            sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
-            is_selected_whole_sdses: isSelectedWholeSdses.value,
-            keyword_list: keywordList.value,
-            limit: isSelectedWholeSdses.value
-              ? limit.value
-              : selectedSdses.value.length,
-            page: page.value - 1,
-          },
-        });
-        if (response) {
-          const blob = new Blob([response.data], {
-            type: 'application/csv',
+        const fetchBatch = async (page: number, limit: number) => {
+          const response = await downloadSelectedSdsesCSV({
+            companyId: store.state.main.company.uuid,
+            data: {
+              ...convertFilterParamsToRequest(currentFilterParams.value),
+              sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+              is_selected_whole_sdses: isSelectedWholeSdses.value,
+              keyword_list: keywordList.value,
+              limit: limit,
+              page: page,
+            },
           });
+          return response;
+        };
+
+        while (selectedSdses.value.length > currentPage * MAX_LIMIT) {
+          const batchResponse = await fetchBatch(currentPage, MAX_LIMIT);
+          if (batchResponse && batchResponse.data) {
+            const blob = new Blob([batchResponse.data], { type: 'application/csv' });
+            allData.push(blob);
+          }
+          currentPage++;
+        }
+
+        if (allData.length > 0) {
+          const finalBlob = new Blob(allData, { type: 'application/csv' });
           const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
+          link.href = URL.createObjectURL(finalBlob);
           link.download = 'sds-data.csv';
           link.click();
           URL.revokeObjectURL(link.href);
@@ -896,6 +911,7 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
+
 
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
