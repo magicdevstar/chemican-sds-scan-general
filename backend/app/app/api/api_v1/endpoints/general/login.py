@@ -6,8 +6,8 @@ from typing import Any
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
-                                   LIMITED_LOGIN_WEEKS)
-from app.constant.enum import BlockType
+                                   LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES)
+from app.constant.enum import BlockType, UsedTokenType
 from app.constant.regex import NOT_FREE_DOMAIN_EMAIL
 from app.core import security
 from app.core.config import settings
@@ -64,30 +64,36 @@ def login_access_token(
         elif not user.is_active:
             return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
         elif user.tfa_phone_number:
-            # Generate a JwT token containing the user's UUID.
+            # 発行済の tfa_token を削除してから再発行
+            crud.used_user_token.delete_tfa_token_by_user_id(db, user_id=user.uuid)
             tfa_token = generate_jwt_token(
-                uuid=user.uuid,
-                delta=timedelta(minutes=5 * 60),
-                token_type="tfa",
+                db=db,
+                user_uuid=user.uuid,
                 company_id=user.company_id,
+                used_token_type=UsedTokenType.TFA_TOKEN,
+                delta=timedelta(minutes=TFA_TOKEN_EXPIRE_MINUTES),
+                token_type="tfa",
             )
+            db.commit()
             return {
                 "is_tfa": True,
                 "tfa_phone_number": user.tfa_phone_number,
                 "tfa_token": tfa_token,
             }
 
+        # TODO: 強制ログアウトは used_user_token で管理するため削除する
         if user.blocked is not None:
             if user.blocked.block_type == BlockType.FORCE_LOGOUT:
                 crud.blocked_user.delete_by_user_id(db, user_id=user.uuid)
 
-        db.commit()
-
         access_token = generate_jwt_token(
-            uuid=user.uuid,
-            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+            db=db,
+            user_uuid=user.uuid,
             company_id=user.company_id,
+            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
+
+        db.commit()
 
         return {
             "access_token": access_token,
@@ -124,6 +130,19 @@ def login_2fa_verify(
                 content="Invalid token",
             )
 
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=decrypted_token["jti"],
+            user_id=user.uuid,
+            type=UsedTokenType.TFA_TOKEN.value
+        )
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content="Invalid token",
+            )
+
+
         # Verify the ID token via firebase
         decoded_token = auth.verify_id_token(id_token)
         if decoded_token["phone_number"] != user.tfa_phone_number:
@@ -141,10 +160,15 @@ def login_2fa_verify(
 
         # After successful verification, create an access token and return it
         access_token = generate_jwt_token(
-            uuid=user.uuid,
-            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+            db=db,
+            user_uuid=user.uuid,
             company_id=user.company_id,
+            delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
+        # 使用した tfa_token を削除
+        crud.used_user_token.delete_by_id(db, id=used_user_token.id)
+
+        db.commit()
 
         return {
             "access_token": access_token,
@@ -173,15 +197,22 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 status_code=404,
                 content=Translator.t('messages.login_failed_user_not_found'),
             )
+
+        # 発行済のパスワードリセット用トークンを削除してから再発行
+        crud.used_user_token.delete_password_reset_token_by_user_id(db, user_id=user.uuid)
         password_reset_token = generate_jwt_token(
-            uuid=user.uuid,
+            db=db,
+            user_uuid=user.uuid,
+            company_id=user.company_id,
+            used_token_type=UsedTokenType.PASSWORD_RESET,
             delta=timedelta(
                 days=0,
                 hours=0,
                 minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES
             ),
-            company_id=user.company_id,
         )
+
+        db.commit()
 
         send_email(
             toList=[email],
@@ -242,6 +273,21 @@ def reset_password(
         elif not user.is_active:
             return JSONResponse(status_code=400, content=Translator.t('messages.inactive_user'))
 
+        jti = decrypted_token["jti"]
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=jti,
+            user_id=uuid,
+            type=UsedTokenType.PASSWORD_RESET.value
+        )
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.invalid_token'),
+            )
+        # 使用中のトークンを無効化(複数ブラウザでログインしている場合も強制ログアウトする）
+        crud.used_user_token.delete_by_user_id(db, user_id=uuid)
+
         hashed_password = get_password_hash(new_password)
         user.hashed_password = hashed_password
         db.add(user)
@@ -275,10 +321,14 @@ def regenerate_activation_email(
                 content=Translator.t('messages.user_not_found'),
             )
 
+        # 発行済のアクティベーション用トークンを削除してから再発行
+        crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
         activation_token = generate_jwt_token(
-            uuid=user.uuid,
-            delta=timedelta(hours=24),
+            db=db,
+            user_uuid=user.uuid,
             company_id=user.company_id,
+            used_token_type=UsedTokenType.ACTIVATION.value,
+            delta=timedelta(hours=24),
         )
         send_email(
             toList=[body.email],
@@ -325,10 +375,14 @@ def activation_remind_email(
         count = 0
 
         for user in users:
+            # 発行済みのアクティベーション用トークンを削除してから再発行
+            crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
             activation_token = generate_jwt_token(
-                uuid=user.uuid,
-                delta=timedelta(hours=24),
+                db=db,
+                user_uuid=user.uuid,
                 company_id=user.company_id,
+                used_token_type=UsedTokenType.ACTIVATION.value,
+                delta=timedelta(hours=24),
             )
             send_email(
                 toList=[user.email],
@@ -337,6 +391,7 @@ def activation_remind_email(
                 content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
             )
             count += 1
+        db.commit()
 
         return JSONResponse(content={"data": Translator.t('messages.emails_sent_count').format(count)})
 
@@ -392,4 +447,81 @@ def delete_expired_unactivated_users(
         return JSONResponse(
             status_code=400,
             content=Translator.t('messages.bad_request'),
+        )
+
+
+class VerifyTokenBody(BaseModel):
+    token: str = Field(...)
+
+@router.post("/verify-token")
+def verify_token(
+    body: VerifyTokenBody,
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    try:
+        decrypted_token = verify_jwt_token(body.token)
+        if not decrypted_token:
+            return JSONResponse(status_code=400, content=Translator.t('messages.invalid_token'))
+
+        used_user_token = crud.used_user_token.get_for_verify(
+            db,
+            id=decrypted_token["jti"],
+            user_id=decrypted_token["sub"]
+        )
+        if not used_user_token:
+            return JSONResponse(status_code=400, content=Translator.t('messages.invalid_token'))
+
+        return JSONResponse(status_code=200, content="")
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t('messages.bad_request'),
+        )
+
+
+@router.post("/logout")
+def logout(
+    *,
+    db: Session = Depends(deps.get_db),
+    token: str = Depends(deps.reusable_oauth2)
+):
+    try:
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
+        )
+        token_data = schemas.TokenPayload(**payload)
+
+        user = crud.user.get_by_uuid(db, uuid=token_data.sub)
+        if not user:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.bad_request'),
+            )
+
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=token_data.jti,
+            user_id=user.uuid,
+            type=UsedTokenType.ACCESS_TOKEN.value
+        )
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.bad_request'),
+            )
+        crud.used_user_token.delete_by_id(db, id=used_user_token.id)
+        db.commit()
+        return JSONResponse(
+            status_code=200,
+            content="",
+        )
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=500,
+            content=Translator.t('messages.internal_server_error'),
         )

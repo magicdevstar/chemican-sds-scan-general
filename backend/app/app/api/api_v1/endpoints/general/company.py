@@ -2,10 +2,15 @@ import base64
 import datetime
 import os
 import traceback
-from typing import Any, List, Optional
+from typing import Any, List, Optional, Set, Dict
+import csv
+from tempfile import mkdtemp, gettempdir
+import json
+import uuid as uuid_lib
 
 import requests
 from app import crud, schemas
+from app.libs.date_utils import format_date, parse_date
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
 from app.api.api_v1.endpoints.general.companies import tags
@@ -14,17 +19,22 @@ from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
 from app.models.company import Company
 from app.models.user import User
+from app.models.department import Department
+from app.models.tag import Tag
+from app.models.sds import Sds
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendError, sendSlackNotification
+from app.plugin.aws import send_email
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
-from app.schemas.sds import SdsCreate
+from app.schemas.sds import SdsCreate, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_tag import SdsTagCreate
+from app.schemas.sds_product_code import SdsProductCodeCreate
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils.permission import verify_permission
@@ -33,7 +43,7 @@ from app.utils.sanatizer import escape_html
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
@@ -1848,7 +1858,6 @@ class UpdateReconfirmationSdsBody(BaseModel):
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
     note: str = Field(default="")
-    attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
 
     @field_validator("note")
     def note_validator(cls, value):
@@ -1928,22 +1937,6 @@ def update_reconfirmation_sds(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
         )
 
-        # Update file attachments
-        existing_attachments = crud.sds_attachment.get_by_sds_id(db, sds_id=sds_id)
-        existing_attachments_uuids = { attachment.uuid for attachment in existing_attachments }
-
-        new_attachment_uuids = { attachment.uuid for attachment in body.attachments }
-
-        to_add = [attachment for attachment in body.attachments if attachment.uuid not in existing_attachments_uuids]
-        to_remove = [attachment for attachment in existing_attachments if attachment.uuid not in new_attachment_uuids]
-
-        for item in to_add:
-            crud.sds_attachment.create_sds_attachment(db, obj_in=item)
-
-        for item in to_remove:
-            crud.sds_attachment.delete(db, uuid=item.uuid)
-
-        # Update specific SDS fields
         crud.sds_section.update_user_managed(
             db=db,
             sds_id=sds_id,
@@ -2691,3 +2684,408 @@ def get_company_sds(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+# ************ SDS LIST UPLOAD AND DOWNLOAD *******************
+#
+#**************************************************************
+
+# Get SDS LIST Function for CSV Upload and Download
+def get_sdses_with_common_params(db: Session, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list):
+    if not is_selected_whole_sdses and not sds_uuid_list:
+        raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
+    
+    if not status_id_list:
+        status_id_list = StatusId.to_list()
+
+    return crud.sds.get_sdses(
+        db,
+        company_id=company_id,
+        status_id_list=status_id_list,
+    )
+
+# Download file as CSV
+@router.get("/{company_id}/sdses/download/csv")
+async def download_company_sdses_csv(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_uuid_list: Optional[List[str]] = Query(default=None),
+    is_selected_whole_sdses: bool = Query(default=False),
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_own_department_sds_edit_permission),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    # filter
+    keyword_list: List[str] = Query(default=[]),
+    order_by_created_at: str = Query(default=""),
+    order_by_revised_at: str = Query(default=""),
+    order_by_name: str = Query(default=""),
+    order_by_status: str = Query(default=""),
+    # リスクアセスメント実施日列
+    order_by_assessed_at: str = Query(default=""),
+    user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=""),
+    product_name: str = Query(default=""),
+    manufacturer_name: str = Query(default=""),
+    revised_at_start_date: str = Query(default=""),
+    revised_at_end_date: str = Query(default=""),
+    created_at_start_date: str = Query(default=""),
+    created_at_end_date: str = Query(default=""),
+    is_latest_only: bool = Query(default=False),
+) -> Any:
+    try:
+        if current_user.role_id not in {RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
+            return JSONResponse(status_code=403, content="Forbidden")
+
+        if not status_id_list:
+            status_id_list = StatusId.to_list()
+
+        if sds_uuid_list and not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(
+                db=db,
+                uuid_list=sds_uuid_list,
+                with_departments=True,
+                with_tags=True,
+            )
+        else:
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_assessed_at=order_by_assessed_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                manufacturer_name=manufacturer_name,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                is_latest_only=is_latest_only,
+                is_order_by_desc=True,
+                limit=None,
+            )
+        db.refresh(current_user)
+        user_permissions = [p.id for p in current_user.role.permissions]
+
+        if verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions) and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+            user_departments = {dept.uuid for dept in current_user.departments}
+            unauthorized_sds = [
+                sds for sds in sdses if not set([d.uuid for d in sds.departments]).issubset(user_departments)
+            ]
+
+            if unauthorized_sds:
+                return HTTPException(status_code=403, content=Translator.t('messages.wrong_department'))
+
+        csv_data = [{
+            "ファイルの固有ID": sds.uuid,
+            "PDFのファイル名": sds.name,
+            "リスクアセスメント実施日": sds.assessed_at,
+            "サプライヤーへの確認日": sds.supplier_confirmed_at,
+            "担当部署": ",".join(d.name for d in sds.departments),
+            "タグ": ",".join(t.name for t in sds.tags),
+            "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
+        } for sds in sdses]
+
+        return create_csv_response(csv_data, "sds-data.csv")
+
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        db.rollback()
+        raise e
+        # cloud_logger.log_exception(e)
+        raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
+
+# Create CSV file for Download
+def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
+    headers = list(csv_data[0].keys()) if csv_data else []
+
+    # Create a temporary directory  
+    temp_dir = mkdtemp(dir=gettempdir())
+    os.makedirs(temp_dir, exist_ok=True)  
+
+    # Define the path for the temporary CSV file  
+    temp_file_path = os.path.join(temp_dir, filename)
+
+    # Write the data to the CSV file inside the temporary directory  
+    with open(temp_file_path, mode='w', newline='', encoding='utf-8') as temp_file:  
+        csv_writer = csv.DictWriter(temp_file, fieldnames=headers, quoting=csv.QUOTE_MINIMAL)  
+        csv_writer.writeheader()  
+        csv_writer.writerows(csv_data)
+    
+    return FileResponse(
+        temp_file.name,
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+# Bulk Edit With CSV File.
+@router.patch("/{company_id}/sdses/batch_patch")
+async def batch_patch_sdses_csv(
+    *,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    status_id_list: Optional[List[int]] = Body(default=[StatusId.SECOND_CHECK_DONE]),
+    sds_uuid_list: Optional[List[str]] = Body(default=None),
+    is_selected_whole_sdses: bool = Body(default=False),
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_own_department_sds_edit_permission),
+    sds_data: str = Body(default=""),
+    isApproved: bool = Body(default=False),
+    
+) -> Any:
+    try:
+        parsed_data = json.loads(sds_data)
+        sdses = get_sdses_with_common_params(db, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list)
+            
+        db.refresh(current_user)   
+        user_permissions = [p.id for p in current_user.role.permissions]
+
+        if not isApproved:
+            return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
+
+        background_tasks.add_task(
+            process_background_updates,
+            db=db,
+            company_id=company_id,
+            current_user=current_user,
+            user_permissions=user_permissions,
+            parsed_data=parsed_data,
+            sdses=sdses
+        )
+
+        return JSONResponse(content="success")
+
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
+
+# Update SDS Datas With Uploaded CSV data
+def process_sds_updates(db: Session, update_data: dict, company_id: str):
+    uuid = update_data['ファイルの固有ID']
+    pdf_name = update_data['PDFのファイル名']
+    risk_assess_date = update_data['リスクアセスメント実施日']
+    supplier_confirmation_date = update_data['サプライヤーへの確認日']
+    department_names = update_data['担当部署'].split(',')
+    tag_names = update_data['タグ'].split(',')
+    product_codes = update_data['製品コード'].split(',')
+
+    departments: List[Department] = []
+    tags: List[Tag] = []
+
+    # Udate PDF Name
+    pdf_name_obj_in = SdsUpdateName(name=pdf_name)
+    crud.sds.update_sds_name(db=db, sds_id=uuid, obj_in=pdf_name_obj_in)
+
+    # Update the risk_assess_date
+    if risk_assess_date is not None:
+        risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=parse_date(risk_assess_date))
+    else:
+        risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=None)
+    crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=risk_assess_date_obj_in)
+
+    # Update the supplier confirmation date
+    if supplier_confirmation_date is not None:
+        supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=parse_date(supplier_confirmation_date))
+    else:
+        supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=None)
+    crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=supplier_confirmation_date_obj_in)
+
+    # Update Department
+    for m_dept in department_names:
+        if m_dept:
+            department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
+            departments.append(department)
+        else:
+            crud.sds_department.delete_by_sds_id(db=db, sds_id=uuid)
+
+    department_in_list = [SdsDepartmentCreate(
+        sds_id=uuid,
+        department_id=d.uuid,
+    ) for d in departments]
+    crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
+
+    # Update Tag
+    for m_tag in tag_names:
+        if m_tag:
+            tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
+            tags.append(tag)
+        else:
+            crud.sdsTag.delete_tag_by_sid_and_com_id(db=db, company_id=company_id, sds_id=uuid)
+
+    tag_obj_in = [SdsTagCreate(
+            company_id=company_id,
+            sds_id=uuid,
+            tag_id=t.id,
+        ) for t in tags]
+    crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
+
+    # Update Productcode
+    for product_code in product_codes:
+        if product_code:
+            obj_in = SdsProductCodeCreate(
+                uuid=str(uuid_lib.uuid4()),
+                sds_id=uuid,
+                product_code=product_code,
+            )
+            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
+        else:
+            crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
+
+# Check the departments
+def validate_departments(db: Session, department_names: List[Optional[str]], company_id: str) -> bool:
+    return all(
+        name is None or name == "" or crud.department.get_by_name(db=db, name=name, company_id=company_id)
+        for name in department_names
+    )
+
+# Checked the tags
+def validate_tags(db: Session, tag_names: List[str], company_id: str) -> bool:
+    return all(
+         name is None or name == "" or crud.tag.get_by_name(db=db, name=name, company_id=company_id)
+        for name in tag_names if name
+    )
+
+# Helper functions for batch patch
+def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
+    response = initialize_preview_response(len(parsed_data))
+    
+    for item in parsed_data:
+        sds = next((s for s in sdses if s.uuid == item['ファイルの固有ID']), None)
+        if not sds:
+            continue
+        try:
+            collect_changes(response, sds, item)
+            validate_update(db, sds, item, company_id, user_permissions, current_user)
+        except (ValueError, PermissionError) as e:
+            handle_validation_errors(response, e)
+
+    return JSONResponse(status_code=response['status_code'], content=response)
+
+def initialize_preview_response(total: int) -> dict:
+    return {
+        'total_number': total,
+        'name_changed_number': 0,
+        'risk_assess_date_changed_number': 0,
+        'supplier_confirmation_date_changed_number': 0,
+        'department_changed_number': 0,
+        'tag_changed_number': 0,
+        'product_code_changed_number': 0,
+        'status_code': 200,
+        'error': {'msg': ''}
+    }
+
+def collect_changes(response: dict, sds: Sds, item: dict):    
+    fields = [
+        ('PDFのファイル名', 'name_changed_number', sds.name),
+        ('リスクアセスメント実施日', 'risk_assess_date_changed_number', sds.assessed_at),
+        ('サプライヤーへの確認日', 'supplier_confirmation_date_changed_number', sds.supplier_confirmed_at),
+        ('担当部署', 'department_changed_number', ",".join(d.name for d in sds.departments)),
+        ('タグ', 'tag_changed_number', ",".join(t.name for t in sds.tags)),
+        ('製品コード', 'product_code_changed_number', ",".join(pc.product_code for pc in sds.product_codes)),
+    ]
+    
+    for field, key, current_value in fields:
+        if field in ['リスクアセスメント実施日', 'サプライヤーへの確認日']:
+            parsed_item = parse_date(item[field])
+            if parsed_item != current_value:
+                response[key] += 1
+        elif item[field] != current_value:
+            response[key] += 1
+
+def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_permissions: list, current_user: User):
+    departments = item['担当部署'].split(',')
+    tags = item['タグ'].split(',')
+    
+    if not validate_departments(db, departments, company_id):
+        raise ValueError(Translator.t('messages.department_name_invalid'))
+    
+    if not validate_tags(db, tags, company_id):
+        raise ValueError(Translator.t('messages.tag_name_invalid'))
+
+def handle_validation_errors(response: dict, error: Exception):
+    error_type = {
+        ValueError: lambda e: 'msg',
+        PermissionError: lambda _: 'msg'
+    }.get(type(error), lambda _: '')(error)
+    
+    if error_type:
+        response['error'][error_type] = str(error)
+        response['status_code'] = 422
+    else:
+        # Log unexpected errors for debugging
+        cloud_logger.warning(f"Unexpected error type: {type(error)}. Error: {str(error)}")
+
+def process_background_updates(db: Session, company_id: str, current_user: User, user_permissions: list, parsed_data: list, sdses: list):
+    success_num = 0
+    failed_num = 0
+    try:
+        for item in parsed_data:
+            sds = next((s for s in sdses if s.uuid == item['ファイルの固有ID']), None)
+            if not sds:
+                # cloud_logger.warning(f"SDS not found for UUID: {item['ファイルの固有ID']}")
+                failed_num += 1
+                continue
+
+            try:
+                with db.begin_nested():
+                    process_sds_updates(db, item, company_id)
+                    success_num += 1
+                    # cloud_logger.info(f"Successfully updated SDS: {sds.uuid}")
+                db.commit()
+            except Exception as e:
+                db.rollback()
+                # cloud_logger.error(f"Failed to update SDS: {sds.uuid}. Error: {str(e)}")
+                failed_num += 1
+        
+        # cloud_logger.info(f"Batch update completed. Success: {success_num}, Failed: {failed_num}")
+        send_notification_email(current_user, success_num, failed_num)
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        db.rollback()
+        raise
+
+def send_notification_email(current_user: User, success_num: int, failed_num: int):
+    email_content = f"""
+        **{current_user.first_name}様** <br/>
+        お世話になります。ケミカンです。<br/>
+        CSVファイルでのSDS一括編集が完了いたしました。<br/>
+        編集に成功したSDSの件数: {success_num}件 <br/>
+        編集に失敗したSDSの件数: {failed_num}件 <br/>
+        SDS一覧から結果のご確認ができるようになっております。<br/>
+        ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
+        送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
+        あらかじめご了承ください。<br/>
+        ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
+        =================================== <br/>
+        株式会社ケミカン <br/>
+        〒104-0045 <br/>
+        東京都中央区築地 3-7-1 <br/>
+        会社ウェブサイト： https://chemican.net/ <br/>
+        ケミカンウェブサイト： https://sdsocr.com/ <br/>
+        お問い合わせ： <br/>
+        https://chemican.com/ja/contact <br/>
+        ===================================
+        >
+    """
+    send_email(
+        toList=[current_user.email],
+        subject="[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
+        mime_type="html",
+        content=email_content
+    )

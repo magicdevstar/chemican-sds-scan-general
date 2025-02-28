@@ -9,6 +9,18 @@ from app.schemas.sds_tag import SdsTagCreate, SdsTagUpdate
 
 class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
 
+    def create(self, db: Session, *, obj_in: SdsTagCreate) -> SdsTag:
+        sds_tag = SdsTag(
+          company_id=obj_in.company_id,
+          sds_id=obj_in.sds_id,
+          tag_id=obj_in.tag_id,
+        )
+      
+        db.add(sds_tag)
+        db.flush()
+
+        return sds_tag
+
     def create_bulk(self, db: Session, *, list_obj_in: list[SdsTagCreate]) -> list[SdsTag]:
         list_obj_in = [
           SdsTag(
@@ -43,9 +55,12 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
 
     def update_tags(self, db: Session, *, company_id: str, sds_id: str, obj_in: List[SdsTag]) -> list[SdsTag]:
       db.query(SdsTag).filter(SdsTag.company_id == company_id, SdsTag.sds_id == sds_id).delete()
-
       db.flush()
       return self.create_bulk(db=db, list_obj_in=obj_in)
+    
+    def delete_tag_by_sid_and_com_id(self, db: Session, *, company_id: str, sds_id: str):
+      db.query(SdsTag).filter(SdsTag.company_id == company_id, SdsTag.sds_id == sds_id).delete()
+      db.flush()
 
     def delete_tags_id(self, db: Session, *, tag_id: int):
         db.query(SdsTag).filter(SdsTag.tag_id == tag_id).delete()

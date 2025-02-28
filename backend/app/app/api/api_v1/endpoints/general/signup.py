@@ -8,7 +8,7 @@ from typing import Any
 from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
-from app.constant.enum import PlanId, RoleId
+from app.constant.enum import PlanId, RoleId, UsedTokenType
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN,
                                 PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.core.config import settings
@@ -245,9 +245,11 @@ async def create_company_with_user(
             )
 
         activation_token = generate_jwt_token(
-            uuid=user_id,
-            delta=timedelta(hours=24),
+            db=db,
+            user_uuid=user_id,
             company_id=company_id,
+            used_token_type=UsedTokenType.ACTIVATION.value,
+            delta=timedelta(hours=24),
         )
         send_email(
             toList=[body.email],
@@ -303,6 +305,20 @@ def activate_user(
                 status_code=400,
                 content=Translator.t('messages.username_already_exists'),
             )
+
+        jti = decrypted_token["jti"]
+        used_user_token = crud.used_user_token.get_by_id_and_user_id_and_type(
+            db,
+            id=jti,
+            user_id=uuid,
+            type=UsedTokenType.ACTIVATION.value
+        )
+        if not used_user_token:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.token_expired_retry_registration'),
+            )
+        crud.used_user_token.delete_activation_token_by_user_id(db, user_id=uuid)
 
         obj_in_user = UserUpdate(
             uuid=user.uuid,
