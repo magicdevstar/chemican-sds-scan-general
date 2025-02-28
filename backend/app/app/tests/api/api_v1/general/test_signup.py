@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 from unittest.mock import patch
 
 from app import crud
-from app.constant.enum import RoleId
+from app.constant.enum import RoleId, UsedTokenType
 from app.core.config import settings
+from app.core.security import generate_jwt_token
 from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (
     customer_company_user_department,
@@ -234,8 +235,14 @@ def test_activation_success(
     db: Session,
     teardown,
 ) -> None:
+    activation_token = generate_jwt_token(
+        db=db,
+        user_uuid=create_deactivate_user.uuid,
+        company_id=create_deactivate_user.company_id,
+        used_token_type=UsedTokenType.ACTIVATION.value,
+        delta=timedelta(hours=24))
     data = {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZjRjMTlmZmMtN2YzYS00NTk0LThjODYtZDYyZTcxZmE2YjNjIn0.DnRa_EhPDWkZQAkVH8IIDDZYkoqiT6Tk9Q0b7CbauDU", # noqa
+        "token": activation_token
     }
     r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
 

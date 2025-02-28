@@ -22,6 +22,7 @@ import {
   CreateAttachmentRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
+  DownloadCompanySdsesCSVRequestQuery,
   CompanyTagCreateRequestBody,
   CompanyTagCreateResponse,
   CompanyTagUpdateRequestBody,
@@ -97,6 +98,9 @@ export const generalApi = {
     params.append('password', password);
 
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
+  },
+  async logout(token: string) {
+    return axios.post(`${apiUrl}/api/v1/logout`, null, authHeaders(token));
   },
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
@@ -214,6 +218,11 @@ export const generalApi = {
   async resetPassword(password: string, token: string) {
     return axios.post(`${apiUrl}/api/v1/reset-password/`, {
       new_password: password,
+      token,
+    });
+  },
+  async verifyToken(token: string): Promise<void> {
+    return axios.post(`${apiUrl}/api/v1/verify-token`, {
       token,
     });
   },
@@ -409,6 +418,30 @@ export const generalApi = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
+      data,
+      authHeaders(token)
+    );
+  },
+
+  async downloadCompanySdsesCSV(
+    token: string,
+    companyId: string,
+    data: DownloadCompanySdsesCSVRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/csv?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async uploadCompanySdsesCSV(
+    token: string,
+    companyId: string,
+    data: UploadCompanySdsesCSVRequestBody
+  ) {
+    return axios.patch(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
       authHeaders(token)
     );

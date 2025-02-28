@@ -38,3 +38,4 @@ class Company(BaseModel):
         lazy="noload"
     )
     custom_export_formats = relationship("CompanyCustomExportFormat", back_populates="company")
+    used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
