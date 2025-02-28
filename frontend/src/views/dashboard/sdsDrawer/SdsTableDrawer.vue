@@ -175,7 +175,6 @@
                       @update:note="updateNote"
                       @update:attachments="updateAttachments"
                       @update:productCodes="updateProductCodes"
-                      @update:supplierConfirmedAt="updateSupplierConfirmedAt"
                       @update:assessedAt="updateAssessedAt"
                       @update:productFormItems="updateProductFormItems"
                       @update:fileTags="updateFileTags"
@@ -466,118 +465,240 @@
                 <template #content>
                   <div class="pb-5 px-5 body-2">
                     <ul class="pa-0">
-                      <li
-                        v-if="
-                          activeSds.revised_at &&
-                          new Date(activeSds.revised_at) <
-                            new Date(
-                              new Date().setFullYear(
-                                new Date().getFullYear() - 5
-                              )
-                            )
-                        "
-                        class="error--text"
-                      >
-                        {{ $t(m.sdsOutdated) }}
-                        <v-divider class="mt-5" />
+                      <li class="body-2">
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.product_names.title }}
+                        </div>
+                        <div class="pb-5">
+                          <div v-if="!checkProps.product_names.value.length">
+                            -
+                          </div>
+                          <v-chip
+                            v-for="(item, itemIndex) in checkProps.product_names
+                              .value"
+                            :key="itemIndex"
+                            class="mt-1 mr-1"
+                          >
+                            {{ item }}
+                          </v-chip>
+                        </div>
+                        <v-divider />
                       </li>
-                      <li
-                        v-for="(check, index) in checkProperties.version_info
-                          .details"
-                        :key="index"
-                        class="body-2"
-                      >
-                        <div class="py-5">
-                          <div class="font-weight-bold">{{ check.title }}</div>
-
+                      <li class="body-2">
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.manufacturer_names.title }}
+                        </div>
+                        <div class="pb-5">
+                          <div
+                            v-if="!checkProps.manufacturer_names.value.length"
+                          >
+                            -
+                          </div>
+                          <v-chip
+                            v-for="(item, itemIndex) in checkProps
+                              .manufacturer_names.value || []"
+                            :key="itemIndex"
+                            class="mt-1 mr-1"
+                          >
+                            {{ item }}
+                          </v-chip>
+                        </div>
+                        <v-divider />
+                      </li>
+                      <li>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.revision_date.title }}
+                        </div>
+                        <div class="pb-5">
                           <div>
-                            {{ check.subtitle }}
-                          </div>
-
-                          <div v-if="check.type === 'text'">
-                            {{ check.value || '-' }}
-                            <v-chip
-                              v-if="check.isLatest"
-                              label
-                              x-small
-                              color="error"
-                              outlined
-                              class="ml-1"
-                            >
-                              {{ $t(m.latest) }}
-                            </v-chip>
-                          </div>
-                          <div v-else-if="check.type === 'list'">
-                            <div v-if="check.value?.length">
-                              <v-chip
-                                v-for="(item, itemIndex) in check.value"
-                                :key="itemIndex"
-                                class="mt-1 mr-1"
-                              >
-                                {{ item }}
-                              </v-chip>
-                            </div>
-                            <div v-else>-</div>
-                          </div>
-                          <div v-else-if="check.value?.length" class="mt-4">
-                            <v-simple-table dense>
-                              <thead>
-                                <tr>
-                                  <th class="px-2 text-left font-weight-bold">
-                                    {{ $t(sharedMessages.sdsName) }}
-                                  </th>
-                                  <th />
-                                  <th class="px-2 text-left font-weight-bold">
-                                    {{ $t(m.revisionDate) }}
-                                  </th>
-                                  <th />
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr
-                                  v-for="(update, updateIndex) in check.value"
-                                  :key="updateIndex"
-                                >
-                                  <td class="px-2">{{ update.name }}</td>
-                                  <td class="px-2">
-                                    <v-chip
-                                      v-if="update.isLatest"
-                                      label
-                                      x-small
-                                      color="error"
-                                      outlined
-                                    >
-                                      {{ $t(m.latest) }}
-                                    </v-chip>
-                                  </td>
-                                  <td class="px-2" style="min-width: 125px">
-                                    {{ update.revised_at }}
-                                  </td>
-                                  <td class="px-2">
-                                    <a :href="update.url" target="_blank">
-                                      <v-icon>mdi-open-in-new</v-icon>
-                                    </a>
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </v-simple-table>
+                            {{ checkProps.revision_date.value || ' - ' }}
                           </div>
                         </div>
-                        <v-divider
-                          v-if="
-                            index !==
-                            checkProperties.version_info.details.length - 1
-                          "
-                        />
+                        <v-divider />
+                      </li>
+                      <li class="body-2">
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.supplier_confirmed_at.title }}
+                        </div>
+                        <div class="pb-5">
+                          <div v-if="!isEditing">
+                            {{
+                              supplierConfirmedAt
+                                ? formatToDate(supplierConfirmedAt)
+                                : '-'
+                            }}
+                          </div>
+                          <div v-else>
+                            <v-dialog
+                              ref="dialog"
+                              v-model="modalSupplierConfirmedAt"
+                              :label="$t(sharedMessages.supplierConfirmedAt)"
+                              width="290px"
+                            >
+                              <template #activator="{ on, attrs }">
+                                <v-text-field
+                                  :value="
+                                    supplierConfirmedAt
+                                      ? formatToDate(supplierConfirmedAt)
+                                      : ''
+                                  "
+                                  :label="
+                                    $t(sharedMessages.supplierConfirmedAt)
+                                  "
+                                  prepend-icon="mdi-calendar"
+                                  hide-details="auto"
+                                  readonly
+                                  clearable
+                                  v-bind="attrs"
+                                  @click:clear="updateSupplierConfirmedAt(null)"
+                                  v-on="on"
+                                ></v-text-field>
+                              </template>
+                              <v-date-picker
+                                :value="supplierConfirmedAt"
+                                locale="ja"
+                                scrollable
+                                @input="updateSupplierConfirmedAt"
+                              >
+                                <v-spacer></v-spacer>
+                                <v-btn
+                                  text
+                                  color="primary"
+                                  @click="closeSupplierConfirmedAtModal"
+                                  >{{ $t(sharedMessages.ok) }}</v-btn
+                                >
+                              </v-date-picker>
+                            </v-dialog>
+                          </div>
+                        </div>
+                        <v-divider />
+                      </li>
+                      <li class="body-2">
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.revision_status.title }}
+                        </div>
+                        <div class="pb-5">
+                          <div v-if="checkProps.revision_status.value">
+                            <v-chip
+                              v-if="checkProps.revision_status.value.showChip"
+                              small
+                              :color="checkProps.revision_status.value.fill"
+                              outlined
+                              class="mt-2"
+                            >
+                              {{ $t(checkProps.revision_status.value.text) }}
+                            </v-chip>
+                            <div
+                              v-if="
+                                checkProps.revision_status.value.description
+                              "
+                              :class="
+                                checkProps.revision_status.value
+                                  .descriptionClass
+                              "
+                              class="mt-1"
+                            >
+                              {{
+                                $t(
+                                  checkProps.revision_status.value.description,
+                                  {
+                                    revised_at: formatToDate(
+                                      activeSds.revised_at
+                                    ),
+                                    supplier_confirmed_at: formatToDate(
+                                      activeSds.supplier_confirmed_at
+                                    ),
+                                  }
+                                )
+                              }}
+                              <v-tooltip
+                                v-if="checkProps.revision_status.value.tooltip"
+                                top
+                                color="primary"
+                                max-width="338"
+                              >
+                                <span>{{
+                                  $t(checkProps.revision_status.value.tooltip)
+                                }}</span>
+                                <template #activator="{ on, attrs }">
+                                  <v-icon
+                                    small
+                                    :color="
+                                      checkProps.revision_status.value.fill
+                                    "
+                                    v-bind="attrs"
+                                    v-on="on"
+                                  >
+                                    help
+                                  </v-icon>
+                                </template>
+                                <div>
+                                  {{ $t(checkProps.revision_status.tooltip) }}
+                                </div>
+                              </v-tooltip>
+                            </div>
+                          </div>
+                          <div v-else>-</div>
+                        </div>
+                        <v-divider />
+                      </li>
+                      <li>
+                        <div class="font-weight-bold pt-5">
+                          {{ checkProps.update_infos.title }}
+                        </div>
+                        <div class="pb-5">
+                          <v-simple-table
+                            v-if="checkProps.update_infos.value?.length"
+                            dense
+                            class="mt-2"
+                          >
+                            <thead>
+                              <tr>
+                                <th class="px-2 text-left font-weight-bold">
+                                  {{ $t(sharedMessages.sdsName) }}
+                                </th>
+                                <th />
+                                <th class="px-2 text-left font-weight-bold">
+                                  {{ $t(m.revisionDate) }}
+                                </th>
+                                <th />
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr
+                                v-for="(update, updateIndex) in checkProps
+                                  .update_infos.value"
+                                :key="updateIndex"
+                              >
+                                <td class="px-2">{{ update.name }}</td>
+                                <td class="px-2">
+                                  <v-chip
+                                    v-if="update.isLatest"
+                                    label
+                                    x-small
+                                    color="error"
+                                    outlined
+                                  >
+                                    {{ $t(m.latest) }}
+                                  </v-chip>
+                                </td>
+                                <td class="px-2" style="min-width: 125px">
+                                  {{ update.revised_at }}
+                                </td>
+                                <td class="px-2">
+                                  <a :href="update.url" target="_blank">
+                                    <v-icon>mdi-open-in-new</v-icon>
+                                  </a>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </v-simple-table>
+                        </div>
                       </li>
                     </ul>
-                    <div
-                      v-if="checkProperties.version_info.alerts"
-                      class="body-2"
-                    >
+                    <div v-if="checkProps.alerts.length" class="body-2">
                       <div
-                        v-for="(alert, index) in checkProperties.version_info
-                          .alerts"
+                        v-for="(alert, index) in checkProps.alerts"
                         :key="index"
                         class="d-flex flex-row"
                       >
@@ -625,7 +746,7 @@
                     </thead>
                     <tbody>
                       <tr
-                        v-for="update, updateIndex in checkProperties.check_list"
+                        v-for="update, updateIndex in checkProps.check_list.value"
                         :key="updateIndex"
                       >
                         <td class="px-2">{{ update.name }}</td>
@@ -699,7 +820,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/model/general/user';
 import { getPdfDisplayOptions } from '@/lib/formItem';
-import { StatusId } from '@/lib/enum';
+import { StatusId, RevisionStatus } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
 
 import PdfViewer from '@/views/dashboard/PdfViewer.vue';
@@ -731,6 +852,7 @@ import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
+import { formatToDate } from '@/utils/datetime';
 
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
@@ -755,22 +877,18 @@ const m = defineMessages({
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
   applicableLaws: '15. 適用法令',
-  versionInfo: 'バージョン情報',
-  sdsOutdated: '※このSDSは改定日から5年が経過しています',
   latest: '最新',
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',
   selectProductToInput: '製品を選択すると入力できるようになります',
   copyUrl: 'URLをコピーする',
-  noOtherRegistrations: 'このSDSには他に登録がありません',
-  currentLatest: 'このSDSは登録されている中で最新のものです',
-  newerRegistration: 'このSDSには改訂日の新しいものが登録されています',
   companyNameManufacturer: '会社名（製造者）',
-  updateInfo: '更新情報',
   possibleContains:
     '安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS',
   copiedUrl: 'URLをコピーしました',
   copyFailed: 'URLをコピーに失敗しました',
+  versionInfo: 'バージョン情報',
+  versionList: 'バージョン一覧',
 });
 
 const props = defineProps({
@@ -962,7 +1080,6 @@ const emits = defineEmits<{
   (e: 'update:name', d: string): void;
   (e: 'update:publishedAt', d: string | null): void;
   (e: 'update:revisedAt', d: string | null): void;
-  (e: 'update:supplierConfirmedAt', d: string | null): void;
   (e: 'update:assessedAt', d: string | null): void;
   (e: 'update:statusId', d: number): void;
   (e: 'update:note', d: string): void;
@@ -997,11 +1114,15 @@ const emits = defineEmits<{
 const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
 
-const isCustomerEdit = computed(
-  () =>
-    props.statusId < StatusId.ERROR.value &&
-    props.statusId >= StatusId.SECOND_CHECK_DONE.value
-);
+const updatableValuesNum = StatusId.updatableValues();
+const isCustomerEdit = updatableValuesNum.includes(props.statusId);
+
+const modalSupplierConfirmedAt = ref<boolean>(false);
+
+const closeSupplierConfirmedAtModal = () => {
+  modalSupplierConfirmedAt.value = false;
+};
+
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
@@ -1032,72 +1153,67 @@ const generateUrl = (uuid): string => {
   return url;
 };
 
-type UpdateInfoType = 'emptySameName' | 'currentLatest' | 'tableLatest';
-const checkProperties = computed(() => {
-  const { sds_products, revised_at, same_name_sds_info } = props.activeSds;
-
-  const updateInfoConditions: Record<UpdateInfoType, string> = {
-    emptySameName: $t(m.noOtherRegistrations),
-    currentLatest: $t(m.currentLatest),
-    tableLatest: $t(m.newerRegistration),
-  };
-
-  let updateInfoType: UpdateInfoType;
-  if (!same_name_sds_info?.length) {
-    updateInfoType = 'emptySameName';
-  } else if (
-    new Date(same_name_sds_info?.[0]?.revised_at) <= new Date(revised_at)
-  ) {
-    updateInfoType = 'currentLatest';
-  } else {
-    updateInfoType = 'tableLatest';
-  }
-
-  const subtitle = updateInfoConditions[updateInfoType];
+const checkProps = computed(() => {
+  const {
+    revision_status,
+    sds_products,
+    revised_at,
+    same_name_sds_info,
+    supplier_confirmed_at,
+  } = props.activeSds;
 
   return {
-    version_info: {
-      details: [
-        {
-          title: $t(sharedMessages.productName),
-          type: 'list',
-          value: sds_products.map((product) => product.name),
-        },
-        {
-          title: $t(m.companyNameManufacturer),
-          type: 'list',
-          value: sds_products?.reduce(
-            (manufacturers, product) => [
-              ...manufacturers,
-              ...(product?.sds_section1_manufacturers || []).map(
-                (manufacturer) => manufacturer.name
-              ),
-            ],
-            []
-          ),
-        },
-        {
-          title: $t(m.revisionDate),
-          type: 'text',
-          value: revised_at,
-          isLatest: updateInfoType === 'currentLatest',
-        },
-        {
-          title: $t(m.updateInfo),
-          type: 'table',
-          subtitle: subtitle,
-          value: same_name_sds_info?.map(
-            ({ name, revised_at, uuid }, index) => ({
-              name,
-              revised_at,
-              url: generateUrl(uuid),
-              isLatest: index === 0 && updateInfoType === 'tableLatest',
-            })
-          ),
-        },
-      ],
-      alerts: [],
+    product_names: {
+      title: $t(sharedMessages.productName),
+      type: 'list',
+      value: sds_products.map((product) => product.name),
     },
+    manufacturer_names: {
+      title: $t(m.companyNameManufacturer),
+      value: sds_products?.reduce(
+        (manufacturers, product) => [
+          ...manufacturers,
+          ...(product?.sds_section1_manufacturers || []).map(
+            (manufacturer) => manufacturer.name
+          ),
+        ],
+        []
+      ),
+    },
+    revision_date: {
+      title: $t(m.revisionDate),
+      value: formatToDate(revised_at),
+    },
+    supplier_confirmed_at: {
+      title: $t(sharedMessages.supplierConfirmedAt),
+      value: formatToDate(supplier_confirmed_at),
+    },
+    revision_status: {
+      title: $t(sharedMessages.revisionStatus),
+      type: 'revision_status',
+      value: RevisionStatus[revision_status],
+    },
+    update_infos: {
+      title: $t(m.versionList),
+      type: 'table',
+      value: same_name_sds_info.map(
+        (
+          {
+            name,
+            revised_at,
+            uuid,
+            /* TODO: put revision_status here after revision_group_uuid is implemented */
+          },
+          index
+        ) => ({
+          name,
+          revised_at,
+          url: generateUrl(uuid),
+          isLatest: index === 0 && revision_status !== 'REVISED',
+        })
+      ),
+    },
+    alerts: [],
     check_list: [
       {
         name: $t(m.possibleContains),

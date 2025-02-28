@@ -1,0 +1,168 @@
+from datetime import datetime
+from typing import List, Optional
+
+from sqlalchemy.orm import Session, joinedload
+
+from app.core.security import get_password_hash
+from app.crud.base import CRUDBase
+from app.models.company import Company
+from app.models.user import User
+from app.models.m_role import MRole
+from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.user import UserCreate
+
+
+class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
+    def get_all(self, db: Session, *, skip: int = 0, limit: int = 15,) -> List[Company]:
+        return (
+            db.query(Company)
+            .filter(Company.deleted_at.is_(None))
+            .order_by(Company.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
+    def count(self, db: Session) -> int:
+        return (
+            db.query(Company)
+            .filter(Company.deleted_at.is_(None))
+            .count()
+        )
+
+    def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
+        return (
+            db.query(Company)
+            .options(joinedload(Company.active_features))
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+
+    def get_company_users(self, db: Session, *, company_id: str) -> List[User]:
+        return (
+            db.query(User)
+            .options(joinedload(User.role).joinedload(MRole.permissions))
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+
+    def get_company_users_by_emails(self, db: Session, *, company_id: str, emails: List[str]) -> List[User]:
+        return (
+            db.query(User)
+            .options(joinedload(User.role).joinedload("permissions"))
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.email.in_(emails))
+            .all()
+        )
+
+    def get_by_customer_id(
+        self, db: Session, *, customer_id: str,
+    ) -> Optional[Company]:
+        return (
+            db.query(Company)
+            .filter(Company.customer_id == customer_id)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+
+    def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
+        db_obj = Company(
+            uuid=obj_in.uuid,
+            name=obj_in.name,
+            phone=obj_in.phone,
+            customer_id=obj_in.customer_id,
+            subscription_id=obj_in.subscription_id,
+            plan_id=obj_in.plan_id,
+            next_paid_at=obj_in.next_paid_at,
+            renewed_at=obj_in.renewed_at,
+            subscribed_at=obj_in.subscribed_at,
+            deleted_at=obj_in.deleted_at,
+        )
+        db.add(db_obj)
+        db.flush()
+        return db_obj
+
+    def create_with_user(
+        self, db: Session, *, obj_in_company: CompanyCreate, obj_in_user: UserCreate
+    ) -> Company:
+        db_obj_company = Company(
+            uuid=obj_in_company.uuid,
+            name=obj_in_company.name,
+            phone=obj_in_company.phone,
+            customer_id=obj_in_company.customer_id,
+            subscription_id=obj_in_company.subscription_id,
+            next_paid_at=obj_in_company.next_paid_at,
+            plan_id=obj_in_company.plan_id,
+            renewed_at=obj_in_company.renewed_at,
+            subscribed_at=obj_in_company.subscribed_at,
+            deleted_at=obj_in_company.deleted_at,
+        )
+        db_obj_user = User(
+            uuid=obj_in_user.uuid,
+            first_name=obj_in_user.first_name,
+            last_name=obj_in_user.last_name,
+            middle_name=obj_in_user.middle_name,
+            email=obj_in_user.email,
+            company_id=obj_in_company.uuid,
+            position=obj_in_user.position,
+            phone=obj_in_user.phone,
+            role_id=obj_in_user.role_id,
+            hashed_password=get_password_hash(obj_in_user.password),
+            is_active=obj_in_user.is_active,
+        )
+        db_obj_company.users = [db_obj_user]
+        db.add(db_obj_company)
+        db.flush()
+
+        return db_obj_company
+
+    def update(
+        self, db: Session, *, db_obj: Company, obj_in: CompanyUpdate,
+    ) -> Company:
+        company = (
+            db.query(Company)
+            .filter(Company.uuid == db_obj.uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+        if company is None:
+            raise Exception
+
+        company.uuid = obj_in.uuid
+        company.name = obj_in.name
+        company.phone = obj_in.phone
+        company.customer_id = obj_in.customer_id
+        company.subscription_id = obj_in.subscription_id
+        company.next_paid_at = obj_in.next_paid_at
+        company.plan_id = obj_in.plan_id
+        company.subscribed_at = obj_in.subscribed_at
+        company.renewed_at = obj_in.renewed_at
+        company.deleted_at = obj_in.deleted_at
+
+        db.flush()
+
+        return company
+
+    def delete(
+        self, db: Session, *, uuid: str, deleted_at: datetime
+    ) -> Company:
+        company = (
+            db.query(Company)
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+        if company is None:
+            raise Exception
+
+        company.deleted_at = deleted_at
+
+        db.flush()
+
+        return company
+
+
+company = CRUDCompany(Company)

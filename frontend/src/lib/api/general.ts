@@ -99,6 +99,9 @@ export const generalApi = {
 
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
   },
+  async logout(token: string) {
+    return axios.post(`${apiUrl}/api/v1/logout`, null, authHeaders(token));
+  },
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}`,
@@ -218,6 +221,11 @@ export const generalApi = {
       token,
     });
   },
+  async verifyToken(token: string): Promise<void> {
+    return axios.post(`${apiUrl}/api/v1/verify-token`, {
+      token,
+    });
+  },
   async regenerateActivationMail(data: { email: string }) {
     return axios.post(`${apiUrl}/api/v1/activation/regeneration`, data);
   },
@@ -289,8 +297,8 @@ export const generalApi = {
         order_by_revised_at: sortState?.revised_at,
         order_by_name: sortState?.name,
         order_by_status: sortState?.status,
-        /* リスクアセスメント実施日列追加 */
         order_by_assessed_at: sortState?.assessed_at,
+        order_by_supplier_confirmed_at: sortState?.supplier_confirmed_at,
       },
       {
         indices: false,

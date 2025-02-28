@@ -1,0 +1,574 @@
+locale = {
+  'test': 'こんにちは世界',
+  'login_expired': "ログインの有効期限が切れました。再度ログインをしてください",
+  'invalid_token': "無効なトークンです。再度ログインをしてください",
+  'user_not_found': "ユーザーが見つかりません",
+  'inactive_user': "非アクティブユーザー",
+  'not_company_user': "非アクティブユーザー",
+  'not_user': "ユーザーではない",
+  'not_allowed_ip': "ホワイトリストIPアドレスで設定しているIPアドレスとログイン時に使用しているIPアドレスが違う可能性がございます。管理者へ連絡をお願いいたします。",
+  'unauthorized_role': "権限のない役割",
+  'upload_limit_exceeded': "アップロード上限を超えています。",
+  'bad_request': "リクエストが正常に完了しませんでした。",
+  'wrong_department': "他部門のデータはダウンロードできません。",
+  'tag_name_invalid': "タグ名が無効です。",
+  'department_name_invalid':"部門名が無効です。",
+  'username_already_exists': "このユーザー名のユーザーはすでにシステムに存在しています。",
+  'phone_already_used': "こちらの電話番号は既に別のアカウントに紐づけられています。別の番号をご利用いただくか、既存のアカウントにログインしてください。",
+  'user_invitation_message': "[ケミカン]{}様からケミカンに招待されています",
+  'hubspot_api_failure_user_invitation': "HubSpot APIの呼び出しに失敗しました\n処理: ユーザー招待\n企業名: {}\n企業ID: {}\nユーザーID: {}",
+  'new_user_added_info': "新規ユーザーが追加されました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\n権限: {}\nHubspot URL: {}",
+  'user_deleted_info': "ユーザーが削除されました企業名: {}氏名: {}Email: {}",
+  'hubspot_api_failure_csv_registration': "HubSpot APIの呼び出しに失敗しました\n処理: CSVユーザー一括登録\n企業名: {}\n企業ID: {}\nユーザーEmail: {}",
+  'csv_registration_complete': "ユーザーのCSV一括登録が行われました\n企業名: {}\n企業ID: {}",
+  'upload_csv_file': "CSVファイルをアップロードしてください。",
+  'duplicate_email_in_csv': "CSVファイル内に同じメールアドレスが存在します。{}",
+  'already_registered_user': "{}行目: 既に登録されているユーザーです。",
+  'user_to_update_not_found': "{}行目: 更新対象のユーザーが存在しません。",
+  'invalid_role': "{}行目: 不正な権限です。",
+  'invalid_department_name': "{}行目: 存在しない部署名が含まれています。",
+  'unchanged_user_skipped': "{}行目: 更新対象のユーザー情報が変更されていないためスキップされました。",
+  'email_address': "メールアドレス",
+  'family_name': "姓",
+  'first_name': "名",
+  'middle_name': "ミドルネーム",
+  'position': "役職",
+  'phone_number': "電話番号",
+  'role': "権限",
+  'invalid_properties': "{}行目: {}が不正です。",
+  'error_message': "{}行目: {}",
+  'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
+  'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
+  'registration_email': """
+{}様
+
+お世話になります。ケミカンです。
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+
+以下のURLをクリックして、登録の完了をお願いいたします。
+
+{}/#/signup/activation?token={}
+
+初期パスワード: {}
+
+URLの有効期限は24時間です。
+
+ぜひご利用くださいませ。
+
+
+
+
+
+-----
+SDSのデータ化は簡単２ステップです。
+1. {}/#/login にログイン
+2. データ化したいSDSをアップロード（無料プランは上限10件）
+
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。
+https://support.chemican.com/hc/ja
+
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+https://b-book.run/@chemican_aeall
+
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
+
+===================================
+株式会社ケミカン
+〒104-0045
+東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://chemican.com/corporate
+ケミカンウェブサイト： https://chemican.com
+お問い合わせ： https://chemican.com/contact
+===================================
+  """,
+  'duplicate_department': "同名の部署がすでに存在します",
+  'department_delete_error': "部署に紐づくユーザーまたはSDSがあるため削除できません",
+  'already_registered_ip': "このIPアドレスは既に登録されています。",
+  'first_ip_mismatch': "最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
+  'hubspot_sds_upload_failure': "HubSpot APIの呼び出しに失敗しました\n処理: SDSアップロード\n企業名: {}\n企業ID: {}\nSDS IDs: {}",
+  'sds_upload_success': "SDSがアップロードされました\n企業名: {}\n契約プラン: {}\nアップロードした件数: {}件\n氏名: {}\nHubspot URL: {}",
+  'data_analysis_deletion_error': "分析中のデータは削除できません",
+  'uploaded_sds': "\nアップロードされたSDS:",
+  'success_message': "成功",
+  'processing_error': "処理中にエラーが発生しました。時間を置いて再度実行してください。",
+  'incomplete_analysis_export_error': "分析完了していないデータはエクスポートできません",
+  'export_format_required': "書き出し形式は、通常のcsv書き出しタイプである必要があります。",
+  'character_code_required_csv': "通常のcsvエクスポートタイプでは文字コードが必要です。",
+  'character_code_required_simple_export': "簡易エクスポートタイプの場合は文字コードが必要です。",
+  'invalid_export_type': "無効なエクスポートタイプです。",
+  'long_tag_name_error': "タグ名が長すぎます。最大文字数は45文字です。",
+  'existing_tag_error': "このタグ名のタグはすでにシステムに存在しています。",
+  'internal_server_error': "内部サーバーエラー。",
+  'nonexistent_tag_error': "このタグはデータベースに存在しません。",
+  'not_authenticated_error': "未認証",
+  'checklist_creation_requested': "チェックリストの作成リクエストがありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}\n\nリスト名: {}\n詳細: {}\n対象法令/細則: {}",
+  'recaptcha_failed_error': "無効またはreCAPTCHAに失敗しました。もう一度お試しください。",
+  'hubspot_api_call_failed': "HubSpot APIの呼び出しに失敗しました\n処理: 資料請求(JA)\n企業名: {}\n問い合わせした人:{} {}",
+  'services_materials_inquiry': "サービス資料の問い合わせがありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}",
+  'chemican_materials_overview': "[ケミカン]概要資料の送付 - {}様",
+  'chemican_overview_materials_email': """
+
+ {}様<br>
+ 
+ <br>
+ 
+ お世話になります。ケミカンです。<br>
+ 
+ ケミカンに興味を持っていただき、大変ありがとうございます。<br>
+ 
+ 概要資料を送付いたしますので、ご査収ください。<br>
+ 
+ <br>
+ 
+ ケミカンは、無料アカウントを作成いただくと、10件までなら無料でSDSをデータ化できます。<br>
+ 
+ ぜひ無料アカウントを作成し、お試しくださいませ。<br>
+ 
+ <br>
+ 
+ 無料アカウントを作成する<br>
+ 
+ {}/#/signup<br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ -----<br>
+ 
+ ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+ 
+ https://support.chemican.com/hc/ja<br>
+ 
+ <br>
+ 
+ なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+ 
+ そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+ 
+ <br>
+ 
+ ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+ 
+ 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+ 
+ <br>
+ 
+ https://b-book.run/@chemican_aeall<br>
+ 
+ <br>
+ 
+ どうぞよろしくお願いいたします。<br>
+ 
+ <br>
+ 
+ ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+ 
+ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+ 
+ <br>
+ 
+ ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+ 
+ <br>
+ 
+ ===================================<br>
+ 
+ 株式会社ケミカン<br>
+ 
+ 〒104-0045<br>
+ 
+ 東京都中央区築地 3-7-1<br>
+ 
+ <br>
+ 
+ 会社ウェブサイト： https://chemican.com/corporate<br>
+ 
+ ケミカンウェブサイト： https://chemican.com<br>
+ 
+ お問い合わせ： https://chemican.com/contact<br>
+ 
+ ===================================<br>
+ 
+
+  """,
+  'chemican_inquiry_response': "ケミカンに関するお問い合わせ",
+  'chemican_inquiry_followup_email': """
+
+{}様<br>
+
+<br>
+
+お世話になっております。<br>
+先日、当社のウェブサイトを通じてChemican（安全データシートのAI-OCR）に関するお問い合わせをいただきました。<br>
+そのため、個別にご連絡を差し上げ、さらに詳しい情報を提供し、ご質問にお答えできればと思います。<br>
+
+<br>
+
+当社は、正確なデータ抽出と規制違反の可能性を特定する優位性に誇りを持っております。<br>
+
+Chemicanの機能についてさらに詳しくご説明し、ご質問にもお答えできることを楽しみにしています。<br>
+
+ご都合の良い時間に、15分程度のオンラインミーティングを調整させていただければと思います。<br>以下のリンクからご都合の良い日時をお選びください。<br>
+
+https://calendly.com/chemican_schedule/60min<br>
+
+<br>
+
+お客様に最適なソリューションを提供できることを楽しみにしております。<br>
+
+どうぞよろしくお願いいたします。<br>
+
+敬具<br>
+
+<br>
+
+---<br>
+
+清水 俊博<br>
+
+代表取締役<br>
+
+株式会社ケミカン<br>
+
+t-shimizu@chemican.com<br>
+
+  """,
+  'login_failed_invalid_credentials': "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
+  'login_failed_incomplete_registration': "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。",
+  'login_failed_user_not_found': "このユーザー名を持つユーザーはシステムに存在しません。",
+  'password_reset_request': "[ケミカン]パスワードのリセット - {}様",
+  'password_reset_email': """
+{}様<br>
+<br>
+お世話になります。ケミカンです。<br>
+<br>
+下記URLよりパスワードの変更を行ってください。<br>
+パスワード変更画面はこちらです。<br>
+{}/#/reset-password?token={}<br>
+<br>
+URLの有効期限は24時間です。<br>
+<br>
+<br>
+-----<br>
+SDSのデータ化は簡単2ステップです。<br>
+1. {}/#/login にログイン<br>
+2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
+<br>
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+https://support.chemican.com/hc/ja<br>
+<br>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://b-book.run/@chemican_aeall<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/corporate<br>
+ケミカンウェブサイト： https://chemican.com<br>
+お問い合わせ： https://chemican.com/contact<br>
+===================================  <br>
+""",
+  'password_update_success': "パスワードは正常に更新されました",
+  'account_registration_incomplete': "[ケミカン]アカウントの登録完了をお願いします - {}様",
+  'account_registration_activation_email': """
+ 
+ {}様<br>
+ 
+ <br>
+ 
+ お世話になります。<br>
+ 
+ この度はケミカンにご登録いただきありがとうございます。<br>
+ 
+ 以下のURLをクリックして、登録の完了をお願いいたします。<br>
+ 
+ <br>
+ 
+ {}/#/signup/activation?token={}<br>
+ 
+ <br>
+ 
+ URLの有効期限は24時間です。<br>
+ 
+ <br>
+ 
+ ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+ 
+ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+ 
+ <br>
+ 
+ ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+ 
+ <br>
+ 
+ ===================================<br>
+ 
+ 株式会社ケミカン<br>
+ 
+ 〒104-0045<br>
+ 
+ 東京都中央区築地 3-7-1<br>
+ 
+ <br>
+ 
+ 会社ウェブサイト： https://chemican.com/corporate<br>
+ 
+ ケミカンウェブサイト： https://chemican.com<br>
+ 
+ お問い合わせ： https://chemican.com/contact<br>
+ 
+ ===================================<br>
+ 
+  """,
+  'token_mismatch_error': "トークン不一致です",
+  'emails_sent_count': "{}件のメールを送信しました",
+  'account_deleted_notification': "[ケミカン]アカウントを削除しました - {}様",
+  'account_deleted_email': """
+ 
+ {}様<br>
+ 
+ <br>
+ 
+ お世話になります。<br>
+ 
+ この度はケミカンにご登録いただきありがとうございました。<br>
+ 
+ {}日以内に登録が完了しなかったため、アカウントを削除いたしました。<br>
+ 
+ <br>
+ 
+ 再度ご利用いただく場合は、ご自身で登録された場合は、以下のURLから新規登録してください。<br>
+ 
+ ご招待を受けて登録された場合は、招待者へ再度招待頂く様にご依頼ください。<br>
+ 
+ {}/#/signup
+ 
+ <br>
+ 
+ ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+ 
+ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+ 
+ <br>
+ 
+ ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+ 
+ <br>
+ 
+ ===================================<br>
+ 
+ 株式会社ケミカン<br>
+ 
+ 〒104-0045<br>
+ 
+ 東京都中央区築地 3-7-1<br>
+ 
+ <br>
+ 
+ 会社ウェブサイト： https://chemican.com/corporate<br>
+ 
+ ケミカンウェブサイト： https://chemican.com<br>
+ 
+ お問い合わせ： https://chemican.com/contact<br>
+ 
+ ===================================<br>
+ 
+  """,
+  'users_deleted_count': "{}件のユーザーを削除しました",
+  'incorrect_request': "不正なリクエストです",
+  'company_mismatch_error': "企業が一致しません",
+  'status_not_available_for_request': "リクエストできないステータスです",
+  'account_registration_reminder': "[ケミカン]アカウントの登録完了をお願いします - {}様",
+  'account_registration_reminder_email': """
+ {}様<br>
+ 
+ <br>
+ 
+ お世話になります。<br>
+ 
+ この度はケミカンにご登録いただきありがとうございます。<br>
+ 
+ 以下のURLをクリックして、登録の完了をお願いいたします。<br>
+ 
+ <br>
+ 
+ {}/#/signup/activation?token={}<br>
+ 
+ <br>
+ 
+ URLの有効期限は24時間です。<br>
+ 
+ <br>
+ 
+ ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+ 
+ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+ 
+ <br>
+ 
+ ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+ 
+ <br>
+ 
+ ===================================<br>
+ 
+ 株式会社ケミカン<br>
+ 
+ 〒104-0045<br>
+ 
+ 東京都中央区築地 3-7-1<br>
+ 
+ <br>
+ 
+ 会社ウェブサイト： https://chemican.com/corporate<br>
+ 
+ ケミカンウェブサイト： https://chemican.com<br>
+ 
+ お問い合わせ： https://chemican.com/contact<br>
+ 
+ ===================================<br>
+  """,
+  'incorrect_token': "不正なトークンです",
+  'token_expired_retry_registration': "トークンの有効期限が切れています。再度アカウント登録完了メールを送信してください。",
+  'account_registration_completed': "[ケミカン] 登録が完了しました - {}様",
+  'account_registration_completed_email': """
+ 
+ {}様<br>
+ 
+ <br>
+ 
+ お世話になります。<br>
+ 
+ ケミカンのご登録が完了いたしました。<br>
+ 
+ SDSは10件までなら無料でデータ化できます。<br>
+ 
+ ログインして、ぜひSDSをスキャンしてみてください。<br>
+ 
+ <br>
+ 
+ ——<br>
+ 
+ ログイン画面はこちらです。<br>
+ 
+ {}/#/login<br>
+ 
+ <br>
+ 
+ ログインメールアドレスはこちらです。<br>
+ 
+ {}<br>
+ 
+ <br>
+ 
+ ログインパスワードは、お客様が設定されたパスワードまたは招待メールに記載されております。<br>
+ 
+ ——<br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ SDSのデータ化は簡単２ステップです。<br>
+ 
+ 1. {}/#/login にログイン<br>
+ 
+ 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
+ 
+ <br>
+ 
+ ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
+ 
+ https://support.chemican.com/hc/ja<br>
+ 
+ <br>
+ 
+ なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+ 
+ そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+ 
+ <br>
+ 
+ ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+ 
+ 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+ 
+ <br>
+ 
+ https://b-book.run/@chemican_aeall<br>
+ 
+ <br>
+ 
+ どうぞよろしくお願いいたします。<br>
+ 
+ <br>
+ 
+ ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+ 
+ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+ 
+ <br>
+ 
+ ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+ 
+ <br>
+ 
+ ===================================<br>
+ 
+ 株式会社ケミカン<br>
+ 
+ 〒104-0045<br>
+ 
+ 東京都中央区築地 3-7-1<br>
+ 
+ <br>
+ 
+ 会社ウェブサイト： https://chemican.com/corporate<br>
+ 
+ ケミカンウェブサイト： https://chemican.com<br>
+ 
+ お問い合わせ： https://chemican.com/contact<br>
+ 
+ ===================================<br>
+ 
+  """
+}

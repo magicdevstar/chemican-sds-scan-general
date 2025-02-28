@@ -8,7 +8,7 @@
               <v-card-text>
                 <ResetPasswordForm
                   :password.sync="password"
-                  :password-comfirmation.sync="passwordComfirmation"
+                  :password-comfirmation.sync="passwordConfirmation"
                   @update:isValidForm="isValidForm = $event"
                 />
               </v-card-text>
@@ -35,6 +35,7 @@
 import router from '@/router';
 import { store } from '@/store/index';
 import { dispatchResetPassword } from '@/store/main/actionsMain';
+import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import ResetPasswordForm from '@/views/pages/resetPassword/ResetPasswordForm.vue';
@@ -44,34 +45,59 @@ import { defineMessages } from '@/lib/i18n';
 
 const m = defineMessages({
   changePassword: 'パスワードを変更',
+  invalidToken:
+    'パスワードリセットリンクが無効または期限切れです。再度パスワード再発行の手続きを行ってください。',
+  passwordResetFailed:
+    'パスワードのリセットに失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。',
 });
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const password = ref<string>('');
-const passwordComfirmation = ref<string>('');
+const passwordConfirmation = ref<string>('');
 
-const validateToken = () => {
+const validateToken = async (): Promise<string | null> => {
   const token = router.currentRoute.query.token as string;
-  const result = checkToken(token, store, router);
+  const result = await checkToken(token, store);
+  if (!result.isValid) {
+    commitAddNotification(store, {
+      messageKey: m.invalidToken,
+      color: 'error',
+    });
+    router.replace({ name: 'passwordRecovery' });
+    return null;
+  }
   return result.token;
 };
 
 const submit = async (): Promise<void> => {
-  if (isValidForm.value) {
-    const token = validateToken();
-    if (token) {
-      await dispatchResetPassword(store, {
-        token,
-        password: password.value,
-      });
+  if (!isValidForm.value) {
+    return;
+  }
 
-      router.push({ name: 'top' });
+  isLoading.value = true;
+  try {
+    const token = await validateToken();
+    if (!token) {
+      return;
     }
+
+    await dispatchResetPassword(store, {
+      token,
+      password: password.value,
+    });
+  } catch (e) {
+    console.error(e);
+    commitAddNotification(store, {
+      messageKey: m.passwordResetFailed,
+      color: 'error',
+    });
+  } finally {
+    isLoading.value = false;
   }
 };
 
-onMounted(() => {
-  validateToken();
+onMounted(async () => {
+  await validateToken();
 });
 </script>

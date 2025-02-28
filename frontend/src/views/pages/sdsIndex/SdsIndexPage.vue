@@ -383,8 +383,8 @@ export default defineComponent({
       name: 'none',
       revised_at: 'none',
       created_at: 'none',
-      /*リスクアセスメント実施日列を追加*/
       assessed_at: 'none',
+      supplier_confirmed_at: 'none',
     });
 
     const handleClickProductName = (name: string): void => {

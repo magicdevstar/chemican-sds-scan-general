@@ -1,0 +1,481 @@
+locale = {
+  'test': 'hello world {}',
+  'login_expired': "Your login has expired. Please login again.",
+  'invalid_token': "Invalid token. Please login again.",
+  'user_not_found': "User not found.",
+  'inactive_user': "Inactive user.",
+  'not_company_user': "Not Company User.",
+  'not_user': "Not User.",
+  'not_allowed_ip': "Not Allowed IP.",
+  'unauthorized_role': "Not Authorized Role.",
+  'upload_limit_exceeded': "Upload limit exceeded.",
+  'bad_request': "Bad Request.",
+  'wrong_department': "Other departments' data cannot be downloaded.",
+  'tag_name_invalid': "Tag name is not valid.",
+  'department_name_invalid':"Department name is not valid.",
+  'username_already_exists': "The user with this username already exists in the system.",
+  'phone_already_used': "This phone number is already tied to another account. Please use a different number or log in to your existing account.",
+  'user_invitation_message': "[Chemican] {} has invited you to Chemican.",
+  'hubspot_api_failure_user_invitation': "Failed to call HubSpot API. \nProcessing: user invitation. \nCompany name: {}. \nCompany ID: {}. \nUser ID: {}.",
+  'new_user_added_info': "New user has been added. Company Name: {}. Name: {}. Email: {}. Department Name: {}. Position: {}. Phone number: {}. Authority: {}. Hubspot URL: {}.",
+  'user_deleted_info': "User deleted. Company Name: {}. Name: {}. Email: {}.",
+  'hubspot_api_failure_csv_registration': "Call to HubSpot API failed. \nProcessing: CSV user batch registration. \nCompany name: {}. \nCompany ID: {}. \nUser Email: {}.",
+  'csv_registration_complete': "CSV batch registration of users has been done. Company name: {}. Company ID: {}.",
+  'upload_csv_file': "Please upload CSV file.",
+  'duplicate_email_in_csv': "The same email address exists in the CSV file. {}",
+  'already_registered_user': "{} line: already registered user.",
+  'user_to_update_not_found': "{} line: The user to be updated does not exist.",
+  'invalid_role': "{} line: invalid role.",
+  'invalid_department_name': "{} line: contains a nonexistent department name.",
+  'unchanged_user_skipped': "{} line: skipped because the user information to be updated has not changed.",
+  'email_address': "Email Address.",
+  'family_name': "Family Name.",
+  'first_name': "First Name.",
+  'middle_name': "Middle Name.",
+  'position': "Post/Position.",
+  'phone_number': "Phone Number.",
+  'role': "Authorization.",
+  'invalid_properties': "{} line: {} is invalid.",
+  'error_message': "{} line: {}.",
+  'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
+  'csv_upload_result': "{} performed user CSV upload. {}.",
+  'registration_email': """
+Dear {}
+
+Thank you for your attention. This is Chemican System Operator. 
+Chemican is a service that allows you to upload your SDS and AI-OCR will automatically scan and convert it into data.
+
+Please click the following URL to complete your registration.
+
+{}/#/signup/activation?token={}
+
+Initial password: {}
+
+The URL is valid for 24 hours.
+
+Please start quickly, so we can help you out!
+
+
+
+
+
+-----
+SDS data conversion is a simple 2-step process.
+1. Login to {}/#/login
+2. Upload the SDSs you want to convert to data (Free plan has a limit of 10 SDSs)
+
+For more information on how to use Chemican, please refer to the following link.
+https://chemican.com/contact
+
+Please note that Chemican's professional staffs make final checks on the data scanned by AI.
+Therefore, please note that in some cases, it may take 5-7 business days to complete data conversion.
+
+We can also provide you with more information about Chemican online.
+Please use the scheduling tool below to select one date and time that is convenient for you.
+
+https://b-book.run/@chemican_aeall
+
+Thank you for your cooperation.
+
+※This e-mail is sent to all Chemican users.
+We will not be able to reply to your inquiry as this is a send-only address.
+
+If you have any questions, please contact us at the following inquiry desk.
+
+===================================
+Chemican Corporation
+Postal Code 104-0045
+3-7-1 Tsukiji, Chuo-ku, Tokyo
+
+Company Website: https://chemican.com/corporate
+Chemican Website: https://chemican.com
+Inquiries: https://chemican.com/contact
+===================================
+  """,
+  'duplicate_department': "A department with the same name already exists.",
+  'department_delete_error': "Cannot delete because there is a user or SDS associated with the department.",
+  'already_registered_ip': "This IP address is already registered.",
+  'first_ip_mismatch': "The first IP address to be registered should be the same as the current IP address.",
+  'hubspot_sds_upload_failure': "Call to HubSpot API failed\nProcessing: SDS upload\nCompany name: {}\nCompany ID: {}\nSDS IDs: {}",
+  'sds_upload_success': "SDS has been uploaded\nCompany name: {}\nPlan: {}\nCounts uploaded: {}\nName: {}\nHubspot URL: {}",
+  'data_analysis_deletion_error': "Data under analysis cannot be deleted",
+  'uploaded_sds': "\nUploaded SDS:",
+  'success_message': "success",
+  'processing_error': "An error occurred during processing. Please wait a moment and try again.",
+  'incomplete_analysis_export_error': "Data for which analysis has not been completed cannot be exported.",
+  'export_format_required': "Export format is required for normal csv export type.",
+  'character_code_required_csv': "Character code is required for normal csv export type.",
+  'character_code_required_simple_export': "Character code is required for simple export type.",
+  'invalid_export_type': "Invalid export type.",
+  'long_tag_name_error': "Tag name is too long. Maximum length is 45 characters.",
+  'existing_tag_error': "The tag with this tag name already exists in the system.",
+  'internal_server_error': "Internal Server Error.",
+  'nonexistent_tag_error': "This tag doesn't exist in the database.",
+  'not_authenticated_error': "Not Authenticated.",
+  'checklist_creation_requested': "Checklist creation has been requested\nCompany name: {}\nName: {}\nEmail: {}\nDepartment name: {}\nPosition: {}\nPhone number: {}\nHubspot URL: {}\nList name: {}\nDetails: {}\nLaws/Bylaws: {}",
+  'recaptcha_failed_error': "Invalid or failed reCAPTCHA. Please try again.",
+  'hubspot_api_call_failed': "HubSpot API call failed\nProcessing: Request for material(JA)\nCompany name: {}\nPerson who inquired:{} {}",
+  'services_materials_inquiry': "You have inquired about our services materials\nCompany Name: {}\nName: {}\nEmail: {}\nDepartment: {}\nPosition: {}\nPhone number: {}\nHubspot URL: {}",
+  'chemican_materials_overview': "[Chemican] Sending overview materials - Dear {}",
+  'chemican_overview_materials_email': """
+ 
+ {}様<br>
+ 
+ <br>
+ 
+ Thank you for your attention. This is Chemican System Operator. <br>
+ 
+ We appreciate your interest in Cemican. <br>
+ 
+ Please inspect the outline materials we are sending you. <br>
+ 
+ <br>
+ 
+ With Chemican, you can convert up to 10 SDSs into data for free when you create a free account. <br>
+ 
+ We invite you to create a free account and try it out for yourself. <br>
+ 
+ <br>
+ 
+ Create you free account.<br>
+ 
+ {}/#/signup<br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ <br>
+ 
+ -----<br>
+ 
+For more information on how to use Chemican, please refer to the following link.<br>
+ 
+  https://chemican.com/contact<br>
+ 
+  <br>
+ 
+Please note that Chemican's professional staffs make final checks on the data scanned by AI.<br>
+ 
+  Therefore, please note that in some cases, it may take 5-7 business days to complete data conversion.<br>
+ 
+ <br>
+ 
+We can also provide you with more information about Chemican online.<br>
+ Please use the scheduling tool below to select one date and time that is convenient for you.<br>
+ <br>
+https://b-book.run/@chemican_aeall<br>
+ <br>
+  Thank you for your cooperation.<br>
+ <br>
+  ※This e-mail is sent to all Chemican users.<br>
+ 
+  We will not be able to reply to your inquiry as this is a send-only address.<br>
+  <br>
+If you have any questions, please contact us at the following inquiry desk.<br>
+ 
+ <br> 
+ 
+  ===================================<br>
+ 
+  Chemican Corporation<br>
+ 
+  Postal Code 104-0045<br>
+ 
+  3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
+ 
+  <br>
+ 
+  Company Website: https://chemican.com/corporate<br>
+ 
+  Chemican Website: https://chemican.com<br>
+ 
+  Inquiries: https://chemican.com/contact<br>
+ 
+  ===================================<br>
+ 
+  """,
+  'chemican_inquiry_response': "Inquiry Regarding Chemican",
+  'chemican_inquiry_followup_email' : """
+
+ Dear {}.<br>
+ 
+ <br>
+ 
+ I trust this message finds you well. <br>We recently received an inquiry through our website regarding Chemican, an AI-OCR for Safety Data Sheets. <br>I'm reaching out personally to address any queries and offer additional information.
+ 
+ <br>
+ 
+ <br>
+ 
+ We take great pride in our ability to ensure precise data extraction and our advantage in identifying potential regulatory violations.<br>
+ 
+ I would be thrilled to delve deeper into the capabilities of Chemican and provide answers to any questions you may have.<br>
+ 
+ To facilitate this, we can schedule a brief (15-minute) online meeting at a time that suits you. <br>Please select a suitable date and time from my Calendly.<br>
+ 
+ https://calendly.com/chemican_schedule/60min<br>
+ 
+ <br>
+ 
+ We eagerly anticipate the opportunity to assist you and deliver customized solutions that align with your requirements.<br>
+ 
+ Best regards,
+ 
+ <br>
+ 
+ <br>
+ 
+ ---<br>
+ 
+ Tosh Shimizu<br>
+ 
+ CEO<br>
+ 
+ Chemican Inc.<br>
+ 
+ t-shimizu@chemican.com<br>
+ 
+  """,
+  'login_failed_invalid_credentials': "Login failed. Please check your email address or password again.",
+  'login_failed_incomplete_registration': "You cannot log in because your account registration is not yet completed. Please open the email “[Chemican] Please complete your account registration” and complete your account registration.",
+  'login_failed_user_not_found': "The user with this username does not exist in the system.",
+  'password_reset_request': "[Chemican] Password Reset - Dear {}",
+  'password_reset_email': """
+Dear {},<br>
+<br>
+Thank you for your continued support. This is Chemican.<br>
+<br>
+Please change your password via the link below.<br>
+The password change page is available here.<br>
+{}/#/reset-password?token={}<br>
+<br>
+URL is expired within 24 hours<br>
+<br>
+<br>
+-----<br>
+SDS data conversion is simple with just two steps:<br>
+1. Log in at {}/#/login<br>
+2. Upload the SDS you want to convert (free plan has a limit of 10 uploads)<br>
+<br>
+For detailed instructions on how to use Chemican, please refer to the following link:<br>
+https://chemican.com/contact<br>
+<br>
+Please note that Chemican scans the data with AI, but our expert staff performs a final verification.<br>
+Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.<br>
+<br>
+We can also provide a detailed explanation of Chemican online.<br>
+Please select a convenient time from the scheduling tool below:<br>
+<br>
+https://b-book.run/@chemican_aeall<br>
+<br>
+Thank you very much.<br>
+<br>
+This email was sent to customers using Chemican.<br>
+As this is a no-reply address, we are unable to respond to any replies.<br>
+<br>
+If you have any questions, please contact us at the support link below:<br>
+<br>
+===================================<br>
+Chemican Inc.<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
+<br>
+Company website: https://chemican.com/corporate<br>
+Chemican website: https://chemican.com<br>
+Support contact: https://chemican.com/contact<br>
+===================================<br>
+  """,
+  'password_update_success': "Password updated successfully",
+  'account_registration_incomplete': "[Chemican]Please complete account registration - Dear {}",
+  'account_registration_activation_email': """
+
+Dear {},<br>
+
+<br>
+Thank you for registering with Chemican.<br>
+
+Please click the following URL to complete your registration:<br>
+
+<br>
+{}/#/signup/activation?token={}<br>
+
+<br>
+The URL will be valid for 24 hours.<br>
+
+<br>
+※ This email was sent to customers using Chemican.<br>
+As this is a no-reply address, we are unable to respond to any replies.<br>
+
+<br>
+If you have any questions, please contact us through the support link below:<br>
+
+<br>
+===================================<br>
+
+Chemican Inc.<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
+
+<br>
+Company website: https://chemican.com/corporate<br>
+Chemican website: https://chemican.com<br>
+Support contact: https://chemican.com/contact<br>
+
+===================================<br>
+
+  """,
+  'token_mismatch_error': "Token mismatch.",
+  'emails_sent_count': "{} emails have been sent",
+  'account_deleted_notification': "[Chemican]Account deleted - Dear {}",
+  'account_deleted_email': """
+Dear {},<br>
+
+<br>
+Thank you for registering with Chemican.<br>
+
+As the registration was not completed within {} days, we have deleted your account.<br>
+
+<br>
+If you would like to use Chemican again, please register via the following URL if you registered on your own:<br>
+
+{}/#/signup<br>
+
+If you were invited to register, please request the inviter to send you a new invitation.<br>
+
+<br>
+※ This email was sent to customers using Chemican.<br>
+As this is a no-reply address, we are unable to respond to any replies.<br>
+
+<br>
+If you have any questions, please contact us through the support link below:<br>
+
+<br>
+===================================<br>
+
+Chemican Inc.<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
+
+<br>
+Company website: https://chemican.com/corporate<br>
+Chemican website: https://chemican.com<br>
+Support contact: https://chemican.com/contact<br>
+
+===================================<br>
+
+  """,
+  'users_deleted_count': "{} users have been deleted",
+  'incorrect_request': "Incorrect request",
+  'company_mismatch_error': "Company does not match",
+  'status_not_available_for_request': "Status is not available for request.",
+  'account_registration_reminder': '[Chemican]Please complete account registration - Dear {}',
+  'account_registration_reminder_email': """
+Dear {},<br>
+
+<br>
+Thank you for registering with Chemican.<br>
+
+Please click the following URL to complete your registration.<br>
+
+<br>
+{}/#/signup/activation?token={}<br>
+
+<br>
+The URL will be valid for 24 hours.<br>
+
+<br>
+※ This email was sent to customers using Chemican.<br>
+As this is a no-reply address, we are unable to respond to any replies.<br>
+
+<br>
+If you have any questions, please contact us through the support link below:<br>
+
+<br>
+===================================<br>
+
+Chemican Inc.<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
+
+<br>
+Company website: https://chemican.com/corporate<br>
+Chemican website: https://chemican.com<br>
+Support contact: https://chemican.com/contact<br>
+
+===================================<br>
+  """,
+  'incorrect_token': "Incorrect token",
+  'token_expired_retry_registration': "Your token has already expired. Please send the account registration completion e-mail again.",
+  'account_registration_completed': "[Chemican]Your registration is completed - Dear {}",
+  'account_registration_completed_email': """
+Dear {},<br>
+
+<br>
+Thank you for registering with Chemican.<br>
+
+Your registration has been successfully completed.<br>
+
+You can convert up to 10 SDS for free.<br>
+
+Please log in and start scanning your SDS.<br>
+
+<br>
+——<br>
+
+The login page is here:<br>
+
+{}/#/login<br>
+
+<br>
+Your login email address is:<br>
+
+{}<br>
+
+<br>
+Your login password is the password you set or the one included in the invitation email.<br>
+
+——<br>
+
+<br> <br> <br> <br> <br>
+SDS data conversion is simple with just two steps:<br>
+
+Log in at {}/#/login<br>
+Upload the SDS you want to convert (free plan has a limit of 10 uploads)<br>
+<br>
+For detailed instructions on how to use Chemican, please refer to the following link:<br>
+
+https://chemican.com/contact<br>
+
+<br>
+Please note that Chemican scans the data with AI, but our expert staff performs a final verification. Therefore, it may take 5-7 business days to complete the data conversion. We appreciate your understanding.<br>
+
+<br>
+We can also provide a detailed explanation of Chemican online. Please select a convenient time from the scheduling tool below:<br>
+
+https://b-book.run/@chemican_aeall<br>
+
+<br>
+Thank you very much.<br>
+
+<br>
+※ This email was sent to customers using Chemican.<br>
+As this is a no-reply address, we are unable to respond to any replies.<br>
+
+<br>
+If you have any questions, please contact us through the support link below:<br>
+
+<br>
+===================================<br>
+
+Chemican Inc.<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
+
+<br>
+Company website: https://chemican.com/corporate<br>
+Chemican website: https://chemican.com<br>
+Support contact: https://chemican.com/contact<br>
+
+===================================<br>
+  """
+}

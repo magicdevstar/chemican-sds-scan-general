@@ -1,9 +1,9 @@
 import { jwtDecode } from 'jwt-decode';
-import VueRouter from 'vue-router';
 import { Store } from 'vuex';
 import { State } from '@/store/state';
 import { commitAddNotification } from '@/store/main/mutations';
 import { defineMessages } from '@/lib/i18n';
+import { generalApi } from '@/lib/api/general';
 
 const m = defineMessages({
   tokenExpired:
@@ -19,17 +19,15 @@ interface TokenValidationResult {
   token: string | null;
 }
 
-export const checkToken = (
+export const checkToken = async (
   token: string | undefined,
-  store: Store<State>,
-  router: VueRouter
-): TokenValidationResult => {
+  store: Store<State>
+): Promise<TokenValidationResult> => {
   if (!token) {
     commitAddNotification(store, {
       messageKey: m.missingToken,
       color: 'error',
     });
-    router.push({ name: 'passwordRecovery' });
     return { isValid: false, token: null };
   }
 
@@ -42,15 +40,15 @@ export const checkToken = (
         messageKey: m.tokenExpired,
         color: 'error',
       });
-      router.push({ name: 'passwordRecovery' });
       return { isValid: false, token: null };
     }
+
+    await generalApi.verifyToken(token);
   } catch (e) {
     commitAddNotification(store, {
       messageKey: m.invalidToken,
       color: 'error',
     });
-    router.push({ name: 'passwordRecovery' });
     return { isValid: false, token: null };
   }
 

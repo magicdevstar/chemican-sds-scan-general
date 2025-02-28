@@ -1,0 +1,197 @@
+import datetime
+import logging
+from typing import Any, Dict, List, Optional, Union
+
+from app.core.security import get_password_hash, verify_password
+from app.crud.base import CRUDBase
+from app.models import Department, DepartmentUser
+from app.models.user import User
+from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
+from app.models.m_role import MRole
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy import and_
+from sqlalchemy.orm import Session, joinedload, noload
+
+
+class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
+    def get_all(self, db: Session, *, skip: int = 0, limit: int = 15,) -> List[User]:
+        return (
+            db.query(User)
+            .filter(User.deleted_at.is_(None))
+            .options(joinedload(User.company))
+            .order_by(User.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
+    def get_inactive_users_of_exact_age(self, db: Session, days: int) -> List[User]:
+        target_date = datetime.datetime.now() - datetime.timedelta(days=days)
+        return (
+            db.query(User)
+            .filter(User.is_active == False)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.created_at >= target_date, User.created_at < target_date + datetime.timedelta(days=1))
+            .all()
+        )
+
+    def get_inactive_users_older_than(self, db: Session, days: int) -> List[User]:
+        target_date = datetime.datetime.now() - datetime.timedelta(days=days)
+        return (
+            db.query(User)
+            .filter(User.is_active == False)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.created_at < target_date)
+            .all()
+        )
+
+    def count(self, db: Session) -> int:
+        return db.query(User).filter(User.deleted_at.is_(None)).count()
+
+    def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
+        return (
+            db.query(User)
+            .filter(User.email == email)
+            .filter(User.deleted_at.is_(None))
+            .options(joinedload(User.blocked))
+            .first()
+        )
+
+    def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[User]:
+        return (
+            db.query(User)
+            .options(joinedload(User.role).joinedload(MRole.permissions))
+            .options(joinedload(User.blocked))
+            .filter(User.uuid == uuid)
+            .filter(User.deleted_at.is_(None))
+            .first()
+        )
+
+    def get_active_user_by_department_id(self, db: Session, *, company_id: str, department_id: str) -> List[User]:
+        return (
+            db.query(User)
+            # デフォルトの joinedload を無効化
+            .options(noload(User.departments))
+            .join(DepartmentUser, and_(DepartmentUser.department_id == department_id, User.uuid == DepartmentUser.user_id))
+            .join(Department, Department.uuid == DepartmentUser.department_id)
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+
+    def create(self, db: Session, *, obj_in: UserCreate) -> User:
+        db_obj = User(
+            uuid=obj_in.uuid,
+            email=obj_in.email,
+            hashed_password=get_password_hash(obj_in.password),
+            first_name=obj_in.first_name,
+            last_name=obj_in.last_name,
+            middle_name=obj_in.middle_name,
+            company_id=obj_in.company_id,
+            deleted_at=obj_in.deleted_at,
+            role_id=obj_in.role_id,
+            position=obj_in.position,
+            phone=obj_in.phone,
+            is_active=obj_in.is_active,
+        )
+        db.add(db_obj)
+        db.flush()
+
+        return db_obj
+
+    def create_with_company(
+        self, db: Session, *, obj_in: UserCreate, company_id: str
+    ) -> User:
+        obj_in_data = jsonable_encoder(obj_in)
+        db_obj = self.model(**obj_in_data, company_id=company_id)
+        db.add(db_obj)
+        db.flush()
+
+        return db_obj
+
+    def update(
+        self, db: Session, *, db_obj: User, obj_in: Union[UserUpdate, Dict[str, Any]],
+    ) -> User:
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.dict(exclude_unset=True)
+        if update_data.get("password"):
+            hashed_password = get_password_hash(update_data["password"])
+            del update_data["password"]
+            update_data["hashed_password"] = hashed_password
+        return super().update(db, db_obj=db_obj, obj_in=update_data)
+
+    def update_password(
+        self, db: Session, *, db_obj: User, obj_in: UserUpdatePassword,
+    ) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.hashed_password = get_password_hash(obj_in.password)
+        db.flush()
+
+        return user
+
+    def bulk_create(self, db: Session, *, list_obj_in: List[UserCreate]):
+        users = [User(
+            uuid=obj_in.uuid,
+            email=obj_in.email,
+            hashed_password=get_password_hash(obj_in.password),
+            first_name=obj_in.first_name,
+            last_name=obj_in.last_name,
+            middle_name=obj_in.middle_name,
+            company_id=obj_in.company_id,
+            deleted_at=obj_in.deleted_at,
+            role_id=obj_in.role_id,
+            position=obj_in.position,
+            phone=obj_in.phone,
+            is_active=obj_in.is_active,
+        ) for obj_in in list_obj_in]
+        db.add_all(users)
+        db.flush()
+
+    def bulk_update(self, db: Session, *, list_obj_in: List[UserUpdate]):
+        list_dict_in = [vars(obj_in) for obj_in in list_obj_in]
+        db.bulk_update_mappings(User, list_dict_in)
+        db.flush()
+
+
+    def delete(self, db: Session, *, email: str) -> User:
+        user = (
+            db.query(User)
+            .filter(and_(User.email == email, User.deleted_at.is_(None),))
+            .one()
+        )
+        user.deleted_at = datetime.datetime.now()
+        user.is_active = False
+
+        db.flush()
+
+        return user
+
+    def delete_company_users(
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        deleted_at: datetime.datetime = datetime.datetime.now(),
+    ) -> List[User]:
+        users = db.query(User).filter(User.company_id == company_id).all()
+        for user in users:
+            user.deleted_at = deleted_at
+            user.is_active = False
+
+        db.flush()
+
+        return users
+
+    def authenticate(self, db: Session, *, email: str, password: str) -> Optional[User]:
+        user = self.get_by_email(db, email=email)
+        if not user:
+            return None
+        if not verify_password(password, user.hashed_password):
+            return None
+        return user
+
+
+user = CRUDUser(User)
