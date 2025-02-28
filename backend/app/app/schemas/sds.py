@@ -61,7 +61,7 @@ class SdsResponse(SdsBase):
     updated_at: datetime
     deleted_at: Optional[datetime] = None
     assessed_at: Optional[date] = None
-    supplier_confirmed_at: Optional[datetime] = None
+    supplier_confirmed_at: Optional[date] = None
     tags: List[TagBase] = Field(
         default=[], description="Tags associated with the SDS")
 
@@ -113,13 +113,18 @@ class SdsUpdate(SdsBase):
 # Properties to receive via API on update
 class SdsDelete(BaseSchema):
     deleted_at: Optional[datetime] = None
-    pass
-
 
 class SdsUpdateStatusId(BaseSchema):
     status_id: int
-    pass
 
+class SdsUpdateName(BaseSchema):
+    name: str
+
+class SdsUpdateAssessedDate(BaseSchema):
+    assessed_at: Optional[date]
+
+class SdsUpdateSupplierConfirmedDate(BaseSchema):
+    supplier_confirmed_at: Optional[date]
 
 class SdsFile(BaseSchema):
     sds_uuid: str
