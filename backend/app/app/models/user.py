@@ -43,3 +43,4 @@ class User(BaseModel):
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
     )
     blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")
+    used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
