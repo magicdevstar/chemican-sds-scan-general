@@ -902,7 +902,7 @@ export default defineComponent({
       hideParentModal: boolean
     ): Promise<void> => {
       isLoading.value = true;
-      isDisableSdsBulkCsvDialog.value = hideParentModal
+      isDisableSdsBulkCsvDialog.value = hideParentModal;
       try {
         const response = await uploadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,

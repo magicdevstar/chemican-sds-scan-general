@@ -120,7 +120,7 @@ const handleExecuteClick = () => {
       color: 'error',
     });
   }
-}
+};
 
 const triggerFileInput = () => {
   if (fileInputRef.value) {
