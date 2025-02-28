@@ -98,6 +98,9 @@ export const generalApi = {
 
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
   },
+  async logout(token: string) {
+    return axios.post(`${apiUrl}/api/v1/logout`, null, authHeaders(token));
+  },
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}`,
@@ -214,6 +217,11 @@ export const generalApi = {
   async resetPassword(password: string, token: string) {
     return axios.post(`${apiUrl}/api/v1/reset-password/`, {
       new_password: password,
+      token,
+    });
+  },
+  async verifyToken(token: string): Promise<void> {
+    return axios.post(`${apiUrl}/api/v1/verify-token`, {
       token,
     });
   },
