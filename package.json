@@ -1,0 +1,14 @@
+{
+  "name": "sds_scan_general",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "frontend": "npm --prefix frontend run",
+    "frontend:install": "npm --prefix frontend install",
+    "e2e": "npm --prefix e2e run",
+    "e2e:install": "npm --prefix e2e install",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "init": "npm run frontend:install && npm run e2e:install && npm run e2e:setup"
+  }
+}

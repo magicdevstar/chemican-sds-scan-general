@@ -1,0 +1,14 @@
+{
+  "recaptchaEnforcementState": [
+    {
+      "provider": "EMAIL_PASSWORD_PROVIDER",
+      "enforcementState": "ENFORCEMENT_STATE_UNSPECIFIED"
+    },
+    {
+      "provider": "PHONE_PROVIDER",
+      "enforcementState": "ENFORCEMENT_STATE_UNSPECIFIED"
+    }
+  ],
+  "useSmsBotScore": false,
+  "useSmsTollFraudProtection": false
+}

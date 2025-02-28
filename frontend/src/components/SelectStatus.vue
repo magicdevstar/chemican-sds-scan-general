@@ -1,6 +1,6 @@
 <template>
   <div>
-    <span class="subtitle-2">{{ $t(sharedMessages.status) }}</span>
+    <span class="subtitle-2">{{ $t(sharedMessages.analysis_status) }}</span>
     <div class="select-wrap">
       <span class="select-label">{{ $t(sharedMessages.selectPlease) }}</span>
       <v-select

@@ -1,0 +1,103 @@
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Float
+from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import current_timestamp
+
+from app.models.base_model import BaseModel
+
+
+class SdsSection9BoilingPoint(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section9_boiling_point"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section9_boiling_point_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
+    unit_id = Column(Integer, ForeignKey("m_temparature_unit.id"))
+    boiling_point_min = Column(Float, server_default=None, nullable=True)
+    boiling_point_max = Column(Float, server_default=None, nullable=True)
+    boiling_point_inequality_sign = Column(Integer, ForeignKey("m_inequality_sign.id"), server_default="0", nullable=False)
+    measurement_method = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section9_boiling_point_list", lazy="noload", uselist=False
+    )
+
+
+class SdsSection9FlashPoint(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section9_flash_point"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section9_flash_point_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
+    unit_id = Column(Integer, ForeignKey("m_temparature_unit.id"))
+    flash_point_min = Column(Float, server_default=None, nullable=True)
+    flash_point_max = Column(Float, server_default=None, nullable=True)
+    flash_point_inequality_sign = Column(Integer, ForeignKey("m_inequality_sign.id"), server_default="0", nullable=False)
+    measurement_method = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section9_flash_point_list", lazy="noload", uselist=False
+    )
+
+
+class SdsSection9(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section9"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section9_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
+    condition = Column(String, server_default="", nullable=False)
+    physical_condition = Column(String, server_default="", nullable=False)
+    form = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section9_list", lazy="noload"
+    )
