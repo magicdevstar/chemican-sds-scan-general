@@ -540,9 +540,9 @@ export const actionsMain = {
       messageKey: string;
       messageType: string;
     } = {
-        messageKey: m.logoutSuccess,
-        messageType: 'success',
-      }
+      messageKey: m.logoutSuccess,
+      messageType: 'success',
+    }
   ) {
     try {
       await generalApi.logout(context.state.token);
@@ -1276,7 +1276,7 @@ export const actionsMain = {
       const errorData = axiosError.response?.data as ErrorData;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
-        messageKey:`${errorData.detail}`,
+        messageKey: `${errorData.detail}`,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {
@@ -1306,7 +1306,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError;
       const errorData = axiosError.response?.data as ErrorData;
       commitAddNotification(context, {
-        messageKey:`${errorData.error.message}`,
+        messageKey: `${errorData.error.message}`,
         color: 'error',
       });
       if (axiosError?.response?.status === 403) {

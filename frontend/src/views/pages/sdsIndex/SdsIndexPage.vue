@@ -268,7 +268,7 @@ const m = defineMessages({
 
 interface ValidationResult {
   isError: boolean;
-  errorMessages: Array<string>
+  errorMessages: Array<string>;
 }
 
 export default defineComponent({
@@ -955,16 +955,19 @@ export default defineComponent({
       }
     };
 
-    const handleFileUpload = async (file: File, hideParentModal: boolean): Promise<void> => {
+    const handleFileUpload = async (
+      file: File,
+      hideParentModal: boolean
+    ): Promise<void> => {
       const parsedData = await readCSVFile(file);
       const isValidateMsg = csvFileValidate(parsedData);
-      if(isValidateMsg.isError) {
+      if (isValidateMsg.isError) {
         const errorMessage = isValidateMsg.errorMessages.join('\n');
         commitAddNotification(store, {
           messageKey: errorMessage,
           color: 'error',
         });
-      } else {;
+      } else {
         parsedCSVData.value = JSON.stringify(parsedData);
         await doUploadSelectedSdsesCSV(false, hideParentModal);
       }
@@ -995,20 +998,23 @@ export default defineComponent({
         errorMessages: [],
       };
 
-      csvDatas.forEach(({ '担当部署': department, 'タグ': tag }, index) => {
+      csvDatas.forEach(({ 担当部署: department, タグ: tag }, index) => {
         if (department === '' || department === null) {
           validationMsg.isError = false;
-          validationMsg.errorMessages.push(`Row ${index + 1}: 担当部署 (department) is required.`);
+          validationMsg.errorMessages.push(
+            `Row ${index + 1}: 担当部署 (department) is required.`
+          );
         }
         if (tag === '' || tag === null) {
           validationMsg.isError = false;
-          validationMsg.errorMessages.push(`Row ${index + 1}: タグ (tag) is required.`);
+          validationMsg.errorMessages.push(
+            `Row ${index + 1}: タグ (tag) is required.`
+          );
         }
       });
 
       return validationMsg;
     };
-
 
     const resetStatuses = () => {
       resetSelectedSdses();

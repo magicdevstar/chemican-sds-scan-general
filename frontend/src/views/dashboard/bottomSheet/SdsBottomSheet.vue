@@ -124,8 +124,8 @@ const m = defineMessages({
   fileDelete: 'ファイル削除',
   bulkOperations: '一括編集',
   bulkEditWithCsv: 'CSVファイルでの一括編集',
-  allSDS:'全SDS',
-  selectAll:'件をすべて選択',
+  allSDS: '全SDS',
+  selectAll: '件をすべて選択',
 });
 
 const props = defineProps({
