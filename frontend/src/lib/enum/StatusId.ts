@@ -114,4 +114,8 @@ export class StatusId {
     if (statusId == 90000) return 'impossible';
     return 'check';
   };
+
+  static updatableValues(): Array<number> {
+    return [StatusId.SECOND_CHECK_DONE.value, StatusId.ERROR.value];
+  }
 }
