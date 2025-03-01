@@ -29,7 +29,6 @@ export interface CompanyUserFormData {
   roleId: number;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useUserComposable = () => {
   const isLoading = ref<boolean>(false);
   const user: User = { ...readUserProfile(store) };
