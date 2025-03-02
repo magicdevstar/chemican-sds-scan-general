@@ -166,11 +166,6 @@
                               ? 'teal lighten-5'
                               : ''
                           "
-                          :close="
-                            isEditing &&
-                            !handleDepartmentItemDisabled(department)
-                          "
-                          @click:close="removeDepartmentId(department.uuid)"
                         >
                           {{ department.name }}
                         </v-chip>
@@ -822,13 +817,6 @@ const updateSelectDepartments = (updateValues: string[]) => {
   emits('update:departments', formattedSelectDepartment);
 };
 
-const removeDepartmentId = (uuid: string) => {
-  const departments = structuredClone(props.departments);
-  const index = departments.findIndex((department) => department.uuid === uuid);
-  if (index > -1) departments.splice(index, 1);
-  emits('update:departments', departments);
-};
-
 const currentSettingsTags = computed(() =>
   tags.value.filter((tag) =>
     props.fileTags.map((fileTag) => fileTag.id).includes(tag.id)
@@ -846,12 +834,6 @@ const exportCreateSimple = (sdsId: string) => {
 
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
-};
-
-const handleDepartmentItemDisabled = (item: Department) => {
-  return (
-    !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
-  );
 };
 
 const fileInputRef = ref(null);
