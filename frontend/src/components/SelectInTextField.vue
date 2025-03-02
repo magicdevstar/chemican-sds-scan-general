@@ -74,7 +74,7 @@ const props = defineProps<{
   placeholder?: string;
   textFieldPlaceholder?: string;
   noDataText?: string;
-  selectList: StateItem[];
+  options: StateItem[];
   selectedValues: string[] | number[];
   currentFilteredItems?: StateItem[];
   isChipItemLabelType?: boolean;
@@ -94,7 +94,7 @@ const emits = defineEmits<{
 }>();
 
 const filteredOptions = computed(() =>
-  props.selectList.filter((item) =>
+  props.options.filter((item) =>
     item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
 );

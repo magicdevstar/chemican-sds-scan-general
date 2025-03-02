@@ -36,7 +36,7 @@
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)
                         "
-                        :select-list="
+                        :options="
                           convertAnyListToSelectList(
                             companyDepartments,
                             'uuid',

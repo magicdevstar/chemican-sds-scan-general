@@ -247,7 +247,7 @@
             <v-col cols="3">
               <SelectInTextField
                 :label="$t(sharedMessages.uploadUser)"
-                :select-list="userOptions"
+                :options="userOptions"
                 :selected-values="formFilterParams.uploadUsers"
                 :current-filtered-items="currentFilteredUsers"
                 @handleInput="handleChangeInput('uploadUsers', $event)"
@@ -263,7 +263,7 @@
             <v-col cols="3">
               <SelectInTextField
                 :label="$t(sharedMessages.departments)"
-                :select-list="departmentOptions"
+                :options="departmentOptions"
                 :selected-values="formFilterParams.departmentUuids"
                 :current-filtered-items="currentFilteredDepartments"
                 @handleInput="handleChangeInput('departmentUuids', $event)"

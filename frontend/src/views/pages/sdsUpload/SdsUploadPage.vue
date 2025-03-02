@@ -143,7 +143,7 @@
                   class="department-select"
                   :label="$t(sharedMessages.department)"
                   :text-field-placeholder="$t(sharedMessages.searchDepartment)"
-                  :select-list="
+                  :options="
                     convertAnyListToSelectList(
                       selectableDepartments,
                       'uuid',

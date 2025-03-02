@@ -140,7 +140,7 @@
                         "
                         class="mb-3 select-component"
                         :no-data-text="$t(m.noDepartmentFound)"
-                        :select-list="
+                        :options="
                           convertAnyListToSelectList(
                             companyDepartments,
                             'uuid',
