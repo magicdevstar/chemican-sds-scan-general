@@ -43,7 +43,9 @@
                             'name'
                           )
                         "
-                        :select-value="selectedDepartments.map((d) => d.uuid)"
+                        :selected-values="
+                          selectedDepartments.map((d) => d.uuid)
+                        "
                         :current-filtered-items="
                           convertAnyListToSelectList(
                             selectedDepartments,

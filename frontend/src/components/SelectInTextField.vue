@@ -6,7 +6,7 @@
         props.placeholder || $t(sharedMessages.selectPlease)
       }}</span>
       <v-select
-        :value="props.selectValue"
+        :value="props.selectedValues"
         :items="filteredOptions"
         :item-disabled="disableItemHandler"
         item-text="title"
@@ -75,7 +75,7 @@ const props = defineProps<{
   textFieldPlaceholder?: string;
   noDataText?: string;
   selectList: StateItem[];
-  selectValue: string[] | number[];
+  selectedValues: string[] | number[];
   currentFilteredItems?: StateItem[];
   isChipItemLabelType?: boolean;
   chipColorHandler?: (item: StateItem) => string;

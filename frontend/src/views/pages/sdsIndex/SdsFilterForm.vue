@@ -248,7 +248,7 @@
               <SelectInTextField
                 :label="$t(sharedMessages.uploadUser)"
                 :select-list="userOptions"
-                :select-value="formFilterParams.uploadUsers"
+                :selected-values="formFilterParams.uploadUsers"
                 :current-filtered-items="currentFilteredUsers"
                 @handleInput="handleChangeInput('uploadUsers', $event)"
                 @handleRemove="removeItem('uploadUsers', $event)"
@@ -264,7 +264,7 @@
               <SelectInTextField
                 :label="$t(sharedMessages.departments)"
                 :select-list="departmentOptions"
-                :select-value="formFilterParams.departmentUuids"
+                :selected-values="formFilterParams.departmentUuids"
                 :current-filtered-items="currentFilteredDepartments"
                 @handleInput="handleChangeInput('departmentUuids', $event)"
                 @handleRemove="removeItem('departmentUuids', $event)"

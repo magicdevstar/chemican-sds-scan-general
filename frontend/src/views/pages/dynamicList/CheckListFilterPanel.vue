@@ -357,7 +357,7 @@
                   :placeholder="$t(sharedMessages.selectPlease)"
                   :text-field-placeholder="$t(m.searchStatus)"
                   :select-list="statusOptions"
-                  :select-value="filterCriteriaTemp.status"
+                  :selected-values="filterCriteriaTemp.status"
                   :current-filtered-items="
                     filterCriteriaTemp.status.map((state) => ({
                       value: state,
@@ -383,7 +383,7 @@
                   :placeholder="$t(sharedMessages.selectPlease)"
                   :text-field-placeholder="$t(m.searchCreator)"
                   :select-list="filteredCreatorOptions"
-                  :select-value="filterCriteriaTemp.creator"
+                  :selected-values="filterCriteriaTemp.creator"
                   :current-filtered-items="
                     filterCriteriaTemp.creator.map((creator) => ({
                       value: creator,

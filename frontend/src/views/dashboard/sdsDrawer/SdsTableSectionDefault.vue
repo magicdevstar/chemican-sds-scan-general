@@ -147,7 +147,7 @@
                             'name'
                           )
                         "
-                        :select-value="
+                        :selected-values="
                           departments.map((department) => department.uuid)
                         "
                         :current-filtered-items="
