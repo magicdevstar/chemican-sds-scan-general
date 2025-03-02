@@ -358,7 +358,7 @@
                   :text-field-placeholder="$t(m.searchStatus)"
                   :options="statusOptions"
                   :selected-values="filterCriteriaTemp.status"
-                  @handleInput="filterCriteriaTemp.status = $event"
+                  @onChange="filterCriteriaTemp.status = $event"
                   @handleRemove="
                     filterCriteriaTemp.status =
                       filterCriteriaTemp.status.filter(
@@ -375,7 +375,7 @@
                   :text-field-placeholder="$t(m.searchCreator)"
                   :options="filteredCreatorOptions"
                   :selected-values="filterCriteriaTemp.creator"
-                  @handleInput="filterCriteriaTemp.creator = $event"
+                  @onChange="filterCriteriaTemp.creator = $event"
                   @handleRemove="
                     filterCriteriaTemp.creator =
                       filterCriteriaTemp.creator.filter(

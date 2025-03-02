@@ -16,7 +16,7 @@
           props.noDataText || `${$t(m.noDataText, { label: $t(props.label) })}`
         "
         class="status-select"
-        @input="emits('handleInput', $event)"
+        @input="emits('onChange', $event)"
       >
         <template #prepend-item>
           <v-text-field
@@ -88,7 +88,7 @@ const resizeObserver = ref<ResizeObserver | null>(null);
 const truncateMaxLength = ref<number | undefined>(undefined);
 
 const emits = defineEmits<{
-  (e: 'handleInput', value: string[] | number[]): void;
+  (e: 'onChange', value: string[] | number[]): void;
   (e: 'handleRemove', value: string | number): void;
 }>();
 

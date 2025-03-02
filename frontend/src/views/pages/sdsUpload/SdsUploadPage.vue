@@ -151,7 +151,7 @@
                     )
                   "
                   :selected-values="selectedDepartments.map((d) => d.uuid)"
-                  @handleInput="updateDepartments($event)"
+                  @onChange="updateDepartments($event)"
                   @handleRemove="removeDepartment($event)"
                 />
               </v-form>

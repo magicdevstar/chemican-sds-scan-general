@@ -46,7 +46,7 @@
                         :selected-values="
                           selectedDepartments.map((d) => d.uuid)
                         "
-                        @handleInput="updateSelectDepartments($event)"
+                        @onChange="updateSelectDepartments($event)"
                         @handleRemove="
                           removeDepartment(
                             companyDepartments.find((d) => d.uuid === $event)

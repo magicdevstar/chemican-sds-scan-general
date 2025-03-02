@@ -150,7 +150,7 @@
                         :selected-values="
                           departments.map((department) => department.uuid)
                         "
-                        @handleInput="updateSelectDepartments($event)"
+                        @onChange="updateSelectDepartments($event)"
                         @handleRemove="removeDepartmentId($event)"
                       />
                     </v-col>
