@@ -152,7 +152,6 @@
                   "
                   :selected-values="selectedDepartments.map((d) => d.uuid)"
                   @onChange="updateDepartments($event)"
-                  @handleRemove="removeDepartment($event)"
                 />
               </v-form>
               <div class="caution mt-8">
@@ -557,12 +556,6 @@ const updateDepartments = (departmentIds: string[]): void => {
     uuid: id,
     name: selectableDepartments.value.find((d) => d.uuid === id)?.name || '',
   }));
-};
-
-const removeDepartment = (departmentId: string): void => {
-  selectedDepartments.value = selectedDepartments.value.filter(
-    (d) => d.uuid !== departmentId
-  );
 };
 
 const pdpageScalefApp = computed((): string => {

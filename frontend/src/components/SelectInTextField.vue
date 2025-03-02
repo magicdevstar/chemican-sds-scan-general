@@ -43,7 +43,7 @@
         :color="chipColorHandler ? chipColorHandler(item) : ''"
         :label="props.isChipItemLabelType"
         :disabled="disableItemHandler ? disableItemHandler(item) : undefined"
-        @click:close="emits('handleRemove', item.value)"
+        @click:close="handleDeleteClick(item.value)"
       />
     </div>
   </div>
@@ -89,7 +89,6 @@ const truncateMaxLength = ref<number | undefined>(undefined);
 
 const emits = defineEmits<{
   (e: 'onChange', value: string[] | number[]): void;
-  (e: 'handleRemove', value: string | number): void;
 }>();
 
 const filteredOptions = computed(() =>
@@ -101,6 +100,11 @@ const filteredOptions = computed(() =>
 const selectedItems = computed(() =>
   props.options.filter((option) => props.selectedValues.includes(option.value))
 );
+
+const handleDeleteClick = (value: string) => {
+  const newValue = props.selectedValues.filter((v) => v !== value);
+  emits('onChange', newValue);
+};
 
 onMounted(() => {
   if (chipAreaRef.value) {

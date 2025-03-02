@@ -250,7 +250,6 @@
                 :options="userOptions"
                 :selected-values="formFilterParams.uploadUsers"
                 @onChange="handleChangeInput('uploadUsers', $event)"
-                @handleRemove="removeItem('uploadUsers', $event)"
               />
             </v-col>
             <v-col cols="3">
@@ -265,7 +264,6 @@
                 :options="departmentOptions"
                 :selected-values="formFilterParams.departmentUuids"
                 @onChange="handleChangeInput('departmentUuids', $event)"
-                @handleRemove="removeItem('departmentUuids', $event)"
               />
             </v-col>
           </v-row>

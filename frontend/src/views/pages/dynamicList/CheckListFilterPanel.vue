@@ -359,12 +359,6 @@
                   :options="statusOptions"
                   :selected-values="filterCriteriaTemp.status"
                   @onChange="filterCriteriaTemp.status = $event"
-                  @handleRemove="
-                    filterCriteriaTemp.status =
-                      filterCriteriaTemp.status.filter(
-                        (state) => state !== $event
-                      )
-                  "
                 />
               </v-col>
 
@@ -376,12 +370,6 @@
                   :options="filteredCreatorOptions"
                   :selected-values="filterCriteriaTemp.creator"
                   @onChange="filterCriteriaTemp.creator = $event"
-                  @handleRemove="
-                    filterCriteriaTemp.creator =
-                      filterCriteriaTemp.creator.filter(
-                        (creator) => creator !== $event
-                      )
-                  "
                 />
               </v-col>
             </v-row>

@@ -151,7 +151,6 @@
                           departments.map((department) => department.uuid)
                         "
                         @onChange="updateSelectDepartments($event)"
-                        @handleRemove="removeDepartmentId($event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">

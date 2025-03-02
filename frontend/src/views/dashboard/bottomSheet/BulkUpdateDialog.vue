@@ -47,12 +47,6 @@
                           selectedDepartments.map((d) => d.uuid)
                         "
                         @onChange="updateSelectDepartments($event)"
-                        @handleRemove="
-                          removeDepartment(
-                            companyDepartments.find((d) => d.uuid === $event)
-                              ?.uuid
-                          )
-                        "
                       />
                     </v-col>
                   </v-row>
