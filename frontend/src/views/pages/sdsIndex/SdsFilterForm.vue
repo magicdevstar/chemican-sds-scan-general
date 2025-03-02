@@ -249,7 +249,6 @@
                 :label="$t(sharedMessages.uploadUser)"
                 :options="userOptions"
                 :selected-values="formFilterParams.uploadUsers"
-                :current-filtered-items="currentFilteredUsers"
                 @handleInput="handleChangeInput('uploadUsers', $event)"
                 @handleRemove="removeItem('uploadUsers', $event)"
               />
@@ -265,7 +264,6 @@
                 :label="$t(sharedMessages.departments)"
                 :options="departmentOptions"
                 :selected-values="formFilterParams.departmentUuids"
-                :current-filtered-items="currentFilteredDepartments"
                 @handleInput="handleChangeInput('departmentUuids', $event)"
                 @handleRemove="removeItem('departmentUuids', $event)"
               />

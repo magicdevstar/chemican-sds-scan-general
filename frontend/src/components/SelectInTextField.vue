@@ -36,7 +36,7 @@
     </div>
     <div ref="chipAreaRef" class="mt-2 d-flex flex-wrap gap">
       <TextTruncatedChip
-        v-for="item in currentFilteredItems"
+        v-for="item in selectedItems"
         :key="item.value"
         :text="item.title"
         :max-length="truncateMaxLength"
@@ -76,7 +76,6 @@ const props = defineProps<{
   noDataText?: string;
   options: StateItem[];
   selectedValues: string[] | number[];
-  currentFilteredItems?: StateItem[];
   isChipItemLabelType?: boolean;
   chipColorHandler?: (item: StateItem) => string;
   disableItemHandler?: (item: StateItem) => boolean;
@@ -97,6 +96,10 @@ const filteredOptions = computed(() =>
   props.options.filter((item) =>
     item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
+);
+
+const selectedItems = computed(() =>
+  props.options.filter((option) => props.selectedValues.includes(option.value))
 );
 
 onMounted(() => {

@@ -46,13 +46,6 @@
                         :selected-values="
                           selectedDepartments.map((d) => d.uuid)
                         "
-                        :current-filtered-items="
-                          convertAnyListToSelectList(
-                            selectedDepartments,
-                            'uuid',
-                            'name'
-                          )
-                        "
                         @handleInput="updateSelectDepartments($event)"
                         @handleRemove="
                           removeDepartment(

@@ -358,15 +358,6 @@
                   :text-field-placeholder="$t(m.searchStatus)"
                   :options="statusOptions"
                   :selected-values="filterCriteriaTemp.status"
-                  :current-filtered-items="
-                    filterCriteriaTemp.status.map((state) => ({
-                      value: state,
-                      title: $t(
-                        statusOptions.find((option) => option.value === state)
-                          .title
-                      ),
-                    }))
-                  "
                   @handleInput="filterCriteriaTemp.status = $event"
                   @handleRemove="
                     filterCriteriaTemp.status =
@@ -384,15 +375,6 @@
                   :text-field-placeholder="$t(m.searchCreator)"
                   :options="filteredCreatorOptions"
                   :selected-values="filterCriteriaTemp.creator"
-                  :current-filtered-items="
-                    filterCriteriaTemp.creator.map((creator) => ({
-                      value: creator,
-                      title:
-                        creator === ''
-                          ? $t(sharedMessages.defaultUser)
-                          : creator,
-                    }))
-                  "
                   @handleInput="filterCriteriaTemp.creator = $event"
                   @handleRemove="
                     filterCriteriaTemp.creator =
