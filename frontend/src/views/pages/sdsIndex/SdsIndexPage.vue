@@ -863,19 +863,26 @@ export default defineComponent({
 
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
-      console.log(selectedSdses.value.length, limit.value, isSelectedWholeSdses.value);
 
       const MAX_LIMIT = limit.value;
-      let currentPage = 0;
       let allData: BlobPart[] = [];
+      let isFirstChunk = true;
+
+      const chunkArray = (array: Array<any>, chunkSize: number) => {
+        const result = [];
+        for (let i = 0; i < array.length; i += chunkSize) {
+          result.push(array.slice(i, i + chunkSize));
+        }
+        return result;
+      };
 
       try {
-        const fetchBatch = async (page: number, limit: number) => {
+        const fetchBatch = async (uuidList: string[], page: number, limit: number) => {
           const response = await downloadSelectedSdsesCSV({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+              sds_uuid_list: uuidList, // Send only the current batch of UUIDs
               is_selected_whole_sdses: isSelectedWholeSdses.value,
               keyword_list: keywordList.value,
               limit: limit,
@@ -885,11 +892,26 @@ export default defineComponent({
           return response;
         };
 
-        while (selectedSdses.value.length > currentPage * MAX_LIMIT) {
-          const batchResponse = await fetchBatch(currentPage, MAX_LIMIT);
+        // Split the UUIDs into batches of MAX_LIMIT size
+        const uuidChunks = chunkArray(selectedSdses.value.map((sds) => sds.uuid), MAX_LIMIT);
+        let currentPage = 0;
+
+        for (const uuidBatch of uuidChunks) {
+          const batchResponse = await fetchBatch(uuidBatch, currentPage, MAX_LIMIT);
           if (batchResponse && batchResponse.data) {
-            const blob = new Blob([batchResponse.data], { type: 'application/csv' });
+            let batchData = batchResponse.data;
+
+            // Remove the header for subsequent chunks
+            if (!isFirstChunk) {
+              // Find the index of the first newline and remove everything up to it (assuming the header is on the first line)
+              const firstNewlineIndex = batchData.indexOf('\n');
+              batchData = batchData.slice(firstNewlineIndex + 1);
+            }
+
+            const blob = new Blob([batchData], { type: 'application/csv' });
             allData.push(blob);
+
+            isFirstChunk = false; // After the first chunk, header shouldn't be included anymore
           }
           currentPage++;
         }
@@ -911,7 +933,6 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
-
 
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
