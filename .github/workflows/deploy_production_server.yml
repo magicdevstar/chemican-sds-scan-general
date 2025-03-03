@@ -63,24 +63,16 @@ jobs:
             exit 1 # ジョブを失敗としてマーク
           fi
 
-      # リリース情報の取得と条件チェック
-      - id: get_release_info_and_check
+      # どのフォルダに変更があったかを検知
+      - name: Check changes in directories
+        id: diff
         run: |
-          # GITHUB_REFからタグ名を抽出
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-          release_info=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-                      "https://api.github.com/repos/${{ github.repository }}/releases/tags/${TAG_NAME}")
-          release_name=$(echo "$release_info" | jq -r '.name')
-          release_tag=$(echo "$release_info" | jq -r '.tag_name')
-          target_commitish=$(echo "$release_info" | jq -r '.target_commitish')
-          # タグが特定の形式にマッチするかと、特定のブランチ（main）に属しているかをチェック
-          if [[ "$release_tag" =~ ^release && ("$target_commitish" == "main") ]]; then
-            echo "RELEASE_NAME=$release_name" >> $GITHUB_ENV
-            echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/tag/$release_tag" >> $GITHUB_ENV
-          else
-            echo "このリリースタグは指定の形式にマッチしないか、指定のブランチに属していません。"
-            exit 1
-          fi
+          # get the latest tag
+          LATEST_TAG=$(git describe --tags `git rev-list --tags --max-count=1`)
+          # get the tag before the latest tag
+          PREV_TAG=$(git describe --tags `git rev-list --tags --skip=1 --max-count=1`)
+          # check for changes in the backend/app/alembic directory
+          echo "ALEMBIC_CHANGED=$(git diff --name-only $PREV_TAG..$LATEST_TAG | grep '^backend/app/alembic/' | tr '\n' ' ' || true))" >> $GITHUB_ENV
 
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
@@ -198,6 +190,22 @@ jobs:
           VUE_APP_FIREBASE_STORAGE_BUCKET: prod-chemican.firebasestorage.app
           VUE_APP_FIREBASE_MESSAGING_SENDER_ID: 796315097223
           VUE_APP_FIREBASE_APP_ID: '1:796315097223:web:5fb9fd3f0af321c8460022'
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+      
+      # postgresqlの停止とポートの解放
+      - name: stop postgresql and free up the port
+        if: env.ALEMBIC_CHANGED != '' 
+        run: |
+          sudo service postgresql stop
+          pid=$(sudo lsof -t -i:5432)
+          if [ ! -z "$pid" ]; then
+            sudo kill $pid
+          fi
+        env:
+          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 
       # backendをCloud Runにデプロイ
       - name: Deploy to Google Cloud Run
