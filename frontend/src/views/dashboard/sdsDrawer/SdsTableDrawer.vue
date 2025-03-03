@@ -184,7 +184,7 @@
                     />
                   </template>
                 </SdsTableSectionAccordionDefault>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title> {{ $t(m.basicInfo) }} </template>
                   <template #content>
                     <SdsTableSection0
@@ -194,7 +194,7 @@
                       :status-id="statusId"
                       :note="note"
                       :admin-note="adminNote"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       :product-form-items="productFormItems"
                       :status-list="statusList"
                       :product-index.sync="productIndex"
@@ -208,11 +208,11 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     <div>{{ $t(m.chemicalAndCompanyInfoManufacturer) }}</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing && canEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -226,16 +226,16 @@
                       :manufacturers="
                         products[productIndex].sds_section1_manufacturers
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       @update:manufacturers="updateSection1Manufacturers"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     <div>{{ $t(m.chemicalAndCompanyInfoImporter) }}</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing && canEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -249,16 +249,16 @@
                       :importers="
                         products[productIndex].sds_section1_importers ?? []
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       @update:importers="updateSection1Importers"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     <div>{{ $t(m.summaryOfHazard) }}</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing && canEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -269,7 +269,7 @@
                   <template #content>
                     <SdsTableSection2Ghs
                       v-if="products.length"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       :sds-section2-list="
                         products[productIndex].sds_section2_list
                       "
@@ -277,11 +277,11 @@
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     <div>{{ $t(m.ghsLabel) }}</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing && canEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -296,16 +296,16 @@
                       :sds-section2-label="
                         products[productIndex].sds_section2_label
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       @update:sdsSection2Label="updateSection2Label"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     <div>{{ $t(m.compositionAndInformation) }}</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing && canEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -319,7 +319,7 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       @update:section3="updateSection3"
                     />
 
@@ -328,12 +328,12 @@
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       @update:section3="updateSection3"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title> {{ $t(m.exposureLimits) }} </template>
                   <template #content>
                     <div class="text-subtitle-1 ml-5">
@@ -344,7 +344,7 @@
                       :key="index"
                       :is-valid.sync="isValidSection8[index]"
                       :section8="section8"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       class="mx-5 mb-2"
                       @update:section8="updateSection8($event, index)"
                     />
@@ -356,7 +356,7 @@
                       :acgihs="currentAcgihs"
                       :products="products"
                       :product-index.sync="productIndex"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       class="mx-5 mb-5"
                       @update:acgih="updateSection8ACGIH"
                     />
@@ -368,7 +368,7 @@
                       v-if="products.length"
                       :jsohs="currentJsohs"
                       :products="products"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       class="mx-5 mb-5"
                       @update:jsoh="updateSection8JSOH"
                     />
@@ -378,17 +378,17 @@
                       v-if="products.length"
                       :dnel-dmels="currentDnelDmels"
                       :products="products"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       class="mx-5 mb-5"
                       @update:dnelDmel="updateSection8DNELDMEL"
                     />
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     <div>{{ $t(m.physicalAndChemicalProperties) }}</div>
                     <v-chip
-                      v-if="isEditing && isCustomerEdit"
+                      v-if="isEditing && canEdit"
                       label
                       small
                       class="primary body-1 my-1"
@@ -399,7 +399,7 @@
                   <template #content>
                     <SdsTableSection9
                       v-if="products.length"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       :product-index.sync="productIndex"
                       :products="products"
                       :section9="products[productIndex].sds_section9_list"
@@ -410,7 +410,7 @@
                       :boiling-point-list="
                         products[productIndex].sds_section9_boiling_point_list
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       :is-valid.sync="isValidSection9NewBoilingPoint"
                       @update:boilingPointList="updateSection9BoilingPoint"
                     />
@@ -420,28 +420,28 @@
                       :flash-point-list="
                         products[productIndex].sds_section9_flash_point_list
                       "
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       :is-valid.sync="isValidSection9NewFlashPoint"
                       @update:flashPointList="updateSection9FlashPoint"
                     />
                   </template>
                 </SdsTableSectionAccordion>
 
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title>
                     {{ $t(m.transportationPrecautions) }}
                   </template>
                   <template #content>
                     <SdsTableSection14
                       :is-valid.sync="isValidSection14"
-                      :is-editing="isEditing && isCustomerEdit"
+                      :is-editing="isEditing && canEdit"
                       :un-number="unNumber"
                       @update:unNumber="updateUnNumber"
                     />
                   </template>
                 </SdsTableSectionAccordion>
 
-                <SdsTableSectionAccordion :is-show="isCustomerEdit">
+                <SdsTableSectionAccordion :is-show="canEdit">
                   <template #title> {{ $t(m.applicableLaws) }} </template>
                   <template #content>
                     <!-- Section15 -->
@@ -451,7 +451,7 @@
                         :product-index.sync="productIndex"
                         :products="products"
                         :section15="currentSection15"
-                        :is-editing="isEditing && isCustomerEdit"
+                        :is-editing="isEditing && canEdit"
                         @update:section15="updateSection15"
                       />
                     </div>
@@ -712,7 +712,7 @@
                   </div>
                 </template>
               </SdsTableSectionAccordion>
-              <SdsTableSectionAccordion :is-show="isCustomerEdit">
+              <SdsTableSectionAccordion :is-show="canEdit">
                 <template #title
                   >{{ $t(sharedMessages.checklist)
                   }}<span v-if="locale !== 'ja-JP'">
@@ -723,7 +723,7 @@
                   <SdsTableSection0DynamicList
                     :dynamic-lists="dynamicLists"
                     :dynamic-list-result="dynamicListResult"
-                    :is-editing="isEditing && isCustomerEdit"
+                    :is-editing="isEditing && canEdit"
                     :sds-id="uuid"
                     @editDynamicListResult="editDynamicListResult"
                     @addDynamicListResult="addDynamicListResult"
@@ -1115,7 +1115,9 @@ const { hasSdsEditPermission, hasSdsRequestPermission } =
   usePermissionComposable();
 
 const updatableValuesNum = StatusId.updatableValues();
-const isCustomerEdit = updatableValuesNum.includes(props.statusId);
+const canEdit = computed(() => {
+  return updatableValuesNum.includes(props.statusId);
+});
 
 const modalSupplierConfirmedAt = ref<boolean>(false);
 
