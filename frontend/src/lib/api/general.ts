@@ -33,6 +33,7 @@ import {
   GetCompanySdsesRequestQuery,
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
+  UploadCompanySdsesCSVRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
