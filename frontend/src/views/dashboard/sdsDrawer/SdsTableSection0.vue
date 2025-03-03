@@ -99,25 +99,17 @@
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"
             >
-              <template v-slot:prepend-item>
-                <v-list-item
-                  v-if="isEditing"
-                  ripple
-                  @mousedown.prevent
-                  @click="addProduct"
-                >
-                  <v-list-item-action>
-                    <v-icon color="primary">mdi-plus-circle</v-icon>
-                  </v-list-item-action>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      {{ $t(m.addProduct) }}
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-divider class="mt-2"></v-divider>
-              </template>
             </v-combobox>
+            <v-btn
+              v-if="isEditing"
+              block
+              outlined
+              color="primary"
+              @click="addProduct"
+            >
+              <v-icon> mdi-plus </v-icon>
+              {{ $t(m.addProduct) }}
+            </v-btn>
           </td>
         </tr>
       </tbody>
