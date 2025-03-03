@@ -463,6 +463,8 @@ const addProduct = (): void => {
     };
   });
   emits('update:productFormItems', formItems);
+
+  emits('update:productIndex', formItems.length - 1);
 };
 
 onMounted((): void => {
