@@ -145,6 +145,7 @@ import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { useSdsComposable } from '@/composables/useSds';
 
 const $t = i18n.t.bind(i18n);
 const pdfDisplayOptions = getPdfDisplayOptions();
@@ -226,12 +227,10 @@ export default defineComponent({
   },
   setup() {
     const showSdsDetailView = ref<boolean>(false);
-    const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const reconfirmationSds = ref<ReconfirmationSds[]>([]); // SDS一覧表示用データ
     const activeSds = ref<ReconfirmationSds>(DefaultReconfirmationSds);
     const keywordList = ref<string[]>([]);
-    const total = ref<number>(0);
     const page = ref<number>(1);
     const limit = ref<number>(50);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -242,6 +241,11 @@ export default defineComponent({
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
 
+    const {
+      total,
+      pdfBlob,
+      updateCompanySds,
+    } = useSdsComposable();
     const [
       selectedSdses,
       isSelectedAllSdses,
@@ -819,19 +823,29 @@ export default defineComponent({
       tags: TagResponse[],
       departments: Department[]
     ): Promise<void> => {
-      await dispatchUpdateReconfirmationSds(store, {
-        companyId: readCompanyId(store),
-        sdsId: data.uuid,
-        form: {
-          department_id_list: departments.map((v) => v.uuid),
-          tag_id_list: tags.map((v) => v.id),
-          note: data.note,
-          assessed_at: data.assessed_at,
-          supplier_confirmed_at: data.supplier_confirmed_at,
-          attachments: data.attachments,
-        },
-      });
-
+      if (StatusId.updatableValues().includes(data.status_id)) {
+        await updateCompanySds(
+          readCompanyId(store),
+          data.uuid,
+          data,
+          departments,
+          tags,
+          store.state.main.userProfile
+        );
+      } else {
+        await dispatchUpdateReconfirmationSds(store, {
+          companyId: readCompanyId(store),
+          sdsId: data.uuid,
+          form: {
+            department_id_list: departments.map((v) => v.uuid),
+            tag_id_list: tags.map((v) => v.id),
+            note: data.note,
+            assessed_at: data.assessed_at,
+            supplier_confirmed_at: data.supplier_confirmed_at,
+            attachments: data.attachments,
+          },
+        });
+      }
       await fetchCompanySdses();
       await fetchCompanySdsesCount();
       await fetchCompanySdsesCountWithCondition();
