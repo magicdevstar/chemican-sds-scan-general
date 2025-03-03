@@ -877,7 +877,11 @@ export default defineComponent({
       };
 
       try {
-        const fetchBatch = async (uuidList: string[], page: number, limit: number) => {
+        const fetchBatch = async (
+          uuidList: string[],
+          page: number,
+          limit: number
+        ) => {
           const response = await downloadSelectedSdsesCSV({
             companyId: store.state.main.company.uuid,
             data: {
@@ -893,11 +897,18 @@ export default defineComponent({
         };
 
         // Split the UUIDs into batches of MAX_LIMIT size
-        const uuidChunks = chunkArray(selectedSdses.value.map((sds) => sds.uuid), MAX_LIMIT);
+        const uuidChunks = chunkArray(
+          selectedSdses.value.map((sds) => sds.uuid),
+          MAX_LIMIT
+        );
         let currentPage = 0;
 
         for (const uuidBatch of uuidChunks) {
-          const batchResponse = await fetchBatch(uuidBatch, currentPage, MAX_LIMIT);
+          const batchResponse = await fetchBatch(
+            uuidBatch,
+            currentPage,
+            MAX_LIMIT
+          );
           if (batchResponse && batchResponse.data) {
             let batchData = batchResponse.data;
 
