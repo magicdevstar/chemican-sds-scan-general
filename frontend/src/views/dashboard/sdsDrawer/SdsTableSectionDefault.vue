@@ -352,7 +352,7 @@
                 "
               />
               <div
-                v-if="statusId < StatusId.SECOND_CHECK_DONE.value"
+                v-if="!canEdit"
                 style="color: red"
               >
                 {{ $t(m.noEditBelowUntilAnalysis) }}
@@ -1051,6 +1051,11 @@ onMounted(async () => {
   await getCompanyTag();
   selectableTags.value = tags;
 });
+const updatableValuesNum = StatusId.updatableValues();
+const canEdit = computed((): boolean => {
+  return updatableValuesNum.includes(props.statusId);
+});
+
 </script>
 <style scoped lang="scss">
 .disabled {

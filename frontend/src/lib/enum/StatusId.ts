@@ -116,6 +116,9 @@ export class StatusId {
   };
 
   static updatableValues(): Array<number> {
-    return [StatusId.SECOND_CHECK_DONE.value, StatusId.ERROR.value];
+    return [
+      StatusId.SECOND_CHECK_DONE.value,
+      StatusId.ERROR.value,
+    ];
   }
 }
