@@ -99,25 +99,17 @@
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"
             >
-              <template v-slot:prepend-item>
-                <v-list-item
-                  v-if="isEditing"
-                  ripple
-                  @mousedown.prevent
-                  @click="addProduct"
-                >
-                  <v-list-item-action>
-                    <v-icon color="primary">mdi-plus-circle</v-icon>
-                  </v-list-item-action>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      {{ $t(m.addProduct) }}
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-divider class="mt-2"></v-divider>
-              </template>
             </v-combobox>
+            <v-btn
+              v-if="isEditing"
+              block
+              outlined
+              color="primary"
+              @click="addProduct"
+            >
+              <v-icon> mdi-plus </v-icon>
+              {{ $t(m.addProduct) }}
+            </v-btn>
           </td>
         </tr>
       </tbody>
@@ -169,11 +161,15 @@ import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
 import { Section2GHSItemId } from '@/lib/enum';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   creationDate: 'SDS作成日',
   productInformation: '製品情報',
   addProduct: '製品を追加する',
+  inputProductName: '製品名を入力してください',
 });
 
 const props = defineProps({
@@ -385,7 +381,7 @@ const addProduct = (): void => {
 
   updatedData.push({
     id: 0,
-    name: '',
+    name: String($t(m.inputProductName)),
     sds_id: '',
     sds_section2_label: {
       id: 0,
