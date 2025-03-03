@@ -468,6 +468,7 @@
   "views.dashboard.sdsDrawer.SdsTableDrawer.viewDetails": "View Details",
   "views.dashboard.sdsDrawer.SdsTableSection0.addProduct": "Add Product",
   "views.dashboard.sdsDrawer.SdsTableSection0.creationDate": "SDS Creation Date",
+  "views.dashboard.sdsDrawer.SdsTableSection0.inputProductName": "Add Product",
   "views.dashboard.sdsDrawer.SdsTableSection0.productInformation": "Product Information",
   "views.dashboard.sdsDrawer.SdsTableSection0DynamicList.addToList": "Add to Checklist?",
   "views.dashboard.sdsDrawer.SdsTableSection0DynamicList.judgement": "Judgement",

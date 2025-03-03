@@ -161,11 +161,15 @@ import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
 import { Section2GHSItemId } from '@/lib/enum';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   creationDate: 'SDS作成日',
   productInformation: '製品情報',
   addProduct: '製品を追加する',
+  inputProductName: '製品名を入力してください',
 });
 
 const props = defineProps({
@@ -377,7 +381,7 @@ const addProduct = (): void => {
 
   updatedData.push({
     id: 0,
-    name: '',
+    name: String($t(m.inputProductName)),
     sds_id: '',
     sds_section2_label: {
       id: 0,

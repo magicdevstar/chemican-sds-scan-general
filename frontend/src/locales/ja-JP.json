@@ -468,6 +468,7 @@
   "views.dashboard.sdsDrawer.SdsTableDrawer.viewDetails": "詳細を見る",
   "views.dashboard.sdsDrawer.SdsTableSection0.addProduct": "製品を追加する",
   "views.dashboard.sdsDrawer.SdsTableSection0.creationDate": "SDS作成日",
+  "views.dashboard.sdsDrawer.SdsTableSection0.inputProductName": "製品名を入力してください",
   "views.dashboard.sdsDrawer.SdsTableSection0.productInformation": "製品情報",
   "views.dashboard.sdsDrawer.SdsTableSection0DynamicList.addToList": "チェックリストへ追加しますか？",
   "views.dashboard.sdsDrawer.SdsTableSection0DynamicList.judgement": "該非",
