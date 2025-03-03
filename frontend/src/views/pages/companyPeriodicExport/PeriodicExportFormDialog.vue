@@ -22,8 +22,8 @@
       </v-card-title>
 
       <v-card-text class="contents py-5">
-        <v-form ref="exportForm" class="mt-6 export-form">
-          <v-col cols="12">
+        <v-form ref="exportForm" class="mt-2 export-form">
+          <div class="mb-n6">
             <v-text-field
               v-model="name"
               :rules="[required, limit20]"
@@ -33,8 +33,6 @@
               outlined
               dense
             />
-          </v-col>
-          <v-col cols="12">
             <v-text-field
               v-model="description"
               :rules="[required, limit100]"
@@ -44,171 +42,178 @@
               outlined
               dense
             />
-          </v-col>
-          <div class="selectable-card">
-            <p class="mb-2">{{ $t(messages.exportType) }}</p>
-            <v-radio-group
-              :value="exportType"
-              class="mt-0"
-              @change="handleChangeExportType"
-            >
-              <v-radio
-                active-class="selected"
-                value="normal"
-                :label="$t(sharedMessages.default)"
-              ></v-radio>
-              <div class="export-custom">
-                <v-radio
-                  :disabled="!operations.custom"
-                  active-class="selected"
-                  value="custom"
-                  :label="$t(messages.custom)"
-                ></v-radio>
-                <v-tooltip v-if="!operations.custom" right>
-                  <template #activator="{ on, attrs }">
-                    <img
-                      v-bind="attrs"
-                      class="help-icon"
-                      src="/img/icons/icon_help.svg"
-                      :alt="$t(messages.whatIsCustom)"
-                      width="30"
-                      height="30"
-                      v-on="on"
-                    />
-                  </template>
-                  <span class="tooltip-message">
-                    {{
-                      generateInactiveMessage(
-                        $tc(messages.dataFormatCustomization)
-                      )
-                    }}
-                  </span>
-                </v-tooltip>
-              </div>
-            </v-radio-group>
           </div>
-          <template v-if="exportType === 'normal'">
+          <div class="export-settings">
             <div class="selectable-card">
-              <p class="mb-2">{{ $t(messages.exportFileFormat) }}</p>
+              <p class="mb-2">{{ $t(messages.exportType) }}</p>
               <v-radio-group
-                :value="exportFileFormat"
+                :value="exportType"
                 class="mt-0"
-                @change="handleChangeExportFileFormat"
+                @change="handleChangeExportType"
               >
                 <v-radio
-                  v-for="(operation, i) in operations.normal"
-                  :key="i"
                   active-class="selected"
-                  :value="operation.name"
-                  :label="operation.name"
+                  value="normal"
+                  :label="$t(sharedMessages.default)"
+                ></v-radio>
+                <div class="export-custom">
+                  <v-radio
+                    :disabled="!operations.custom"
+                    active-class="selected"
+                    value="custom"
+                    :label="$t(messages.custom)"
+                  ></v-radio>
+                  <v-tooltip v-if="!operations.custom" right>
+                    <template #activator="{ on, attrs }">
+                      <img
+                        v-bind="attrs"
+                        class="help-icon"
+                        src="/img/icons/icon_help.svg"
+                        :alt="$t(messages.whatIsCustom)"
+                        width="30"
+                        height="30"
+                        v-on="on"
+                      />
+                    </template>
+                    <span class="tooltip-message">
+                      {{
+                        generateInactiveMessage(
+                          $tc(messages.dataFormatCustomization)
+                        )
+                      }}
+                    </span>
+                  </v-tooltip>
+                </div>
+              </v-radio-group>
+            </div>
+            <template v-if="exportType === 'normal'">
+              <div class="selectable-card">
+                <p class="mb-2">{{ $t(messages.exportFileFormat) }}</p>
+                <v-radio-group
+                  :value="exportFileFormat"
+                  class="mt-0"
+                  @change="handleChangeExportFileFormat"
                 >
-                </v-radio>
-              </v-radio-group>
-            </div>
+                  <v-radio
+                    v-for="(operation, i) in operations.normal"
+                    :key="i"
+                    active-class="selected"
+                    :value="operation.name"
+                    :label="operation.name"
+                  >
+                  </v-radio>
+                </v-radio-group>
+              </div>
+              <div
+                v-if="
+                  operations.normal.find(
+                    (value) => value.name === exportFileFormat && value.formats
+                  )
+                "
+                class="selectable-card"
+              >
+                <p class="mb-2">{{ $t(messages.exportFormat) }}</p>
+                <v-radio-group
+                  :value="exportFormat"
+                  class="mt-0 d-flex ga-2"
+                  @change="handleChangeExportFormat"
+                >
+                  <v-radio
+                    v-for="(format, i) in operations.normal.find(
+                      (value) => value.name === exportFileFormat
+                    )?.formats"
+                    :key="i"
+                    active-class="selected"
+                    :value="format"
+                    :label="format"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+            </template>
+            <template v-if="exportType === 'custom' && operations.custom">
+              <div class="selectable-card">
+                <p class="mb-2">{{ $t(messages.exportFileFormat) }}</p>
+                <v-radio-group
+                  :value="exportFileFormat"
+                  class="mt-0"
+                  @change="handleChangeExportFileFormat"
+                >
+                  <v-radio
+                    v-for="(operation, i) in operations.custom"
+                    :key="i"
+                    active-class="selected"
+                    :value="operation.name"
+                    :label="operation.name"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+              <div
+                v-if="
+                  operations.custom?.find(
+                    (value) => value.name === exportFileFormat && value.formats
+                  )
+                "
+                class="selectable-card"
+              >
+                <p class="mb-2">{{ $t(m.exportFormat) }}</p>
+                <v-radio-group
+                  :value="exportFormat"
+                  class="mt-0 d-flex ga-2"
+                  @change="handleChangeExportFormat"
+                >
+                  <v-radio
+                    v-for="(format, i) in operations.custom.find(
+                      (value) => value.name === exportFileFormat
+                    )?.formats"
+                    :key="i"
+                    active-class="selected"
+                    :value="format"
+                    :label="format"
+                  ></v-radio>
+                </v-radio-group>
+              </div>
+            </template>
             <div
-              v-if="
-                operations.normal.find(
-                  (value) => value.name === exportFileFormat && value.formats
-                )
-              "
+              v-if="exportFileFormat && selectableCharacterCode"
               class="selectable-card"
             >
-              <p class="mb-2">{{ $t(messages.exportFormat) }}</p>
+              <p class="mb-2">{{ $t(messages.exportCharacterCode) }}</p>
               <v-radio-group
-                :value="exportFormat"
-                class="mt-0 d-flex ga-2"
-                @change="handleChangeExportFormat"
-              >
-                <v-radio
-                  v-for="(format, i) in operations.normal.find(
-                    (value) => value.name === exportFileFormat
-                  )?.formats"
-                  :key="i"
-                  active-class="selected"
-                  :value="format"
-                  :label="format"
-                ></v-radio>
-              </v-radio-group>
-            </div>
-          </template>
-          <template v-if="exportType === 'custom' && operations.custom">
-            <div class="selectable-card">
-              <p class="mb-2">{{ $t(messages.exportFileFormat) }}</p>
-              <v-radio-group
-                :value="exportFileFormat"
+                :value="exportCharacterCode"
                 class="mt-0"
-                @change="handleChangeExportFileFormat"
+                @change="handleChangeExportCharacterCode"
               >
                 <v-radio
-                  v-for="(operation, i) in operations.custom"
-                  :key="i"
                   active-class="selected"
-                  :value="operation.name"
-                  :label="operation.name"
+                  value="shift-jis"
+                  :label="$t(messages.formatShiftJis)"
+                ></v-radio>
+                <v-radio
+                  active-class="selected"
+                  value="utf-8"
+                  label="UTF-8"
                 ></v-radio>
               </v-radio-group>
             </div>
-            <div
-              v-if="
-                operations.custom?.find(
-                  (value) => value.name === exportFileFormat && value.formats
-                )
-              "
-              class="selectable-card"
-            >
-              <p class="mb-2">{{ $t(m.exportFormat) }}</p>
-              <v-radio-group
-                :value="exportFormat"
-                class="mt-0 d-flex ga-2"
-                @change="handleChangeExportFormat"
-              >
-                <v-radio
-                  v-for="(format, i) in operations.custom.find(
-                    (value) => value.name === exportFileFormat
-                  )?.formats"
-                  :key="i"
-                  active-class="selected"
-                  :value="format"
-                  :label="format"
-                ></v-radio>
-              </v-radio-group>
-            </div>
-          </template>
-          <div
-            v-if="exportFileFormat && selectableCharacterCode"
-            class="selectable-card"
-          >
-            <p class="mb-2">{{ $t(m.exportCharacterCode) }}</p>
-            <v-radio-group
-              :value="exportCharacterCode"
-              class="mt-0"
-              @change="handleChangeExportCharacterCode"
-            >
-              <v-radio
-                active-class="selected"
-                value="shift-jis"
-                :label="$t(m.formatShiftJis)"
-              ></v-radio>
-              <v-radio
-                active-class="selected"
-                value="utf-8"
-                label="UTF-8"
-              ></v-radio>
-            </v-radio-group>
           </div>
-
-          <div></div>
-          <div></div>
-          <div></div>
+          <div>
+            <p class="item-label mb-2">{{ $t(messages.scheduledExportDate) }}</p>
+            <p class="caution">
+              {{ $t(messages.cautionExportDate) }}
+              <br />
+              {{ $t(messages.cautionExportTiming) }}
+            </p>
+          </div>
+          <div>
+            <p class="item-label mb-2">{{ $t(messages.recipient) }}</p>
+          </div>
+          <div>
+            <p class="item-label mb-2">{{ $t(messages.recipientCc) }}</p>
+            <p class="caution">
+              {{ $t(messages.cautionMacCc) }}
+            </p>
+          </div>
         </v-form>
-        <ul class="caution">
-          <li>
-            {{ $t(m.cautionCompletedOnly) }}
-          </li>
-          <li>
-            {{ $t(m.cautionTime) }}
-          </li>
-        </ul>
       </v-card-text>
 
       <v-divider></v-divider>
@@ -238,7 +243,7 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { ref, onMounted, watch } from 'vue';
 import store from '@/store';
 import {

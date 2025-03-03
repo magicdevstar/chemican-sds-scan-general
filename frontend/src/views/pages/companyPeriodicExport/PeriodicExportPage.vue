@@ -45,7 +45,8 @@ import {
 } from '@/interfaces/api/general/company';
 import PeriodicExportFormDialog from '@/views/pages/companyPeriodicExport/PeriodicExportFormDialog.vue';
 import PeriodicExportTable from '@/views/pages/companyPeriodicExport/PeriodicExportTable.vue';
-import { ExportOperations } from '@/composables/useSdsesExport';
+import { useSdsesExport } from '@/composables/useSdsesExport';
+import { readCompanyId } from '@/store/main/getters';
 
 const MAX_SETTINGS = 10; // 有効な定期エクスポート設定の上限数
 
@@ -53,7 +54,8 @@ const m = defineMessages({
   createLabel: '定期エクスポートを新規作成する',
 });
 
-const exportOperations = ref<ExportOperations>({ normal: [] }); // TODO
+const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
+// const exportOperations = ref<ExportOperations>({ normal: [] }); // TODO
 const isOpenCreateDialog = ref(false);
 const exportSettings = ref<CompanyPeriodicExportSettingSummary[]>([]); // TODO: useに移動
 const role = readUserProfile(store).role.id;
@@ -86,6 +88,7 @@ const deleleExportSetting = (id: number) => {
 };
 
 onMounted(async () => {
-  // TODO: operationsの取得
+  // TODO: ダイアログ表示用の情報を取得（operationsの取得
+  await Promise.all([fetchCompanyExportOperations(readCompanyId(store))]);
 });
 </script>

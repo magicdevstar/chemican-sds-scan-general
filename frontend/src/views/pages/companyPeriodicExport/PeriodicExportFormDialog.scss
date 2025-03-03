@@ -22,17 +22,23 @@
 
 .contents {
   height: 450px;
+  padding: 0 12px 20px 24px !important;
   color: #1a3b31 !important;
-  background-color: #f7f8f8;
+  background-color: #fff;
   scrollbar-color: #667a74 #fff;
 }
 
 .export-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 25px;
 }
 
+.export-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .selectable-card {
   padding: 16px 20px 0;
   border-radius: 4px;
@@ -42,6 +48,11 @@
     font-size: 1rem;
     font-weight: bold;
   }
+}
+
+.item-label {
+  font-size: 1rem;
+  font-weight: bold;
 }
 
 .selected {
@@ -66,11 +77,8 @@
 }
 .caution {
   color: #667a74;
-  margin-top: 16px;
-  padding-left: 16px !important;
-  > li {
-    list-style-type: '※';
-  }
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .cancel-button {
