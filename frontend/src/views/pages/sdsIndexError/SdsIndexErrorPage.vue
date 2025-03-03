@@ -241,11 +241,7 @@ export default defineComponent({
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
 
-    const {
-      total,
-      pdfBlob,
-      updateCompanySds,
-    } = useSdsComposable();
+    const { total, pdfBlob, updateCompanySds } = useSdsComposable();
     const [
       selectedSdses,
       isSelectedAllSdses,

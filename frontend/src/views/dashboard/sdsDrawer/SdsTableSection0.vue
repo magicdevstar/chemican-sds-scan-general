@@ -140,8 +140,8 @@
         <v-card-text>
           {{ $t(sharedMessages.deleteWarning) }}<br />
           <p>{{ $t(sharedMessages.dataToDelete) }}</p>
-          {{ $t(sharedMessages.productName) }}:
-          {{ products[productIndex].name }}<br />
+          {{ $t(sharedMessages.productName) }}: {{ products[productIndex].name
+          }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -181,6 +181,7 @@ const m = defineMessages({
   productInformation: '製品情報',
   addProduct: '製品を追加する',
   inputProductName: '製品名を入力してください',
+  noDataText: '製品が未入力です',
 });
 
 const props = defineProps({
@@ -233,7 +234,7 @@ const props = defineProps({
 
 const selectedItem = computed((): FormItem => {
   if (props.productFormItems.length == 0) {
-    return { text: '製品が未入力です', value: 0, disabled: true };
+    return { text: String($t(m.noDataText)), value: 0, disabled: true };
   }
   return props.productFormItems[props.productIndex];
 });
@@ -286,12 +287,10 @@ const deleteProduct = (): void => {
   updatedData[props.productIndex].deleted_at = now().toString();
   updatedData[props.productIndex].sds_section2_label.deleted_at =
     now().toString();
-  for (const x of updatedData[props.productIndex]
-    .sds_section1_manufacturers) {
+  for (const x of updatedData[props.productIndex].sds_section1_manufacturers) {
     x.deleted_at = now().toString();
   }
-  for (const x of updatedData[props.productIndex]
-    .sds_section1_importers) {
+  for (const x of updatedData[props.productIndex].sds_section1_importers) {
     x.deleted_at = now().toString();
   }
   for (const x of updatedData[props.productIndex].sds_section2_list) {
@@ -300,17 +299,14 @@ const deleteProduct = (): void => {
       y.deleted_at = now().toString();
     }
   }
-  updatedData[props.productIndex].sds_section3.deleted_at =
-    now().toString();
-  for (const x of updatedData[props.productIndex].sds_section3
-    .material_list) {
+  updatedData[props.productIndex].sds_section3.deleted_at = now().toString();
+  for (const x of updatedData[props.productIndex].sds_section3.material_list) {
     x.deleted_at = now().toString();
     for (const y of x.cas_list) {
       y.deleted_at = now().toString();
     }
   }
-  for (const x of updatedData[props.productIndex]
-    .sds_section8_acgih_list) {
+  for (const x of updatedData[props.productIndex].sds_section8_acgih_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
@@ -319,8 +315,7 @@ const deleteProduct = (): void => {
       }
     }
   }
-  for (const x of updatedData[props.productIndex]
-    .sds_section8_jsoh_list) {
+  for (const x of updatedData[props.productIndex].sds_section8_jsoh_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
@@ -329,8 +324,7 @@ const deleteProduct = (): void => {
       }
     }
   }
-  for (const x of updatedData[props.productIndex]
-    .sds_section8_dnel_dmel_list) {
+  for (const x of updatedData[props.productIndex].sds_section8_dnel_dmel_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
