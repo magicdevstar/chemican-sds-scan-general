@@ -2687,20 +2687,6 @@ def get_company_sds(
 #
 #**************************************************************
 
-# Get SDS LIST Function for CSV Upload and Download
-def get_sdses_with_common_params(db: Session, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list):
-    if not is_selected_whole_sdses and not sds_uuid_list:
-        raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
-    
-    if not status_id_list:
-        status_id_list = StatusId.to_list()
-
-    return crud.sds.get_sdses(
-        db,
-        company_id=company_id,
-        status_id_list=status_id_list,
-    )
-
 # Download file as CSV
 @router.get("/{company_id}/sdses/download/csv")
 async def download_company_sdses_csv(
@@ -2846,8 +2832,8 @@ async def batch_patch_sdses_csv(
 ) -> Any:
     try:
         parsed_data = json.loads(sds_data)
-        sdses = get_sdses_with_common_params(db, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list)
-            
+        sdses = crud.sds.get_sdses(db, company_id=company_id, limit=None)
+        
         db.refresh(current_user)   
         user_permissions = [p.id for p in current_user.role.permissions]
 
