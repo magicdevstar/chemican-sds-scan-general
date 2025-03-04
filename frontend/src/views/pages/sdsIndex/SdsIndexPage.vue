@@ -863,26 +863,74 @@ export default defineComponent({
 
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
+
+      const MAX_LIMIT = limit.value;
+      let allData: BlobPart[] = [];
+      let isFirstChunk = true;
+
+      const chunkArray = (array: Array<any>, chunkSize: number) => {
+        const result = [];
+        for (let i = 0; i < array.length; i += chunkSize) {
+          result.push(array.slice(i, i + chunkSize));
+        }
+        return result;
+      };
+
       try {
-        const response = await downloadSelectedSdsesCSV({
-          companyId: store.state.main.company.uuid,
-          data: {
-            ...convertFilterParamsToRequest(currentFilterParams.value),
-            sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
-            is_selected_whole_sdses: isSelectedWholeSdses.value,
-            keyword_list: keywordList.value,
-            limit: isSelectedWholeSdses.value
-              ? limit.value
-              : selectedSdses.value.length,
-            page: page.value - 1,
-          },
-        });
-        if (response) {
-          const blob = new Blob([response.data], {
-            type: 'application/csv',
+        const fetchBatch = async (
+          uuidList: string[],
+          page: number,
+          limit: number
+        ) => {
+          const response = await downloadSelectedSdsesCSV({
+            companyId: store.state.main.company.uuid,
+            data: {
+              ...convertFilterParamsToRequest(currentFilterParams.value),
+              sds_uuid_list: uuidList, // Send only the current batch of UUIDs
+              is_selected_whole_sdses: isSelectedWholeSdses.value,
+              keyword_list: keywordList.value,
+              limit: limit,
+              page: page,
+            },
           });
+          return response;
+        };
+
+        // Split the UUIDs into batches of MAX_LIMIT size
+        const uuidChunks = chunkArray(
+          selectedSdses.value.map((sds) => sds.uuid),
+          MAX_LIMIT
+        );
+        let currentPage = 0;
+
+        for (const uuidBatch of uuidChunks) {
+          const batchResponse = await fetchBatch(
+            uuidBatch,
+            currentPage,
+            MAX_LIMIT
+          );
+          if (batchResponse && batchResponse.data) {
+            let batchData = batchResponse.data;
+
+            // Remove the header for subsequent chunks
+            if (!isFirstChunk) {
+              // Find the index of the first newline and remove everything up to it (assuming the header is on the first line)
+              const firstNewlineIndex = batchData.indexOf('\n');
+              batchData = batchData.slice(firstNewlineIndex + 1);
+            }
+
+            const blob = new Blob([batchData], { type: 'application/csv' });
+            allData.push(blob);
+
+            isFirstChunk = false; // After the first chunk, header shouldn't be included anymore
+          }
+          currentPage++;
+        }
+
+        if (allData.length > 0) {
+          const finalBlob = new Blob(allData, { type: 'application/csv' });
           const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
+          link.href = URL.createObjectURL(finalBlob);
           link.download = 'sds-data.csv';
           link.click();
           URL.revokeObjectURL(link.href);

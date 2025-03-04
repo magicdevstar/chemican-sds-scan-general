@@ -57,7 +57,7 @@ import {
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import axios, { AxiosError, ErrorData } from 'axios';
+import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -1273,12 +1273,7 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
-      const errorData = axiosError.response?.data as ErrorData;
       await dispatchCheckApiError(context, axiosError);
-      commitAddNotification(context, {
-        messageKey: `${errorData.detail}`,
-        color: 'error',
-      });
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
@@ -1304,11 +1299,7 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
-      const errorData = axiosError.response?.data as ErrorData;
-      commitAddNotification(context, {
-        messageKey: `${errorData.error.message}`,
-        color: 'error',
-      });
+      await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
