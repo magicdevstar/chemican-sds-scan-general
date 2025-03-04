@@ -2922,12 +2922,12 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     # Update Productcode
     for product_code in product_codes:
         if product_code:
-            obj_in = SdsProductCodeCreate(
+            prod_obj_in = SdsProductCodeCreate(
                 uuid=str(uuid_lib.uuid4()),
                 sds_id=uuid,
                 product_code=product_code,
             )
-            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
+            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=prod_obj_in)
         else:
             crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
 
