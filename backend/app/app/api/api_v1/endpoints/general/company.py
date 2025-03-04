@@ -2832,7 +2832,18 @@ async def batch_patch_sdses_csv(
 ) -> Any:
     try:
         parsed_data = json.loads(sds_data)
-        sdses = crud.sds.get_sdses(db, company_id=company_id, limit=None)
+        if not status_id_list:
+            status_id_list = StatusId.to_list()
+
+        if sds_uuid_list and not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(
+                db=db,
+                uuid_list=sds_uuid_list,
+                with_departments=True,
+                with_tags=True,
+            )
+        else:
+            sdses = crud.sds.get_sdses(db, company_id=company_id, limit=None)
         
         db.refresh(current_user)   
         user_permissions = [p.id for p in current_user.role.permissions]
