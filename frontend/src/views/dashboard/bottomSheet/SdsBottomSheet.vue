@@ -40,24 +40,13 @@
         </div>
 
         <div class="sds-selected-bottom-sheet-message text-button">
-          <div v-if="isSelectedWholeSdses">
-            {{ $t(m.selectedAllSdsInList, { total }) }}
-            <v-btn
-              depressed
-              color="#D9F2EA"
-              class="primary--text"
-              @click="resetSelectedSdses"
-            >
-              {{ $t(m.clearSelection) }}
-            </v-btn>
-          </div>
-          <div v-else-if="!isSelectedWholeSdses">
+          <div v-if="isSelectedWholeSdses || isSelectedAllSdses">
             {{ $t(m.selectedAllSdsOnPage, { count: selectedSdses.length }) }}
             <v-btn
               depressed
               color="#D9F2EA"
               class="primary--text"
-              @click="toggleWholeSelectedSdses(true)"
+              @click="resetSelectedSdses"
             >
               {{ $t(m.allSDS) }}
               <b>{{ selectedSdses.length }}</b>
