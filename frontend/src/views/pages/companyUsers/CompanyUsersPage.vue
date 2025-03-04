@@ -217,6 +217,7 @@ import { useUserComposable } from '@/composables/useUser';
 import UserInviteDialog from '@/views/pages/companyUsers/UserInviteDialog.vue';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { departmentNamePattern } from '@/lib/regex';
 
 const m = defineMessages({
   addMember: 'メンバーを追加する',
@@ -282,6 +283,8 @@ const removeDepartmentFilter = (uuid: string) => {
 
 const fetchUsers = async () => {
   await getCompanyUser();
+  /* ログの確認 */
+  console.log("ユーザーsortの確認",users.value);
 };
 
 const toggleFilterPanel = () => {
@@ -290,6 +293,7 @@ const toggleFilterPanel = () => {
 
 const cancelFilters = () => {
   isFilterPanelVisible.value = false;
+  console.log(users.value);
 };
 
 const applyFilters = () => {

@@ -33,6 +33,9 @@ from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+# ユーザーsortの実装
+from sqlalchemy import desc
+from sqlalchemy.orm import joinedload
 from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
 
@@ -55,7 +58,18 @@ def get_company_users(
     try:
         permissions = [p.id for p in current_user.role.permissions]
         has_user_read_2fa_info_permission = Permission.USER_READ_2FA_INFO.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
-        res = crud.company.get_company_users(db=db, company_id=company_id)
+        # res = crud.company.get_company_users(db=db, company_id=company_id)
+        
+        # ユーザーsortの実装
+        res = (
+            db.query(User)
+            .filter(User.company_id == company_id)
+            .filter(User.created_at.isnot(None))
+            .order_by(desc(User.created_at))
+            .options(joinedload(User.departments))
+        .all()
+)
+        
         if not has_user_read_2fa_info_permission:
             for user in res:
                 del user.tfa_phone_number
