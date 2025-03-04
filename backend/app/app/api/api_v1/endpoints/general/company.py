@@ -2816,7 +2816,7 @@ def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
     temp_file_path = os.path.join(temp_dir, filename)
 
     # Write the data to the CSV file inside the temporary directory  
-    with open(temp_file_path, mode='w', newline='', encoding='shift_jis') as temp_file:  
+    with open(temp_file_path, mode='w', newline='', encoding='utf-8-sig') as temp_file:  
         csv_writer = csv.DictWriter(temp_file, fieldnames=headers, quoting=csv.QUOTE_MINIMAL)  
         csv_writer.writeheader()  
         csv_writer.writerows(csv_data)
