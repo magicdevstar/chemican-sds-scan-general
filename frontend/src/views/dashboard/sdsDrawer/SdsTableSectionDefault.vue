@@ -344,17 +344,15 @@
             {{ $t(sharedMessages.analysis_status) }}
           </td>
           <td>
-            <v-card class="pa-1 pl-4">
-              <StateChip
-                :value="StatusId.fromStatusId(statusId).messageId"
-                :class="
-                  statusChipClass(StatusId.fromStatusId(statusId).messageId)
-                "
-              />
-              <div v-if="!canEdit" style="color: red">
-                {{ $t(m.noEditBelowUntilAnalysis) }}
-              </div>
-            </v-card>
+            <StateChip
+              :value="StatusId.fromStatusId(statusId).messageId"
+              :class="
+                statusChipClass(StatusId.fromStatusId(statusId).messageId)
+              "
+            />
+            <div v-if="!canEdit" style="color: red">
+              {{ $t(m.noEditBelowUntilAnalysis) }}
+            </div>
           </td>
         </tr>
         <tr>
