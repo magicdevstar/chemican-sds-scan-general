@@ -51,7 +51,7 @@
               {{ $t(m.clearSelection) }}
             </v-btn>
           </div>
-          <div v-else-if="isSelectedAllSdses">
+          <div v-else-if="!isSelectedWholeSdses">
             {{ $t(m.selectedAllSdsOnPage, { count: selectedSdses.length }) }}
             <v-btn
               depressed
@@ -60,7 +60,7 @@
               @click="toggleWholeSelectedSdses(true)"
             >
               {{ $t(m.allSDS) }}
-              <b>{{ total }}</b>
+              <b>{{ selectedSdses.length }}</b>
               {{ $t(m.selectAll) }}
             </v-btn>
           </div>
