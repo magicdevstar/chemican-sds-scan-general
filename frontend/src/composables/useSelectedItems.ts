@@ -55,14 +55,14 @@ export const useSelectedItemsComposable = <T>(
   const selectedItems = ref<T[]>([]) as Ref<T[]>;
   const isSelectedAllItems = ref(false);
   const isSelectedIndeterminateItems = ref(false);
-  const isSelectedWholeItems = ref(false);
+  const isSelectedWholeSdses = ref(false);
 
   const toggleSelectedItem = (targetItem: T) => {
     const isSelected = selectedItems.value.some((item) =>
       compare(item as T, targetItem)
     );
 
-    isSelectedWholeItems.value = false;
+    isSelectedWholeSdses.value = false;
     if (isSelected) {
       selectedItems.value = selectedItems.value.filter(
         (item) => !compare(item as T, targetItem)
@@ -72,7 +72,8 @@ export const useSelectedItemsComposable = <T>(
     }
   };
 
-  const toggleAllSelectedItems = (checked: boolean) => {
+  const toggleAllSelectedSdses = (checked: boolean) => {
+    isSelectedWholeSdses.value = checked;
     if (checked) {
       selectedItems.value = Array.from(
         new Set(_.uniqBy([...selectedItems.value, ...items], 'id'))
@@ -86,12 +87,12 @@ export const useSelectedItemsComposable = <T>(
     }
   };
 
-  const toggleWholeSelectedItems = (checked: boolean) => {
-    isSelectedWholeItems.value = checked;
+  const toggleWholeSelectedSdses = (checked: boolean) => {
+    isSelectedWholeSdses.value = checked;
   };
 
   const resetSelectedItem = () => {
-    isSelectedWholeItems.value = false;
+    isSelectedWholeSdses.value = false;
     selectedItems.value = [];
   };
 
@@ -113,10 +114,10 @@ export const useSelectedItemsComposable = <T>(
     selectedItems,
     isSelectedAllItems,
     isSelectedIndeterminateItems,
-    isSelectedWholeItems,
+    isSelectedWholeSdses,
     toggleSelectedItem,
-    toggleAllSelectedItems,
-    toggleWholeSelectedItems,
+    toggleAllSelectedSdses,
+    toggleWholeSelectedSdses,
     resetSelectedItem,
   ];
 };

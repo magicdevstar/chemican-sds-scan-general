@@ -912,9 +912,7 @@ export default defineComponent({
           if (batchResponse && batchResponse.data) {
             let batchData = batchResponse.data;
 
-            // Remove the header for subsequent chunks
             if (!isFirstChunk) {
-              // Find the index of the first newline and remove everything up to it (assuming the header is on the first line)
               const firstNewlineIndex = batchData.indexOf('\n');
               batchData = batchData.slice(firstNewlineIndex + 1);
             }
