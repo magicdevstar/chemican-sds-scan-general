@@ -86,7 +86,7 @@ import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company'
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 // To hide CSV update function and pass CI, we need to import SdsBulkOperationsDialog
-// eslint-disable @typescript-eslint/no-unused-vars
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
