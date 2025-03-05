@@ -796,6 +796,7 @@
   "views.pages.signUpComplete.SignUpCompletePage.emailSentMessage2": "Please check your mailbox and complete the account registration by accessing the link in the email within 24 hours",
   "views.pages.signUpComplete.SignUpCompletePage.emailSentTitle": "Registration email has been sent",
   "views.pages.unregister.UnregisterPage.thankYouMessage": "Thank you for visiting. Redirecting to the home page in 10 seconds.",
+  "views.pages.user.UserProfileEditForm.changeEmailSupport": "If you wish to change your email address, please contact support",
   "views.pages.user.UserProfileEditForm.newsletterPreference": "Newsletter Subscription",
   "views.pages.user.UserProfileEditForm.subscribe": "Subscribe",
   "views.pages.user.UserProfileEditForm.unsubscribe": "Unsubscribe"
