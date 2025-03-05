@@ -2832,6 +2832,25 @@ async def batch_patch_sdses_csv(
     sds_data: str = Body(default=""),
     isApproved: bool = Body(default=False),
     is_filter: bool = Body(default=False),
+    # filter data
+    keyword_list: List[str] = Body(default=[]),
+    order_by_created_at: str = Body(default=""),
+    order_by_revised_at: str = Body(default=""),
+    order_by_name: str = Body(default=""),
+    order_by_status: str = Body(default=""),
+    # リスクアセスメント実施日列
+    order_by_assessed_at: str = Body(default=""),
+    user_id_list: List[str] = Body(default=[]),
+    tag_id_list: List[int] = Body(default=[]),
+    department_id_list: List[str] = Body(default=[]),
+    sds_name: str = Body(default=""),
+    product_name: str = Body(default=""),
+    manufacturer_name: str = Body(default=""),
+    revised_at_start_date: str = Body(default=""),
+    revised_at_end_date: str = Body(default=""),
+    created_at_start_date: str = Body(default=""),
+    created_at_end_date: str = Body(default=""),
+    is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
         parsed_data = json.loads(sds_data)
