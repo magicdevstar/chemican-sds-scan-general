@@ -920,7 +920,7 @@ export default defineComponent({
             const blob = new Blob([batchData], { type: 'application/csv' });
             allData.push(blob);
 
-            isFirstChunk = false; // After the first chunk, header shouldn't be included anymore
+            isFirstChunk = false;
           }
           currentPage++;
         }
