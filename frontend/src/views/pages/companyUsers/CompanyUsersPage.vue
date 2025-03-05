@@ -283,8 +283,6 @@ const removeDepartmentFilter = (uuid: string) => {
 
 const fetchUsers = async () => {
   await getCompanyUser();
-  /* ログの確認 */
-  console.log("ユーザーsortの確認",users.value);
 };
 
 const toggleFilterPanel = () => {
@@ -399,8 +397,6 @@ const handleChangeInput = async (e: Event) => {
 
 const handleClickInput = async (e: Event) => {
   const target = e.target as HTMLInputElement;
-  // 同じ名前のファイルを選択してもchangeイベントが発火するようにする
-  target.value = '';
 };
 
 onMounted(async () => {

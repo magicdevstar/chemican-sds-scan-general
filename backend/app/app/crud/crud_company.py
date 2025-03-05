@@ -10,7 +10,6 @@ from app.models.user import User
 from app.models.m_role import MRole
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
-# ユーザーsortの実装
 from sqlalchemy import desc
 
 

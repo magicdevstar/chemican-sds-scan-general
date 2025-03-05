@@ -64,8 +64,6 @@ export const useUserComposable = () => {
         })
       );
     }
-    // デバック用のログ
-    console.log("Fetched Users:", users.value);
   };
 
   const regenerateActivationMail = async (data: {
