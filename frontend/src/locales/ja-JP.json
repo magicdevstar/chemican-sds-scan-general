@@ -643,6 +643,7 @@
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.createTitle": "定期エクスポート設定の新規作成",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.editButton": "更新する",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.editTitle": "定期エクスポート設定の編集",
+  "views.pages.companyPeriodicExport.PeriodicExportFormDialog.maxLengthMessage": "{target}文字以内で入力してください",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.requiredMessage": "{target}を指定してください",
   "views.pages.companyPeriodicExport.PeriodicExportPage.createLabel": "定期エクスポートを新規作成する",
   "views.pages.companyPeriodicExport.PeriodicExportTable.deleteUserAction": "ユーザーの削除",

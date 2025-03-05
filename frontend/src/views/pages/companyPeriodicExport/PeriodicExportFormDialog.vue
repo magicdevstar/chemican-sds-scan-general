@@ -31,7 +31,6 @@
               name="name"
               type="text"
               outlined
-              dense
             />
             <v-text-field
               v-model="description"
@@ -40,7 +39,6 @@
               name="description"
               type="text"
               outlined
-              dense
             />
           </div>
           <div class="export-settings">
@@ -197,8 +195,42 @@
             </div>
           </div>
           <div>
-            <p class="item-label mb-2">{{ $t(messages.scheduledExportDate) }}</p>
-            <p class="caution">
+            <p class="item-label mb-2">
+              {{ $t(messages.scheduledExportDate) }}
+            </p>
+            <SingleSelect
+              label="頻度"
+              name="frequency"
+              :value="exportFrequency"
+              :options="FREQUENCY"
+              @change="handleChangeFrequency"
+            />
+            <SingleSelect
+              v-show="exportFrequency === 'weekly'"
+              label="曜日"
+              name="dayOfWeek"
+              :value="exportDayOfWeek"
+              :options="DAY_OF_WEEK"
+              @change="handleChangeDayOfWeek"
+            />
+            <SingleSelect
+              v-show="exportFrequency === 'monthly'"
+              label="日付"
+              name="dayPattern"
+              :value="exportDayPattern"
+              :options="DAY_PETTERN"
+              @change="handleChangeDayPattern"
+            />
+            <v-autocomplete
+              v-model="exportTime"
+              class="mt-7 export-time"
+              :items="SELECTABLE_TIME"
+              deletable-chips
+              outlined
+              label="時間"
+              clearable
+            />
+            <p class="caution mt-0">
               {{ $t(messages.cautionExportDate) }}
               <br />
               {{ $t(messages.cautionExportTiming) }}
@@ -206,33 +238,43 @@
           </div>
           <div>
             <p class="item-label mb-2">{{ $t(messages.recipient) }}</p>
+            {{ getFullName(userProfile) }}
           </div>
           <div>
             <p class="item-label mb-2">{{ $t(messages.recipientCc) }}</p>
-            <p class="caution">
+            <p class="caution mt-n2">
               {{ $t(messages.cautionMacCc) }}
             </p>
+            <!-- TODO: 新規タグ作成-->
+            <v-autocomplete
+              v-model="recipientCc"
+              class="mt-2"
+              :items="[]"
+              chips
+              clearable
+              deletable-chips
+              multiple
+              :placeholder="$t(sharedMessages.selectPlease)"
+            />
           </div>
         </v-form>
       </v-card-text>
 
       <v-divider></v-divider>
 
-      <v-card-actions class="my-4 mx-2">
-        <v-spacer></v-spacer>
+      <v-card-actions class="">
         <v-btn
-          class="cancel-button"
           color="cancel"
+          class="cancel-button"
           text
-          outlined
           @click="handleCloseDialog"
+          >{{ $t(sharedMessages.cancel) }}</v-btn
         >
-          {{ $t(sharedMessages.cancel) }}
-        </v-btn>
+        <v-spacer></v-spacer>
         <v-btn
           color="primary"
           class="execute-button"
-          depressed
+          text
           :loading="isSubmitting"
           @click="handleSubmit"
         >
@@ -253,13 +295,17 @@ import {
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { getFullName } from '@/utils/string';
+import SingleSelect from '@/views/pages/companyPeriodicExport/SingleSelect.vue';
 import { defineMessages } from '@/lib/i18n';
 import { required } from '@/lib/rule';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import messages from './messages';
+import { readUserProfile } from '@/store/main/getters';
 
 const $t = i18n.t.bind(i18n);
+const userProfile = readUserProfile(store);
 
 export type ExportFrequency = 'daily' | 'weekly' | 'monthly';
 export type ExportDatePattern = '1' | '5' | '10' | '15' | '20' | '25' | 'end';
@@ -287,12 +333,43 @@ export type ExportSettingForm = {
   exportTime: string; // 0:00~23:00
 };
 
+const FREQUENCY = [
+  { label: '毎日', value: 'daily' },
+  { label: '毎週', value: 'weekly' },
+  { label: '毎月', value: 'monthly' },
+];
+
+const DAY_OF_WEEK = [
+  { label: '日', value: 'sunday' },
+  { label: '月', value: 'monday' },
+  { label: '火', value: 'tuesday' },
+  { label: '水', value: 'wednesday' },
+  { label: '木', value: 'thursday' },
+  { label: '金', value: 'friday' },
+  { label: '土', value: 'saturday' },
+];
+
+const DAY_PETTERN = [
+  { label: '1日', value: '1' },
+  { label: '5日', value: '5' },
+  { label: '10日', value: '10' },
+  { label: '15日', value: '15' },
+  { label: '20日', value: '20' },
+  { label: '25日', value: '25' },
+];
+
+const SELECTABLE_TIME = [...Array(24)].map((_, i) => ({
+  text: `${i}:00`,
+  value: `${i}:00`,
+}));
+
 const m = defineMessages({
   createTitle: '定期エクスポート設定の新規作成',
   editTitle: '定期エクスポート設定の編集',
   requiredMessage: '{target}を指定してください',
   createButton: '作成する',
   editButton: '更新する',
+  maxLengthMessage: '{target}文字以内で入力してください',
 });
 
 const props = defineProps<{
@@ -313,7 +390,10 @@ const exportFileFormat = ref();
 const exportFormat = ref();
 const exportCharacterCode = ref('shift-jis');
 const exportFrequency = ref('daily');
+const exportDayOfWeek = ref<ExportDayOfWeek>();
+const exportDayPattern = ref<ExportDatePattern>();
 const exportTime = ref('0:00');
+const recipientCc = ref([]);
 
 const selectableCharacterCode = ref(false);
 // const isDialogOpen = ref<boolean>(props.isOpen);
@@ -329,15 +409,19 @@ const resetForm = () => {
   exportFormat.value = undefined;
   exportCharacterCode.value = 'shift-jis';
   exportFrequency.value = 'daily';
+  exportDayOfWeek.value = undefined;
+  exportDayPattern.value = undefined;
   exportTime.value = '0:00';
   selectableCharacterCode.value = false;
 };
 
 const limit20 = (value: string): boolean | string => {
-  return value.length < 20 || '20文字以内で入力してください';
+  return value.length < 20 || $t(m.maxLengthMessage, { target: 20 }).toString();
 };
 const limit100 = (value: string): boolean | string => {
-  return value.length < 100 || '100文字以内で入力してください';
+  return (
+    value.length < 100 || $t(m.maxLengthMessage, { target: 100 }).toString()
+  );
 };
 
 const validateForm = (): string | null => {
@@ -365,6 +449,36 @@ const validateForm = (): string | null => {
     }).toString();
   }
   return null;
+};
+
+const handleChangeFrequency = (value: string) => {
+  // 頻度の変更ごとに初期値に戻す
+  switch (value) {
+    case 'daily':
+      exportDayOfWeek.value = undefined;
+      exportDayPattern.value = undefined;
+      break;
+    case 'weekly':
+      exportDayOfWeek.value = 'sunday';
+      exportDayPattern.value = undefined;
+      break;
+    case 'monthly':
+      exportDayOfWeek.value = undefined;
+      exportDayPattern.value = '1';
+      break;
+    default:
+      break;
+  }
+
+  exportFrequency.value = value;
+};
+
+const handleChangeDayOfWeek = (value: string) => {
+  exportDayOfWeek.value = value as ExportDayOfWeek;
+};
+
+const handleChangeDayPattern = (value: string) => {
+  exportDayPattern.value = value as ExportDatePattern;
 };
 
 const handleCloseDialog = () => {
