@@ -2718,9 +2718,10 @@ async def download_company_sdses_csv(
     created_at_start_date: str = Query(default=""),
     created_at_end_date: str = Query(default=""),
     is_latest_only: bool = Query(default=False),
-    is_filter: bool = Body(default=False),
+    is_filter: bool = Query(default=False),
 ) -> Any:
     try:
+        print(f"filter: {is_filter}, department_id_list: {department_id_list}")
         if current_user.role_id not in {RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
             return JSONResponse(status_code=403, content="Forbidden")
 
