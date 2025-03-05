@@ -119,7 +119,6 @@ const m = defineMessages({
   clearSelection: '選択をクリア',
   selectedAllSdsOnPage:
     'このページ内のSDS{count}件のすべてが選択されています。',
-  selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
   bulkOperations: '一括操作',

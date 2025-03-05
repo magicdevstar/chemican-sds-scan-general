@@ -62,7 +62,7 @@
             @click="handleCancelClick"
             data-cy="cancel-button"
           >
-            {{ $t(m.csvUploadCancel) }}
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-btn
             color="primary"
@@ -71,7 +71,7 @@
             data-cy="execute-button"
             :disabled="!disableExecutButton"
           >
-            {{ $t(m.csvUploadExecute) }}
+            {{ $t(sharedMessages.execute) }}
           </v-btn>
         </v-card-actions>
       </template>
@@ -85,13 +85,15 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   bulkEditWithCsv: 'CSVファイルでの一括編集',
   uploadCsvFile: 'ファイルを追加',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
-  csvUploadCancel: 'キャンセル',
-  csvUploadExecute: '実行する',
 });
 
 const props = defineProps<{

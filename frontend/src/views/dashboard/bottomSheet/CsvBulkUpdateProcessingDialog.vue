@@ -20,7 +20,7 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn color="cancel" text @click="handleCloseClick">{{
-          $t(m.csvProcessClose)
+          $t(sharedMessages.close)
         }}</v-btn>
       </v-card-actions>
     </v-card>
@@ -29,6 +29,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   csvProcessModalHeaderTitle: 'CSVファイルでのSDSの一括編集が進行中です。',
@@ -38,7 +42,6 @@ const m = defineMessages({
   csvProcessModalBodyTText:
     '※大量のデータを処理する場合、完了までにお時間を要することがございます。',
   csvProcessModalBodyLText: '※このウィンドウを閉じても処理は継続されます。',
-  csvProcessClose: '閉じる',
 });
 
 const props = defineProps<{
