@@ -33,38 +33,38 @@
             <v-divider></v-divider>
             <div>
               <v-card-text>
-                <strong>{{ $t(m.sdsCountTitle) }}</strong
+                <strong>{{ $t(sharedMessages.sdsName) }}</strong
                 ><br />
                 {{ props.nameChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>{{ $t(m.sdsRiskDateTitle) }}</strong
+                <strong>{{ $t(sharedMessages.riskAssessmentDate) }}</strong
                 ><br />
                 {{ props.riskAssessDateChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>{{ $t(m.sdsSupConfirmDate) }}</strong
+                <strong>{{ $t(sharedMessages.supplierConfirmedAt) }}</strong
                 ><br />
                 {{ props.supplierConfirmationDateChangedNumber }}
                 {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>{{ $t(m.sdsTag) }}</strong
+                <strong>{{ $t(sharedMessages.tag) }}</strong
                 ><br />
                 {{ props.tagChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>{{ $t(m.sdsDepartment) }}</strong
+                <strong>{{ $t(sharedMessages.departments) }}</strong
                 ><br />
                 {{ props.departmentChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
               <v-divider></v-divider>
               <v-card-text>
-                <strong>{{ $t(m.sdsProductCode) }}</strong
+                <strong>{{ $t(sharedMessages.productCode) }}</strong
                 ><br />
                 {{ props.productCodeChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
@@ -74,15 +74,15 @@
         <template #action>
           <v-card-actions>
             <v-btn color="cancel" text @click="showCancelConfirmation">{{
-              $t(m.sdsValidateCancel)
+              $t(sharedMessages.cancel)
             }}</v-btn>
             <v-spacer></v-spacer>
             <template>
               <v-btn color="cancel" text @click="showCancelConfirmation">{{
-                $t(m.sdsVaildateBack)
+                $t(sharedMessages.back)
               }}</v-btn>
               <v-btn color="primary" text @click="handleExecuteClick">{{
-                $t(m.sdsValidateRun)
+                $t(sharedMessages.execute)
               }}</v-btn>
             </template>
           </v-card-actions>
@@ -118,6 +118,10 @@ import { computed, ref } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 
 import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   csvValidateModalHeaderTitle: 'このCSVファイルで',
@@ -129,16 +133,7 @@ const m = defineMessages({
   csvValidateRefMainSMsg: '件のSDSファイルに以下の更新が適用されます。',
   csvValidateRefSubMsg:
     '※ 他部署のSDSを編集できるのは管理者権限での実行時のみです。',
-  sdsCountTitle: 'SDS名',
-  sdsRiskDateTitle: 'リスクアセスメント実施日',
-  sdsSupConfirmDate: 'サプライヤーへの確認日',
-  sdsTag: 'タグ',
-  sdsDepartment: '部署',
-  sdsProductCode: '製品コード情報',
   sdsCountBody: '件の更新',
-  sdsValidateCancel: '戻る',
-  sdsVaildateBack: 'キャンセル',
-  sdsValidateRun: '実行する',
   sdsVaildateModalCancelHeader: '操作を中止しますか？',
   sdsValidateModalCancelBody:
     '更新プロセスをキャンセルすると、変更内容は適用されません。続行しますか？',
