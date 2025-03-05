@@ -35,7 +35,7 @@
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              {{ $t(m.selectAllSdsInList, { total }) }}
+              {{ $t(m.selectedAll, { total }) }}
             </v-btn>
           </div>
           <div v-else>
@@ -90,6 +90,7 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
+  selectedAll: '一覧のSDS{total}件をすべて選択',
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
   clearSelection: '選択をクリア',
   selectedAllSdsOnPage:
