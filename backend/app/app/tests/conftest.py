@@ -17,7 +17,7 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
-from app.models import CompanyActiveFeature
+from app.models import CompanyActiveFeature, UsedUserToken
 from app.models.admin_user import AdminUser
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -34,6 +34,7 @@ from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
 from app.models.sds_department import SdsDepartment
 from app.models.sds_product import SdsProduct
+from app.models.sds_product_code import SdsProductCode
 from app.models.sds_section1 import (SdsSection1Importer,
                                      SdsSection1Manufacturer)
 from app.models.sds_section2 import SdsSection2, SdsSection2Hazard
@@ -738,7 +739,7 @@ def create_user(db: Session, worker_id):
     db.commit()
     res = crud.user.get(db=db, uuid=customer_company_user_uuid)
 
-    return res
+    return copy.deepcopy(res)
 
 
 @pytest.fixture(scope="function")
@@ -3900,6 +3901,8 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(SdsTag).delete()
 
+    db.query(SdsProductCode).delete()
+
     db.query(Tag).delete()
 
     db.query(Sds).delete()
@@ -3909,6 +3912,8 @@ def teardown_before_test(db: Session, worker_id):
     db.query(Department).delete()
 
     db.query(AdminUser).delete()
+
+    db.query(UsedUserToken).delete()
 
     db.query(User).delete()
 
@@ -4005,6 +4010,8 @@ def teardown(db: Session, worker_id):
 
     db.query(SdsTag).delete()
 
+    db.query(SdsProductCode).delete()
+
     db.query(Tag).delete()
 
     db.query(Sds).delete()
@@ -4016,6 +4023,8 @@ def teardown(db: Session, worker_id):
     db.query(WhitelistIp).delete()
 
     db.query(AdminUser).delete()
+
+    db.query(UsedUserToken).delete()
 
     db.query(User).delete()
 

@@ -344,27 +344,15 @@
             {{ $t(sharedMessages.analysis_status) }}
           </td>
           <td>
-            <v-card class="pa-1 pl-4">
-              <StateChip
-                :value="StatusId.fromStatusId(statusId).messageId"
-                :class="
-                  statusChipClass(StatusId.fromStatusId(statusId).messageId)
-                "
-              />
-              <div
-                v-if="
-                  statusId >= StatusId.ERROR.value ||
-                  !(statusId >= StatusId.SECOND_CHECK_DONE.value)
-                "
-                style="color: red"
-              >
-                {{
-                  statusId >= StatusId.ERROR.value
-                    ? $t(m.noEditBelow)
-                    : $t(m.noEditBelowUntilAnalysis)
-                }}
-              </div>
-            </v-card>
+            <StateChip
+              :value="StatusId.fromStatusId(statusId).messageId"
+              :class="
+                statusChipClass(StatusId.fromStatusId(statusId).messageId)
+              "
+            />
+            <div v-if="!canEdit" style="color: red">
+              {{ $t(m.noEditBelowUntilAnalysis) }}
+            </div>
           </td>
         </tr>
         <tr>
@@ -525,7 +513,6 @@ const m = defineMessages({
   remarks: '備考',
   filesCanBeGenerated: '{count}件ファイルを生成できます',
   noFilesCanBeGenerated: 'ファイルを生成できる対象がありません',
-  noEditBelow: '(以下の情報は編集できません)',
   noEditBelowUntilAnalysis: '(分析完了まで以下の情報は編集できません)',
   pleaseEnter: '入力してください',
   pleasePressEnter: '入力後はEnterを押して確定してください',
@@ -1058,6 +1045,10 @@ onMounted(async () => {
   }
   await getCompanyTag();
   selectableTags.value = tags;
+});
+const updatableValuesNum = StatusId.updatableValues();
+const canEdit = computed((): boolean => {
+  return updatableValuesNum.includes(props.statusId);
 });
 </script>
 <style scoped lang="scss">

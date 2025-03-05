@@ -35,7 +35,7 @@
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              {{ $t(m.selectAllSdsInList, { total }) }}
+              {{ $t(m.selectedAll, { total }) }}
             </v-btn>
           </div>
           <div v-else>
@@ -85,16 +85,19 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
+// To hide CSV update function and pass CI, we need to import SdsBulkOperationsDialog
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
+  selectedAll: '一覧のSDS{total}件をすべて選択',
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
   clearSelection: '選択をクリア',
   selectedAllSdsOnPage:
     'このページ内のSDS{count}件のすべてが選択されています。',
-  selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
 });

@@ -42,6 +42,7 @@
     "libphonenumber-js": "^1.11.12",
     "lodash": "^4.17.21",
     "luxon": "^3.4.4",
+    "papaparse": "^5.5.2",
     "pdfjs-dist": "^3.11.174",
     "qs": "^6.13.0",
     "register-service-worker": "^1.0.0",

@@ -106,10 +106,31 @@
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
         :total="total"
+        :isDisableSdsBulkCsvDialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
+        @downloadCSV="doDownloadSelectedSdsesCSV"
+        @uploadCSV="handleFileUpload"
+      />
+
+      <CsvValidationDialog
+        v-model="isVisibleCSVValidationDialog"
+        :total-changed-number="totalChangedNumber"
+        :name-changed-number="nameChangedNumber"
+        :risk-assess-date-changed-number="riskAssessDateChangedNumber"
+        :supplier-confirmation-date-changed-number="
+          supplierConfirmationDateChangedNumber
+        "
+        :department-changed-number="departmentChangedNumber"
+        :tag-changed-number="tagChangedNumber"
+        :product-code-changed-number="productCodeChangedNumber"
+        @uploadCSV="doUploadSelectedSdsesCSV"
+      />
+
+      <CsvBulkUpdateProcessingDialog
+        v-model="isVisibleCsvBulkUpdateProcessingDialog"
       />
     </v-main>
     <SdsTableDrawer
@@ -198,6 +219,8 @@ import {
   dispatchGetCompanyUploadUsers,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
+import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
+import CsvBulkUpdateProcessingDialog from '@/views/dashboard/bottomSheet/CsvBulkUpdateProcessingDialog.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -227,6 +250,7 @@ import {
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
 import { defineMessages } from '@/lib/i18n';
+import Papa from 'papaparse';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
@@ -242,9 +266,16 @@ const m = defineMessages({
   totalCount: '全 {total}件',
 });
 
+interface ValidationResult {
+  isError: boolean;
+  errorMessages: Array<string>;
+}
+
 export default defineComponent({
   components: {
     SdsBottomSheet,
+    CsvValidationDialog,
+    CsvBulkUpdateProcessingDialog,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -256,7 +287,7 @@ export default defineComponent({
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
       const isAllowed: boolean = window.confirm(
-        $t(sharedMessages.confirmLeave)
+        $t(sharedMessages?.confirmLeave)
       );
       if (isAllowed) {
         next();
@@ -287,6 +318,19 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
+    const parsedCSVData = ref<string>('');
+    const isVisibleCSVValidationDialog = ref<boolean>(false);
+    const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
+    const totalChangedNumber = ref<number>(0);
+    const nameChangedNumber = ref<number>(0);
+    const riskAssessDateChangedNumber = ref<number>(0);
+    const supplierConfirmationDateChangedNumber = ref<number>(0);
+    const departmentChangedNumber = ref<number>(0);
+    const tagChangedNumber = ref<number>(0);
+    const productCodeChangedNumber = ref<number>(0);
+
+    const isDisableSdsBulkCsvDialog = ref<boolean>(true);
+
     const {
       sds,
       sdses,
@@ -300,6 +344,8 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
       deleteCompanySdses,
+      downloadSelectedSdsesCSV,
+      uploadSelectedSdsesCSV,
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
@@ -815,6 +861,209 @@ export default defineComponent({
       }
     };
 
+    const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
+      isLoading.value = true;
+
+      const MAX_LIMIT = limit.value;
+      let allData: BlobPart[] = [];
+      let isFirstChunk = true;
+
+      const chunkArray = (array: Array<any>, chunkSize: number) => {
+        const result = [];
+        for (let i = 0; i < array.length; i += chunkSize) {
+          result.push(array.slice(i, i + chunkSize));
+        }
+        return result;
+      };
+
+      try {
+        const fetchBatch = async (
+          uuidList: string[],
+          page: number,
+          limit: number
+        ) => {
+          const response = await downloadSelectedSdsesCSV({
+            companyId: store.state.main.company.uuid,
+            data: {
+              ...convertFilterParamsToRequest(currentFilterParams.value),
+              sds_uuid_list: uuidList, // Send only the current batch of UUIDs
+              is_selected_whole_sdses: isSelectedWholeSdses.value,
+              keyword_list: keywordList.value,
+              limit: limit,
+              page: page,
+            },
+          });
+          return response;
+        };
+
+        // Split the UUIDs into batches of MAX_LIMIT size
+        const uuidChunks = chunkArray(
+          selectedSdses.value.map((sds) => sds.uuid),
+          MAX_LIMIT
+        );
+        let currentPage = 0;
+
+        for (const uuidBatch of uuidChunks) {
+          const batchResponse = await fetchBatch(
+            uuidBatch,
+            currentPage,
+            MAX_LIMIT
+          );
+          if (batchResponse && batchResponse.data) {
+            let batchData = batchResponse.data;
+
+            // Remove the header for subsequent chunks
+            if (!isFirstChunk) {
+              // Find the index of the first newline and remove everything up to it (assuming the header is on the first line)
+              const firstNewlineIndex = batchData.indexOf('\n');
+              batchData = batchData.slice(firstNewlineIndex + 1);
+            }
+
+            const blob = new Blob([batchData], { type: 'application/csv' });
+            allData.push(blob);
+
+            isFirstChunk = false; // After the first chunk, header shouldn't be included anymore
+          }
+          currentPage++;
+        }
+
+        if (allData.length > 0) {
+          const finalBlob = new Blob(allData, { type: 'application/csv' });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(finalBlob);
+          link.download = 'sds-data.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
+      } catch (error) {
+        commitAddNotification(store, {
+          messageKey: `${error}`,
+          color: 'success',
+        });
+      } finally {
+        isLoading.value = false;
+      }
+    };
+
+    const doUploadSelectedSdsesCSV = async (
+      isApproved: boolean,
+      hideParentModal: boolean
+    ): Promise<void> => {
+      isLoading.value = true;
+      isDisableSdsBulkCsvDialog.value = hideParentModal;
+      try {
+        const response = await uploadSelectedSdsesCSV({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+            sds_data: parsedCSVData.value,
+            limit: isSelectedWholeSdses.value
+              ? limit.value
+              : selectedSdses.value.length,
+            page: page.value - 1,
+            isApproved,
+          },
+        });
+        if (isApproved) {
+          if (response && response.data) {
+            commitAddNotification(store, {
+              messageKey: '選択したSDSを更新しました。',
+              color: 'success',
+            });
+            isVisibleCsvBulkUpdateProcessingDialog.value = true;
+          }
+        } else {
+          if (response) {
+            isVisibleCSVValidationDialog.value = true;
+            totalChangedNumber.value = response.data.total_number;
+            nameChangedNumber.value = response.data.name_changed_number;
+            riskAssessDateChangedNumber.value =
+              response.data.risk_assess_date_changed_number;
+            supplierConfirmationDateChangedNumber.value =
+              response.data.supplier_confirmation_date_changed_number;
+            departmentChangedNumber.value =
+              response.data.department_changed_number;
+            tagChangedNumber.value = response.data.tag_changed_number;
+            productCodeChangedNumber.value =
+              response.data.product_code_changed_number;
+          }
+        }
+      } catch (error) {
+        commitAddNotification(store, {
+          messageKey: `${error.response.data.error.msg}`,
+          color: 'error ',
+        });
+      } finally {
+        isLoading.value = false;
+      }
+    };
+
+    const handleFileUpload = async (
+      file: File,
+      hideParentModal: boolean
+    ): Promise<void> => {
+      const parsedData = await readCSVFile(file);
+      const isValidateMsg = csvFileValidate(parsedData);
+      if (isValidateMsg.isError) {
+        const errorMessage = isValidateMsg.errorMessages.join('\n');
+        commitAddNotification(store, {
+          messageKey: errorMessage,
+          color: 'error',
+        });
+      } else {
+        parsedCSVData.value = JSON.stringify(parsedData);
+        await doUploadSelectedSdsesCSV(false, hideParentModal);
+      }
+    };
+
+    const readCSVFile = (file: File) => {
+      return new Promise((resolve, reject) => {
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            resolve(results.data);
+          },
+          error: (error) => {
+            commitAddNotification(store, {
+              messageKey: `Error parsing CSV: ${error}`,
+              color: 'success',
+            });
+            reject(error);
+          },
+        });
+      });
+    };
+
+    const csvFileValidate = (csvDatas) => {
+      const validationMsg: ValidationResult = {
+        isError: false,
+        errorMessages: [],
+      };
+
+      csvDatas.forEach(({ 担当部署: department, タグ: tag }, index) => {
+        if (department === '' || department === null) {
+          validationMsg.isError = false;
+          validationMsg.errorMessages.push(
+            `Row ${index + 1}: 担当部署 (department) is required.`
+          );
+        }
+        if (tag === '' || tag === null) {
+          validationMsg.isError = false;
+          validationMsg.errorMessages.push(
+            `Row ${index + 1}: タグ (tag) is required.`
+          );
+        }
+      });
+
+      return validationMsg;
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -976,6 +1225,16 @@ export default defineComponent({
       isLoading,
       isEditing,
       showSdsDetailView,
+      isVisibleCSVValidationDialog,
+      isVisibleCsvBulkUpdateProcessingDialog,
+      totalChangedNumber,
+      nameChangedNumber,
+      riskAssessDateChangedNumber,
+      supplierConfirmationDateChangedNumber,
+      departmentChangedNumber,
+      tagChangedNumber,
+      productCodeChangedNumber,
+      isDisableSdsBulkCsvDialog,
       productFormItems,
       materialFormItems,
       casFormItems,
@@ -1010,6 +1269,9 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      doDownloadSelectedSdsesCSV,
+      doUploadSelectedSdsesCSV,
+      handleFileUpload,
       hasPermission,
       P,
       handleClickProductName,

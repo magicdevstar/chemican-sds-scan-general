@@ -99,7 +99,28 @@
               @input="updateProductIndex"
               @update:search-input="updateProductName($event, productIndex)"
             >
+              <template #append-outer>
+                <v-btn
+                  v-if="isEditing && products.length > 1"
+                  rounded
+                  outlined
+                  color="error"
+                  @click="openDeleteProductModal"
+                >
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+              </template>
             </v-combobox>
+            <v-btn
+              v-if="isEditing"
+              block
+              outlined
+              color="primary"
+              @click="addProduct"
+            >
+              <v-icon> mdi-plus </v-icon>
+              {{ $t(m.addProduct) }}
+            </v-btn>
           </td>
         </tr>
       </tbody>
@@ -119,8 +140,8 @@
         <v-card-text>
           {{ $t(sharedMessages.deleteWarning) }}<br />
           <p>{{ $t(sharedMessages.dataToDelete) }}</p>
-          {{ $t(sharedMessages.productName) }}:
-          {{ products[selectedProductIndex].name }}<br />
+          {{ $t(sharedMessages.productName) }}: {{ products[productIndex].name
+          }}<br />
         </v-card-text>
 
         <v-card-actions>
@@ -149,11 +170,18 @@ import { FormItem } from '@/interfaces/lib/model';
 import { SdsProduct } from '@/interfaces/model/general/sds';
 import { VForm } from 'vuetify/lib/components';
 import { defineMessages } from '@/lib/i18n';
+import { Section2GHSItemId } from '@/lib/enum';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   creationDate: 'SDS作成日',
   productInformation: '製品情報',
+  addProduct: '製品を追加する',
+  inputProductName: '製品名を入力してください',
+  noDataText: '製品が未入力です',
 });
 
 const props = defineProps({
@@ -204,10 +232,9 @@ const props = defineProps({
   },
 });
 
-const selectedProductIndex = ref<number>(0);
 const selectedItem = computed((): FormItem => {
   if (props.productFormItems.length == 0) {
-    return { text: '', value: 0 };
+    return { text: String($t(m.noDataText)), value: 0, disabled: true };
   }
   return props.productFormItems[props.productIndex];
 });
@@ -220,6 +247,10 @@ const modalDeleteProduct = ref<boolean>(false);
 const closeDatePicker = (): void => {
   modalPublishedAt.value = false;
   modalRevisedAt.value = false;
+};
+
+const openDeleteProductModal = (): void => {
+  modalDeleteProduct.value = true;
 };
 
 const closeDeleteProductModal = (): void => {
@@ -253,34 +284,29 @@ const updateProductIndex = (e: FormItem) => {
 
 const deleteProduct = (): void => {
   const updatedData = [...props.products];
-  updatedData[selectedProductIndex.value].deleted_at = now().toString();
-  updatedData[selectedProductIndex.value].sds_section2_label.deleted_at =
+  updatedData[props.productIndex].deleted_at = now().toString();
+  updatedData[props.productIndex].sds_section2_label.deleted_at =
     now().toString();
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section1_manufacturers) {
+  for (const x of updatedData[props.productIndex].sds_section1_manufacturers) {
     x.deleted_at = now().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section1_importers) {
+  for (const x of updatedData[props.productIndex].sds_section1_importers) {
     x.deleted_at = now().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section2_list) {
+  for (const x of updatedData[props.productIndex].sds_section2_list) {
     x.deleted_at = now().toString();
     for (const y of x.sds_section2_hazard_list) {
       y.deleted_at = now().toString();
     }
   }
-  updatedData[selectedProductIndex.value].sds_section3.deleted_at =
-    now().toString();
-  for (const x of updatedData[selectedProductIndex.value].sds_section3
-    .material_list) {
+  updatedData[props.productIndex].sds_section3.deleted_at = now().toString();
+  for (const x of updatedData[props.productIndex].sds_section3.material_list) {
     x.deleted_at = now().toString();
     for (const y of x.cas_list) {
       y.deleted_at = now().toString();
     }
   }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section8_acgih_list) {
+  for (const x of updatedData[props.productIndex].sds_section8_acgih_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
@@ -289,8 +315,7 @@ const deleteProduct = (): void => {
       }
     }
   }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section8_jsoh_list) {
+  for (const x of updatedData[props.productIndex].sds_section8_jsoh_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
@@ -299,8 +324,7 @@ const deleteProduct = (): void => {
       }
     }
   }
-  for (const x of updatedData[selectedProductIndex.value]
-    .sds_section8_dnel_dmel_list) {
+  for (const x of updatedData[props.productIndex].sds_section8_dnel_dmel_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
@@ -309,18 +333,18 @@ const deleteProduct = (): void => {
       }
     }
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
+  for (const x of updatedData[props.productIndex].sds_section9_list) {
     x.deleted_at = now().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value]
+  for (const x of updatedData[props.productIndex]
     .sds_section9_flash_point_list) {
     x.deleted_at = now().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value]
+  for (const x of updatedData[props.productIndex]
     .sds_section9_boiling_point_list) {
     x.deleted_at = now().toString();
   }
-  for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {
+  for (const x of updatedData[props.productIndex].sds_section15_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
       y.deleted_at = now().toString();
@@ -329,17 +353,18 @@ const deleteProduct = (): void => {
       }
     }
   }
-  emits('update:products', updatedData);
 
   const formItems = updatedData.map((x, idx) => {
     return {
-      text: x.name,
+      text: `${x.name}`,
       value: idx,
-      disabled: !!x.deleted_at,
+      disabled: props.productIndex == idx ? true : false,
     };
   });
 
   emits('update:productFormItems', formItems);
+
+  emits('update:productIndex', props.productIndex == 0 ? 1 : 0);
 };
 
 const updateProductName = (e: string, index: number) => {
@@ -358,6 +383,82 @@ const updateProductName = (e: string, index: number) => {
     };
   });
   emits('update:productFormItems', formItems);
+};
+
+const addProduct = (): void => {
+  const updatedData = [...props.products];
+
+  updatedData.push({
+    id: 0,
+    name: String($t(m.inputProductName)),
+    sds_id: '',
+    sds_section2_label: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      bomb: false,
+      fire: false,
+      fire_circle: false,
+      gas: false,
+      toxic: false,
+      corrosion: false,
+      exclamation: false,
+      health: false,
+      environment: false,
+      signal_words: 'なし',
+      created_at: '2022-10-03T06:40:48.580289',
+      updated_at: '2022-10-03T06:40:48.580289',
+      deleted_at: null,
+    },
+    sds_section2_list: Section2GHSItemId.values().map((x) => {
+      return {
+        id: 0,
+        sds_id: '',
+        sds_product_id: 0,
+        item_id: x.value,
+        category_id: 0,
+        sds_section2_hazard_list: [],
+        created_at: '',
+        updated_at: '',
+        deleted_at: null,
+      };
+    }),
+    sds_section3: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      composition_id: 0,
+      material_list: [],
+      created_at: '',
+      updated_at: '',
+      deleted_at: null,
+    },
+    sds_section1_manufacturers: [],
+    sds_section1_importers: [],
+    sds_section9_list: [],
+    sds_section9_boiling_point_list: [],
+    sds_section9_flash_point_list: [],
+    sds_section8_dnel_dmel_list: [],
+    sds_section8_jsoh_list: [],
+    sds_section8_acgih_list: [],
+    sds_section15_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+      disabled: !!x.deleted_at,
+    };
+  });
+  emits('update:productFormItems', formItems);
+
+  emits('update:productIndex', formItems.length - 1);
 };
 
 onMounted((): void => {

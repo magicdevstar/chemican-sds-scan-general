@@ -22,7 +22,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
                         SdsType)
-from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
+from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
 from sqlalchemy.sql.expression import and_, case, or_
@@ -1430,6 +1430,53 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
         sds.status_id = obj_in.status_id
+
+        db.flush()
+
+        return sds
+
+    def update_sds_name(
+        self, db: Session, *, sds_id: str, obj_in: SdsUpdateName,
+    ) -> Optional[Sds]:
+        sds: Optional[Sds] = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_id)
+            .first()
+        )
+
+        sds.name = obj_in.name
+
+        db.flush()
+
+        return sds
+
+    def update_sds_assessed_date (
+        self, db: Session, *, sds_id: str, obj_in: SdsUpdateAssessedDate,
+    ) -> Optional[Sds]:
+        sds: Optional[Sds] = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_id)
+            .first()
+        )
+        if obj_in.assessed_at is None:
+            sds.assessed_at = None
+        sds.assessed_at = obj_in.assessed_at
+
+        db.flush()
+        
+        return sds
+
+    def update_sds_supplier_confirmed_date (
+        self, db: Session, *, sds_id: str, obj_in: SdsUpdateSupplierConfirmedDate,
+    ) -> Optional[Sds]:
+        sds: Optional[Sds] = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_id)
+            .first()
+        )
+        if obj_in.supplier_confirmed_at is None:
+            sds.supplier_confirmed_at = None
+        sds.supplier_confirmed_at = obj_in.supplier_confirmed_at
 
         db.flush()
 

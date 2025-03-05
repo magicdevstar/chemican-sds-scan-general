@@ -10,6 +10,8 @@ import {
   GetCompanySdsesRequestQuery,
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
+  DownloadCompanySdsesCSVRequestQuery,
+  UploadCompanySdsesCSVRequestBody,
   CreateAttachmentRequestUnit,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
@@ -55,7 +57,7 @@ import {
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import { AxiosError } from 'axios';
+import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -84,6 +86,7 @@ const m = defineMessages({
   userInfoUpdated: 'ユーザー情報を更新しました。',
   tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
+  logoutFailed: '正常にログアウトできませんでした。',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
   noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
@@ -541,7 +544,19 @@ export const actionsMain = {
       messageType: 'success',
     }
   ) {
-    console.log(params);
+    try {
+      await generalApi.logout(context.state.token);
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        const errorStatus = e.response?.status || e.status;
+        if (errorStatus && errorStatus >= 500) {
+          commitAddNotification(context, {
+            messageKey: m.logoutFailed,
+            color: 'error',
+          });
+        }
+      }
+    }
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context, params);
   },
@@ -1240,6 +1255,58 @@ export const actionsMain = {
     }
   },
 
+  async actionDownloadCompanySdsesCSV(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: DownloadCompanySdsesCSVRequestQuery;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.downloadCompanySdsesCSV(
+        context.state.token,
+        companyId,
+        data
+      );
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
+  async dispatchUploadCompanySdsesCSV(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: UploadCompanySdsesCSVRequestBody;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.uploadCompanySdsesCSV(
+        context.state.token,
+        companyId,
+        data
+      );
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionUpdateCompanySds(
     context: MainContext,
     payload: {
@@ -1625,6 +1692,12 @@ export const dispatchUpdateCompanySds = dispatch(
 );
 export const dispatchUpdateCompanySdses = dispatch(
   actionsMain.actionUpdateCompanySdses
+);
+export const dispatchUploadCompanySdsesCSV = dispatch(
+  actionsMain.dispatchUploadCompanySdsesCSV
+);
+export const dispatchDownloadCompanySdsesCSV = dispatch(
+  actionsMain.actionDownloadCompanySdsesCSV
 );
 export const dispatchUpdateReconfirmationSds = dispatch(
   actionsMain.actionUpdateReconfirmationSds

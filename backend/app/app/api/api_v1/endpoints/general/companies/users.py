@@ -9,7 +9,7 @@ from sqlalchemy.sql.functions import current_user
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import RoleId, Permission
+from app.constant.enum import RoleId, Permission, UsedTokenType
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
@@ -183,7 +183,9 @@ def create_company_user(
             crud.department_user.bulk_create(db, list_obj_in=department_user_in_list)
 
         activation_token = generate_jwt_token(
-            uuid=user_id,
+            db=db,
+            user_uuid=user_id,
+            used_token_type=UsedTokenType.ACTIVATION.value,
             delta=datetime.timedelta(hours=24),
             company_id=user.company_id,
         )
@@ -331,14 +333,18 @@ def reset_user_password(
         hashed_password = get_password_hash(random_password)
         user.hashed_password = hashed_password
         db.add(user)
-        db.commit()
 
+        # 発行済のパスワードリセット用トークンを削除してから再発行
+        crud.used_user_token.delete_password_reset_token_by_user_id(db, user_id=user_id)
         password_reset_token = generate_jwt_token(
-            uuid=user.uuid,
+            db=db,
+            user_uuid=user.uuid,
+            used_token_type=UsedTokenType.PASSWORD_RESET.value,
             delta=datetime.timedelta(
                 days=0, hours=0, minutes=settings.EMAIL_RESET_TOKEN_EXPIRE_MINUTES),
             company_id=user.company_id,
         )
+        db.commit()
 
         send_email(
             toList=[user.email],
@@ -774,14 +780,16 @@ async def post_company_users_csv(
                 crud.user.bulk_update(db, list_obj_in=user_in_list)
                 crud.department_user.bulk_update(db, list_obj_in=department_in_list)
 
-        db.commit()
         for new_user in new_users:
             # 新規登録ユーザーにメール送信
             email = new_user["user"].email
             last_name = new_user["user"].last_name
             password = new_user["user"].password
             activation_token = generate_jwt_token(
-                uuid=new_user["user"].uuid, delta=datetime.timedelta(hours=24),
+                db=db,
+                user_uuid=new_user["user"].uuid,
+                used_token_type=UsedTokenType.ACTIVATION.value,
+                delta=datetime.timedelta(hours=24),
                 company_id=company_id,
             )
             send_email(
@@ -794,6 +802,7 @@ async def post_company_users_csv(
             # 新規登録ユーザーをHubspotに登録
             background_tasks.add_task(bulk_hubspot_registration, company, new_user)
 
+        db.commit()
         result = textwrap.dedent(Translator.t('messages.csv_upload_summary').format(len(df), len(new_users), len(update_users), len(warnings)))
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,

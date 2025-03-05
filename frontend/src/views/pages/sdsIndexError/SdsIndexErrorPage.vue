@@ -88,6 +88,7 @@
       :updated-at="activeSds.updated_at"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
+      :product-codes.sync="activeSds.product_codes"
       :note.sync="activeSds.note"
       :admin-note.sync="activeSds.admin_note"
       :sds-section8-list.sync="activeSds.sds_section8_list"
@@ -104,6 +105,7 @@
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
       :assessed-at.sync="activeSds.assessed_at"
       :active-sds.sync="activeSds"
+      :status-options="statusOptions"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -129,6 +131,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchUpdateReconfirmationSds,
 } from '@/store/main/actionsMain';
+import { useSdsFilter } from '@/composables/useSdsFilter';
 import { readCompany, readCompanyId } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -143,6 +146,7 @@ import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { useSdsComposable } from '@/composables/useSds';
 
 const $t = i18n.t.bind(i18n);
 const pdfDisplayOptions = getPdfDisplayOptions();
@@ -224,12 +228,10 @@ export default defineComponent({
   },
   setup() {
     const showSdsDetailView = ref<boolean>(false);
-    const pdfBlob = ref<string>('');
     const pdfName = ref<string>('');
     const reconfirmationSds = ref<ReconfirmationSds[]>([]); // SDS一覧表示用データ
     const activeSds = ref<ReconfirmationSds>(DefaultReconfirmationSds);
     const keywordList = ref<string[]>([]);
-    const total = ref<number>(0);
     const page = ref<number>(1);
     const limit = ref<number>(50);
     const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -240,6 +242,7 @@ export default defineComponent({
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
 
+    const { total, pdfBlob, updateCompanySds } = useSdsComposable();
     const [
       selectedSdses,
       isSelectedAllSdses,
@@ -255,6 +258,7 @@ export default defineComponent({
       reconfirmationSds.value,
       (sds1, sds2) => sds1.uuid === sds2.uuid
     );
+    const { statusOptions } = useSdsFilter([], [], companyDepartments);
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
@@ -816,19 +820,29 @@ export default defineComponent({
       tags: TagResponse[],
       departments: Department[]
     ): Promise<void> => {
-      await dispatchUpdateReconfirmationSds(store, {
-        companyId: readCompanyId(store),
-        sdsId: data.uuid,
-        form: {
-          department_id_list: departments.map((v) => v.uuid),
-          tag_id_list: tags.map((v) => v.id),
-          note: data.note,
-          assessed_at: data.assessed_at,
-          supplier_confirmed_at: data.supplier_confirmed_at,
-          attachments: data.attachments,
-        },
-      });
-
+      if (StatusId.updatableValues().includes(data.status_id)) {
+        await updateCompanySds(
+          readCompanyId(store),
+          data.uuid,
+          data,
+          departments,
+          tags,
+          store.state.main.userProfile
+        );
+      } else {
+        await dispatchUpdateReconfirmationSds(store, {
+          companyId: readCompanyId(store),
+          sdsId: data.uuid,
+          form: {
+            department_id_list: departments.map((v) => v.uuid),
+            tag_id_list: tags.map((v) => v.id),
+            note: data.note,
+            assessed_at: data.assessed_at,
+            supplier_confirmed_at: data.supplier_confirmed_at,
+            attachments: data.attachments,
+          },
+        });
+      }
       await fetchCompanySdses();
       await fetchCompanySdsesCount();
       await fetchCompanySdsesCountWithCondition();
@@ -874,6 +888,7 @@ export default defineComponent({
     });
 
     return {
+      statusOptions,
       keywordList,
       pdfBlob,
       pdfName,

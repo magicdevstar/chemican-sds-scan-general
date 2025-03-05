@@ -63,8 +63,7 @@ import { ref } from 'vue';
 defineProps({
   isShow: {
     type: Boolean,
-    defalt: false,
-    required: true,
+    default: true,
   },
 });
 

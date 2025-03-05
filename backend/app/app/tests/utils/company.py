@@ -11,11 +11,16 @@ from app import crud
 from app.constant.enum import CompanyFeatureId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.models import Company, CompanyActiveFeature, Department
+from app.models.tag import Tag
+from app.models.sds_product_code import SdsProductCode
 from app.models.user import User
 from app.schemas import CompanyCreate, DepartmentCreate, DepartmentUserCreate, SdsCreate, SdsSection14Create, \
     WhitelistIpCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.tag import TagCreate
+from app.schemas.sds_product_code import SdsProductCodeCreate
+from app.schemas.sds_tag import SdsTagCreate
 from app.tests.utils.utils import random_email, random_lower_string
 
 
@@ -155,10 +160,10 @@ def create_user_v2(
     user = crud.user.get(db, uuid=user_uuid)
     if user is None:
         raise ValueError(f"Failed to create user with uuid: {user_uuid}")
-
+    copied_user = copy.deepcopy(user)
     token_headers = user_authentication_headers(
         client=client, email=user.email, password=user_password)
-    return {"user": copy.deepcopy(user), "token_headers": token_headers}
+    return {"user": copied_user, "token_headers": token_headers}
 
 
 def create_department_v2(
@@ -180,6 +185,8 @@ def create_sds_v2(
     company: Company,
     user: User,
     departments: Optional[List[Department]] = [],
+    tags: Optional[List[Tag]] = [],
+    product_codes: Optional[List[SdsProductCode]] = [],
     sds_id: Optional[str] = None,
     name: Optional[str] = None,
     replaced_name: Optional[str] = None,
@@ -189,6 +196,8 @@ def create_sds_v2(
     deleted_at: Optional[datetime.date] = None,
     note: Optional[str] = None,
     admin_note: Optional[str] = None,
+    assessed_at: Optional[datetime.date] = None,
+    supplier_confirmed_at: Optional[datetime.date] = None,
     status_id: Optional[int] = StatusId.ASSORT,
     is_empty_department: bool = False
 ):
@@ -205,6 +214,8 @@ def create_sds_v2(
         deleted_at=deleted_at,
         revised_at=revised_at,
         status_id=status_id,
+        assessed_at=assessed_at,
+        supplier_confirmed_at=supplier_confirmed_at,
         note=note if note is not None else random_lower_string(),
         admin_note=admin_note if admin_note is not None else random_lower_string(),
         sds_products=[],
@@ -222,7 +233,21 @@ def create_sds_v2(
                 sds_id=sds.uuid,
                 department_id=department.uuid,
             ))
-
+    if tags:
+        for tag in tags:
+            crud.sdsTag.create(db=db, obj_in=SdsTagCreate(
+                sds_id=sds.uuid,
+                tag_id=tag.id,
+                company_id=tag.company_id,
+            ))
+    if product_codes:
+        for product_code in product_codes:
+            crud.sds_product_code.create_sds_product_code(db=db, obj_in=SdsProductCodeCreate(
+                sds_id=sds.uuid,
+                company_id=tag.company_id,
+                product_code=product_code.product_code,
+                uuid=product_code.uuid,
+            ))
     db.commit()
 
     return copy.deepcopy(crud.sds.get_sds(
@@ -262,3 +287,21 @@ def create_whitelist_ip_v2(
     whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
         db, company_id=company.uuid, ip_address=ip)
     return copy.deepcopy(whitelist_ip)
+
+def create_tag_v2(
+    db: Session,
+    company_id: str,
+    name: Optional[str] = None,
+    color: Optional[int] = None
+):
+    tag = crud.tag.create(db=db, obj_in=TagCreate(
+        company_id=company_id,
+        name=name if name else random_lower_string(),
+        color=color if color else 0,
+    ))
+    db.commit()
+
+    db.refresh(tag)
+    db.expunge(tag)
+
+    return tag
