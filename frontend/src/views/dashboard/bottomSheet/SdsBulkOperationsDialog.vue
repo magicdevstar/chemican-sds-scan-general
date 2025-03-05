@@ -5,7 +5,7 @@
     @keydown.esc="closeDialog"
     @click:outside="closeDialog"
   >
-    <BaseFormCard :header="$t(m.bulkEditWithCsv)">
+    <BaseFormCard :header="$t(sharedMessages.bulkEditWithCsv)">
       <template #content>
         <v-container>
           <v-row align="center" justify="center">
@@ -37,7 +37,7 @@
                   data-cy="add-file-button"
                   style="background-color: rgb(238, 238, 238)"
                 >
-                  {{ $t(m.uploadCsvFile) }}
+                  {{ $t(sharedMessages.uploadCsvFile) }}
                 </v-btn>
               </div>
             </v-card>
@@ -47,7 +47,7 @@
                 style="text-decoration: none"
                 @click.prevent="handleDownloadClick"
                 data-cy="download-csv-link"
-                >{{ $t(m.downloadCsvFile) }}</a
+                >{{ $t(sharedMessages.downloadCsvFile) }}</a
               >
             </v-card-text>
           </v-row>
@@ -90,11 +90,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
 
-const m = defineMessages({
-  bulkEditWithCsv: 'CSVファイルでの一括編集',
-  uploadCsvFile: 'ファイルを追加',
-  downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
-});
+defineMessages({});
 
 const props = defineProps<{
   value: boolean;
