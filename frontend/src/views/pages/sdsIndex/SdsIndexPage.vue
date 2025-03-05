@@ -860,7 +860,6 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
-
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
 
@@ -886,10 +885,9 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: uuidList,
+              sds_uuid_list: hasFilterParams.value  ? [] : uuidList,
               is_selected_whole_sdses: isSelectedWholeSdses.value,
               keyword_list: keywordList.value,
-              is_filter: hasFilterParams.value,
               limit: limit,
               page: page,
             },
@@ -955,12 +953,11 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
-            sds_uuid_list: isSelectedWholeSdses.value
+            sds_uuid_list: hasFilterParams.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
             keyword_list: keywordList.value,
-            is_filter: hasFilterParams.value,
             sds_data: parsedCSVData.value,
             limit: isSelectedWholeSdses.value
               ? limit.value
