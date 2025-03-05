@@ -886,9 +886,10 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: uuidList, // Send only the current batch of UUIDs
+              sds_uuid_list: uuidList,
               is_selected_whole_sdses: isSelectedWholeSdses.value,
               keyword_list: keywordList.value,
+              is_filter: hasFilterParams.value,
               limit: limit,
               page: page,
             },
@@ -959,6 +960,7 @@ export default defineComponent({
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
             keyword_list: keywordList.value,
+            is_filter: hasFilterParams.value,
             sds_data: parsedCSVData.value,
             limit: isSelectedWholeSdses.value
               ? limit.value
