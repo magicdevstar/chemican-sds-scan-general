@@ -2689,20 +2689,6 @@ def get_company_sds(
 #
 #**************************************************************
 
-# Get SDS LIST Function for CSV Upload and Download
-def get_sdses_with_common_params(db: Session, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list):
-    if not is_selected_whole_sdses and not sds_uuid_list:
-        raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
-    
-    if not status_id_list:
-        status_id_list = StatusId.to_list()
-
-    return crud.sds.get_sdses(
-        db,
-        company_id=company_id,
-        status_id_list=status_id_list,
-    )
-
 # Download file as CSV
 @router.get("/{company_id}/sdses/download/csv")
 async def download_company_sdses_csv(
@@ -2845,8 +2831,19 @@ async def batch_patch_sdses_csv(
 ) -> Any:
     try:
         parsed_data = json.loads(sds_data)
-        sdses = get_sdses_with_common_params(db, company_id, is_selected_whole_sdses, status_id_list, sds_uuid_list)
-            
+        if not status_id_list:
+            status_id_list = StatusId.to_list()
+
+        if sds_uuid_list and not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(
+                db=db,
+                uuid_list=sds_uuid_list,
+                with_departments=True,
+                with_tags=True,
+            )
+        else:
+            sdses = crud.sds.get_sdses(db, company_id=company_id, limit=None)
+        
         db.refresh(current_user)   
         user_permissions = [p.id for p in current_user.role.permissions]
 
@@ -2935,12 +2932,12 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     # Update Productcode
     for product_code in product_codes:
         if product_code:
-            obj_in = SdsProductCodeCreate(
+            prod_obj_in = SdsProductCodeCreate(
                 uuid=str(uuid_lib.uuid4()),
                 sds_id=uuid,
                 product_code=product_code,
             )
-            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=obj_in)
+            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=prod_obj_in)
         else:
             crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
 
