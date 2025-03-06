@@ -21,6 +21,7 @@
       :hint="$t(sharedMessages.passwordFormatInfoLogin)"
       outlined
       dense
+      @keydown.enter="submit"
       @input="updatePassword"
       @click:append="showPassword = !showPassword"
     />
@@ -42,6 +43,7 @@ const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
   (e: 'update:email', data: string): void;
   (e: 'update:password', data: string): void;
+  (e: 'submit'): void;
 }>();
 
 const isValidForm = ref<boolean>(false);
@@ -57,6 +59,10 @@ const updateEmail = (e: string) => {
 
 const updatePassword = (e: string) => {
   emits('update:password', e);
+};
+
+const submit = () => {
+  emits('submit');
 };
 </script>
 
