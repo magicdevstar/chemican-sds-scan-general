@@ -48,6 +48,7 @@
           :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
+          :dynamic-lists="dynamicLists"
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
@@ -60,6 +61,7 @@
           :user-options="userOptions"
           :tag-options="tagOptions"
           :department-options="departmentOptions"
+          :dynamic-list-options="dynamicListOptions"
           :on-apply-filter="applyFilterParams"
           :on-close="toggleSdsFilter"
           @update="updateFormFilterParam"
@@ -372,9 +374,10 @@ export default defineComponent({
       statusOptions,
       userOptions,
       departmentOptions,
+      dynamicListOptions,
       tagOptions,
       hasFilterParams,
-    } = useSdsFilter(uploadUsers, tags, companyDepartments);
+    } = useSdsFilter(uploadUsers, tags, companyDepartments, dynamicLists);
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -501,7 +504,7 @@ export default defineComponent({
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
-      activeSds.value = { ...sds.value, created_user: item.created_user };
+      activeSds.value = { ...sds.value };
       isLoading.value = true;
 
       canExportCreateSimpleCount.value = 0;
@@ -657,6 +660,9 @@ export default defineComponent({
             }
           }
         }
+
+        // activeSds を直接編集しているため、キャンセル時には元の値に戻す
+        activeSds.value = { ...sds.value };
       } finally {
         isChange.value++;
         isLoading.value = false;
@@ -1127,6 +1133,7 @@ export default defineComponent({
       updateFormFilterParam('statusGroupId', []);
       updateFormFilterParam('uploadUsers', []);
       updateFormFilterParam('departmentUuids', []);
+      updateFormFilterParam('dynamicListIds', []);
       updateFormFilterParam('sdsName', '');
       updateFormFilterParam('productName', '');
       updateFormFilterParam('manufacturerName', '');
@@ -1139,7 +1146,7 @@ export default defineComponent({
       applyFilterParams();
     };
 
-    const filterSdsesAndShowSdsDetail = async (uuid: string): void => {
+    const filterSdsesAndShowSdsDetail = async (uuid: string): Promise<void> => {
       // preload sds detail to add the name to keywordList
       await doFetchCompanySds(uuid);
       keywordList.value.push(sds.value.name);
@@ -1204,6 +1211,7 @@ export default defineComponent({
       userOptions,
       tagOptions,
       departmentOptions,
+      dynamicListOptions,
       updateFormFilterParam,
       removeFilterParams,
       handleExportSubmit,

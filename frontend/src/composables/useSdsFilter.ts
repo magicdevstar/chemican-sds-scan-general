@@ -1,3 +1,4 @@
+import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { User } from '@/interfaces/vuex/user';
 import { computed, ref, onMounted, Ref } from 'vue';
 import { StatusId } from '@/lib/enum';
@@ -15,6 +16,7 @@ export type SdsesFilterParams = {
   uploadUsers: string[];
   tagIds: number[];
   departmentUuids: string[];
+  dynamicListIds: number[];
   sdsName: string;
   productName: string;
   manufacturerName: string;
@@ -33,6 +35,7 @@ export type SdsesFilterParamsValue =
   | boolean
   | string[]
   | number[]
+  | (string | number)[]
   | undefined;
 
 const defaultValue: SdsesFilterParams = {
@@ -40,6 +43,7 @@ const defaultValue: SdsesFilterParams = {
   uploadUsers: [], // Add a filter for the upload user
   tagIds: [], //Add a filter for the tags
   departmentUuids: [], // Add a filter for the department
+  dynamicListIds: [], // Add a filter for the dynamic list
   sdsName: '',
   productName: '',
   manufacturerName: '',
@@ -73,6 +77,7 @@ export const convertFilterParamsToRequest = (
     : StatusId.values(),
   user_id_list: filterParams.uploadUsers,
   department_id_list: filterParams.departmentUuids,
+  dynamic_list_id_list: filterParams.dynamicListIds,
   tag_id_list: filterParams.tagIds,
   is_latest_only: filterParams.isLatestOnly || false,
   //以下固定値
@@ -96,7 +101,8 @@ export const convertFilterParamsToRequest = (
 export const useSdsFilter = (
   uploadUsers: Ref<User[]>,
   tags: ReturnType<typeof useTagComposable>['tags'],
-  departments: ReturnType<typeof useDepartmentComposable>['companyDepartments']
+  departments: ReturnType<typeof useDepartmentComposable>['companyDepartments'],
+  dynamicList: Ref<Array<DynamicList>>
 ) => {
   //params
   const currentFilterParams = ref<SdsesFilterParams>({ ...defaultValue });
@@ -161,12 +167,20 @@ export const useSdsFilter = (
     );
   });
 
+  const dynamicListOptions = computed(() => {
+    return dynamicList.value.map((d) => ({
+      value: d.id,
+      title: d.name,
+    }));
+  });
+
   const hasFilterParams = computed(() =>
     Boolean(
       currentFilterParams.value.statusGroupId.length > 0 ||
         currentFilterParams.value.uploadUsers.length > 0 ||
         currentFilterParams.value.tagIds.length > 0 ||
         currentFilterParams.value.departmentUuids.length > 0 ||
+        currentFilterParams.value.dynamicListIds.length > 0 ||
         currentFilterParams.value.sdsName ||
         currentFilterParams.value.productName ||
         currentFilterParams.value.manufacturerName ||
@@ -206,6 +220,7 @@ export const useSdsFilter = (
     departmentOptions,
     tagOptions,
     statusOptions,
+    dynamicListOptions,
     hasFilterParams,
   };
 };
