@@ -2724,15 +2724,15 @@ async def download_company_sdses_csv(
     try:
         if not status_id_list:
             status_id_list = StatusId.to_list()
-
-        if sds_uuid_list and not is_selected_whole_sdses:
+        
+        if sds_uuid_list and len(sds_uuid_list):
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,
                 with_departments=True,
                 with_tags=True,
             )
-        else:
+        else :
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
@@ -2757,6 +2757,7 @@ async def download_company_sdses_csv(
                 is_order_by_desc=True,
                 limit=None,
             )
+
         db.refresh(current_user)
         user_permissions = [p.id for p in current_user.role.permissions]
 
@@ -2827,22 +2828,63 @@ async def batch_patch_sdses_csv(
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
     sds_data: str = Body(default=""),
     isApproved: bool = Body(default=False),
-    
+    # filter data
+    keyword_list: List[str] = Body(default=[]),
+    order_by_created_at: str = Body(default=""),
+    order_by_revised_at: str = Body(default=""),
+    order_by_name: str = Body(default=""),
+    order_by_status: str = Body(default=""),
+    # リスクアセスメント実施日列
+    order_by_assessed_at: str = Body(default=""),
+    user_id_list: List[str] = Body(default=[]),
+    tag_id_list: List[int] = Body(default=[]),
+    department_id_list: List[str] = Body(default=[]),
+    sds_name: str = Body(default=""),
+    product_name: str = Body(default=""),
+    manufacturer_name: str = Body(default=""),
+    revised_at_start_date: str = Body(default=""),
+    revised_at_end_date: str = Body(default=""),
+    created_at_start_date: str = Body(default=""),
+    created_at_end_date: str = Body(default=""),
+    is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
         parsed_data = json.loads(sds_data)
         if not status_id_list:
             status_id_list = StatusId.to_list()
 
-        if sds_uuid_list and not is_selected_whole_sdses:
+        if sds_uuid_list and len(sds_uuid_list):
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,
                 with_departments=True,
                 with_tags=True,
             )
-        else:
-            sdses = crud.sds.get_sdses(db, company_id=company_id, limit=None)
+        else :
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_assessed_at=order_by_assessed_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                manufacturer_name=manufacturer_name,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                is_latest_only=is_latest_only,
+                is_order_by_desc=True,
+                limit=None,
+            )
         
         db.refresh(current_user)   
         user_permissions = [p.id for p in current_user.role.permissions]
