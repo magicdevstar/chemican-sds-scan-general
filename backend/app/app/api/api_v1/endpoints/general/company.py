@@ -7,6 +7,7 @@ import csv
 from tempfile import mkdtemp, gettempdir
 import json
 import uuid as uuid_lib
+import re
 
 import requests
 from app import crud, schemas
