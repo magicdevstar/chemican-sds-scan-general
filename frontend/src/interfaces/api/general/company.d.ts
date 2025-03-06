@@ -262,6 +262,11 @@ export interface DownloadCompanySdsesCSVRequestQuery {
   sds_uuid_list: Array<string>;
 }
 
+export interface DownloadCompanySdsesPDFRequestQuery {
+  filters: SdsFilters;
+  sds_uuid_list: Array<string>;
+}
+
 export interface UploadCompanySdsesCSVRequestBody {
   filters: SdsFilters;
   sds_uuid_list: Array<string>;

@@ -15,6 +15,7 @@ import {
   UpdateCompanySdsRequestBody,
   DownloadCompanySdsesCSVRequestQuery,
   UploadCompanySdsesCSVRequestBody,
+  DownloadCompanySdsesPDFRequestQuery,
 } from '@/interfaces/api/general/company';
 import {
   dispatchDeleteCompanySdses,
@@ -27,6 +28,7 @@ import {
   dispatchUpdateCompanySdses,
   dispatchDownloadCompanySdsesCSV,
   dispatchUploadCompanySdsesCSV,
+  dispatchDownloadCompanySdsesPDF,
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -551,6 +553,13 @@ export const useSdsComposable = (): UseSdsComposable => {
     return response;
   };
 
+  const downloadSelectedSdsesPDF = async (data: {
+    companyId: string;
+    data: DownloadCompanySdsesPDFRequestQuery;
+  }): Promise<void> => {
+    await dispatchDownloadCompanySdsesPDF(store, data);
+  };
+
   return {
     sds,
     sdses,
@@ -568,6 +577,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     updateCompanySdses,
     downloadSelectedSdsesCSV,
     uploadSelectedSdsesCSV,
+    downloadSelectedSdsesPDF,
   };
 };
 

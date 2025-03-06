@@ -11,6 +11,7 @@ import {
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
   DownloadCompanySdsesCSVRequestQuery,
+  DownloadCompanySdsesPDFRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   CreateAttachmentRequestUnit,
 } from '@/interfaces/api/general/company';
@@ -1255,6 +1256,52 @@ export const actionsMain = {
     }
   },
 
+  async actionDownloadCompanySdsesPDF(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: DownloadCompanySdsesPDFRequestQuery;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.downloadCompanySdsesPDF(
+        context.state.token,
+        companyId,
+        data
+      );
+      commitAddNotification(context, {
+        messageKey: m.pdfDownloadSuccess,
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      await dispatchCheckApiError(context, axiosError);
+
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      } else if (axiosError?.response?.status === 402) {
+        commitAddNotification(context, {
+          messageKey: m.pdfDownloadFailedByPaidVersion,
+          color: 'error',
+        });
+      } else if (axiosError?.response?.status === 429) {
+        commitAddNotification(context, {
+          messageKey: m.pdfDownloadLimitError,
+          color: 'error',
+        });
+      } else {
+        commitAddNotification(context, {
+          messageKey: m.pdfDownloadOperationFailed,
+          color: 'error',
+        });
+      }
+      throw axiosError;
+    }
+  },
+
   async actionDownloadCompanySdsesCSV(
     context: MainContext,
     payload: {
@@ -1698,6 +1745,9 @@ export const dispatchUploadCompanySdsesCSV = dispatch(
 );
 export const dispatchDownloadCompanySdsesCSV = dispatch(
   actionsMain.actionDownloadCompanySdsesCSV
+);
+export const dispatchDownloadCompanySdsesPDF = dispatch(
+  actionsMain.actionDownloadCompanySdsesPDF
 );
 export const dispatchUpdateReconfirmationSds = dispatch(
   actionsMain.actionUpdateReconfirmationSds

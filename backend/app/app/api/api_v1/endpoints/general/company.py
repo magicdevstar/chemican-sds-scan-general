@@ -4,6 +4,8 @@ import os
 import traceback
 from typing import Any, List, Optional, Set, Dict
 import csv
+import shutil
+import asyncio
 from tempfile import mkdtemp, gettempdir
 import json
 import uuid as uuid_lib
@@ -13,8 +15,10 @@ from app import crud, schemas
 from app.libs.date_utils import format_date, parse_date
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
+from app.api.api_v1.endpoints.general.bulk_pdf_download import (
+                        create_signed_url, upload_to_bucket, delete_blob,
+                        zip_files, send_emails, delay)
 from app.api.api_v1.endpoints.general.companies import tags
-from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
 from app.models.company import Company
@@ -50,6 +54,7 @@ from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
 from app.utils.translator import Translator
+from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -3083,3 +3088,190 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         mime_type="html",
         content=email_content
     )
+
+#******************SDS PDF BULK DOWNLOAD***************#
+#
+#******************************************************#
+
+@router.get("/{company_id}/sdses/download/pdf")
+async def get_sds_pdf_download(
+    *,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    keyword: Optional[list[str]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    company: Company = Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_download_permission),
+    sds_uuid_list: Optional[List[str]] = Query(default=None),
+    # filter
+    is_selected_whole_sdses: bool = Query(default=False),
+    keyword_list: List[str] = Query(default=[]),
+    order_by_created_at: str = Query(default=""),
+    order_by_revised_at: str = Query(default=""),
+    order_by_name: str = Query(default=""),
+    order_by_status: str = Query(default=""),
+    user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=""),
+    product_name: str = Query(default=""),
+    revised_at_start_date: str = Query(default=""),
+    revised_at_end_date: str = Query(default=""),
+    created_at_start_date: str = Query(default=""),
+    created_at_end_date: str = Query(default=""),
+    has_product: bool = Query(default=False),
+    has_section1: bool = Query(default=False),
+    has_section2: bool = Query(default=False),
+    has_section3: bool = Query(default=False),
+    has_section8: bool = Query(default=False),
+    has_section8_acgih: bool = Query(default=False),
+    has_section8_jsoh: bool = Query(default=False),
+    has_section8_dnel_dmel: bool = Query(default=False),
+    has_section9: bool = Query(default=False),
+    has_section14: bool = Query(default=False),
+    has_section15: bool = Query(default=False),
+    has_assistant_log_cannot_analysis: bool = Query(default=False),
+    has_assistant_log_reconfirmation: bool = Query(default=False),
+    is_latest_only: bool = Query(default=False),
+)-> Any:
+    """
+    Args:
+        company_id(str): uuid of company table.
+        sds_uuid_list(list[str]): list of uuids of sds data to download
+    Returns:
+        none
+    """
+    try:
+        if not is_selected_whole_sdses and not sds_uuid_list:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        else: 
+            if status_id_list is None or len(status_id_list) == 0:
+                status_id_list = StatusId.to_list()
+            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                has_product=has_product,
+                has_section1=has_section1,
+                has_section2=has_section2,
+                has_section3=has_section3,
+                has_section8=has_section8,
+                has_section8_acgih=has_section8_acgih,
+                has_section8_jsoh=has_section8_jsoh,
+                has_section8_dnel_dmel=has_section8_dnel_dmel,
+                has_section9=has_section9,
+                has_section14=has_section14,
+                has_section15=has_section15,
+                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,  # noqa E501
+                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation,  # noqa E501
+                is_latest_only=is_latest_only,
+                is_order_by_desc=True,
+                limit=None,
+            )
+
+        if company.plan_id == 0:
+            return JSONResponse(
+                status_code=402,
+                content="Bad Request"
+            )
+
+        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_LIMIT:
+            return JSONResponse(
+                status_code=429,
+                content="Bad Request"
+            )
+
+        sds_uuid_list = [sds.uuid for sds in sdses[0:MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER]]  
+        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(
+            company_id=company_id,
+            sds_list=sds_uuid_list
+        )
+
+        crud.bulk_download_log.create(db=db, obj_in=obj_in)
+        db.commit()
+
+        background_tasks.add_task(
+            request_bulk_pdf_download_api,
+            current_user.first_name,
+            current_user.last_name,
+            current_user.email,
+            company_id,
+            sdses[0:MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER],
+        )
+
+        return JSONResponse(status_code=200, content="Success")
+        
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+async def request_bulk_pdf_download_api(
+    user_first_name: str,
+    user_last_name: str,
+    user_email: str,
+    company_id: str,
+    sdses: List[Sds],
+):
+    """SDS_BULK_PDF_DOWNLOAD_API
+
+    Args:
+        user_first_name (str): リクエストユーザーの名字
+        user_last_name (str): リクエストユーザーの名前
+        user_email (str): リクエストユーザーのEmail。エクスポート完了後のメール送信先
+        sdses List[Sds]: Sds リスト
+    """
+
+    try:
+        pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
+        os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
+
+        for sds in sdses:
+            filepath = f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}"
+            content = crud.crud_storage.get_file(filepath=filepath)
+            local_filepath = os.path.join(pdf_downlaod_temp_dir, sds.replaced_name)
+            with open(local_filepath, "wb") as f:  
+                f.write(content) 
+
+        zip_filename= "Bulk PDF Download.zip"
+        zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
+
+        zip_files(pdf_downlaod_temp_dir, zip_path)
+
+        timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+        destination_blob_name = f"bulk-pdf-downloads{pdf_downlaod_temp_dir}/{timestamp}_{zip_filename}"
+        bucket_name = settings.GOOGLE_STORAGE_BUCKET
+
+        upload_to_bucket(bucket_name, zip_path, destination_blob_name)
+        download_link = create_signed_url(bucket_name, destination_blob_name, expiration=72 * 60 * 60)
+        send_emails(user_first_name, user_last_name, user_email, download_link)
+        asyncio.create_task(delay(delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        shutil.rmtree(pdf_downlaod_temp_dir, ignore_errors=True)

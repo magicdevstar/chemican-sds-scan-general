@@ -34,6 +34,7 @@ import {
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
   UploadCompanySdsesCSVRequestBody,
+  DownloadCompanySdsesPDFRequestQuery,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -420,6 +421,19 @@ export const generalApi = {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
       data,
+      authHeaders(token)
+    );
+  },
+
+  async downloadCompanySdsesPDF(
+    token: string,
+    companyId: string,
+    data: DownloadCompanySdsesPDFRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf?${query}`,
       authHeaders(token)
     );
   },

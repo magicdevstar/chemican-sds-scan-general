@@ -113,6 +113,7 @@
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
         @uploadCSV="handleFileUpload"
+        @downloadPDF="doDownloadSelectedSdsesPDF"
       />
 
       <CsvValidationDialog
@@ -346,6 +347,7 @@ export default defineComponent({
       deleteCompanySdses,
       downloadSelectedSdsesCSV,
       uploadSelectedSdsesCSV,
+      downloadSelectedSdsesPDF,
     } = useSdsComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
@@ -1064,6 +1066,27 @@ export default defineComponent({
       return validationMsg;
     };
 
+    const doDownloadSelectedSdsesPDF = async (): Promise<void> => {
+      isLoading.value = true;
+      try {
+        await downloadSelectedSdsesPDF({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+          },
+        });
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoading.value = false;
+      }
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -1269,6 +1292,7 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      doDownloadSelectedSdsesPDF,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
       handleFileUpload,

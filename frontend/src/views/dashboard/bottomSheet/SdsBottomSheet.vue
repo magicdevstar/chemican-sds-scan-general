@@ -14,7 +14,11 @@
         >
           {{ $t(sharedMessages.bulkEdit) }}
         </v-btn>
-
+        <v-btn elevation="0" class="ml-3" 
+          @click="isDownloadDialogVisible = true"
+        >
+          {{ $t(m.bulkPDFDownload) }}
+        </v-btn>
         <div class="sds-selected-bottom-sheet-message text-button">
           <div v-if="isSelectedWholeSdses">
             {{ $t(m.selectedAllSdsInList, { total }) }}
@@ -45,14 +49,6 @@
       </div>
       <div>
         <v-btn
-          v-if="isDownloadable"
-          elevation="0"
-          class="ml-3"
-          @click="download"
-          >{{ $t(sharedMessages.csvDownload) }}</v-btn
-        >
-
-        <v-btn
           elevation="0"
           color="error"
           class="ml-3"
@@ -75,6 +71,10 @@
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @delete="deleteSelectedSdses"
     />
+    <BulkDownloadDialog
+      v-model="isDownloadDialogVisible"
+      @download="downloadSelectedSdsesPDF"
+    />
   </div>
 </template>
 
@@ -85,9 +85,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
-// To hide CSV update function and pass CI, we need to import SdsBulkOperationsDialog
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
+import BulkDownloadDialog from '@/views/dashboard/bottomSheet/BulkDownloadDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -100,6 +98,7 @@ const m = defineMessages({
     'このページ内のSDS{count}件のすべてが選択されています。',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
+  bulkPDFDownload: 'SDSダウンロード',
 });
 
 defineProps({
@@ -154,7 +153,7 @@ defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'download'): void;
+  (e: 'downloadPDF'): void;
   (e: 'delete'): void;
   (
     e: 'update',
@@ -163,10 +162,6 @@ const emits = defineEmits<{
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
-const download = (): void => {
-  emits('download');
-};
 
 const deleteSelectedSdses = (): void => {
   emits('delete');
@@ -178,8 +173,13 @@ const updateSelectedSdses = (
   emits('update', form);
 };
 
+const downloadSelectedSdsesPDF = (): void => {
+  emits('downloadPDF');
+}
+
 const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
+const isDownloadDialogVisible = ref(false);
 </script>
 
 <style scoped></style>
