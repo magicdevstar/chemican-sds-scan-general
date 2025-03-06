@@ -89,7 +89,6 @@
       @update="updateSelectedSdses"
     />
     <SdsBulkOperationsDialog
-      v-if="isDisableSdsBulkCsvDialog"
       v-model="isCsvUploadDownloadDialogVisible"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
@@ -222,7 +221,6 @@ const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
 const isCsvUploadDownloadDialogVisible = ref(false);
 const isVisible = ref(false);
-
 watch(
   () => props.selectedSdses.length,
   (newLength) => {
@@ -231,6 +229,14 @@ watch(
     }
   }
 );
+
+watch(
+  () => props.isDisableSdsBulkCsvDialog,
+  (newVal) => {
+    isCsvUploadDownloadDialogVisible.value = newVal;    
+  }
+);
+
 </script>
 
 <style scoped></style>
