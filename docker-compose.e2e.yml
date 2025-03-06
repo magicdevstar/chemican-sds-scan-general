@@ -13,13 +13,8 @@ services:
   general_server:
     volumes:
       - ./artifacts:/app/artifacts
-    command: 'uvicorn app.main:app --host 0.0.0.0 --reload'
-    working_dir: /app
     env_file: !override
       - ./e2e/backend.env
-    depends_on:
-      - general_database
-    networks: !reset
 
   general_database:
     environment:
@@ -31,5 +26,3 @@ services:
   database_init:
     environment:
       SDS_SCAN_DB_DATABASE: app_e2e_tests
-
-networks: !reset

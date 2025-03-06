@@ -18,85 +18,27 @@
 #### セットアップ
 
 1. `npm run init` を実行して必要な依存関係をインストールし、環境を設定します。リポジトリをクローンした後は一度だけ実行する必要があります。
-2. `docker-compose up general_frontend general_server`
+2. `docker-compose up database_init` を実行してデータベースを初期化します。これはリポジトリをクローンした後や、データベースをリセットしたいときに一度だけ実行する必要があります。
+3. `docker-compose up general_frontend general_server`
 
 これでバックエンドとフロントエンドのサービスが開始されます。バックエンドは `http://localhost:8000` で、フロントエンドは `http://localhost:8080` で利用可能です。`test@example.com` または `test+client@example.com` と `Test1!Test1!` をパスワードとしてログインできます。
 
-### 環境構築(Local, MacOS)
-
-1. `/backend/app/`配下に`.dev.env`と`.test-db.env`を配置
-
-|ファイル名||
-|-|-|
-|.dev.env| 開発環境で使う環境変数|
-|.test-db.env| ローカルでの pytest 実行に使われる DB 接続情報|
-
-環境変数として設定するべき項目は`.dev.env.sample`と`.test-db.env.sample`を参照
-
-1. `brew install postgresql`で PostgreSQL をインストールする
-2. PostgreSQL に root ユーザーを作成する
-3. Cloud SDK の[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後は gcloud、gsutil、bq がコマンドライン上で使用可能になる
-4. 自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。
-5. `gcloud config set project sds-scan`を実行し、production 環境と接続できるようにする
-6. `gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能
-7. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
-8. [poetry](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
-
-```sh
-cd /backend/app
-poetry config --local virtualenvs.in-project true
-poetry install
-poetry shell
-```
-
-ここでローカルの Python のバージョンが pyproject.toml と揃っていない場合はエラーが発生する。
-その場合は pyenv でローカルの Python のバージョンを揃える。
-Python のバージョンは 3.9 系で、仮想環境のバージョンしていは以下のようにして行う。
-
-```sh
-pyenv install 3.9.x
-poetry env use /path/to/python3.9
-poetry install
-poetry shell
-```
-
-10. [sds_scan_databaseのリポジトリ](https://github.com/GoodMoneyger/sds_scan_database)を参考に、データベースを作成する
-11. submoduleをupdateする
-```sh
-cd /sds_scan_database
-git submodule sync --recursive
-git submodule update --init --force --recursive
-```
-12. 仮想環境内で DB の初期データ(スーパーユーザー)を追加するシェルスクリプトを実行
-
-```sh
-cd /backend/app/scripts
-./prestart.sh
-```
-
-13. フロント側の README.md を参考に vue をビルドする(`npm run build:dev`)
-14. サーバー起動用のシェルスクリプトを使って、ローカルサーバーを立ち上げる(http://localhost)
-
-```sh
-cd /backend/app/scripts
-./serve.dev.sh
-```
 
 ## End-to-End テスト
 
 E2E テストは、Cypress を使用しています。テストを実行するには、以下の手順に従ってください。
 
-### セットアップ
+### Quickstart
 
-0. `npm run init:e2e` を実行して必要な依存関係をインストールし、環境を設定します。### テストの実行
-1. `npm run docker:e2e up general_frontend general_backend` を実行してDockerサービスを開始します
-2. `npm run e2e cy:open` を実行してインタラクティブモードでテストを実行するか、`npm run e2e cy:run` を実行してヘッドレスモードでテストを実行します
+1. `npm run init:e2e` を実行して必要な依存関係をインストールし、環境を設定します。### テストの実行
+2. `npm run e2e docker up` を実行してDockerサービスを開始します。これには、実行ごとに新しいデータベースの初期化が含まれます。
+3. `npm run e2e cy:open` を実行してインタラクティブモードでテストを実行するか、`npm run e2e cy:run` を実行してヘッドレスモードでテストを実行します
 
 詳細情報と利用可能なすべてのコマンドについては、[E2E README](e2e/README.md) を参照してください。
 
 ### Pytestの実行
 
-pytestsを実行する最も簡単な方法は、提供されたDocker Compose構成を使用することです。これにより、必要なサービスが開始され、コンテナ内でテストが実行されます。 `npm init` で初期化された場合、pytestを実行するためのショートカットが提供されます。
+pytestsを実行する最も簡単な方法は、提供されたDocker Compose構成を使用することです。これにより、必要なサービスが開始され、コンテナ内でテストが実行されます。 `npm run init` で初期化された場合、pytestを実行するためのショートカットが提供されます。
 
 1. `npm run pytest` or `docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest`
 

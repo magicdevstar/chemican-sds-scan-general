@@ -19,11 +19,10 @@ services:
       dockerfile: dev.Dockerfile
     volumes:
       - ${BACKEND_CONTEXT:-.}/backend/app:/app
+    working_dir: /app
     restart: always
     tty: true
-    networks:
-      default:
-        ipv4_address: 172.29.1.6
+    command: 'uvicorn app.main:app --host 0.0.0.0 --reload'
     env_file:
       - ./backend/app/.dev.shared.env  # 環境変数ファイル
     ports:
@@ -32,6 +31,12 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       TZ: Asia/Tokyo
+      SDS_SCAN_DB_DATABASE: app_1
+      SDS_SCAN_DB_USER_NAME: postgres
+      SDS_SCAN_DB_PASSWORD: postgres
+      SDS_SCAN_DB_HOST: general_database:5432
+    depends_on:
+      - general_database
 
   general_database:
     image: postgres:13
@@ -68,14 +73,6 @@ services:
     depends_on:
       general_database:
         condition: service_healthy
-
-# ローカルPCのDBに繋ぐためのネットワーク設定
-networks:
- default:
-  driver: bridge
-  ipam:
-    config:
-      - subnet: 172.29.1.0/24
 
 volumes:
   postgres_data:
