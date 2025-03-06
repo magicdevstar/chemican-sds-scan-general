@@ -1,48 +1,87 @@
-# ケミカン
+<img width="255" alt="chemican" src="https://github.com/user-attachments/assets/3da8f876-0fc4-4b79-bbc2-d0831088c471" />
 
 このリポジトリには、Chemican SDSスキャンアプリケーションのフロントエンド、バックエンド、およびE2Eテストのモノレポが含まれています。
 
----
+## 開発環境のセットアップ
 
-## 開発手順
-
-### Docker Composeを使用
-
-#### 前提条件
+### 前提条件
 
 - DockerとDocker Compose
-- Cloud SDK の[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後は `gcloud`、`gsutil`、`bq` がコマンドライン上で使用可能になる
-- `gcloud config set project sds-scan`を実行し、production 環境と接続できるようにする
-- NPM (例: `brew install npm`でインストール
+- [Cloud SDK](https://cloud.google.com/sdk/docs/install?hl=JA)のインストール
+  - インストール後は `gcloud`、`gsutil`、`bq` がコマンドライン上で使用可能になります
+  - `gcloud config set project sds-scan` を実行し、production環境と接続できるようにします
+- NPM (例: `brew install npm` でインストール)
 
-#### セットアップ
+### セットアップ手順
 
-1. `npm run init` を実行して必要な依存関係をインストールし、環境を設定します。リポジトリをクローンした後は一度だけ実行する必要があります。
-2. `docker compose up database_init` を実行してデータベースを初期化します。これはリポジトリをクローンした後や、データベースをリセットしたいときに一度だけ実行する必要があります。
-3. `docker compose up general_frontend general_server`
+1. リポジトリをクローン後、依存関係をインストールします:
+   ```bash
+   npm run init
+   ```
 
-これでバックエンドとフロントエンドのサービスが開始されます。バックエンドは `http://localhost:8000` で、フロントエンドは `http://localhost:8080` で利用可能です。`test@example.com` または `test+client@example.com` と `Test1!Test1!` をパスワードとしてログインできます。
+2. データベースを初期化します:
+   ```bash
+   docker compose up database_init
+   ```
+   ※ これはリポジトリをクローンした後や、データベースをリセットしたい場合に一度だけ実行する必要があります。
 
+3. サービスを起動します:
+   ```bash
+   docker compose up general_frontend general_server
+   ```
 
-## End-to-End テスト
+これにより以下のサービスが利用可能になります:
+- バックエンド: http://localhost:8000
+- フロントエンド: http://localhost:8080
 
-E2E テストは、Cypress を使用しています。テストを実行するには、以下の手順に従ってください。
+テスト用アカウント:
+- ユーザー名: `test@example.com` または `test+client@example.com`
+- パスワード: `Test1!Test1!`
 
-### Quickstart
+## テスト
 
-1. `npm run init:e2e` を実行して必要な依存関係をインストールし、環境を設定します。### テストの実行
-2. `npm run e2e docker up` を実行してDockerサービスを開始します。これには、実行ごとに新しいデータベースの初期化が含まれます。
-3. `npm run e2e cy:open` を実行してインタラクティブモードでテストを実行するか、`npm run e2e cy:run` を実行してヘッドレスモードでテストを実行します
+### End-to-Endテスト
 
-詳細情報と利用可能なすべてのコマンドについては、[E2E README](e2e/README.md) を参照してください。
+E2EテストはCypressを使用しています。
+
+#### クイックスタート
+
+1. E2Eテスト用の依存関係をインストールします:
+   ```bash
+   npm run init:e2e
+   ```
+
+2. Dockerサービスを開始します:
+   ```bash
+   npm run e2e docker up
+   ```
+   ※ これには、実行ごとに新しいデータベースの初期化が含まれます。
+
+3. テストを実行します:
+   - インタラクティブモード:
+     ```bash
+     npm run e2e cy:open
+     ```
+   - ヘッドレスモード:
+     ```bash
+     npm run e2e cy:run
+     ```
+
+詳細情報と利用可能なすべてのコマンドについては、[E2E README](e2e/README.md)を参照してください。
 
 ### Pytestの実行
 
-pytestsを実行する最も簡単な方法は、提供されたDocker Compose構成を使用することです。これにより、必要なサービスが開始され、コンテナ内でテストが実行されます。 `npm run init` で初期化された場合、pytestを実行するためのショートカットが提供されます。
+pytestを実行する最も簡単な方法は、提供されたDocker Compose構成を使用することです:
 
-1. `npm run pytest` or `docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest`
+```bash
+npm run pytest
+```
 
----
+または:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest
+```
 
 ## 関連リポジトリ
 
@@ -83,7 +122,7 @@ pytestsを実行する最も簡単な方法は、提供されたDocker Compose�
 
 | ブランチ名   | 備考                                               |
 | ------------ | -------------------------------------------------- |
-| main       | 本番環境                                           |
+| main         | 本番環境                                           |
 | staging      | Staging 環境                                       |
 | feature/\*\* | 新機能開発中に使うブランチ                         |
 | hotfix/\*\*  | 公開中の機能の修正用ブランチ(必ずしもバグではない) |
