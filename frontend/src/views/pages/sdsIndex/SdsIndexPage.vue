@@ -941,7 +941,6 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
-
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
       hideParentModal: boolean
