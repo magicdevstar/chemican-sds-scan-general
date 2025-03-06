@@ -10,6 +10,7 @@ from app.models.user import User
 from app.models.m_role import MRole
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
+from sqlalchemy import desc
 
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
@@ -43,8 +44,10 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return (
             db.query(User)
             .options(joinedload(User.role).joinedload(MRole.permissions))
+            .order_by(desc(User.created_at))
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
+            .filter(User.created_at.isnot(None))
             .all()
         )
 
