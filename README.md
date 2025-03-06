@@ -18,8 +18,8 @@
 #### セットアップ
 
 1. `npm run init` を実行して必要な依存関係をインストールし、環境を設定します。リポジトリをクローンした後は一度だけ実行する必要があります。
-2. `docker-compose up database_init` を実行してデータベースを初期化します。これはリポジトリをクローンした後や、データベースをリセットしたいときに一度だけ実行する必要があります。
-3. `docker-compose up general_frontend general_server`
+2. `docker compose up database_init` を実行してデータベースを初期化します。これはリポジトリをクローンした後や、データベースをリセットしたいときに一度だけ実行する必要があります。
+3. `docker compose up general_frontend general_server`
 
 これでバックエンドとフロントエンドのサービスが開始されます。バックエンドは `http://localhost:8000` で、フロントエンドは `http://localhost:8080` で利用可能です。`test@example.com` または `test+client@example.com` と `Test1!Test1!` をパスワードとしてログインできます。
 
