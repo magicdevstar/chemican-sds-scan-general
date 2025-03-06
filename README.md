@@ -17,7 +17,7 @@
 
 #### セットアップ
 
-1. `npm run init`
+1. `npm run init` を実行して必要な依存関係をインストールし、環境を設定します。リポジトリをクローンした後は一度だけ実行する必要があります。
 2. `docker-compose up general_frontend general_server`
 
 これでバックエンドとフロントエンドのサービスが開始されます。バックエンドは `http://localhost:8000` で、フロントエンドは `http://localhost:8080` で利用可能です。`test@example.com` または `test+client@example.com` と `Test1!Test1!` をパスワードとしてログインできます。
@@ -33,14 +33,14 @@
 
 環境変数として設定するべき項目は`.dev.env.sample`と`.test-db.env.sample`を参照
 
-2. `brew install postgresql`で PostgreSQL をインストールする
-3. PostgreSQL に root ユーザーを作成する
-4. Cloud SDK の[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後は gcloud、gsutil、bq がコマンドライン上で使用可能になる
-5. 自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。
-6. `gcloud config set project sds-scan`を実行し、production 環境と接続できるようにする
-7. `gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能
-8. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
-9. [poetry](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
+1. `brew install postgresql`で PostgreSQL をインストールする
+2. PostgreSQL に root ユーザーを作成する
+3. Cloud SDK の[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後は gcloud、gsutil、bq がコマンドライン上で使用可能になる
+4. 自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。
+5. `gcloud config set project sds-scan`を実行し、production 環境と接続できるようにする
+6. `gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能
+7. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
+8. [poetry](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
 
 ```sh
 cd /backend/app
@@ -93,6 +93,12 @@ E2E テストは、Cypress を使用しています。テストを実行する�
 2. `npm run e2e cy:open` を実行してインタラクティブモードでテストを実行するか、`npm run e2e cy:run` を実行してヘッドレスモードでテストを実行します
 
 詳細情報と利用可能なすべてのコマンドについては、[E2E README](e2e/README.md) を参照してください。
+
+### Pytestの実行
+
+pytestsを実行する最も簡単な方法は、提供されたDocker Compose構成を使用することです。これにより、必要なサービスが開始され、コンテナ内でテストが実行されます。 `npm init` で初期化された場合、pytestを実行するためのショートカットが提供されます。
+
+1. `npm run pytest` or `docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest`
 
 ---
 
