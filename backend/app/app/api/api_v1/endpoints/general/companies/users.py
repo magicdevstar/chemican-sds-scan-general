@@ -33,6 +33,8 @@ from phonenumbers import PhoneNumberFormat, format_number, parse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.utils.translator import Translator
+from fastapi.encoders import jsonable_encoder
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -54,7 +56,6 @@ def get_company_users(
         permissions = [p.id for p in current_user.role.permissions]
         has_user_read_2fa_info_permission = Permission.USER_READ_2FA_INFO.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
         res = crud.company.get_company_users(db=db, company_id=company_id)
-        
         if not has_user_read_2fa_info_permission:
             for user in res:
                 del user.tfa_phone_number
