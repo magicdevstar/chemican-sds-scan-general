@@ -7,6 +7,7 @@ import csv
 from tempfile import mkdtemp, gettempdir
 import json
 import uuid as uuid_lib
+import re
 
 import requests
 from app import crud, schemas
@@ -2901,16 +2902,16 @@ async def batch_patch_sdses_csv(
 
         if not isApproved:
             return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
-
-        background_tasks.add_task(
-            process_background_updates,
-            db=db,
-            company_id=company_id,
-            current_user=current_user,
-            user_permissions=user_permissions,
-            parsed_data=parsed_data,
-            sdses=sdses
-        )
+        else:
+            background_tasks.add_task(
+                process_background_updates,
+                db=db,
+                company_id=company_id,
+                current_user=current_user,
+                user_permissions=user_permissions,
+                parsed_data=parsed_data,
+                sdses=sdses
+            )
 
         return JSONResponse(content="success")
 
@@ -2993,31 +2994,25 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         else:
             crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
 
-# Check the departments
-def validate_departments(db: Session, department_names: List[Optional[str]], company_id: str) -> bool:
-    return all(
-        name is None or name == "" or crud.department.get_by_name(db=db, name=name, company_id=company_id)
-        for name in department_names
-    )
-
-# Checked the tags
-def validate_tags(db: Session, tag_names: List[str], company_id: str) -> bool:
-    return all(
-         name is None or name == "" or crud.tag.get_by_name(db=db, name=name, company_id=company_id)
-        for name in tag_names if name
-    )
-
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
     response = initialize_preview_response(len(parsed_data))
     
     for item in parsed_data:
-        sds = next((s for s in sdses if s.uuid == item['ファイルの固有ID']), None)
+        if not item['ファイルの固有ID']:
+            response['status_code'] = 422
+            response['error']['msg'] = Translator.t('messages.sds_id_is_not_null')
+            return JSONResponse(status_code=422, content=response)
+
+        sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
         if not sds:
-            continue
+            response['status_code'] = 422
+            response['error']['msg'] = Translator.t('messages.sds_id_is_not_exist')
+            return JSONResponse(status_code=422, content=response)
+
         try:
-            collect_changes(response, sds, item)
             validate_update(db, sds, item, company_id, user_permissions, current_user)
+            collect_changes(response, sds, item)
         except (ValueError, PermissionError) as e:
             handle_validation_errors(response, e)
 
@@ -3055,14 +3050,44 @@ def collect_changes(response: dict, sds: Sds, item: dict):
             response[key] += 1
 
 def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_permissions: list, current_user: User):
-    departments = item['担当部署'].split(',')
+    pdf_name = item['PDFのファイル名']
+    risk_assess_date = item['リスクアセスメント実施日']
+    supplier_confirmation_date = item['サプライヤーへの確認日']
+    product_codes = item['製品コード'].split(',')
     tags = item['タグ'].split(',')
+    departments = item['担当部署'].split(',')
+
+    # pdf_name can't be null and file type only can pdf.
+    if not pdf_name or pdf_name.strip() == "":
+        raise ValueError(Translator.t('messages.sds_name_is_not_null'))
+    if pdf_name.split(".")[-1].lower() != 'pdf':
+        raise ValueError(Translator.t('messages.sds_file_is_not_pdf'))
+
+    # risk_assess_date type only can YYYY-MM-DD.
+    if risk_assess_date and not re.match(r'^\d{4}-\d{2}-\d{2}$', risk_assess_date):
+        raise ValueError(Translator.t('messages.sds_risk_assess_date_type'))
     
-    if not validate_departments(db, departments, company_id):
-        raise ValueError(Translator.t('messages.department_name_invalid'))
+    # supplier_confirmation_date type only can YYYY-MM-DD.
+    if supplier_confirmation_date and not re.match(r'^\d{4}-\d{2}-\d{2}$', supplier_confirmation_date):
+        raise ValueError(Translator.t('messages.sds_supplier_confirmation_date_type'))
+
+    # validate departments.
+    for department in departments:
+        if department:
+            if re.match(r'^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]', department):
+                raise ValueError(Translator.t('messages.sds_department_charator_issue'))
+            stored_department = crud.department.get_by_name(db=db, name=department, company_id=company_id)
+            if not stored_department:
+                raise ValueError(f"{Translator.t('messages.sds_department_edit_user')} {department}")
     
-    if not validate_tags(db, tags, company_id):
-        raise ValueError(Translator.t('messages.tag_name_invalid'))
+    # validate tags.
+    for tag in tags:
+        if tag:
+            if len(tag) > 45:
+                raise ValueError(Translator.t('messages.sds_tag_name_is_not_over_45'))
+            tag = crud.tag.get_by_name(db=db, name=tag, company_id=company_id)
+            if not tag:
+                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {department}")
 
 def handle_validation_errors(response: dict, error: Exception):
     error_type = {
