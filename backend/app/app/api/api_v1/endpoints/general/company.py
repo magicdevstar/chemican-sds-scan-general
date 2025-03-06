@@ -913,6 +913,7 @@ class UpdateCompanySdsesBody(BaseModel):
     user_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
     department_id_list: List[str] = Field(default=[])
+    dynamic_list_id_list: List[int] = Field(default=[])
     sds_name: str = Field(default='')
     product_name: str = Field(default='')
     revised_at_start_date: Optional[str] = Field(default='')
@@ -973,6 +974,7 @@ def update_company_sdses(
                 user_id_list=body.user_id_list,
                 department_id_list=body.department_id_list,
                 tag_id_list=body.tag_id_list,
+                dynamic_list_id_list=body.dynamic_list_id_list,
                 order_by_created_at=body.order_by_created_at,
                 order_by_revised_at=body.order_by_revised_at,
                 order_by_name=body.order_by_name,
@@ -1104,6 +1106,7 @@ class DeleteCompanySdsesBody(BaseModel):
     user_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
     department_id_list: List[str] = Field(default=[])
+    dynamic_list_id_list: List[int] = Field(default=[])
     sds_name: str = Field(default='')
     product_name: str = Field(default='')
     revised_at_start_date: Optional[str] = Field(default='')
@@ -1158,6 +1161,7 @@ def delete_company_sdses(
                 user_id_list=body.user_id_list,
                 department_id_list=body.department_id_list,
                 tag_id_list=body.tag_id_list,
+                dynamic_list_id_list=body.dynamic_list_id_list,
                 order_by_assessed_at=body.order_by_assessed_at,
                 order_by_created_at=body.order_by_created_at,
                 order_by_revised_at=body.order_by_revised_at,
@@ -2053,6 +2057,7 @@ def get_company_sdses(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     sds_name: str = Query(default=''),
@@ -2091,6 +2096,7 @@ def get_company_sdses(
             user_id_list=user_id_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
+            dynamic_list_id_list=dynamic_list_id_list,
             order_by_created_at=order_by_created_at,
             order_by_revised_at=order_by_revised_at,
             order_by_name=order_by_name,
@@ -2162,6 +2168,7 @@ def get_company_sdses_count(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     is_latest_only: bool = Query(default=False),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -2187,6 +2194,7 @@ def get_company_sdses_count(
             keyword_list=keyword_list,
             department_id_list=department_id_list,
             tag_id_list=tag_id_list,
+            dynamic_list_id_list=dynamic_list_id_list,
             is_latest_only=is_latest_only,
         )
 
@@ -2380,6 +2388,7 @@ async def get_sds_export(
     user_id_list: List[str] = Query(default=[]),
     tag_id_list: List[int] = Query(default=[]),
     department_id_list: List[str] = Query(default=[]),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     sds_name: str = Query(default=""),
     product_name: str = Query(default=""),
     revised_at_start_date: str = Query(default=""),
@@ -2441,6 +2450,7 @@ async def get_sds_export(
                 user_id_list=user_id_list,
                 department_id_list=department_id_list,
                 tag_id_list=tag_id_list,
+                dynamic_list_id_list=dynamic_list_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_assessed_at=order_by_assessed_at,
