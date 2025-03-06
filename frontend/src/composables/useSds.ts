@@ -171,6 +171,7 @@ export const useSdsComposable = (): UseSdsComposable => {
       sds.value.revised_at = res.data.sds.revised_at;
       sds.value.revision_status = res.data.sds.revision_status;
       sds.value.created_at = res.data.sds.created_at;
+      sds.value.created_user = res.data.sds.created_user;
       sds.value.updated_at = res.data.sds.updated_at;
       sds.value.supplier_confirmed_at = res.data.sds.supplier_confirmed_at;
       sds.value.deleted_at = res.data.sds.deleted_at;

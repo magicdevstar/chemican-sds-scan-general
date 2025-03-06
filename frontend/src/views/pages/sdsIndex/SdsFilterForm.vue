@@ -272,6 +272,21 @@
             </v-col>
           </v-row>
           <v-row>
+            <v-col cols="6">
+              <SelectInTextField
+                :label="$t(sharedMessages.checklist)"
+                :select-list="dynamicListOptions"
+                :select-value="formFilterParams.dynamicListIds"
+                :current-filtered-items="currentFilteredDynamicLists"
+                @handleInput="handleChangeInput('dynamicListIds', $event)"
+                @handleRemove="removeItem('dynamicListIds', $event)"
+              />
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-divider class="mt-8 mb-3"></v-divider>
+          </v-row>
+          <v-row>
             <v-col class="d-flex align-center">
               <v-checkbox
                 :input-value="formFilterParams.isLatestOnly"
@@ -324,11 +339,12 @@ type Props = {
   userOptions: UnwrapRef<UseSdsFilter['userOptions']>;
   tagOptions: UnwrapRef<UseSdsFilter['tagOptions']>;
   departmentOptions: UnwrapRef<UseSdsFilter['departmentOptions']>;
+  dynamicListOptions: UnwrapRef<UseSdsFilter['dynamicListOptions']>;
 };
 
 type FilterKey = Extract<
   SdsesFilterParamsKeys,
-  'statusGroupId' | 'uploadUsers' | 'departmentUuids'
+  'statusGroupId' | 'uploadUsers' | 'departmentUuids' | 'dynamicListIds'
 >;
 
 const props = defineProps<Props>();
@@ -381,6 +397,12 @@ const currentFilteredDepartments = computed(() =>
   )
 );
 
+const currentFilteredDynamicLists = computed(() =>
+  props.dynamicListOptions.filter((c) =>
+    props.formFilterParams.dynamicListIds.includes(c.value)
+  )
+);
+
 const filterType = (key: FilterKey) => {
   switch (key) {
     case 'statusGroupId':
@@ -389,6 +411,8 @@ const filterType = (key: FilterKey) => {
       return currentFilteredUsers.value;
     case 'departmentUuids':
       return currentFilteredDepartments.value;
+    case 'dynamicListIds':
+      return currentFilteredDynamicLists.value;
     default:
       return [];
   }

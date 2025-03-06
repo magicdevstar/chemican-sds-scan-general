@@ -16,6 +16,7 @@
                   :email.sync="email"
                   :password.sync="password"
                   @update:isValidForm="isValidForm = $event"
+                  @submit="submit"
                 />
               </v-card-text>
             </template>

@@ -3,16 +3,16 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
-          v-if="isEditable"
-          elevation="0"
-          class="ml-3"
-          :loading="isLoadingUpdate"
-          :disabled="
-            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
-          "
-          @click="isBulkUpdateDialogVisible = true"
+          :color="isVisible ? 'transparent' : ''"
+          :borderless="isVisible"
+          :depressed="isVisible"
+          :class="isVisible ? 'white--text' : ''"
+          @click="toggleVisible"
         >
-          {{ $t(sharedMessages.bulkEdit) }}
+          {{ $t(m.bulkOperations) }}
+          <v-icon v-if="isVisible" color="white" right>
+            mdi-close-circle
+          </v-icon>
         </v-btn>
         <v-btn elevation="0" class="ml-3" 
           @click="isDownloadDialogVisible = true"
@@ -39,7 +39,9 @@
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              {{ $t(m.selectedAll, { total }) }}
+              {{ $t(m.allSDS) }}
+              <b>{{ total }}</b>
+              {{ $t(m.selectAll) }}
             </v-btn>
           </div>
           <div v-else>
@@ -66,6 +68,11 @@
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @update="updateSelectedSdses"
     />
+    <SdsBulkOperationsDialog
+      v-model="isCsvUploadDownloadDialogVisible"
+      @downloadCSV="downloadSelectedSdsesCSV"
+      @uploadCSV="uploadSelectedSdsesCSV"
+    />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
@@ -79,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref } from 'vue';
+import { PropType, ref, watch } from 'vue';
 import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
@@ -88,10 +95,9 @@ import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue
 import BulkDownloadDialog from '@/views/dashboard/bottomSheet/BulkDownloadDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
-import sharedMessages from '@/lib/shared-messages';
+// import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  selectedAll: '一覧のSDS{total}件をすべて選択',
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
   clearSelection: '選択をクリア',
   selectedAllSdsOnPage:
@@ -101,7 +107,7 @@ const m = defineMessages({
   bulkPDFDownload: 'SDSダウンロード',
 });
 
-defineProps({
+const props = defineProps({
   total: {
     type: Number,
     default: 0,
@@ -140,6 +146,11 @@ defineProps({
     default: false,
     required: false,
   },
+  isDisableSdsBulkCsvDialog: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
   toggleWholeSelectedSdses: {
     type: Function as PropType<(check: boolean) => void>,
     required: false,
@@ -159,12 +170,26 @@ const emits = defineEmits<{
     e: 'update',
     form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
   ): void;
+  (e: 'downloadCSV'): void;
+  (e: 'uploadCSV', file: File, hideModal: boolean): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const deleteSelectedSdses = (): void => {
   emits('delete');
+};
+
+const downloadSelectedSdsesCSV = (): void => {
+  emits('downloadCSV');
+};
+
+const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
+  emits('uploadCSV', file, hideParentModal);
+};
+
+const toggleVisible = () => {
+  isVisible.value = !isVisible.value;
 };
 
 const updateSelectedSdses = (

@@ -8,9 +8,7 @@
       <v-select
         :value="props.selectValue"
         :items="filteredOptions"
-        :item-disabled="
-          props.isDisabledDependingRole ? handleItemDisabled : undefined
-        "
+        :item-disabled="disableItemHandler"
         item-text="title"
         multiple
         hide-details
@@ -42,15 +40,9 @@
       close
       small
       class="mt-2 mr-2"
-      :color="
-        props.isChipColorOwnTypeHighlight && isOwnDepartment(item.value)
-          ? 'teal lighten-5'
-          : ''
-      "
+      :color="chipColorHandler ? chipColorHandler(item) : ''"
       :label="props.isChipItemLabelType"
-      :disabled="
-        props.isDisabledDependingRole ? handleItemDisabled(item) : undefined
-      "
+      :disabled="disableItemHandler ? disableItemHandler(item) : undefined"
       @click:close="emits('handleRemove', item.value)"
     >
       {{ item.title }}
@@ -60,8 +52,6 @@
 
 <script lang="ts" setup>
 import { defineProps, defineEmits, ref, computed } from 'vue';
-import { useDepartmentComposable } from '@/composables/useDepartment';
-import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
@@ -70,7 +60,7 @@ const m = defineMessages({
   searchPlaceholder: '{label}を検索',
 });
 
-type StateItem = { value: string; title: string };
+type StateItem = { value: string | number; title: string };
 
 const props = defineProps<{
   label?: string;
@@ -78,20 +68,18 @@ const props = defineProps<{
   textFieldPlaceholder?: string;
   noDataText?: string;
   selectList: StateItem[];
-  selectValue: string[];
+  selectValue: string[] | number[];
   currentFilteredItems?: StateItem[];
-  isDisabledDependingRole?: boolean;
   isChipItemLabelType?: boolean;
-  isChipColorOwnTypeHighlight?: boolean;
+  chipColorHandler?: (item: StateItem) => string;
+  disableItemHandler?: (item: StateItem) => boolean;
 }>();
 
 const searchKeyword = ref<string>('');
-const { isOwnDepartment } = useDepartmentComposable();
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const emits = defineEmits<{
-  (e: 'handleInput', value: string[]): void;
-  (e: 'handleRemove', value: string): void;
+  (e: 'handleInput', value: string[] | number[]): void;
+  (e: 'handleRemove', value: string | number): void;
 }>();
 
 const filteredOptions = computed(() =>
@@ -99,9 +87,6 @@ const filteredOptions = computed(() =>
     item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
 );
-
-const handleItemDisabled = (item: StateItem) =>
-  !isOwnDepartment(item.value) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
 </script>
 
 <style scoped lang="scss">
