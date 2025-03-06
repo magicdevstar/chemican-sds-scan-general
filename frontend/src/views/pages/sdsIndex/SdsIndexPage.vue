@@ -885,7 +885,7 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: hasFilterParams.value  ? [] : uuidList,
+              sds_uuid_list: hasFilterParams.value ? [] : uuidList,
               is_selected_whole_sdses: isSelectedWholeSdses.value,
               keyword_list: keywordList.value,
               limit: limit,

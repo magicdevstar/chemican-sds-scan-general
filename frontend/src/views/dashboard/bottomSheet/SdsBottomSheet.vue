@@ -233,10 +233,9 @@ watch(
 watch(
   () => props.isDisableSdsBulkCsvDialog,
   (newVal) => {
-    isCsvUploadDownloadDialogVisible.value = newVal;    
+    isCsvUploadDownloadDialogVisible.value = newVal;
   }
 );
-
 </script>
 
 <style scoped></style>
