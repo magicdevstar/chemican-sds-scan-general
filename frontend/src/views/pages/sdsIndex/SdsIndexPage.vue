@@ -891,7 +891,7 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: isSelectedWholeSdses.value? [] : uuidList,
+              sds_uuid_list: isSelectedWholeSdses.value ? [] : uuidList,
               is_selected_whole_sdses: isSelectedWholeSdses.value,
               keyword_list: keywordList.value,
               limit: limit,
@@ -988,8 +988,7 @@ export default defineComponent({
               response.risk_assess_date_changed_number;
             supplierConfirmationDateChangedNumber.value =
               response.supplier_confirmation_date_changed_number;
-            departmentChangedNumber.value =
-              response.department_changed_number;
+            departmentChangedNumber.value = response.department_changed_number;
             tagChangedNumber.value = response.tag_changed_number;
             productCodeChangedNumber.value =
               response.product_code_changed_number;
