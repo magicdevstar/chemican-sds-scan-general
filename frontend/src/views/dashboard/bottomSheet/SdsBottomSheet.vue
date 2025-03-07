@@ -59,7 +59,7 @@
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              {{ $t(m.allSelectSDS, {total}) }}
+              {{ $t(m.allSelectSDS, { total }) }}
             </v-btn>
           </div>
           <div v-else>
