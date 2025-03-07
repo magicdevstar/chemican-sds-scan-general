@@ -59,8 +59,8 @@
           <v-btn
             color="cancel"
             text
-            @click="handleCancelClick"
             data-cy="cancel-button"
+            @click="handleCancelClick"
           >
             {{ $t(m.csvUploadCancel) }}
           </v-btn>

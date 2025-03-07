@@ -108,7 +108,7 @@
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
         :total="total"
-        :isDisableSdsBulkCsvDialog="isDisableSdsBulkCsvDialog"
+        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
@@ -873,8 +873,8 @@ export default defineComponent({
       let allData: BlobPart[] = [];
       let isFirstChunk = true;
 
-      const chunkArray = (array: Array<any>, chunkSize: number) => {
-        const result = [];
+      const chunkArray = <T>(array: Array<T>, chunkSize: number): T[][] => {
+        const result: T[][] = [];
         for (let i = 0; i < array.length; i += chunkSize) {
           result.push(array.slice(i, i + chunkSize));
         }

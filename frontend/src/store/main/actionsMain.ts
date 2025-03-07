@@ -133,13 +133,6 @@ const m = defineMessages({
 
 export type MainContext = ActionContext<MainState, State>;
 
-interface ApiErrorResponse {
-  detail?: string | any;
-  statusCode?: number;
-  error?: string;
-  denied_sds_list?: any;
-}
-
 export const actionsMain = {
   async actionPostInquiry(
     context: MainContext,
