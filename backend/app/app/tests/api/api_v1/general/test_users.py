@@ -27,17 +27,15 @@ def test_get_users_normal_user_me(
 
 
 @pytest.mark.parametrize(
-    ["first_name", "last_name", "middle_name", "email", "phone", "position"],
+    ["first_name", "last_name", "middle_name", "phone", "position"],
     [
-        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name is empty"),
-        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name has comma"),
-        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", id="last_name is empty"),
-        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", id="last_name has comma"),
-        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", id="middle_name has comma"),
-        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", id="email is empty"),
-        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", id="email is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", id="phone is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", id="position is invalid"),
+        pytest.param("", "last_name", "middle_name", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "+819012345678", "~aaa", id="position is invalid"),
     ],
 )
 def test_update_user_me_validation_error(
