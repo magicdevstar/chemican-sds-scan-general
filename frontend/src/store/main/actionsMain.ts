@@ -133,6 +133,13 @@ const m = defineMessages({
 
 export type MainContext = ActionContext<MainState, State>;
 
+interface ApiErrorResponse {
+  detail?: string | any;
+  statusCode?: number;
+  error?: string;
+  denied_sds_list?: any;
+}
+
 export const actionsMain = {
   async actionPostInquiry(
     context: MainContext,
@@ -174,6 +181,7 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+  
   async actionPostQuoation(
     context: MainContext,
     payload: {
@@ -241,7 +249,7 @@ export const actionsMain = {
         await dispatchRouteLogOut(context, undefined);
       }
     } catch (err) {
-      const axiosError = err as AxiosError<any>;
+      const axiosError = err as AxiosError<ApiErrorResponse>;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -275,7 +283,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError<any>;
+      const axiosError = err as AxiosError<ApiErrorResponse>;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -978,8 +986,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // TODO
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -1000,7 +1007,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {

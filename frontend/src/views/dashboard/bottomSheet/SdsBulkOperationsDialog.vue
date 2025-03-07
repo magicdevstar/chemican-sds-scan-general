@@ -18,10 +18,10 @@
                 border-radius: 10px;
                 cursor: pointer;
               "
+              data-cy="csv-upload-area"
               @dragover.prevent
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
-              data-cy="csv-upload-area"
             >
               <input
                 ref="fileInputRef"
