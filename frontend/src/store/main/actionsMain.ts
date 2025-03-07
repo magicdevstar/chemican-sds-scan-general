@@ -131,6 +131,11 @@ const m = defineMessages({
   resettingPassword: 'パスワードをリセットしています',
 });
 
+interface ApiErrorResponse {
+  detail?: string;
+  denied_sds_list?: Array<{ name: string }>;
+}
+
 export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
@@ -242,7 +247,7 @@ export const actionsMain = {
         await dispatchRouteLogOut(context, undefined);
       }
     } catch (err) {
-      const axiosError = err as AxiosError;
+      const axiosError = err as AxiosError<ApiErrorResponse>;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -276,7 +281,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError;
+      const axiosError = err as AxiosError<ApiErrorResponse>;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -580,7 +585,7 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError<ApiErrorResponse>) {
     const errorStatus = payload.response?.status || payload.status;
     const errorDetail = payload.response?.data.detail || '';
 
