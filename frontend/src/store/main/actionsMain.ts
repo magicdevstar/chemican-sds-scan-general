@@ -587,7 +587,7 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError<ApiErrorResponse>) {
     const errorStatus = payload.response?.status || payload.status;
     const errorDetail = payload.response?.data.detail || '';
 
@@ -1238,7 +1238,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
