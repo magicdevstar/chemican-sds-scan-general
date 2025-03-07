@@ -585,7 +585,10 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError<ApiErrorResponse>) {
+  async actionCheckApiError(
+    context: MainContext,
+    payload: AxiosError<ApiErrorResponse>
+  ) {
     const errorStatus = payload.response?.status || payload.status;
     const errorDetail = payload.response?.data.detail || '';
 
