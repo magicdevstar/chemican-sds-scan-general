@@ -45,8 +45,8 @@
               <a
                 href="#"
                 style="text-decoration: none"
-                @click.prevent="handleDownloadClick"
                 data-cy="download-csv-link"
+                @click.prevent="handleDownloadClick"
                 >{{ $t(m.downloadCsvFile) }}</a
               >
             </v-card-text>
@@ -67,9 +67,9 @@
           <v-btn
             color="primary"
             text
-            @click="handleExecuteClick"
             data-cy="execute-button"
             :disabled="!disableExecutButton"
+            @click="handleExecuteClick"
           >
             {{ $t(m.csvUploadExecute) }}
           </v-btn>

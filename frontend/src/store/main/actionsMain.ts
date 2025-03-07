@@ -249,7 +249,7 @@ export const actionsMain = {
         await dispatchRouteLogOut(context, undefined);
       }
     } catch (err) {
-      const axiosError = err as AxiosError<ApiErrorResponse>;
+      const axiosError = err as AxiosError;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -283,7 +283,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError<ApiErrorResponse>;
+      const axiosError = err as AxiosError;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -587,7 +587,7 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError<ApiErrorResponse>) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError) {
     const errorStatus = payload.response?.status || payload.status;
     const errorDetail = payload.response?.data.detail || '';
 
@@ -986,7 +986,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -1007,7 +1007,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -1238,7 +1238,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
