@@ -59,9 +59,7 @@
               class="primary--text"
               @click="toggleWholeSelectedSdses(true)"
             >
-              {{ $t(m.allSDS) }}
-              <b>{{ total }}</b>
-              {{ $t(m.selectAll) }}
+              {{ $t(m.allSelectSDS, {total}) }}
             </v-btn>
           </div>
           <div v-else>
@@ -123,8 +121,7 @@ const m = defineMessages({
   fileDelete: 'ファイル削除',
   bulkOperations: '一括操作',
   bulkEditWithCsv: 'CSVファイルでの一括操作',
-  allSDS: '全SDS',
-  selectAll: '件をすべて選択',
+  allSelectSDS: '全SDS{total}件をすべて選択',
 });
 
 const props = defineProps({
