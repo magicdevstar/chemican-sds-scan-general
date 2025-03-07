@@ -2733,9 +2733,6 @@ async def download_company_sdses_csv(
     is_latest_only: bool = Query(default=False),
 ) -> Any:
     try:
-        if current_user.role_id not in {RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
-            return JSONResponse(status_code=403, content="Forbidden")
-
         if not status_id_list:
             status_id_list = StatusId.to_list()
         

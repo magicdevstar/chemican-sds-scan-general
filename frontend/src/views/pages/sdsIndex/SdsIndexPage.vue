@@ -914,8 +914,8 @@ export default defineComponent({
             currentPage,
             MAX_LIMIT
           );
-          if (batchResponse && batchResponse.data) {
-            let batchData = batchResponse.data;
+          if (batchResponse) {
+            let batchData = batchResponse;
 
             if (!isFirstChunk) {
               const firstNewlineIndex = batchData.indexOf('\n');
@@ -972,7 +972,7 @@ export default defineComponent({
           },
         });
         if (isApproved) {
-          if (response && response.data) {
+          if (response) {
             commitAddNotification(store, {
               messageKey: '選択したSDSを更新しました。',
               color: 'success',
@@ -982,17 +982,17 @@ export default defineComponent({
         } else {
           if (response) {
             isVisibleCSVValidationDialog.value = true;
-            totalChangedNumber.value = response.data.total_number;
-            nameChangedNumber.value = response.data.name_changed_number;
+            totalChangedNumber.value = response.total_number;
+            nameChangedNumber.value = response.name_changed_number;
             riskAssessDateChangedNumber.value =
-              response.data.risk_assess_date_changed_number;
+              response.risk_assess_date_changed_number;
             supplierConfirmationDateChangedNumber.value =
-              response.data.supplier_confirmation_date_changed_number;
+              response.supplier_confirmation_date_changed_number;
             departmentChangedNumber.value =
-              response.data.department_changed_number;
-            tagChangedNumber.value = response.data.tag_changed_number;
+              response.department_changed_number;
+            tagChangedNumber.value = response.tag_changed_number;
             productCodeChangedNumber.value =
-              response.data.product_code_changed_number;
+              response.product_code_changed_number;
           }
         }
       } catch (error) {
