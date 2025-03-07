@@ -96,7 +96,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Fail job if changes found
-        if: env.files_changed == 'true'
+        if: success() && env.files_changed == 'true' && !contains(github.event_name, 'format')
         run: exit 1
 
     permissions:
