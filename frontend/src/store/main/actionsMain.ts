@@ -57,7 +57,7 @@ import {
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, AxiosResponse } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -585,12 +585,9 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(
-    context: MainContext,
-    payload: AxiosError<ApiErrorResponse>
-  ) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError) {
     const errorStatus = payload.response?.status || payload.status;
-    const errorDetail = payload.response?.data.detail || '';
+    const errorDetail = payload.response?.data as { detail?: string };
 
     switch (errorStatus) {
       case 401: {
@@ -604,7 +601,7 @@ export const actionsMain = {
       case 403: {
         commitAddNotification(context, {
           messageKey: m.noPermission,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -619,7 +616,7 @@ export const actionsMain = {
         }
         commitAddNotification(context, {
           messageKey: errorMessage,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -627,7 +624,7 @@ export const actionsMain = {
       case 404: {
         commitAddNotification(context, {
           messageKey: m.resourceNotFound,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -635,7 +632,7 @@ export const actionsMain = {
       case 408: {
         commitAddNotification(context, {
           messageKey: m.requestTimeout,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -643,7 +640,7 @@ export const actionsMain = {
       case 413: {
         commitAddNotification(context, {
           messageKey: m.payloadTooLarge,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -651,7 +648,7 @@ export const actionsMain = {
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -665,7 +662,7 @@ export const actionsMain = {
           messageKey: m.serverError,
           messageValues: {
             status: `${errorStatus}`,
-            details: errorDetail,
+            details: errorDetail?.detail ?? '',
           },
           color: 'error',
         });
@@ -674,7 +671,7 @@ export const actionsMain = {
       default: {
         commitAddNotification(context, {
           messageKey: m.unknownError,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -1012,13 +1009,13 @@ export const actionsMain = {
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
-        const { detail, denied_sds_list: deniedSdsList } =
-          axiosError.response.data;
+        const { detail, denied_sds_list: deniedSdsList } = axiosError.response
+          .data as ApiErrorResponse;
         commitAddNotification(context, {
           messageKey: m.pleaseCheck,
           messageValues: {
-            detail,
-            issues: deniedSdsList
+            detail: detail ?? '',
+            issues: (deniedSdsList ?? [])
               .map((s: { name: string }) => s.name)
               .join(', '),
           },
@@ -1243,13 +1240,13 @@ export const actionsMain = {
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
-        const { detail, denied_sds_list: deniedSdsList } =
-          axiosError.response.data;
+        const { detail, denied_sds_list: deniedSdsList } = axiosError.response
+          .data as ApiErrorResponse;
         commitAddNotification(context, {
           messageKey: m.pleaseCheck,
           messageValues: {
-            detail,
-            issues: deniedSdsList
+            detail: detail ?? '',
+            issues: (deniedSdsList ?? []) // Fallback to an empty array
               .map((s: { name: string }) => s.name)
               .join(', '),
           },
