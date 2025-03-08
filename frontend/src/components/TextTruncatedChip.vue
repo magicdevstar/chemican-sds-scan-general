@@ -4,6 +4,9 @@
       <v-chip
         close
         small
+        :color="props.color"
+        :label="props.label"
+        :disabled="props.disabled"
         v-bind="attrs"
         v-on="on"
         @click:close="emits('click:close')"
@@ -21,9 +24,15 @@ const props = withDefaults(
   defineProps<{
     text: string;
     maxLength?: number;
+    color?: string;
+    label?: boolean;
+    disabled?: boolean;
   }>(),
   {
     maxLength: 45,
+    color: undefined,
+    label: false,
+    disabled: false,
   }
 );
 
