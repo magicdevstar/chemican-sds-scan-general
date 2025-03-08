@@ -5,7 +5,7 @@
         >{{ $t(sharedMessages.currentSearchCriteria) }} :</span
       >
       <div class="d-flex align-center justify-content-start">
-        <div>
+        <div class="d-flex flex-column item-gap">
           <div
             v-if="
               currentFilterParams.sdsName ||
@@ -13,7 +13,7 @@
               currentFilterParams.manufacturerName ||
               currentFilterParams.productCode
             "
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
             <v-chip
               v-if="currentFilterParams.sdsName"
@@ -61,100 +61,110 @@
               currentFilterParams.revisedAtStartDate ||
               currentFilterParams.revisedAtEndDate
             "
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
             <span class="mr-2 mb-1 body-2"
               >{{ $t(sharedMessages.sdsRevisedAt) }} :</span
             >
-            <v-chip
-              v-if="currentFilterParams.revisedAtStartDate"
-              close
-              small
-              class="mr-2"
-              @click:close="handleDeleteFilterParam('revisedAtStartDate')"
-            >
-              {{ $t(sharedMessages.from) }}:
-              {{ currentFilterParams.revisedAtStartDate }}
-            </v-chip>
-            <v-chip
-              v-if="currentFilterParams.revisedAtEndDate"
-              close
-              small
-              class="mr-2"
-              @click:close="handleDeleteFilterParam('revisedAtEndDate')"
-            >
-              {{ $t(sharedMessages.until) }}:
-              {{ currentFilterParams.revisedAtEndDate }}
-            </v-chip>
+            <div>
+              <v-chip
+                v-if="currentFilterParams.revisedAtStartDate"
+                close
+                small
+                class="mr-2"
+                @click:close="handleDeleteFilterParam('revisedAtStartDate')"
+              >
+                {{ $t(sharedMessages.from) }}:
+                {{ currentFilterParams.revisedAtStartDate }}
+              </v-chip>
+              <v-chip
+                v-if="currentFilterParams.revisedAtEndDate"
+                close
+                small
+                class="mr-2"
+                @click:close="handleDeleteFilterParam('revisedAtEndDate')"
+              >
+                {{ $t(sharedMessages.until) }}:
+                {{ currentFilterParams.revisedAtEndDate }}
+              </v-chip>
+            </div>
           </div>
           <div
             v-if="
               currentFilterParams.createdAtStartDate ||
               currentFilterParams.createdAtEndDate
             "
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
             <span class="mr-2 mb-1 body-2"
               >{{ $t(sharedMessages.pdfUploadDate) }} :</span
             >
-            <v-chip
-              v-if="currentFilterParams.createdAtStartDate"
-              close
-              small
-              class="mr-2"
-              @click:close="handleDeleteFilterParam('createdAtStartDate')"
-            >
-              {{ $t(sharedMessages.from) }}:
-              {{ currentFilterParams.createdAtStartDate }}
-            </v-chip>
-            <v-chip
-              v-if="currentFilterParams.createdAtEndDate"
-              close
-              small
-              class="mr-2"
-              @click:close="handleDeleteFilterParam('createdAtEndDate')"
-            >
-              {{ $t(sharedMessages.until) }}:
-              {{ currentFilterParams.createdAtEndDate }}
-            </v-chip>
+            <div>
+              <v-chip
+                v-if="currentFilterParams.createdAtStartDate"
+                close
+                small
+                class="mr-2"
+                @click:close="handleDeleteFilterParam('createdAtStartDate')"
+              >
+                {{ $t(sharedMessages.from) }}:
+                {{ currentFilterParams.createdAtStartDate }}
+              </v-chip>
+              <v-chip
+                v-if="currentFilterParams.createdAtEndDate"
+                close
+                small
+                class="mr-2"
+                @click:close="handleDeleteFilterParam('createdAtEndDate')"
+              >
+                {{ $t(sharedMessages.until) }}:
+                {{ currentFilterParams.createdAtEndDate }}
+              </v-chip>
+            </div>
           </div>
           <div
             v-if="currentFilterParams.statusGroupId.length"
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
-            <span class="body-2">{{ $t(sharedMessages.status) }} : </span
-            >&nbsp;&nbsp;
-            <StateChip
-              v-for="statusId in currentFilterParams.statusGroupId"
-              :key="statusId"
-              :value="
-                props.status.find((state) => state.value === statusId)?.value ||
-                statusId
-              "
-              :class="`${statusChipClass(statusId)} mr-2`"
-              @closeEvent="
-                handleDeleteFilterFromArrayParam('statusGroupId', statusId)
-              "
-            />
+            <span class="body-2 flex-grow-0 flex-shrink-0 mr-2"
+              >{{ $t(sharedMessages.status) }} :
+            </span>
+            <div>
+              <StateChip
+                v-for="statusId in currentFilterParams.statusGroupId"
+                :key="statusId"
+                :value="
+                  props.status.find((state) => state.value === statusId)
+                    ?.value || statusId
+                "
+                :class="`${statusChipClass(statusId)} mr-2`"
+                @closeEvent="
+                  handleDeleteFilterFromArrayParam('statusGroupId', statusId)
+                "
+              />
+            </div>
           </div>
           <div
             v-if="currentFilterParams.uploadUsers.length"
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
-            <span class="body-2">{{ $t(sharedMessages.uploadUser) }} : </span
-            >&nbsp;&nbsp;
-            <v-chip
-              v-for="(userId, index) in currentFilterParams.uploadUsers"
-              :key="`user-${index}`"
-              close
-              small
-              class="mr-2"
-              @click:close="
-                handleDeleteFilterFromArrayParam('uploadUsers', userId)
-              "
-            >
-              {{ getUserName(userId) }}
-            </v-chip>
+            <span class="body-2 flex-grow-0 flex-shrink-0 mr-2"
+              >{{ $t(sharedMessages.uploadUser) }} :
+            </span>
+            <div>
+              <v-chip
+                v-for="(userId, index) in currentFilterParams.uploadUsers"
+                :key="`user-${index}`"
+                close
+                small
+                class="mr-2"
+                @click:close="
+                  handleDeleteFilterFromArrayParam('uploadUsers', userId)
+                "
+              >
+                {{ getUserName(userId) }}
+              </v-chip>
+            </div>
           </div>
           <div
             v-if="
@@ -163,65 +173,66 @@
                 currentFilterParams.tagIds.includes(tag.id)
               )
             "
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
-            <span class="body-2">{{ $t(sharedMessages.tag) }} : </span
-            >&nbsp;&nbsp;
-            <TagChip
-              v-for="tagId in currentFilterParams.tagIds"
-              :key="tagId"
-              :tag="tags.find((tag) => tag.id === tagId) || props.tags[0]"
-              add-class="mr-2"
-              @closeEvent="handleDeleteFilterFromArrayParam('tagIds', tagId)"
-            />
+            <span class="body-2 flex-grow-0 flex-shrink-0 mr-2"
+              >{{ $t(sharedMessages.tag) }} :
+            </span>
+            <div>
+              <TagChip
+                v-for="tagId in currentFilterParams.tagIds"
+                :key="tagId"
+                :tag="tags.find((tag) => tag.id === tagId) || props.tags[0]"
+                add-class="mr-2"
+                @closeEvent="handleDeleteFilterFromArrayParam('tagIds', tagId)"
+              />
+            </div>
           </div>
           <div
             v-if="currentFilterParams.departmentUuids.length"
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
-            <span class="body-2">{{ $t(sharedMessages.department) }} : </span
-            >&nbsp;&nbsp;
-            <v-chip
-              v-for="departmentUuid in currentFilterParams.departmentUuids"
-              :key="departmentUuid"
-              close
-              small
-              class="mr-2"
-              @click:close="
-                handleDeleteFilterFromArrayParam(
-                  'departmentUuids',
-                  departmentUuid
-                )
-              "
-            >
-              {{ getDepartmentName(departmentUuid) }}
-            </v-chip>
+            <span class="body-2 flex-grow-0 flex-shrink-0 mr-2"
+              >{{ $t(sharedMessages.department) }} :
+            </span>
+            <div class="d-flex flex-wrap chip-gap">
+              <TextTruncatedChip
+                v-for="departmentUuid in currentFilterParams.departmentUuids"
+                :key="departmentUuid"
+                :text="getDepartmentName(departmentUuid)"
+                @click:close="
+                  handleDeleteFilterFromArrayParam(
+                    'departmentUuids',
+                    departmentUuid
+                  )
+                "
+              />
+            </div>
           </div>
           <div
             v-if="currentFilterParams.dynamicListIds.length"
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
-            <span class="body-2">{{ $t(sharedMessages.checklist) }} : </span
-            >&nbsp;&nbsp;
-            <v-chip
-              v-for="dynamicListId in currentFilterParams.dynamicListIds"
-              :key="dynamicListId"
-              close
-              small
-              class="mr-2"
-              @click:close="
-                handleDeleteFilterFromArrayParam(
-                  'dynamicListIds',
-                  dynamicListId
-                )
-              "
-            >
-              {{ getDynamicListName(dynamicListId) }}
-            </v-chip>
+            <span class="body-2 flex-grow-0 flex-shrink-0 mr-2"
+              >{{ $t(sharedMessages.checklist) }} :
+            </span>
+            <div class="d-flex flex-wrap chip-gap">
+              <TextTruncatedChip
+                v-for="dynamicListId in currentFilterParams.dynamicListIds"
+                :key="dynamicListId"
+                :text="getDynamicListName(dynamicListId)"
+                @click:close="
+                  handleDeleteFilterFromArrayParam(
+                    'dynamicListIds',
+                    dynamicListId
+                  )
+                "
+              />
+            </div>
           </div>
           <div
             v-if="currentFilterParams.isLatestOnly"
-            class="d-flex align-center justify-content-start mb-1"
+            class="d-flex align-center justify-content-start"
           >
             <v-chip
               close
@@ -247,6 +258,7 @@
 <script lang="ts" setup>
 import StateChip from '@/components/StateChip.vue';
 import TagChip from '@/components/TagChip.vue';
+import TextTruncatedChip from '@/components/TextTruncatedChip.vue';
 import {
   SdsesFilterParams,
   SdsesFilterParamsKeys,
@@ -321,3 +333,11 @@ const getDynamicListName = (dynamicListId: number) =>
   props.dynamicLists.find((dynamicList) => dynamicList.id === dynamicListId)
     ?.name ?? '';
 </script>
+<style scoped lang="scss">
+.chip-gap {
+  gap: 4px 8px;
+}
+.item-gap {
+  gap: 4px;
+}
+</style>
