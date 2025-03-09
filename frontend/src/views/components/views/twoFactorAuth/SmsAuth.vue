@@ -350,7 +350,7 @@ const resendCode = (phoneNumber) => {
     });
 };
 
-const submitIfComplete = async () => {
+const submitIfComplete = () => {
   if (!otp.value.match(/^[0-9]*$/)) {
     otp.value = otp.value.replace(/[^0-9]/g, '');
   }
