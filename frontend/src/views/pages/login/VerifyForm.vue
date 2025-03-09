@@ -80,7 +80,7 @@ const allowOnlyNumbers = (event: KeyboardEvent) => {
   if (charCode < 48 || charCode > 57) {
     event.preventDefault();
   }
-  if (event.key === "Process" || event.key === "Unidentified") {
+  if (event.key === 'Process' || event.key === 'Unidentified') {
     event.preventDefault();
   }
 };

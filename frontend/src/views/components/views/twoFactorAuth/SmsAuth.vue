@@ -352,7 +352,7 @@ const resendCode = (phoneNumber) => {
 
 const submitIfComplete = async () => {
   if (!otp.value.match(/^[0-9]*$/)) {
-    otp.value = otp.value.replace(/[^0-9]/g, "");
+    otp.value = otp.value.replace(/[^0-9]/g, '');
   }
   if (otp.value.length === 6) {
     verifyPhoneNumber();
@@ -364,7 +364,7 @@ const handleKeydownOtp = (event: KeyboardEvent) => {
   if (charCode < 48 || charCode > 57) {
     event.preventDefault();
   }
-  if (event.key === "Process" || event.key === "Unidentified") {
+  if (event.key === 'Process' || event.key === 'Unidentified') {
     event.preventDefault();
   }
 };
