@@ -2801,8 +2801,6 @@ async def download_company_sdses_csv(
             media_type="text/csv",
         )
 
-        # return create_csv_response(csv_data, "sds-data.csv")
-
     except HTTPException as e:
         raise e
     except Exception as e:
