@@ -26,3 +26,10 @@ export const countString = (value: string) => {
   //   length(🏴󠁧󠁢󠁥󠁮󠁧󠁿) is 7;
   return [...value].length;
 };
+
+export const truncate = (value: string, length: number, omission = '...') => {
+  if (countString(value) <= length) {
+    return value;
+  }
+  return `${value.slice(0, length)}${omission}`;
+};
