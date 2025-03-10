@@ -98,7 +98,7 @@
   "lib.shared-messages.apply": "Apply",
   "lib.shared-messages.back": "Back",
   "lib.shared-messages.bulkEdit": "Bulk Edit",
-  "lib.shared-messages.bulkEditWithCsv": "",
+  "lib.shared-messages.bulkEditWithCsv": "Bulk Edit With CSV",
   "lib.shared-messages.cancel": "Cancel",
   "lib.shared-messages.casNumber": "CAS Number",
   "lib.shared-messages.casNumberLong": "CAS Number / CAS RN",
