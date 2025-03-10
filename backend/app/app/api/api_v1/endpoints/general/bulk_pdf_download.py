@@ -65,14 +65,12 @@ def upload_to_bucket(bucket_name, source_file_name, destination_blob_name):
     blob = bucket.blob(destination_blob_name)  
 
     blob.upload_from_filename(source_file_name)  
-    print(f"File {source_file_name} uploaded to {destination_blob_name}.")  
 
 def delete_blob(bucket_name, blob_name):  
     storage_client = storage.Client()  
     bucket = storage_client.bucket(bucket_name)  
     blob = bucket.blob(blob_name)  
     blob.delete()  
-    print(f"Blob {blob_name} deleted.")
 
 def zip_files(directory, zip_filename):
     with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:

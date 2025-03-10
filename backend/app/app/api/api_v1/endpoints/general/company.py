@@ -3224,13 +3224,6 @@ async def get_sds_pdf_download(
     has_assistant_log_reconfirmation: bool = Query(default=False),
     is_latest_only: bool = Query(default=False),
 )-> Any:
-    """
-    Args:
-        company_id(str): uuid of company table.
-        sds_uuid_list(list[str]): list of uuids of sds data to download
-    Returns:
-        none
-    """
     try:
         if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -3297,11 +3290,14 @@ async def get_sds_pdf_download(
         crud.bulk_download_log.create(db=db, obj_in=obj_in)
         db.commit()
 
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
+
         background_tasks.add_task(
             request_bulk_pdf_download_api,
             current_user.first_name,
             current_user.last_name,
             current_user.email,
+            current_user.company.name,
             company_id,
             sdses[0:MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER],
         )
@@ -3320,18 +3316,10 @@ async def request_bulk_pdf_download_api(
     user_first_name: str,
     user_last_name: str,
     user_email: str,
+    company_name: str,
     company_id: str,
     sdses: List[Sds],
 ):
-    """SDS_BULK_PDF_DOWNLOAD_API
-
-    Args:
-        user_first_name (str): リクエストユーザーの名字
-        user_last_name (str): リクエストユーザーの名前
-        user_email (str): リクエストユーザーのEmail。エクスポート完了後のメール送信先
-        sdses List[Sds]: Sds リスト
-    """
-
     try:
         pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
         os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
@@ -3342,14 +3330,15 @@ async def request_bulk_pdf_download_api(
             local_filepath = os.path.join(pdf_downlaod_temp_dir, sds.replaced_name)
             with open(local_filepath, "wb") as f:  
                 f.write(content) 
+        
+        timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
 
-        zip_filename= "Bulk PDF Download.zip"
+        zip_filename = f"{timestamp}-{company_name}-bulk-pdf-download.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
         zip_files(pdf_downlaod_temp_dir, zip_path)
 
-        timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
-        destination_blob_name = f"bulk-pdf-downloads{pdf_downlaod_temp_dir}/{timestamp}_{zip_filename}"
+        destination_blob_name = f"bulk-pdf-downloads{pdf_downlaod_temp_dir}/{zip_filename}"
         bucket_name = settings.GOOGLE_STORAGE_BUCKET
 
         upload_to_bucket(bucket_name, zip_path, destination_blob_name)

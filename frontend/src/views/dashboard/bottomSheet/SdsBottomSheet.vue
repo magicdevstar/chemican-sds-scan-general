@@ -105,8 +105,6 @@ const m = defineMessages({
   fileDelete: 'ファイル削除',
   bulkPDFDownload: 'SDSダウンロード',
   bulkEdit: '一括操作',
-  bulkOperations: '一括編集',
-  bulkEditWithCsv: 'CSVファイルでの一括編集',
   allSelectSDS: '全SDS{total}件をすべて選択',
 });
 
