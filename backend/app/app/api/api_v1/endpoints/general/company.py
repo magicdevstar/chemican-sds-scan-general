@@ -2736,7 +2736,7 @@ async def download_company_sdses_csv(
         if not status_id_list:
             status_id_list = StatusId.to_list()
         
-        if sds_uuid_list and len(sds_uuid_list):
+        if sds_uuid_list and len(sds_uuid_list) and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,
@@ -2864,7 +2864,7 @@ async def batch_patch_sdses_csv(
         if not status_id_list:
             status_id_list = StatusId.to_list()
 
-        if sds_uuid_list and len(sds_uuid_list):
+        if sds_uuid_list and len(sds_uuid_list) and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,

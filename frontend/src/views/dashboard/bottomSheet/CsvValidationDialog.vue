@@ -77,14 +77,14 @@
               $t(sharedMessages.cancel)
             }}</v-btn>
             <v-spacer></v-spacer>
-            <template>
+            <div>
               <v-btn color="cancel" text @click="showCancelConfirmation">{{
                 $t(sharedMessages.back)
               }}</v-btn>
               <v-btn color="primary" text @click="handleExecuteClick">{{
                 $t(sharedMessages.execute)
               }}</v-btn>
-            </template>
+            </div>
           </v-card-actions>
         </template>
       </BaseFormCard>
