@@ -262,6 +262,16 @@ const fetchSendableCompanyUsers = async (companyId: string) => {
   }
 };
 
+const fetchCompanyPeriodicExportSettings = async (companyId: string) => {
+  const response: AxiosResponse<GetCompanyPeriodicExportSetting[]> =
+    await dispatchGetCompanyPeriodicExportSettings(store, {
+      companyId,
+    });
+  if (response?.data) {
+    exportSettings.value = response.data;
+  }
+};
+
 onMounted(async () => {
   if (role !== RoleId.USER_ADMIN.value) {
     return;
