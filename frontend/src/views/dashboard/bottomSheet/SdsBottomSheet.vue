@@ -9,7 +9,7 @@
           :class="isVisible ? 'white--text' : ''"
           @click="toggleVisible"
         >
-          {{ $t(m.bulkOperations) }}
+          {{ $t(m.bulkEdit) }}
           <v-icon v-if="isVisible" color="white" right>
             mdi-close-circle
           </v-icon>
@@ -119,6 +119,7 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
+  bulkEdit: '一括操作',
   bulkOperations: '一括編集',
   bulkEditWithCsv: 'CSVファイルでの一括編集',
   allSelectSDS: '全SDS{total}件をすべて選択',

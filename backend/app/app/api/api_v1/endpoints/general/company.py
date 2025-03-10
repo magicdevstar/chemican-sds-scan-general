@@ -45,7 +45,7 @@ from app.utils.sanatizer import escape_html
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
@@ -2792,10 +2792,16 @@ async def download_company_sdses_csv(
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
         } for sds in sdses]
 
-        # NOTES: 文字コードの変換はフロントエンドで行う
         content = pandas.DataFrame(csv_data).to_csv(index=False)
+        return Response(
+            content=content,
+            headers={
+                "Content-Type": "text/csv",
+                "Content-Disposition": 'attachment; filename="sds-data.csv"'},
+            media_type="text/csv",
+        )
 
-        return create_csv_response(content, "sds-data.csv")
+        # return create_csv_response(csv_data, "sds-data.csv")
 
     except HTTPException as e:
         raise e
@@ -2806,9 +2812,9 @@ async def download_company_sdses_csv(
         raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
 
 # Create CSV file for Download
-def create_csv_response(content: List[dict], filename: str) -> FileResponse:
-    headers = list(content[0].keys()) if content else []
-
+def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
+    headers = list(csv_data[0].keys()) if csv_data else []
+    
     # Create a temporary directory  
     temp_dir = mkdtemp(dir=gettempdir())
     os.makedirs(temp_dir, exist_ok=True)  
@@ -2820,7 +2826,7 @@ def create_csv_response(content: List[dict], filename: str) -> FileResponse:
     with open(temp_file_path, mode='w', newline='', encoding='utf-8-sig') as temp_file:  
         csv_writer = csv.DictWriter(temp_file, fieldnames=headers, quoting=csv.QUOTE_MINIMAL)  
         csv_writer.writeheader()  
-        csv_writer.writerows(content)
+        csv_writer.writerows(csv_data)
     
     return FileResponse(
         temp_file.name,

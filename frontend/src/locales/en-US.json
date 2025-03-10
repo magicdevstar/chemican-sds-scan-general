@@ -414,6 +414,7 @@
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateModalCancelBody": "If you cancel the update process, your changes will not be applied. Do you want to continue?",
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateModalCancelConfirm": "Keep updating",
   "views.dashboard.bottomSheet.SdsBottomSheet.allSelectSDS": "Select all SDS{total} items",
+  "views.dashboard.bottomSheet.SdsBottomSheet.bulkEdit": "Bulk Edit",
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkEditWithCsv": "Bulk operations with CSV files",
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkOperations": "Bulk Operations",
   "views.dashboard.bottomSheet.SdsBottomSheet.clearSelection": "Clear Selection",
