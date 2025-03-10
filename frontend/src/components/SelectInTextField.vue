@@ -34,24 +34,31 @@
         </template>
       </v-select>
     </div>
-    <v-chip
-      v-for="item in currentFilteredItems"
-      :key="item.value"
-      close
-      small
-      class="mt-2 mr-2"
-      :color="chipColorHandler ? chipColorHandler(item) : ''"
-      :label="props.isChipItemLabelType"
-      :disabled="disableItemHandler ? disableItemHandler(item) : undefined"
-      @click:close="emits('handleRemove', item.value)"
-    >
-      {{ item.title }}
-    </v-chip>
+    <div ref="chipAreaRef" class="mt-2 d-flex flex-wrap gap">
+      <TextTruncatedChip
+        v-for="item in currentFilteredItems"
+        :key="item.value"
+        :text="item.title"
+        :max-length="truncateMaxLength"
+        :color="chipColorHandler ? chipColorHandler(item) : ''"
+        :label="props.isChipItemLabelType"
+        :disabled="disableItemHandler ? disableItemHandler(item) : undefined"
+        @click:close="emits('handleRemove', item.value)"
+      />
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { defineProps, defineEmits, ref, computed } from 'vue';
+import TextTruncatedChip from '@/components/TextTruncatedChip.vue';
+import {
+  defineProps,
+  defineEmits,
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+} from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
@@ -77,6 +84,10 @@ const props = defineProps<{
 
 const searchKeyword = ref<string>('');
 
+const chipAreaRef = ref<HTMLDivElement | null>(null);
+const resizeObserver = ref<ResizeObserver | null>(null);
+const truncateMaxLength = ref<number | undefined>(undefined);
+
 const emits = defineEmits<{
   (e: 'handleInput', value: string[] | number[]): void;
   (e: 'handleRemove', value: string | number): void;
@@ -87,6 +98,25 @@ const filteredOptions = computed(() =>
     item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
 );
+
+onMounted(() => {
+  if (chipAreaRef.value) {
+    resizeObserver.value = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        const width = entry.contentRect.width;
+        const coef = width < 250 ? 1.2 : 1;
+        truncateMaxLength.value = Math.trunc(width / (15 * coef)); // NOTE: 150pxより小さくなるにつれてレイアウトが崩れ始める
+      }
+    });
+    resizeObserver.value.observe(chipAreaRef.value);
+  }
+});
+
+onUnmounted(() => {
+  if (resizeObserver.value) {
+    resizeObserver.value.disconnect();
+  }
+});
 </script>
 
 <style scoped lang="scss">
@@ -105,5 +135,8 @@ const filteredOptions = computed(() =>
     top: 16px;
     font-size: 16px;
   }
+}
+.gap {
+  gap: 8px;
 }
 </style>

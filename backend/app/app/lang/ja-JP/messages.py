@@ -10,7 +10,7 @@ locale = {
   'unauthorized_role': "権限のない役割",
   'upload_limit_exceeded': "アップロード上限を超えています。",
   'bad_request': "リクエストが正常に完了しませんでした。",
-  'wrong_department': "他部署のデータはダウンロードできません。",
+  'wrong_department': "他部門のデータはダウンロードできません。",
   'tag_name_invalid': "タグ名が無効です。",
   'department_name_invalid':"部門名が無効です。",
   'sds_id_is_not_null': "SDS ID を null にすることはできません。",
