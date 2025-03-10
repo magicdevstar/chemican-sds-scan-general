@@ -2791,7 +2791,10 @@ async def download_company_sdses_csv(
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
         } for sds in sdses]
 
-        return create_csv_response(csv_data, "sds-data.csv")
+        # NOTES: 文字コードの変換はフロントエンドで行う
+        content = pandas.DataFrame(csv_data).to_csv(index=False)
+
+        return create_csv_response(content, "sds-data.csv")
 
     except HTTPException as e:
         raise e
@@ -2802,8 +2805,8 @@ async def download_company_sdses_csv(
         raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
 
 # Create CSV file for Download
-def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
-    headers = list(csv_data[0].keys()) if csv_data else []
+def create_csv_response(content: List[dict], filename: str) -> FileResponse:
+    headers = list(content[0].keys()) if content else []
 
     # Create a temporary directory  
     temp_dir = mkdtemp(dir=gettempdir())
@@ -2816,12 +2819,12 @@ def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
     with open(temp_file_path, mode='w', newline='', encoding='utf-8-sig') as temp_file:  
         csv_writer = csv.DictWriter(temp_file, fieldnames=headers, quoting=csv.QUOTE_MINIMAL)  
         csv_writer.writeheader()  
-        csv_writer.writerows(csv_data)
+        csv_writer.writerows(content)
     
     return FileResponse(
         temp_file.name,
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename={filename}"},
+        headers={"Content-Type": "text/csv", "Content-Disposition": f"attachment; filename={filename}"},
     )
 
 # Bulk Edit With CSV File.
@@ -3087,7 +3090,7 @@ def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_per
                 raise ValueError(Translator.t('messages.sds_tag_name_is_not_over_45'))
             tag = crud.tag.get_by_name(db=db, name=tag, company_id=company_id)
             if not tag:
-                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {department}")
+                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {Tag}")
 
 def handle_validation_errors(response: dict, error: Exception):
     error_type = {
