@@ -3091,7 +3091,7 @@ def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_per
                 raise ValueError(Translator.t('messages.sds_tag_name_is_not_over_45'))
             tag = crud.tag.get_by_name(db=db, name=tag, company_id=company_id)
             if not tag:
-                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {Tag}")
+                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {tag}")
 
 def handle_validation_errors(response: dict, error: Exception):
     error_type = {
