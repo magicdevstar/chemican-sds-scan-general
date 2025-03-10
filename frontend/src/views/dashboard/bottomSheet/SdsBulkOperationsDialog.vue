@@ -5,7 +5,7 @@
     @keydown.esc="closeDialog"
     @click:outside="closeDialog"
   >
-    <BaseFormCard :header="$t(m.bulkEditWithCsv)">
+    <BaseFormCard :header="$t(sharedMessages.bulkEditWithCsv)">
       <template #content>
         <v-container>
           <v-row align="center" justify="center">
@@ -88,7 +88,6 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  bulkEditWithCsv: 'CSVファイルでの一括編集',
   uploadCsvFile: 'ファイルを追加',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });

@@ -9,7 +9,7 @@
           :class="isVisible ? 'white--text' : ''"
           @click="toggleVisible"
         >
-          {{ $t(m.bulkOperations) }}
+          {{ $t(m.bulkEdit) }}
           <v-icon v-if="isVisible" color="white" right>
             mdi-close-circle
           </v-icon>
@@ -25,7 +25,7 @@
             "
             @click="isBulkUpdateDialogVisible = true"
           >
-            {{ $t(m.bulkOperations) }}
+            {{ $t(sharedMessages.bulkEdit) }}
           </v-btn>
 
           <v-btn
@@ -35,7 +35,7 @@
             :disabled="isLoadingUpdate"
             @click="isCsvUploadDownloadDialogVisible = true"
           >
-            {{ $t(m.bulkEditWithCsv) }}
+            {{ $t(sharedMessages.bulkEditWithCsv) }}
           </v-btn>
         </div>
 
@@ -109,7 +109,7 @@ import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue
 import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
-// import sharedMessages from '@/lib/shared-messages';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
@@ -119,8 +119,8 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
-  bulkOperations: '一括操作',
-  bulkEditWithCsv: 'CSVファイルでの一括操作',
+  bulkEdit: '一括操作',
+  // bulkOperations: '一括編集',
   allSelectSDS: '全SDS{total}件をすべて選択',
 });
 

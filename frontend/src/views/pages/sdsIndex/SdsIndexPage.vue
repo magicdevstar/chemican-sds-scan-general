@@ -256,6 +256,7 @@ import Papa from 'papaparse';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
+import Encoding from 'encoding-japanese';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -869,75 +870,31 @@ export default defineComponent({
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
 
-      const MAX_LIMIT = limit.value;
-      let allData: BlobPart[] = [];
-      let isFirstChunk = true;
-
-      const chunkArray = <T>(array: Array<T>, chunkSize: number): T[][] => {
-        const result: T[][] = [];
-        for (let i = 0; i < array.length; i += chunkSize) {
-          result.push(array.slice(i, i + chunkSize));
-        }
-        return result;
-      };
-
       try {
-        const fetchBatch = async (
-          uuidList: string[],
-          page: number,
-          limit: number
-        ) => {
-          const response = await downloadSelectedSdsesCSV({
-            companyId: store.state.main.company.uuid,
-            data: {
-              ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: isSelectedWholeSdses.value ? [] : uuidList,
-              is_selected_whole_sdses: isSelectedWholeSdses.value,
-              keyword_list: keywordList.value,
-              limit: limit,
-              page: page,
-            },
-          });
-          return response;
-        };
+        const response = await downloadSelectedSdsesCSV({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+            limit: limit,
+            page: page,
+          },
+        });
+        const unicodeArray = Encoding.stringToCode(response);
+        const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
+        const blob = new Blob([new Uint8Array(sjisArray)], {
+          type: 'text/csv;charset=shift-jis;',
+        });
 
-        // Split the UUIDs into batches of MAX_LIMIT size
-        const uuidChunks = chunkArray(
-          selectedSdses.value.map((sds) => sds.uuid),
-          MAX_LIMIT
-        );
-        let currentPage = 0;
-
-        for (const uuidBatch of uuidChunks) {
-          const batchResponse = await fetchBatch(
-            uuidBatch,
-            currentPage,
-            MAX_LIMIT
-          );
-          if (batchResponse) {
-            let batchData = batchResponse;
-
-            if (!isFirstChunk) {
-              const firstNewlineIndex = batchData.indexOf('\n');
-              batchData = batchData.slice(firstNewlineIndex + 1);
-            }
-
-            const blob = new Blob([batchData], { type: 'application/csv' });
-            allData.push(blob);
-
-            isFirstChunk = false;
-          }
-          currentPage++;
-        }
-
-        if (allData.length > 0) {
-          const finalBlob = new Blob(allData, { type: 'application/csv' });
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(finalBlob);
-          link.download = 'sds-data.csv';
-          link.click();
-          URL.revokeObjectURL(link.href);
-        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'sds-data.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
       } catch (error) {
         commitAddNotification(store, {
           messageKey: `${error}`,
