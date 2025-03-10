@@ -10,6 +10,7 @@ from tempfile import mkdtemp, gettempdir
 import json
 import uuid as uuid_lib
 import re
+import pandas
 
 import requests
 from app import crud, schemas
@@ -48,7 +49,7 @@ from app.utils.sanatizer import escape_html
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import IPvAnyAddress
 from sqlalchemy.orm import Session
@@ -2741,7 +2742,7 @@ async def download_company_sdses_csv(
         if not status_id_list:
             status_id_list = StatusId.to_list()
         
-        if sds_uuid_list and len(sds_uuid_list):
+        if sds_uuid_list and len(sds_uuid_list) and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,
@@ -2796,7 +2797,16 @@ async def download_company_sdses_csv(
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
         } for sds in sdses]
 
-        return create_csv_response(csv_data, "sds-data.csv")
+        content = pandas.DataFrame(csv_data).to_csv(index=False)
+        return Response(
+            content=content,
+            headers={
+                "Content-Type": "text/csv",
+                "Content-Disposition": 'attachment; filename="sds-data.csv"'},
+            media_type="text/csv",
+        )
+
+        # return create_csv_response(csv_data, "sds-data.csv")
 
     except HTTPException as e:
         raise e
@@ -2809,7 +2819,7 @@ async def download_company_sdses_csv(
 # Create CSV file for Download
 def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
     headers = list(csv_data[0].keys()) if csv_data else []
-
+    
     # Create a temporary directory  
     temp_dir = mkdtemp(dir=gettempdir())
     os.makedirs(temp_dir, exist_ok=True)  
@@ -2826,7 +2836,7 @@ def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
     return FileResponse(
         temp_file.name,
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename={filename}"},
+        headers={"Content-Type": "text/csv", "Content-Disposition": f"attachment; filename={filename}"},
     )
 
 # Bulk Edit With CSV File.
@@ -2869,7 +2879,7 @@ async def batch_patch_sdses_csv(
         if not status_id_list:
             status_id_list = StatusId.to_list()
 
-        if sds_uuid_list and len(sds_uuid_list):
+        if sds_uuid_list and len(sds_uuid_list) and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=sds_uuid_list,
@@ -3092,7 +3102,7 @@ def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_per
                 raise ValueError(Translator.t('messages.sds_tag_name_is_not_over_45'))
             tag = crud.tag.get_by_name(db=db, name=tag, company_id=company_id)
             if not tag:
-                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {department}")
+                raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {tag}")
 
 def handle_validation_errors(response: dict, error: Exception):
     error_type = {

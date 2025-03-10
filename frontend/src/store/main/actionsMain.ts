@@ -132,6 +132,11 @@ const m = defineMessages({
   resettingPassword: 'パスワードをリセットしています',
 });
 
+interface ApiErrorResponse {
+  detail?: string;
+  denied_sds_list?: Array<{ name: string }>;
+}
+
 export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
@@ -175,6 +180,7 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+
   async actionPostQuoation(
     context: MainContext,
     payload: {
@@ -242,7 +248,7 @@ export const actionsMain = {
         await dispatchRouteLogOut(context, undefined);
       }
     } catch (err) {
-      const axiosError = err as AxiosError<any>;
+      const axiosError = err as AxiosError<ApiErrorResponse>;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -276,7 +282,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (err) {
-      const axiosError = err as AxiosError<any>;
+      const axiosError = err as AxiosError<ApiErrorResponse>;
       await dispatchRemoveLogIn(context);
       await dispatchRouteLogOut(context, {
         messageText: axiosError?.response?.data?.detail,
@@ -580,9 +586,9 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError<any>) {
+  async actionCheckApiError(context: MainContext, payload: AxiosError) {
     const errorStatus = payload.response?.status || payload.status;
-    const errorDetail = payload.response?.data.detail || '';
+    const errorDetail = payload.response?.data as { detail?: string };
 
     switch (errorStatus) {
       case 401: {
@@ -596,7 +602,7 @@ export const actionsMain = {
       case 403: {
         commitAddNotification(context, {
           messageKey: m.noPermission,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -611,7 +617,7 @@ export const actionsMain = {
         }
         commitAddNotification(context, {
           messageKey: errorMessage,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -619,7 +625,7 @@ export const actionsMain = {
       case 404: {
         commitAddNotification(context, {
           messageKey: m.resourceNotFound,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -627,7 +633,7 @@ export const actionsMain = {
       case 408: {
         commitAddNotification(context, {
           messageKey: m.requestTimeout,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -635,7 +641,7 @@ export const actionsMain = {
       case 413: {
         commitAddNotification(context, {
           messageKey: m.payloadTooLarge,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -643,7 +649,7 @@ export const actionsMain = {
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -657,7 +663,7 @@ export const actionsMain = {
           messageKey: m.serverError,
           messageValues: {
             status: `${errorStatus}`,
-            details: errorDetail,
+            details: errorDetail?.detail ?? '',
           },
           color: 'error',
         });
@@ -666,7 +672,7 @@ export const actionsMain = {
       default: {
         commitAddNotification(context, {
           messageKey: m.unknownError,
-          messageValues: { details: errorDetail },
+          messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
         break;
@@ -979,8 +985,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // TODO
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -1001,17 +1006,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
-        const { detail, denied_sds_list: deniedSdsList } =
-          axiosError.response.data;
+        const { detail, denied_sds_list: deniedSdsList } = axiosError.response
+          .data as ApiErrorResponse;
         commitAddNotification(context, {
           messageKey: m.pleaseCheck,
           messageValues: {
-            detail,
-            issues: deniedSdsList
+            detail: detail ?? '',
+            issues: (deniedSdsList ?? [])
               .map((s: { name: string }) => s.name)
               .join(', '),
           },
@@ -1232,17 +1237,17 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
-        const { detail, denied_sds_list: deniedSdsList } =
-          axiosError.response.data;
+        const { detail, denied_sds_list: deniedSdsList } = axiosError.response
+          .data as ApiErrorResponse;
         commitAddNotification(context, {
           messageKey: m.pleaseCheck,
           messageValues: {
-            detail,
-            issues: deniedSdsList
+            detail: detail ?? '',
+            issues: (deniedSdsList ?? []) // Fallback to an empty array
               .map((s: { name: string }) => s.name)
               .join(', '),
           },

@@ -108,7 +108,7 @@
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
         :total="total"
-        :isDisableSdsBulkCsvDialog="isDisableSdsBulkCsvDialog"
+        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
@@ -875,8 +875,8 @@ export default defineComponent({
       let allData: BlobPart[] = [];
       let isFirstChunk = true;
 
-      const chunkArray = (array: Array<any>, chunkSize: number) => {
-        const result = [];
+      const chunkArray = <T>(array: Array<T>, chunkSize: number): T[][] => {
+        const result: T[][] = [];
         for (let i = 0; i < array.length; i += chunkSize) {
           result.push(array.slice(i, i + chunkSize));
         }
@@ -893,7 +893,7 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: hasFilterParams.value ? [] : uuidList,
+              sds_uuid_list: isSelectedWholeSdses.value ? [] : uuidList,
               is_selected_whole_sdses: isSelectedWholeSdses.value,
               keyword_list: keywordList.value,
               limit: limit,
@@ -916,8 +916,8 @@ export default defineComponent({
             currentPage,
             MAX_LIMIT
           );
-          if (batchResponse && batchResponse.data) {
-            let batchData = batchResponse.data;
+          if (batchResponse) {
+            let batchData = batchResponse;
 
             if (!isFirstChunk) {
               const firstNewlineIndex = batchData.indexOf('\n');
@@ -974,7 +974,7 @@ export default defineComponent({
           },
         });
         if (isApproved) {
-          if (response && response.data) {
+          if (response) {
             commitAddNotification(store, {
               messageKey: '選択したSDSを更新しました。',
               color: 'success',
@@ -984,17 +984,16 @@ export default defineComponent({
         } else {
           if (response) {
             isVisibleCSVValidationDialog.value = true;
-            totalChangedNumber.value = response.data.total_number;
-            nameChangedNumber.value = response.data.name_changed_number;
+            totalChangedNumber.value = response.total_number;
+            nameChangedNumber.value = response.name_changed_number;
             riskAssessDateChangedNumber.value =
-              response.data.risk_assess_date_changed_number;
+              response.risk_assess_date_changed_number;
             supplierConfirmationDateChangedNumber.value =
-              response.data.supplier_confirmation_date_changed_number;
-            departmentChangedNumber.value =
-              response.data.department_changed_number;
-            tagChangedNumber.value = response.data.tag_changed_number;
+              response.supplier_confirmation_date_changed_number;
+            departmentChangedNumber.value = response.department_changed_number;
+            tagChangedNumber.value = response.tag_changed_number;
             productCodeChangedNumber.value =
-              response.data.product_code_changed_number;
+              response.product_code_changed_number;
           }
         }
       } catch (error) {

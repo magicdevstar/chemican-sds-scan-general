@@ -18,10 +18,10 @@
                 border-radius: 10px;
                 cursor: pointer;
               "
+              data-cy="csv-upload-area"
               @dragover.prevent
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
-              data-cy="csv-upload-area"
             >
               <input
                 ref="fileInputRef"
@@ -45,8 +45,8 @@
               <a
                 href="#"
                 style="text-decoration: none"
-                @click.prevent="handleDownloadClick"
                 data-cy="download-csv-link"
+                @click.prevent="handleDownloadClick"
                 >{{ $t(m.downloadCsvFile) }}</a
               >
             </v-card-text>
@@ -59,17 +59,17 @@
           <v-btn
             color="cancel"
             text
-            @click="handleCancelClick"
             data-cy="cancel-button"
+            @click="handleCancelClick"
           >
             {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-btn
             color="primary"
             text
-            @click="handleExecuteClick"
             data-cy="execute-button"
             :disabled="!disableExecutButton"
+            @click="handleExecuteClick"
           >
             {{ $t(sharedMessages.execute) }}
           </v-btn>
@@ -85,10 +85,7 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
-import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
-
-const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   bulkEditWithCsv: 'CSVファイルでの一括編集',
