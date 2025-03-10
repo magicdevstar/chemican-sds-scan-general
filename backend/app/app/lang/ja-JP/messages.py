@@ -21,7 +21,7 @@ locale = {
   'sds_risk_assess_date_type': "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",  
   'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",  
   'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",  
-  'sds_department_edit_user': "入力された部署は存在しません。"
+  'sds_department_edit_user': "入力された部署は存在しません。",
   'username_already_exists': "このユーザー名のユーザーはすでにシステムに存在しています。",
   'phone_already_used': "こちらの電話番号は既に別のアカウントに紐づけられています。別の番号をご利用いただくか、既存のアカウントにログインしてください。",
   'user_invitation_message': "[ケミカン]{}様からケミカンに招待されています",
