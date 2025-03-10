@@ -88,8 +88,6 @@ def update_user_language(
             "language_code": current_user.language_code,
             "allowed_values": ['ja-JP', 'en-US'],
         }
-    except ValueError as e:
-        return JSONResponse(status_code=400, content={"detail": str(e)})
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
