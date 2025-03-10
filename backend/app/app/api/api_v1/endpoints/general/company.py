@@ -64,6 +64,7 @@ cloud_logger = CloudLogger()
 
 router.include_router(users.router, prefix="/{company_id}/users", tags=["company_users"])
 router.include_router(tags.router, prefix="/{company_id}/tags", tags=["company_tags"])
+router.include_router(tags.router, prefix="/{company_id}/periodic_export", tags=["company_periodic_export"])
 
 
 class ExportOperation(TypedDict):
@@ -2320,6 +2321,160 @@ def request_create_simple_api(
     return res
 
 
+def export_sds(
+    background_tasks: BackgroundTasks,
+    db: Session,
+    company_id: str,
+    company_name: str,
+    company_plan: str,
+    export_user: User,
+    sds_uuid_list: list[str],
+    export_type: str,
+    export_file_format: str,
+    export_format: Optional[str],
+    character_code: Optional[str],
+) -> JSONResponse:
+    """SDSエクスポート処理を呼び出す
+
+    Args:
+        company_id (str): 企業のUUID
+        company_name (str): 企業名
+        company_plan (str): 企業の契約プラン
+        sds_uuid_list (List[str]): エクスポート対象SDSのUUID一覧
+        export_format (Optional[str]): エクスポート種別
+        custom_format_key (Optional[str]): カスタムエクスポートの判定キー
+        character_code (Optional[str]): エクスポート文字コード
+    """
+    if export_type == "normal":
+        # Excelエクスポート
+        if export_file_format == "Excel":
+            background_tasks.add_task(
+                request_sds_export_api,
+                f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{export_user.uuid}/export",
+                sds_uuid_list,
+                export_user.uuid,
+                company_id,
+            )
+        # 通常CSVエクスポート
+        elif export_file_format == "標準CSV":
+            if export_format is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Export format is required for normal csv export",
+                )
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for normal csv export",
+                )
+            background_tasks.add_task(
+                request_create_simple_api,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/normal/csv",
+                export_user.first_name,
+                export_user.last_name,
+                export_user.email,
+                company_id,
+                company_name,
+                company_plan,
+                sds_uuid_list,
+                export_format,
+                None,
+                character_code,
+            )
+        # 標準CREATE SIMPLEエクスポート
+        elif export_file_format == "標準CREATE SIMPLE 製品DB CSV":
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for normal create simple export",
+                )
+            background_tasks.add_task(
+                request_create_simple_api,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/normal/create-simple",
+                export_user.first_name,
+                export_user.last_name,
+                export_user.email,
+                company_id,
+                company_name,
+                company_plan,
+                sds_uuid_list,
+                None,
+                None,
+                character_code,
+            )
+        else:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.export_format_required'),
+            )
+    elif export_type == "custom":
+        export_query = crud.company_custom_export_format.get_by_export_format(
+            db=db,
+            company_id=company_id,
+            export_format=export_format,
+        )
+
+        # カスタムCSVエクスポート
+        if export_file_format == "カスタムCSV":
+            if export_format is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Export format is required for custom csv export",
+                )
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for custom csv export",
+                )
+            background_tasks.add_task(
+                request_create_simple_api,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/custom/csv",
+                export_user.first_name,
+                export_user.last_name,
+                export_user.email,
+                company_id,
+                company_name,
+                company_plan,
+                sds_uuid_list,
+                export_format,
+                export_query.custom_format_key,
+                character_code,
+            )
+        # カスタムCREATE SIMPLEエクスポート
+        elif export_file_format == "カスタムCREATE SIMPLE":
+            if character_code is None:
+                return JSONResponse(
+                    status_code=400,
+                    content="Character code is required for custom create simple export",
+                )
+            background_tasks.add_task(
+                request_create_simple_api,
+                f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/custom/create-simple",
+                export_user.first_name,
+                export_user.last_name,
+                export_user.email,
+                company_id,
+                company_name,
+                company_plan,
+                sds_uuid_list,
+                export_format,
+                export_query.custom_format_key,
+                character_code,
+            )
+        else:
+            return JSONResponse(
+                status_code=400,
+                content=Translator.t('messages.export_format_required'),
+            )
+    else:
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t('messages.invalid_export_type'),
+        )
+
+    return JSONResponse(status_code=200, content="Success")
+
+
 @router.get("/{company_id}/sdses/export")
 async def get_sds_export(
     *,
@@ -2443,7 +2598,7 @@ async def get_sds_export(
                 is_order_by_desc=True,
                 limit=None,
             )
-        # 分析完了,編集中,完了のみエクスポート可
+        # 分析完了のみエクスポート可
         denied_sds_list = []
         for sds in sdses:
             if sds.status_id not in {
@@ -2469,134 +2624,19 @@ async def get_sds_export(
                 content=Translator.t('messages.bad_request'),
             )
 
-        if export_type == "normal":
-            # Excelエクスポート
-            if file_format == "Excel":
-                background_tasks.add_task(
-                    request_sds_export_api,
-                    f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
-                    to_export_sds_uuid_list,
-                    current_user.uuid,
-                    company_id,
-                )
-            # 通常CSVエクスポート
-            elif file_format == "標準CSV":
-                if export_format is None:
-                    return JSONResponse(
-                        status_code=400,
-                        content="Export format is required for normal csv export",
-                    )
-                if character_code is None:
-                    return JSONResponse(
-                        status_code=400,
-                        content="Character code is required for normal csv export",
-                    )
-                background_tasks.add_task(
-                    request_create_simple_api,
-                    f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/normal/csv",
-                    current_user.first_name,
-                    current_user.last_name,
-                    current_user.email,
-                    company_id,
-                    company.name,
-                    PlanId(company.plan_id).to_string(),
-                    to_export_sds_uuid_list,
-                    export_format,
-                    None,
-                    character_code,
-                )
-            # 標準CREATE SIMPLEエクスポート
-            elif file_format == "標準CREATE SIMPLE 製品DB CSV":
-                if character_code is None:
-                    return JSONResponse(
-                        status_code=400,
-                        content="Character code is required for normal create simple export",
-                    )
-                background_tasks.add_task(
-                    request_create_simple_api,
-                    f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/normal/create-simple",
-                    current_user.first_name,
-                    current_user.last_name,
-                    current_user.email,
-                    company_id,
-                    company.name,
-                    PlanId(company.plan_id).to_string(),
-                    to_export_sds_uuid_list,
-                    None,
-                    None,
-                    character_code,
-                )
-            else:
-                return JSONResponse(
-                    status_code=400,
-                    content=Translator.t('messages.export_format_required'),
-                )
-        elif export_type == "custom":
-            export_query = crud.company_custom_export_format.get_by_export_format(
-                db=db,
-                company_id=company_id,
-                export_format=export_format,
-            )
-
-            # カスタムCSVエクスポート
-            if file_format == "カスタムCSV":
-                if export_format is None:
-                    return JSONResponse(
-                        status_code=400,
-                        content="Export format is required for custom csv export",
-                    )
-                if character_code is None:
-                    return JSONResponse(
-                        status_code=400,
-                        content="Character code is required for custom csv export",
-                    )
-                background_tasks.add_task(
-                    request_create_simple_api,
-                    f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/custom/csv",
-                    current_user.first_name,
-                    current_user.last_name,
-                    current_user.email,
-                    company_id,
-                    company.name,
-                    PlanId(company.plan_id).to_string(),
-                    to_export_sds_uuid_list,
-                    export_format,
-                    export_query.custom_format_key,
-                    character_code,
-                )
-            # カスタムCREATE SIMPLEエクスポート
-            elif file_format == "カスタムCREATE SIMPLE":
-                if character_code is None:
-                    return JSONResponse(
-                        status_code=400,
-                        content="Character code is required for custom create simple export",
-                    )
-                background_tasks.add_task(
-                    request_create_simple_api,
-                    f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/custom/create-simple",
-                    current_user.first_name,
-                    current_user.last_name,
-                    current_user.email,
-                    company_id,
-                    company.name,
-                    PlanId(company.plan_id).to_string(),
-                    to_export_sds_uuid_list,
-                    export_format,
-                    export_query.custom_format_key,
-                    character_code,
-                )
-            else:
-                return JSONResponse(
-                    status_code=400,
-                    content=Translator.t('invalid_export_type'),
-                )
-        else:
-            return JSONResponse(
-                status_code=400,
-                content=Translator.t('messages.invalid_export_type'),
-            )
-
-        return JSONResponse(status_code=200, content="Success")
+        return export_sds(
+            background_tasks,
+            db,
+            company_id,
+            company.name,
+            PlanId(company.plan_id).to_string(),
+            current_user,
+            to_export_sds_uuid_list,
+            export_type,
+            file_format,
+            export_format,
+            character_code,
+        )
 
     except Exception as e:
         db.rollback()
@@ -2972,7 +3012,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
     response = initialize_preview_response(len(parsed_data))
-    
+
     for item in parsed_data:
         if 'sdsID' not in item:
             response['status_code'] = 422
@@ -3091,7 +3131,7 @@ def handle_validation_errors(response: dict, error: Exception):
         ValueError: lambda e: 'msg',
         PermissionError: lambda _: 'msg'
     }.get(type(error), lambda _: '')(error)
-    
+
     if error_type:
         response['error'][error_type] = str(error)
         response['status_code'] = 422
@@ -3120,7 +3160,7 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
                 db.rollback()
                 # cloud_logger.error(f"Failed to update SDS: {sds.uuid}. Error: {str(e)}")
                 failed_num += 1
-        
+
         # cloud_logger.info(f"Batch update completed. Success: {success_num}, Failed: {failed_num}")
         send_notification_email(current_user, success_num, failed_num)
     except Exception as e:

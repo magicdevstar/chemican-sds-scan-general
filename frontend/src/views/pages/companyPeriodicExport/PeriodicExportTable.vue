@@ -33,24 +33,24 @@
           >
             <td class="first-two-cols">{{ exportSetting.name }}</td>
             <td class="first-two-cols">{{ exportSetting.description }}</td>
-            <td class="first-two-cols">{{ exportSetting.exportType }}</td>
-            <td class="first-two-cols">{{ exportSetting.exportFileFormat }}</td>
-            <td class="first-two-cols">{{ exportSetting.exportFormat }}</td>
+            <td class="first-two-cols">{{ exportSetting.export_type }}</td>
+            <td class="first-two-cols">{{ exportSetting.export_file_format }}</td>
+            <td class="first-two-cols">{{ exportSetting.export_format }}</td>
             <td class="first-two-cols">
-              {{ exportSetting.exportCharacterCode }}
+              {{ exportSetting.export_character_code }}
             </td>
-            <td class="first-two-cols">{{ exportSetting.createdBy }}</td>
+            <td class="first-two-cols">{{ exportSetting.created_by }}</td>
             <td class="first-two-cols">
-              {{ formatToDate(exportSetting.createdAt) }}
-            </td>
-            <td class="first-two-cols">
-              {{ formatToDate(exportSetting.exportDate) }}
+              {{ formatToDate(exportSetting.created_at) }}
             </td>
             <td class="first-two-cols">
-              {{ formatToDate(exportSetting.lastExecutionDate) }}
+              {{ formatToDate(exportSetting.export_date) }}
             </td>
             <td class="first-two-cols">
-              {{ formatToDate(exportSetting.nextScheduleDate) }}
+              {{ formatToDate(exportSetting.last_execute_at) }}
+            </td>
+            <td class="first-two-cols">
+              {{ formatToDate(exportSetting.next_execute_at) }}
             </td>
             <div class="hover-buttons-overlay">
               <div class="row-buttons">
@@ -134,12 +134,10 @@
 <script setup lang="ts">
 import { PropType, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
-import { store } from '@/store/index';
 import { formatToDate } from '@/utils/datetime';
-import { usePermissionComposable } from '@/composables/usePermission';
 import {
-  CompanyPeriodicExportSettingDetail,
-  CompanyPeriodicExportSettingSummary,
+  GetCompanyPeriodicExportSetting,
+  GetCompanyPeriodicExportSettingDetail,
 } from '@/interfaces/api/general/company';
 import sharedMessages from '@/lib/shared-messages';
 import messages from './messages';
@@ -151,7 +149,7 @@ const m = defineMessages({
 
 defineProps({
   exportSettings: {
-    type: Array as PropType<CompanyPeriodicExportSettingSummary[]>,
+    type: Array as PropType<GetCompanyPeriodicExportSetting[]>,
     required: true,
     default: () => [],
   },
@@ -159,29 +157,27 @@ defineProps({
 const emits = defineEmits<{
   (
     e: 'updateExportSetting',
-    exportSetting: CompanyPeriodicExportSettingDetail
+    exportSetting: GetCompanyPeriodicExportSettingDetail
   ): void;
   (e: 'deleleExportSetting', id: number): void;
 }>();
 
-const target = ref<CompanyPeriodicExportSettingSummary | null>(null);
+const target = ref<GetCompanyPeriodicExportSetting | null>(null);
 const highlightRow = ref(0);
 const isOpenUpdateModal = ref(false);
 const isOpenDeleteModal = ref(false);
 
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-
 // TODO: formに変える
-const updateExportSetting = (e: CompanyPeriodicExportSettingDetail) => {
-  emits('updateExportSetting', e);
-};
+// const updateExportSetting = (e: GetCompanyPeriodicExportSettingDetail) => {
+//   emits('updateExportSetting', e);
+// };
 
 const deleleExportSetting = async (e: number) => {
   emits('deleleExportSetting', e);
 };
 
 const showUpdateModal = (
-  exportSetting: CompanyPeriodicExportSettingSummary
+  exportSetting: GetCompanyPeriodicExportSetting
 ) => {
   isOpenUpdateModal.value = true;
   target.value = { ...exportSetting }; // TODO: そもそもこの値自体を変更するコードが良くないので、そのまま入れれるように実装する
@@ -192,7 +188,7 @@ const closeUpdateModal = () => {
 };
 
 const showDeleteDialog = (
-  exportSetting: CompanyPeriodicExportSettingSummary
+  exportSetting: GetCompanyPeriodicExportSetting
 ) => {
   isOpenDeleteModal.value = true;
   target.value = { ...exportSetting }; // TODO

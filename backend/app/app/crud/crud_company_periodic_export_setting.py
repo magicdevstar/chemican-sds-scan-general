@@ -1,0 +1,71 @@
+from sqlalchemy import and_
+from app.crud.base import CRUDBase
+from sqlalchemy.orm import Session
+from typing import List, Optional
+from app.models.company_periodic_export_setting import CompanyPeriodicExportSetting
+from app.schemas.company_periodic_export_setting import (
+    CompanyPeriodicExportSettingBase,
+    CompanyPeriodicExportSettingCreate,
+)
+from datetime import datetime
+
+from models.company import Company
+from models.user import User
+
+
+class CRUDCompanyPeriodicExportSetting(
+    CRUDBase[
+        CompanyPeriodicExportSetting,
+        CompanyPeriodicExportSettingBase,
+        CompanyPeriodicExportSettingCreate,
+    ]
+):
+    def get_by_company_id(
+        self, db: Session, *, company_id: str
+    ) -> Optional[CompanyPeriodicExportSetting]:
+        return (
+            db.query(CompanyPeriodicExportSetting)
+            .outerjoin(
+                User,
+                User.uuid == CompanyPeriodicExportSetting.user_id,
+            )
+            .filter(
+                CompanyPeriodicExportSetting.company_id == company_id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .order_by(CompanyPeriodicExportSetting.created_at.asc())
+            .all()
+        )
+
+    def find_schedules(
+        self, db: Session, *, next_execute_at: datetime
+    ) -> List[CompanyPeriodicExportSetting]:
+        return (
+            db.query(CompanyPeriodicExportSetting)
+            .outerjoin(
+                Company,
+                and_(
+                    Company.uuid == CompanyPeriodicExportSetting.company_id,
+                    Company.deleted_at.is_(None),
+                ),
+            )
+            .outerjoin(
+                User,
+                and_(
+                    User.uuid == CompanyPeriodicExportSetting.user_id,
+                    User.deleted_at.is_(None),
+                ),
+            )
+            .filter(
+                CompanyPeriodicExportSetting.next_execute_at.isnot(None),
+                CompanyPeriodicExportSetting.next_execute_at <= next_execute_at,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .order_by(CompanyPeriodicExportSetting.created_at.asc())
+            .all()
+        )
+
+
+company_periodic_export_setting = CRUDCompanyPeriodicExportSetting(
+    CompanyPeriodicExportSetting
+)

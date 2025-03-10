@@ -681,30 +681,60 @@ export interface SdsFiltersAndIncludes
     SdsAttributeIncludes {}
 
 // PeriodicExport
-export interface CompanyPeriodicExportSettingSummary {
+export interface GetCompanyPeriodicExportSetting {
   id: number;
   name: string;
-  description: string;
-  exportType: string;
-  exportFileFormat: string;
-  exportFormat: string;
-  exportCharacterCode: string;
-  exportDate: string;
-  lastExecutionDate: string;
-  nextScheduleDate: string;
-  createdBy: string;
-  createdAt: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_date: string;
+  last_execute_at: string | null;
+  next_execute_at: string | null;
+  created_by: string;
+  created_at: string;
   enabled: boolean;
 }
-export interface CompanyPeriodicExportSettingDetail
-  extends CompanyPeriodicExportSettingSummary {
-  cc_users: any[];  // TODO
+export interface GetCompanyPeriodicExportSettingDetail {
+  id: number;
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  // TODO 必要な情報を足す
+  created_by: string;
+  cc_users: string[] | undefined;
 }
 export interface GetCompanyPeriodicExportSettingsResponse {
-  exportSettings: CompanyPeriodicExportSettingSummary[];
+  exportSettings: GetCompanyPeriodicExportSetting[];
 }
-export interface CreateCompanyPeriodicExportSettingRequest {}
-export interface UpdateCompanyPeriodicExportSettingRequest {}
-export interface DeleteCompanyPeriodicExportSettingRequest {
-  //TODO: server側で企業IDもみる
+export interface CreateCompanyPeriodicExportSettingRequest {
+  user_id: string;
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  export_time: string;
+  cc_user_ids: string | undefined;
+}
+export interface UpdateCompanyPeriodicExportSettingRequest {
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  export_time: string;
+  cc_user_ids: string | undefined;
 }

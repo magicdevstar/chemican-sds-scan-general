@@ -34,7 +34,7 @@
             />
             <v-text-field
               v-model="description"
-              :rules="[required, limit100]"
+              :rules="[limit100]"
               :label="$t(sharedMessages.description)"
               name="description"
               type="text"
@@ -217,7 +217,7 @@
               v-show="exportFrequency === 'monthly'"
               label="日付"
               name="dayPattern"
-              :value="exportDayPattern"
+              :value="exportDatePattern"
               :options="DAY_PETTERN"
               @change="handleChangeDayPattern"
             />
@@ -331,6 +331,7 @@ export type ExportSettingForm = {
   exportDatePattern?: ExportDatePattern; // 日付
   exportDayOfWeek?: ExportDayOfWeek; // 曜日
   exportTime: string; // 0:00~23:00
+  recipientCc?: string[];
 };
 
 const FREQUENCY = [
@@ -380,6 +381,8 @@ const props = defineProps<{
 }>();
 
 const emits = defineEmits<{
+  (e: 'create', form: ExportSettingForm): void;
+  (e: 'update', form: ExportSettingForm): void;
   (e: 'onClose'): void;
 }>();
 
@@ -389,9 +392,9 @@ const exportType = ref<ExportSdsesType>('normal');
 const exportFileFormat = ref();
 const exportFormat = ref();
 const exportCharacterCode = ref('shift-jis');
-const exportFrequency = ref('daily');
+const exportFrequency = ref<ExportFrequency>('daily');
 const exportDayOfWeek = ref<ExportDayOfWeek>();
-const exportDayPattern = ref<ExportDatePattern>();
+const exportDatePattern = ref<ExportDatePattern>();
 const exportTime = ref('0:00');
 const recipientCc = ref([]);
 
@@ -410,7 +413,7 @@ const resetForm = () => {
   exportCharacterCode.value = 'shift-jis';
   exportFrequency.value = 'daily';
   exportDayOfWeek.value = undefined;
-  exportDayPattern.value = undefined;
+  exportDatePattern.value = undefined;
   exportTime.value = '0:00';
   selectableCharacterCode.value = false;
 };
@@ -456,21 +459,21 @@ const handleChangeFrequency = (value: string) => {
   switch (value) {
     case 'daily':
       exportDayOfWeek.value = undefined;
-      exportDayPattern.value = undefined;
+      exportDatePattern.value = undefined;
       break;
     case 'weekly':
       exportDayOfWeek.value = 'sunday';
-      exportDayPattern.value = undefined;
+      exportDatePattern.value = undefined;
       break;
     case 'monthly':
       exportDayOfWeek.value = undefined;
-      exportDayPattern.value = '1';
+      exportDatePattern.value = '1';
       break;
     default:
       break;
   }
 
-  exportFrequency.value = value;
+  exportFrequency.value = value as ExportFrequency;
 };
 
 const handleChangeDayOfWeek = (value: string) => {
@@ -478,7 +481,7 @@ const handleChangeDayOfWeek = (value: string) => {
 };
 
 const handleChangeDayPattern = (value: string) => {
-  exportDayPattern.value = value as ExportDatePattern;
+  exportDatePattern.value = value as ExportDatePattern;
 };
 
 const handleCloseDialog = () => {
@@ -531,20 +534,38 @@ const handleSubmit = async () => {
   isSubmitting.value = true;
   try {
     // TODO: 登録・更新処理の呼び出し
-    // let params = { ...convertFilterParamsToRequest(props.currentFilterParams) };
-    // params.keyword_list = props.keywordList;
-    // const response = await exportSdses(
-    //   props.selectedSdses,
-    //   params,
-    //   props.isSelectedWholeSdses
-    // );
-    // if (response?.data) {
-    //   commitAddNotification(store, {
-    //     messageKey: m.exportSuccess,
-    //     color: 'success',
-    //   });
-    //   emits('successSubmitExportAction');
-    // }
+    if (props.exportSettingId) {
+      // 更新
+      const form: ExportSettingForm = {
+        id: props.exportSettingId,
+        name: name.value,
+        description: description.value,
+        exportType: exportType.value,
+        exportFileFormat: exportFileFormat.value,
+        exportFormat: exportFormat.value,
+        exportCharacterCode: exportCharacterCode.value,
+        exportFrequency: exportFrequency.value,
+        exportDatePattern: exportDatePattern.value,
+        exportTime: exportTime.value,
+        recipientCc: recipientCc.value,
+      };
+      emits('update', form);
+    } else {
+      // 登録
+      const form: ExportSettingForm = {
+        name: name.value,
+        description: description.value,
+        exportType: exportType.value,
+        exportFileFormat: exportFileFormat.value,
+        exportFormat: exportFormat.value,
+        exportCharacterCode: exportCharacterCode.value,
+        exportFrequency: exportFrequency.value,
+        exportDatePattern: exportDatePattern.value,
+        exportTime: exportTime.value,
+        recipientCc: recipientCc.value,
+      };
+      emits('create', form);
+    }
   } catch (e) {
     console.error(e);
     return;

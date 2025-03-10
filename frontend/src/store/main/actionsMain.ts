@@ -14,6 +14,8 @@ import {
   DownloadCompanySdsesPDFRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   CreateAttachmentRequestUnit,
+  CreateCompanyPeriodicExportSettingRequest,
+  UpdateCompanyPeriodicExportSettingRequest,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -914,6 +916,107 @@ export const actionsMain = {
     }
   },
 
+  async actionGetCompanyPeriodicExportSettings(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }) {
+    try {
+      const response = await generalApi.getCompanyPeriodicExportSettings(
+        context.state.token,
+        payload.companyId
+      );
+
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
+  async actionGetCompanyPeriodicExportSettingDetail(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      settingId: number;
+    }) {
+    try {
+      const response = await generalApi.getCompanyPeriodicExportSettingDetail(
+        context.state.token,
+        payload.companyId,
+        payload.settingId,
+      );
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
+  async actionCreateCompanyPeriodicExportSetting(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      body: CreateCompanyPeriodicExportSettingRequest;
+    }) {
+    try {
+      const response = await generalApi.createCompanyPeriodicExportSetting(
+        context.state.token,
+        payload.companyId,
+        payload.body,
+      );
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
+  async actionUpdateCompanyPeriodicExportSetting(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      settingId: number;
+      body: UpdateCompanyPeriodicExportSettingRequest;
+    }) {
+    try {
+      const response = await generalApi.updateCompanyPeriodicExportSetting(
+        context.state.token,
+        payload.companyId,
+        payload.settingId,
+        payload.body,
+      );
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
+  async actionDeleteCompanyPeriodicExportSetting(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      settingId: number;
+    }) {
+    try {
+      const response = await generalApi.deleteCompanyPeriodicExportSetting(
+        context.state.token,
+        payload.companyId,
+        payload.settingId,
+      );
+      return response;
+    } catch (error) {
+      // TODO
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
   async actionGetCompanySds(
     context: MainContext,
     payload: {
@@ -1783,6 +1886,21 @@ export const dispatchCreateCompanyWhitelistIp = dispatch(
 );
 export const dispatchDeleteCompanyWhitelistIp = dispatch(
   actionsMain.actionDeleteCompanyWhitelistIp
+);
+export const dispatchGetCompanyPeriodicExportSettings = dispatch(
+  actionsMain.actionGetCompanyPeriodicExportSettings
+);
+export const dispatchGetCompanyPeriodicExportSettingDetail = dispatch(
+  actionsMain.actionGetCompanyPeriodicExportSettingDetail
+);
+export const dispatchCreateCompanyPeriodicExportSetting = dispatch(
+  actionsMain.actionCreateCompanyPeriodicExportSetting
+);
+export const dispatchUpdateCompanyPeriodicExportSetting = dispatch(
+  actionsMain.actionUpdateCompanyPeriodicExportSetting
+);
+export const dispatchDeleteCompanyPeriodicExportSetting = dispatch(
+  actionsMain.actionDeleteCompanyPeriodicExportSetting
 );
 export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl
