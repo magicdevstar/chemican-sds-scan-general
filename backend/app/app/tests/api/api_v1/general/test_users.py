@@ -76,10 +76,10 @@ def test_get_user_language(client: TestClient, normal_user_token_headers: dict) 
     assert r.status_code == 200
     assert "language_code" in response
     assert "allowed_values" in response
-    assert response["allowed_values"] == ["en", "ja"]
+    assert response["allowed_values"] == ['ja-JP', 'en-US']
 
 
-@pytest.mark.parametrize("language_code", ["en", "ja"])
+@pytest.mark.parametrize("language_code", ['ja-JP', 'en-US'])
 def test_update_user_language(
     client: TestClient, normal_user_token_headers: dict, language_code: str
 ) -> None:
@@ -93,7 +93,7 @@ def test_update_user_language(
     response = r.json()
     assert r.status_code == 200
     assert response["language_code"] == language_code
-    assert response["allowed_values"] == ["en", "ja"]
+    assert response["allowed_values"] == ['ja-JP', 'en-US']
 
     # Verify the change persisted
     r = client.get(

@@ -204,12 +204,12 @@ def test_create_user_with_language_code(
         is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
-        language_code="ja",
+        language_code="ja-JP",
     )
     user = crud.user.create(db, obj_in=user_in)
     db.commit()
     assert user.email == email
-    assert user.language_code == "ja"
+    assert user.language_code == "ja-JP"
 
 
 def test_update_user_language_code(
@@ -226,13 +226,13 @@ def test_update_user_language_code(
     assert user is not None
 
     # Test updating language
-    user_update = UserLanguageUpdate(language_code="en")
+    user_update = UserLanguageUpdate(language_code="en-US")
     updated_user = crud.user.update(db, db_obj=user, obj_in=user_update)
     db.commit()
 
-    assert updated_user.language_code == "en"
+    assert updated_user.language_code == "en-US"
 
     # Test language is preserved in get operations
     retrieved_user = crud.user.get(db, uuid=user.uuid)
-    assert retrieved_user
-    assert retrieved_user.language_code == "en"
+    assert retrieved_user is not None
+    assert retrieved_user.language_code == "en-US"

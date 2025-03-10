@@ -58,7 +58,7 @@ def is_valid_email(email):
 def is_valid_language_code(value):
     if value is None:
         return value
-    allowed_values = ["en", "ja"]
+    allowed_values = ['ja-JP', 'en-US']
     if value not in allowed_values:
         raise ValueError(f"Invalid language_code. Allowed values: {allowed_values}")
     return value
