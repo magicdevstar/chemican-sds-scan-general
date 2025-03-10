@@ -869,7 +869,7 @@ export default defineComponent({
     };
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
-      
+
       try {
         const response = await downloadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,
