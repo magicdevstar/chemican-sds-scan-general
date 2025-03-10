@@ -53,7 +53,11 @@
           <!-- その他の言語で表示 -->
 
           <template v-else>
-            <a href="https://chemican.com/contact" target="_blank">
+            <a
+              href="https://chemican.com/contact"
+              target="_blank"
+              class="button"
+            >
               {{ $t(sharedMessages.contactUs) }}
             </a>
           </template>
