@@ -93,6 +93,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             position=obj_in.position,
             phone=obj_in.phone,
             is_active=obj_in.is_active,
+            language_code=obj_in.language_code,
         )
         db.add(db_obj)
         db.flush()
@@ -146,6 +147,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             position=obj_in.position,
             phone=obj_in.phone,
             is_active=obj_in.is_active,
+            language_code=obj_in.language_code,
         ) for obj_in in list_obj_in]
         db.add_all(users)
         db.flush()

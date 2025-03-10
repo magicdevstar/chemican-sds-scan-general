@@ -14,7 +14,6 @@ from app.constant.regex import (PHONE_NUMBER_PATTERN, PHONE_NUMBER_PATTERN_REQUI
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
-
 from app.utils.translator import Translator
 
 router = APIRouter()
@@ -54,6 +53,51 @@ class UpdateUserMeBody(BaseModel):
     def phone_validator(cls, value):
         value = escape_html(value)
         return value
+
+
+@router.get("/me/language", response_model=dict)
+def get_user_language(
+    current_user: models.User = Depends(deps.get_current_active_user),
+) -> Any:
+    """Get current user's language preference."""
+    try:
+        return {
+            "language_code": current_user.language_code,
+            "allowed_values": ["en", "ja"],
+        }
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t("messages.bad_request"),
+        )
+
+
+@router.put("/me/language")
+def update_user_language(
+    *,
+    db: Session = Depends(deps.get_db),
+    current_user: models.User = Depends(deps.get_current_active_user),
+    body: schemas.user.UserLanguageUpdate,
+) -> Any:
+    """Update user's language preference."""
+    try:
+        current_user.language_code = body.language_code
+        db.commit()
+        return {
+            "language_code": current_user.language_code,
+            "allowed_values": ["en", "ja"],
+        }
+    except ValueError as e:
+        return JSONResponse(status_code=400, content={"detail": str(e)})
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content=Translator.t("messages.bad_request"),
+        )
+
 
 
 @router.put("/me", response_model=schemas.user.UserResponse)
