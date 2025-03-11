@@ -53,6 +53,7 @@ from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
 from app.utils.translator import Translator
+from app.utils.convert_character import normalize_for_comparison
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -2979,6 +2980,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
 
     # Update Tag
+
     for m_tag in tag_names:
         if m_tag:
             tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
@@ -3058,8 +3060,8 @@ def collect_changes(response: dict, sds: Sds, item: dict):
             if parsed_item != current_value:
                 response[key] += 1
         else:
-            normalized_item = unicodedata.normalize('NFC', item[field]) if item[field] else ""
-            normalized_current = unicodedata.normalize('NFC', current_value) if current_value else ""
+            normalized_item = normalize_for_comparison(item[field])
+            normalized_current = normalize_for_comparison(current_value)
             if normalized_item != normalized_current:
                 response[key] += 1
 
