@@ -3024,8 +3024,7 @@ def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str,
             return JSONResponse(status_code=422, content=response)
 
         try:
-            validate_update(db, sds, item, company_id, user_permissions, current_user)
-            collect_changes(response, sds, item)
+            validate_update(db, sds, item, response, company_id, user_permissions, current_user)
         except (ValueError, PermissionError) as e:
             handle_validation_errors(response, e)
 
@@ -3044,28 +3043,7 @@ def initialize_preview_response(total: int) -> dict:
         'error': {'msg': ''}
     }
 
-def collect_changes(response: dict, sds: Sds, item: dict):    
-    fields = [
-        ('PDFのファイル名', 'name_changed_number', sds.name),
-        ('リスクアセスメント実施日', 'risk_assess_date_changed_number', sds.assessed_at),
-        ('サプライヤーへの確認日', 'supplier_confirmation_date_changed_number', sds.supplier_confirmed_at),
-        ('担当部署', 'department_changed_number', ",".join(d.name for d in sds.departments)),
-        ('タグ', 'tag_changed_number', ",".join(t.name for t in sds.tags)),
-        ('製品コード', 'product_code_changed_number', ",".join(pc.product_code for pc in sds.product_codes)),
-    ]
-    
-    for field, key, current_value in fields:
-        if field in ['リスクアセスメント実施日', 'サプライヤーへの確認日']:
-            parsed_item = parse_date(item[field])
-            if parsed_item != current_value:
-                response[key] += 1
-        else:
-            normalized_item = normalize_for_comparison(item[field])
-            normalized_current = normalize_for_comparison(current_value)
-            if normalized_item != normalized_current:
-                response[key] += 1
-
-def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_permissions: list, current_user: User):
+def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_id: str, user_permissions: list, current_user: User):
     pdf_name = item['PDFのファイル名']
     risk_assess_date = item['リスクアセスメント実施日']
     supplier_confirmation_date = item['サプライヤーへの確認日']
@@ -3073,19 +3051,29 @@ def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_per
     tags = item['タグ'].split(',')
     departments = item['担当部署'].split(',')
 
+    stored_tags = [t.name for t in sds.tags] or ['']
+    stored_departments = [d.name for d in sds.departments] or ['']
+    stored_product_codes = [p.product_code for p in sds.product_codes] or ['']
+
     # pdf_name can't be null and file type only can pdf.
     if not pdf_name or pdf_name.strip() == "":
         raise ValueError(Translator.t('messages.sds_name_is_not_null'))
     if pdf_name.split(".")[-1].lower() != 'pdf':
         raise ValueError(Translator.t('messages.sds_file_is_not_pdf'))
+    if pdf_name != sds.name:
+        response['name_changed_number'] += 1
 
     # risk_assess_date type only can YYYY-MM-DD.
     if risk_assess_date and not re.match(r'^\d{4}-\d{2}-\d{2}$', risk_assess_date):
         raise ValueError(Translator.t('messages.sds_risk_assess_date_type'))
+    if parse_date(risk_assess_date) != sds.assessed_at:
+        response['risk_assess_date_changed_number'] += 1
     
     # supplier_confirmation_date type only can YYYY-MM-DD.
     if supplier_confirmation_date and not re.match(r'^\d{4}-\d{2}-\d{2}$', supplier_confirmation_date):
         raise ValueError(Translator.t('messages.sds_supplier_confirmation_date_type'))
+    if parse_date(supplier_confirmation_date) != sds.supplier_confirmed_at:
+        response['supplier_confirmation_date_changed_number'] += 1
 
     # validate departments.
     for department in departments:
@@ -3095,6 +3083,12 @@ def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_per
             stored_department = crud.department.get_by_name(db=db, name=department, company_id=company_id)
             if not stored_department:
                 raise ValueError(f"{Translator.t('messages.sds_department_edit_user')} {department}")
+
+    # increase the different department count
+    posted_departments_set = set(departments)
+    stored_departments_set = set(stored_departments)
+    if posted_departments_set != stored_departments_set:
+        response['department_changed_number'] += 1
     
     # validate tags.
     for tag in tags:
@@ -3104,6 +3098,18 @@ def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_per
             stored_tag = crud.tag.get_by_name(db=db, name=tag, company_id=company_id)
             if not stored_tag:
                 raise ValueError(f"{Translator.t('messages.tag_name_invalid')} {tag}")
+
+    # increase the different tag count
+    posted_tags_set = set(tags)
+    stored_tags_set = set(stored_tags)
+    if posted_tags_set != stored_tags_set:
+            response['tag_changed_number'] += 1
+
+    # validate prodcode.
+    posted_product_code_set = set(product_codes)
+    stored_product_code_set = set(stored_product_codes)
+    if posted_product_code_set != stored_product_code_set:
+        response['product_code_changed_number'] += 1
 
 def handle_validation_errors(response: dict, error: Exception):
     error_type = {

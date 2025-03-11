@@ -23,22 +23,32 @@
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
             >
-              <input
-                ref="fileInputRef"
-                type="file"
-                style="display: none"
-                accept=".csv"
-                data-cy="file-input"
-                @change="handleFileUpload"
-              />
-              <div class="text-center my-10">
-                <v-btn
-                  outlined
-                  data-cy="add-file-button"
-                  style="background-color: rgb(238, 238, 238)"
-                >
-                  {{ $t(m.uploadCsvFile) }}
-                </v-btn>
+              <div v-if="!isLoadingUpdate">
+                <input
+                  ref="fileInputRef"
+                  type="file"
+                  style="display: none"
+                  accept=".csv"
+                  data-cy="file-input"
+                  @change="handleFileUpload"
+                />
+                <div class="text-center my-10">
+                  <v-btn
+                    outlined
+                    data-cy="add-file-button"
+                    style="background-color: rgb(238, 238, 238)"
+                  >
+                    {{ $t(m.uploadCsvFile) }}
+                  </v-btn>
+                </div>
+              </div>
+              <div v-else class="text-center my-10">
+                <v-progress-circular
+                  indeterminate
+                  color="primary"
+                  data-cy="loading-spinner"
+                ></v-progress-circular>
+                <p>{{ $t(m.uploadLoading) }}</p>
               </div>
             </v-card>
             <v-card-text>
@@ -89,11 +99,13 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   uploadCsvFile: 'ファイルを追加',
+  uploadLoading: 'CSV ファイルのアップロード中はしばらくお待ちください...',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 
 const props = defineProps<{
   value: boolean;
+  isLoadingUpdate: boolean;
 }>();
 
 const emit = defineEmits<{
