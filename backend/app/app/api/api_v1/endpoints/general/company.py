@@ -9,6 +9,7 @@ import json
 import uuid as uuid_lib
 import re
 import pandas
+import unicodedata
 
 import requests
 from app import crud, schemas
@@ -3056,8 +3057,11 @@ def collect_changes(response: dict, sds: Sds, item: dict):
             parsed_item = parse_date(item[field])
             if parsed_item != current_value:
                 response[key] += 1
-        elif item[field] != current_value:
-            response[key] += 1
+        else:
+            normalized_item = unicodedata.normalize('NFC', item[field]) if item[field] else ""
+            normalized_current = unicodedata.normalize('NFC', current_value) if current_value else ""
+            if normalized_item != normalized_current:
+                response[key] += 1
 
 def validate_update(db: Session, sds: Sds, item: dict, company_id: str, user_permissions: list, current_user: User):
     pdf_name = item['PDFのファイル名']
