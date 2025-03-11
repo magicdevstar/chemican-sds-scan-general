@@ -1,42 +1,41 @@
-export const availableLocales: string[] = ['ja-JP', 'en-US'];
+import { LanguageCode } from '@/interfaces/api/general/language';
+import { generalApi } from '@/lib/api/general';
+import { getLocalToken } from '@/utils';
 
-export const getPreferredLocale = (): string => {
-  // Get the array of preferred languages or fallback to an empty array
-  const userLocales: string[] = [
-    ...(navigator.languages || [navigator.language]),
-  ];
-
-  // If no language information is available, default to Japanese
-  if (!userLocales || userLocales.length === 0 || !userLocales[0]) {
-    return 'ja-JP';
-  }
-
-  // Check for an exact match or base language match
-  for (const locale of userLocales) {
-    // Exact match
-    if (availableLocales.includes(locale)) {
-      return locale;
-    }
-
-    // Base language match (e.g., "zh" matches "zh-CN")
-    const baseLanguage = locale.split('-')[0];
-    const baseLocale = availableLocales.find((available) =>
-      available.startsWith(baseLanguage)
-    );
-    if (baseLocale) {
-      return baseLocale;
+export const getPreferredLocale = async (): Promise<LanguageCode> => {
+  const token = getLocalToken();
+  
+  // Try to get saved preference from server first
+  if (token) {
+    try {
+      const response = await generalApi.getUserLanguage(token);
+      if (response?.data?.language_code) {
+        return response.data.language_code;
+      }
+    } catch (error) {
+      console.error('Failed to get language preference:', error);
     }
   }
 
-  // Additional fallback rules
-  const hasChinese = userLocales.some((locale) => locale.startsWith('zh'));
-  const hasEnglish = userLocales.some((locale) => locale.startsWith('en'));
+  // No server preference, determine from browser
+  const browserLocale = navigator.language || '';
+  const baseLanguage = browserLocale.split('-')[0].toLowerCase();
+  
+  // Apply language rules:
+  // - Chinese ('zh') defaults to Japanese
+  // - Japanese ('ja') defaults to Japanese
+  // - All others default to English
+  const selectedLocale: LanguageCode = 
+    ['zh', 'ja'].includes(baseLanguage) ? 'ja-JP' : 'en-US';
 
-  // Prioritize Japanese if Chinese is present and English is not
-  if (hasChinese && !hasEnglish) {
-    return 'ja-JP';
+  // Save browser preference to server
+  if (token) {
+    try {
+      await generalApi.updateUserLanguage(token, { language_code: selectedLocale });
+    } catch (error) {
+      console.error('Failed to save language preference:', error);
+    }
   }
 
-  // Default to English if Japanese is not preferred
-  return 'en-US';
+  return selectedLocale;
 };

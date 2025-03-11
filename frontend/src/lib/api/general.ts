@@ -60,6 +60,7 @@ import {
 import axios, { CancelTokenSource } from 'axios';
 import store from '@/store';
 import { readUserLocale } from '@/store/main/getters';
+import { UserLanguageUpdate, UserLanguageResponse } from '@/interfaces/api/general/language';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -746,4 +747,19 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  
+  async getUserLanguage(token: string) {
+    return axios.get<UserLanguageResponse>(
+      `${apiUrl}/api/v1/me/language`,
+      authHeaders(token)
+    );
+  },
+
+  async updateUserLanguage(token: string, data: UserLanguageUpdate) {
+    return axios.put<UserLanguageResponse>(
+      `${apiUrl}/api/v1/me/language`,
+      data,
+      authHeaders(token)
+    );
+  },  
 };
