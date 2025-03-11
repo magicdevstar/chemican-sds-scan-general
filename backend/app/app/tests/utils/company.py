@@ -11,6 +11,7 @@ from app import crud
 from app.constant.enum import CompanyFeatureId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.models import Company, CompanyActiveFeature, Department
+from app.models.sds_attachment import SdsAttachment
 from app.models.tag import Tag
 from app.models.sds_product_code import SdsProductCode
 from app.models.user import User
@@ -187,6 +188,7 @@ def create_sds_v2(
     departments: Optional[List[Department]] = [],
     tags: Optional[List[Tag]] = [],
     product_codes: Optional[List[SdsProductCode]] = [],
+    attachments: Optional[List[SdsAttachment]] = [],
     sds_id: Optional[str] = None,
     name: Optional[str] = None,
     replaced_name: Optional[str] = None,
@@ -247,6 +249,14 @@ def create_sds_v2(
                 company_id=tag.company_id,
                 product_code=product_code.product_code,
                 uuid=product_code.uuid,
+            ))
+    if attachments:
+        for attachment in attachments:
+            crud.sds_attachment.create_sds_attachment(db=db, obj_in=SdsAttachment(
+                uuid=attachment.uuid,
+                sds_id=sds.uuid,
+                name=attachment.name,
+                mime_type=attachment.mime_type,
             ))
     db.commit()
 
