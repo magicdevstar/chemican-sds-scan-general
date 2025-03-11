@@ -99,7 +99,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   uploadCsvFile: 'ファイルを追加',
-  uploadLoading: 'CSV ファイルのアップロード中はしばらくお待ちください...',
+  uploadLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 

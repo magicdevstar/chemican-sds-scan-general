@@ -423,7 +423,7 @@
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count} selected",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "Download a CSV file for bulk editing from the selected SDS",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.uploadCsvFile": "Upload CSV file",
-  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.uploadLoading": "Please wait while your CSV file uploads...",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.uploadLoading": "Please wait while the CSV file operation completes...",
   "views.dashboard.sdsDrawer.SdsTableDrawer.acgihOel": "ACGIH / ACGIH OEL",
   "views.dashboard.sdsDrawer.SdsTableDrawer.applicableLaws": "15. Applicable Laws",
   "views.dashboard.sdsDrawer.SdsTableDrawer.basicInfo": "0. Basic Information",
