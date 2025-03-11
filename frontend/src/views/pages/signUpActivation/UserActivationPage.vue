@@ -43,7 +43,8 @@ const checkToken = async () => {
       messageKey: m.tokenError,
       color: 'error',
     });
-
+    /* wait error toast 0.5sec */
+    await new Promise((resolve) => setTimeout(resolve, 500));
     router.push({ name: 'top' });
     return;
   }
@@ -55,6 +56,8 @@ const checkToken = async () => {
       messageKey: m.invalidToken,
       color: 'error',
     });
+    /* wait error toast 0.5 sec */
+    await new Promise((resolve) => setTimeout(resolve, 500));
     router.push({ name: 'top' });
     return;
   }
