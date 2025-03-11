@@ -15,7 +15,8 @@
           </v-icon>
         </v-btn>
         <v-btn
-elevation="0" class="ml-3" 
+          elevation="0"
+          class="ml-3"
           @click="isDownloadDialogVisible = true"
         >
           {{ $t(m.bulkPDFDownload) }}
