@@ -32,6 +32,7 @@ locale = {
   'user_deleted_info': "ユーザーが削除されました企業名: {}氏名: {}Email: {}",
   'hubspot_api_failure_csv_registration': "HubSpot APIの呼び出しに失敗しました\n処理: CSVユーザー一括登録\n企業名: {}\n企業ID: {}\nユーザーEmail: {}",
   'csv_registration_complete': "ユーザーのCSV一括登録が行われました\n企業名: {}\n企業ID: {}",
+  'csv_registration_failure': "CSVアップロードによるユーザー作成に失敗しました.\n企業名: {}\nCompany ID: {}\nEmail: {}\n初期パスワード: {}\nアクティベーションリンク: {}",
   'upload_csv_file': "CSVファイルをアップロードしてください。",
   'duplicate_email_in_csv': "CSVファイル内に同じメールアドレスが存在します。{}",
   'already_registered_user': "{}行目: 既に登録されているユーザーです。",
