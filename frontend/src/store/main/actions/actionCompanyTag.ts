@@ -11,6 +11,7 @@ import {
 import { commitAddNotification } from '@/store/main/mutations';
 import { AxiosError } from 'axios';
 import { defineMessages } from '@/lib/i18n';
+import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 
 const m = defineMessages({
   tagAdded: 'タグが追加されました。',
@@ -30,7 +31,7 @@ export const actionGetCompanyTags = async (
       payload.companyId
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -59,7 +60,7 @@ export const actionDeleteCompanyTag = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -90,7 +91,7 @@ export const actionUpdateCompanyTag = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -119,7 +120,7 @@ export const actionCreateCompanyTag = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
