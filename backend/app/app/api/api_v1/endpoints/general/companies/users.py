@@ -802,12 +802,13 @@ async def post_company_users_csv(
             # 新規登録ユーザーをHubspotに登録
             background_tasks.add_task(bulk_hubspot_registration, company, new_user)
 
-        db.commit()
         result = textwrap.dedent(Translator.t('messages.csv_upload_summary').format(len(df), len(new_users), len(update_users), len(warnings)))
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
             text=Translator.t('messages.csv_upload_result').format(company.name, result),
         )
+
+        db.commit()
 
         return JSONResponse(status_code=200, content=result)
     except Exception as e:
