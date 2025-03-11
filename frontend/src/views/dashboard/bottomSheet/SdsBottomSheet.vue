@@ -14,11 +14,37 @@
             mdi-close-circle
           </v-icon>
         </v-btn>
-        <v-btn elevation="0" class="ml-3" 
+        <v-btn
+elevation="0" class="ml-3" 
           @click="isDownloadDialogVisible = true"
         >
           {{ $t(m.bulkPDFDownload) }}
         </v-btn>
+        <div v-if="isVisible">
+          <v-btn
+            v-if="isEditable"
+            elevation="0"
+            class="ml-3"
+            :loading="isLoadingUpdate"
+            :disabled="
+              isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
+            "
+            @click="isBulkUpdateDialogVisible = true"
+          >
+            {{ $t(sharedMessages.bulkEdit) }}
+          </v-btn>
+
+          <v-btn
+            elevation="0"
+            class="ml-3"
+            :loading="isLoadingUpdate"
+            :disabled="isLoadingUpdate"
+            @click="isCsvUploadDownloadDialogVisible = true"
+          >
+            {{ $t(sharedMessages.bulkEditWithCsv) }}
+          </v-btn>
+        </div>
+
         <div class="sds-selected-bottom-sheet-message text-button">
           <div v-if="isSelectedWholeSdses">
             {{ $t(m.selectedAllSdsInList, { total }) }}
@@ -91,9 +117,10 @@ import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company'
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
 import BulkDownloadDialog from '@/views/dashboard/bottomSheet/BulkDownloadDialog.vue';
+import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
-// import sharedMessages from '@/lib/shared-messages';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
@@ -103,8 +130,9 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
-  bulkPDFDownload: 'SDSダウンロード',
   bulkEdit: '一括操作',
+  // bulkOperations: '一括編集',
+  bulkPDFDownload: 'SDSダウンロード',
   allSelectSDS: '全SDS{total}件をすべて選択',
 });
 
@@ -166,6 +194,7 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'downloadPDF'): void;
+  (e: 'download'): void;
   (e: 'delete'): void;
   (
     e: 'update',
@@ -201,11 +230,28 @@ const updateSelectedSdses = (
 
 const downloadSelectedSdsesPDF = (): void => {
   emits('downloadPDF');
-}
+};
 
 const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
+const isCsvUploadDownloadDialogVisible = ref(false);
 const isDownloadDialogVisible = ref(false);
+const isVisible = ref(false);
+watch(
+  () => props.selectedSdses.length,
+  (newLength) => {
+    if (newLength === 0) {
+      isVisible.value = false;
+    }
+  }
+);
+
+watch(
+  () => props.isDisableSdsBulkCsvDialog,
+  (newVal) => {
+    isCsvUploadDownloadDialogVisible.value = newVal;
+  }
+);
 </script>
 
 <style scoped></style>
