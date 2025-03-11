@@ -48,7 +48,7 @@
                   color="primary"
                   data-cy="loading-spinner"
                 ></v-progress-circular>
-                <p>{{ $t(m.uploadLoading) }}</p>
+                <p>{{ $t(m.csvHandleLoading) }}</p>
               </div>
             </v-card>
             <v-card-text>
@@ -99,7 +99,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   uploadCsvFile: 'ファイルを追加',
-  uploadLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
+  csvHandleLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 
