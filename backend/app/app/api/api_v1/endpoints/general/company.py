@@ -3103,7 +3103,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
     posted_tags_set = set(tags)
     stored_tags_set = set(stored_tags)
     if posted_tags_set != stored_tags_set:
-            response['tag_changed_number'] += 1
+        response['tag_changed_number'] += 1
 
     # validate prodcode.
     posted_product_code_set = set(product_codes)
