@@ -23,7 +23,6 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanyUsers,
   dispatchUpdateCompanySds,
   dispatchUpdateCompanySdses,
   dispatchDownloadCompanySdsesCSV,
@@ -77,7 +76,6 @@ export const useSdsComposable = (): UseSdsComposable => {
   const wholeSds = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
-  const companyUploadUsers = ref<Array<User>>([]);
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
@@ -102,19 +100,6 @@ export const useSdsComposable = (): UseSdsComposable => {
     }
   };
 
-  const fetchCompanyUploadUsers = async (data: {
-    companyId: string;
-  }): Promise<void> => {
-    companyUploadUsers.value.splice(0);
-
-    const res = await dispatchGetCompanyUsers(store, data);
-
-    if (!res) {
-      return;
-    }
-
-    companyUploadUsers.value.push(...res.data);
-  };
   const fetchSdsPdf = async (data: {
     companyId: string;
     sdsId: string;
@@ -592,8 +577,6 @@ export const useSdsComposable = (): UseSdsComposable => {
     total,
     pdfBlob,
     wholeSds,
-    companyUploadUsers,
-    fetchCompanyUploadUsers,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,

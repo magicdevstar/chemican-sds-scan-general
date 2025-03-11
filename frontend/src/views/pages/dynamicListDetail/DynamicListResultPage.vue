@@ -885,7 +885,7 @@ import { NavigationGuardNext, Route } from 'vue-router';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import { readUserLocale } from '@/store/main/getters';
-
+import { useUserComposable } from '@/composables/useUser';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { FormItem } from '@/interfaces/lib/model';
@@ -1016,8 +1016,6 @@ export default defineComponent({
       sdses,
       total,
       pdfBlob,
-      companyUploadUsers,
-      fetchCompanyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -1025,6 +1023,7 @@ export default defineComponent({
       fetchCompanySdsesCountWithCondition,
       updateCompanySds,
     } = useSdsComposable();
+    const { users, getCompanyUsers } = useUserComposable();
 
     const selectableStatusList: Array<StatusId> = StatusId.getDropdownOptions();
     const statusTextList: Array<string> = Array.from(
@@ -1249,13 +1248,6 @@ export default defineComponent({
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
       await fetchCompanySds({
         sdsId: sdsId,
-        companyId: readCompanyId(store),
-      });
-    };
-
-    const doFetchCompanyUploadUsers = async (): Promise<void> => {
-      //fetch users from the same company with the current user
-      await fetchCompanyUploadUsers({
         companyId: readCompanyId(store),
       });
     };
@@ -1821,9 +1813,7 @@ export default defineComponent({
     });
 
     const getFullName = (userId: string): string => {
-      const user = companyUploadUsers.value.find(
-        (user) => user.uuid === userId
-      );
+      const user = users.value.find((user) => user.uuid === userId);
       return user
         ? `${user.last_name || 'Unknown'} ${user.first_name || ''}`
         : '';
@@ -1874,7 +1864,7 @@ export default defineComponent({
     };
 
     const filteredUsers = computed(() => {
-      const usersWithFullName = companyUploadUsers.value.map((user) => ({
+      const usersWithFullName = users.value.map((user) => ({
         ...user,
         full_name:
           `${user.last_name} ${user.middle_name} ${user.first_name}`.toLowerCase(),
@@ -1931,7 +1921,7 @@ export default defineComponent({
       downloadExportData();
       window.onbeforeunload = confirmSave;
       await getCompanyTag();
-      await doFetchCompanyUploadUsers();
+      await getCompanyUsers();
       await getCompanyDepartments();
 
       if (router.currentRoute.query.uuid) {
@@ -2038,11 +2028,9 @@ export default defineComponent({
       deleteDynamicListResult,
       activeSds,
       hasPermission,
-      doFetchCompanyUploadUsers,
       departments,
       findDynamicListNote,
       statusTextList,
-      companyUploadUsers,
       isUserSelected,
       isTagSelected,
       hasFilterCriteria,

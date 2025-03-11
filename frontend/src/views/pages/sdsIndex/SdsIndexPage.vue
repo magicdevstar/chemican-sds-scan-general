@@ -246,6 +246,7 @@ import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
+import { useUserComposable } from '@/composables/useUser';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useTagComposable } from '@/composables/useTag';
@@ -377,7 +378,6 @@ export default defineComponent({
       total,
       pdfBlob,
       wholeSds,
-      companyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -388,6 +388,7 @@ export default defineComponent({
       downloadSelectedSdsesCSV,
       uploadSelectedSdsesCSV,
     } = useSdsComposable();
+    const { users, getCompanyUsers } = useUserComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
     const { tags, getCompanyTag } = useTagComposable();
@@ -658,14 +659,6 @@ export default defineComponent({
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];
       }
-    };
-
-    const fetchUploadUsers = async () => {
-      const res = await dispatchGetCompanyUsers(store, {
-        companyId: readCompanyId(store),
-      });
-
-      uploadUsers.value = [...res.data];
     };
 
     const cancelEdit = async (sdsId: string): Promise<void> => {
@@ -1528,7 +1521,7 @@ export default defineComponent({
         await Promise.all([
           getCompanyDepartments(),
           fetchDynamicLists(),
-          fetchUploadUsers(),
+          getCompanyUsers(),
           getCompanyTag(),
           fetchCompanyExportOperations(readCompanyId(store)),
         ]);
@@ -1548,7 +1541,6 @@ export default defineComponent({
       resetFilters,
       sortState,
       toggleSort,
-      companyUploadUsers,
       keywordList,
       pdfBlob,
       pdfName,
@@ -1648,6 +1640,7 @@ export default defineComponent({
       exportOperations,
       sharedMessages,
       m,
+      users,
     };
   },
 });
