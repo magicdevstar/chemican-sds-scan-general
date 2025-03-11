@@ -358,7 +358,7 @@
           <td>
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
-                <span v-if="role === RoleId.USER_VIEWER.value">
+                <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
                   {{ attachment.name }}
                 </span>
                 <a
@@ -487,7 +487,6 @@ import {
 import { commitAddNotification } from '@/store/main/mutations';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { MIME_TYPE } from '@/lib/enum/MimeType';
-import { RoleId } from '@/lib/enum';
 import UUID from 'uuidjs';
 
 import sharedMessages from '@/lib/shared-messages';
@@ -988,7 +987,7 @@ const removeAttachment = (index: number) => {
 };
 
 const downloadFile = async (uuid: string, fileName: string) => {
-  if (role === RoleId.USER_VIEWER.value) return;
+  if (!hasPermission(P.SDS_DOWNLOAD)) return;
 
   try {
     const response = await dispatchGetCompanySdsAttachmentPdf(store, {
