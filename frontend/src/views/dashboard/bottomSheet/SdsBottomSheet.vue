@@ -88,6 +88,7 @@
     />
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
+      :is-loading-update="isLoadingUpdate"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
     />

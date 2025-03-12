@@ -421,6 +421,7 @@
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsInList": "All {total} SDS in the list have been selected.",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsOnPage": "All {count} SDS on this page have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count} selected",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleLoading": "Please wait while the CSV file operation completes...",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "Download a CSV file for bulk editing from the selected SDS",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.uploadCsvFile": "Upload CSV file",
   "views.dashboard.sdsDrawer.SdsTableDrawer.acgihOel": "ACGIH / ACGIH OEL",
