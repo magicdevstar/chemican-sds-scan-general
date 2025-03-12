@@ -419,7 +419,6 @@
   "views.dashboard.bottomSheet.SdsBottomSheet.bulkEdit": "Bulk Edit",
   "views.dashboard.bottomSheet.SdsBottomSheet.clearSelection": "Clear Selection",
   "views.dashboard.bottomSheet.SdsBottomSheet.fileDelete": "Delete File",
-  "views.dashboard.bottomSheet.SdsBottomSheet.selectedAll": "All {total} SDS in the list have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsInList": "All {total} SDS in the list have been selected.",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsOnPage": "All {count} SDS on this page have been selected",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count} selected",
