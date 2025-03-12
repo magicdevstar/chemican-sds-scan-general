@@ -221,5 +221,4 @@ export default defineMessages({
   ppm: 'ppm',
   materialName: '成分名',
   cause: '要因',
-  bulkEditWithCsv: 'CSVファイルでの一括編集',
 });
