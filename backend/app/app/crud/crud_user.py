@@ -11,6 +11,8 @@ from app.models.m_role import MRole
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_
 from sqlalchemy.orm import Session, joinedload, noload
+# 小文字変換のための関数
+from sqlalchemy.sql import func
 
 
 class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
@@ -51,7 +53,9 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
         return (
             db.query(User)
-            .filter(User.email == email)
+            # 小文字で統一して検索
+            .filter(func.lower(User.email) == func.lower(email))
+            # .filter(User.email == email)
             .filter(User.deleted_at.is_(None))
             .options(joinedload(User.blocked))
             .first()
