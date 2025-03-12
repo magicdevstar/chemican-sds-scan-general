@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app import crud, models, schemas
 from app.api import deps
 from app.constant.regex import (PHONE_NUMBER_PATTERN, PHONE_NUMBER_PATTERN_REQUIRED, POSITION_PATTERN)
+from app.constant.constant import ALLOWED_LANGUAGE_CODES
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
@@ -63,7 +64,7 @@ def get_user_language(
     try:
         return {
             "language_code": current_user.language_code,
-            "allowed_values": ['ja-JP', 'en-US'],
+            "allowed_values": ALLOWED_LANGUAGE_CODES,
         }
     except Exception as e:
         cloud_logger.log_exception(e)
@@ -86,7 +87,7 @@ def update_user_language(
         db.commit()
         return {
             "language_code": current_user.language_code,
-            "allowed_values": ['ja-JP', 'en-US'],
+            "allowed_values": ALLOWED_LANGUAGE_CODES,
         }
     except Exception as e:
         db.rollback()
