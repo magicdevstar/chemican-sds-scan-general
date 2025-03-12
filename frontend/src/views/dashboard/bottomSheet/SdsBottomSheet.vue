@@ -3,14 +3,11 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
-          v-if="isEditable"
-          elevation="0"
-          class="ml-3"
-          :loading="isLoadingUpdate"
-          :disabled="
-            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
-          "
-          @click="isBulkUpdateDialogVisible = true"
+          :color="isVisible ? 'transparent' : ''"
+          :borderless="isVisible"
+          :depressed="isVisible"
+          :class="isVisible ? 'white--text' : ''"
+          @click="toggleVisible"
         >
           {{ $t(m.bulkEdit) }}
           <v-icon v-if="isVisible" color="white" right>
@@ -72,14 +69,6 @@
       </div>
       <div>
         <v-btn
-          v-if="isDownloadable"
-          elevation="0"
-          class="ml-3"
-          @click="download"
-          >{{ $t(sharedMessages.csvDownload) }}</v-btn
-        >
-
-        <v-btn
           elevation="0"
           color="error"
           class="ml-3"
@@ -125,7 +114,6 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  // selectedAll: '一覧のSDS{total}件をすべて選択',
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
   clearSelection: '選択をクリア',
   selectedAllSdsOnPage:
@@ -133,7 +121,7 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
-  bulkEdit: '一括編集',
+  bulkEdit: '一括操作',
   // bulkOperations: '一括編集',
   allSelectSDS: '全SDS{total}件をすべて選択',
 });
@@ -208,10 +196,6 @@ const emits = defineEmits<{
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-const download = (): void => {
-  emits('download');
-};
-
 const deleteSelectedSdses = (): void => {
   emits('delete');
 };
@@ -224,9 +208,9 @@ const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
   emits('uploadCSV', file, hideParentModal);
 };
 
-// const toggleVisible = () => {
-//   isVisible.value = !isVisible.value;
-// };
+const toggleVisible = () => {
+  isVisible.value = !isVisible.value;
+};
 
 const updateSelectedSdses = (
   form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>

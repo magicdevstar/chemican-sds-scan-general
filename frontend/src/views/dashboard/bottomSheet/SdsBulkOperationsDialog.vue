@@ -73,7 +73,12 @@
                 ></v-progress-linear>
               </div>
               <div style="width: 8%">
-                <v-btn color="dark-grey" icon class="mt-2" @click="csvFile = null">
+                <v-btn
+                  color="dark-grey"
+                  icon
+                  class="mt-2"
+                  @click="csvFile = null"
+                >
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
               </div>
@@ -134,7 +139,7 @@ const m = defineMessages({
 const props = defineProps<{
   value: boolean;
   isLoadingUpdate: boolean;
-  uploadProgress: { type: Number; default: 0; value: number };
+  uploadProgress: { type: Number; default: 0 };
 }>();
 
 const emit = defineEmits<{
