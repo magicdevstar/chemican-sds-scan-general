@@ -571,15 +571,6 @@ export const useSdsComposable = (): UseSdsComposable => {
     return responseData;
   };
 
-  // const uploadSelectedSdsesCSV = async (data: {
-  //   companyId: string;
-  //   data: UploadCompanySdsesCSVRequestBody;
-  // }): Promise<UploadCompanySdsesCSVResponse> => {
-  //   const response = await dispatchUploadCompanySdsesCSV(store, data);
-  //   const responseData: UploadCompanySdsesCSVResponse = response.data;
-  //   return responseData;
-  // };
-
   return {
     sds,
     sdses,
