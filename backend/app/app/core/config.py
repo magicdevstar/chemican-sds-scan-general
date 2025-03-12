@@ -72,7 +72,7 @@ class Settings(BaseSettings):
             return values.data.get("PROJECT_NAME")
         return v
 
-    EMAIL_RESET_TOKEN_EXPIRE_MINUTES: int = 24 * 60 # 1 day
+    EMAIL_RESET_TOKEN_EXPIRE_MINUTES: int = 24 * 60  # 1 day
 
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str
@@ -97,7 +97,7 @@ class Settings(BaseSettings):
 
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
-    GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT: str 
+    GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT: str
     GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD: str
 
     FIREBASE_CREDENTIALS: str
@@ -115,7 +115,7 @@ class Settings(BaseSettings):
     ZENDESK_API_TOKEN: str
     ZENDESK_EMAIL: str
     EMAIL_RECIPIENTS: str
-    
+
     # OpenTelemetry
     OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
 
@@ -123,6 +123,8 @@ class Settings(BaseSettings):
     ASANA_CHECKLIST_PROJECT_ID: str
     
     DOCUMENT_REQUEST_URL: Optional[str] = None
+
+    CLERK_SECRET_KEY: str
 
 
 settings = Settings()
