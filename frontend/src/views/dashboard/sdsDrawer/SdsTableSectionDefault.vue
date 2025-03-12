@@ -479,7 +479,6 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
 import {
   dispatchGetAttachmentGcsSignedUrl,
   dispatchGetCompanySdsAttachmentPdf,
@@ -710,8 +709,6 @@ const calcName = computed({
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
   },
 });
-
-const role = readUserProfile(store).role.id;
 
 const attachmentLimit = computed((): number => {
   return AttachmentLimitId.fromAttachmentLimitId(
