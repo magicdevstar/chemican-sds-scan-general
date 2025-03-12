@@ -59,7 +59,8 @@ import { store } from '@/store/index';
 
 const m = defineMessages({
   inviteUser: 'ユーザーを招待',
-  alreadyExistsEmail: '同じメールアドレス、または大文字小文字の異なるメールアドレスが既に登録されています。別のアドレスを使用してください',
+  alreadyExistsEmail:
+    '同じメールアドレス、または大文字小文字の異なるメールアドレスが既に登録されています。別のアドレスを使用してください',
 });
 
 const { createCompanyUser } = useUserComposable();
@@ -130,7 +131,6 @@ const handleInviteClick = async () => {
     emits('invited');
   } catch (e) {
     isLoading.value = false;
-    /* 同じメールアドレスが存在した際のトースト処理を追加 */
     commitAddNotification(store, {
       messageKey: m.alreadyExistsEmail,
       color: 'error',

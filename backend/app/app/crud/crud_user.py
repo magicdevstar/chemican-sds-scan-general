@@ -53,9 +53,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
         return (
             db.query(User)
-            # 小文字で統一して検索
             .filter(func.lower(User.email) == func.lower(email))
-            # .filter(User.email == email)
             .filter(User.deleted_at.is_(None))
             .options(joinedload(User.blocked))
             .first()
