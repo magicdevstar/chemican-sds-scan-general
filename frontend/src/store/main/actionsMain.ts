@@ -57,7 +57,7 @@ import {
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, AxiosProgressEvent } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -1291,14 +1291,16 @@ export const actionsMain = {
     payload: {
       companyId: string;
       data: UploadCompanySdsesCSVRequestBody;
+      onUploadProgress?: (progressEvent: AxiosProgressEvent) => void;
     }
   ) {
     try {
-      const { companyId, data } = payload;
+      const { companyId, data, onUploadProgress } = payload;
       const response = await generalApi.uploadCompanySdsesCSV(
         context.state.token,
         companyId,
-        data
+        data,
+        onUploadProgress
       );
 
       return response;

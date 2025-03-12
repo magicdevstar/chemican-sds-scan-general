@@ -111,6 +111,7 @@
         :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
+        :upload-progress="uploadProgress"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
@@ -257,6 +258,8 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
 import Encoding from 'encoding-japanese';
+import chardet from 'chardet';
+import iconv from 'iconv-lite';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -339,6 +342,7 @@ export default defineComponent({
     const productCodeChangedNumber = ref<number>(0);
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
+    const uploadProgress = ref<number>(0);
 
     const {
       sds,
@@ -917,23 +921,34 @@ export default defineComponent({
       isLoading.value = true;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       try {
-        const response = await uploadSelectedSdsesCSV({
-          companyId: store.state.main.company.uuid,
-          data: {
-            ...convertFilterParamsToRequest(currentFilterParams.value),
-            sds_uuid_list: hasFilterParams.value
-              ? []
-              : selectedSdses.value.map((sds) => sds.uuid),
-            is_selected_whole_sdses: isSelectedWholeSdses.value,
-            keyword_list: keywordList.value,
-            sds_data: parsedCSVData.value,
-            limit: isSelectedWholeSdses.value
-              ? limit.value
-              : selectedSdses.value.length,
-            page: page.value - 1,
-            isApproved,
+        const response = await uploadSelectedSdsesCSV(
+          {
+            companyId: store.state.main.company.uuid,
+            data: {
+              ...convertFilterParamsToRequest(currentFilterParams.value),
+              sds_uuid_list: hasFilterParams.value
+                ? []
+                : selectedSdses.value.map((sds) => sds.uuid),
+              is_selected_whole_sdses: isSelectedWholeSdses.value,
+              keyword_list: keywordList.value,
+              sds_data: parsedCSVData.value,
+              limit: isSelectedWholeSdses.value
+                ? limit.value
+                : selectedSdses.value.length,
+              page: page.value - 1,
+              isApproved,
+            },
           },
-        });
+          (progressEvent) => {
+            if (progressEvent.total) {
+              const percentCompleted = Math.round(
+                (progressEvent.loaded * 100) / progressEvent.total
+              );
+              console.log(`Upload Progress: ${percentCompleted}%`);
+              uploadProgress.value = percentCompleted;
+            }
+          }
+        );
         if (isApproved) {
           if (response) {
             commitAddNotification(store, {
@@ -971,7 +986,7 @@ export default defineComponent({
       file: File,
       hideParentModal: boolean
     ): Promise<void> => {
-      const parsedData = await readCSVWithEncodingDetection(file);
+      const parsedData = await parseCSV(file);
       const isValidateMsg = csvFileValidate(parsedData);
       if (isValidateMsg.isError) {
         const errorMessage = isValidateMsg.errorMessages.join('\n');
@@ -986,103 +1001,25 @@ export default defineComponent({
     };
 
     /**
-     * Detects if a file is likely encoded in Shift-JIS
-     * @param buffer - ArrayBuffer containing the file data
-     * @returns boolean - true if likely Shift-JIS, false if likely UTF-8
-     */
-    function isLikelyShiftJIS(buffer: ArrayBuffer): boolean {
-      const bytes = new Uint8Array(buffer);
-
-      // Check for UTF-8 BOM
-      if (
-        bytes.length >= 3 &&
-        bytes[0] === 0xef &&
-        bytes[1] === 0xbb &&
-        bytes[2] === 0xbf
-      ) {
-        return false;
-      }
-
-      // Basic heuristic to detect Shift-JIS
-      // Look for characteristic byte patterns of Shift-JIS
-      let shiftJISScore = 0;
-      let utf8Score = 0;
-
-      for (let i = 0; i < bytes.length - 1; i++) {
-        // Check for potential Shift-JIS characters
-        if (
-          (bytes[i] >= 0x81 && bytes[i] <= 0x9f) ||
-          (bytes[i] >= 0xe0 && bytes[i] <= 0xfc)
-        ) {
-          if (bytes[i + 1] >= 0x40 && bytes[i + 1] <= 0xfc) {
-            shiftJISScore++;
-          }
-        }
-
-        // Check for UTF-8 multi-byte sequences
-        if (bytes[i] >= 0xc2 && bytes[i] <= 0xdf) {
-          if (
-            i + 1 < bytes.length &&
-            bytes[i + 1] >= 0x80 &&
-            bytes[i + 1] <= 0xbf
-          ) {
-            utf8Score++;
-          }
-        } else if (bytes[i] >= 0xe0 && bytes[i] <= 0xef) {
-          if (
-            i + 2 < bytes.length &&
-            bytes[i + 1] >= 0x80 &&
-            bytes[i + 1] <= 0xbf &&
-            bytes[i + 2] >= 0x80 &&
-            bytes[i + 2] <= 0xbf
-          ) {
-            utf8Score += 2;
-          }
-        }
-      }
-
-      // If we have strong evidence of Shift-JIS patterns and they outweigh UTF-8 patterns
-      return shiftJISScore > utf8Score && shiftJISScore > 5;
-    }
-
-    /**
      * Reads and parses a CSV file with automatic encoding detection (UTF-8 or Shift-JIS)
      * @param file - The File object to read
      * @returns Promise resolving to the parsed CSV data
      */
-    const readCSVWithEncodingDetection = (file: File): Promise<any[]> => {
+    const parseCSV = (file: File): Promise<any[]> => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        reader.onload = function (e) {
+          const csvResult = e?.target?.result as ArrayBuffer;
+          const encodingType = chardet.detect(
+            new Uint8Array(csvResult)
+          ) as string;
+          const decodedData = iconv.decode(
+            Buffer.from(csvResult),
+            encodingType
+          );
 
-        reader.onload = function (e: ProgressEvent<FileReader>) {
           try {
-            if (!e.target || !e.target.result) {
-              throw new Error('Failed to read file');
-            }
-
-            const arrayBuffer = e.target.result as ArrayBuffer;
-
-            // Detect if file is likely Shift-JIS
-            const isShiftJIS = isLikelyShiftJIS(arrayBuffer);
-
-            let text: string;
-
-            if (isShiftJIS) {
-              // Convert from Shift-JIS to Unicode
-              const sjisBytes = new Uint8Array(arrayBuffer);
-              const unicodeArray = Encoding.convert(sjisBytes, {
-                to: 'UNICODE',
-                from: 'SJIS',
-              });
-              text = Encoding.codeToString(unicodeArray);
-            } else {
-              // Assume UTF-8
-              const decoder = new TextDecoder('utf-8');
-              text = decoder.decode(arrayBuffer);
-            }
-
-            // Parse the CSV text with PapaParse
-            Papa.parse(text, {
+            Papa.parse(decodedData, {
               header: true,
               skipEmptyLines: true,
               complete: function (results: CSVParseResult) {
@@ -1096,12 +1033,9 @@ export default defineComponent({
             reject(error);
           }
         };
-
-        reader.onerror = function () {
-          reject(new Error('Error reading file'));
+        reader.onerror = function (e) {
+          reject(new Error('Failed to read file'));
         };
-
-        // Always read as ArrayBuffer to enable encoding detection
         reader.readAsArrayBuffer(file);
       });
     };
@@ -1112,20 +1046,31 @@ export default defineComponent({
         errorMessages: [],
       };
 
-      csvDatas.forEach(({ 担当部署: department, タグ: tag }, index) => {
-        if (department === '' || department === null) {
-          validationMsg.isError = false;
-          validationMsg.errorMessages.push(
-            `Row ${index + 1}: 担当部署 (department) is required.`
-          );
+      csvDatas.forEach(
+        (
+          { ファイルの固有ID: sds_id, 担当部署: department, タグ: tag },
+          index
+        ) => {
+          if (!sds_id) {
+            validationMsg.isError = false;
+            validationMsg.errorMessages.push(
+              `Row ${index + 1}: ファイルの固有ID (sds_id) is required.`
+            );
+          }
+          if (department === '' || department === null) {
+            validationMsg.isError = false;
+            validationMsg.errorMessages.push(
+              `Row ${index + 1}: 担当部署 (department) is required.`
+            );
+          }
+          if (tag === '' || tag === null) {
+            validationMsg.isError = false;
+            validationMsg.errorMessages.push(
+              `Row ${index + 1}: タグ (tag) is required.`
+            );
+          }
         }
-        if (tag === '' || tag === null) {
-          validationMsg.isError = false;
-          validationMsg.errorMessages.push(
-            `Row ${index + 1}: タグ (tag) is required.`
-          );
-        }
-      });
+      );
 
       return validationMsg;
     };
@@ -1264,6 +1209,7 @@ export default defineComponent({
       pdfName,
       limit,
       total,
+      uploadProgress,
       page,
       statusList,
       pdfDisplayOptions,

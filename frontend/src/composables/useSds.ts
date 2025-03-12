@@ -30,6 +30,7 @@ import {
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
+import { AxiosProgressEvent } from 'axios';
 
 export interface SortState {
   [key: string]: 'asc' | 'desc' | 'none';
@@ -555,14 +556,29 @@ export const useSdsComposable = (): UseSdsComposable => {
     return responseData;
   };
 
-  const uploadSelectedSdsesCSV = async (data: {
-    companyId: string;
-    data: UploadCompanySdsesCSVRequestBody;
-  }): Promise<UploadCompanySdsesCSVResponse> => {
-    const response = await dispatchUploadCompanySdsesCSV(store, data);
+  const uploadSelectedSdsesCSV = async (
+    data: {
+      companyId: string;
+      data: UploadCompanySdsesCSVRequestBody;
+    },
+    onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
+  ): Promise<UploadCompanySdsesCSVResponse> => {
+    const response = await dispatchUploadCompanySdsesCSV(store, {
+      ...data,
+      onUploadProgress,
+    });
     const responseData: UploadCompanySdsesCSVResponse = response.data;
     return responseData;
   };
+
+  // const uploadSelectedSdsesCSV = async (data: {
+  //   companyId: string;
+  //   data: UploadCompanySdsesCSVRequestBody;
+  // }): Promise<UploadCompanySdsesCSVResponse> => {
+  //   const response = await dispatchUploadCompanySdsesCSV(store, data);
+  //   const responseData: UploadCompanySdsesCSVResponse = response.data;
+  //   return responseData;
+  // };
 
   return {
     sds,

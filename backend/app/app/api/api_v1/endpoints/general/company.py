@@ -54,7 +54,6 @@ from typing_extensions import TypedDict
 
 from app.utils.translator import Translator
 from app.utils.convert_character import normalize_for_comparison
-import chardet
 
 router = APIRouter()
 cloud_logger = CloudLogger()

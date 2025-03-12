@@ -55,7 +55,7 @@ import {
   UserUpdateRequestBody,
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
-import axios, { CancelTokenSource } from 'axios';
+import axios, { CancelTokenSource, AxiosProgressEvent } from 'axios';
 import store from '@/store';
 import { readUserLocale } from '@/store/main/getters';
 
@@ -439,12 +439,16 @@ export const generalApi = {
   async uploadCompanySdsesCSV(
     token: string,
     companyId: string,
-    data: UploadCompanySdsesCSVRequestBody
+    data: UploadCompanySdsesCSVRequestBody,
+    onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
   ) {
     return axios.patch(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
-      authHeaders(token)
+      {
+        ...authHeaders(token),
+        onUploadProgress,
+      }
     );
   },
 

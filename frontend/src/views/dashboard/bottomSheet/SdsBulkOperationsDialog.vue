@@ -23,7 +23,7 @@
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
             >
-              <div v-if="!isLoadingUpdate">
+              <div>
                 <input
                   ref="fileInputRef"
                   type="file"
@@ -42,15 +42,42 @@
                   </v-btn>
                 </div>
               </div>
-              <div v-else class="text-center my-10">
-                <v-progress-circular
-                  indeterminate
-                  color="primary"
-                  data-cy="loading-spinner"
-                ></v-progress-circular>
-                <p>{{ $t(m.csvHandleLoading) }}</p>
-              </div>
             </v-card>
+            <v-card-text
+              v-if="csvFile"
+              style="
+                width: 90%;
+                padding: 2px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+              "
+            >
+              <div style="width: 92%">
+                <strong style="margin-bottom: 2px; font-size: 18px">{{
+                  csvFile?.name
+                }}</strong>
+                <p style="margin-bottom: 2px; font-size: 15px; color: gray">
+                  ({{ csvFile?.size }}kb)
+                  {{
+                    uploadProgress?.value < 100
+                      ? m.csvHandleLoading
+                      : m.csvHandleFinish
+                  }}
+                </p>
+                <v-progress-linear
+                  color="primary"
+                  height="5"
+                  style="width: 60%"
+                  :value="uploadProgress"
+                ></v-progress-linear>
+              </div>
+              <div style="width: 8%">
+                <v-btn color="grey" icon class="mt-2" @click="csvFile = null">
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+              </div>
+            </v-card-text>
             <v-card-text>
               <a
                 href="#"
@@ -99,13 +126,15 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   uploadCsvFile: 'ファイルを追加',
-  csvHandleLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
+  csvHandleLoading: 'アップロード中......',
+  csvHandleFinish: '完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 
 const props = defineProps<{
   value: boolean;
   isLoadingUpdate: boolean;
+  uploadProgress: { type: Number; default: 0; value: number };
 }>();
 
 const emit = defineEmits<{
@@ -125,6 +154,7 @@ const csvFile = ref<File | null>(null);
 
 const closeDialog = () => {
   model.value = false;
+  csvFile.value = null;
 };
 
 const handleCancelClick = () => {

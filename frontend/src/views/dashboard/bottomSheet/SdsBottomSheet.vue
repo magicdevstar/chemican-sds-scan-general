@@ -89,6 +89,7 @@
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
       :is-loading-update="isLoadingUpdate"
+      :upload-progress="uploadProgress"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
     />
@@ -130,6 +131,7 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
+  uploadProgress: { type: Number, default: 0 },
   isSelectedAllSdses: {
     type: Boolean,
     default: false,
