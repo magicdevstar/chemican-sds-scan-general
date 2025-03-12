@@ -54,6 +54,7 @@ from typing_extensions import TypedDict
 
 from app.utils.translator import Translator
 from app.utils.convert_character import normalize_for_comparison
+import chardet
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -3007,23 +3008,38 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         else:
             crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
 
+def validate_encoding(item):
+    for key, value in item.items():
+        if isinstance(value, str):
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                return f"Invalid character encoding in field: {key}"
+    return None
+
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
     response = initialize_preview_response(len(parsed_data))
     
     for item in parsed_data:
-        if not item['ファイルの固有ID']:
+        if 'ファイルの固有ID' not in item:
+            response['status_code'] = 422
+            response['error']['msg'] = Translator.t('messages.encode_type_invalid')
+            return JSONResponse(status_code=422, content=response)
+
+        if 'ファイルの固有ID' in item and not item['ファイルの固有ID']:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.sds_id_is_not_null')
             return JSONResponse(status_code=422, content=response)
 
-        sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
-        if not sds:
+        stored_sds_ids = [sds.uuid for sds in sdses]
+        if item['ファイルの固有ID'] not in stored_sds_ids:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.sds_id_is_not_exist')
             return JSONResponse(status_code=422, content=response)
 
         try:
+            sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
             validate_update(db, sds, item, response, company_id, user_permissions, current_user)
         except (ValueError, PermissionError) as e:
             handle_validation_errors(response, e)
@@ -3054,6 +3070,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
     stored_tags = [t.name for t in sds.tags] or ['']
     stored_departments = [d.name for d in sds.departments] or ['']
     stored_product_codes = [p.product_code for p in sds.product_codes] or ['']
+    user_departments = [dept.uuid for dept in current_user.departments]
 
     # pdf_name can't be null and file type only can pdf.
     if not pdf_name or pdf_name.strip() == "":
@@ -3082,7 +3099,9 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
                 raise ValueError(Translator.t('messages.sds_department_charator_issue'))
             stored_department = crud.department.get_by_name(db=db, name=department, company_id=company_id)
             if not stored_department:
-                raise ValueError(f"{Translator.t('messages.sds_department_edit_user')} {department}")
+                raise ValueError(f"{Translator.t('messages.sds_department_non_exist')} {department}")
+            if stored_department.uuid not in user_departments:
+                raise ValueError(f"{Translator.t('messages.sds_department_non_edit')} {department}")
 
     # increase the different department count
     posted_departments_set = set(departments)
