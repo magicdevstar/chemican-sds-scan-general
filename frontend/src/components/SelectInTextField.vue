@@ -8,9 +8,7 @@
       <v-select
         :value="props.selectValue"
         :items="filteredOptions"
-        :item-disabled="
-          props.isDisabledDependingRole ? handleItemDisabled : undefined
-        "
+        :item-disabled="disableItemHandler"
         item-text="title"
         multiple
         hide-details
@@ -36,32 +34,31 @@
         </template>
       </v-select>
     </div>
-    <v-chip
-      v-for="item in currentFilteredItems"
-      :key="item.value"
-      close
-      small
-      class="mt-2 mr-2"
-      :color="
-        props.isChipColorOwnTypeHighlight && isOwnDepartment(item.value)
-          ? 'teal lighten-5'
-          : ''
-      "
-      :label="props.isChipItemLabelType"
-      :disabled="
-        props.isDisabledDependingRole ? handleItemDisabled(item) : undefined
-      "
-      @click:close="emits('handleRemove', item.value)"
-    >
-      {{ item.title }}
-    </v-chip>
+    <div ref="chipAreaRef" class="mt-2 d-flex flex-wrap gap">
+      <TextTruncatedChip
+        v-for="item in currentFilteredItems"
+        :key="item.value"
+        :text="item.title"
+        :max-length="truncateMaxLength"
+        :color="chipColorHandler ? chipColorHandler(item) : ''"
+        :label="props.isChipItemLabelType"
+        :disabled="disableItemHandler ? disableItemHandler(item) : undefined"
+        @click:close="emits('handleRemove', item.value)"
+      />
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { defineProps, defineEmits, ref, computed } from 'vue';
-import { useDepartmentComposable } from '@/composables/useDepartment';
-import { usePermissionComposable } from '@/composables/usePermission';
+import TextTruncatedChip from '@/components/TextTruncatedChip.vue';
+import {
+  defineProps,
+  defineEmits,
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+} from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
@@ -70,7 +67,7 @@ const m = defineMessages({
   searchPlaceholder: '{label}を検索',
 });
 
-type StateItem = { value: string; title: string };
+type StateItem = { value: string | number; title: string };
 
 const props = defineProps<{
   label?: string;
@@ -78,20 +75,22 @@ const props = defineProps<{
   textFieldPlaceholder?: string;
   noDataText?: string;
   selectList: StateItem[];
-  selectValue: string[];
+  selectValue: string[] | number[];
   currentFilteredItems?: StateItem[];
-  isDisabledDependingRole?: boolean;
   isChipItemLabelType?: boolean;
-  isChipColorOwnTypeHighlight?: boolean;
+  chipColorHandler?: (item: StateItem) => string;
+  disableItemHandler?: (item: StateItem) => boolean;
 }>();
 
 const searchKeyword = ref<string>('');
-const { isOwnDepartment } = useDepartmentComposable();
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
+const chipAreaRef = ref<HTMLDivElement | null>(null);
+const resizeObserver = ref<ResizeObserver | null>(null);
+const truncateMaxLength = ref<number | undefined>(undefined);
 
 const emits = defineEmits<{
-  (e: 'handleInput', value: string[]): void;
-  (e: 'handleRemove', value: string): void;
+  (e: 'handleInput', value: string[] | number[]): void;
+  (e: 'handleRemove', value: string | number): void;
 }>();
 
 const filteredOptions = computed(() =>
@@ -100,8 +99,24 @@ const filteredOptions = computed(() =>
   )
 );
 
-const handleItemDisabled = (item: StateItem) =>
-  !isOwnDepartment(item.value) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT);
+onMounted(() => {
+  if (chipAreaRef.value) {
+    resizeObserver.value = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        const width = entry.contentRect.width;
+        const coef = width < 250 ? 1.2 : 1;
+        truncateMaxLength.value = Math.trunc(width / (15 * coef)); // NOTE: 150pxより小さくなるにつれてレイアウトが崩れ始める
+      }
+    });
+    resizeObserver.value.observe(chipAreaRef.value);
+  }
+});
+
+onUnmounted(() => {
+  if (resizeObserver.value) {
+    resizeObserver.value.disconnect();
+  }
+});
 </script>
 
 <style scoped lang="scss">
@@ -120,5 +135,8 @@ const handleItemDisabled = (item: StateItem) =>
     top: 16px;
     font-size: 16px;
   }
+}
+.gap {
+  gap: 8px;
 }
 </style>

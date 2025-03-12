@@ -48,6 +48,7 @@
           :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
+          :dynamic-lists="dynamicLists"
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
@@ -60,6 +61,7 @@
           :user-options="userOptions"
           :tag-options="tagOptions"
           :department-options="departmentOptions"
+          :dynamic-list-options="dynamicListOptions"
           :on-apply-filter="applyFilterParams"
           :on-close="toggleSdsFilter"
           @update="updateFormFilterParam"
@@ -106,7 +108,7 @@
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
         :total="total"
-        :isDisableSdsBulkCsvDialog="isDisableSdsBulkCsvDialog"
+        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :reset-selected-sdses="resetSelectedSdses"
         @delete="doDeleteCompanySdses"
@@ -254,6 +256,7 @@ import Papa from 'papaparse';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
+import Encoding from 'encoding-japanese';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -269,6 +272,12 @@ const m = defineMessages({
 interface ValidationResult {
   isError: boolean;
   errorMessages: Array<string>;
+}
+
+interface CSVParseResult {
+  data: any[];
+  errors: any[];
+  meta: any;
 }
 
 export default defineComponent({
@@ -372,9 +381,10 @@ export default defineComponent({
       statusOptions,
       userOptions,
       departmentOptions,
+      dynamicListOptions,
       tagOptions,
       hasFilterParams,
-    } = useSdsFilter(uploadUsers, tags, companyDepartments);
+    } = useSdsFilter(uploadUsers, tags, companyDepartments, dynamicLists);
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -501,7 +511,7 @@ export default defineComponent({
       await doFetchPdf(item.uuid);
 
       showSdsDetailView.value = true;
-      activeSds.value = { ...sds.value, created_user: item.created_user };
+      activeSds.value = { ...sds.value };
       isLoading.value = true;
 
       canExportCreateSimpleCount.value = 0;
@@ -657,6 +667,9 @@ export default defineComponent({
             }
           }
         }
+
+        // activeSds を直接編集しているため、キャンセル時には元の値に戻す
+        activeSds.value = { ...sds.value };
       } finally {
         isChange.value++;
         isLoading.value = false;
@@ -860,81 +873,34 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
-
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
 
-      const MAX_LIMIT = limit.value;
-      let allData: BlobPart[] = [];
-      let isFirstChunk = true;
-
-      const chunkArray = (array: Array<any>, chunkSize: number) => {
-        const result = [];
-        for (let i = 0; i < array.length; i += chunkSize) {
-          result.push(array.slice(i, i + chunkSize));
-        }
-        return result;
-      };
-
       try {
-        const fetchBatch = async (
-          uuidList: string[],
-          page: number,
-          limit: number
-        ) => {
-          const response = await downloadSelectedSdsesCSV({
-            companyId: store.state.main.company.uuid,
-            data: {
-              ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: uuidList, // Send only the current batch of UUIDs
-              is_selected_whole_sdses: isSelectedWholeSdses.value,
-              keyword_list: keywordList.value,
-              limit: limit,
-              page: page,
-            },
-          });
-          return response;
-        };
+        const response = await downloadSelectedSdsesCSV({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+            limit: limit,
+            page: page,
+          },
+        });
+        const unicodeArray = Encoding.stringToCode(response);
+        const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
+        const blob = new Blob([new Uint8Array(sjisArray)], {
+          type: 'text/csv;charset=shift-jis;',
+        });
 
-        // Split the UUIDs into batches of MAX_LIMIT size
-        const uuidChunks = chunkArray(
-          selectedSdses.value.map((sds) => sds.uuid),
-          MAX_LIMIT
-        );
-        let currentPage = 0;
-
-        for (const uuidBatch of uuidChunks) {
-          const batchResponse = await fetchBatch(
-            uuidBatch,
-            currentPage,
-            MAX_LIMIT
-          );
-          if (batchResponse && batchResponse.data) {
-            let batchData = batchResponse.data;
-
-            // Remove the header for subsequent chunks
-            if (!isFirstChunk) {
-              // Find the index of the first newline and remove everything up to it (assuming the header is on the first line)
-              const firstNewlineIndex = batchData.indexOf('\n');
-              batchData = batchData.slice(firstNewlineIndex + 1);
-            }
-
-            const blob = new Blob([batchData], { type: 'application/csv' });
-            allData.push(blob);
-
-            isFirstChunk = false; // After the first chunk, header shouldn't be included anymore
-          }
-          currentPage++;
-        }
-
-        if (allData.length > 0) {
-          const finalBlob = new Blob(allData, { type: 'application/csv' });
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(finalBlob);
-          link.download = 'sds-data.csv';
-          link.click();
-          URL.revokeObjectURL(link.href);
-        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'sds-data.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
       } catch (error) {
         commitAddNotification(store, {
           messageKey: `${error}`,
@@ -944,7 +910,6 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
-
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
       hideParentModal: boolean
@@ -956,7 +921,7 @@ export default defineComponent({
           companyId: store.state.main.company.uuid,
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
-            sds_uuid_list: isSelectedWholeSdses.value
+            sds_uuid_list: hasFilterParams.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
             is_selected_whole_sdses: isSelectedWholeSdses.value,
@@ -970,7 +935,7 @@ export default defineComponent({
           },
         });
         if (isApproved) {
-          if (response && response.data) {
+          if (response) {
             commitAddNotification(store, {
               messageKey: '選択したSDSを更新しました。',
               color: 'success',
@@ -980,17 +945,16 @@ export default defineComponent({
         } else {
           if (response) {
             isVisibleCSVValidationDialog.value = true;
-            totalChangedNumber.value = response.data.total_number;
-            nameChangedNumber.value = response.data.name_changed_number;
+            totalChangedNumber.value = response.total_number;
+            nameChangedNumber.value = response.name_changed_number;
             riskAssessDateChangedNumber.value =
-              response.data.risk_assess_date_changed_number;
+              response.risk_assess_date_changed_number;
             supplierConfirmationDateChangedNumber.value =
-              response.data.supplier_confirmation_date_changed_number;
-            departmentChangedNumber.value =
-              response.data.department_changed_number;
-            tagChangedNumber.value = response.data.tag_changed_number;
+              response.supplier_confirmation_date_changed_number;
+            departmentChangedNumber.value = response.department_changed_number;
+            tagChangedNumber.value = response.tag_changed_number;
             productCodeChangedNumber.value =
-              response.data.product_code_changed_number;
+              response.product_code_changed_number;
           }
         }
       } catch (error) {
@@ -1007,7 +971,7 @@ export default defineComponent({
       file: File,
       hideParentModal: boolean
     ): Promise<void> => {
-      const parsedData = await readCSVFile(file);
+      const parsedData = await readCSVWithEncodingDetection(file);
       const isValidateMsg = csvFileValidate(parsedData);
       if (isValidateMsg.isError) {
         const errorMessage = isValidateMsg.errorMessages.join('\n');
@@ -1021,22 +985,124 @@ export default defineComponent({
       }
     };
 
-    const readCSVFile = (file: File) => {
+    /**
+     * Detects if a file is likely encoded in Shift-JIS
+     * @param buffer - ArrayBuffer containing the file data
+     * @returns boolean - true if likely Shift-JIS, false if likely UTF-8
+     */
+    function isLikelyShiftJIS(buffer: ArrayBuffer): boolean {
+      const bytes = new Uint8Array(buffer);
+
+      // Check for UTF-8 BOM
+      if (
+        bytes.length >= 3 &&
+        bytes[0] === 0xef &&
+        bytes[1] === 0xbb &&
+        bytes[2] === 0xbf
+      ) {
+        return false;
+      }
+
+      // Basic heuristic to detect Shift-JIS
+      // Look for characteristic byte patterns of Shift-JIS
+      let shiftJISScore = 0;
+      let utf8Score = 0;
+
+      for (let i = 0; i < bytes.length - 1; i++) {
+        // Check for potential Shift-JIS characters
+        if (
+          (bytes[i] >= 0x81 && bytes[i] <= 0x9f) ||
+          (bytes[i] >= 0xe0 && bytes[i] <= 0xfc)
+        ) {
+          if (bytes[i + 1] >= 0x40 && bytes[i + 1] <= 0xfc) {
+            shiftJISScore++;
+          }
+        }
+
+        // Check for UTF-8 multi-byte sequences
+        if (bytes[i] >= 0xc2 && bytes[i] <= 0xdf) {
+          if (
+            i + 1 < bytes.length &&
+            bytes[i + 1] >= 0x80 &&
+            bytes[i + 1] <= 0xbf
+          ) {
+            utf8Score++;
+          }
+        } else if (bytes[i] >= 0xe0 && bytes[i] <= 0xef) {
+          if (
+            i + 2 < bytes.length &&
+            bytes[i + 1] >= 0x80 &&
+            bytes[i + 1] <= 0xbf &&
+            bytes[i + 2] >= 0x80 &&
+            bytes[i + 2] <= 0xbf
+          ) {
+            utf8Score += 2;
+          }
+        }
+      }
+
+      // If we have strong evidence of Shift-JIS patterns and they outweigh UTF-8 patterns
+      return shiftJISScore > utf8Score && shiftJISScore > 5;
+    }
+
+    /**
+     * Reads and parses a CSV file with automatic encoding detection (UTF-8 or Shift-JIS)
+     * @param file - The File object to read
+     * @returns Promise resolving to the parsed CSV data
+     */
+    const readCSVWithEncodingDetection = (file: File): Promise<any[]> => {
       return new Promise((resolve, reject) => {
-        Papa.parse(file, {
-          header: true,
-          skipEmptyLines: true,
-          complete: (results) => {
-            resolve(results.data);
-          },
-          error: (error) => {
-            commitAddNotification(store, {
-              messageKey: `Error parsing CSV: ${error}`,
-              color: 'success',
+        const reader = new FileReader();
+
+        reader.onload = function (e: ProgressEvent<FileReader>) {
+          try {
+            if (!e.target || !e.target.result) {
+              throw new Error('Failed to read file');
+            }
+
+            const arrayBuffer = e.target.result as ArrayBuffer;
+
+            // Detect if file is likely Shift-JIS
+            const isShiftJIS = isLikelyShiftJIS(arrayBuffer);
+
+            let text: string;
+
+            if (isShiftJIS) {
+              // Convert from Shift-JIS to Unicode
+              const sjisBytes = new Uint8Array(arrayBuffer);
+              const unicodeArray = Encoding.convert(sjisBytes, {
+                to: 'UNICODE',
+                from: 'SJIS',
+              });
+              text = Encoding.codeToString(unicodeArray);
+            } else {
+              // Assume UTF-8
+              const decoder = new TextDecoder('utf-8');
+              text = decoder.decode(arrayBuffer);
+            }
+
+            // Parse the CSV text with PapaParse
+            Papa.parse(text, {
+              header: true,
+              skipEmptyLines: true,
+              complete: function (results: CSVParseResult) {
+                resolve(results.data);
+              },
+              error: function (error: Error) {
+                reject(error);
+              },
             });
+          } catch (error) {
             reject(error);
-          },
-        });
+          }
+        };
+
+        reader.onerror = function () {
+          reject(new Error('Error reading file'));
+        };
+
+        // Always read as ArrayBuffer to enable encoding detection
+        reader.readAsArrayBuffer(file);
       });
     };
 
@@ -1131,6 +1197,7 @@ export default defineComponent({
       updateFormFilterParam('statusGroupId', []);
       updateFormFilterParam('uploadUsers', []);
       updateFormFilterParam('departmentUuids', []);
+      updateFormFilterParam('dynamicListIds', []);
       updateFormFilterParam('sdsName', '');
       updateFormFilterParam('productName', '');
       updateFormFilterParam('manufacturerName', '');
@@ -1143,7 +1210,7 @@ export default defineComponent({
       applyFilterParams();
     };
 
-    const filterSdsesAndShowSdsDetail = async (uuid: string): void => {
+    const filterSdsesAndShowSdsDetail = async (uuid: string): Promise<void> => {
       // preload sds detail to add the name to keywordList
       await doFetchCompanySds(uuid);
       keywordList.value.push(sds.value.name);
@@ -1208,6 +1275,7 @@ export default defineComponent({
       userOptions,
       tagOptions,
       departmentOptions,
+      dynamicListOptions,
       updateFormFilterParam,
       removeFilterParams,
       handleExportSubmit,

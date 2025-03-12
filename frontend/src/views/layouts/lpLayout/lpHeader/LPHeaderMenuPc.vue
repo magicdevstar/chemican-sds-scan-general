@@ -21,35 +21,27 @@
           $t(sharedMessages.company)
         }}</router-link>
       </li>
+      <v-menu offset-y>
+        <template #activator="{ on, attrs }">
+          <v-btn class="change-locale-btn" icon v-bind="attrs" v-on="on">
+            <v-icon>mdi-translate</v-icon>
+          </v-btn>
+        </template>
+        <v-list>
+          <v-list-item link @click="changeLocale('ja-JP')">
+            <v-list-item-title>日本語</v-list-item-title>
+          </v-list-item>
+          <v-list-item link @click="changeLocale('en-US')">
+            <v-list-item-title>English</v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
       <ul class="button-wrapper">
-        <li v-if="$i18n.locale === 'ja-JP'" class="link">
+        <li class="link">
           <router-link to="/login" class="button button_line">{{
             $t(sharedMessages.login)
           }}</router-link>
         </li>
-        <!-- 2024/02/17コメントアウト ICCのため -->
-        <!-- <li>
-          <v-menu class="change-locale-wrap" offset-y>
-            <template v-slot:activator="{ on, attrs }">
-              <div class="change-locale-btn" v-bind="attrs" v-on="on">
-                Language
-                <v-icon right>mdi-chevron-down</v-icon>
-              </div>
-            </template>
-<v-list style="cursor: pointer">
-  <v-list-item>
-    <v-list-item-title @click="changeLocale('ja')">
-      日本語
-      </v-list-item-title>
-  </v-list-item>
-  <v-list-item>
-    <v-list-item-title @click="changeLocale('en')">
-      English
-      </v-list-item-title>
-  </v-list-item>
-</v-list>
-</v-menu>
-</li> -->
         <li class="link">
           <!-- 日本語の時だけ表示 -->
 
@@ -61,9 +53,13 @@
           <!-- その他の言語で表示 -->
 
           <template v-else>
-            <router-link to="/en/contact" class="button">{{
-              $t(sharedMessages.contactUs)
-            }}</router-link>
+            <a
+              href="https://chemican.com/contact"
+              target="_blank"
+              class="button"
+            >
+              {{ $t(sharedMessages.contactUs) }}
+            </a>
           </template>
         </li>
       </ul>
@@ -74,6 +70,12 @@
 <script setup lang="ts">
 import sharedMessages from '@/lib/shared-messages';
 import { defineMessages } from '@/lib/i18n';
+import { store } from '@/store/index';
+import { dispatchSetUserLocale } from '@/store/main/actionsMain';
+
+const changeLocale = (locale: string) => {
+  dispatchSetUserLocale(store, locale);
+};
 
 const m = defineMessages({
   top: 'トップ',
@@ -90,12 +92,12 @@ const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 
 .link-list {
   display: grid;
+  align-items: center;
   grid-auto-flow: column;
   gap: 0 48px;
 }
 
 .link {
-  align-self: center;
   font-weight: 700;
   font-size: 16px;
   line-height: 143.75%;
@@ -124,13 +126,8 @@ const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
   background-color: #fff;
 }
 
-.change-locale-wrap {
-  cursor: pointer;
-}
-
 .change-locale-btn {
-  color: #057857;
-  cursor: pointer;
+  color: #057857 !important;
 }
 
 @media only screen and (min-width: 700px) and (max-width: 960px) {

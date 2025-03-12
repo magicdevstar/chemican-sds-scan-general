@@ -612,6 +612,7 @@ export interface SdsFilters {
   status_id_list?: Array<number>;
   tag_id_list?: Array<number>;
   user_id_list?: Array<string>;
+  dynamic_list_id_list?: Array<number>;
 }
 
 // TODO: SdsFilters can't be "filters" object in fastapi get query

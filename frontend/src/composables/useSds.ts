@@ -169,6 +169,7 @@ export const useSdsComposable = (): UseSdsComposable => {
       sds.value.revised_at = res.data.sds.revised_at;
       sds.value.revision_status = res.data.sds.revision_status;
       sds.value.created_at = res.data.sds.created_at;
+      sds.value.created_user = res.data.sds.created_user;
       sds.value.updated_at = res.data.sds.updated_at;
       sds.value.supplier_confirmed_at = res.data.sds.supplier_confirmed_at;
       sds.value.deleted_at = res.data.sds.deleted_at;
@@ -534,21 +535,33 @@ export const useSdsComposable = (): UseSdsComposable => {
   }): Promise<void> => {
     await dispatchDeleteCompanySdses(store, data);
   };
+  interface DownloadCompanySdsesCSVResponse {
+    success: boolean;
+    fileUrl?: string;
+    error?: string;
+  }
 
+  interface UploadCompanySdsesCSVResponse {
+    success: boolean;
+    message?: string;
+    error?: string;
+  }
   const downloadSelectedSdsesCSV = async (data: {
     companyId: string;
     data: DownloadCompanySdsesCSVRequestQuery;
-  }): Promise<any> => {
+  }): Promise<DownloadCompanySdsesCSVResponse> => {
     const response = await dispatchDownloadCompanySdsesCSV(store, data);
-    return response;
+    const responseData: DownloadCompanySdsesCSVResponse = response.data;
+    return responseData;
   };
 
   const uploadSelectedSdsesCSV = async (data: {
     companyId: string;
     data: UploadCompanySdsesCSVRequestBody;
-  }): Promise<any> => {
+  }): Promise<UploadCompanySdsesCSVResponse> => {
     const response = await dispatchUploadCompanySdsesCSV(store, data);
-    return response;
+    const responseData: UploadCompanySdsesCSVResponse = response.data;
+    return responseData;
   };
 
   return {

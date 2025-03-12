@@ -73,7 +73,6 @@ export default defineMessages({
   departmentName: '部署名',
   departments: '部署',
   documentCounter: '{count}件',
-  downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
   edit: '編集',
   editManufacturerData: '第1章製造者のデータを編集してください',
   editPrompt: '編集を行なってください',
