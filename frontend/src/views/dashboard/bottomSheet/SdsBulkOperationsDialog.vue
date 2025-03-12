@@ -130,7 +130,6 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  uploadCsvFile: 'ファイルを追加',
   csvHandleLoading: 'アップロード中......',
   csvHandleFinish: '完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
