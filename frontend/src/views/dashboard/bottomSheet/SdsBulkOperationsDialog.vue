@@ -61,8 +61,8 @@
                   ({{ csvFile?.size }}kb)
                   {{
                     uploadProgress?.value < 100
-                      ? m.csvHandleLoading
-                      : m.csvHandleFinish
+                      ? $t(m.csvHandleLoading)
+                      : $t(m.csvHandleFinish)
                   }}
                 </p>
                 <v-progress-linear
@@ -73,7 +73,7 @@
                 ></v-progress-linear>
               </div>
               <div style="width: 8%">
-                <v-btn color="grey" icon class="mt-2" @click="csvFile = null">
+                <v-btn color="dark-grey" icon class="mt-2" @click="csvFile = null">
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
               </div>
