@@ -126,6 +126,7 @@ jobs:
 
       - name: Build Docker Images with BuildKit
         run: |
+          touch frontend/.dev.shared.env
           docker compose -f docker-compose.yml -f docker-compose.e2e.yml config > docker-compose-merged.yml
           export DOCKER_BUILDKIT=1
           docker buildx bake --file docker-compose-merged.yml \
@@ -138,10 +139,11 @@ jobs:
         run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up general_server general_frontend -d
 
       - name: Install dependencies
-        run: npm run e2e:install
+        run: npm install
+        working-directory: e2e
 
       - name: Initialize the database
-        run: if [ ! -f ./seed.sql ]; then docker compose -f docker-compose.yml -f docker-compose.e2e.yml up database_init; else npm run db:wait && npm run db:restore; fi
+        run: if [ ! -f ./seed.sql ]; then docker compose -f docker-compose.yml -f docker-compose.e2e.yml up database_init; else npm run e2e db:wait && npm run e2e db:restore; fi
 
       - name: Obtain database seed
         if: steps.restore-database-dump.outputs.cache-hit != 'true'

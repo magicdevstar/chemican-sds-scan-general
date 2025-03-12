@@ -38,7 +38,7 @@
                     data-cy="add-file-button"
                     style="background-color: rgb(238, 238, 238)"
                   >
-                    {{ $t(m.uploadCsvFile) }}
+                    {{ $t(sharedMessages.uploadCsvFile) }}
                   </v-btn>
                 </div>
               </div>
