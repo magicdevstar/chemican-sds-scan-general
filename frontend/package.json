@@ -31,6 +31,8 @@
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",
+    "@clerk/clerk-js": "^5.55.1",
+    "@clerk/localizations": "^3.13.1",
     "@firebase/app": "^0.10.16",
     "@firebase/auth": "^1.7.9",
     "@pdftron/pdfjs-express-viewer": "^8.4.0",

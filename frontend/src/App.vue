@@ -1,7 +1,7 @@
 <template>
-  <div id="app" :key="locale">
+  <div v-if="clerkLoaded" id="app" :key="locale">
     <v-app>
-      <v-main v-if="loggedIn === null">
+      <v-main v-if="!clerkLoaded">
         <v-container fill-height>
           <v-layout align-center justify-center>
             <v-flex>
@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { onMounted, computed, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { store } from '@/store/index';
 import { dispatchUserLogOut } from '@/store/main/actionsMain';
@@ -35,11 +35,14 @@ const m = defineMessages({
   loading: '読み込み中...',
 });
 
-const locale = computed(() => readUserLocale(store));
+let clerkLoaded = ref(false);
 
-const loggedIn = () => {
-  return readIsLoggedIn(store);
-};
+onMounted(async function () {
+  await this.$isClerkReady();
+  clerkLoaded.value = true;
+});
+
+const locale = computed(() => readUserLocale(store));
 
 const logout = async (): Promise<void> => {
   await dispatchUserLogOut(store);

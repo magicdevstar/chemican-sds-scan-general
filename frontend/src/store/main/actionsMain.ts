@@ -92,6 +92,7 @@ import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { Locale } from '@/interfaces/api/general/language';
+import clerk from '@/lib/clerk';
 
 const m = defineMessages({
   documentSent:
@@ -215,6 +216,46 @@ export const actionsMain = {
     }
   },
   actionSignUp,
+  async actionClerkLogIn(
+    context: MainContext,
+    payload: { username: string; password: string }
+  ) {
+    if (clerk.session && clerk.session.status === 'active') {
+      const token = clerk.session.getToken();
+      // Store the token
+    }
+    if (clerk.loaded && clerk.client) {
+      try {
+        const signIn = await clerk.client.signIn.create({
+          identifier: payload.username,
+          password: payload.password,
+        });
+        if (signIn.status === 'complete') {
+          await clerk.setActive({ session: signIn.createdSessionId });
+          if (!clerk.session) {
+            throw new Error('Clerk session not found');
+          }
+          const token = clerk.session.getToken();
+        } else {
+          await dispatchRemoveLogIn(context);
+          const messageText = 'temp';
+          console.log(signIn.status);
+          // TODO: Add appropriate error message based on signIn.status.
+          await dispatchRouteLogOut(context, {
+            messageText,
+            messageType: 'error',
+          });
+        }
+      } catch (error) {
+        console.log(error);
+        await dispatchRemoveLogIn(context);
+        await dispatchRouteLogOut(context, {
+          messageKey: sharedMessages.genericError,
+          messageType: 'error',
+        });
+      }
+    }
+  },
   async actionLogIn(
     context: MainContext,
     payload: { username: string; password: string }
@@ -1824,7 +1865,7 @@ export const dispatchGetCurrentUser = dispatch(
   actionsMain.actionGetCurrentUser
 );
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
-export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
+export const dispatchLogIn = dispatch(actionsMain.actionClerkLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
   actionsMain.actionRegenerateActivationMail
