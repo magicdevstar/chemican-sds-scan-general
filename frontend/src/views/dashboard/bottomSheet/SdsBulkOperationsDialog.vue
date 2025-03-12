@@ -60,7 +60,7 @@
                 <p style="margin-bottom: 2px; font-size: 15px; color: gray">
                   ({{ csvFile?.size }}kb)
                   {{
-                    uploadProgress?.value < 100
+                    uploadProgress < 100
                       ? $t(m.csvHandleLoading)
                       : $t(m.csvHandleFinish)
                   }}
@@ -139,7 +139,7 @@ const m = defineMessages({
 const props = defineProps<{
   value: boolean;
   isLoadingUpdate: boolean;
-  uploadProgress: { type: Number; default: 0 };
+  uploadProgress: number;
 }>();
 
 const emit = defineEmits<{
