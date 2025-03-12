@@ -1033,7 +1033,7 @@ export default defineComponent({
             reject(error);
           }
         };
-        reader.onerror = function (e) {
+        reader.onerror = function () {
           reject(new Error('Failed to read file'));
         };
         reader.readAsArrayBuffer(file);
