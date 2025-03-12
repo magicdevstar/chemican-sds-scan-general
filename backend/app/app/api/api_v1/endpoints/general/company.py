@@ -3032,14 +3032,13 @@ def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str,
             response['error']['msg'] = Translator.t('messages.sds_id_is_not_null')
             return JSONResponse(status_code=422, content=response)
 
-        stored_sds_ids = [sds.uuid for sds in sdses]
-        if item['ファイルの固有ID'] not in stored_sds_ids:
+        sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
+        if not sds:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.sds_id_is_not_exist')
             return JSONResponse(status_code=422, content=response)
 
         try:
-            sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
             validate_update(db, sds, item, response, company_id, user_permissions, current_user)
         except (ValueError, PermissionError) as e:
             handle_validation_errors(response, e)
