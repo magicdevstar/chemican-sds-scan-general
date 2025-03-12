@@ -416,7 +416,7 @@
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateModalCancelBody": "更新プロセスをキャンセルすると、変更内容は適用されません。続行しますか？",
   "views.dashboard.bottomSheet.CsvValidationDialog.sdsValidateModalCancelConfirm": "更新を続ける",
   "views.dashboard.bottomSheet.SdsBottomSheet.allSelectSDS": "全SDS{total}件をすべて選択",
-  "views.dashboard.bottomSheet.SdsBottomSheet.bulkEdit": "一括操作",
+  "views.dashboard.bottomSheet.SdsBottomSheet.bulkEdit": "一括編集",
   "views.dashboard.bottomSheet.SdsBottomSheet.clearSelection": "選択をクリア",
   "views.dashboard.bottomSheet.SdsBottomSheet.fileDelete": "ファイル削除",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsInList": "SDS一覧内の{total}件のすべてが選択されています。",
