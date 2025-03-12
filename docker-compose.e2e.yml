@@ -1,50 +1,30 @@
 # This docker-compose is meant as an override for the root config
-# to set it up for the end-to-end tests.
+# to set it up for the end-to-end tests. Run via:
+# `docker-compose up -f docker-compose.yml -f docker-compose.e2e.yml`
 
 services:
   general_frontend:
     volumes: !reset
     env_file:
       - ./e2e/frontend.env
+    environment:
+      VUE_APP_ENV: production
 
   general_server:
     volumes:
       - ./artifacts:/app/artifacts
-    command: 'uvicorn app.main:app --host 0.0.0.0 --reload'
-    working_dir: /app
     env_file: !override
       - ./e2e/backend.env
-      - ./e2e/test-db.env
-    depends_on:
-      - general_database
-    networks: !reset
+    environment:
+      SDS_SCAN_DB_DATABASE: app_e2e_tests
 
   general_database:
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
       POSTGRES_DB: app_e2e_tests
+    volumes: !reset
     tmpfs:
       - /var/lib/postgresql/data # Store database data in memo
 
-  # This service initializes the database and seeds it with test data
-  # It's only supposed to run once before the tests
   database_init:
-    build:
-      context: ${BACKEND_CONTEXT:-.}/sds_scan_database
-      dockerfile: dev.Dockerfile
-    working_dir: /app
-    command: sh -c "poetry run alembic upgrade head && poetry run python app/db/init.py test@example.com Test1!Test1!"
-    volumes:
-      - ${BACKEND_CONTEXT:-.}/sds_scan_database:/app
-      - ./sds_scan_database:/app
-    env_file:
-      - ./e2e/test-db.env
-    depends_on:
-      general_database:
-        condition: service_healthy
-
-volumes:
-  postgres_data:
-
-networks: !reset
+    environment:
+      SDS_SCAN_DB_DATABASE: app_e2e_tests

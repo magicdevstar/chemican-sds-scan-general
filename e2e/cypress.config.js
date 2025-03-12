@@ -1,4 +1,4 @@
-const { defineConfig } = require('cypress')
+const { defineConfig } = require('cypress');
 module.exports = defineConfig({
   e2e: {
     baseUrl: 'http://127.0.0.1:8080',
@@ -11,4 +11,4 @@ module.exports = defineConfig({
   requestTimeout: 15000,
   defaultCommandTimeout: 10000,
   scrollBehavior: 'center',
-})
+});
