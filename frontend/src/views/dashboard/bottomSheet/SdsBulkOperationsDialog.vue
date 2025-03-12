@@ -38,7 +38,7 @@
                     data-cy="add-file-button"
                     style="background-color: rgb(238, 238, 238)"
                   >
-                    {{ $t(m.uploadCsvFile) }}
+                    {{ $t(sharedMessages.uploadCsvFile) }}
                   </v-btn>
                 </div>
               </div>
@@ -98,7 +98,6 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  uploadCsvFile: 'ファイルを追加',
   csvHandleLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
