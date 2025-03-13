@@ -67,16 +67,18 @@
               "
             >
               <div style="width: 92%">
-                <strong
+                <p
                   v-if="isValidFile"
                   style="margin-bottom: 2px; font-size: 18px"
-                  >{{ csvFile?.name }}</strong
                 >
-                <strong
+                  {{ csvFile?.name }}
+                </p>
+                <p
                   v-else
                   style="margin-bottom: 2px; font-size: 18px; color: red"
-                  >Upload failed.</strong
                 >
+                  Upload failed.
+                </p>
                 <p
                   v-if="isValidFile"
                   style="margin-bottom: 2px; font-size: 15px; color: gray"
@@ -90,7 +92,7 @@
                 </p>
                 <p
                   v-else
-                  style="margin-bottom: 2px; font-size: 15px; color: gray"
+                  style="margin-bottom: 2px; font-size: 15px; color: red"
                 >
                   アップロード失敗
                 </p>
