@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
@@ -177,9 +177,19 @@ const csvFile = ref<File | null>(null);
 const disableExecutButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
+watch(
+  () => model.value,
+  (newValue) => {
+    if (newValue) {
+      csvFile.value = null;
+      disableExecutButton.value = false;
+    }
+  }
+);
+
 const closeDialog = () => {
-  model.value = false;
   csvFile.value = null;
+  model.value = false;
 };
 
 const handleCancelClick = () => {
