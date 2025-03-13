@@ -101,23 +101,27 @@
       </div>
 
       <SdsBottomSheet
+        :total="total"
         :is-editable="true"
-        :selected-sdses="selectedSdses"
-        :is-selected-all-sdses="isSelectedAllSdses"
-        :is-selected-whole-sdses="isSelectedWholeSdses"
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
+        :selected-sdses="selectedSdses"
         :is-downloadable="isDownloadable"
-        :total="total"
-        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
-        :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
-        :reset-selected-sdses="resetSelectedSdses"
         :upload-progress="uploadProgress"
+        :reset-selected-sdses="resetSelectedSdses"
+        :is-selected-all-sdses="isSelectedAllSdses"
+        :is-selected-whole-sdses="isSelectedWholeSdses"
+        :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
+        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
+        :is-visible-csv-validation-dialog="isVisibleCSVValidationDialog"
+        :is-pass-validation="isPassValidation"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
         @uploadCSV="handleFileUpload"
         @upDateUploadProgress="handleUploadProgressUpdate"
+        @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
+        @updateIsPassValidation="updateIsPassValidation"
       />
 
       <CsvValidationDialog
@@ -346,6 +350,7 @@ export default defineComponent({
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
     const uploadProgress = ref<number>(0);
+    const isPassValidation = ref<boolean>(false);
 
     const {
       sds,
@@ -962,7 +967,7 @@ export default defineComponent({
           }
         } else {
           if (response) {
-            isVisibleCSVValidationDialog.value = true;
+            isPassValidation.value = true;
             totalChangedNumber.value = response.total_number;
             nameChangedNumber.value = response.name_changed_number;
             riskAssessDateChangedNumber.value =
@@ -976,6 +981,7 @@ export default defineComponent({
           }
         }
       } catch (error) {
+        isPassValidation.value = false;
         commitAddNotification(store, {
           messageKey: `${error.response.data.error.msg}`,
           color: 'error ',
@@ -987,6 +993,14 @@ export default defineComponent({
 
     const handleUploadProgressUpdate = () => {
       uploadProgress.value = 0;
+    };
+
+    const updateisVisibleCSVValidationDialog = () => {
+      isVisibleCSVValidationDialog.value = true;
+    };
+
+    const updateIsPassValidation = () => {
+      isPassValidation.value = false;
     };
 
     const handleFileUpload = async (
@@ -1290,11 +1304,14 @@ export default defineComponent({
       isSdsFilterOpen,
       toggleSdsFilter,
       isChange,
+      isPassValidation,
+      updateIsPassValidation,
       updateSelectedSdses,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
       handleFileUpload,
       handleUploadProgressUpdate,
+      updateisVisibleCSVValidationDialog,
       hasPermission,
       P,
       handleClickProductName,

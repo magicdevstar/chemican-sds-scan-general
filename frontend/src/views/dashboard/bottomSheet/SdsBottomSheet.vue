@@ -91,9 +91,12 @@
       :is-loading-update="isLoadingUpdate"
       :is-downloadable="isDownloadable"
       :upload-progress="uploadProgress"
+      :is-pass-validation="isPassValidation"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
       @upDateUploadProgress="upDateUploadProgress"
+      @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
+      @updateIsPassValidation="updateIsPassValidation"
     />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
@@ -133,6 +136,11 @@ const props = defineProps({
     default: 0,
   },
   uploadProgress: { type: Number, default: 0 },
+  isPassValidation: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
   isSelectedAllSdses: {
     type: Boolean,
     default: false,
@@ -194,6 +202,8 @@ const emits = defineEmits<{
   (e: 'downloadCSV'): void;
   (e: 'uploadCSV', file: File, hideModal: boolean): void;
   (e: 'upDateUploadProgress'): void;
+  (e: 'updateisVisibleCSVValidationDialog'): void;
+  (e: 'updateIsPassValidation'): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -214,6 +224,10 @@ const upDateUploadProgress = (): void => {
   emits('upDateUploadProgress');
 };
 
+const updateIsPassValidation = (): void => {
+  emits('updateIsPassValidation');
+};
+
 const toggleVisible = () => {
   isVisible.value = !isVisible.value;
 };
@@ -222,6 +236,10 @@ const updateSelectedSdses = (
   form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
 ): void => {
   emits('update', form);
+};
+
+const updateisVisibleCSVValidationDialog = (): void => {
+  emits('updateisVisibleCSVValidationDialog');
 };
 
 const isDeleteDialogVisible = ref(false);

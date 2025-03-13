@@ -129,6 +129,7 @@
             text
             data-cy="execute-button"
             :disabled="!disableExecutButton"
+            :loading="isLoadingUpdate"
             @click="handleExecuteClick"
           >
             {{ $t(sharedMessages.execute) }}
@@ -159,6 +160,7 @@ const props = defineProps<{
   isLoadingUpdate: boolean;
   uploadProgress: number;
   isDownloadable: boolean;
+  isPassValidation: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -166,6 +168,8 @@ const emit = defineEmits<{
   (e: 'downloadCSV'): void;
   (e: 'uploadCSV', file: File, hideParentModal: boolean): void;
   (e: 'upDateUploadProgress'): void;
+  (e: 'updateisVisibleCSVValidationDialog'): void;
+  (e: 'updateIsPassValidation'): void;
 }>();
 
 const model = computed({
@@ -187,6 +191,13 @@ watch(
   }
 );
 
+watch(
+  () => props.isPassValidation,
+  (newValue) => {
+    disableExecutButton.value = newValue;
+  }
+);
+
 const closeDialog = () => {
   csvFile.value = null;
   model.value = false;
@@ -201,26 +212,12 @@ const handleDownloadClick = () => {
 };
 
 const handleExecuteClick = () => {
-  if (csvFile.value) {
-    // Check if file exists and validate file type
-    if (csvFile.value) {
-      if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
-        commitAddNotification(store, {
-          messageKey: 'CSVファイル以外アップロード不可にする。',
-          color: 'error',
-        });
-
-        // Clear the input if it's from file input
-        if (fileInputRef.value) {
-          fileInputRef.value.value = '';
-        }
-        return;
-      }
-      emit('uploadCSV', csvFile.value, true);
-    }
+  if (disableExecutButton.value && csvFile) {
+    emit('updateisVisibleCSVValidationDialog');
   } else {
     commitAddNotification(store, {
-      messageKey: 'No file selected!',
+      messageKey:
+        'CSV ファイルをアップロードし、検証に合格する必要があります。',
       color: 'error',
     });
   }
@@ -229,6 +226,7 @@ const handleExecuteClick = () => {
 const triggerFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.click();
+    emit('updateIsPassValidation');
   } else {
     commitAddNotification(store, {
       messageKey: 'CSVファイル以外アップロード不可にする。',
@@ -244,12 +242,36 @@ const handleFileUpload = (e: Event | DragEvent) => {
   } else if (target.files && target.files.length > 0) {
     csvFile.value = target.files[0];
   }
-  disableExecutButton.value = true;
+  if (fileInputRef.value) {
+    fileInputRef.value.value = '';
+  }
+  if (csvFile.value) {
+    if (csvFile.value) {
+      if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
+        commitAddNotification(store, {
+          messageKey: 'CSVファイル以外アップロード不可にする。',
+          color: 'error',
+        });
+
+        if (fileInputRef.value) {
+          fileInputRef.value.value = '';
+        }
+        return;
+      }
+      emit('uploadCSV', csvFile.value, true);
+    }
+  } else {
+    commitAddNotification(store, {
+      messageKey: 'No file selected!',
+      color: 'error',
+    });
+  }
   emit('upDateUploadProgress');
 };
 
 const removeCSVFile = () => {
   csvFile.value = null;
+  disableExecutButton.value = false;
   emit('upDateUploadProgress');
 };
 </script>
