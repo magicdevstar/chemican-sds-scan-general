@@ -75,7 +75,7 @@ import {
 import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-import { LanguageCode } from '@/interfaces/api/general/language';
+import { Locale } from '@/interfaces/api/general/language';
 
 const m = defineMessages({
   documentSent:
@@ -1588,7 +1588,7 @@ export const actionsMain = {
     if (token) {
       try {
         // Update language in database
-        await generalApi.updateUserLanguage(token, { locale: locale as LanguageCode });
+        await generalApi.updateUserLanguage(token, { locale: locale as Locale });
       } catch (error) {
         const axiosError = error as AxiosError;
         await dispatchCheckApiError(context, axiosError);
