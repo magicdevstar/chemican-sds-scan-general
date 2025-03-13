@@ -323,4 +323,4 @@ COLUMN_SECTION8_SKIN_PROTECTION = [
     "skin_protection",
 ]
 
-ALLOWED_LANGUAGE_CODES = ['ja-JP', 'en-US']
+AVAILABLE_LOCALES = ['ja-JP', 'en-US']

@@ -7,7 +7,7 @@ from typing import List, Optional
 
 from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
-from app.constant.constant import ALLOWED_LANGUAGE_CODES
+from app.constant.constant import AVAILABLE_LOCALES
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.sanitized_form import SanitizedEmailStr, SanitizedStr
@@ -59,7 +59,7 @@ def is_valid_email(email):
 def is_valid_language_code(value):
     if value is None:
         return value
-    allowed_values = ALLOWED_LANGUAGE_CODES
+    allowed_values = AVAILABLE_LOCALES
     if value not in allowed_values:
         raise ValueError(f"Invalid language_code. Allowed values: {allowed_values}")
     return value
