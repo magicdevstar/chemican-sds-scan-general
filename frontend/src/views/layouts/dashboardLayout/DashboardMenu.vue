@@ -83,7 +83,7 @@ import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import { dispatchSetUserLocale } from '@/store/main/actionsMain';
 
-const changeLocale = (locale: string) => {
+const changeLocale = async (locale: string) => {
   dispatchSetUserLocale(store, locale);
 };
 

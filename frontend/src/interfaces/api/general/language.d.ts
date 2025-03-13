@@ -6,6 +6,6 @@ export interface UserLanguageUpdate {
 }
   
 export interface UserLanguageResponse {
-    language_code: LanguageCode | null;
+    language_code: LanguageCode;
     allowed_values: LanguageCode[];
 }

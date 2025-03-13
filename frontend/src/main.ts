@@ -10,6 +10,7 @@ import './utils/loadGtm';
 import './plugins/vee-validate';
 import './plugins/vuetify';
 import router from './router';
+import { readUserLocale } from './store/main/getters';
 
 require('./styles/styles.scss');
 require('./styles/layout.css');
@@ -23,7 +24,7 @@ new Vue({
   i18n,
   beforeCreate() {
     store.watch(
-      () => store.state.main.locale,
+      () => readUserLocale(store),
       (newLocale) => {
         i18n.locale = newLocale;
       }

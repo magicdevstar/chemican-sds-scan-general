@@ -75,6 +75,7 @@ import {
 import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { LanguageCode } from '@/interfaces/api/general/language';
 
 const m = defineMessages({
   documentSent:
@@ -399,6 +400,7 @@ export const actionsMain = {
           role: response.data.role,
           created_at: response.data.created_at,
           tfa_phone_number: response.data.tfa_phone_number,
+          language_code: response.data.language_code,
         });
       }
     } catch (error) {
@@ -442,6 +444,7 @@ export const actionsMain = {
         role: response.data.role,
         created_at: response.data.created_at,
         tfa_phone_number: response.data.tfa_phone_number,
+        language_code: response.data.language_code,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -516,6 +519,7 @@ export const actionsMain = {
             role: response.data.role,
             created_at: response.data.created_at,
             tfa_phone_number: response.data.tfa_phone_number,
+            language_code: response.data.language_code,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
@@ -1578,7 +1582,26 @@ export const actionsMain = {
     }
   },
 
-  actionSetUserLocale(context: MainContext, locale: string) {
+  async actionSetUserLocale(context: MainContext, locale: string) {
+    // Get token for authentication
+    const token = getLocalToken();
+    if (token) {
+      try {
+        // Update language in database
+        await generalApi.updateUserLanguage(token, { language_code: locale as LanguageCode });
+      } catch (error) {
+        const axiosError = error as AxiosError;
+        await dispatchCheckApiError(context, axiosError);
+        commitAddNotification(context, {
+          messageKey: m.processFailed,
+          color: 'error',
+        });
+        if (axiosError?.response?.status === 403) {
+          await dispatchLogOut(context);
+        }
+        throw axiosError;
+      }
+    }    
     commitSetUserLocale(context, locale);
   },
 

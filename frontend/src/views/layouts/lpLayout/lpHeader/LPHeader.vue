@@ -41,7 +41,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 const isScrolled = ref(false);
 const drawerOpened = ref(false);
 
-const changeLocale = (locale: string) => {
+const changeLocale = async (locale: string) => {
   dispatchSetUserLocale(store, locale);
 };
 
