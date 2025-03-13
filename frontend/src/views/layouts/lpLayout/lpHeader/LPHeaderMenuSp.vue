@@ -154,7 +154,7 @@ const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 @media only screen and (min-width: 700px) {
   .navigation-icon,
   .close-icon {
-    display: none;
+    display: none !important;
   }
 }
 </style>

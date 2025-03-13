@@ -42,7 +42,7 @@
         ></v-text-field>
         <p v-if="!isLoading && !tags.length" class="px-4 text-caption mb-0">
           <i18n :path="sharedMessages.noTagsRegisteredInfo" tag="span">
-            <template v-slot:registerLink>
+            <template #registerLink>
               <a :href="tagListUrl" target="_blank">{{
                 $t(sharedMessages.tagListLink)
               }}</a>

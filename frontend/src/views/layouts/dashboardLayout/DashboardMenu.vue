@@ -1,17 +1,17 @@
 <template>
   <div>
-    <a :href="serviceHelpUrl" target="_blank"
-      ><div class="right-menu text-caption">
+    <a :href="serviceHelpUrl" target="_blank">
+      <div class="right-menu text-caption">
         {{ $t(sharedMessages.usageGuide) }}
-      </div></a
-    >
-    <a :href="contactPageUrl" target="_blank"
-      ><div class="right-menu text-caption">
+      </div>
+    </a>
+    <a :href="contactPageUrl" target="_blank">
+      <div class="right-menu text-caption">
         {{ $t(sharedMessages.contactUs) }}
-      </div></a
-    >
+      </div>
+    </a>
     <v-menu offset-y>
-      <template v-slot:activator="{ on, attrs }">
+      <template #activator="{ on, attrs }">
         <v-btn icon v-bind="attrs" v-on="on">
           <v-icon>mdi-translate</v-icon>
         </v-btn>
@@ -28,7 +28,7 @@
     <div class="right-menu">
       <v-menu offset-y absolute>
         <template #activator="{ attrs, on }">
-          <v-btn icon v-bind="attrs" v-on="on" data-cy="user-menu-button">
+          <v-btn icon data-cy="user-menu-button" v-bind="attrs" v-on="on">
             <v-icon>mdi-cog-outline</v-icon>
           </v-btn>
         </template>

@@ -18,36 +18,46 @@
                 border-radius: 10px;
                 cursor: pointer;
               "
+              data-cy="csv-upload-area"
               @dragover.prevent
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
-              data-cy="csv-upload-area"
             >
-              <input
-                ref="fileInputRef"
-                type="file"
-                style="display: none"
-                accept=".csv"
-                data-cy="file-input"
-                @change="handleFileUpload"
-              />
-              <div class="text-center my-10">
-                <v-btn
-                  outlined
-                  data-cy="add-file-button"
-                  style="background-color: rgb(238, 238, 238)"
-                >
-                  {{ $t(sharedMessages.uploadCsvFile) }}
-                </v-btn>
+              <div v-if="!isLoadingUpdate">
+                <input
+                  ref="fileInputRef"
+                  type="file"
+                  style="display: none"
+                  accept=".csv"
+                  data-cy="file-input"
+                  @change="handleFileUpload"
+                />
+                <div class="text-center my-10">
+                  <v-btn
+                    outlined
+                    data-cy="add-file-button"
+                    style="background-color: rgb(238, 238, 238)"
+                  >
+                    {{ $t(sharedMessages.uploadCsvFile) }}
+                  </v-btn>
+                </div>
+              </div>
+              <div v-else class="text-center my-10">
+                <v-progress-circular
+                  indeterminate
+                  color="primary"
+                  data-cy="loading-spinner"
+                ></v-progress-circular>
+                <p>{{ $t(m.csvHandleLoading) }}</p>
               </div>
             </v-card>
             <v-card-text>
               <a
                 href="#"
                 style="text-decoration: none"
-                @click.prevent="handleDownloadClick"
                 data-cy="download-csv-link"
-                >{{ $t(sharedMessages.downloadCsvFile) }}</a
+                @click.prevent="handleDownloadClick"
+                >{{ $t(m.downloadCsvFile) }}</a
               >
             </v-card-text>
           </v-row>
@@ -59,17 +69,17 @@
           <v-btn
             color="cancel"
             text
-            @click="handleCancelClick"
             data-cy="cancel-button"
+            @click="handleCancelClick"
           >
             {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-btn
             color="primary"
             text
-            @click="handleExecuteClick"
             data-cy="execute-button"
             :disabled="!disableExecutButton"
+            @click="handleExecuteClick"
           >
             {{ $t(sharedMessages.execute) }}
           </v-btn>
@@ -85,15 +95,16 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
-import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
-const $t = i18n.t.bind(i18n);
-
-defineMessages({});
+const m = defineMessages({
+  csvHandleLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
+  downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
+});
 
 const props = defineProps<{
   value: boolean;
+  isLoadingUpdate: boolean;
 }>();
 
 const emit = defineEmits<{
