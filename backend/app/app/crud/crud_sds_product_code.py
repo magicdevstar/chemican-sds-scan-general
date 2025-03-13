@@ -26,12 +26,30 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         db.add(db_obj)
         db.commit()
         return db_obj
+    
+    def update_bulk(self, db: Session, *, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> None:
+        existing_codes = db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).all()
+        existing_codes_dict = {code.product_code: code for code in existing_codes}
 
-    def update(self, db: Session, *, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> SdsProductCode:
-        db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete(synchronize_session=False)
-        db_create_obj = self.create_sds_product_code(db=db, obj_in=obj_in)
+        for obj in obj_in:
+            if obj.product_code in existing_codes_dict:
+                existing_code = existing_codes_dict[obj.product_code]
+                existing_code.uuid = obj.uuid
+                existing_code.sds_id = obj.sds_id
+                existing_code.product_code = obj.product_code
+            else:
+                db_obj = SdsProductCode(
+                    uuid=obj.uuid,
+                    sds_id=obj.sds_id,
+                    product_code=obj.product_code,
+                )
+                db.add(db_obj)
+
         db.commit()
-        return db_create_obj
+
+    def delete_all_by_sds_id(self, db: Session, sds_id: str) -> SdsProductCode:
+        db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete()
+        db.commit()
     
     def delete_by_sds_id(self, db: Session, sds_id: str) -> SdsProductCode:
         sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).first()

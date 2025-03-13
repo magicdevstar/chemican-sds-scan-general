@@ -2915,15 +2915,21 @@ async def batch_patch_sdses_csv(
         if not isApproved:
             return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
         else:
-            background_tasks.add_task(
-                process_background_updates,
-                db=db,
+            process_background_updates(db=db,
                 company_id=company_id,
                 current_user=current_user,
                 user_permissions=user_permissions,
                 parsed_data=parsed_data,
-                sdses=sdses
-            )
+                sdses=sdses)
+            # background_tasks.add_task(
+            #     process_background_updates,
+            #     db=db,
+            #     company_id=company_id,
+            #     current_user=current_user,
+            #     user_permissions=user_permissions,
+            #     parsed_data=parsed_data,
+            #     sdses=sdses
+            # )
 
         return JSONResponse(content="success")
 
@@ -2942,7 +2948,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     supplier_confirmation_date = update_data['サプライヤーへの確認日']
     department_names = update_data['担当部署'].split(',')
     tag_names = update_data['タグ'].split(',')
-    product_codes = update_data['製品コード'].split(',')
+    product_codes = update_data['製品コード'].split(',') or []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -2980,7 +2986,6 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
 
     # Update Tag
-
     for m_tag in tag_names:
         if m_tag:
             tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
@@ -2996,16 +3001,18 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
 
     # Update Productcode
-    for product_code in product_codes:
-        if product_code:
-            prod_obj_in = SdsProductCodeCreate(
+    if len(product_codes) == 1 and product_codes[0] == '':
+        crud.sds_product_code.delete_all_by_sds_id(db=db, sds_id=uuid)
+    else:
+        prod_objs_in = [
+            SdsProductCodeCreate(
                 uuid=str(uuid_lib.uuid4()),
                 sds_id=uuid,
-                product_code=product_code,
+                product_code=product_code.strip(),
             )
-            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=prod_obj_in)
-        else:
-            crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
+            for product_code in product_codes if product_code
+        ]
+        crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
 
 def validate_encoding(item):
     for key, value in item.items():
@@ -3092,6 +3099,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
         response['supplier_confirmation_date_changed_number'] += 1
 
     # validate departments.
+    valid_pass_department_ids = []
     for department in departments:
         if department:
             if re.match(r'^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]', department):
@@ -3099,8 +3107,14 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
             stored_department = crud.department.get_by_name(db=db, name=department, company_id=company_id)
             if not stored_department:
                 raise ValueError(f"{Translator.t('messages.sds_department_non_exist')} {department}")
-            if stored_department.uuid not in user_departments:
-                raise ValueError(f"{Translator.t('messages.sds_department_non_edit')} {department}")
+            valid_pass_department_ids.append(stored_department.uuid)
+
+    user_departments_set = set(user_departments)
+    valid_pass_department_ids_set = set(valid_pass_department_ids)
+    invalid_departments = user_departments_set - valid_pass_department_ids_set
+
+    if len(valid_pass_department_ids) > 0 and invalid_departments:
+        raise ValueError(f"{Translator.t('messages.sds_department_non_edit')} {pdf_name}")
 
     # increase the different department count
     posted_departments_set = set(departments)

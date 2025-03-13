@@ -14,7 +14,7 @@ locale = {
   'wrong_department': "Other departments' data cannot be downloaded.",
   'tag_name_invalid': "Tag name is not valid.",
   'department_name_invalid':"Department name is not valid.",
-  'sds_department_non_edit': "The department you entered does not exist.",
+  'sds_department_non_edit': "You cannot edit this SDS because it belongs to another user's department.",
   'sds_id_is_not_null': "SDS Id can't be null",
   'sds_id_is_not_exist': "Can't be non-existing ID",
   'sds_name_is_not_null': "SDS Name can't be null",

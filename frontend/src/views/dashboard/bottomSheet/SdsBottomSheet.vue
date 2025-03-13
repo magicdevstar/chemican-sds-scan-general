@@ -89,9 +89,11 @@
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
       :is-loading-update="isLoadingUpdate"
+      :is-downloadable="isDownloadable"
       :upload-progress="uploadProgress"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
+      @upDateUploadProgress="upDateUploadProgress"
     />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
@@ -191,6 +193,7 @@ const emits = defineEmits<{
   ): void;
   (e: 'downloadCSV'): void;
   (e: 'uploadCSV', file: File, hideModal: boolean): void;
+  (e: 'upDateUploadProgress'): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -205,6 +208,10 @@ const downloadSelectedSdsesCSV = (): void => {
 
 const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
   emits('uploadCSV', file, hideParentModal);
+};
+
+const upDateUploadProgress = (): void => {
+  emits('upDateUploadProgress');
 };
 
 const toggleVisible = () => {

@@ -32,7 +32,7 @@
                   data-cy="file-input"
                   @change="handleFileUpload"
                 />
-                <div class="text-center my-10">
+                <div v-if="!isDownloadable" class="text-center my-10">
                   <v-btn
                     outlined
                     data-cy="add-file-button"
@@ -40,6 +40,24 @@
                   >
                     {{ $t(sharedMessages.uploadCsvFile) }}
                   </v-btn>
+                </div>
+                <div
+                  v-else
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    justify-content: center;
+                    padding: 50px;
+                  "
+                >
+                  <v-progress-circular
+                    indeterminate
+                    color="primary"
+                    size="20"
+                    width="2"
+                  ></v-progress-circular>
+                  <span>{{ $t(m.csvDownloading) }}</span>
                 </div>
               </div>
             </v-card>
@@ -77,7 +95,7 @@
                   color="dark-grey"
                   icon
                   class="mt-2"
-                  @click="csvFile = null"
+                  @click="removeCSVFile"
                 >
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
@@ -130,6 +148,7 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
+  csvDownloading: 'CSV をダウンロードしています...',
   csvHandleLoading: 'アップロード中......',
   csvHandleFinish: '完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
@@ -139,12 +158,14 @@ const props = defineProps<{
   value: boolean;
   isLoadingUpdate: boolean;
   uploadProgress: number;
+  isDownloadable: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'downloadCSV'): void;
   (e: 'uploadCSV', file: File, hideParentModal: boolean): void;
+  (e: 'upDateUploadProgress'): void;
 }>();
 
 const model = computed({
@@ -152,9 +173,9 @@ const model = computed({
   set: (value) => emit('input', value),
 });
 
+const csvFile = ref<File | null>(null);
 const disableExecutButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
-const csvFile = ref<File | null>(null);
 
 const closeDialog = () => {
   model.value = false;
@@ -171,7 +192,22 @@ const handleDownloadClick = () => {
 
 const handleExecuteClick = () => {
   if (csvFile.value) {
-    emit('uploadCSV', csvFile.value, true);
+    // Check if file exists and validate file type
+    if (csvFile.value) {
+      if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
+        commitAddNotification(store, {
+          messageKey: 'CSVファイル以外アップロード不可にする。',
+          color: 'error',
+        });
+
+        // Clear the input if it's from file input
+        if (fileInputRef.value) {
+          fileInputRef.value.value = '';
+        }
+        return;
+      }
+      emit('uploadCSV', csvFile.value, true);
+    }
   } else {
     commitAddNotification(store, {
       messageKey: 'No file selected!',
@@ -198,23 +234,12 @@ const handleFileUpload = (e: Event | DragEvent) => {
   } else if (target.files && target.files.length > 0) {
     csvFile.value = target.files[0];
   }
+  disableExecutButton.value = true;
+  emit('upDateUploadProgress');
+};
 
-  // Check if file exists and validate file type
-  if (csvFile.value) {
-    if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
-      commitAddNotification(store, {
-        messageKey: 'CSVファイル以外アップロード不可にする。',
-        color: 'error',
-      });
-
-      // Clear the input if it's from file input
-      if (fileInputRef.value) {
-        fileInputRef.value.value = '';
-      }
-      return;
-    }
-    disableExecutButton.value = true;
-    emit('uploadCSV', csvFile.value, true);
-  }
+const removeCSVFile = () => {
+  csvFile.value = null;
+  emit('upDateUploadProgress');
 };
 </script>

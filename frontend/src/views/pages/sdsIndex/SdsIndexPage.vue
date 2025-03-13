@@ -107,6 +107,7 @@
         :is-selected-whole-sdses="isSelectedWholeSdses"
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
+        :is-downloadable="isDownloadable"
         :total="total"
         :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
@@ -116,6 +117,7 @@
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
         @uploadCSV="handleFileUpload"
+        @upDateUploadProgress="handleUploadProgressUpdate"
       />
 
       <CsvValidationDialog
@@ -319,6 +321,7 @@ export default defineComponent({
     const limit = ref<number>(50);
     const isEditing = ref<boolean>(false);
     const isLoading = ref<boolean>(false);
+    const isDownloadable = ref<boolean>(false);
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
@@ -879,7 +882,7 @@ export default defineComponent({
     };
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
-
+      isDownloadable.value = true;
       try {
         const response = await downloadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,
@@ -912,6 +915,7 @@ export default defineComponent({
         });
       } finally {
         isLoading.value = false;
+        isDownloadable.value = false;
       }
     };
     const doUploadSelectedSdsesCSV = async (
@@ -979,6 +983,10 @@ export default defineComponent({
       } finally {
         isLoading.value = false;
       }
+    };
+
+    const handleUploadProgressUpdate = () => {
+      uploadProgress.value = 0;
     };
 
     const handleFileUpload = async (
@@ -1237,6 +1245,7 @@ export default defineComponent({
       resetSelectedSdses,
       isLoading,
       isEditing,
+      isDownloadable,
       showSdsDetailView,
       isVisibleCSVValidationDialog,
       isVisibleCsvBulkUpdateProcessingDialog,
@@ -1285,6 +1294,7 @@ export default defineComponent({
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
       handleFileUpload,
+      handleUploadProgressUpdate,
       hasPermission,
       P,
       handleClickProductName,
