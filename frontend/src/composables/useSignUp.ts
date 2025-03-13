@@ -34,7 +34,7 @@ export const useSignUpComposable = (): any => {
         password: password.value,
         company_name: companyName.value,
         g_recaptcha_response: recaptchaToken.value,
-        language_code: getDefaultLocale(),
+        locale: getDefaultLocale(),
       };
       await dispatchSignUp(store, data);
       await router.push({ name: 'signUpComplete' });

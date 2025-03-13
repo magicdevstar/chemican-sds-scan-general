@@ -22,5 +22,5 @@ export const NewUser: User = {
   position: '',
   created_at: '',
   tfa_phone_number: null,
-  language_code: getDefaultLocale(),
+  locale: getDefaultLocale(),
 };

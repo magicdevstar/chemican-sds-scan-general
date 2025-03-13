@@ -2,10 +2,10 @@
 export type LanguageCode = 'ja-JP' | 'en-US';
 
 export interface UserLanguageUpdate {
-    language_code: LanguageCode;
+    locale: LanguageCode;
 }
   
 export interface UserLanguageResponse {
-    language_code: LanguageCode;
+    locale: LanguageCode;
     allowed_values: LanguageCode[];
 }

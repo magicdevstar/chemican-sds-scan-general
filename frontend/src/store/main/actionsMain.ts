@@ -400,7 +400,7 @@ export const actionsMain = {
           role: response.data.role,
           created_at: response.data.created_at,
           tfa_phone_number: response.data.tfa_phone_number,
-          language_code: response.data.language_code,
+          locale: response.data.locale,
         });
       }
     } catch (error) {
@@ -444,7 +444,7 @@ export const actionsMain = {
         role: response.data.role,
         created_at: response.data.created_at,
         tfa_phone_number: response.data.tfa_phone_number,
-        language_code: response.data.language_code,
+        locale: response.data.locale,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -519,7 +519,7 @@ export const actionsMain = {
             role: response.data.role,
             created_at: response.data.created_at,
             tfa_phone_number: response.data.tfa_phone_number,
-            language_code: response.data.language_code,
+            locale: response.data.locale,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
@@ -1588,7 +1588,7 @@ export const actionsMain = {
     if (token) {
       try {
         // Update language in database
-        await generalApi.updateUserLanguage(token, { language_code: locale as LanguageCode });
+        await generalApi.updateUserLanguage(token, { locale: locale as LanguageCode });
       } catch (error) {
         const axiosError = error as AxiosError;
         await dispatchCheckApiError(context, axiosError);

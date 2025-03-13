@@ -28,14 +28,14 @@ describe('Language Selection', () => {
     // Wait for language API calls and examine what happened
     cy.wait('@getUserLanguage').then(interception => {
       // If language is not yet set, should make an update call
-      if (interception.response.body.language_code === null) {
+      if (interception.response.body.locale === null) {
         cy.wait('@updateUserLanguage').then(updateInterception => {
-          expect(updateInterception.request.body.language_code).to.equal('ja-JP')
+          expect(updateInterception.request.body.locale).to.equal('ja-JP')
           
           // Verify Japanese UI elements
           cy.findByTextContent(/ダッシュボード/).should('be.visible')
         })
-      } else if (interception.response.body.language_code === 'ja-JP') {
+      } else if (interception.response.body.locale === 'ja-JP') {
         // Already set to Japanese, verify Japanese UI
         cy.findByTextContent(/ダッシュボード/).should('be.visible')
       }
@@ -68,9 +68,9 @@ describe('Language Selection', () => {
     // Wait for language API calls and examine what happened
     cy.wait('@getUserLanguage').then(interception => {
       // If language is not yet set, should make an update call
-      if (interception.response.body.language_code === null) {
+      if (interception.response.body.locale === null) {
         cy.wait('@updateUserLanguage').then(updateInterception => {
-          expect(updateInterception.request.body.language_code).to.equal('ja-JP')
+          expect(updateInterception.request.body.locale).to.equal('ja-JP')
           
           // Verify Japanese UI elements
           cy.findByTextContent(/ダッシュボード/).should('be.visible')
@@ -105,9 +105,9 @@ describe('Language Selection', () => {
     // Wait for language API calls and examine what happened
     cy.wait('@getUserLanguage').then(interception => {
       // If language is not yet set, should make an update call
-      if (interception.response.body.language_code === null) {
+      if (interception.response.body.locale === null) {
         cy.wait('@updateUserLanguage').then(updateInterception => {
-          expect(updateInterception.request.body.language_code).to.equal('en-US')
+          expect(updateInterception.request.body.locale).to.equal('en-US')
           
           // Verify English UI elements
           cy.findByTextContent(/Dashboard/).should('be.visible')
@@ -133,11 +133,11 @@ describe('Language Selection', () => {
           'Authorization': `Bearer ${token}`
         },
         body: {
-          language_code: 'ja-JP'
+          locale: 'ja-JP'
         }
       }).then(response => {
         expect(response.status).to.eq(200)
-        expect(response.body.language_code).to.eq('ja-JP')
+        expect(response.body.locale).to.eq('ja-JP')
         
         // Log out after setting the language
         win.localStorage.removeItem('token')
@@ -162,7 +162,7 @@ describe('Language Selection', () => {
         // Wait for language API call to verify saved preference is used
         cy.wait('@getUserLanguage').then(interception => {
           // Should have our previously set language
-          expect(interception.response.body.language_code).to.equal('ja-JP')
+          expect(interception.response.body.locale).to.equal('ja-JP')
           
           // Verify Japanese UI elements despite French browser
           cy.findByTextContent(/ダッシュボード/).should('be.visible')
@@ -181,11 +181,11 @@ describe('Language Selection', () => {
                 'Authorization': `Bearer ${newToken}`
               },
               body: {
-                language_code: 'en-US'
+                locale: 'en-US'
               }
             }).then(response => {
               expect(response.status).to.eq(200)
-              expect(response.body.language_code).to.eq('en-US')
+              expect(response.body.locale).to.eq('en-US')
               
               // Reload the page to see the changes
               cy.reload()

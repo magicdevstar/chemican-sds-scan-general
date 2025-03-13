@@ -37,7 +37,7 @@ export const mutations = {
     );
   },
   setUserLocale(state: MainState, payload: string) {
-    state.userProfile.language_code = payload;
+    state.userProfile.locale = payload;
   },
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
