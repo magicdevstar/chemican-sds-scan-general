@@ -12,7 +12,7 @@
           "
           @click="isBulkUpdateDialogVisible = true"
         >
-          {{ $t(m.bulkEdit) }}
+          {{ $t(sharedMessages.bulkEdit) }}
           <v-icon v-if="isVisible" color="white" right>
             mdi-close-circle
           </v-icon>
@@ -132,7 +132,7 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
-  bulkEdit: '一括編集',
+  // bulkEdit: '一括編集',
   // bulkOperations: '一括編集',
   allSelectSDS: '全SDS{total}件をすべて選択',
 });
