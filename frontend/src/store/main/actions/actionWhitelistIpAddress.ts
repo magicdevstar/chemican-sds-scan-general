@@ -22,10 +22,7 @@ export const actionGetCompanyWhitelistIp = async (
   }
 ) => {
   try {
-    return await generalApi.getCompanyWhitelistIp(
-      context.state.token,
-      payload.companyId
-    );
+    return await generalApi.getCompanyWhitelistIp(payload.companyId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -38,7 +35,7 @@ export const actionGetCompanyWhitelistIp = async (
 
 export const actionGetClientIp = async (context: MainContext) => {
   try {
-    return await generalApi.getClientIp(context.state.token);
+    return await generalApi.getClientIp();
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -54,7 +51,6 @@ export const actionCreateCompanyWhitelistIp = async (
   }
 ) => {
   const response = await generalApi.createCompanyWhitelistIp(
-    context.state.token,
     payload.companyId,
     payload.payload
   );
@@ -75,7 +71,6 @@ export const actionDeleteCompanyWhitelistIp = async (
 ) => {
   try {
     const response = await generalApi.deleteCompanyWhitelistIp(
-      context.state.token,
       payload.companyId,
       payload.ipAddress
     );

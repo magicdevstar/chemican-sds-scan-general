@@ -93,6 +93,7 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { Locale } from '@/interfaces/api/general/language';
 import clerk from '@/lib/clerk';
+import { readUserProfile } from './getters';
 
 const m = defineMessages({
   documentSent:
@@ -221,8 +222,11 @@ export const actionsMain = {
     payload: { username: string; password: string }
   ) {
     if (clerk.session && clerk.session.status === 'active') {
-      const token = clerk.session.getToken();
-      // Store the token
+      // A login request being made while the user is logged in
+      // typically hints to a logic issue, as the login form should
+      // not be available when the user is already logged in.
+      // So, we will just ignore the request.
+      return;
     }
     if (clerk.loaded && clerk.client) {
       try {
@@ -235,7 +239,18 @@ export const actionsMain = {
           if (!clerk.session) {
             throw new Error('Clerk session not found');
           }
-          const token = clerk.session.getToken();
+
+          // The user has signed in successfully.
+          commitSetLoggedIn(context, true);
+          await dispatchGetCurrentUser(context);
+          await dispatchGetCompany(context, {
+            companyId: context.state.userProfile?.company_id ?? '',
+          });
+          await dispatchRouteLoggedIn(context);
+          commitAddNotification(context, {
+            messageKey: m.loginSuccess,
+            color: 'success',
+          });
         } else {
           await dispatchRemoveLogIn(context);
           const messageText = 'temp';
@@ -346,10 +361,7 @@ export const actionsMain = {
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
     try {
-      const response = await generalApi.getCompany(
-        context.state.token,
-        payload.companyId
-      );
+      const response = await generalApi.getCompany(payload.companyId);
       if (response.data) {
         commitSetCompany(context, {
           uploaded_file_number: context.state.company.uploaded_file_number,
@@ -386,7 +398,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompany(
-        context.state.token,
         payload.params,
         payload.payload
       );
@@ -440,10 +451,7 @@ export const actionsMain = {
     payload: { companyId: string }
   ) {
     try {
-      const response = await generalApi.deleteCompany(
-        context.state.token,
-        payload.companyId
-      );
+      const response = await generalApi.deleteCompany(payload.companyId);
       if (response.data) {
         await dispatchLogOut(context);
       }
@@ -481,7 +489,7 @@ export const actionsMain = {
 
   async actionGetCurrentUser(context: MainContext) {
     try {
-      const response = await generalApi.getMe(context.state.token);
+      const response = await generalApi.getMe();
       if (response.data) {
         commitSetCurrentUser(context, {
           uuid: response.data.uuid,
@@ -523,7 +531,7 @@ export const actionsMain = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          generalApi.updateMe(context.state.token, payload),
+          generalApi.updateMe(payload),
           new Promise((resolve) => setTimeout(resolve, 500)),
         ])
       )[0];
@@ -570,10 +578,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.updateMe2Fa(
-        context.state.token,
-        payload.patch
-      );
+      const response = await generalApi.updateMe2Fa(payload.patch);
       if (response.data && !payload.noNotification) {
         commitAddNotification(context, {
           messageKey: m.tfaUpdated,
@@ -600,7 +605,7 @@ export const actionsMain = {
       }
       if (token) {
         try {
-          const response = await generalApi.getMe(token);
+          const response = await generalApi.getMe();
           commitSetLoggedIn(context, true);
           commitSetCurrentUser(context, {
             uuid: response.data.uuid,
@@ -653,7 +658,7 @@ export const actionsMain = {
       if (!context.state.token) {
         return;
       }
-      await generalApi.logout(context.state.token);
+      await generalApi.logout();
     } catch (e) {
       if (axios.isAxiosError(e)) {
         const errorStatus = e.response?.status || e.status;
@@ -857,7 +862,7 @@ export const actionsMain = {
   },
   async resetPassword(
     context: MainContext,
-    payload: { password: string; token: string }
+    payload: { password: string; passwordResetToken: string }
   ) {
     const loadingNotification = {
       messageKey: m.resettingPassword,
@@ -866,7 +871,7 @@ export const actionsMain = {
     try {
       commitAddNotification(context, loadingNotification);
       await Promise.all([
-        generalApi.resetPassword(payload.password, payload.token),
+        generalApi.resetPassword(payload.passwordResetToken, payload.password),
         new Promise((resolve) => setTimeout(resolve, 500)),
       ]);
       commitRemoveNotification(context, loadingNotification);
@@ -938,7 +943,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getSendableCompanyUsers(
-        context.state.token,
         payload.companyId
       );
       return response;
@@ -956,7 +960,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanyPeriodicExportSettings(
-        context.state.token,
         payload.companyId
       );
       return response;
@@ -975,7 +978,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanyPeriodicExportSettingDetail(
-        context.state.token,
         payload.companyId,
         payload.settingId
       );
@@ -995,7 +997,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.createCompanyPeriodicExportSetting(
-        context.state.token,
         payload.companyId,
         payload.body
       );
@@ -1016,7 +1017,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompanyPeriodicExportSetting(
-        context.state.token,
         payload.companyId,
         payload.settingId,
         payload.body
@@ -1037,7 +1037,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.deleteCompanyPeriodicExportSetting(
-        context.state.token,
         payload.companyId,
         payload.settingId
       );
@@ -1057,7 +1056,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySds(
-        context.state.token,
         payload.companyId,
         payload.sdsId
       );
@@ -1082,7 +1080,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdses(
-        context.state.token,
         payload.companyId,
         payload.data,
         payload.signal
@@ -1107,7 +1104,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanyExportOperations(
-        context.state.token,
         payload.companyId
       );
 
@@ -1128,7 +1124,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.exportCompanySdses(
-        context.state.token,
         payload.companyId,
         payload.data
       );
@@ -1185,7 +1180,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
-        context.state.token,
         payload.companyId,
         payload.data,
         payload.signal
@@ -1211,7 +1205,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdsPdf(
-        context.state.token,
         payload.companyId,
         payload.fileUuid
       );
@@ -1237,7 +1230,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdsAttachmentPdf(
-        context.state.token,
         payload.companyId,
         payload.sdsUuid,
         payload.attachmentUuid
@@ -1262,7 +1254,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getGcsSignedUrl(
-        context.state.token,
         payload.companyId,
         payload.sdsList
       );
@@ -1287,7 +1278,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getAttachmentGcsSignedUrl(
-        context.state.token,
         payload.companyId,
         payload.sdsId,
         payload.attachments
@@ -1313,14 +1303,10 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, departmentIdList, sdsList } = payload;
-      const response = await generalApi.createSdses(
-        context.state.token,
-        companyId,
-        {
-          department_id_list: departmentIdList,
-          sds_list: sdsList,
-        }
-      );
+      const response = await generalApi.createSdses(companyId, {
+        department_id_list: departmentIdList,
+        sds_list: sdsList,
+      });
 
       return response;
     } catch (error) {
@@ -1346,11 +1332,7 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, data } = payload;
-      const response = await generalApi.updateCompanySdses(
-        context.state.token,
-        companyId,
-        data
-      );
+      const response = await generalApi.updateCompanySdses(companyId, data);
 
       return response;
     } catch (error) {
@@ -1372,11 +1354,7 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, data } = payload;
-      const response = await generalApi.deleteCompanySdses(
-        context.state.token,
-        companyId,
-        data
-      );
+      const response = await generalApi.deleteCompanySdses(companyId, data);
       commitAddNotification(context, {
         messageKey: m.fileDeleted,
         color: 'success',
@@ -1430,11 +1408,7 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, signal } = payload;
-      const response = await generalApi.downloadPdfCount(
-        context.state.token,
-        companyId,
-        signal
-      );
+      const response = await generalApi.downloadPdfCount(companyId, signal);
       return response;
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -1456,7 +1430,6 @@ export const actionsMain = {
     try {
       const { companyId, data } = payload;
       const response = await generalApi.downloadCompanySdsesPDF(
-        context.state.token,
         companyId,
         data
       );
@@ -1486,7 +1459,6 @@ export const actionsMain = {
     try {
       const { companyId, data } = payload;
       const response = await generalApi.downloadCompanySdsesCSV(
-        context.state.token,
         companyId,
         data
       );
@@ -1511,11 +1483,7 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, data } = payload;
-      const response = await generalApi.uploadCompanySdsesCSV(
-        context.state.token,
-        companyId,
-        data
-      );
+      const response = await generalApi.uploadCompanySdsesCSV(companyId, data);
 
       return response;
     } catch (error) {
@@ -1538,7 +1506,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompanySds(
-        context.state.token,
         payload.companyId,
         payload.fileId,
         payload.form
@@ -1589,7 +1556,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateReconfirmationSds(
-        context.state.token,
         payload.companyId,
         payload.sdsId,
         payload.form
@@ -1621,10 +1587,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.getExportCreateSimple(
-        context.state.token,
-        payload.sdsId
-      );
+      const response = await generalApi.getExportCreateSimple(payload.sdsId);
       return response;
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -1643,10 +1606,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.getExportCreateSimpleV3(
-        context.state.token,
-        payload.sdsId
-      );
+      const response = await generalApi.getExportCreateSimpleV3(payload.sdsId);
       return response;
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -1686,10 +1646,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.createReanalysisSds(
-        context.state.token,
-        payload
-      );
+      const response = await generalApi.createReanalysisSds(payload);
 
       commitAddNotification(context, {
         messageKey: m.redataRequested,
@@ -1713,7 +1670,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.putDynamicListResult(
-        context.state.token,
         payload.sdsId,
         payload.dynamicListId,
         payload.dynamicListResult
@@ -1747,7 +1703,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.postDynamicListResult(
-        context.state.token,
         payload.sdsId,
         payload.dynamicListId
       );
@@ -1780,7 +1735,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.deleteDynamicListResult(
-        context.state.token,
         payload.sdsId,
         payload.dynamicListId
       );
@@ -1805,12 +1759,11 @@ export const actionsMain = {
   },
 
   async actionSetUserLocale(context: MainContext, locale: Locale) {
-    // Get token for authentication
-    const token = getLocalToken();
-    if (token) {
+    const user = context.state.userProfile;
+    if (user) {
       try {
         // Update language in database
-        await generalApi.updateUserLanguage(token, {
+        await generalApi.updateUserLanguage({
           locale: locale,
         });
       } catch (error) {
