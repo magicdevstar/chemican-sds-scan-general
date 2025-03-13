@@ -51,18 +51,6 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">
-            {{ `担当者` }}
-          </td>
-          <td>
-            <div v-for="assignee in assigneeUsers" :key="assignee.uuid">
-              {{ assignee?.last_name }}
-              {{ assignee?.middle_name }}
-              {{ assignee?.first_name }}
-            </div>
-          </td>
-        </tr>
-        <tr>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -121,6 +109,59 @@
                   }}</v-btn>
                 </v-date-picker>
               </v-dialog>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">
+            {{ `担当者` }}
+          </td>
+          <td>
+            <div class="mt-3 mb-3">
+              <v-card>
+                <v-container>
+                  <v-row>
+                    <v-col class="py-0" cols="12">
+                      <template v-if="isEditing">
+                        <SelectInTextField
+                          class="mb-3"
+                          is-chip-item-label-type
+                          :options="
+                            companyUsers.map((u) => ({
+                              value: u.uuid,
+                              title: `${u.last_name} ${u.middle_name} ${u.first_name}`,
+                            }))
+                          "
+                          :selected-values="assigneeUsers.map((u) => u.uuid)"
+                          @onChange="handleChangeAssigneeUsers($event)"
+                        />
+                      </template>
+                      <template v-else>
+                        <v-alert
+                          v-if="assigneeUsers.length === 0"
+                          width="100%"
+                          height="100%"
+                          style="margin-bottom: 0px !important"
+                          >{{ $t(m.noTags) }}</v-alert
+                        >
+                        <template v-else>
+                          <v-chip
+                            v-for="assignee in assigneeUsers"
+                            :key="assignee.uuid"
+                            class="ma-1"
+                            small
+                            label
+                          >
+                            {{ assignee?.last_name }}
+                            {{ assignee?.middle_name }}
+                            {{ assignee?.first_name }}
+                          </v-chip>
+                        </template>
+                      </template>
+                    </v-col>
+                  </v-row>
+                </v-container>
+              </v-card>
             </div>
           </td>
         </tr>
@@ -472,7 +513,7 @@ import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 
 import { Attachment } from '@/interfaces/model/general/attachment';
 import { ProductCode } from '@/interfaces/model/general/product_code';
-import { User } from '@/interfaces/model/general/user';
+import { User } from '@/interfaces/vuex/user';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
@@ -491,6 +532,7 @@ import sharedMessages from '@/lib/shared-messages';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import StateChip from '@/components/StateChip.vue';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 import DepartmentSelectInTextField from '@/components/DepartmentSelectInTextField.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
 import { splitTextWithLinks } from '@/utils/splitTextWithLinks';
@@ -554,6 +596,10 @@ const props = defineProps({
     default: null,
   },
   assigneeUsers: {
+    type: Array as PropType<User[]>,
+    default: () => [],
+  },
+  companyUsers: {
     type: Array as PropType<User[]>,
     default: () => [],
   },
@@ -689,6 +735,7 @@ const emits = defineEmits<{
   (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:productCodes', data: ProductCode[]): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
+  (e: 'update:assigneeUsers', data: User[]): void;
   (e: 'update:departments', data: Department[]): void;
   (e: 'update:attachments', data: Array<Attachment>): void;
   (e: 'exportCreateSimple', data: string): void;
@@ -1000,6 +1047,13 @@ const downloadFile = async (uuid: string, fileName: string) => {
   } catch (error) {
     console.error('Error:', error);
   }
+};
+
+const handleChangeAssigneeUsers = (uuids: string[]) => {
+  const users = uuids
+    .map((id) => props.companyUsers.find((user) => user.uuid === id))
+    .filter((u) => !!u);
+  emits('update:assigneeUsers', users);
 };
 
 watch(

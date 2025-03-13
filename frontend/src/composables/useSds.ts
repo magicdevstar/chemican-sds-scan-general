@@ -599,6 +599,7 @@ const convertSdsToSdsRequestBody = (
   name: sds.name,
   department_id_list: departments.map((d) => d.uuid),
   tag_id_list: tags.map((t) => t.id.toString()),
+  assignee_user_id_list: sds.assignee_users.map((u) => u.uuid),
   product_codes: sds.product_codes,
   note: sds.note,
   attachments: sds.attachments,

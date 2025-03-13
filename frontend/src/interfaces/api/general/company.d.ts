@@ -311,6 +311,7 @@ export interface UpdateCompanySdsRequestBody {
   updated_by: string;
   department_id_list: string[];
   tag_id_list: string[];
+  assignee_user_id_list: string[];
   deleted_at: string | null;
   sds_section8_list: Array<{
     id: number;

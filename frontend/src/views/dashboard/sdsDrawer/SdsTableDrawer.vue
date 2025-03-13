@@ -149,6 +149,7 @@
                       :last-updated-at="lastUpdatedAt"
                       :upload-user="uploadUser"
                       :assignee-users="assigneeUsers"
+                      :company-users="companyUsers"
                       :supplier-confirmed-at="supplierConfirmedAt"
                       :assessed-at="assessedAt"
                       :last-cross-check-ended-at="lastCrossCheckEndedAt"
@@ -179,6 +180,7 @@
                       @update:assessedAt="updateAssessedAt"
                       @update:productFormItems="updateProductFormItems"
                       @update:fileTags="updateFileTags"
+                      @update:assigneeUsers="updateAssigneeUsers"
                       @update:departments="updateFileDepartments"
                       @exportCreateSimple="exportCreateSimple"
                       @exportCreateSimpleV3="exportCreateSimpleV3"
@@ -819,7 +821,7 @@ import {
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
 } from '@/interfaces/model/general/sds';
-import { User } from '@/interfaces/model/general/user';
+import { User } from '@/interfaces/vuex/user';
 import { getPdfDisplayOptions } from '@/lib/formItem';
 import { StatusId, RevisionStatus } from '@/lib/enum';
 import { formatToDateTime, fromISO, latest } from '@/utils/datetime';
@@ -972,6 +974,10 @@ const props = defineProps({
     type: Array as PropType<Array<User>>,
     default: () => [],
   },
+  companyUsers: {
+    type: Array as PropType<User[]>,
+    default: () => [],
+  },
   supplierConfirmedAt: {
     type: String as PropType<string | null>,
     required: false,
@@ -1090,6 +1096,7 @@ const emits = defineEmits<{
   (e: 'update:note', d: string): void;
   (e: 'update:pdf', d: string): void;
   (e: 'update:attachments', d: Array<Attachment>): void;
+  (e: 'update:assigneeUsers', users: Array<User>): void;
   (e: 'update:departments', departments: Department[]): void;
   (e: 'updateCompanySds', tags: TagResponse[], departments: Department[]): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
@@ -1447,6 +1454,10 @@ const updateProductCodes = (data: Array<ProductCode>) => {
 
 const updateFileTags = (e: Array<TagResponse>) => {
   emits('update:fileTags', e);
+};
+
+const updateAssigneeUsers = (e: User[]) => {
+  emits('update:assigneeUsers', e);
 };
 
 const updateFileDepartments = (e: Array<Department>) => {
