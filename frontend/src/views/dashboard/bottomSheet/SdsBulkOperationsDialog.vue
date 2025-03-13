@@ -67,10 +67,20 @@
               "
             >
               <div style="width: 92%">
-                <strong style="margin-bottom: 2px; font-size: 18px">{{
-                  csvFile?.name
-                }}</strong>
-                <p style="margin-bottom: 2px; font-size: 15px; color: gray">
+                <strong
+                  v-if="isValidFile"
+                  style="margin-bottom: 2px; font-size: 18px"
+                  >{{ csvFile?.name }}</strong
+                >
+                <strong
+                  v-else
+                  style="margin-bottom: 2px; font-size: 18px; color: red"
+                  >Upload failed.</strong
+                >
+                <p
+                  v-if="isValidFile"
+                  style="margin-bottom: 2px; font-size: 15px; color: gray"
+                >
                   ({{ csvFile?.size }}kb)
                   {{
                     uploadProgress < 100
@@ -78,11 +88,17 @@
                       : $t(m.csvHandleFinish)
                   }}
                 </p>
+                <p
+                  v-else
+                  style="margin-bottom: 2px; font-size: 15px; color: gray"
+                >
+                  アップロード失敗
+                </p>
                 <v-progress-linear
-                  color="primary"
+                  :color="isValidFile ? 'primary' : 'error'"
+                  :value="uploadProgress"
                   height="5"
                   style="width: 60%"
-                  :value="uploadProgress"
                 ></v-progress-linear>
               </div>
               <div style="width: 8%">
@@ -115,6 +131,7 @@
             color="cancel"
             text
             data-cy="cancel-button"
+            :disabled="disableCancelButton"
             @click="handleCancelClick"
           >
             {{ $t(sharedMessages.cancel) }}
@@ -174,7 +191,9 @@ const model = computed({
 
 const csvFile = ref<File | null>(null);
 const disableExecutButton = ref<boolean>(false);
+const disableCancelButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const isValidFile = ref<boolean>(true);
 
 watch(
   () => model.value,
@@ -190,6 +209,13 @@ watch(
   () => props.isPassValidation,
   (newValue) => {
     disableExecutButton.value = newValue;
+  }
+);
+
+watch(
+  () => props.isLoadingUpdate,
+  (newValue) => {
+    if (!newValue) disableCancelButton.value = false;
   }
 );
 
@@ -221,6 +247,7 @@ const handleExecuteClick = () => {
 const triggerFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.click();
+    disableCancelButton.value = true;
     emit('updateIsPassValidation');
   } else {
     commitAddNotification(store, {
@@ -243,6 +270,8 @@ const handleFileUpload = (e: Event | DragEvent) => {
   if (csvFile.value) {
     if (csvFile.value) {
       if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
+        isValidFile.value = false;
+        disableCancelButton.value = false;
         commitAddNotification(store, {
           messageKey: 'CSVファイル以外アップロード不可にする。',
           color: 'error',
@@ -253,6 +282,7 @@ const handleFileUpload = (e: Event | DragEvent) => {
         }
         return;
       }
+      isValidFile.value = true;
       emit('uploadCSV', csvFile.value, true);
     }
   } else {
@@ -267,6 +297,7 @@ const handleFileUpload = (e: Event | DragEvent) => {
 const removeCSVFile = () => {
   csvFile.value = null;
   disableExecutButton.value = false;
+  disableCancelButton.value = false;
   emit('upDateUploadProgress');
 };
 </script>

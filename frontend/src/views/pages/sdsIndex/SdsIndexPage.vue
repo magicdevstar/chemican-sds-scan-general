@@ -981,6 +981,7 @@ export default defineComponent({
           }
         }
       } catch (error) {
+        isLoading.value = false;
         isPassValidation.value = false;
         commitAddNotification(store, {
           messageKey: `${error.response.data.error.msg}`,
