@@ -391,6 +391,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 exists()
                 .where(DynamicListResult.sds_id == Sds.uuid)
                 .where(DynamicListResult.dynamic_list_id.in_(dynamic_list_id_list))
+                .where(DynamicListResult.deleted_at.is_(None))
             )
 
         if company_id != "":
@@ -809,6 +810,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 exists()
                 .where(DynamicListResult.sds_id == Sds.uuid)
                 .where(DynamicListResult.dynamic_list_id.in_(dynamic_list_id_list))
+                .where(DynamicListResult.deleted_at.is_(None))
             )
 
         if len(department_id_list) > 0:
