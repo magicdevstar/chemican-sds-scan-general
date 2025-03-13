@@ -33,6 +33,7 @@ from app.plugin.aws import send_email
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
+from app.schemas.sds_assignee import SdsAssigneeCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
@@ -1235,6 +1236,7 @@ class UpdateSdsBody(BaseModel):
     name: str = Field(default="")
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[str] = Field(default=[])
+    assignee_user_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
     attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
     product_codes: List[schemas.sds_product_code.SdsProductCode] = Field(default=[])
@@ -1328,6 +1330,13 @@ async def update_sds(
             tag_id=t,
         ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
+
+        # 紐づく担当者を更新
+        sds_assignee_in_list = [SdsAssigneeCreate(
+            sds_id=sds_id,
+            user_id=u,
+        ) for u in body.assignee_user_id_list]
+        crud.sds_assignee.update(db, sds_id=sds_id, list_obj_in=sds_assignee_in_list)
 
         existing_attachments = crud.sds_attachment.get_by_sds_id(db, sds_id=sds_id)
         existing_attachments_uuids = { attachment.uuid for attachment in existing_attachments }

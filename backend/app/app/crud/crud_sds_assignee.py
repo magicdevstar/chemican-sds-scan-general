@@ -15,4 +15,16 @@ class CRUDSdsAssignee(CRUDBase[SdsAssignee, SdsAssigneeCreate, None]):
         db.flush()
         return sds_assignees
 
+    def update(self, db: Session, *, sds_id: str, list_obj_in: list[SdsAssigneeCreate]) -> list[SdsAssignee]:
+        self.delete_by_sds_id(db, sds_id=sds_id)
+        if len(list_obj_in) == 0:
+            return []
+        return self.create_bulk(db=db, list_obj_in=list_obj_in)
+
+    def delete_by_sds_id(self, db: Session, *, sds_id: str) -> None:
+        (db.query(SdsAssignee)
+         .filter(SdsAssignee.sds_id == sds_id)
+         .delete())
+        db.flush()
+
 sds_assignee = CRUDSdsAssignee(SdsAssignee)
