@@ -74,17 +74,17 @@ def test_get_user_language(client: TestClient, normal_user_token_headers: dict) 
     )
     response = r.json()
     assert r.status_code == 200
-    assert "language_code" in response
+    assert "locale" in response
     assert "allowed_values" in response
     assert response["allowed_values"] == ['ja-JP', 'en-US']
 
 
-@pytest.mark.parametrize("language_code", ['ja-JP', 'en-US'])
+@pytest.mark.parametrize("locale", ['ja-JP', 'en-US'])
 def test_update_user_language(
-    client: TestClient, normal_user_token_headers: dict, language_code: str
+    client: TestClient, normal_user_token_headers: dict, locale: str
 ) -> None:
     """Test updating user language preference."""
-    data = {"language_code": language_code}
+    data = {"locale": locale}
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
         headers=normal_user_token_headers,
@@ -92,7 +92,7 @@ def test_update_user_language(
     )
     response = r.json()
     assert r.status_code == 200
-    assert response["language_code"] == language_code
+    assert response["locale"] == locale
     assert response["allowed_values"] == ['ja-JP', 'en-US']
 
     # Verify the change persisted
@@ -102,7 +102,7 @@ def test_update_user_language(
     )
     response = r.json()
     assert r.status_code == 200
-    assert response["language_code"] == language_code
+    assert response["locale"] == locale
 
 
 def test_update_user_language_invalid(
@@ -110,7 +110,7 @@ def test_update_user_language_invalid(
     normal_user_token_headers: dict,
 ) -> None:
     """Test updating user language with invalid value."""
-    data = {"language_code": "invalid"}
+    data = {"locale": "invalid"}
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
         headers=normal_user_token_headers,

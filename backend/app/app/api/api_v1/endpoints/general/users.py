@@ -63,7 +63,7 @@ def get_user_language(
     """Get current user's language preference."""
     try:
         return {
-            "language_code": current_user.language_code,
+            "locale": current_user.locale,
             "allowed_values": AVAILABLE_LOCALES,
         }
     except Exception as e:
@@ -83,10 +83,10 @@ def update_user_language(
 ) -> Any:
     """Update user's language preference."""
     try:
-        current_user.language_code = body.language_code
+        current_user.locale = body.locale
         db.commit()
         return {
-            "language_code": current_user.language_code,
+            "locale": current_user.locale,
             "allowed_values": AVAILABLE_LOCALES,
         }
     except Exception as e:

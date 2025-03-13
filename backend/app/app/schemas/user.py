@@ -27,9 +27,9 @@ class UserBase(BaseSchema):
     phone: Optional[str] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
-    language_code: Optional[str] = None
+    locale: Optional[str] = None
 
-    @field_validator("language_code")
+    @field_validator("locale")
     def validate_language_code(cls, value):
         return is_valid_language_code(value)
 
@@ -61,7 +61,7 @@ def is_valid_language_code(value):
         return value
     allowed_values = AVAILABLE_LOCALES
     if value not in allowed_values:
-        raise ValueError(f"Invalid language_code. Allowed values: {allowed_values}")
+        raise ValueError(f"Invalid locale. Allowed values: {allowed_values}")
     return value
 
 
@@ -88,7 +88,7 @@ class UserRequest(BaseSchema):
     phone: Optional[SanitizedStr] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
-    language_code: Optional[str] = None
+    locale: Optional[str] = None
 
     @field_validator("phone")
     def validate_and_transform_phone(cls, input_value):
@@ -100,7 +100,7 @@ class UserRequest(BaseSchema):
         except Exception:
             raise ValueError("Invalid phone number")
 
-    @field_validator("language_code")
+    @field_validator("locale")
     def validate_language_code(cls, value):
         return is_valid_language_code(value)
 
@@ -146,8 +146,8 @@ class UserInDB(UserInDBBase):
 
 
 class UserLanguageUpdate(BaseSchema):
-    language_code: str = Field(...)
+    locale: str = Field(...)
 
-    @field_validator("language_code")
+    @field_validator("locale")
     def validate_language_code(cls, value):
         return is_valid_language_code(value)
