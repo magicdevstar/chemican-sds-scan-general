@@ -2,8 +2,7 @@
   <v-dialog
     v-model="model"
     width="500"
-    @keydown.esc="closeDialog"
-    @click:outside="closeDialog"
+    persistent
   >
     <BaseFormCard :header="$t(sharedMessages.bulkEditWithCsv)">
       <template #content>
