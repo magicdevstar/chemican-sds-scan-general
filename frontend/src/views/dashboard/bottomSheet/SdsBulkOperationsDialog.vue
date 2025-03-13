@@ -1,9 +1,5 @@
 <template>
-  <v-dialog
-    v-model="model"
-    width="500"
-    persistent
-  >
+  <v-dialog v-model="model" width="500" persistent>
     <BaseFormCard :header="$t(sharedMessages.bulkEditWithCsv)">
       <template #content>
         <v-container>
