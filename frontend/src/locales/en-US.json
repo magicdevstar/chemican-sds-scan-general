@@ -630,7 +630,7 @@
   "views.pages.companyUsers.CompanyUsersTable.notSet": "Not Set",
   "views.pages.companyUsers.CompanyUsersTable.resendActivationEmail": "Resend Activation Email to this User",
   "views.pages.companyUsers.CompanyUsersTable.set": "Configured",
-  "views.pages.companyUsers.UserInviteDialog.alreadyExistsEmail": "An email address that is the same or differs only in case has already been registered. Please use a different address",
+  "views.pages.companyUsers.UserInviteDialog.alreadyExistsEmail": "This email is already registered",
   "views.pages.companyUsers.UserInviteDialog.inviteUser": "Invite User",
   "views.pages.companyUsers.UserSendActivationDialog.completeRegistrationNote": "* Please complete account registration within 24 hours of sending",
   "views.pages.companyUsers.UserSendActivationDialog.resendConfirmationEmail": "Resend the account registration email?",

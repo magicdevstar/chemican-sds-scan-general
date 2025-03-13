@@ -53,14 +53,12 @@ import { CompanyUserFormData, useUserComposable } from '@/composables/useUser';
 import { Department } from '@/interfaces/model/general/department';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-// 同じメールアドレスが存在する場合のエラートースト
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 
 const m = defineMessages({
   inviteUser: 'ユーザーを招待',
-  alreadyExistsEmail:
-    '同じメールアドレス、または大文字小文字の異なるメールアドレスが既に登録されています。別のアドレスを使用してください',
+  alreadyExistsEmail: 'このメールアドレスは既に登録されています。',
 });
 
 const { createCompanyUser } = useUserComposable();
