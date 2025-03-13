@@ -3181,7 +3181,7 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
     email_content = f"""
-        **{current_user.first_name}様** <br/>
+        **{current_user.last_name}様** <br/>
         お世話になります。ケミカンです。<br/>
         CSVファイルでのSDS一括編集が完了いたしました。<br/>
         編集に成功したSDSの件数: {success_num}件 <br/>
@@ -3200,7 +3200,6 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         お問い合わせ： <br/>
         https://chemican.com/ja/contact <br/>
         ===================================
-        >
     """
     send_email(
         toList=[current_user.email],
