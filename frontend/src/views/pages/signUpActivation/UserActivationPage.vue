@@ -40,12 +40,12 @@ const checkToken = async () => {
   const token = router.currentRoute.query.token as string;
   if (!token) {
     commitAddNotification(store, {
-      messageKey: m.tokenError,
-      color: 'error',
+        messageKey: m.tokenError,
+        color: 'error',
     });
-    /* wait error toast 0.5sec */
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    router.push({ name: 'top' });
+    setTimeout(function () {
+      router.push({ name: 'top' });
+    }, 5 * 1000);
     return;
   }
 
@@ -53,16 +53,17 @@ const checkToken = async () => {
     await generalApi.verifyToken(token);
   } catch (e) {
     commitAddNotification(store, {
-      messageKey: m.invalidToken,
-      color: 'error',
-    });
-    /* wait error toast 0.5 sec */
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    router.push({ name: 'top' });
+        messageKey: m.invalidToken,
+        color: 'error',
+      });
+    setTimeout(function () {
+      router.push({ name: 'top' });
+    }, 5 * 1000);
     return;
   }
   return token;
 };
+
 
 const submit = async (token: string): Promise<void> => {
   await dispatchActivateUser(store, {
