@@ -114,7 +114,7 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
-            {{ `担当者` }}
+            {{ $t(sharedMessages.assignee) }}
           </td>
           <td>
             <div class="mt-3 mb-3">
@@ -142,7 +142,7 @@
                           width="100%"
                           height="100%"
                           style="margin-bottom: 0px !important"
-                          >{{ $t(m.noTags) }}</v-alert
+                          >{{ $t(m.noAssignees) }}</v-alert
                         >
                         <template v-else>
                           <v-chip
@@ -543,6 +543,7 @@ const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
   analysisCompletionDate: '分析完了日時',
+  noAssignees: '担当者はいません。',
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
   noTags: 'タグはありません。',

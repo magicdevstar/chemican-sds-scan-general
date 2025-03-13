@@ -73,6 +73,7 @@ export default defineMessages({
     '追加できるのは自分が所属している部署のみです。{br}管理者はすべての部署が選択できます。',
   departmentName: '部署名',
   departments: '部署',
+  assignee: '担当者',
   documentCounter: '{count}件',
   edit: '編集',
   editManufacturerData: '第1章製造者のデータを編集してください',

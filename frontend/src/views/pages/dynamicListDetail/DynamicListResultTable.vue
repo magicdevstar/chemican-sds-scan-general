@@ -408,7 +408,7 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: '担当者',
+    text: $t(sharedMessages.assignee),
     value: 'assignee_users',
     sortable: false,
     width: '155px',
