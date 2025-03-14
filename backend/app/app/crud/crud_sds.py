@@ -849,6 +849,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             supplier_confirmed_at=obj_in.supplier_confirmed_at,
             deleted_at=obj_in.deleted_at,
             assessed_at=obj_in.assessed_at,
+            revision_group_uuid=obj_in.revision_group_uuid,
             sds_products=[
                 SdsProduct(
                     name=p.name,
