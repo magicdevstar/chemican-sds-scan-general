@@ -99,6 +99,7 @@
   "lib.shared-messages.back": "戻る",
   "lib.shared-messages.bulkEdit": "一括編集",
   "lib.shared-messages.bulkEditWithCsv": "CSVファイルでの一括編集",
+  "lib.shared-messages.bulkOperations": "一括操作",
   "lib.shared-messages.cancel": "キャンセル",
   "lib.shared-messages.casNumber": "CAS番号",
   "lib.shared-messages.casNumberLong": "CAS番号 / CAS Number・CAS RN",

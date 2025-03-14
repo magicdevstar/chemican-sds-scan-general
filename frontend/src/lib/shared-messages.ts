@@ -22,6 +22,7 @@ export default defineMessages({
   apply: '適用する',
   back: '戻る',
   bulkEdit: '一括編集',
+  bulkOperations: '一括操作',
   bulkEditWithCsv: 'CSVファイルでの一括編集',
   cancel: 'キャンセル',
   casNumber: 'CAS番号',
