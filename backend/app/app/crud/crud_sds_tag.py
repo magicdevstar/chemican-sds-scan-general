@@ -64,7 +64,7 @@ class CRUDAssistantSdsTag(CRUDBase[SdsTag, SdsTagCreate, SdsTagUpdate]):
 
     def delete_tags_id(self, db: Session, *, tag_id: int):
         db.query(SdsTag).filter(SdsTag.tag_id == tag_id).delete()
-        db.commit()
+        db.flush()
 
     def delete_by_sds_id_list_and_tag_id_list(self, db: Session, *, sds_id_list: list[str], tag_id_list: list[int]) -> None:
         (db.query(SdsTag)
