@@ -1070,25 +1070,49 @@ export default defineComponent({
 
       csvDatas.forEach(
         (
-          { ファイルの固有ID: sds_id, 担当部署: department, タグ: tag },
+          {
+            ファイルの固有ID: sds_id,
+            PDFのファイル名: pdf_name,
+            リスクアセスメント実施日: risk_assess_date,
+            サプライヤーへの確認日: supplier_confirmation_date,
+          },
           index
         ) => {
           if (!sds_id) {
             validationMsg.isError = false;
             validationMsg.errorMessages.push(
-              `Row ${index + 1}: ファイルの固有ID (sds_id) is required.`
+              `Row ${index + 1}: ファイルの固有ID (sds_id) は必須です。`
             );
           }
-          if (department === '' || department === null) {
+          if (
+            pdf_name === '' ||
+            pdf_name.split('.')[1].toLowerCase() !== 'pdf'
+          ) {
             validationMsg.isError = false;
             validationMsg.errorMessages.push(
-              `Row ${index + 1}: 担当部署 (department) is required.`
+              `Row ${index + 1}: ファイルがpdfではありません`
             );
           }
-          if (tag === '' || tag === null) {
+          if (
+            risk_assess_date &&
+            !/^\d{4}-\d{2}-\d{2}$/.test(risk_assess_date)
+          ) {
             validationMsg.isError = false;
             validationMsg.errorMessages.push(
-              `Row ${index + 1}: タグ (tag) is required.`
+              `Row ${
+                index + 1
+              }: リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。`
+            );
+          }
+          if (
+            supplier_confirmation_date &&
+            !/^\d{4}-\d{2}-\d{2}$/.test(supplier_confirmation_date)
+          ) {
+            validationMsg.isError = false;
+            validationMsg.errorMessages.push(
+              `Row ${
+                index + 1
+              }: サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。`
             );
           }
         }
