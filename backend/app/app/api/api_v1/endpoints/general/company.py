@@ -3309,7 +3309,10 @@ async def get_sds_pdf_download(
             )
 
         if len(sdses) > MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER:
-            raise ValueError(Translator.t('messages.pdf_download_count_limit'))
+            return JSONResponse(
+                status_code=402,
+                content={'detail':Translator.t('messages.pdf_download_file_limit')}
+            )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
 
