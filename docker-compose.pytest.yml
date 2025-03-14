@@ -1,0 +1,40 @@
+services:
+  pytest:
+    build:
+      context: ${BACKEND_CONTEXT:-.}/backend/app
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ${BACKEND_CONTEXT:-.}/backend/app:/app
+    env_file: !override
+      - ./e2e/backend.env
+    environment:
+      # Inherit database connection details
+      - SDS_SCAN_DB_HOST=general_database
+      - SDS_SCAN_DB_DATABASE=app_test_gw
+      - SDS_SCAN_DB_USER_NAME=postgres
+      - SDS_SCAN_DB_PASSWORD=postgres
+    depends_on:
+      database_init:
+        condition: service_completed_successfully
+
+    # Override the default command to run pytest
+    command: |
+      sh -c '
+        cd ..
+        # Run tests
+        poetry run pytest -n 4 -s --cov=app --cov-report=term-missing /app/app/tests
+      '
+  general_database:
+    tmpfs:
+      - /var/lib/postgresql/data # Store database data in memo
+    volumes: !override
+      - ${BACKEND_CONTEXT:-.}/backend/app/scripts/test-dbs.sh:/docker-entrypoint-initdb.d/test-dbs.sh
+
+  database_init:
+    command: >
+      sh -c "
+        export SDS_SCAN_DB_DATABASE=app_test_gw0 && poetry run alembic upgrade head;
+        export SDS_SCAN_DB_DATABASE=app_test_gw1 && poetry run alembic upgrade head;
+        export SDS_SCAN_DB_DATABASE=app_test_gw2 && poetry run alembic upgrade head;
+        export SDS_SCAN_DB_DATABASE=app_test_gw3 && poetry run alembic upgrade head
+      "

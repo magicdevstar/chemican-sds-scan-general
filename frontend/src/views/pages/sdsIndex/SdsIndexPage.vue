@@ -275,6 +275,12 @@ interface ValidationResult {
   errorMessages: Array<string>;
 }
 
+interface CSVParseResult {
+  data: any[];
+  errors: any[];
+  meta: any;
+}
+
 export default defineComponent({
   components: {
     SdsBottomSheet,
@@ -967,7 +973,7 @@ export default defineComponent({
       file: File,
       hideParentModal: boolean
     ): Promise<void> => {
-      const parsedData = await readCSVFile(file);
+      const parsedData = await readCSVWithEncodingDetection(file);
       const isValidateMsg = csvFileValidate(parsedData);
       if (isValidateMsg.isError) {
         const errorMessage = isValidateMsg.errorMessages.join('\n');
@@ -981,22 +987,124 @@ export default defineComponent({
       }
     };
 
-    const readCSVFile = (file: File) => {
+    /**
+     * Detects if a file is likely encoded in Shift-JIS
+     * @param buffer - ArrayBuffer containing the file data
+     * @returns boolean - true if likely Shift-JIS, false if likely UTF-8
+     */
+    function isLikelyShiftJIS(buffer: ArrayBuffer): boolean {
+      const bytes = new Uint8Array(buffer);
+
+      // Check for UTF-8 BOM
+      if (
+        bytes.length >= 3 &&
+        bytes[0] === 0xef &&
+        bytes[1] === 0xbb &&
+        bytes[2] === 0xbf
+      ) {
+        return false;
+      }
+
+      // Basic heuristic to detect Shift-JIS
+      // Look for characteristic byte patterns of Shift-JIS
+      let shiftJISScore = 0;
+      let utf8Score = 0;
+
+      for (let i = 0; i < bytes.length - 1; i++) {
+        // Check for potential Shift-JIS characters
+        if (
+          (bytes[i] >= 0x81 && bytes[i] <= 0x9f) ||
+          (bytes[i] >= 0xe0 && bytes[i] <= 0xfc)
+        ) {
+          if (bytes[i + 1] >= 0x40 && bytes[i + 1] <= 0xfc) {
+            shiftJISScore++;
+          }
+        }
+
+        // Check for UTF-8 multi-byte sequences
+        if (bytes[i] >= 0xc2 && bytes[i] <= 0xdf) {
+          if (
+            i + 1 < bytes.length &&
+            bytes[i + 1] >= 0x80 &&
+            bytes[i + 1] <= 0xbf
+          ) {
+            utf8Score++;
+          }
+        } else if (bytes[i] >= 0xe0 && bytes[i] <= 0xef) {
+          if (
+            i + 2 < bytes.length &&
+            bytes[i + 1] >= 0x80 &&
+            bytes[i + 1] <= 0xbf &&
+            bytes[i + 2] >= 0x80 &&
+            bytes[i + 2] <= 0xbf
+          ) {
+            utf8Score += 2;
+          }
+        }
+      }
+
+      // If we have strong evidence of Shift-JIS patterns and they outweigh UTF-8 patterns
+      return shiftJISScore > utf8Score && shiftJISScore > 5;
+    }
+
+    /**
+     * Reads and parses a CSV file with automatic encoding detection (UTF-8 or Shift-JIS)
+     * @param file - The File object to read
+     * @returns Promise resolving to the parsed CSV data
+     */
+    const readCSVWithEncodingDetection = (file: File): Promise<any[]> => {
       return new Promise((resolve, reject) => {
-        Papa.parse(file, {
-          header: true,
-          skipEmptyLines: true,
-          complete: (results) => {
-            resolve(results.data);
-          },
-          error: (error) => {
-            commitAddNotification(store, {
-              messageKey: `Error parsing CSV: ${error}`,
-              color: 'success',
+        const reader = new FileReader();
+
+        reader.onload = function (e: ProgressEvent<FileReader>) {
+          try {
+            if (!e.target || !e.target.result) {
+              throw new Error('Failed to read file');
+            }
+
+            const arrayBuffer = e.target.result as ArrayBuffer;
+
+            // Detect if file is likely Shift-JIS
+            const isShiftJIS = isLikelyShiftJIS(arrayBuffer);
+
+            let text: string;
+
+            if (isShiftJIS) {
+              // Convert from Shift-JIS to Unicode
+              const sjisBytes = new Uint8Array(arrayBuffer);
+              const unicodeArray = Encoding.convert(sjisBytes, {
+                to: 'UNICODE',
+                from: 'SJIS',
+              });
+              text = Encoding.codeToString(unicodeArray);
+            } else {
+              // Assume UTF-8
+              const decoder = new TextDecoder('utf-8');
+              text = decoder.decode(arrayBuffer);
+            }
+
+            // Parse the CSV text with PapaParse
+            Papa.parse(text, {
+              header: true,
+              skipEmptyLines: true,
+              complete: function (results: CSVParseResult) {
+                resolve(results.data);
+              },
+              error: function (error: Error) {
+                reject(error);
+              },
             });
+          } catch (error) {
             reject(error);
-          },
-        });
+          }
+        };
+
+        reader.onerror = function () {
+          reject(new Error('Error reading file'));
+        };
+
+        // Always read as ArrayBuffer to enable encoding detection
+        reader.readAsArrayBuffer(file);
       });
     };
 

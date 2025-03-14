@@ -23,22 +23,32 @@
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
             >
-              <input
-                ref="fileInputRef"
-                type="file"
-                style="display: none"
-                accept=".csv"
-                data-cy="file-input"
-                @change="handleFileUpload"
-              />
-              <div class="text-center my-10">
-                <v-btn
-                  outlined
-                  data-cy="add-file-button"
-                  style="background-color: rgb(238, 238, 238)"
-                >
-                  {{ $t(m.uploadCsvFile) }}
-                </v-btn>
+              <div v-if="!isLoadingUpdate">
+                <input
+                  ref="fileInputRef"
+                  type="file"
+                  style="display: none"
+                  accept=".csv"
+                  data-cy="file-input"
+                  @change="handleFileUpload"
+                />
+                <div class="text-center my-10">
+                  <v-btn
+                    outlined
+                    data-cy="add-file-button"
+                    style="background-color: rgb(238, 238, 238)"
+                  >
+                    {{ $t(sharedMessages.uploadCsvFile) }}
+                  </v-btn>
+                </div>
+              </div>
+              <div v-else class="text-center my-10">
+                <v-progress-circular
+                  indeterminate
+                  color="primary"
+                  data-cy="loading-spinner"
+                ></v-progress-circular>
+                <p>{{ $t(m.csvHandleLoading) }}</p>
               </div>
             </v-card>
             <v-card-text>
@@ -88,12 +98,13 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  uploadCsvFile: 'ファイルを追加',
+  csvHandleLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 
 const props = defineProps<{
   value: boolean;
+  isLoadingUpdate: boolean;
 }>();
 
 const emit = defineEmits<{
