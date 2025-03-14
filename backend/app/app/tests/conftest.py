@@ -115,6 +115,7 @@ from app.tests.constant.seed import (assistant_user2_department,
                                      other_customer_company_user_position,
                                      other_customer_company_user_uuid,
                                      other_customer_company_uuid,
+                                     revision_group_uuid_1,
                                      super_company_name, super_company_phone,
                                      super_user_department, super_user_phone,
                                      super_user_position, super_user_uuid,
@@ -2498,6 +2499,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
+        revision_group_uuid=revision_group_uuid_1,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
@@ -2796,6 +2798,7 @@ def create_sds_same_company_different_uuid(db: Session, worker_id) -> Sds:
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
+        revision_group_uuid=revision_group_uuid_1,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
