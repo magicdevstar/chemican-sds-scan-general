@@ -40,8 +40,8 @@ const checkToken = async () => {
   const token = router.currentRoute.query.token as string;
   if (!token) {
     commitAddNotification(store, {
-        messageKey: m.tokenError,
-        color: 'error',
+      messageKey: m.tokenError,
+      color: 'error',
     });
     setTimeout(function () {
       router.push({ name: 'top' });
@@ -53,9 +53,9 @@ const checkToken = async () => {
     await generalApi.verifyToken(token);
   } catch (e) {
     commitAddNotification(store, {
-        messageKey: m.invalidToken,
-        color: 'error',
-      });
+      messageKey: m.invalidToken,
+      color: 'error',
+    });
     setTimeout(function () {
       router.push({ name: 'top' });
     }, 5 * 1000);
@@ -63,7 +63,6 @@ const checkToken = async () => {
   }
   return token;
 };
-
 
 const submit = async (token: string): Promise<void> => {
   await dispatchActivateUser(store, {
