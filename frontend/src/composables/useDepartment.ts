@@ -11,9 +11,9 @@ import {
   dispatchUpdateCompanyDepartment,
 } from '@/store/main/actionsMain';
 import {
-  readCompanyId,
-  readDepartments,
-  readUserProfile,
+  readAssertedCompanyId,
+  readAssertedDepartments,
+  readAssertedUserProfile,
 } from '@/store/main/getters';
 
 export const useDepartmentComposable = () => {
@@ -26,7 +26,7 @@ export const useDepartmentComposable = () => {
     isFetching.value = true;
     try {
       await dispatchGetCompanyDepartments(store, {
-        companyId: readCompanyId(store),
+        companyId: readAssertedCompanyId(store),
       });
     } catch (e) {
       console.error(e);
@@ -41,7 +41,7 @@ export const useDepartmentComposable = () => {
     isCreating.value = true;
     try {
       await dispatchCreateCompanyDepartment(store, {
-        companyId: readCompanyId(store),
+        companyId: readAssertedCompanyId(store),
         data,
       });
     } catch (e) {
@@ -58,7 +58,7 @@ export const useDepartmentComposable = () => {
     isUpdating.value = true;
     try {
       await dispatchUpdateCompanyDepartment(store, {
-        companyId: readCompanyId(store),
+        companyId: readAssertedCompanyId(store),
         departmentId: departmentId,
         data,
       });
@@ -75,7 +75,7 @@ export const useDepartmentComposable = () => {
     isDeleting.value = true;
     try {
       await dispatchDeleteCompanyDepartment(store, {
-        companyId: readCompanyId(store),
+        companyId: readAssertedCompanyId(store),
         departmentId: departmentId,
       });
     } catch (e) {
@@ -85,27 +85,31 @@ export const useDepartmentComposable = () => {
     }
   };
 
-  const companyDepartments = computed(() => readDepartments(store));
+  const companyDepartments = computed(() => readAssertedDepartments(store));
 
   const ownDepartments = computed(() => {
-    const userDepartmentUuidList = readUserProfile(store).departments.map(
+    const userDepartmentUuidList = readAssertedDepartments(store).map(
       (d) => d.uuid
     );
-    const companyDepartments = readDepartments(store);
+    const companyDepartments = readAssertedDepartments(store);
     return companyDepartments.filter((d) =>
       userDepartmentUuidList.includes(d.uuid)
     );
   });
 
   const isOwnDepartment = (departmentId: string): boolean => {
-    const userDepartments = readUserProfile(store).departments;
+    const userDepartments = readAssertedDepartments(store);
     return userDepartments.some(
       (userDepartment) => userDepartment.uuid === departmentId
     );
   };
 
   const isOwnDepartmentOrVisibleByRole = (departmentId: string): boolean => {
-    const currentUser = readUserProfile(store);
+    const currentUser = readAssertedUserProfile(store);
+
+    if (!currentUser || !currentUser.departments) {
+      return false;
+    }
 
     return (
       currentUser.departments.some(

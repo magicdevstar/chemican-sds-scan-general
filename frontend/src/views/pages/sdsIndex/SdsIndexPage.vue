@@ -225,7 +225,10 @@
 </template>
 
 <script lang="ts">
-import { readCompanyId, readUserProfile } from '@/store/main/getters';
+import {
+  readAssertedCompanyId,
+  readAssertedUserProfile,
+} from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import {
   computed,
@@ -698,7 +701,7 @@ export default defineComponent({
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
-        companyId: readCompanyId(store),
+        companyId: readAssertedCompanyId(store),
         sdsId: sdsId,
       });
     };
@@ -712,7 +715,7 @@ export default defineComponent({
     const doFetchSdsEditHistories = async (sdsId: string): Promise<void> => {
       if (isFeatureActive(COMPANY_FEATURES.MANAGE_SDS_EDIT_HISTORY)) {
         await fetchSdsEditHistories({
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           sdsId: sdsId,
         });
       }
@@ -722,7 +725,7 @@ export default defineComponent({
       isLoading.value = true;
       try {
         await deleteCompanySdses({
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
             sds_uuid_list: isSelectedWholeSdses.value
@@ -749,7 +752,7 @@ export default defineComponent({
       departments: Department[]
     ): Promise<void> => {
       await updateCompanySds(
-        readCompanyId(store),
+        readAssertedCompanyId(store),
         sdsId,
         data,
         departments,
@@ -988,7 +991,7 @@ export default defineComponent({
       isLoading.value = true;
       try {
         const res = await dispatchUpdateCompanySdses(store, {
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           data: {
             ...form,
             ...convertFilterParamsToRequest(currentFilterParams.value),
@@ -1218,7 +1221,7 @@ export default defineComponent({
         );
         try {
           await fetchCompanySdses({
-            companyId: readCompanyId(store),
+            companyId: readAssertedCompanyId(store),
             data: {
               ...requestFilterParams,
               sortState: sortState.value,
@@ -1687,7 +1690,7 @@ export default defineComponent({
         console.log(error);
       } finally {
         isLoading.value = false;
-        fetchDownloadPdfCount({ companyId: readCompanyId(store) });
+        fetchDownloadPdfCount({ companyId: readAssertedCompanyId(store) });
       }
     };
 
@@ -1714,7 +1717,7 @@ export default defineComponent({
         (
           fetchCompanySdsesCount as ActualUseSdsComposable['fetchCompanySdsesCount']
         )({
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           data: {
             ...requestFilterParams,
             keyword_list: keywordList.value,
@@ -1723,7 +1726,7 @@ export default defineComponent({
         }),
 
         (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           data: {
             ...requestFilterParams,
             limit: limit.value,
@@ -1736,7 +1739,7 @@ export default defineComponent({
         (
           fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
         )({
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           data: {
             ...requestFilterParams,
             keyword_list: keywordList.value,
@@ -1744,7 +1747,7 @@ export default defineComponent({
           signal: cancelFetchSdesesController.signal,
         }),
         fetchDownloadPdfCount({
-          companyId: readCompanyId(store),
+          companyId: readAssertedCompanyId(store),
           signal: cancelFetchSdesesController.signal,
         }),
       ]).catch((e) => {
@@ -1812,7 +1815,7 @@ export default defineComponent({
         await fetchDynamicLists();
         await getCompanyUsers();
         await getCompanyTag();
-        await fetchCompanyExportOperations(readCompanyId(store));
+        await fetchCompanyExportOperations(readAssertedCompanyId(store));
         if (isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)) {
           await fetchUserSearchCriteriaList();
         }
@@ -1830,8 +1833,8 @@ export default defineComponent({
 
     const fetchUserSearchCriteriaList = async () => {
       const response = await dispatchGetUserSearchCriteria(store, {
-        companyId: readCompanyId(store),
-        userId: readUserProfile(store).uuid,
+        companyId: readAssertedCompanyId(store),
+        userId: readAssertedUserProfile(store).uuid,
       });
       if (response?.data) {
         userSearchCriteriaList.value = response.data;

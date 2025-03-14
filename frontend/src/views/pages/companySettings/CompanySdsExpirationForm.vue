@@ -45,7 +45,7 @@ import { VForm } from 'vuetify/lib/components';
 import { store } from '@/store/index';
 import sharedMessages from '@/lib/shared-messages';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
-import { readCompany } from '@/store/main/getters';
+import { readAssertedCompany } from '@/store/main/getters';
 import { usePermissionComposable } from '@/composables/usePermission';
 
 import { i18n } from '@/plugins/vue-i18n';
@@ -56,7 +56,7 @@ import {
 
 const $t = i18n.t.bind(i18n);
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-const company = reactive({ ...readCompany(store) });
+const company = reactive({ ...readAssertedCompany(store) });
 
 const isValidForm = ref<boolean>(false);
 const form = ref<InstanceType<typeof VForm> | null>(null);

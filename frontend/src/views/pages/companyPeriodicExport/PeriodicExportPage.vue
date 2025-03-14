@@ -55,7 +55,7 @@ import { onMounted, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
-import { readUserProfile } from '@/store/main/getters';
+import { readAssertedUserProfile } from '@/store/main/getters';
 import {
   CreateCompanyPeriodicExportSettingRequest,
   GetCompanyPeriodicExportSetting,
@@ -67,7 +67,7 @@ import PeriodicExportFormDialog, {
 } from '@/views/pages/companyPeriodicExport/PeriodicExportFormDialog.vue';
 import PeriodicExportTable from '@/views/pages/companyPeriodicExport/PeriodicExportTable.vue';
 import { useSdsesExport } from '@/composables/useSdsesExport';
-import { readCompanyId } from '@/store/main/getters';
+import { readAssertedCompanyId } from '@/store/main/getters';
 import { AxiosError, AxiosResponse } from 'axios';
 import {
   dispatchCreateCompanyPeriodicExportSetting,
@@ -94,8 +94,8 @@ const isOpenCreateDialog = ref(false);
 const hasInitializedError = ref(false);
 const exportSettings = ref<GetCompanyPeriodicExportSetting[]>([]);
 const sendableUsers = ref<GetSendableCompanyUser[]>([]);
-const role = readUserProfile(store).role.id;
-const companyId = readCompanyId(store);
+const role = readAssertedUserProfile(store).role.id;
+const companyId = readAssertedCompanyId(store);
 
 const showCreateDialog = () => {
   isOpenCreateDialog.value = true;

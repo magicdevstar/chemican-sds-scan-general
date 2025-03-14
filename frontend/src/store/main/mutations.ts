@@ -12,6 +12,9 @@ export const mutations = {
   setLoggedIn(state: MainState, payload: boolean) {
     state.isLoggedIn = payload;
   },
+  setInitialized(state: MainState, payload: boolean) {
+    state.initialized = payload;
+  },
   setCompany(state: MainState, payload: Company) {
     state.company = payload;
   },
@@ -57,6 +60,7 @@ export const commitSetDashboardShowDrawer = commit(
   mutations.setDashboardShowDrawer
 );
 export const commitSetLoggedIn = commit(mutations.setLoggedIn);
+export const commitSetInitialized = commit(mutations.setInitialized);
 export const commitSetToken = commit(mutations.setToken);
 export const commitSetCompany = commit(mutations.setCompany);
 export const commitSetDepartments = commit(mutations.setDepartments);

@@ -1,17 +1,39 @@
 import Vue from 'vue';
-import Router, { Route } from 'vue-router';
+import Router, { NavigationGuardNext, Route } from 'vue-router';
 
-import { store } from '@/store/index';
-import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
-import { readIsLoggedIn } from '@/store/main/getters';
 import { usePermissionComposable } from '@/composables/usePermission';
+import clerk from './lib/clerk';
 
 Vue.use(Router);
 
 const isLogin = async (): Promise<boolean> => {
-  await dispatchCheckLoggedIn(store);
+  return clerk.isSignedIn;
+};
 
-  return !!readIsLoggedIn(store);
+const ensureLoggedIn = async (
+  _: Route,
+  to: Route,
+  next: NavigationGuardNext
+) => {
+  const isLoggedIn = await isLogin();
+  if (isLoggedIn) {
+    next();
+  } else {
+    next({ name: 'login', query: { redirect: to.fullPath } });
+  }
+};
+
+const ensureLoggedOut = async (
+  _: Route,
+  __: Route,
+  next: NavigationGuardNext
+) => {
+  const isLoggedIn = await isLogin();
+  if (isLoggedIn) {
+    next({ name: 'sdsUpload' });
+  } else {
+    next();
+  }
 };
 
 function getEnvironmentBasedRedirectUrl(basePath: string): string {
@@ -25,7 +47,7 @@ function getEnvironmentBasedRedirectUrl(basePath: string): string {
   return baseUrl + basePath;
 }
 
-export default new Router({
+const router = new Router({
   mode: 'hash',
   base: process.env.BASE_URL,
   routes: [
@@ -100,14 +122,7 @@ export default new Router({
         {
           path: 'login',
           name: 'login',
-          beforeEnter: async (to: Route, from: Route, next) => {
-            const isLoggedIn = await isLogin();
-            if (isLoggedIn) {
-              return next({ name: 'sdsUpload' });
-            } else {
-              next();
-            }
-          },
+          beforeEnter: ensureLoggedOut,
           // route level code-splitting
           // this generates a separate chunk (about.[hash].js) for this route
           // which is lazy-loaded when the route is visited.
@@ -153,14 +168,7 @@ export default new Router({
         {
           path: 'signup',
           name: 'signUp',
-          beforeEnter: async (to: Route, from: Route, next) => {
-            const isLoggedIn = await isLogin();
-            if (isLoggedIn) {
-              return next({ name: 'sdsUpload' });
-            } else {
-              next();
-            }
-          },
+          beforeEnter: ensureLoggedOut,
           component: () =>
             import(
               /* webpackChunkName: "login" */ './views/pages/signUp/SignUpPage.vue'
@@ -213,14 +221,7 @@ export default new Router({
       name: 'dashboard',
       component: () =>
         import('./views/layouts/dashboardLayout/DashboardLayout.vue'),
-      beforeEnter: async (to: Route, from: Route, next) => {
-        const isLoggedIn = await isLogin();
-        if (isLoggedIn) {
-          next();
-        } else {
-          next({ name: 'login', query: { redirect: to.fullPath } });
-        }
-      },
+      beforeEnter: ensureLoggedIn,
       children: [
         {
           path: 'sds/upload',
@@ -403,3 +404,11 @@ export default new Router({
     return { x: 0, y: 0 };
   },
 });
+
+// Make sure that clerk is loaded before executing any routing.
+router.beforeEach(async (to, from, next) => {
+  await Vue.prototype.$isClerkReady;
+  next();
+});
+
+export default router;

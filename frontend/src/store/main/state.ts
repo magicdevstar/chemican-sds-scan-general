@@ -10,13 +10,12 @@ export interface AppNotification {
 }
 
 export interface MainState {
-  token: string;
-  isLoggedIn: boolean | null;
-  userProfile: User;
+  userProfile: User | null;
   company: Company;
   departments: DepartmentsState;
   dashboardMiniDrawer: boolean;
   dashboardShowDrawer: boolean;
   notifications: AppNotification[];
   nonLoggedInUserLocale: string;
+  initialized: boolean;
 }

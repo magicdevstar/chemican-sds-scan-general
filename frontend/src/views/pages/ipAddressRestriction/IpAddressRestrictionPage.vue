@@ -32,7 +32,7 @@ import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import { store } from '@/store/index';
 import { dispatchGetCompanyWhitelistIp } from '@/store/main/actionsMain';
-import { readCompanyId } from '@/store/main/getters';
+import { readAssertedCompanyId } from '@/store/main/getters';
 
 import IpAddressTable from '@/views/pages/ipAddressRestriction/IpAddressTable.vue';
 import AddIpAddress from '@/views/pages/ipAddressRestriction/AddIpAddress.vue';
@@ -64,7 +64,7 @@ const isIpAddressRestrictionActive = computed(() =>
 
 const getCompanyWhitelistIp = async (): Promise<void> => {
   const response = await dispatchGetCompanyWhitelistIp(store, {
-    companyId: readCompanyId(store),
+    companyId: readAssertedCompanyId(store),
   });
 
   ipAddressList.value = response.data;

@@ -95,10 +95,14 @@ const publicApi = axios.create({
 
 api.interceptors.request.use(injectLocale, (error) => Promise.reject(error));
 api.interceptors.request.use(async (config) => {
-  const token = await clerk.session?.getToken();
-  if (token) {
-    config.headers.set('Authorization', `Bearer ${token}`);
+  const token = await clerk.session?.getToken({ template: 'with_external_id' });
+  const isLoggedIn = clerk.session?.status === 'active';
+  if (!token || !isLoggedIn) {
+    // Refresh the page to reinitialize auth
+    // and redirect the user to the login page.
+    window.location.reload();
   }
+  config.headers.set('Authorization', `Bearer ${token}`);
   return config;
 });
 publicApi.interceptors.request.use(injectLocale, (error) =>

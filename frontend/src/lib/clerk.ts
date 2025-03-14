@@ -8,4 +8,10 @@ const publishableKey = process.env.VUE_APP_CLERK_PUBLISHABLE_KEY;
 
 const clerk: Clerk = new Clerk(publishableKey);
 
-export default clerk;
+const isClerkReady = new Promise((resolve) => {
+  clerk.load().then(() => {
+    resolve(true);
+  });
+});
+
+export { clerk as default, isClerkReady };

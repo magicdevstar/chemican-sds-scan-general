@@ -87,13 +87,13 @@ import {
   commitSetUserLocale,
   commitSetCurrentUser,
   commitSetDepartments,
+  commitSetInitialized,
 } from './mutations';
 import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { Locale } from '@/interfaces/api/general/language';
-import clerk from '@/lib/clerk';
-import { readUserProfile } from './getters';
+import clerk, { isClerkReady } from '@/lib/clerk';
 
 const m = defineMessages({
   documentSent:
@@ -155,6 +155,18 @@ const m = defineMessages({
 export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
+  // Init logic that will check whether the user is logged in or not and
+  // set the initial state of the application.
+  async actionInit(context: MainContext) {
+    await isClerkReady;
+    if (clerk.session && clerk.session.status === 'active') {
+      await dispatchGetCurrentUser(context);
+      await dispatchGetCompany(context, {
+        companyId: context.state.userProfile?.company_id ?? '',
+      });
+    }
+    commitSetInitialized(context, true);
+  },
   async actionPostInquiry(
     context: MainContext,
     payload: {
@@ -426,7 +438,6 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompanySettings(
-        context.state.token,
         payload.params,
         payload.payload
       );
@@ -1791,6 +1802,7 @@ export const actionsMain = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
+export const dispatchInit = dispatch(actionsMain.actionInit);
 export const dispatchPostInquiry = dispatch(actionsMain.actionPostInquiry);
 export const dispatchPostInquiryEn = dispatch(actionsMain.actionPostInquiryEn);
 export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);

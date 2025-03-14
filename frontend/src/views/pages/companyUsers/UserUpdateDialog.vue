@@ -50,7 +50,7 @@
 <script setup lang="ts">
 import { User } from '@/interfaces/vuex/user';
 import store from '@/store';
-import { readUserProfile } from '@/store/main/getters';
+import { readAssertedUserProfile } from '@/store/main/getters';
 import { computed, reactive, ref, watch } from 'vue';
 import { RoleId } from '@/lib/enum';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
@@ -77,7 +77,7 @@ const emits = defineEmits<{
 }>();
 
 const isMe = computed(() => {
-  return readUserProfile(store).uuid === props.user?.uuid;
+  return readAssertedUserProfile(store).uuid === props.user?.uuid;
 });
 const localValue = ref(props.value);
 const isValidForm = ref(false);

@@ -1,6 +1,9 @@
 import { computed } from 'vue';
 import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
+import {
+  readAssertedDepartments,
+  readAssertedUserProfile,
+} from '@/store/main/getters';
 import { RoleId } from '@/lib/enum';
 import { Department } from '@/interfaces/model/general/department';
 import { defineMessages } from '@/lib/i18n';
@@ -169,7 +172,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
 
 export const usePermissionComposable = () => {
   const userPermissions = computed(() => {
-    return readUserProfile(store).role.permissions.map((p) => p.id);
+    return readAssertedUserProfile(store).role.permissions.map((p) => p.id);
   });
 
   const hasPermission = (required: Permission | Permission[]) => {
@@ -184,9 +187,7 @@ export const usePermissionComposable = () => {
   };
 
   const hasSdsEditPermission = (sdsDepartments: Department[]) => {
-    const userDepartmentIds = readUserProfile(store).departments.map(
-      (d) => d.uuid
-    );
+    const userDepartmentIds = readAssertedDepartments(store).map((d) => d.uuid);
     const sdsDepartmentIds = sdsDepartments.map((d) => d.uuid);
     const hasOwnDepartment = sdsDepartmentIds.some((d) =>
       userDepartmentIds.includes(d)
@@ -217,9 +218,7 @@ export const usePermissionComposable = () => {
   };
 
   const hasSdsRequestPermission = (sdsDepartments: Department[]) => {
-    const userDepartmentIds = readUserProfile(store).departments.map(
-      (d) => d.uuid
-    );
+    const userDepartmentIds = readAssertedDepartments(store).map((d) => d.uuid);
     const sdsDepartmentIds = sdsDepartments.map((d) => d.uuid);
     const hasOwnDepartment = sdsDepartmentIds.some((d) =>
       userDepartmentIds.includes(d)

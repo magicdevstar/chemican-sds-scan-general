@@ -169,7 +169,7 @@ import { ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 
 import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
+import { readAssertedUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { formatToDate } from '@/utils/datetime';
@@ -251,7 +251,7 @@ const onUserDeleted = async (email: string) => {
 };
 
 const isMyAccount = (email: string): boolean => {
-  const myEmail = readUserProfile(store)['email'];
+  const myEmail = readAssertedUserProfile(store)['email'];
   return myEmail == email;
 };
 
