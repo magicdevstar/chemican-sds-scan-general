@@ -7,13 +7,15 @@ from app.schemas.bulk_download_log import BulkDownloadLogCreate, BulkDownloadLog
 
 class CRUDBulkDownloadLog(CRUDBase[BulkDownloadLog, BulkDownloadLogCreate, BulkDownloadLogUpdate]):
     def create(self, db: Session, *, obj_in: BulkDownloadLogCreate) -> BulkDownloadLog:
-        db_obj = BulkDownloadLog(
-            company_id=obj_in.company_id,
-            sds_list=obj_in.sds_list
-        )
-        db.add(db_obj)
-        db.flush()
-        return db_obj
+        try:
+            db_obj = BulkDownloadLog(company_id=obj_in.company_id)
+            db.add(db_obj)
+            db.flush()
+            db.commit()
+            return db_obj
+        except Exception as e:
+            db.rollback()
+            raise e
 
     def count_log(self, db: Session, *, company_id: str = "", month: str = None, year: str = None) -> int:
         if month is None and year is None:  

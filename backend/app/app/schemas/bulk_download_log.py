@@ -9,7 +9,6 @@ class BulkDownloadLogBase(BaseSchema):
 
 class BulkDownloadLogCreate(BulkDownloadLogBase):
     company_id: str
-    sds_list: List[str]
     pass
     
     

@@ -19,7 +19,7 @@ from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
 from app.api.api_v1.endpoints.general.bulk_pdf_download import (
                         create_signed_url, upload_to_bucket, delete_blob,
-                        zip_files, send_emails, delay)
+                        zip_files, send_email_with_pdf_download_link, delay)
 from app.api.api_v1.endpoints.general.companies import tags
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
@@ -56,7 +56,7 @@ from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
 from app.utils.translator import Translator
-from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
+from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -3176,10 +3176,6 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         content=email_content
     )
 
-#******************SDS PDF BULK DOWNLOAD***************#
-#
-#******************************************************#
-
 @router.get("/{company_id}/sdses/download/pdf")
 async def get_sds_pdf_download(
     *,
@@ -3225,6 +3221,18 @@ async def get_sds_pdf_download(
     is_latest_only: bool = Query(default=False),
 )-> Any:
     try:
+        if company.plan_id == 0:
+            return JSONResponse(
+                status_code=402,
+                content=Translator.t('messages.pdf_download_plan_limit')
+            )
+
+        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
+            return JSONResponse(
+                status_code=429,
+                content=Translator.t('messages.pdf_download_count_limit')
+            )
+
         if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
         if not is_selected_whole_sdses:
@@ -3262,33 +3270,15 @@ async def get_sds_pdf_download(
                 has_section9=has_section9,
                 has_section14=has_section14,
                 has_section15=has_section15,
-                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,  # noqa E501
-                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation,  # noqa E501
+                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,
+                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation,
                 is_latest_only=is_latest_only,
                 is_order_by_desc=True,
                 limit=None,
             )
 
-        if company.plan_id == 0:
-            return JSONResponse(
-                status_code=402,
-                content="Bad Request"
-            )
-
-        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_LIMIT:
-            return JSONResponse(
-                status_code=429,
-                content="Bad Request"
-            )
-
-        sds_uuid_list = [sds.uuid for sds in sdses[0:MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER]]  
-        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(
-            company_id=company_id,
-            sds_list=sds_uuid_list
-        )
-
-        crud.bulk_download_log.create(db=db, obj_in=obj_in)
-        db.commit()
+        if len(sdses) > MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER:
+            raise ValueError(Translator.t('messages.pdf_download_count_limit'))
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
 
@@ -3299,8 +3289,11 @@ async def get_sds_pdf_download(
             current_user.email,
             current_user.company.name,
             company_id,
-            sdses[0:MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER],
+            sdses,
         )
+
+        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
+        crud.bulk_download_log.create(db=db, obj_in=obj_in)
 
         return JSONResponse(status_code=200, content="Success")
         
@@ -3343,7 +3336,7 @@ async def request_bulk_pdf_download_api(
 
         upload_to_bucket(bucket_name, zip_path, destination_blob_name)
         download_link = create_signed_url(bucket_name, destination_blob_name, expiration=72 * 60 * 60)
-        send_emails(user_first_name, user_last_name, user_email, download_link)
+        send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
         asyncio.create_task(delay(delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
 
     except Exception as e:

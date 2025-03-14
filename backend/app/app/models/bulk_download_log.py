@@ -16,5 +16,4 @@ class BulkDownloadLog(BaseModel):
         index=True
     )
     company_id = Column(String, ForeignKey("company.uuid"))
-    sds_list = Column(ARRAY(String), nullable=False)
     
