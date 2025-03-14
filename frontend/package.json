@@ -39,7 +39,7 @@
     "encoding-japanese": "^2.2.0",
     "is_js": "^0.9.0",
     "jwt-decode": "^4.0.0",
-    "libphonenumber-js": "^1.11.12",
+    "libphonenumber-js": "^1.12.6",
     "lodash": "^4.17.21",
     "luxon": "^3.4.4",
     "papaparse": "^5.5.2",
