@@ -15,7 +15,7 @@ else
   mkdir -p ./backend/app/serviceAccount
   # For dev purposes, we can use the same service account for both firebase and google cloud logging
   echo "$(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE')" > "./backend/app/serviceAccount/firebase-dev.json"
-  echo "$(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE')" > "./backend/app/serviceAccount/dev.json"
+  echo "$(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_GENERAL_SERVER')" > "./backend/app/serviceAccount/dev.json"
   echo "Saved firebase service account json file at ./backend/app/serviceAccount/firebase-dev.json and ./backend/app/serviceAccount/dev.json"
 fi
 
