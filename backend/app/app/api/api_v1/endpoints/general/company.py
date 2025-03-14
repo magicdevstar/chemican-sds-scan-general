@@ -3224,20 +3224,20 @@ async def get_sds_pdf_download(
         if company.plan_id == 0:
             return JSONResponse(
                 status_code=402,
-                content=Translator.t('messages.pdf_download_plan_limit')
+                content={'detail':Translator.t('messages.pdf_download_plan_limit')}
             )
 
         if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
             return JSONResponse(
-                status_code=429,
-                content=Translator.t('messages.pdf_download_count_limit')
+                status_code=402,
+                content={'detail':Translator.t('messages.pdf_download_count_limit')}
             )
 
         if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
         if not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
-        else: 
+        else:
             if status_id_list is None or len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
             keyword_list = [re.escape(k.lower()) for k in keyword_list]

@@ -131,10 +131,6 @@ const m = defineMessages({
   saving: '保存中',
   resettingPassword: 'パスワードをリセットしています',
   pdfDownloadSuccess: 'SDS PDFのダウンロード成功',
-  pdfDownloadFailedByPaidVersion:
-    'PDF のダウンロードに失敗しました (有料版ではありません)',
-  pdfDownloadLimitError: 'PDF ダウンロード制限エラー。',
-  pdfDownloadOperationFailed: 'PDF ダウンロード操作に失敗しました。',
 });
 
 interface ApiErrorResponse {
@@ -622,6 +618,14 @@ export const actionsMain = {
         }
         commitAddNotification(context, {
           messageKey: errorMessage,
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
+      case 402: {
+        commitAddNotification(context, {
+          messageKey: errorDetail?.detail ?? '',
           messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
@@ -1212,7 +1216,6 @@ export const actionsMain = {
       return response;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.log(axiosError);
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1289,24 +1292,8 @@ export const actionsMain = {
     } catch (error) {
       const axiosError = error as AxiosError;
       await dispatchCheckApiError(context, axiosError);
-
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
-      } else if (axiosError?.response?.status === 402) {
-        commitAddNotification(context, {
-          messageKey: m.pdfDownloadFailedByPaidVersion,
-          color: 'error',
-        });
-      } else if (axiosError?.response?.status === 429) {
-        commitAddNotification(context, {
-          messageKey: m.pdfDownloadLimitError,
-          color: 'error',
-        });
-      } else {
-        commitAddNotification(context, {
-          messageKey: m.pdfDownloadOperationFailed,
-          color: 'error',
-        });
       }
       throw axiosError;
     }
