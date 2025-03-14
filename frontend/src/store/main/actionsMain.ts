@@ -1582,14 +1582,14 @@ export const actionsMain = {
     }
   },
 
-  async actionSetUserLocale(context: MainContext, locale: string) {
+  async actionSetUserLocale(context: MainContext, locale: Locale) {
     // Get token for authentication
     const token = getLocalToken();
     if (token) {
       try {
         // Update language in database
         await generalApi.updateUserLanguage(token, {
-          locale: locale as Locale,
+          locale: locale,
         });
       } catch (error) {
         const axiosError = error as AxiosError;
