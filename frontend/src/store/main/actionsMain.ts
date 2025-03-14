@@ -1588,7 +1588,9 @@ export const actionsMain = {
     if (token) {
       try {
         // Update language in database
-        await generalApi.updateUserLanguage(token, { locale: locale as Locale });
+        await generalApi.updateUserLanguage(token, {
+          locale: locale as Locale,
+        });
       } catch (error) {
         const axiosError = error as AxiosError;
         await dispatchCheckApiError(context, axiosError);
@@ -1601,7 +1603,7 @@ export const actionsMain = {
         }
         throw axiosError;
       }
-    }    
+    }
     commitSetUserLocale(context, locale);
   },
 

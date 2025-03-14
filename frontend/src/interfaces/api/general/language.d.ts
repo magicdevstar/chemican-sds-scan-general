@@ -2,10 +2,10 @@
 export type Locale = 'ja-JP' | 'en-US';
 
 export interface UserLanguageUpdate {
-    locale: Locale;
+  locale: Locale;
 }
-  
+
 export interface UserLanguageResponse {
-    locale: Locale;
-    allowed_values: Locale[];
+  locale: Locale;
+  allowed_values: Locale[];
 }
