@@ -215,6 +215,7 @@
                           append-icon="mdi-calendar"
                           readonly
                           outlined
+                          clearable
                           dense
                           class="mt-0"
                           v-bind="attrs"
@@ -251,6 +252,7 @@
                           append-icon="mdi-calendar"
                           readonly
                           outlined
+                          clearable
                           dense
                           class="mt-0"
                           v-bind="attrs"
@@ -293,6 +295,7 @@
                           append-icon="mdi-calendar"
                           readonly
                           outlined
+                          clearable
                           dense
                           class="mt-0"
                           v-bind="attrs"
@@ -329,6 +332,7 @@
                           append-icon="mdi-calendar"
                           readonly
                           outlined
+                          clearable
                           dense
                           class="mt-0"
                           v-bind="attrs"
