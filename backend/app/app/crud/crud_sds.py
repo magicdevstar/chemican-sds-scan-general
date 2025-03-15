@@ -23,7 +23,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
-                        SdsType)
+                        SdsType, SdsAssignee)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
@@ -311,7 +311,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
 
         if len(user_id_list) > 0:
-            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
+            subquery = subquery.filter(
+                exists()
+                .where(
+                    SdsAssignee.sds_id == Sds.uuid
+                ).where(
+                    SdsAssignee.user_id.in_(user_id_list)
+                )
+            )
 
         if keyword_list:
             for keyword in keyword_list:
@@ -731,7 +738,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.filter(Sds.id.in_(no_same_name_ids))
 
         if user_id_list:
-            query = query.filter(Sds.created_by.in_(user_id_list))
+            query = query.filter(
+                exists()
+                .where(
+                    SdsAssignee.sds_id == Sds.uuid
+                ).where(
+                    SdsAssignee.user_id.in_(user_id_list)
+                )
+            )
 
         if keyword_list:
             for _, keyword in enumerate(keyword_list):

@@ -13,7 +13,8 @@ from app.models import (
     SdsSection3Material,
     SdsSection3Cas,
     SdsSection15,
-    MLaw
+    MLaw,
+    SdsAssignee
 )
 from app.schemas.dynamic_list_result import (
     DynamicListResultCreate,
@@ -180,7 +181,7 @@ class CRUDDynamicListResult(
         )
 
         if user_id_list:
-            query = query.filter(Sds.created_by.in_(user_id_list))
+            query = query.join(SdsAssignee, and_(SdsAssignee.sds_id == Sds.uuid, SdsAssignee.user_id.in_(user_id_list)))
 
         if keyword_list:
             query = query.filter(DynamicListResult.sds_id.in_(common_uuid_list_by_keyword))
