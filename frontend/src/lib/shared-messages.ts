@@ -204,7 +204,6 @@ export default defineMessages({
   update: '更新する',
   updateTag: 'タグを更新する',
   uploadCsvFile: 'ファイルを追加',
-  uploadUser: 'アップロードユーザー',
   usageGuide: '使い方ガイド',
   valuesEqual: '{value}{unit}と等しい(=)',
   valuesGreaterThanOrEqual: '{value}{unit}以上(≧)',

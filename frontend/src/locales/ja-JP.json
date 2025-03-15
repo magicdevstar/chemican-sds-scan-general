@@ -274,7 +274,6 @@
   "lib.shared-messages.update": "更新する",
   "lib.shared-messages.updateTag": "タグを更新する",
   "lib.shared-messages.uploadCsvFile": "ファイルを追加",
-  "lib.shared-messages.uploadUser": "アップロードユーザー",
   "lib.shared-messages.usageGuide": "使い方ガイド",
   "lib.shared-messages.valuesBetweenExclusive": "{minValue}{unit}より大きい(>), {maxValue}{unit}以下(≦)",
   "lib.shared-messages.valuesBetweenExclusiveExclusive": "{minValue}{unit}より大きい(>), {maxValue}{unit}未満(<)",
