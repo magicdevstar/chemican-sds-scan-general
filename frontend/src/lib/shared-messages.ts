@@ -176,6 +176,7 @@ export default defineMessages({
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
+  searchAssigneeUsers: '担当者を検索',
   searchDepartment: '部署を検索',
   searchTags: 'タグを検索',
   selectPlease: '選択してください',

@@ -246,6 +246,7 @@
   "lib.shared-messages.sdsRevisedAt": "SDS Revision Date",
   "lib.shared-messages.sdsTotalRegistered": "Out of the total registered SDS, only those with completed data are subject to checks",
   "lib.shared-messages.search": "Search",
+  "lib.shared-messages.searchAssigneeUsers": "Search Person in Charge",
   "lib.shared-messages.searchDepartment": "Search Deployment",
   "lib.shared-messages.searchTags": "Search by Tag",
   "lib.shared-messages.selectPlease": "Please Select",

@@ -126,6 +126,9 @@
                         <SelectInTextField
                           class="mb-3"
                           is-chip-item-label-type
+                          :text-field-placeholder="
+                            $t(sharedMessages.searchAssigneeUsers)
+                          "
                           :options="
                             companyUsers.map((u) => ({
                               value: u.uuid,

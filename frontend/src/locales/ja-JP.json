@@ -246,6 +246,7 @@
   "lib.shared-messages.sdsRevisedAt": "SDS改訂日",
   "lib.shared-messages.sdsTotalRegistered": "登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。",
   "lib.shared-messages.search": "検索する",
+  "lib.shared-messages.searchAssigneeUsers": "担当者を検索",
   "lib.shared-messages.searchDepartment": "部署を検索",
   "lib.shared-messages.searchTags": "タグを検索",
   "lib.shared-messages.selectPlease": "選択してください",
