@@ -285,19 +285,18 @@
                   </v-chip>
                 </div>
                 <div
-                  v-if="filterCriteria.uploadUsers.length"
+                  v-if="filterCriteria.assigneeUsers.length"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <span class="body-2"
-                    >{{ $t(sharedMessages.uploadUser) }}: </span
+                  <span class="body-2">{{ $t(sharedMessages.assignee) }}: </span
                   >&nbsp;&nbsp;
                   <v-chip
-                    v-for="(userId, index) in filterCriteria.uploadUsers"
+                    v-for="(userId, index) in filterCriteria.assigneeUsers"
                     :key="`user-${index}`"
                     close
                     small
                     class="mr-2"
-                    @click:close="removeUploadUserId(userId)"
+                    @click:close="removeAssigneeUserId(userId)"
                   >
                     {{ getFullName(userId) }}
                   </v-chip>
@@ -656,12 +655,12 @@
                   <v-row>
                     <v-col cols="4">
                       <span class="subtitle-2">{{
-                        $t(sharedMessages.uploadUser)
+                        $t(sharedMessages.assignee)
                       }}</span>
                       <v-select
-                        v-model="tempfilterCriteria.uploadUsers"
+                        v-model="tempfilterCriteria.assigneeUsers"
                         :items="filteredUsers"
-                        :label="uploadUsersLabel"
+                        :label="assigneeUsersLabel"
                         item-value="uuid"
                         item-text="full_name"
                         multiple
@@ -1065,7 +1064,7 @@ export default defineComponent({
 
     const hasFilterCriteria = computed(() => {
       return (
-        filterCriteria.value.uploadUsers.length ||
+        filterCriteria.value.assigneeUsers.length ||
         filterCriteria.value.tags.length ||
         filterCriteria.value.departments.length ||
         filterCriteria.value.pdfName ||
@@ -1082,7 +1081,7 @@ export default defineComponent({
     });
 
     const resetFilters = async (): Promise<void> => {
-      filterCriteria.value.uploadUsers = [];
+      filterCriteria.value.assigneeUsers = [];
       filterCriteria.value.tags = [];
       filterCriteria.value.departments = [];
       filterCriteria.value.pdfName = '';
@@ -1444,8 +1443,8 @@ export default defineComponent({
           created_at_end_date: filterCriteria.value.createdAtEndDate,
           updated_at_start_date: filterCriteria.value.updatedAtStartDate,
           updated_at_end_date: filterCriteria.value.updatedAtEndDate,
-          user_id_list: filterCriteria.value.uploadUsers.length
-            ? filterCriteria.value.uploadUsers
+          user_id_list: filterCriteria.value.assigneeUsers.length
+            ? filterCriteria.value.assigneeUsers
             : [],
           tag_id_list: filterCriteria.value.tags.length
             ? filterCriteria.value.tags.map((tag) => tag.id)
@@ -1491,11 +1490,11 @@ export default defineComponent({
       isLoadingSdses.value = false;
     };
 
-    const removeUploadUserId = async (index: string): Promise<void> => {
-      filterCriteria.value.uploadUsers =
-        filterCriteria.value.uploadUsers.filter((value) => value !== index);
-      tempfilterCriteria.value.uploadUsers = [
-        ...filterCriteria.value.uploadUsers,
+    const removeAssigneeUserId = async (index: string): Promise<void> => {
+      filterCriteria.value.assigneeUsers =
+        filterCriteria.value.assigneeUsers.filter((value) => value !== index);
+      tempfilterCriteria.value.assigneeUsers = [
+        ...filterCriteria.value.assigneeUsers,
       ];
       applyFilters();
     };
@@ -1767,7 +1766,7 @@ export default defineComponent({
     };
 
     const filterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
-      uploadUsers: [], // Add a filter for the upload user
+      assigneeUsers: [], // Add a filter for the assignee user
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
       cause: '',
@@ -1782,7 +1781,7 @@ export default defineComponent({
     });
 
     const tempfilterCriteria: Ref<DynamicListResultFilterCriteria> = ref({
-      uploadUsers: [], // Add a filter for the upload user
+      assigneeUsers: [], // Add a filter for the assignee user
       tags: [], //Add a filter for the tags
       departments: [], // Add a filter for the department
       cause: '',
@@ -1797,7 +1796,7 @@ export default defineComponent({
     });
 
     const isUserSelected = (item) => {
-      return filterCriteria.value.uploadUsers.some(
+      return filterCriteria.value.assigneeUsers.some(
         (user) => user === item.uuid
       );
     };
@@ -1880,8 +1879,8 @@ export default defineComponent({
       });
     });
 
-    const uploadUsersLabel = computed(() => {
-      return tempfilterCriteria.value.uploadUsers.length === 0
+    const assigneeUsersLabel = computed(() => {
+      return tempfilterCriteria.value.assigneeUsers.length === 0
         ? $t(sharedMessages.selectPlease)
         : '';
     });
@@ -2041,7 +2040,7 @@ export default defineComponent({
       isUserSelected,
       isTagSelected,
       hasFilterCriteria,
-      removeUploadUserId,
+      removeAssigneeUserId,
       removeTagsId,
       removeDepartmentId,
       removePdfName,
@@ -2064,7 +2063,7 @@ export default defineComponent({
       onClickProductName,
       onClickDepartment,
       onClickTag,
-      uploadUsersLabel,
+      assigneeUsersLabel,
       tagsLabel,
       departmentsLabel,
       StatusId,

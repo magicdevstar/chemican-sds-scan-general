@@ -627,14 +627,6 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.uploadUser),
-    value: 'created_user',
-    sortable: false,
-    width: '155px',
-    divider: true,
-    class: 'grey lighten-3 font-weight-bold',
-  },
-  {
     text: $t(sharedMessages.assignee),
     value: 'assignee_users',
     sortable: false,

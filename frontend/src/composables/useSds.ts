@@ -40,7 +40,6 @@ type UseSdsComposable = {
   sdses: Ref<Sds[]>;
   total: Ref<number>;
   pdfBlob: Ref<string>;
-  companyUploadUsers: Ref<Array<User>>;
   updateCompanySds: (
     companyId: string,
     fileId: string,

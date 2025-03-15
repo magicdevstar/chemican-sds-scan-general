@@ -246,10 +246,10 @@
             </v-col>
             <v-col cols="3">
               <SelectInTextField
-                :label="$t(sharedMessages.uploadUser)"
+                :label="$t(sharedMessages.assignee)"
                 :options="userOptions"
-                :selected-values="formFilterParams.uploadUsers"
-                @onChange="handleChangeInput('uploadUsers', $event)"
+                :selected-values="formFilterParams.assigneeUsers"
+                @onChange="handleChangeInput('assigneeUsers', $event)"
               />
             </v-col>
             <v-col cols="3">
@@ -338,7 +338,7 @@ type Props = {
 
 type FilterKey = Extract<
   SdsesFilterParamsKeys,
-  'statusGroupId' | 'uploadUsers' | 'departmentUuids' | 'dynamicListIds'
+  'statusGroupId' | 'assigneeUsers' | 'departmentUuids' | 'dynamicListIds'
 >;
 
 const props = defineProps<Props>();
@@ -381,7 +381,7 @@ const currentFilterStatus = computed(() =>
 
 const currentFilteredUsers = computed(() =>
   props.userOptions.filter((u) =>
-    props.formFilterParams.uploadUsers.includes(u.value)
+    props.formFilterParams.assigneeUsers.includes(u.value)
   )
 );
 
@@ -401,7 +401,7 @@ const filterType = (key: FilterKey) => {
   switch (key) {
     case 'statusGroupId':
       return currentFilterStatus.value;
-    case 'uploadUsers':
+    case 'assigneeUsers':
       return currentFilteredUsers.value;
     case 'departmentUuids':
       return currentFilteredDepartments.value;

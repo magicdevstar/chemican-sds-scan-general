@@ -44,7 +44,7 @@
 
         <SdsCurrentFilter
           v-if="hasFilterParams"
-          :upload-users="uploadUsers"
+          :company-users="users"
           :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
@@ -156,7 +156,6 @@
       :revised-at.sync="activeSds.revised_at"
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
-      :upload-user="activeSds.created_user"
       :assignee-users.sync="activeSds.assignee_users"
       :company-users="users"
       :name.sync="activeSds.name"
@@ -353,7 +352,7 @@ export default defineComponent({
     const isChange = ref<number>(0);
     const isSdsFilterOpen = ref(false);
     const dynamicLists = ref<Array<DynamicList>>([]);
-    const uploadUsers = ref<User[]>([]);
+    const assigneeUsers = ref<User[]>([]);
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
@@ -417,7 +416,7 @@ export default defineComponent({
       dynamicListOptions,
       tagOptions,
       hasFilterParams,
-    } = useSdsFilter(uploadUsers, tags, companyDepartments, dynamicLists);
+    } = useSdsFilter(users, tags, companyDepartments, dynamicLists);
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -1478,7 +1477,7 @@ export default defineComponent({
     const resetFilters = (): void => {
       updateFormFilterParam('tagIds', []);
       updateFormFilterParam('statusGroupId', []);
-      updateFormFilterParam('uploadUsers', []);
+      updateFormFilterParam('assigneeUsers', []);
       updateFormFilterParam('departmentUuids', []);
       updateFormFilterParam('dynamicListIds', []);
       updateFormFilterParam('sdsName', '');
@@ -1610,7 +1609,7 @@ export default defineComponent({
       canExportCreateSimpleCount,
       canExportCreateSimpleCountV3,
       dynamicLists,
-      uploadUsers,
+      assigneeUsers,
       tags,
       companyDepartments,
       fetchDynamicLists,
