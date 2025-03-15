@@ -568,6 +568,7 @@ export interface UpdateCompanySdsRequestBody {
 export interface UpdateReconfirmationSdsRequestBody {
   department_id_list: string[];
   tag_id_list: number[];
+  assignee_user_id_list: string[];
   note: string;
   supplier_confirmed_at: string | null;
   assessed_at: string | null;

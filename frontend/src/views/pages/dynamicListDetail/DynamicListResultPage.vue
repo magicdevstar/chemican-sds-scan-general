@@ -1921,18 +1921,22 @@ export default defineComponent({
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
-      await getCompanyTag();
-      await getCompanyUsers();
-      await getCompanyDepartments();
+      await Promise.all([
+        getCompanyTag(),
+        getCompanyUsers(),
+        getCompanyDepartments(),
+      ]);
 
       if (router.currentRoute.query.uuid) {
         const name = router.currentRoute.query.name as string;
         keywordList.value.push(name);
 
-        await fetchDynamicList();
-        await fetchDynamicListResults();
-        await fetchCompanySdsesCountWithAll();
-        fetchDynamicLists();
+        await Promise.all([
+          fetchDynamicList(),
+          fetchDynamicListResults(),
+          fetchCompanySdsesCountWithAll(),
+          fetchDynamicLists(),
+        ]);
 
         currentIndex.value = companyFiles.value.findIndex(
           (x) => x.uuid === router.currentRoute.query.uuid
@@ -1941,13 +1945,15 @@ export default defineComponent({
           (x) => x.uuid === router.currentRoute.query.uuid
         );
         if (item) {
-          showSdsDetail(item, companyFiles.value.indexOf(item));
+          await showSdsDetail(item, companyFiles.value.indexOf(item));
         }
       } else {
-        await fetchDynamicList();
-        await fetchDynamicListResults();
-        await fetchCompanySdsesCountWithAll();
-        fetchDynamicLists();
+        await Promise.all([
+          fetchDynamicList(),
+          fetchDynamicListResults(),
+          fetchCompanySdsesCountWithAll(),
+          fetchDynamicLists(),
+        ]);
       }
     });
 

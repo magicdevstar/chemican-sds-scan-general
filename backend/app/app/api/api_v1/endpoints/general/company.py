@@ -1877,6 +1877,7 @@ class UpdateReconfirmationSdsBody(BaseModel):
     assessed_at: Optional[datetime.date] = Field(default=None)
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
+    assignee_user_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
 
     @field_validator("note")
@@ -1956,6 +1957,12 @@ def update_reconfirmation_sds(
         crud.sdsTag.update_tags(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
         )
+
+        sds_assignee_in_list = [SdsAssigneeCreate(
+            sds_id=sds_id,
+            user_id=u,
+        ) for u in body.assignee_user_id_list]
+        crud.sds_assignee.update(db, sds_id=sds_id, list_obj_in=sds_assignee_in_list)
 
         crud.sds_section.update_user_managed(
             db=db,
