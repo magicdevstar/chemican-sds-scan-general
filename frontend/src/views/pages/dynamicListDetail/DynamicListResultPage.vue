@@ -824,7 +824,8 @@
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="sds"
-      :assignee-users="sds.assignee_users"
+      :assignee-users.sync="sds.assignee_users"
+      :company-users="users"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -2066,6 +2067,7 @@ export default defineComponent({
       sharedMessages,
       m,
       locale,
+      users,
     };
   },
 });
