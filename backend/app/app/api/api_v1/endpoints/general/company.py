@@ -651,7 +651,8 @@ async def post_sdses(
                 detail=Translator.t('messages.unauthorized_role'),
             )
 
-        obj_in_list: list[SdsCreate] = []
+        obj_in_sds_list: list[SdsCreate] = []
+        obj_in_sds_assignee_list: list[SdsAssigneeCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
@@ -694,7 +695,11 @@ async def post_sdses(
                     deleted_at=None,
                 ),
             )
-            obj_in_list.append(sds)
+            obj_in_sds_list.append(sds)
+            obj_in_sds_assignee_list.append(SdsAssigneeCreate(
+                sds_id=sds_uuid,
+                user_id=current_user.uuid,
+            ))
             if sdsItem.tags is not None:
                 for item in sdsItem.tags:
                     if crud.tag.is_company_tag(db=db, tag_id=item.id, company_id=company_id):
@@ -705,7 +710,8 @@ async def post_sdses(
                         )
                         obj_in_tag_list.append(sdsTag)
 
-        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_sds_list)
+        crud.sds_assignee.create_bulk(db=db, list_obj_in=obj_in_sds_assignee_list)
         sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tag_list)
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
