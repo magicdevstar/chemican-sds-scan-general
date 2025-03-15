@@ -271,11 +271,9 @@
             <v-col cols="6">
               <SelectInTextField
                 :label="$t(sharedMessages.checklist)"
-                :select-list="dynamicListOptions"
-                :select-value="formFilterParams.dynamicListIds"
-                :current-filtered-items="currentFilteredDynamicLists"
-                @handleInput="handleChangeInput('dynamicListIds', $event)"
-                @handleRemove="removeItem('dynamicListIds', $event)"
+                :options="dynamicListOptions"
+                :selected-values="formFilterParams.dynamicListIds"
+                @onChange="handleChangeInput('dynamicListIds', $event)"
               />
             </v-col>
           </v-row>
