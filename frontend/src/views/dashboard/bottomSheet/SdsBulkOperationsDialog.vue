@@ -68,16 +68,13 @@
             >
               <div style="width: 92%">
                 <p
-                  v-if="isValidFile"
-                  style="margin-bottom: 2px; font-size: 18px"
+                  :style="{
+                    marginBottom: '2px',
+                    fontSize: '18px',
+                    color: isValidFile ? '' : 'red',
+                  }"
                 >
                   {{ csvFile?.name }}
-                </p>
-                <p
-                  v-else
-                  style="margin-bottom: 2px; font-size: 18px; color: red"
-                >
-                  Upload failed.
                 </p>
                 <p
                   v-if="isValidFile"
@@ -94,7 +91,7 @@
                   v-else
                   style="margin-bottom: 2px; font-size: 15px; color: red"
                 >
-                  アップロード失敗
+                  {{ $t(m.csvFileUploadFailed) }}
                 </p>
                 <v-progress-linear
                   :color="isValidFile ? 'primary' : 'error'"
@@ -165,6 +162,7 @@ import sharedMessages from '@/lib/shared-messages';
 const m = defineMessages({
   csvDownloading: 'CSV をダウンロードしています...',
   csvHandleLoading: 'アップロード中......',
+  csvFileUploadFailed: 'アップロード失敗',
   csvHandleFinish: '完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });

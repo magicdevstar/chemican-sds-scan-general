@@ -14,7 +14,7 @@ locale = {
   'wrong_department': "他部門のデータはダウンロードできません。",
   'tag_name_invalid': "タグ名が無効です。",  
   'department_name_invalid': "部署名が無効です。",
-  'sds_department_non_edit': "入力された部署は存在しません。",
+  'sds_department_non_edit': "自分が所属していない部署のSDSは編集できません。",
   'sds_id_is_not_null': "SDS IDは空にできません。",  
   'sds_id_is_not_exist': "SDS IDに該当するSDSが存在しません。",  
   'sds_name_is_not_null': "SDS名は空にできません。",  

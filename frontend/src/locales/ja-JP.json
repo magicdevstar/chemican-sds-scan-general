@@ -423,6 +423,7 @@
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedAllSdsOnPage": "このページ内のSDS{count}件のすべてが選択されています。",
   "views.dashboard.bottomSheet.SdsBottomSheet.selectedCount": "{count}件選択中",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvDownloading": "CSV をダウンロードしています...",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvFileUploadFailed": "アップロード失敗",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleFinish": "完了",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleLoading": "アップロード中......",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "選択中のSDSから一括編集用のCSVファイルをダウンロードする",
