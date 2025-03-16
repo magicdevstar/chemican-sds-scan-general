@@ -111,3 +111,5 @@ manager_user_position = "主務"
 manager_user_department = "マーケティング部"
 
 bot_user_uuid = "caadd160-b234-4a39-1506-45ee56aed4ec"
+
+revision_group_uuid_1 = "9e020a16-261c-4f78-a2f8-bf5df027c674"
