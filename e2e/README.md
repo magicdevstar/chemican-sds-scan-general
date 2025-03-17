@@ -11,7 +11,13 @@ This setup is designed for end-to-end testing of the sds_scan_general applicatio
 - `gcloud` CLI installed and authenticated with the `sds_scan` project.
 - **Stop all local services running on ports 5432 (postgres), 8080 (frontend), and 8000 (backend)**.
 
+> [!NOTE]  
+> All commands here are meant to be run from the `e2e` directory. You can also run all commands from the root directory by prefixing them with `npm run e2e`, eg. `npm run e2e docker up`.
+
 ## Setup
+
+  > [!TIP]
+  > The root directory commands `npm run init` or `npm run e2e:init` will take care of the following steps for you. If you have run these already, you can skip this section.
 
 1. **Install Dependencies**
 
@@ -29,6 +35,7 @@ This setup is designed for end-to-end testing of the sds_scan_general applicatio
    npm run setup
    ```
 
+## Running the test docker setup
 
 3. **Start Services**
 
@@ -40,13 +47,14 @@ This setup is designed for end-to-end testing of the sds_scan_general applicatio
 
    You should now be able to access the local Chemican app at http://localhost:8080, using the username `test+client@example.com` and password `Test1!Test1!`.
 
-   > **Note:** This is just an alias for `docker-compose up -f ../docker-compose.yml -f ../docker-compose.e2e.yml -d general_frontend general_server`. If you're already running a postgres database on port 5432, you may need to stop it before running the services, eg. via `brew services stop postgresql`. Similarly, if you're running a frontend or backend server locally on port 8080 or 8000, you may need to stop them before running the services.
+   > [!NOTE]
+   > This is just an alias for `docker-compose up -f ../docker-compose.yml -f ../docker-compose.e2e.yml -d general_frontend general_server`. If you're already running a postgres database on port 5432, you may need to stop it before running the services, eg. via `brew services stop postgresql`. Similarly, if you're running a frontend or backend server locally on port 8080 or 8000, you may need to stop them before running the services.
 
 ## Running Tests
 
 - **Open Cypress**
 
-  To open the Cypress test runner, use:
+  Once the docker containers are up, to open the Cypress test runner, use:
 
   ```bash
   npm run cy:open
@@ -70,7 +78,8 @@ This setup is designed for end-to-end testing of the sds_scan_general applicatio
   npm run db:init
   ```
 
-  > **Note:** This command will drop your existing database and reinitialize it with the seed data.
+  > [!NOTE] 
+  > This command will drop your existing e2e database and reinitialize it with the newly generated seed data. Since the e2e and dev databases are separate, this will not affect your dev database.
 
 ## Test conventions
 
