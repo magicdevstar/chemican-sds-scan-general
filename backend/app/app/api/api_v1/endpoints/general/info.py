@@ -250,16 +250,6 @@ async def inquiry_contact(
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
 ) -> Any:
 
-    first_name = escape_html(first_name)
-    last_name = escape_html(last_name)
-    email = escape_html(email)
-    company_name = escape_html(company_name)
-    department = escape_html(department)
-    position = escape_html(position)
-    phone = escape_html(phone)
-    subject = escape_html(subject)
-    description = escape_html(description)
-
     hubspot_url = "Error：詳細を確認してください"
     department = "なし"
     position = "なし"
@@ -446,13 +436,6 @@ async def inquiry_estimate(
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
 ) -> Any:
-
-    first_name = escape_html(first_name)
-    last_name = escape_html(last_name)
-    email = escape_html(email)
-    company_name = escape_html(company_name)
-    phone = escape_html(phone)
-    description = escape_html(description)
 
     hubspot_url = "Error：詳細を確認してください"
     department = "なし"
