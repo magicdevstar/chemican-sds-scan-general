@@ -753,14 +753,14 @@ export const generalApi = {
 
   async getUserLanguage(token: string) {
     return axios.get<UserLanguageResponse>(
-      `${apiUrl}/api/v1/me/language`,
+      `${apiUrl}/api/v1/users/me/language`,
       authHeaders(token)
     );
   },
 
   async updateUserLanguage(token: string, data: UserLanguageUpdate) {
     return axios.put<UserLanguageResponse>(
-      `${apiUrl}/api/v1/me/language`,
+      `${apiUrl}/api/v1/users/me/language`,
       data,
       authHeaders(token)
     );
