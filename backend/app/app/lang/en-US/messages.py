@@ -23,6 +23,7 @@ locale = {
   'sds_risk_assess_date_type': "The Risk assess date needs to be in 'YYYY-MM-DD' format.",
   'sds_supplier_confirmation_date_type': "The Supplier confirmation date needs to be in 'YYYY-MM-DD' format.",
   'sds_department_charator_issue': "Department name is invalid. Please use Japanese, alphabet, numbers, etc. for the department name (special characters, etc. cannot be used at the beginning of a sentence",
+  'sds_department_edit_permison': "You do not have permission to edit the SDS.",
   'sds_department_non_exist': "The department you entered does not exist.",
   'username_already_exists': "The user with this username already exists in the system.",
   'phone_already_used': "This phone number is already tied to another account. Please use a different number or log in to your existing account.",

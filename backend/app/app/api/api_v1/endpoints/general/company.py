@@ -2774,7 +2774,6 @@ async def download_company_sdses_csv(
 
         db.refresh(current_user)
         user_permissions = [p.id for p in current_user.role.permissions]
-
         if verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions) and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             user_departments = {dept.uuid for dept in current_user.departments}
             unauthorized_sds = [
@@ -2782,7 +2781,7 @@ async def download_company_sdses_csv(
             ]
 
             if unauthorized_sds:
-                return HTTPException(status_code=403, content=Translator.t('messages.wrong_department'))
+                return JSONResponse(status_code=402, content={'detail': Translator.t('messages.sds_department_edit_permison')})
 
         csv_data = [{
             "ファイルの固有ID": sds.uuid,
@@ -2812,29 +2811,6 @@ async def download_company_sdses_csv(
         raise e
         # cloud_logger.log_exception(e)
         raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
-
-# Create CSV file for Download
-def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
-    headers = list(csv_data[0].keys()) if csv_data else []
-    
-    # Create a temporary directory  
-    temp_dir = mkdtemp(dir=gettempdir())
-    os.makedirs(temp_dir, exist_ok=True)  
-
-    # Define the path for the temporary CSV file  
-    temp_file_path = os.path.join(temp_dir, filename)
-
-    # Write the data to the CSV file inside the temporary directory  
-    with open(temp_file_path, mode='w', newline='', encoding='utf-8-sig') as temp_file:  
-        csv_writer = csv.DictWriter(temp_file, fieldnames=headers, quoting=csv.QUOTE_MINIMAL)  
-        csv_writer.writeheader()  
-        csv_writer.writerows(csv_data)
-    
-    return FileResponse(
-        temp_file.name,
-        media_type="text/csv",
-        headers={"Content-Type": "text/csv", "Content-Disposition": f"attachment; filename={filename}"},
-    )
 
 # Bulk Edit With CSV File.
 @router.patch("/{company_id}/sdses/batch_patch")
@@ -3103,12 +3079,9 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
                 raise ValueError(f"{Translator.t('messages.sds_department_non_exist')} {department}")
             valid_pass_department_ids.append(stored_department.uuid)
 
-    user_departments_set = set(user_departments)
-    valid_pass_department_ids_set = set(valid_pass_department_ids)
-    invalid_departments = user_departments_set - valid_pass_department_ids_set
-
-    if len(valid_pass_department_ids) > 0 and invalid_departments:
-        raise ValueError(f"{Translator.t('messages.sds_department_non_edit')} {pdf_name}")
+    if len(valid_pass_department_ids) > 0 and verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions):
+        if not set(user_departments).intersection(valid_pass_department_ids):
+            raise ValueError(f"{Translator.t('messages.sds_department_non_edit')}")
 
     # increase the different department count
     posted_departments_set = set(departments)

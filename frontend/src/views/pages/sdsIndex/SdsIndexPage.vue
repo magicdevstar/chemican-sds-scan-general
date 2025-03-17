@@ -915,8 +915,8 @@ export default defineComponent({
         URL.revokeObjectURL(link.href);
       } catch (error) {
         commitAddNotification(store, {
-          messageKey: `${error}`,
-          color: 'success',
+          messageKey: `${error?.response?.data?.detail}`,
+          color: 'error',
         });
       } finally {
         isLoading.value = false;
@@ -984,7 +984,7 @@ export default defineComponent({
         isLoading.value = false;
         isPassValidation.value = false;
         commitAddNotification(store, {
-          messageKey: `${error.response.data.error.msg}`,
+          messageKey: `${error?.response?.data?.error?.msg}`,
           color: 'error ',
         });
       } finally {
@@ -1017,7 +1017,9 @@ export default defineComponent({
           color: 'error',
         });
       } else {
-        parsedCSVData.value = JSON.stringify(parsedData);
+        const changedDateTypeCSVData = updateCSVFileDateFormatType(parsedData);
+        console.log(changedDateTypeCSVData);
+        parsedCSVData.value = JSON.stringify(changedDateTypeCSVData);
         await doUploadSelectedSdsesCSV(false, hideParentModal);
       }
     };
@@ -1062,6 +1064,47 @@ export default defineComponent({
       });
     };
 
+    const updateCSVFileDateFormatType = (csvDatas) => {
+      return csvDatas.map((data) => {
+        let {
+          リスクアセスメント実施日: risk_assess_date,
+          サプライヤーへの確認日: supplier_confirmation_date,
+        } = data;
+
+        // Format リスクアセスメント実施日 if it exists and is not already in YYYY-MM-DD format
+        if (risk_assess_date && !/^\d{4}-\d{2}-\d{2}$/.test(risk_assess_date)) {
+          const date = new Date(risk_assess_date);
+          risk_assess_date =
+            date.getFullYear() +
+            '-' +
+            String(date.getMonth() + 1).padStart(2, '0') +
+            '-' +
+            String(date.getDate()).padStart(2, '0');
+        }
+
+        // Format サプライヤーへの確認日 if it exists and is not already in YYYY-MM-DD format
+        if (
+          supplier_confirmation_date &&
+          !/^\d{4}-\d{2}-\d{2}$/.test(supplier_confirmation_date)
+        ) {
+          const date = new Date(supplier_confirmation_date);
+          supplier_confirmation_date =
+            date.getFullYear() +
+            '-' +
+            String(date.getMonth() + 1).padStart(2, '0') +
+            '-' +
+            String(date.getDate()).padStart(2, '0');
+        }
+
+        // Return the updated data object
+        return {
+          ...data,
+          リスクアセスメント実施日: risk_assess_date,
+          サプライヤーへの確認日: supplier_confirmation_date,
+        };
+      });
+    };
+
     const csvFileValidate = (csvDatas) => {
       const validationMsg: ValidationResult = {
         isError: false,
@@ -1069,17 +1112,9 @@ export default defineComponent({
       };
 
       csvDatas.forEach(
-        (
-          {
-            ファイルの固有ID: sds_id,
-            PDFのファイル名: pdf_name,
-            リスクアセスメント実施日: risk_assess_date,
-            サプライヤーへの確認日: supplier_confirmation_date,
-          },
-          index
-        ) => {
+        ({ ファイルの固有ID: sds_id, PDFのファイル名: pdf_name }, index) => {
           if (!sds_id) {
-            validationMsg.isError = false;
+            validationMsg.isError = true;
             validationMsg.errorMessages.push(
               `Row ${index + 1}: ファイルの固有ID (sds_id) は必須です。`
             );
@@ -1088,31 +1123,9 @@ export default defineComponent({
             pdf_name === '' ||
             pdf_name.split('.')[1].toLowerCase() !== 'pdf'
           ) {
-            validationMsg.isError = false;
+            validationMsg.isError = true;
             validationMsg.errorMessages.push(
               `Row ${index + 1}: ファイルがpdfではありません`
-            );
-          }
-          if (
-            risk_assess_date &&
-            !/^\d{4}-\d{2}-\d{2}$/.test(risk_assess_date)
-          ) {
-            validationMsg.isError = false;
-            validationMsg.errorMessages.push(
-              `Row ${
-                index + 1
-              }: リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。`
-            );
-          }
-          if (
-            supplier_confirmation_date &&
-            !/^\d{4}-\d{2}-\d{2}$/.test(supplier_confirmation_date)
-          ) {
-            validationMsg.isError = false;
-            validationMsg.errorMessages.push(
-              `Row ${
-                index + 1
-              }: サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。`
             );
           }
         }
