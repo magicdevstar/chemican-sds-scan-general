@@ -1121,7 +1121,7 @@ export default defineComponent({
           }
           if (
             pdf_name === '' ||
-            pdf_name.split('.')[1].toLowerCase() !== 'pdf'
+            pdf_name.split('.').pop().toLowerCase() !== 'pdf'
           ) {
             validationMsg.isError = true;
             validationMsg.errorMessages.push(

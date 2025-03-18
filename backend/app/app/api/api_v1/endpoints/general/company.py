@@ -2971,18 +2971,15 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
 
     # Update Productcode
-    if len(product_codes) == 1 and product_codes[0] == '':
-        crud.sds_product_code.delete_all_by_sds_id(db=db, sds_id=uuid)
-    else:
-        prod_objs_in = [
-            SdsProductCodeCreate(
-                uuid=str(uuid_lib.uuid4()),
-                sds_id=uuid,
-                product_code=product_code.strip(),
-            )
-            for product_code in product_codes if product_code
-        ]
-        crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
+    prod_objs_in = [
+        SdsProductCodeCreate(
+            uuid=str(uuid_lib.uuid4()),
+            sds_id=uuid,
+            product_code=product_code.strip(),
+        )
+        for product_code in product_codes if product_code
+    ]
+    crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
 
 def validate_encoding(item):
     for key, value in item.items():

@@ -27,25 +27,26 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         db.commit()
         return db_obj
     
-    def update_bulk(self, db: Session, *, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> None:
-        existing_codes = db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).all()
-        existing_codes_dict = {code.product_code: code for code in existing_codes}
+    def update_bulk(self, db: Session, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> None:
+        try:
+            if not db.is_active:
+                raise RuntimeError("Database session is closed.")
+            db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete()
 
-        for obj in obj_in:
-            if obj.product_code in existing_codes_dict:
-                existing_code = existing_codes_dict[obj.product_code]
-                existing_code.uuid = obj.uuid
-                existing_code.sds_id = obj.sds_id
-                existing_code.product_code = obj.product_code
-            else:
-                db_obj = SdsProductCode(
-                    uuid=obj.uuid,
-                    sds_id=obj.sds_id,
-                    product_code=obj.product_code,
+            list_db_obj = [
+                SdsProductCode(
+                    uuid=obj_in_item.uuid,
+                    sds_id=obj_in_item.sds_id,
+                    product_code=obj_in_item.product_code,
                 )
-                db.add(db_obj)
-
-        db.commit()
+                for obj_in_item in obj_in
+            ]
+            db.add_all(list_db_obj)
+            db.flush()
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            print(f'Error occurred: {e}')
 
     def delete_all_by_sds_id(self, db: Session, sds_id: str) -> SdsProductCode:
         db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete()
