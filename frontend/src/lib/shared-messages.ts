@@ -222,4 +222,6 @@ export default defineMessages({
   ppm: 'ppm',
   materialName: '成分名',
   cause: '要因',
+  planNotAllow:
+  '有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
 });

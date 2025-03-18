@@ -130,7 +130,7 @@ const m = defineMessages({
     'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
   saving: '保存中',
   resettingPassword: 'パスワードをリセットしています',
-  pdfDownloadSuccess: 'SDS PDFのダウンロード成功',
+  pdfDownloadSuccess: '選択されたSDSのダウンロードのリクエストを受け付けました?',
 });
 
 interface ApiErrorResponse {

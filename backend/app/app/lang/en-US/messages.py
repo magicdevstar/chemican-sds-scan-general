@@ -24,8 +24,8 @@ locale = {
   'sds_supplier_confirmation_date_type': "The Supplier confirmation date needs to be in 'YYYY-MM-DD' format.",
   'sds_department_charator_issue': "Department name is invalid. Please use Japanese, alphabet, numbers, etc. for the department name (special characters, etc. cannot be used at the beginning of a sentence",
   'sds_department_edit_user': "The department you entered does not exist.",
-  'pdf_download_plan_limit': "Your company does not have a plan, so you cannot download the PDF file.",
-  'pdf_download_count_limit': "The number of downloads has been exceeded.",
+  'pdf_download_plan_limit': "This feature is only available to customers with a paid plan. If you would like to use this feature, please contact us by clicking 'Contact Us' on the top right of the Kemikan menu bar.",
+  'pdf_download_count_limit': "You have exceeded your monthly download limit.",
   'pdf_download_file_limit': "The number of SDS files exceeds the maximum allowed limit of 1000",
   'pdf_download_subject': "SDS data download completed",
   'sds_department_non_exist': "The department you entered does not exist.",
@@ -55,6 +55,41 @@ locale = {
   'error_message': "{} line: {}.",
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
+  'send_pdf_download_email':"""
+      [Chemican] SDS data download completed,
+      {} {}<br>
+      <br>
+      Thank you for your help. This is Chemican. <br>
+      SDS data download completed. <br>
+      <br>
+      Click {} this link to download. <br>
+      The link will expire in 24 hours. <br>
+      Once the deadline has passed, the file will be deleted and you will no longer be able to access it from this link. <br>
+      <br>
+      *This email is sent from Chemican to customers who use the service. <br>
+      This is a send-only address, so we cannot respond to replies. <br>
+      Please be aware of this in advance. <br>
+      <br>
+      -----<br>
+      Also, this is Chemican Online. <br>
+      Please choose a convenient date and time from the schedule adjustment tool below. <br>
+      <br>
+      https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
+      <br>
+      If you have any questions, please contact us at the following contact point. <br>
+      <br>
+      We appreciate your cooperation. <br>
+      <br>
+      ===================================================<br>
+      Chemikan Co., Ltd.<br>
+      〒104-0045<br>
+      3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
+      <br>
+      Company website: https://chemican.net/<br>
+      Chemikan website: https://sdsocr.com/<br>
+      Inquiries: https://support.chemican.com/hc/ja/requests/new<br>
+      ==================================================<br>
+    """,
   'registration_email': """
 Dear {}
 

@@ -47,25 +47,16 @@ async def delay(
         try:  
             func(*args, **kwargs)  
         except Exception as e:  
-            print(f"An error occurred: {e}")  
-
-def create_signed_url(bucket_name, blob_name, expiration):  
-    storage_client = storage.Client()  
-    bucket = storage_client.bucket(bucket_name)  
-    blob = bucket.blob(blob_name)  
-
-    url = blob.generate_signed_url(  
-        expiration=timedelta(seconds=expiration),  
-        method='GET'  
-    )  
-    return url  
+            print(f"An error occurred: {e}")
 
 def upload_to_bucket(bucket_name, source_file_name, destination_blob_name):  
     storage_client = storage.Client()  
     bucket = storage_client.bucket(bucket_name)  
     blob = bucket.blob(destination_blob_name)  
 
-    blob.upload_from_filename(source_file_name)  
+    blob.upload_from_filename(source_file_name)
+
+    return True
 
 def delete_blob(bucket_name, blob_name):  
     storage_client = storage.Client()  
@@ -73,7 +64,7 @@ def delete_blob(bucket_name, blob_name):
     blob = bucket.blob(blob_name)  
     blob.delete()  
 
-def zip_files(directory, zip_filename):
+def create_zip_file(directory, zip_filename):
     with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
         for root, _, files in os.walk(directory):
             for file in files:
@@ -94,41 +85,7 @@ def send_email_with_pdf_download_link(
             subject=Translator.t('messages.pdf_download_subject'),
             mime_type="html",
             files=[],
-            content=f"""
-                [ケミカン] SDSデータのダウンロードが完了しました,
-                {user_first_name + user_last_name}様<br>
-                <br>
-                ご対応ありがとうございます。ケミカンです。<br>
-                SDSデータのダウンロードが完了しました。<br>
-                <br>
-                ダウンロードするには、{download_link}こちらのリンク</a>をクリックしてください。<br>
-                リンクは24時間で期限切れになります。<br>
-                期限を過ぎるとファイルは削除され、こちらのリンクからはアクセスできなくなります。<br>
-                <br>
-                ※このメールは ケミカン からご利用のお客様へ送信しております。<br>
-                こちらは送信専用アドレスのため、ご返信には対応いたしかねます。<br>
-                あらかじめご了承ください。<br>
-                <br>
-                -----<br>
-                また、ケミ館オンラインです。<br>
-                下記のスケジュール調整ツールからご都合の良い日時をお選びください。<br>
-                <br>
-                https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
-                <br>
-                ご不明な点がございましたら、下記お問い合わせ窓口までご連絡ください。<br>
-                <br>
-                ご協力のほどよろしくお願いいたします。 <br>
-                <br>
-                ==========================================<br>
-                株式会社ケミ館<br>
-                〒104-0045<br>
-                東京都中央区築地3-7-1<br>
-                <br>
-                会社ウェブサイト：https://chemican.net/<br>
-                ケミカンウェブサイト：https://sdsocr.com/<br>
-                お問い合わせ：https://support.chemican.com/hc/ja/requests/new<br>
-                =======================================<br>
-                """
+            content=Translator.t('messages.send_pdf_download_email').format(user_first_name, user_last_name, download_link)
             )
     except Exception as e:
         cloud_logger.log_exception(e)

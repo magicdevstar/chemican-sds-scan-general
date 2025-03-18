@@ -1,6 +1,7 @@
 import datetime
 from io import BytesIO
 from typing import Any
+import urllib.parse
 
 from google.cloud import storage
 
@@ -25,22 +26,15 @@ def upload(
     return
 
 
-def get_signed_url(
-    filepath: str = "path/to/file.pdf",
-    filename: str = "timestamp.filename.pdf",
-    expiration=3,
-    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
-) -> str:
+def get_signed_url(filepath, bucket_name, expiration):
     storage_client = storage.Client()
     bucket = storage_client.bucket(bucket_name)
-
-    # Cloud Storageから署名付きURLを取得
     blob = bucket.blob(filepath)
+    # Cloud Storageから署名付きURLを取得
     url = blob.generate_signed_url(
         version="v4",
-        expiration=datetime.timedelta(minutes=expiration),
+        expiration=datetime.timedelta(seconds=expiration),
         method="GET",
-        response_type=f"content-disposition=inline;filename={filename}",
     )
     return url
 

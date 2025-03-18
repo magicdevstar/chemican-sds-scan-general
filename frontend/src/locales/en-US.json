@@ -222,6 +222,7 @@
   "lib.shared-messages.pdfUploadDate": "PDF Upload Date",
   "lib.shared-messages.phoneLabel": "Contact Phone / Emergency Phone (press Enter after typing to input multiple values)",
   "lib.shared-messages.phoneNumber": "Contact Phone Number",
+  "lib.shared-messages.planNotAllow": "This feature is only available to customers with a paid plan. If you would like to use this feature, please contact us by clicking 'Contact Us' on the top right of the Kemikan menu bar.",
   "lib.shared-messages.position": "Position",
   "lib.shared-messages.positionOrTitle": "Position or Title (if none, please specify \"None\")",
   "lib.shared-messages.ppm": "ppm",

@@ -17,7 +17,24 @@
             mdi-close-circle
           </v-icon>
         </v-btn>
+        <v-tooltip v-if="!hasPermission(P.SDS_DOWNLOAD)" bottom color="error">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              elevation="0"
+              class="ml-3"
+              :disabled="!hasPermission(P.SDS_DOWNLOAD)"
+              v-bind="attrs"
+              v-on="on"
+            >
+              {{ $t(m.bulkPDFDownload) }}
+            </v-btn>
+          </template>
+          <span>
+            {{ $t(sharedMessages.planNotAllow) }}
+          </span>
+        </v-tooltip>
         <v-btn
+          v-else
           elevation="0"
           class="ml-3"
           @click="isDownloadDialogVisible = true"

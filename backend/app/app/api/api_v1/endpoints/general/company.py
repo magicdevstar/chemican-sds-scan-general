@@ -18,9 +18,8 @@ from app import crud, schemas
 from app.libs.date_utils import format_date, parse_date
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
-from app.api.api_v1.endpoints.general.bulk_pdf_download import (
-                        create_signed_url, upload_to_bucket, delete_blob,
-                        zip_files, send_email_with_pdf_download_link, delay)
+from app.api.api_v1.endpoints.general.bulk_pdf_download import (upload_to_bucket, delete_blob,
+                        create_zip_file, send_email_with_pdf_download_link, delay)
 from app.api.api_v1.endpoints.general.companies import tags
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
@@ -3232,6 +3231,7 @@ async def get_sds_pdf_download(
     department_id_list: List[str] = Query(default=[]),
     sds_name: str = Query(default=""),
     product_name: str = Query(default=""),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     revised_at_start_date: str = Query(default=""),
     revised_at_end_date: str = Query(default=""),
     created_at_start_date: str = Query(default=""),
@@ -3258,11 +3258,11 @@ async def get_sds_pdf_download(
                 content={'detail':Translator.t('messages.pdf_download_plan_limit')}
             )
 
-        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
-            return JSONResponse(
-                status_code=402,
-                content={'detail':Translator.t('messages.pdf_download_count_limit')}
-            )
+        # if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
+        #     return JSONResponse(
+        #         status_code=402,
+        #         content={'detail':Translator.t('messages.pdf_download_count_limit')}
+        #     )
 
         if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -3286,6 +3286,7 @@ async def get_sds_pdf_download(
                 keyword_list=keyword_list,
                 sds_name=sds_name,
                 product_name=product_name,
+                dynamic_list_id_list=dynamic_list_id_list,
                 revised_at_start_date=revised_at_start_date,
                 revised_at_end_date=revised_at_end_date,
                 created_at_start_date=created_at_start_date,
@@ -3315,16 +3316,16 @@ async def get_sds_pdf_download(
             )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
-
-        background_tasks.add_task(
-            request_bulk_pdf_download_api,
-            current_user.first_name,
-            current_user.last_name,
-            current_user.email,
-            current_user.company.name,
-            company_id,
-            sdses,
-        )
+        await request_bulk_pdf_download_api(current_user.first_name, current_user.last_name, current_user.email, current_user.company.name, company_id, sdses)
+        # background_tasks.add_task(
+        #     request_bulk_pdf_download_api,
+        #     current_user.first_name,
+        #     current_user.last_name,
+        #     current_user.email,
+        #     current_user.company.name,
+        #     company_id,
+        #     sdses,
+        # )
 
         obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
         crud.bulk_download_log.create(db=db, obj_in=obj_in)
@@ -3363,15 +3364,16 @@ async def request_bulk_pdf_download_api(
         zip_filename = f"{timestamp}-{company_name}-bulk-pdf-download.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
-        zip_files(pdf_downlaod_temp_dir, zip_path)
+        create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        destination_blob_name = f"bulk-pdf-downloads{pdf_downlaod_temp_dir}/{zip_filename}"
-        bucket_name = settings.GOOGLE_STORAGE_BUCKET
+        destination_blob_name = f"bulk-pdf-downloads/{pdf_downlaod_temp_dir}/{zip_filename}"
+        bucket_name = settings.GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD
 
-        upload_to_bucket(bucket_name, zip_path, destination_blob_name)
-        download_link = create_signed_url(bucket_name, destination_blob_name, expiration=72 * 60 * 60)
-        send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
-        asyncio.create_task(delay(delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
+        is_upload = upload_to_bucket(bucket_name, zip_path, destination_blob_name)
+        if is_upload:
+            download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60 * 60)
+            send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
+            asyncio.create_task(delay(delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
 
     except Exception as e:
         cloud_logger.log_exception(e)
