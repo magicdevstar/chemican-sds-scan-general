@@ -3150,10 +3150,9 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
         raise
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
-    email_content = Translator.t('messages.send_csv_download_email').format(current_user.last_name, success_num, failed_num)
     send_email(
         toList=[current_user.email],
         subject=Translator.t('messages.send_csv_download_email_subject'),
         mime_type="html",
-        content=email_content
+        content=Translator.t('messages.send_csv_download_email').format(current_user.last_name, success_num, failed_num)
     )
