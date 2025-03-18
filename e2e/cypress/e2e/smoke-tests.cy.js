@@ -446,25 +446,23 @@ describe('Smoke Tests', () => {
     cy.findAllByRole('row')
       .eq(2) // Assuming the first row is the header
       .within(() => {
-        cy.findByRole('cell', { name: /W01W0119-0265JGHEJP\.pdf/ }).should(
+        cy.findByRole('cell', { name: /粗製2,5-TDA（精製中間品）\.pdf/ }).should(
           'be.visible'
         ); // File name
-        cy.findByRole('cell', { name: /しゅう酸ナトリウム/ }).should(
+        cy.findByRole('cell', { name: /粗製2,5-TDA/ }).should(
           'be.visible'
         ); // Product name
-        cy.findByRole('cell', { name: /富士フイルム和光純薬株式会社/ }).should(
+        cy.findByRole('cell', { name: /三井化学ファイン株式会社/ }).should(
           'be.visible'
         ); // Manufacturer
-        cy.findByRole('cell', { name: /分析前/ }).should('exist'); // Status
-        cy.findByRole('cell', { name: /2020年06月11日/ }).should('exist'); // SDS revision date
-        cy.findByRole('cell', { name: /2024年10月29日/ }).should('exist'); // PDF upload date
+        cy.findByRole('cell', { name: /分析完了/ }).should('exist'); // Status
+        cy.findByRole('cell', { name: /2024年10月22日/ }).should('exist'); // SDS revision date
+        cy.findByRole('cell', { name: /2025年03月05日/ }).should('exist'); // PDF upload date
         cy.findByTextContent(/ユーザー  クライアント/).should('exist'); // Uploader
-        cy.findByRole('cell', { name: /第1営業部/ }).should('exist'); // Department
-        cy.findByRole('cell', { name: /初期データ/ }).should('exist'); // Tag
       });
 
-    // There should be 37 rows in the table +1 header row
-    cy.findAllByRole('row').should('have.length', 38);
+    // There should be 50 rows in the table +1 header row
+    cy.findAllByRole('row').should('have.length', 51);
   });
 
   it('allows SDS list export', () => {
@@ -556,7 +554,7 @@ describe('Smoke Tests', () => {
     ).click();
     cy.findByText(/労働安全衛生法/).should('be.visible');
     cy.findByText(/NITE-CHRIP/).should('be.visible');
-    cy.findByText(/0件?\/37件?/).should('be.visible'); // Set to /0件/37件/ when i18n is merged.
+    cy.findByText(/0件?\/84件?/).should('be.visible'); // Set to /0件/84件/ when i18n is merged.
     cy.findAllByRole('row').should('have.length', 6); // 5 rows + 1 header
   });
 
