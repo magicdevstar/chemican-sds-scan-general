@@ -492,24 +492,24 @@ Support contact: https://chemican.com/contact<br>
   """,
   'send_csv_download_email_subject':"[Chemican] Bulk editing of SDS using CSV files has been completed.",
   'send_csv_download_email':"""
-      **Dear {}** <br/>
-      Thank you for your support. This is Chemican.<br/>
-      We have completed the bulk editing of SDS using CSV files.<br/>
-      Number of SDS successfully edited: {} items <br/>
-      Number of SDS unsuccessfully edited: {} items <br/>
-      You can check the results from the SDS list.<br/>
-      * This email is sent to customers who use Chemican.<br/>
-      As this is a send-only address, we will not be able to reply to your reply.<br/>
-      We appreciate your understanding.<br/>
-      If you have any questions, please contact the following inquiry desk.<br/>
-      ====================================== <br/>
-      Chemican Co., Ltd. <br/>
-      〒104-0045 <br/>
-      3-7-1 Tsukiji, Chuo-ku, Tokyo <br/>
-      Company website: https://chemican.net/ <br/>
-      Chemican website: https://sdsocr.com/ <br/>
-      Contact us: <br/>
-      https://chemican.com/ja/contact <br/>
-      ====================================
+    **Dear {}** <br/>
+    Thank you for your support. This is Chemican.<br/>
+    We have completed the bulk editing of SDS using CSV files.<br/>
+    Number of SDS successfully edited: {} items <br/>
+    Number of SDS unsuccessfully edited: {} items <br/>
+    You can check the results from the SDS list.<br/>
+    * This email is sent to customers who use Chemican.<br/>
+    As this is a send-only address, we will not be able to reply to your reply.<br/>
+    We appreciate your understanding.<br/>
+    If you have any questions, please contact the following inquiry desk.<br/>
+    ====================================== <br/>
+    Chemican Co., Ltd. <br/>
+    〒104-0045 <br/>
+    3-7-1 Tsukiji, Chuo-ku, Tokyo <br/>
+    Company website: https://chemican.net/ <br/>
+    Chemican website: https://sdsocr.com/ <br/>
+    Contact us: <br/>
+    https://chemican.com/ja/contact <br/>
+    ====================================
     """
 }
