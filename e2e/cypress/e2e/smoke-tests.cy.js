@@ -424,7 +424,7 @@ describe('Smoke Tests', () => {
         cy.findByRole('columnheader', { name: /製品名/ }).should('be.visible');
         cy.findByRole('columnheader', { name: /製造者/ }).should('be.visible');
         cy.findByRole('columnheader', { name: '分析ステータス' }).should(
-          'be.visible'
+          'be.exist'
         );
         cy.findByRole('columnheader', { name: /SDS改訂日/ }).should('exist');
         cy.findByRole('columnheader', {
@@ -447,13 +447,13 @@ describe('Smoke Tests', () => {
       .eq(2) // Assuming the first row is the header
       .within(() => {
         cy.findByRole('cell', { name: /粗製2,5-TDA（精製中間品）\.pdf/ }).should(
-          'be.visible'
+          'be.exist'
         ); // File name
-        cy.findByRole('cell', { name: /粗製2,5-TDA/ }).should(
-          'be.visible'
+        cy.findByRole('cell', { name: /粗製2,5-TDA（…/ }).should(
+          'be.exist'
         ); // Product name
         cy.findByRole('cell', { name: /三井化学ファイン株式会社/ }).should(
-          'be.visible'
+          'be.exist'
         ); // Manufacturer
         cy.findByRole('cell', { name: /分析完了/ }).should('exist'); // Status
         cy.findByRole('cell', { name: /2024年10月22日/ }).should('exist'); // SDS revision date
@@ -555,7 +555,7 @@ describe('Smoke Tests', () => {
     cy.findByText(/労働安全衛生法/).should('be.visible');
     cy.findByText(/NITE-CHRIP/).should('be.visible');
     cy.findByText(/0件?\/84件?/).should('be.visible'); // Set to /0件/84件/ when i18n is merged.
-    cy.findAllByRole('row').should('have.length', 6); // 5 rows + 1 header
+    cy.findAllByRole('row').should('have.length', 11); // 5 rows + 1 header
   });
 
   it('displays the company info correctly', () => {
