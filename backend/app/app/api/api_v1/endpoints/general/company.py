@@ -3150,9 +3150,30 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
         raise
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
+    email_content = f"""
+        **{current_user.last_name}様** <br/>
+        お世話になります。ケミカンです。<br/>
+        CSVファイルでのSDS一括編集が完了いたしました。<br/>
+        編集に成功したSDSの件数: {success_num}件 <br/>
+        編集に失敗したSDSの件数: {failed_num}件 <br/>
+        SDS一覧から結果のご確認ができるようになっております。<br/>
+        ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
+        送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
+        あらかじめご了承ください。<br/>
+        ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
+        =================================== <br/>
+        株式会社ケミカン <br/>
+        〒104-0045 <br/>
+        東京都中央区築地 3-7-1 <br/>
+        会社ウェブサイト： https://chemican.net/ <br/>
+        ケミカンウェブサイト： https://sdsocr.com/ <br/>
+        お問い合わせ： <br/>
+        https://chemican.com/ja/contact <br/>
+        ===================================
+    """
     send_email(
         toList=[current_user.email],
-        subject=Translator.t('messages.send_csv_download_email_subject'),
+        subject="[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
         mime_type="html",
-        content=Translator.t('messages.send_csv_download_email_body').format(current_user.last_name, success_num, failed_num)
+        content=email_content
     )
