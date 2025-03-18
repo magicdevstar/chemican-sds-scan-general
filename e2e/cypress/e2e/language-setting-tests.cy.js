@@ -368,7 +368,6 @@ describe('Language Setting Tests', () => {
     verifyLogout(defaultLanguage);
   };
 
-  // Separate describe block for Chinese browser language
   describe('Chinese Browser Language (zh-CN)', () => {
     // Setup browser language before running the test
     beforeEach(() => {
