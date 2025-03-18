@@ -46,7 +46,7 @@ Chemican website: https://sdsocr.com/ <br/>
 Contact us: <br/>
 https://chemican.com/ja/contact <br/>
 ====================================
-  """
+  """,
   'username_already_exists': "The user with this username already exists in the system.",
   'phone_already_used': "This phone number is already tied to another account. Please use a different number or log in to your existing account.",
   'user_invitation_message': "[Chemican] {} has invited you to Chemican.",
