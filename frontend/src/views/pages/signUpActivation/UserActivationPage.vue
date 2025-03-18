@@ -43,8 +43,9 @@ const checkToken = async () => {
       messageKey: m.tokenError,
       color: 'error',
     });
-
-    router.push({ name: 'top' });
+    setTimeout(function () {
+      router.push({ name: 'top' });
+    }, 5 * 1000);
     return;
   }
 
@@ -55,7 +56,9 @@ const checkToken = async () => {
       messageKey: m.invalidToken,
       color: 'error',
     });
-    router.push({ name: 'top' });
+    setTimeout(function () {
+      router.push({ name: 'top' });
+    }, 5 * 1000);
     return;
   }
   return token;
