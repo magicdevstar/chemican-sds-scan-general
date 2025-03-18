@@ -3258,11 +3258,11 @@ async def get_sds_pdf_download(
                 content={'detail':Translator.t('messages.pdf_download_plan_limit')}
             )
 
-        # if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
-        #     return JSONResponse(
-        #         status_code=402,
-        #         content={'detail':Translator.t('messages.pdf_download_count_limit')}
-        #     )
+        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
+            return JSONResponse(
+                status_code=402,
+                content={'detail':Translator.t('messages.pdf_download_count_limit')}
+            )
 
         if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -3316,16 +3316,15 @@ async def get_sds_pdf_download(
             )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
-        await request_bulk_pdf_download_api(current_user.first_name, current_user.last_name, current_user.email, current_user.company.name, company_id, sdses)
-        # background_tasks.add_task(
-        #     request_bulk_pdf_download_api,
-        #     current_user.first_name,
-        #     current_user.last_name,
-        #     current_user.email,
-        #     current_user.company.name,
-        #     company_id,
-        #     sdses,
-        # )
+        background_tasks.add_task(
+            request_bulk_pdf_download_api,
+            current_user.first_name,
+            current_user.last_name,
+            current_user.email,
+            current_user.company.name,
+            company_id,
+            sdses,
+        )
 
         obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
         crud.bulk_download_log.create(db=db, obj_in=obj_in)
