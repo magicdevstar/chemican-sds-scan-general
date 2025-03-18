@@ -3154,5 +3154,5 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         toList=[current_user.email],
         subject=Translator.t('messages.send_csv_download_email_subject'),
         mime_type="html",
-        content=Translator.t('messages.send_csv_download_email').format(current_user.last_name, success_num, failed_num)
+        content=Translator.t('messages.send_csv_download_email_body').format(current_user.last_name, success_num, failed_num)
     )

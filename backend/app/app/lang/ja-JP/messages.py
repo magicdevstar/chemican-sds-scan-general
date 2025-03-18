@@ -26,7 +26,7 @@ locale = {
   'sds_department_non_exist': "部署名が無効です。",
   'sds_department_edit_permison': "SDS を編集する権限がありません。",
   'send_csv_download_email_subject': "[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
-  'send_csv_download_email':"""
+  'send_csv_download_email_body': """
 **{}様** <br/>
 お世話になります。ケミカンです。<br/>
 CSVファイルでのSDS一括編集が完了いたしました。<br/>

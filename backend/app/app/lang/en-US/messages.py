@@ -26,7 +26,7 @@ locale = {
   'sds_department_edit_permison': "You do not have permission to edit the SDS.",
   'sds_department_non_exist': "The department you entered does not exist.",
   'send_csv_download_email_subject':"[Chemican] Bulk editing of SDS using CSV files has been completed.",
-  'send_csv_download_email':"""
+  'send_csv_download_email_body': """
 **Dear {}** <br/>
 Thank you for your support. This is Chemican.<br/>
 We have completed the bulk editing of SDS using CSV files.<br/>
