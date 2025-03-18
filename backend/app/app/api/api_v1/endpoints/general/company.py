@@ -2699,10 +2699,6 @@ def get_company_sds(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
-# ************ SDS LIST UPLOAD AND DOWNLOAD *******************
-#
-#**************************************************************
-
 # Download file as CSV
 @router.get("/{company_id}/sdses/download/csv")
 async def download_company_sdses_csv(
@@ -2715,6 +2711,7 @@ async def download_company_sdses_csv(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
     status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     # filter
     keyword_list: List[str] = Query(default=[]),
     order_by_created_at: str = Query(default=""),
@@ -2754,6 +2751,7 @@ async def download_company_sdses_csv(
                 user_id_list=user_id_list,
                 department_id_list=department_id_list,
                 tag_id_list=tag_id_list,
+                dynamic_list_id_list=dynamic_list_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_assessed_at=order_by_assessed_at,
@@ -2825,6 +2823,7 @@ async def batch_patch_sdses_csv(
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
+    dynamic_list_id_list: List[int] = Body(default=[]),
     sds_data: str = Body(default=""),
     isApproved: bool = Body(default=False),
     # filter data
@@ -2867,6 +2866,7 @@ async def batch_patch_sdses_csv(
                 user_id_list=user_id_list,
                 department_id_list=department_id_list,
                 tag_id_list=tag_id_list,
+                dynamic_list_id_list=dynamic_list_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_assessed_at=order_by_assessed_at,
@@ -3150,30 +3150,10 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
         raise
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
-    email_content = f"""
-        **{current_user.last_name}様** <br/>
-        お世話になります。ケミカンです。<br/>
-        CSVファイルでのSDS一括編集が完了いたしました。<br/>
-        編集に成功したSDSの件数: {success_num}件 <br/>
-        編集に失敗したSDSの件数: {failed_num}件 <br/>
-        SDS一覧から結果のご確認ができるようになっております。<br/>
-        ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
-        送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
-        あらかじめご了承ください。<br/>
-        ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
-        =================================== <br/>
-        株式会社ケミカン <br/>
-        〒104-0045 <br/>
-        東京都中央区築地 3-7-1 <br/>
-        会社ウェブサイト： https://chemican.net/ <br/>
-        ケミカンウェブサイト： https://sdsocr.com/ <br/>
-        お問い合わせ： <br/>
-        https://chemican.com/ja/contact <br/>
-        ===================================
-    """
+    email_content = Translator.t('messages.send_csv_download_email').format(current_user.last_name, success_num, failed_num)
     send_email(
         toList=[current_user.email],
-        subject="[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
+        subject=Translator.t('messages.send_csv_download_email_subject'),
         mime_type="html",
         content=email_content
     )
