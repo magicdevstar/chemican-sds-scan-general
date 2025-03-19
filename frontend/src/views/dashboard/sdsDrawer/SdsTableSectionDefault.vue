@@ -358,7 +358,7 @@
           <td>
             <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
-                <span v-if="role === RoleId.USER_VIEWER.value">
+                <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
                   {{ attachment.name }}
                 </span>
                 <a
@@ -479,7 +479,6 @@ import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
 import { VForm } from 'vuetify/lib/components';
 import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
 import {
   dispatchGetAttachmentGcsSignedUrl,
   dispatchGetCompanySdsAttachmentPdf,
@@ -487,7 +486,6 @@ import {
 import { commitAddNotification } from '@/store/main/mutations';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { MIME_TYPE } from '@/lib/enum/MimeType';
-import { RoleId } from '@/lib/enum';
 import UUID from 'uuidjs';
 
 import sharedMessages from '@/lib/shared-messages';
@@ -711,8 +709,6 @@ const calcName = computed({
     emits('update:name', `${fileNameWithoutExtension}.pdf`);
   },
 });
-
-const role = readUserProfile(store).role.id;
 
 const attachmentLimit = computed((): number => {
   return AttachmentLimitId.fromAttachmentLimitId(
@@ -988,7 +984,7 @@ const removeAttachment = (index: number) => {
 };
 
 const downloadFile = async (uuid: string, fileName: string) => {
-  if (role === RoleId.USER_VIEWER.value) return;
+  if (!hasPermission(P.SDS_DOWNLOAD)) return;
 
   try {
     const response = await dispatchGetCompanySdsAttachmentPdf(store, {

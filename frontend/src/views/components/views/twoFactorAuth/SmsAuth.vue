@@ -71,10 +71,12 @@
         <v-otp-input
           ref="otpInput"
           v-model="otp"
+          type="number"
+          inputmode="numeric"
           length="6"
           plain
           @input="submitIfComplete"
-          @keypress="handleKeypressOtp"
+          @keydown="handleKeydownOtp"
         ></v-otp-input>
       </div>
       <div class="button-container">
@@ -349,14 +351,20 @@ const resendCode = (phoneNumber) => {
 };
 
 const submitIfComplete = () => {
+  if (!otp.value.match(/^[0-9]*$/)) {
+    otp.value = otp.value.replace(/[^0-9]/g, '');
+  }
   if (otp.value.length === 6) {
     verifyPhoneNumber();
   }
 };
 
-const handleKeypressOtp = (event: KeyboardEvent) => {
+const handleKeydownOtp = (event: KeyboardEvent) => {
   const charCode = event.charCode ? event.charCode : event.keyCode;
   if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+  if (event.key === 'Process' || event.key === 'Unidentified') {
     event.preventDefault();
   }
 };

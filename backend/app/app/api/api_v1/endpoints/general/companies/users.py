@@ -586,6 +586,35 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
     )
 
 
+def send_activation_mail_bulk(
+    company_id: str,
+    company_name: str,
+    email: str,
+    last_name: str,
+    password: str,
+    activation_token: str,
+):
+    try:
+        to_list = [email]
+        activation_link = f"{settings.ORIGIN_URL}/activate/{activation_token}"
+        subject = Translator.t('messages.user_invitation_message').format(current_user.last_name)
+        mime_type = "plain"
+        content=generate_create_user_mail_body(last_name, password, activation_token)
+
+        send_email(
+            toList=to_list,
+            subject=subject,
+            mime_type=mime_type,
+            content=content,
+        )
+    except:
+        activation_link = f"{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}"
+        sendError(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=Translator.t('messages.csv_registration_failure').format(company_name, company_id, email, password, activation_link),
+        )
+
+
 @router.post("/csv/upload")
 async def post_company_users_csv(
     *,
@@ -643,6 +672,7 @@ async def post_company_users_csv(
             )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
+        company_name = company.name
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
         company_users_dict = {user.email: user for user in company_users}
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
@@ -792,22 +822,26 @@ async def post_company_users_csv(
                 delta=datetime.timedelta(hours=24),
                 company_id=company_id,
             )
-            send_email(
-                toList=[email],
-                subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),
-                mime_type="plain",
-                content=generate_create_user_mail_body(last_name, password, activation_token),
+            background_tasks.add_task(
+                send_activation_mail_bulk,
+                company_id=company_id,
+                company_name=company_name,
+                email=email,
+                last_name=last_name,
+                password=password,
+                activation_token=activation_token,
             )
 
             # 新規登録ユーザーをHubspotに登録
             background_tasks.add_task(bulk_hubspot_registration, company, new_user)
 
-        db.commit()
         result = textwrap.dedent(Translator.t('messages.csv_upload_summary').format(len(df), len(new_users), len(update_users), len(warnings)))
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
             text=Translator.t('messages.csv_upload_result').format(company.name, result),
         )
+
+        db.commit()
 
         return JSONResponse(status_code=200, content=result)
     except Exception as e:

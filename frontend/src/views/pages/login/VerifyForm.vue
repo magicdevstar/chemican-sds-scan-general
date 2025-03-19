@@ -8,6 +8,8 @@
     <v-otp-input
       ref="otpInput"
       length="6"
+      inputmode="numeric"
+      type="number"
       plain
       name="totp"
       data-cy="totp-input"
@@ -76,6 +78,9 @@ const updateTotpCode = (e: string) => {
 const allowOnlyNumbers = (event: KeyboardEvent) => {
   const charCode = event.charCode ? event.charCode : event.keyCode;
   if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+  if (event.key === 'Process' || event.key === 'Unidentified') {
     event.preventDefault();
   }
 };
