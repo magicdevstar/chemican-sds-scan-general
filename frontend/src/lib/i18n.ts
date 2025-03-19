@@ -1,3 +1,5 @@
-export const defineMessages = (messages: Record<string, string>) => {
+export const defineMessages = <T extends Record<string, string>>(
+  messages: T
+): T => {
   return messages;
 };

@@ -14,9 +14,10 @@ const isLogin = async (): Promise<boolean> => {
   return !!readIsLoggedIn(store);
 };
 
-function getEnvironmentBasedRedirectUrl(basePath) {
+function getEnvironmentBasedRedirectUrl(basePath: string): string {
   const baseUrl =
     {
+      development: 'http://localhost:8080',
       production: 'https://chemican.com',
       staging: 'https://stg.chemican.com',
     }[process.env.VUE_APP_ENV] || '';

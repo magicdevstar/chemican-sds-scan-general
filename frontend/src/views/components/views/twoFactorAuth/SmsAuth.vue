@@ -70,9 +70,9 @@
       <div class="otp-container">
         <v-otp-input
           ref="otpInput"
+          v-model="otp"
           type="number"
           inputmode="numeric"
-          v-model="otp"
           length="6"
           plain
           @input="submitIfComplete"
