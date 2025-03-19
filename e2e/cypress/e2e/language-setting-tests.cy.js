@@ -122,7 +122,6 @@ describe('Language Setting Tests', () => {
       cy.log(`User ${email} activated directly in database`);
     });
     cy.log(`[SUCCESS] Signup completed for ${email}`);
-    cy.wait(3000);
   };
 
   // Helper function for logging in based on language
@@ -147,7 +146,6 @@ describe('Language Setting Tests', () => {
       cy.findByRole('button', { name: /Login/ }).click();
     }
     cy.log(`[INFO] Login request submitted for ${email}`);
-    cy.wait(3000);
   };
 
   // Helper function to verify the login process is complete
@@ -162,30 +160,14 @@ describe('Language Setting Tests', () => {
     cy.get('button').find('.mdi-cog-outline').should('be.visible');
     cy.log(`[INFO] Settings icon verified to be visible`);
 
-    // Verify store is updated with logged in state
-    cy.window().then((win) => {
-      cy.log(`[INFO] Checking store state in window object`);
-      if (win.app && win.app.$store) {
-        cy.log(
-          `[INFO] Vuex store found, verifying logged in state and company data`
-        );
-        expect(win.app.$store.state.main.loggedIn).to.be.true;
-        // Verify company data is loaded in store
-        expect(win.app.$store.state.main.company.uuid).to.not.be.null;
-        cy.log(`[INFO] Store verified: User is logged in with company data`);
-      } else {
-        cy.log(`[WARN] Could not find Vuex store in window object`);
-      }
-    });
-
     // Verify language-specific UI elements
     cy.log(`[INFO] Checking for language-specific UI elements`);
     const languageUI = getExpectedUITextForLanguage(language);
     cy.findByTextContent(languageUI.planText).should('exist');
+    cy.findByTextContent(languageUI.loginVerifyText).should('exist');
     cy.log(`[INFO] Verified UI shows text for ${language}`);
 
     cy.log(`[SUCCESS] Login process fully verified for language ${language}`);
-    cy.wait(3000);
   };
 
   // Helper function to perform logout action based on language
@@ -216,7 +198,6 @@ describe('Language Setting Tests', () => {
     }
     cy.log(`[INFO] Login form verified to be visible`);
     cy.log(`[SUCCESS] Logout process fully verified for language ${language}`);
-    cy.wait(3000);
   };
 
   // Helper function to determine the default language based on browser language
@@ -245,14 +226,6 @@ describe('Language Setting Tests', () => {
       configurable: true,
       writable: true,
     });
-
-    // Set HTML lang attribute
-    win.document.documentElement.lang = language;
-
-    // Set localStorage values
-    win.localStorage.setItem('locale', language);
-    win.localStorage.setItem('language', language);
-
     return languages;
   };
 
@@ -265,6 +238,7 @@ describe('Language Setting Tests', () => {
         planText: /フリープランを利用中/,
         logoutButtonText: 'ログアウト',
         languageOption: '日本語', // The option to click to switch from Japanese to English
+        loginVerifyText: /登録SDS件数/,
       };
     } else {
       return {
@@ -272,6 +246,7 @@ describe('Language Setting Tests', () => {
         planText: /Current plan: Free Plan/,
         logoutButtonText: 'Logout',
         languageOption: 'English', // The option to click to switch from English to Japanese
+        loginVerifyText: /Registered SDS Count/,
       };
     }
   };
@@ -328,14 +303,12 @@ describe('Language Setting Tests', () => {
     );
     cy.get('button').find('.mdi-translate').click();
     cy.findByText(targetLanguageUI.languageOption).click();
-    cy.wait(1000);
 
     // Verify UI switched to target language
     cy.findByTextContent(targetLanguageUI.planText).should('exist');
     cy.log(
       `[INFO] Verified UI switched to ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'}`
     );
-    cy.wait(1000);
 
     // STEP 5: Logout to test persistence
     cy.log(`[STEP 5] Logging out to test language persistence`);
@@ -368,54 +341,27 @@ describe('Language Setting Tests', () => {
     verifyLogout(defaultLanguage);
   };
 
-  describe('Chinese Browser Language (zh-CN)', () => {
-    // Setup browser language before running the test
-    beforeEach(() => {
-      cy.on('window:before:load', (win) => {
-        setBrowserLanguage(win, 'zh-CN');
-      });
+  const setLanguageBeforeLoad = (language) => {
+    cy.on('window:before:load', (win) => {
+      setBrowserLanguage(win, language);
     });
+  };
 
-    it('defaults to Japanese UI and can be switched to English', () => {
+  describe('Test different browser languages', () => {
+    it('Browser set to Chinese, defaults to Japanese UI and can be switched to English', () => {
+      setLanguageBeforeLoad('zh-CN');
       testLanguageSwitching('zh-CN', 'en-US');
     });
-  });
-
-  describe('French Browser Language (fr-FR)', () => {
-    // Setup browser language before running the test
-    beforeEach(() => {
-      cy.on('window:before:load', (win) => {
-        setBrowserLanguage(win, 'fr-FR');
-      });
-    });
-
-    it('defaults to English UI and can be switched to Japanese', () => {
+    it('Browser set to French, defaults to English UI and can be switched to Japanese', () => {
+      setLanguageBeforeLoad('fr-FR');
       testLanguageSwitching('fr-FR', 'ja-JP');
     });
-  });
-
-  describe('Japanese Browser Language (ja-JP)', () => {
-    // Setup browser language before running the test
-    beforeEach(() => {
-      cy.on('window:before:load', (win) => {
-        setBrowserLanguage(win, 'ja-JP');
-      });
-    });
-
-    it('defaults to Japanese UI and can be switched to English', () => {
+    it('Browser set to Japanese, defaults to Japanese UI and can be switched to English', () => {
+      setLanguageBeforeLoad('ja-JP');
       testLanguageSwitching('ja-JP', 'en-US');
     });
-  });
-
-  describe('English Browser Language (en-US)', () => {
-    // Setup browser language before running the test
-    beforeEach(() => {
-      cy.on('window:before:load', (win) => {
-        setBrowserLanguage(win, 'en-US');
-      });
-    });
-
-    it('defaults to English UI and can be switched to Japanese', () => {
+    it('Browser set to English, defaults to English UI and can be switched to Japanese', () => {
+      setLanguageBeforeLoad('en-US');
       testLanguageSwitching('en-US', 'ja-JP');
     });
   });
