@@ -32,11 +32,7 @@
             elevation="0"
             class="ml-3"
             :loading="isLoadingUpdate"
-            :disabled="
-              isLoadingUpdate ||
-              !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) ||
-              !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
-            "
+            :disabled="isLoadingUpdate || !hasPermission(P.SDS_UPLOAD)"
             @click="isCsvUploadDownloadDialogVisible = true"
           >
             {{ $t(sharedMessages.bulkEditWithCsv) }}
