@@ -2889,9 +2889,7 @@ async def batch_patch_sdses_csv(
         db.refresh(current_user)   
         user_permissions = [p.id for p in current_user.role.permissions]
 
-        if not isApproved:
-            return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
-        else:
+        if isApproved:
             background_tasks.add_task(
                 process_background_updates,
                 db=db,
@@ -2981,15 +2979,6 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         for product_code in product_codes if product_code
     ]
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
-
-def validate_encoding(item):
-    for key, value in item.items():
-        if isinstance(value, str):
-            try:
-                value.encode('utf-8')
-            except UnicodeEncodeError:
-                return f"Invalid character encoding in field: {key}"
-    return None
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):

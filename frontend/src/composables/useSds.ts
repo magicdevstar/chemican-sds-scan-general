@@ -75,6 +75,7 @@ export type ActualUseSdsComposable = UseSdsComposable & {
 export const useSdsComposable = (): UseSdsComposable => {
   const sds = ref<Sds>({ ...NewSds });
   const sdses = ref<Array<Sds>>([]);
+  const wholeSds = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const companyUploadUsers = ref<Array<User>>([]);
@@ -131,16 +132,24 @@ export const useSdsComposable = (): UseSdsComposable => {
   const fetchCompanySdses = async (data: {
     companyId: string;
     data: GetCompanySdsesRequestQuery;
+    isWholeSelected?: boolean;
   }): Promise<void> => {
-    sdses.value.splice(0);
-
+    !data.isWholeSelected ? sdses.value.splice(0) : wholeSds.value.splice(0);
     const res = await dispatchGetCompanySdses(store, data);
     if (res) {
-      sdses.value.push(
-        ...res.data.sdses.map((x) => {
-          return { ...x };
-        })
-      );
+      if (data.isWholeSelected) {
+        wholeSds.value.push(
+          ...res.data.sdses.map((x) => {
+            return { ...x };
+          })
+        );
+      } else {
+        sdses.value.push(
+          ...res.data.sdses.map((x) => {
+            return { ...x };
+          })
+        );
+      }
     }
   };
 
@@ -566,6 +575,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     sdses,
     total,
     pdfBlob,
+    wholeSds,
     companyUploadUsers,
     fetchCompanyUploadUsers,
     fetchCompanySds,
