@@ -130,7 +130,7 @@
             color="cancel"
             text
             data-cy="cancel-button"
-            :disabled="disableCancelButton"
+            :disabled="isLoadingUpdate"
             @click="handleCancelClick"
           >
             {{ $t(sharedMessages.cancel) }}
@@ -191,7 +191,6 @@ const model = computed({
 
 const csvFile = ref<File | null>(null);
 const disableExecutButton = ref<boolean>(false);
-const disableCancelButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isValidFile = ref<boolean>(true);
 
@@ -209,13 +208,6 @@ watch(
   () => props.isPassValidation,
   (newValue) => {
     disableExecutButton.value = newValue;
-  }
-);
-
-watch(
-  () => props.isLoadingUpdate,
-  (newValue) => {
-    if (!newValue) disableCancelButton.value = false;
   }
 );
 
@@ -247,7 +239,7 @@ const handleExecuteClick = () => {
 const triggerFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.click();
-    disableCancelButton.value = true;
+    // disableCancelButton.value = true;
     emit('updateIsPassValidation');
   } else {
     commitAddNotification(store, {
@@ -271,7 +263,6 @@ const handleFileUpload = (e: Event | DragEvent) => {
     if (csvFile.value) {
       if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
         isValidFile.value = false;
-        disableCancelButton.value = false;
         commitAddNotification(store, {
           messageKey: 'CSVファイル以外アップロード不可にする。',
           color: 'error',
@@ -297,7 +288,6 @@ const handleFileUpload = (e: Event | DragEvent) => {
 const removeCSVFile = () => {
   csvFile.value = null;
   disableExecutButton.value = false;
-  disableCancelButton.value = false;
   emit('upDateUploadProgress');
 };
 </script>

@@ -747,6 +747,7 @@
   "views.pages.sdsIndex.ExportSdses.formatShiftJis": "Shift-JIS (Windows推奨)",
   "views.pages.sdsIndex.ExportSdses.selectedSds": "選択した{count}件のSDS",
   "views.pages.sdsIndex.ExportSdses.whatIsCustom": "カスタムとは？",
+  "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "100以上のデータをアップロードできません。",
   "views.pages.sdsIndex.SdsIndexPage.totalCount": "全 {total}件",
   "views.pages.sdsIndex.SdsIndexPage.updateSuccess": "選択したSDSを更新しました。",
   "views.pages.sdsIndexError.SdsIndexErrorPage.reset": "リセット",

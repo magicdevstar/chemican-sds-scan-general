@@ -276,6 +276,7 @@ const statusList = getStatusList();
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
   totalCount: '全 {total}件',
+  csvDateLimit: '100以上のデータをアップロードできません。',
 });
 
 interface ValidationResult {
@@ -1018,7 +1019,6 @@ export default defineComponent({
         });
       } else {
         const changedDateTypeCSVData = updateCSVFileDateFormatType(parsedData);
-        console.log(changedDateTypeCSVData);
         parsedCSVData.value = JSON.stringify(changedDateTypeCSVData);
         await doUploadSelectedSdsesCSV(false, hideParentModal);
       }
@@ -1111,25 +1111,10 @@ export default defineComponent({
         errorMessages: [],
       };
 
-      csvDatas.forEach(
-        ({ ファイルの固有ID: sds_id, PDFのファイル名: pdf_name }, index) => {
-          if (!sds_id) {
-            validationMsg.isError = true;
-            validationMsg.errorMessages.push(
-              `Row ${index + 1}: ファイルの固有ID (sds_id) は必須です。`
-            );
-          }
-          if (
-            pdf_name === '' ||
-            pdf_name.split('.').pop().toLowerCase() !== 'pdf'
-          ) {
-            validationMsg.isError = true;
-            validationMsg.errorMessages.push(
-              `Row ${index + 1}: ファイルがpdfではありません`
-            );
-          }
-        }
-      );
+      if (csvDatas.length > 100) {
+        validationMsg.isError = true;
+        validationMsg.errorMessages.push(`${$t(m.csvDateLimit)}`);
+      }
 
       return validationMsg;
     };

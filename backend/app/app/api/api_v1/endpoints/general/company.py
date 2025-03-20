@@ -3076,7 +3076,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
                 raise ValueError(f"{Translator.t('messages.sds_department_non_exist')} {department}")
             valid_pass_department_ids.append(stored_department.uuid)
 
-    if len(valid_pass_department_ids) > 0 and verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions):
+    if len(valid_pass_department_ids) > 0 and verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions) and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
         if not set(user_departments).intersection(valid_pass_department_ids):
             raise ValueError(f"{Translator.t('messages.sds_department_non_edit')}")
 
@@ -3151,7 +3151,7 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
     email_content = f"""
-        **{current_user.last_name}様** <br/>
+        {current_user.last_name}様<br/>
         お世話になります。ケミカンです。<br/>
         CSVファイルでのSDS一括編集が完了いたしました。<br/>
         編集に成功したSDSの件数: {success_num}件 <br/>
