@@ -284,6 +284,16 @@ interface ValidationResult {
   errorMessages: Array<string>;
 }
 
+interface csvItem {
+  ファイルの固有ID: string;
+  PDFのファイル名: string;
+  リスクアセスメント実施日: string;
+  サプライヤーへの確認日: string;
+  担当部署: string;
+  タグ: string;
+  製品コード: string;
+}
+
 export default defineComponent({
   components: {
     SdsBottomSheet,
@@ -868,7 +878,7 @@ export default defineComponent({
         });
         if (res && res.data) {
           commitAddNotification(store, {
-            messageKey: $t(m.updateSuccess),
+            messageKey: `${$t(m.updateSuccess)}`,
             color: 'success',
           });
         }
@@ -1023,7 +1033,7 @@ export default defineComponent({
      * @param file - The File object to read
      * @returns Promise resolving to the parsed CSV data
      */
-    const parseCSV = (file: File): Promise<any[]> => {
+    const parseCSV = (file: File): Promise<csvItem[]> => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -1058,7 +1068,7 @@ export default defineComponent({
       });
     };
 
-    const updateCSVFileDateFormatType = (csvDatas) => {
+    const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
       return csvDatas.map((data) => {
         let {
           リスクアセスメント実施日: risk_assess_date,
@@ -1099,7 +1109,7 @@ export default defineComponent({
       });
     };
 
-    const csvFileValidate = (csvDatas) => {
+    const csvFileValidate = (csvDatas: csvItem[]) => {
       const validationMsg: ValidationResult = {
         isError: false,
         errorMessages: [],
