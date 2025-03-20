@@ -1476,7 +1476,8 @@ async def update_sds(
             ],
         )
 
-        crud.sds.update_revision_group_uuid(db=db, sds_uuid=sds_id)
+        # revision_group_uuid implementation
+        # crud.sds.update_revision_group_uuid(db=db, sds_uuid=sds_id)
 
         crud.sds_section.update_section2(
             db=db,
