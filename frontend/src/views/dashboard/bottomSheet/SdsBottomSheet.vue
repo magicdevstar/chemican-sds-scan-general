@@ -33,9 +33,7 @@
             class="ml-3"
             :loading="isLoadingUpdate"
             :disabled="
-              isLoadingUpdate ||
-              !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) ||
-              !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
+              isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
             "
             @click="isCsvUploadDownloadDialogVisible = true"
           >
