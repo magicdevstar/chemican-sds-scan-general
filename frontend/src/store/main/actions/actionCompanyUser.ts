@@ -9,6 +9,7 @@ import {
 import { commitAddNotification } from '@/store/main/mutations';
 import { defineMessages } from '@/lib/i18n';
 import { AxiosError } from 'axios';
+import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 
 const m = defineMessages({
   companyUserCreated: 'ユーザーを招待しました',
@@ -30,7 +31,7 @@ export const actionGetCompanyUser = async (
       payload.companyId
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -59,7 +60,7 @@ export const actionCreateCompanyUser = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -106,7 +107,7 @@ export const actionUpdateCompanyUser = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -135,7 +136,7 @@ export const actionResetCompanyUserPassword = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -164,7 +165,7 @@ export const actionDeleteCompanyUser = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -185,7 +186,7 @@ export const actionGetCompanyUserCsv = async (
       payload.companyId
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -217,7 +218,7 @@ export const actionPostCompanyUserCsv = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);

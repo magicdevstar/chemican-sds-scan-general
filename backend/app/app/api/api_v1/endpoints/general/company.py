@@ -1476,6 +1476,8 @@ async def update_sds(
             ],
         )
 
+        crud.sds.update_revision_group_uuid(db=db, sds_uuid=sds_id)
+
         crud.sds_section.update_section2(
             db=db,
             sds_id=sds_id,
@@ -2011,13 +2013,10 @@ def get_company_sds_attachment(
     current_user: User = Depends(deps.get_current_active_user),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_sds_read_permission),
+    has_permission=Depends(deps.has_sds_download_permission),
 ) -> Any:
     try:
-        if current_user.role_id not in {RoleId.USER_DOWNLOADABLE_VIEWER, RoleId.USER_EDITOR, RoleId.USER_ADMIN}:
-            return JSONResponse(status_code=403, content="Forbidden")
-
-        sds = crud.sds.get_sds(db, uuid=sds_id,)
+        sds = crud.sds.get_sds(db, uuid=sds_id)
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 

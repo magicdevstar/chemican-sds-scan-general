@@ -34,6 +34,8 @@ import {
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
   UploadCompanySdsesCSVRequestBody,
+  GetCompanyExportOperationsResponse,
+  UploadCompanySdsesCSVResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -344,7 +346,7 @@ export const generalApi = {
   },
 
   async getCompanyExportOperations(token: string, companyId: string) {
-    return axios.get(
+    return axios.get<GetCompanyExportOperationsResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
       authHeaders(token)
     );
@@ -430,7 +432,7 @@ export const generalApi = {
     data: DownloadCompanySdsesCSVRequestQuery
   ) {
     const query = qs.stringify(data, { indices: false });
-    return axios.get(
+    return axios.get<Blob>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/download/csv?${query}`,
       authHeaders(token)
     );
@@ -442,7 +444,7 @@ export const generalApi = {
     data: UploadCompanySdsesCSVRequestBody,
     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
   ) {
-    return axios.patch(
+    return axios.patch<UploadCompanySdsesCSVResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
       {

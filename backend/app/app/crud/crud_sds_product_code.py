@@ -24,7 +24,7 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
             product_code=obj_in.product_code,
         )
         db.add(db_obj)
-        db.commit()
+        db.flush()
         return db_obj
     
     def update_bulk(self, db: Session, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> None:
@@ -56,14 +56,14 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).first()
         if sds_product_code:
             db.delete(sds_product_code)
-            db.commit()
+        db.flush()
         return sds_product_code
 
     def delete(self, db: Session, uuid: str) -> SdsProductCode:
         sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.uuid == uuid).first()
         if sds_product_code:
             db.delete(sds_product_code)
-            db.commit()
+        db.flush()
         return sds_product_code
 
 sds_product_code = CRUDSdsProductCode(SdsProductCode)

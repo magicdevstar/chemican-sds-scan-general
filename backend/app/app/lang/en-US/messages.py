@@ -55,6 +55,7 @@ https://chemican.com/ja/contact <br/>
   'user_deleted_info': "User deleted. Company Name: {}. Name: {}. Email: {}.",
   'hubspot_api_failure_csv_registration': "Call to HubSpot API failed. \nProcessing: CSV user batch registration. \nCompany name: {}. \nCompany ID: {}. \nUser Email: {}.",
   'csv_registration_complete': "CSV batch registration of users has been done. Company name: {}. Company ID: {}.",
+  'csv_registration_failure': "Creating User By CSV failed.\nCompany name: {}\nCompany ID: {}\nUser Email: {}\nInitial Password: {}\nActivation Link: {}",
   'upload_csv_file': "Please upload CSV file.",
   'duplicate_email_in_csv': "The same email address exists in the CSV file. {}",
   'already_registered_user': "{} line: already registered user.",

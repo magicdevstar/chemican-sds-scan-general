@@ -20,6 +20,7 @@ import {
   QuotationRequestBody,
 } from '@/interfaces/api/general/info';
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
+import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 import { generalApi } from '@/lib/api/general';
 import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -131,11 +132,6 @@ const m = defineMessages({
   resettingPassword: 'パスワードをリセットしています',
 });
 
-interface ApiErrorResponse {
-  detail?: string;
-  denied_sds_list?: Array<{ name: string }>;
-}
-
 export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
@@ -154,7 +150,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       throw axiosError;
     }
@@ -174,7 +170,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       throw axiosError;
     }
@@ -195,7 +191,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       throw axiosError;
     }
@@ -312,7 +308,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -341,7 +337,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -362,7 +358,7 @@ export const actionsMain = {
         await dispatchLogOut(context);
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -406,7 +402,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -453,7 +449,7 @@ export const actionsMain = {
         color: 'success',
       });
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -483,7 +479,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       if (!payload.noNotification) {
         await dispatchCheckApiError(context, axiosError);
       }
@@ -503,7 +499,7 @@ export const actionsMain = {
       if (token) {
         try {
           const response = await generalApi.getMe(token);
-          await commitSetLoggedIn(context, true);
+          commitSetLoggedIn(context, true);
           commitSetCurrentUser(context, {
             uuid: response.data.uuid,
             first_name: response.data.first_name,
@@ -570,7 +566,7 @@ export const actionsMain = {
     await dispatchLogOut(context);
   },
   actionRouteLogOut(
-    context: MainContext,
+    _: MainContext,
     payload:
       | { messageKey?: string; messageText?: string; messageType: string }
       | undefined
@@ -585,7 +581,10 @@ export const actionsMain = {
           : undefined,
     });
   },
-  async actionCheckApiError(context: MainContext, payload: AxiosError) {
+  async actionCheckApiError(
+    context: MainContext,
+    payload: AxiosError<ApiErrorResponse>
+  ) {
     const errorStatus = payload.response?.status || payload.status;
     const errorDetail = payload.response?.data as { detail?: string };
 
@@ -692,7 +691,7 @@ export const actionsMain = {
     }
   },
   actionRoute2FaVerify(
-    context: MainContext,
+    _: MainContext,
     payload: { tfaToken: string; tfaPhoneNumber: string; mode: string }
   ) {
     router.push({ name: 'loginVerify', params: payload });
@@ -726,7 +725,7 @@ export const actionsMain = {
 
       await dispatchLogOut(context);
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       commitAddNotification(context, {
         color: 'error',
         messageKey: m.invalidEmail,
@@ -821,7 +820,7 @@ export const actionsMain = {
         payload.companyId
       );
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -834,7 +833,7 @@ export const actionsMain = {
     try {
       return await generalApi.getClientIp(context.state.token);
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       throw axiosError;
     }
@@ -860,7 +859,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -889,7 +888,7 @@ export const actionsMain = {
         });
       }
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -914,7 +913,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -936,7 +935,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -948,7 +947,7 @@ export const actionsMain = {
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
-      companyId;
+      companyId: string;
       data: GetCompanySdsesRequestQuery;
     }
   ) {
@@ -961,7 +960,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -984,7 +983,8 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      // TODO: Add proper error handling
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -1005,7 +1005,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -1015,9 +1015,7 @@ export const actionsMain = {
           messageKey: m.pleaseCheck,
           messageValues: {
             detail: detail ?? '',
-            issues: (deniedSdsList ?? [])
-              .map((s: { name: string }) => s.name)
-              .join(', '),
+            issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
           },
           color: 'error',
         });
@@ -1044,7 +1042,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1069,7 +1067,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1096,7 +1094,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1120,7 +1118,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1146,7 +1144,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1175,7 +1173,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         messageKey: m.uploadFailed,
@@ -1205,8 +1203,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
-      console.log(axiosError);
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1236,7 +1233,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       if (axiosError.response?.status !== 400) {
         await dispatchCheckApiError(context, axiosError);
       } else {
@@ -1247,7 +1244,7 @@ export const actionsMain = {
           messageValues: {
             detail: detail ?? '',
             issues: (deniedSdsList ?? []) // Fallback to an empty array
-              .map((s: { name: string }) => s.name)
+              .map((s) => s.name)
               .join(', '),
           },
           color: 'error',
@@ -1277,7 +1274,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1305,7 +1302,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1336,7 +1333,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         messageKey: m.processFailed,
@@ -1380,7 +1377,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         messageKey: m.processFailed,
@@ -1406,7 +1403,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1428,7 +1425,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1439,20 +1436,20 @@ export const actionsMain = {
 
   async actionCancelExportCreateSimple(context: MainContext) {
     try {
-      const response = await generalApi.cancelCreateSimpleExportRequest();
+      const response = generalApi.cancelCreateSimpleExportRequest();
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
     }
   },
 
   async actionCancelExportCreateSimpleV3(context: MainContext) {
     try {
-      const response = await generalApi.cancelCreateSimpleV3ExportRequest();
+      const response = generalApi.cancelCreateSimpleV3ExportRequest();
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
     }
   },
@@ -1477,7 +1474,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
     }
   },
@@ -1504,7 +1501,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         messageKey: m.processFailed,
@@ -1537,7 +1534,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         messageKey: m.processFailed,
@@ -1570,7 +1567,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
       commitAddNotification(context, {
         messageKey: m.processFailed,

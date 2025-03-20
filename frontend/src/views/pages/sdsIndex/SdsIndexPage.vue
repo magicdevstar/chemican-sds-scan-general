@@ -259,7 +259,7 @@ import {
 } from '@/composables/useSdsFilter';
 import { User } from '@/interfaces/vuex/user';
 import { defineMessages } from '@/lib/i18n';
-import Papa from 'papaparse';
+import Papa, { ParseResult } from 'papaparse';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
@@ -282,12 +282,6 @@ const m = defineMessages({
 interface ValidationResult {
   isError: boolean;
   errorMessages: Array<string>;
-}
-
-interface CSVParseResult {
-  data: any[];
-  errors: any[];
-  meta: any;
 }
 
 export default defineComponent({
@@ -1046,7 +1040,7 @@ export default defineComponent({
             Papa.parse(decodedData, {
               header: true,
               skipEmptyLines: true,
-              complete: function (results: CSVParseResult) {
+              complete: function (results: ParseResult) {
                 resolve(results.data);
               },
               error: function (error: Error) {

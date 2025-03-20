@@ -14,7 +14,7 @@ module.exports = {
   parserOptions: {
     parser: '@typescript-eslint/parser',
     sourceType: 'module',
-    project: './tsconfig.json',
+    project: `${__dirname}/tsconfig.json`,
     extraFileExtensions: ['.vue'],
   },
   plugins: ['vue'],
@@ -27,6 +27,7 @@ module.exports = {
     '@typescript-eslint/ban-types': 'error',
     '@typescript-eslint/no-non-null-assertion': 'error',
     '@typescript-eslint/consistent-type-assertions': 'error',
+    '@typescript-eslint/no-explicit-any': 'error',
     'vue/valid-v-slot': ['error', { allowModifiers: true }],
   },
   overrides: [
