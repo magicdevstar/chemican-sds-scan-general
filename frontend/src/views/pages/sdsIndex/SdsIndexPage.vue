@@ -276,7 +276,7 @@ const statusList = getStatusList();
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
   totalCount: '全 {total}件',
-  csvDateLimit: '100以上のデータをアップロードできません。',
+  csvDateLimit: '5000以上のデータをアップロードできません。',
 });
 
 interface ValidationResult {
@@ -1115,7 +1115,7 @@ export default defineComponent({
         errorMessages: [],
       };
 
-      if (csvDatas.length > 100) {
+      if (csvDatas.length > 5000) {
         validationMsg.isError = true;
         validationMsg.errorMessages.push(`${$t(m.csvDateLimit)}`);
       }

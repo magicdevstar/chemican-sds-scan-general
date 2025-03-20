@@ -44,7 +44,7 @@ from app.utils.permission import verify_permission
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
-                     HTTPException, Path, Query, status, Request)
+                     HTTPException, Path, Query, status)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
@@ -2814,7 +2814,6 @@ async def download_company_sdses_csv(
 @router.patch("/{company_id}/sdses/batch_patch")
 async def batch_patch_sdses_csv(
     *,
-    request: Request,
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -2848,12 +2847,8 @@ async def batch_patch_sdses_csv(
     is_latest_only: bool = Body(default=False),
 ) -> Any:
     try:
-        # Check the content length
-        content_length = int(request.headers.get("content-length", 0))
-        if content_length > 100 * 1024 * 1024:  # 100MB limit
-            raise HTTPException(status_code=413, detail="Payload too large")
-
         parsed_data = json.loads(sds_data)
+
         if not status_id_list:
             status_id_list = StatusId.to_list()
 
