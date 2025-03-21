@@ -138,6 +138,8 @@ export const useSdsComposable = (): UseSdsComposable => {
       let offset = 0;
       let hasMoreData = true;
 
+      wholeSds.value.splice(0);
+
       while (hasMoreData) {
         data.data.limit = limit;
         data.data.page = offset;

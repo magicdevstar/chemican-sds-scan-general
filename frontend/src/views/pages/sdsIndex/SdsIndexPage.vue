@@ -941,40 +941,76 @@ export default defineComponent({
         isDownloadable.value = false;
       }
     };
+
+    const chunkArray = (array, chunkSize) => {
+      const result = [];
+      for (let i = 0; i < array.length; i += chunkSize) {
+        result.push(array.slice(i, i + chunkSize));
+      }
+      return result;
+    };
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
       hideParentModal: boolean
     ): Promise<void> => {
       isLoading.value = true;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
+      let response = null;
       try {
-        const response = await uploadSelectedSdsesCSV(
-          {
-            companyId: store.state.main.company.uuid,
-            data: {
-              ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: isSelectedWholeSdses.value
-                ? []
-                : selectedSdses.value.map((sds) => sds.uuid),
-              is_selected_whole_sdses: isSelectedWholeSdses.value,
-              keyword_list: keywordList.value,
-              sds_data: parsedCSVData.value,
-              limit: isSelectedWholeSdses.value
-                ? limit.value
-                : selectedSdses.value.length,
-              page: page.value - 1,
-              isApproved,
-            },
-          },
-          (progressEvent) => {
-            if (progressEvent.total) {
-              const percentCompleted = Math.round(
-                (progressEvent.loaded * 100) / progressEvent.total
-              );
-              uploadProgress.value = percentCompleted;
-            }
+        if (isSelectedWholeSdses.value) {
+          const chunkedSdsList = chunkArray(wholeSds.value, 500);
+          for (let chunk of chunkedSdsList) {
+            response = await uploadSelectedSdsesCSV(
+              {
+                companyId: store.state.main.company.uuid,
+                data: {
+                  ...convertFilterParamsToRequest(currentFilterParams.value),
+                  sds_uuid_list: chunk.map((sds: Sds) => sds.uuid),
+                  is_selected_whole_sdses: false,
+                  keyword_list: keywordList.value,
+                  sds_data: parsedCSVData.value,
+                  limit: chunk.length,
+                  page: page.value - 1,
+                  isApproved,
+                },
+              },
+              (progressEvent) => {
+                if (progressEvent.total) {
+                  const percentCompleted = Math.round(
+                    (progressEvent.loaded * 100) / progressEvent.total
+                  );
+                  uploadProgress.value = percentCompleted;
+                }
+              }
+            );
           }
-        );
+        } else {
+          response = await uploadSelectedSdsesCSV(
+            {
+              companyId: store.state.main.company.uuid,
+              data: {
+                ...convertFilterParamsToRequest(currentFilterParams.value),
+                sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+                is_selected_whole_sdses: false,
+                keyword_list: keywordList.value,
+                sds_data: parsedCSVData.value,
+                limit: isSelectedWholeSdses.value
+                  ? limit.value
+                  : selectedSdses.value.length,
+                page: page.value - 1,
+                isApproved,
+              },
+            },
+            (progressEvent) => {
+              if (progressEvent.total) {
+                const percentCompleted = Math.round(
+                  (progressEvent.loaded * 100) / progressEvent.total
+                );
+                uploadProgress.value = percentCompleted;
+              }
+            }
+          );
+        }
         if (isApproved) {
           if (response) {
             commitAddNotification(store, {
