@@ -267,6 +267,7 @@ import Encoding from 'encoding-japanese';
 import chardet from 'chardet';
 import iconv from 'iconv-lite';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import VueI18n from 'vue-i18n';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -354,7 +355,7 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
-    const parsedCSVData = ref<string>('');
+    const parsedCSVData = ref<Array<csvItem>>([]);
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
@@ -706,14 +707,17 @@ export default defineComponent({
       }
     };
 
-    const confirmSave = (event): void => {
+    const confirmSave = (event: {
+      preventDefault: () => void;
+      returnValue: VueI18n.TranslateResult;
+    }): void => {
       if (isEditing.value) {
         event.preventDefault();
         event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
-    const exportCreateSimple = async (sdsId): Promise<void> => {
+    const exportCreateSimple = async (sdsId: string): Promise<void> => {
       try {
         dialogShow.value = true;
 
@@ -763,7 +767,7 @@ export default defineComponent({
       }
     };
 
-    const exportCreateSimpleV3 = async (sdsId): Promise<void> => {
+    const exportCreateSimpleV3 = async (sdsId: string): Promise<void> => {
       try {
         dialogShow.value = true;
 
@@ -942,7 +946,7 @@ export default defineComponent({
       }
     };
 
-    const chunkArray = (array, chunkSize) => {
+    const chunkArray = (array: Sds[], chunkSize: number) => {
       const result = [];
       for (let i = 0; i < array.length; i += chunkSize) {
         result.push(array.slice(i, i + chunkSize));
@@ -958,28 +962,49 @@ export default defineComponent({
       let response = null;
       try {
         if (isSelectedWholeSdses.value) {
+          let totalBytes = 0;
+          let loadedBytes = 0;
           const chunkedSdsList = chunkArray(wholeSds.value, 500);
+
           for (let chunk of chunkedSdsList) {
+            totalBytes += chunk.length;
+            const chunkedParsedCSVData = parsedCSVData.value.map(
+              (csvItem: csvItem) => {
+                const filterSds = chunk.filter(
+                  (sds) => sds.uuid === csvItem.ファイルの固有ID
+                );
+                if (filterSds.length) return csvItem;
+              }
+            );
             response = await uploadSelectedSdsesCSV(
               {
                 companyId: store.state.main.company.uuid,
                 data: {
                   ...convertFilterParamsToRequest(currentFilterParams.value),
-                  sds_uuid_list: chunk.map((sds: Sds) => sds.uuid),
+                  sds_uuid_list: chunk.map((sds) => sds.uuid),
                   is_selected_whole_sdses: false,
                   keyword_list: keywordList.value,
-                  sds_data: parsedCSVData.value,
+                  sds_data: JSON.stringify(chunkedParsedCSVData),
                   limit: chunk.length,
                   page: page.value - 1,
                   isApproved,
                 },
               },
-              (progressEvent) => {
+              (progressEvent: { total: number; loaded: number }) => {
                 if (progressEvent.total) {
-                  const percentCompleted = Math.round(
-                    (progressEvent.loaded * 100) / progressEvent.total
+                  const chunkBytes = progressEvent.total;
+                  const chunkLoaded = progressEvent.loaded;
+
+                  loadedBytes += chunkLoaded;
+
+                  const percentCompleted = Math.min(
+                    Math.round((loadedBytes * 100) / totalBytes),
+                    100
                   );
-                  uploadProgress.value = percentCompleted;
+
+                  if (uploadProgress.value !== percentCompleted) {
+                    uploadProgress.value = percentCompleted;
+                  }
                 }
               }
             );
@@ -1001,7 +1026,7 @@ export default defineComponent({
                 isApproved,
               },
             },
-            (progressEvent) => {
+            (progressEvent: { total: number; loaded: number }) => {
               if (progressEvent.total) {
                 const percentCompleted = Math.round(
                   (progressEvent.loaded * 100) / progressEvent.total
@@ -1062,7 +1087,7 @@ export default defineComponent({
           color: 'error',
         });
       } else {
-        parsedCSVData.value = JSON.stringify(changedDateTypeCSVData);
+        parsedCSVData.value = changedDateTypeCSVData;
         await doUploadSelectedSdsesCSV(false, hideParentModal);
       }
     };
@@ -1149,7 +1174,7 @@ export default defineComponent({
     };
 
     // Helper function to compare two sets
-    function areSetsEqual(set1, set2) {
+    function areSetsEqual(set1: Set<string>, set2: Set<unknown>) {
       if (set1.size !== set2.size) return false;
       for (const item of set1) {
         if (!set2.has(item)) return false;
