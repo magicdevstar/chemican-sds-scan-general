@@ -992,7 +992,6 @@ export default defineComponent({
               },
               (progressEvent: { total: number; loaded: number }) => {
                 if (progressEvent.total) {
-                  const chunkBytes = progressEvent.total;
                   const chunkLoaded = progressEvent.loaded;
 
                   loadedBytes += chunkLoaded;
