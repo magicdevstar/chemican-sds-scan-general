@@ -1017,7 +1017,7 @@ export default defineComponent({
                 sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
                 is_selected_whole_sdses: false,
                 keyword_list: keywordList.value,
-                sds_data: parsedCSVData.value,
+                sds_data: JSON.stringify(parsedCSVData.value),
                 limit: isSelectedWholeSdses.value
                   ? limit.value
                   : selectedSdses.value.length,
