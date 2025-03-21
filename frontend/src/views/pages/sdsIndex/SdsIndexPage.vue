@@ -1057,30 +1057,46 @@ export default defineComponent({
       }
     };
 
-    /**
-     * Reads and parses a CSV file with automatic encoding detection (UTF-8 or Shift-JIS)
-     * @param file - The File object to read
-     * @returns Promise resolving to the parsed CSV data
-     */
     const parseCSV = (file: File): Promise<csvItem[]> => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = function (e) {
           const csvResult = e?.target?.result as ArrayBuffer;
-          const encodingType = chardet.detect(
-            new Uint8Array(csvResult)
-          ) as string;
-          const decodedData = iconv.decode(
+          const uint8Array = new Uint8Array(csvResult);
+
+          let detectedEncoding = chardet.detect(uint8Array);
+
+          if (!detectedEncoding || detectedEncoding === 'ISO-8859-1') {
+            detectedEncoding = 'UTF-8';
+          }
+
+          let decodedData = iconv.decode(
             Buffer.from(csvResult),
-            encodingType
+            detectedEncoding
           );
+          if (decodedData.charCodeAt(0) === 0xfeff) {
+            decodedData = decodedData.slice(1);
+          }
 
           try {
             Papa.parse(decodedData, {
               header: true,
               skipEmptyLines: true,
+              encoding: 'UTF-8',
               complete: function (results: ParseResult) {
-                resolve(results.data);
+                const normalizedData = results.data.map(
+                  (row: { [s: string]: unknown } | ArrayLike<unknown>) => {
+                    const normalizedRow = {};
+                    for (const [key, value] of Object.entries(row)) {
+                      normalizedRow[key] =
+                        typeof value === 'string'
+                          ? value.normalize('NFC')
+                          : value;
+                    }
+                    return normalizedRow;
+                  }
+                );
+                resolve(normalizedData);
               },
               error: function (error: Error) {
                 reject(error);
