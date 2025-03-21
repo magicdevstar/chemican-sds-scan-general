@@ -57,7 +57,7 @@ import {
   UserUpdateRequestBody,
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
-import axios, { CancelTokenSource, AxiosProgressEvent } from 'axios';
+import axios, { CancelTokenSource } from 'axios';
 import store from '@/store';
 import { readUserLocale } from '@/store/main/getters';
 

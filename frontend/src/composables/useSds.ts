@@ -31,7 +31,6 @@ import {
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
-import { AxiosProgressEvent } from 'axios';
 
 export interface SortState {
   [key: string]: 'asc' | 'desc' | 'none';
