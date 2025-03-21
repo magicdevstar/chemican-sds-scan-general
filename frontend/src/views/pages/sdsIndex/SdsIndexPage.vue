@@ -962,12 +962,9 @@ export default defineComponent({
       let response = null;
       try {
         if (isSelectedWholeSdses.value) {
-          let totalBytes = 0;
-          let loadedBytes = 0;
           const chunkedSdsList = chunkArray(wholeSds.value, 500);
 
           for (let chunk of chunkedSdsList) {
-            totalBytes += chunk.length;
             const chunkedParsedCSVData = parsedCSVData.value.map(
               (csvItem: csvItem) => {
                 const filterSds = chunk.filter(
@@ -976,83 +973,48 @@ export default defineComponent({
                 if (filterSds.length) return csvItem;
               }
             );
-            response = await uploadSelectedSdsesCSV(
-              {
-                companyId: store.state.main.company.uuid,
-                data: {
-                  ...convertFilterParamsToRequest(currentFilterParams.value),
-                  sds_uuid_list: chunk.map((sds) => sds.uuid),
-                  is_selected_whole_sdses: false,
-                  keyword_list: keywordList.value,
-                  sds_data: JSON.stringify(chunkedParsedCSVData),
-                  limit: chunk.length,
-                  page: page.value - 1,
-                  isApproved,
-                },
-              },
-              (progressEvent: { total: number; loaded: number }) => {
-                if (progressEvent.total) {
-                  const chunkLoaded = progressEvent.loaded;
-
-                  loadedBytes += chunkLoaded;
-
-                  const percentCompleted = Math.min(
-                    Math.round((loadedBytes * 100) / totalBytes),
-                    100
-                  );
-
-                  if (uploadProgress.value !== percentCompleted) {
-                    uploadProgress.value = percentCompleted;
-                  }
-                }
-              }
-            );
-          }
-        } else {
-          response = await uploadSelectedSdsesCSV(
-            {
+            response = await uploadSelectedSdsesCSV({
               companyId: store.state.main.company.uuid,
               data: {
                 ...convertFilterParamsToRequest(currentFilterParams.value),
-                sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+                sds_uuid_list: chunk.map((sds) => sds.uuid),
                 is_selected_whole_sdses: false,
                 keyword_list: keywordList.value,
-                sds_data: JSON.stringify(parsedCSVData.value),
-                limit: isSelectedWholeSdses.value
-                  ? limit.value
-                  : selectedSdses.value.length,
+                sds_data: JSON.stringify(chunkedParsedCSVData),
+                limit: chunk.length,
                 page: page.value - 1,
                 isApproved,
               },
-            },
-            (progressEvent: { total: number; loaded: number }) => {
-              if (progressEvent.total) {
-                const percentCompleted = Math.round(
-                  (progressEvent.loaded * 100) / progressEvent.total
-                );
-                uploadProgress.value = percentCompleted;
-              }
-            }
-          );
-        }
-        if (isApproved) {
-          if (response) {
-            commitAddNotification(store, {
-              messageKey: '選択したSDSを更新しました。',
-              color: 'success',
             });
-            isVisibleCsvBulkUpdateProcessingDialog.value = true;
           }
         } else {
-          if (response) {
-            isPassValidation.value = true;
-          }
+          response = await uploadSelectedSdsesCSV({
+            companyId: store.state.main.company.uuid,
+            data: {
+              ...convertFilterParamsToRequest(currentFilterParams.value),
+              sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+              is_selected_whole_sdses: false,
+              keyword_list: keywordList.value,
+              sds_data: JSON.stringify(parsedCSVData.value),
+              limit: isSelectedWholeSdses.value
+                ? limit.value
+                : selectedSdses.value.length,
+              page: page.value - 1,
+              isApproved,
+            },
+          });
+        }
+        if (response) {
+          commitAddNotification(store, {
+            messageKey: '選択したSDSを更新しました。',
+            color: 'success',
+          });
+          isVisibleCsvBulkUpdateProcessingDialog.value = true;
         }
       } catch (error) {
         isLoading.value = false;
-        isPassValidation.value = false;
         commitAddNotification(store, {
-          messageKey: `${error?.response?.data?.error?.msg}`,
+          messageKey: 'SDS の更新に失敗しました。',
           color: 'error ',
         });
       } finally {
@@ -1076,18 +1038,22 @@ export default defineComponent({
       file: File,
       hideParentModal: boolean
     ): Promise<void> => {
+      isLoading.value = true;
       const parsedData = await parseCSV(file);
       const changedDateTypeCSVData = updateCSVFileDateFormatType(parsedData);
       const isValidateMsg = await csvFileValidate(changedDateTypeCSVData);
       if (isValidateMsg.isError) {
+        isPassValidation.value = false;
         const errorMessage = isValidateMsg.errorMessages;
         commitAddNotification(store, {
           messageKey: errorMessage,
           color: 'error',
         });
       } else {
+        isLoading.value = false;
+        isPassValidation.value = true;
         parsedCSVData.value = changedDateTypeCSVData;
-        await doUploadSelectedSdsesCSV(false, hideParentModal);
+        isDisableSdsBulkCsvDialog.value = hideParentModal;
       }
     };
 
@@ -1182,11 +1148,11 @@ export default defineComponent({
     }
 
     const csvFileValidate = async (csvDatas: csvItem[]) => {
-      isLoading.value = true;
       const validationMsg: ValidationResult = {
         isError: false,
         errorMessages: '',
       };
+      uploadProgress.value = 0;
 
       if (csvDatas.length > 5000) {
         validationMsg.isError = true;
@@ -1202,6 +1168,7 @@ export default defineComponent({
       departmentChangedNumber.value = 0;
       tagChangedNumber.value = 0;
       productCodeChangedNumber.value = 0;
+      uploadProgress.value = 10;
 
       if (isSelectedWholeSdses.value) {
         const requestFilterParams = convertFilterParamsToRequest(
@@ -1218,17 +1185,21 @@ export default defineComponent({
         });
       }
 
+      uploadProgress.value = 30;
+
       for (const csvData of csvDatas) {
         if (!('ファイルの固有ID' in csvData)) {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.encodeTypeInvalid)}`;
           isLoading.value = false;
+          uploadProgress.value = 0;
           return validationMsg;
         }
         if (!csvData?.ファイルの固有ID) {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsIdIsNotNull)}`;
           isLoading.value = false;
+          uploadProgress.value = 0;
           return validationMsg;
         }
 
@@ -1244,8 +1215,11 @@ export default defineComponent({
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsIdIsNotExist)}`;
           isLoading.value = false;
+          uploadProgress.value = 0;
           return validationMsg;
         }
+
+        uploadProgress.value = 40;
 
         const pdfName = csvData?.PDFのファイル名 ?? '';
         const riskAssessDate =
@@ -1268,12 +1242,15 @@ export default defineComponent({
         if (!pdfName || pdfName.trim() === '') {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsNameIsNotNull)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
           return validationMsg;
         }
         if (pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsFileIsNotPdf)}`;
           isLoading.value = false;
+          uploadProgress.value = 0;
           return validationMsg;
         }
         if (pdfName.trim() !== storedSds[0]['name'].trim()) {
@@ -1288,6 +1265,8 @@ export default defineComponent({
           supplierConfirmationDateChangedNumber.value += 1;
         }
 
+        uploadProgress.value = 50;
+
         // department validation
         csvDepartments.forEach((department) => {
           if (department) {
@@ -1297,6 +1276,7 @@ export default defineComponent({
                 m.sdsDepartmentCharatorIssue
               )}`;
               isLoading.value = false;
+              uploadProgress.value = 0;
               return validationMsg;
             }
 
@@ -1308,6 +1288,7 @@ export default defineComponent({
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(m.sdsDepartmentNonExist)}`;
               isLoading.value = false;
+              uploadProgress.value = 0;
               return validationMsg;
             }
 
@@ -1323,6 +1304,7 @@ export default defineComponent({
                 validationMsg.isError = true;
                 validationMsg.errorMessages = `${$t(m.sdsDepartmentNonEdit)}`;
                 isLoading.value = false;
+                uploadProgress.value = 0;
                 return validationMsg;
               }
             }
@@ -1332,7 +1314,6 @@ export default defineComponent({
         const currentDepartmentsNameArray = storedSds[0].departments.map(
           (currDepartment: Department) => currDepartment.name.trim()
         );
-
         if (
           !areSetsEqual(
             new Set(csvDepartments),
@@ -1342,6 +1323,8 @@ export default defineComponent({
           departmentChangedNumber.value += 1;
         }
 
+        uploadProgress.value = 60;
+
         // tag validation
         csvTags.forEach((tag) => {
           if (tag) {
@@ -1349,6 +1332,7 @@ export default defineComponent({
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(m.sdsTagNameIsNotOver45)}`;
               isLoading.value = false;
+              uploadProgress.value = 0;
               return validationMsg;
             }
             const isTags = tags.value.filter(
@@ -1358,6 +1342,7 @@ export default defineComponent({
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(m.sdsTagNameInvalid)}`;
               isLoading.value = false;
+              uploadProgress.value = 0;
               return validationMsg;
             }
           }
@@ -1365,16 +1350,16 @@ export default defineComponent({
         const currentTagsNameArray = storedSds[0].tags.map((currTag: Tag) =>
           currTag.name.trim()
         );
-
         if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
           tagChangedNumber.value += 1;
         }
+
+        uploadProgress.value = 70;
 
         // product code validation
         const currentProductCodesNameArray = storedSds[0].product_codes.map(
           (currProdCode: ProductCode) => currProdCode.product_code.trim()
         );
-
         if (
           !areSetsEqual(
             new Set(csvProdutCodes),
@@ -1383,6 +1368,7 @@ export default defineComponent({
         ) {
           productCodeChangedNumber.value += 1;
         }
+        uploadProgress.value = 100;
       }
 
       return validationMsg;

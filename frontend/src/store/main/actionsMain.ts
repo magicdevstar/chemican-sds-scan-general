@@ -1288,16 +1288,14 @@ export const actionsMain = {
     payload: {
       companyId: string;
       data: UploadCompanySdsesCSVRequestBody;
-      onUploadProgress?: (progressEvent: AxiosProgressEvent) => void;
     }
   ) {
     try {
-      const { companyId, data, onUploadProgress } = payload;
+      const { companyId, data } = payload;
       const response = await generalApi.uploadCompanySdsesCSV(
         context.state.token,
         companyId,
-        data,
-        onUploadProgress
+        data
       );
 
       return response;

@@ -441,15 +441,13 @@ export const generalApi = {
   async uploadCompanySdsesCSV(
     token: string,
     companyId: string,
-    data: UploadCompanySdsesCSVRequestBody,
-    onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
+    data: UploadCompanySdsesCSVRequestBody
   ) {
     return axios.patch<UploadCompanySdsesCSVResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
       {
         ...authHeaders(token),
-        onUploadProgress,
       }
     );
   },

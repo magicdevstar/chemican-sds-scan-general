@@ -575,16 +575,12 @@ export const useSdsComposable = (): UseSdsComposable => {
     return responseData;
   };
 
-  const uploadSelectedSdsesCSV = async (
-    data: {
-      companyId: string;
-      data: UploadCompanySdsesCSVRequestBody;
-    },
-    onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
-  ): Promise<UploadCompanySdsesCSVResponse> => {
+  const uploadSelectedSdsesCSV = async (data: {
+    companyId: string;
+    data: UploadCompanySdsesCSVRequestBody;
+  }): Promise<UploadCompanySdsesCSVResponse> => {
     const response = await dispatchUploadCompanySdsesCSV(store, {
       ...data,
-      onUploadProgress,
     });
     const responseData: UploadCompanySdsesCSVResponse = response.data;
     return responseData;
