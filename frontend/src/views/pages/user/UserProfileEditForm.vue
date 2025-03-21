@@ -52,7 +52,9 @@
       type="text"
       outlined
       dense
-      @input="updateEmail"
+      disabled
+      :hint="$t(m.changeEmailSupport)"
+      persistent-hint
     />
 
     <v-autocomplete
@@ -128,6 +130,7 @@ const m = defineMessages({
   newsletterPreference: '分析結果メールの配信希望',
   subscribe: '配信する',
   unsubscribe: '配信しない',
+  changeEmailSupport: 'メールアドレスの変更はサポートにお問い合わせください',
 });
 
 defineProps<{
@@ -147,7 +150,6 @@ const isValidForm = ref<boolean>(false);
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
-  (e: 'update:email', data: string): void;
   (e: 'update:firstName', data: string): void;
   (e: 'update:lastName', data: string): void;
   (e: 'update:middleName', data: string): void;
@@ -159,10 +161,6 @@ const emits = defineEmits<{
 
 const updateIsValidForm = (e: boolean) => {
   emits('update:isValidForm', e);
-};
-
-const updateEmail = (e: string) => {
-  emits('update:email', e);
 };
 
 const updateFirstName = (e: string) => {

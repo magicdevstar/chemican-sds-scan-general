@@ -106,7 +106,6 @@ export const useUserComposable = () => {
         first_name: user.first_name,
         last_name: user.last_name,
         middle_name: user.middle_name,
-        email: user.email,
         phone: user.phone,
         position: user.position,
         is_subscribe: user.is_subscribe,
