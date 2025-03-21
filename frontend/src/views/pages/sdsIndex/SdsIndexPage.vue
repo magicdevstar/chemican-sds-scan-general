@@ -953,7 +953,7 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: hasFilterParams.value
+              sds_uuid_list: isSelectedWholeSdses.value
                 ? []
                 : selectedSdses.value.map((sds) => sds.uuid),
               is_selected_whole_sdses: isSelectedWholeSdses.value,
@@ -1122,6 +1122,7 @@ export default defineComponent({
     }
 
     const csvFileValidate = async (csvDatas: csvItem[]) => {
+      isLoading.value = true;
       const validationMsg: ValidationResult = {
         isError: false,
         errorMessages: '',
@@ -1130,6 +1131,7 @@ export default defineComponent({
       if (csvDatas.length > 5000) {
         validationMsg.isError = true;
         validationMsg.errorMessages = `${$t(m.csvDateLimit)}`;
+        isLoading.value = false;
         return validationMsg;
       }
 
@@ -1154,17 +1156,21 @@ export default defineComponent({
           },
           isWholeSelected: true,
         });
+
+        await new Promise((resolve) => setTimeout(resolve, 3000));
       }
 
       for (const csvData of csvDatas) {
         if (!('ファイルの固有ID' in csvData)) {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.encodeTypeInvalid)}`;
+          isLoading.value = false;
           return validationMsg;
         }
         if (!csvData?.ファイルの固有ID) {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsIdIsNotNull)}`;
+          isLoading.value = false;
           return validationMsg;
         }
 
@@ -1179,6 +1185,7 @@ export default defineComponent({
         if (!storedSds.length) {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsIdIsNotExist)}`;
+          isLoading.value = false;
           return validationMsg;
         }
 
@@ -1205,6 +1212,7 @@ export default defineComponent({
         if (pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.sdsFileIsNotPdf)}`;
+          isLoading.value = false;
           return validationMsg;
         }
         if (pdfName !== storedSds[0]['name']) {
@@ -1227,6 +1235,7 @@ export default defineComponent({
               validationMsg.errorMessages = `${$t(
                 m.sdsDepartmentCharatorIssue
               )}`;
+              isLoading.value = false;
               return validationMsg;
             }
 
@@ -1236,6 +1245,7 @@ export default defineComponent({
             if (!isDepartmetns.length) {
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(m.sdsDepartmentNonExist)}`;
+              isLoading.value = false;
               return validationMsg;
             }
 
@@ -1250,6 +1260,7 @@ export default defineComponent({
               if (!isBelongIntoUserDepartments.length) {
                 validationMsg.isError = true;
                 validationMsg.errorMessages = `${$t(m.sdsDepartmentNonEdit)}`;
+                isLoading.value = false;
                 return validationMsg;
               }
             }
@@ -1275,6 +1286,7 @@ export default defineComponent({
             if (tag.length > 45) {
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(m.sdsTagNameIsNotOver45)}`;
+              isLoading.value = false;
               return validationMsg;
             }
             const isTags = tags.value.filter(
@@ -1283,6 +1295,7 @@ export default defineComponent({
             if (!isTags.length) {
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(m.sdsTagNameInvalid)}`;
+              isLoading.value = false;
               return validationMsg;
             }
           }
