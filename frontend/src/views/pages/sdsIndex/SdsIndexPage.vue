@@ -1247,13 +1247,17 @@ export default defineComponent({
             ? null
             : csvData?.サプライヤーへの確認日;
         const csvTags =
-          csvData?.タグ === '' ? [] : csvData?.タグ.trim().split(',');
+          csvData?.タグ === ''
+            ? []
+            : csvData?.タグ.normalize('NFC').trim().split(',');
         const csvDepartments =
-          csvData?.担当部署 === '' ? [] : csvData?.担当部署.trim().split(',');
+          csvData?.担当部署 === ''
+            ? []
+            : csvData?.担当部署.normalize('NFC').trim().split(',');
         const csvProdutCodes =
           csvData?.製品コード === ''
             ? []
-            : csvData?.製品コード.trim().split(',');
+            : csvData?.製品コード.normalize('NFC').trim().split(',');
 
         if (!pdfName || pdfName.trim() === '') {
           validationMsg.isError = true;
@@ -1269,7 +1273,10 @@ export default defineComponent({
           uploadProgress.value = 0;
           return validationMsg;
         }
-        if (pdfName.trim() !== storedSds[0]['name'].trim()) {
+        if (
+          pdfName.normalize('NFC').trim() !==
+          storedSds[0]['name'].normalize('NFC').trim()
+        ) {
           nameChangedNumber.value += 1;
         }
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
@@ -1298,7 +1305,8 @@ export default defineComponent({
 
             const isDepartmetns = companyDepartments.value.filter(
               (companyDepartment) =>
-                companyDepartment.name.trim() === department.trim()
+                companyDepartment.name.normalize('NFC').trim() ===
+                department.normalize('NFC').trim()
             );
             if (!isDepartmetns.length) {
               validationMsg.isError = true;
@@ -1328,7 +1336,8 @@ export default defineComponent({
         });
 
         const currentDepartmentsNameArray = storedSds[0].departments.map(
-          (currDepartment: Department) => currDepartment.name.trim()
+          (currDepartment: Department) =>
+            currDepartment.name.normalize('NFC').trim()
         );
         if (
           !areSetsEqual(
@@ -1352,7 +1361,9 @@ export default defineComponent({
               return validationMsg;
             }
             const isTags = tags.value.filter(
-              (companyTag) => companyTag.name.trim() === tag.trim()
+              (companyTag) =>
+                companyTag.name.normalize('NFC').trim() ===
+                tag.normalize('NFC').trim()
             );
             if (!isTags.length) {
               validationMsg.isError = true;
@@ -1364,7 +1375,7 @@ export default defineComponent({
           }
         });
         const currentTagsNameArray = storedSds[0].tags.map((currTag: Tag) =>
-          currTag.name.trim()
+          currTag.name.normalize('NFC').trim()
         );
         if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
           tagChangedNumber.value += 1;
@@ -1374,7 +1385,8 @@ export default defineComponent({
 
         // product code validation
         const currentProductCodesNameArray = storedSds[0].product_codes.map(
-          (currProdCode: ProductCode) => currProdCode.product_code.trim()
+          (currProdCode: ProductCode) =>
+            currProdCode.product_code.normalize('NFC').trim()
         );
         if (
           !areSetsEqual(
