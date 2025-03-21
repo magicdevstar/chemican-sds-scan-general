@@ -1155,10 +1155,7 @@ export default defineComponent({
             keyword_list: keywordList.value,
             limit: 5000,
           },
-          isWholeSelected: true,
         });
-
-        await new Promise((resolve) => setTimeout(resolve, 3000));
       }
 
       for (const csvData of csvDatas) {
@@ -1199,11 +1196,14 @@ export default defineComponent({
           csvData?.サプライヤーへの確認日 === ''
             ? null
             : csvData?.サプライヤーへの確認日;
-        const csvTags = csvData?.タグ === '' ? [] : csvData?.タグ.split(',');
+        const csvTags =
+          csvData?.タグ === '' ? [] : csvData?.タグ.trim().split(',');
         const csvDepartments =
-          csvData?.担当部署 === '' ? [] : csvData?.担当部署.split(',');
+          csvData?.担当部署 === '' ? [] : csvData?.担当部署.trim().split(',');
         const csvProdutCodes =
-          csvData?.製品コード === '' ? [] : csvData?.製品コード.split(',');
+          csvData?.製品コード === ''
+            ? []
+            : csvData?.製品コード.trim().split(',');
 
         if (!pdfName || pdfName.trim() === '') {
           validationMsg.isError = true;
@@ -1216,7 +1216,7 @@ export default defineComponent({
           isLoading.value = false;
           return validationMsg;
         }
-        if (pdfName !== storedSds[0]['name']) {
+        if (pdfName.trim() !== storedSds[0]['name'].trim()) {
           nameChangedNumber.value += 1;
         }
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
@@ -1241,7 +1241,7 @@ export default defineComponent({
             }
 
             const isDepartmetns = companyDepartments.value.filter(
-              (companyDepartment) => companyDepartment.name === department
+              (companyDepartment) => companyDepartment.name.trim() === department.trim()
             );
             if (!isDepartmetns.length) {
               validationMsg.isError = true;
@@ -1269,7 +1269,7 @@ export default defineComponent({
         });
 
         const currentDepartmentsNameArray = storedSds[0].departments.map(
-          (currDepartment: Department) => currDepartment.name
+          (currDepartment: Department) => currDepartment.name.trim()
         );
 
         if (
@@ -1291,7 +1291,7 @@ export default defineComponent({
               return validationMsg;
             }
             const isTags = tags.value.filter(
-              (companyTag) => companyTag.name === tag
+              (companyTag) => companyTag.name.trim() === tag.trim()
             );
             if (!isTags.length) {
               validationMsg.isError = true;
@@ -1301,8 +1301,8 @@ export default defineComponent({
             }
           }
         });
-        const currentTagsNameArray = storedSds[0].tags.map(
-          (currTag: Tag) => currTag.name
+        const currentTagsNameArray = storedSds[0].tags.map((currTag: Tag) =>
+          currTag.name.trim()
         );
 
         if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
@@ -1311,7 +1311,7 @@ export default defineComponent({
 
         // product code validation
         const currentProductCodesNameArray = storedSds[0].product_codes.map(
-          (currProdCode: ProductCode) => currProdCode.product_code
+          (currProdCode: ProductCode) => currProdCode.product_code.trim()
         );
 
         if (

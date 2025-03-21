@@ -132,24 +132,42 @@ export const useSdsComposable = (): UseSdsComposable => {
   const fetchCompanySdses = async (data: {
     companyId: string;
     data: GetCompanySdsesRequestQuery;
-    isWholeSelected?: boolean;
   }): Promise<void> => {
-    !data.isWholeSelected ? sdses.value.splice(0) : wholeSds.value.splice(0);
-    const res = await dispatchGetCompanySdses(store, data);
-    if (res) {
-      if (data.isWholeSelected) {
-        wholeSds.value.push(
-          ...res.data.sdses.map((x) => {
-            return { ...x };
-          })
-        );
-      } else {
-        sdses.value.push(
-          ...res.data.sdses.map((x) => {
-            return { ...x };
-          })
-        );
+    if (data.data.limit > 4999) {
+      const limit = 1000;
+      let offset = 0;
+      let hasMoreData = true;
+
+      while (hasMoreData) {
+        data.data.limit = limit;
+        data.data.page = offset;
+
+        const res = await dispatchGetCompanySdses(store, data);
+
+        if (res && res.data.sdses && res.data.sdses.length > 0) {
+          wholeSds.value.push(
+            ...res.data.sdses.map((x) => {
+              return { ...x };
+            })
+          );
+
+          offset += 1;
+        } else {
+          hasMoreData = false;
+        }
+
+        if (limit * offset > 4999) {
+          hasMoreData = false;
+        }
       }
+    } else {
+      sdses.value.splice(0);
+      const res = await dispatchGetCompanySdses(store, data);
+      sdses.value.push(
+        ...res.data.sdses.map((x) => {
+          return { ...x };
+        })
+      );
     }
   };
 
