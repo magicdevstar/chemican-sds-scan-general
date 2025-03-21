@@ -1153,6 +1153,7 @@ export default defineComponent({
             ...requestFilterParams,
             sortState: sortState.value,
             keyword_list: keywordList.value,
+            limit: 5000,
           },
           isWholeSelected: true,
         });
