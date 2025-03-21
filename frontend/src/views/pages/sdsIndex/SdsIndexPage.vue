@@ -1241,7 +1241,8 @@ export default defineComponent({
             }
 
             const isDepartmetns = companyDepartments.value.filter(
-              (companyDepartment) => companyDepartment.name.trim() === department.trim()
+              (companyDepartment) =>
+                companyDepartment.name.trim() === department.trim()
             );
             if (!isDepartmetns.length) {
               validationMsg.isError = true;
