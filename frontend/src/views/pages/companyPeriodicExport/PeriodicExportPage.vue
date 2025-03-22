@@ -1,7 +1,7 @@
 <template>
-  <div class="d-flex flex-column pt-5 col-12">
+  <div class="page-container">
     <div v-if="role !== RoleId.USER_ADMIN.value">
-      管理者でないため表示できません
+      {{ $t(m.pageViewPermission) }}
     </div>
     <div v-else class="d-flex flex-row align-center">
       <PeriodicExportFormDialog
@@ -11,7 +11,7 @@
         @onClose="closeCreateDialog"
       />
       <v-btn
-        class="ml-5 custom-form-item"
+        class="create-button"
         outlined
         color="primary"
         :disabled="isLimitSettings(exportSettings)"
@@ -54,6 +54,7 @@ import { readCompanyId } from '@/store/main/getters';
 import { AxiosResponse } from 'axios';
 import {
   dispatchCreateCompanyPeriodicExportSetting,
+  dispatchDeleteCompanyPeriodicExportSetting,
   dispatchGetCompanyPeriodicExportSettings,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
@@ -62,7 +63,8 @@ const MAX_SETTINGS = 10; // 有効な定期エクスポート設定の上限数
 
 const m = defineMessages({
   createLabel: '定期エクスポートを新規作成する',
-  createSuccess: '定期エクスポート設定を追加しました'
+  createSuccess: '定期エクスポート設定を追加しました',
+  pageViewPermission: '管理者でないため、このページを表示できません',
 });
 
 const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -90,6 +92,8 @@ const isLimitSettings = (
 
 const createExportSetting = async (form: ExportSettingForm) => {
   // TODO: form値のチェック
+  console.log(form);
+  // TODO: 設定値の判定（Excelならコードは渡さないとか）
   const body: CreateCompanyPeriodicExportSettingRequest = {
     user_id: userProfile.uuid,
     name: form.name,
@@ -98,10 +102,10 @@ const createExportSetting = async (form: ExportSettingForm) => {
     export_file_format: form.exportFileFormat,
     export_format: form.exportFormat,
     export_character_code: form.exportCharacterCode,
+    export_time: form.exportTime,
     export_frequency: form.exportFrequency,
     export_date_pattern: form.exportDatePattern,
     export_day_of_week: form.exportDayOfWeek,
-    export_time: form.exportTime,
     cc_user_ids: form.recipientCc?.join(','),
   };
 
@@ -115,18 +119,29 @@ const createExportSetting = async (form: ExportSettingForm) => {
       messageKey: m.createSuccess,
       color: 'success',
     });
+    await fetchCompanyPeriodicExportSettings(companyId);
   }
 };
 
 // TODO: useに移動
-const updateExportSetting = (e: GetCompanyPeriodicExportSettingDetail) => {
+const updateExportSetting = (form: ExportSettingForm) => {
   // TODO
   console.log('test');
 };
 // TODO: useに移動
-const deleleExportSetting = (id: number) => {
-  // TODO
-  console.log('test');
+const deleleExportSetting = async (
+  exportSetting: GetCompanyPeriodicExportSetting | null
+) => {
+  if (exportSetting) {
+    await dispatchDeleteCompanyPeriodicExportSetting(store, {
+      companyId,
+      settingId: exportSetting.id,
+    });
+    // TODO: レスポンス受けて処理する＆エラー処理する
+    await fetchCompanyPeriodicExportSettings(companyId);
+  } else {
+    console.error('削除対象データが存在しない');
+  }
 };
 
 const fetchCompanyPeriodicExportSettings = async (companyId: string) => {
@@ -140,10 +155,27 @@ const fetchCompanyPeriodicExportSettings = async (companyId: string) => {
 };
 
 onMounted(async () => {
-  // TODO: ダイアログ表示用の情報を取得（operationsの取得
+  // ダイアログ表示用の情報を取得
   await Promise.all([
     fetchCompanyPeriodicExportSettings(companyId),
     fetchCompanyExportOperations(companyId),
   ]);
 });
 </script>
+
+<style lang="scss">
+.page-container {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  padding: 13px 50px 50px;
+}
+
+.create-button {
+  border-color: $color-divide-line !important;
+  color: #067857 !important;
+  background-color: #fff !important;
+  font-weight: bold !important;
+  margin-bottom: 20px;
+}
+</style>

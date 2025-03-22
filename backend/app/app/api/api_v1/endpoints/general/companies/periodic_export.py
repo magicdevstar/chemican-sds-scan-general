@@ -1,8 +1,8 @@
-from typing import Any, List
-from api.api_v1.endpoints.general.company import export_sds
-from app import crud, schemas
-from app.api import deps
-from app.plugin.cloud_logger import CloudLogger
+import os
+import jwt
+import re
+from datetime import datetime, timedelta, timezone
+from dateutil.relativedelta import relativedelta
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -14,18 +14,145 @@ from fastapi import (
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-from datetime import datetime
-from constant.enum import PlanId, StatusId
-from models.company import Company
-from models.user import User
-from schemas.company_periodic_export_setting import (
+from typing import Any, List
+
+from app import crud
+from app.api import deps
+from app.api.api_v1.endpoints.general.companies.sdses_export import export_sds
+from app.plugin.cloud_logger import CloudLogger
+from app.constant.enum import PlanId, StatusId
+from app.models.company import Company
+from app.models.user import User
+from app.schemas.company_periodic_export_setting import (
+    CompanyPeriodicExportSettingCreate,
+    CreateCompanyPeriodicExportSettingBody,
     GetCompanyPeriodicExportSettingResponse,
 )
-from utils.translator import Translator
+from app.utils.translator import Translator
 
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+
+def get_next_export_date_from_weekday(
+    now: datetime, check_time: datetime, target_weekday: int
+) -> datetime:
+    MIN_WEEKDAY = 0
+    MAX_WEEKDAY = 6
+    now_weekday = now.weekday()
+
+    if target_weekday == MAX_WEEKDAY:
+        if now_weekday == target_weekday:
+            if check_time < now:
+                return check_time + timedelta(days=MAX_WEEKDAY + 1)
+            else:
+                return check_time
+        else:
+            return check_time + timedelta(days=target_weekday + 1)
+    elif target_weekday == MIN_WEEKDAY:
+        if now_weekday == target_weekday:
+            if check_time < now:
+                return check_time + timedelta(days=MAX_WEEKDAY + 1)
+            else:
+                return check_time
+        else:
+            return check_time + timedelta(days=now_weekday)
+    elif target_weekday > MIN_WEEKDAY and target_weekday < MAX_WEEKDAY:
+        if now_weekday == target_weekday:
+            if check_time < now:
+                return check_time + timedelta(days=MAX_WEEKDAY + 1)
+            else:
+                return check_time
+        elif now_weekday < target_weekday:
+            return check_time + timedelta(
+                days=(MAX_WEEKDAY + 1) - (target_weekday - now_weekday)
+            )
+        else:
+            return check_time + timedelta(days=now_weekday - target_weekday)
+    else:
+        raise ValueError("Invalid target_weekday")
+
+
+def get_next_export_date(
+    export_time, export_frequency, export_date_pattern, export_day_of_week
+):
+    # export_timeのフォーマットチェック
+    if not re.match(r"^\d{1,2}:\d{2}$", export_time):
+        raise ValueError("Invalid export_time")
+
+    now = datetime.now()
+    next_export_time = None
+    temp_export_time = datetime.strptime(
+        f"{now.strftime('%Y-%m-%d')} {export_time}", "%Y-%m-%d %H:%M"
+    )
+
+    if export_frequency == "daily":
+        # 時刻設定が現在の時刻より前なら翌日、後なら当日
+        if temp_export_time < now:
+            next_export_time = temp_export_time + timedelta(days=1)
+        else:
+            next_export_time = temp_export_time
+    elif export_frequency == "weekly":
+        if export_day_of_week is not None and export_day_of_week != "":
+            target_weekday = None
+            if export_day_of_week == "sunday":
+                target_weekday = 6
+            elif export_day_of_week == "monday":
+                target_weekday = 1
+            elif export_day_of_week == "tuesday":
+                target_weekday = 2
+            elif export_day_of_week == "wednesday":
+                target_weekday = 3
+            elif export_day_of_week == "thursday":
+                target_weekday = 4
+            elif export_day_of_week == "friday":
+                target_weekday = 5
+            elif export_day_of_week == "saturday":
+                target_weekday = 6
+            next_export_time = get_next_export_date_from_weekday(
+                now, temp_export_time, target_weekday
+            )
+    elif export_frequency == "monthly":
+        if export_date_pattern is not None and export_date_pattern != "":
+            temp_date_time = None
+            if export_date_pattern == "1":
+                temp_date_time = temp_export_time.replace(day=1)
+            elif export_date_pattern == "5":
+                temp_date_time = temp_export_time.replace(day=5)
+            elif export_date_pattern == "10":
+                temp_date_time = temp_export_time.replace(day=10)
+            elif export_date_pattern == "15":
+                temp_date_time = temp_export_time.replace(day=15)
+            elif export_date_pattern == "20":
+                temp_date_time = temp_export_time.replace(day=20)
+            elif export_date_pattern == "25":
+                temp_date_time = temp_export_time.replace(day=25)
+            elif export_date_pattern == "end":
+                # TODO: 末日は必要になったら実装
+                pass
+
+            if temp_date_time is None:
+                raise ValueError("Invalid temp_date_time")
+
+            if temp_date_time < now:
+                next_export_time = temp_date_time + relativedelta(months=1)
+            else:
+                next_export_time = temp_date_time
+
+    # 値が作れなかったらエラーにする
+    if next_export_time is None:
+        raise ValueError("Invalid next_export_time")
+
+    return next_export_time
+
+
+# エクスポート設定時刻の文字列を作成する
+def get_export_date(
+    export_time, export_frequency, export_date_pattern, export_day_of_week
+):
+    return "TODO"
 
 
 @router.get("/settings", response_model=List[GetCompanyPeriodicExportSettingResponse])
@@ -50,7 +177,10 @@ def get_settings(
                 export_file_format=setting.export_file_format,
                 export_format=setting.export_format,
                 export_character_code=setting.export_character_code,
-                export_date="TODO",
+                export_time=setting.export_time,
+                export_frequency=setting.export_frequency,
+                export_date_pattern=setting.export_date_pattern,
+                export_day_of_week=setting.export_day_of_week,
                 last_execute_at=setting.last_execute_at,
                 next_execute_at=setting.next_execute_at,
                 created_by=f"{setting.user.last_name} {setting.user.middle_name} {setting.user.first_name}",
@@ -69,38 +199,135 @@ def get_settings(
         )
 
 
-@router.post("/settings")
-def create_setting():
-    # TODO
-    pass
+@router.post("/settings", response_model=str)
+def create_setting(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    body: CreateCompanyPeriodicExportSettingBody,
+    _company: Company = Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+):
+    # TODO パラメータのパースとチェック
+
+    try:
+        now = datetime.now(timezone(timedelta(hours=+9), "JST"))
+        # 登録状態のチェック（有効な設定が10件を超えていたらエラーにする）
+        schedules = crud.company_periodic_export_setting.find_enabled_schedules(
+            db=db,
+            next_execute_at=now,
+        )
+        if len(schedules) > 10:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "作成可能なスケジュール設定を超えています"},
+            )
+
+        export_character_code = (
+            body.export_character_code if body.export_file_format != "Excel" else None
+        )
+        # export_date_patternとexport_day_of_weekは同一カラムでも良いかも
+        export_date_pattern = (
+            body.export_date_pattern if body.export_frequency == "monthly" else None
+        )
+        export_day_of_week = (
+            body.export_day_of_week if body.export_frequency == "weekly" else None
+        )
+        next_export_date = get_next_export_date(
+            body.export_time,
+            body.export_frequency,
+            body.export_date_pattern,
+            body.export_day_of_week,
+        )
+
+        setting_in = CompanyPeriodicExportSettingCreate(
+            company_id=company_id,
+            user_id=current_user.uuid,
+            name=body.name,
+            description=body.description,
+            export_type=body.export_type,
+            export_file_format=body.export_file_format,
+            export_format=body.export_format,
+            export_character_code=export_character_code,
+            export_time=body.export_time,
+            export_frequency=body.export_frequency,
+            export_date_pattern=export_date_pattern,
+            export_day_of_week=export_day_of_week,
+            cc_user_ids=body.cc_user_ids,
+            next_execute_at=next_export_date,
+        )
+        crud.company_periodic_export_setting.create(db, obj_in=setting_in)
+        db.commit()
+
+        return "ok"
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
-@router.get("/settings/{id}")
+@router.get("/settings/{setting_id}")
 def get_setting_detail():
     pass
 
 
-@router.patch("/settings/{id}")
+@router.patch("/settings/{setting_id}")
 def update_setting():
     pass
 
 
-@router.delete("/settings/{id}")
-def delete_setting():
-    pass
+@router.delete("/settings/{setting_id}")
+def delete_setting(
+    *,
+    db: Session = Depends(deps.get_db),
+    setting_id: int,
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    try:
+        crud.company_periodic_export_setting.delete_by_company_id(
+            db=db, id=setting_id, company_id=current_user.company_id
+        )
+        db.commit()
+        return JSONResponse(
+            status_code=200,
+            content="Success",
+        )
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            content={"detail": "削除処理でエラーが発生しました"},  # TODO
+            status_code=500,
+        )
 
 
+# スケジューラーからの呼び出し
 @router.patch("/execute")
 async def execute_periodic_export(
     *,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
 ) -> Any:
-    # TODO: API呼び出し元の整合性チェック
-
-    now = datetime.now()
     try:
-        schedules = crud.company_periodic_export_setting.find_schedules(
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+        if authorization.credentials != access_token:
+            return JSONResponse(
+                content={"detail": "トークン不一致です"}, status_code=401
+            )
+
+        # TODO: API呼び出し元の整合性チェック
+
+        now = datetime.now()
+
+        schedules = crud.company_periodic_export_setting.find_ready_schedules(
             db=db,
             next_execute_at=now,
         )

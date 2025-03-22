@@ -8,16 +8,16 @@ class CompanyPeriodicExportSettingBase(BaseSchema):
     company_id: str
     user_id: str
     name: str
-    description: Optional[str]
+    description: Optional[str] = None
     export_type: str
     export_file_format: str
-    export_format: Optional[str]
-    export_character_code: Optional[str]
-    export_frequency: str
-    export_date_pattern: Optional[str]
-    export_day_of_week: Optional[str]
+    export_format: Optional[str] = None
+    export_character_code: Optional[str] = None
     export_time: str
-    cc_user_ids: Optional[str]
+    export_frequency: str
+    export_date_pattern: Optional[str] = None
+    export_day_of_week: Optional[str] = None
+    cc_user_ids: Optional[str] = None
     next_execute_at: Optional[datetime] = None
     last_execute_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
@@ -34,7 +34,7 @@ class CompanyPeriodicExportSettingInDBBase(CompanyPeriodicExportSettingBase):
         orm_mode = True
 
 
-class GetCompanyPeriodicExportSettingResponse():
+class GetCompanyPeriodicExportSettingResponse(BaseSchema):
     id: int
     name: str
     description: Optional[str]
@@ -42,9 +42,27 @@ class GetCompanyPeriodicExportSettingResponse():
     export_file_format: str
     export_format: Optional[str]
     export_character_code: Optional[str]
-    export_date: datetime
+    export_time: str
+    export_frequency: str
+    export_date_pattern: Optional[str]
+    export_day_of_week: Optional[str]
     next_execute_at: Optional[datetime]
     last_execute_at: Optional[datetime]
     created_by: str
     created_at: datetime
     enabled: bool
+
+
+class CreateCompanyPeriodicExportSettingBody(BaseSchema):
+    user_id: str
+    name: str
+    description: Optional[str] = None
+    export_type: str  # normal, custom
+    export_file_format: str  # excel, csv, create_simple
+    export_format: Optional[str] = None # sds, product, chemical, sumi/1
+    export_character_code: Optional[str] = None
+    export_time: str
+    export_frequency: str
+    export_date_pattern: Optional[str] = None
+    export_day_of_week: Optional[str] = None
+    cc_user_ids: Optional[str] = None

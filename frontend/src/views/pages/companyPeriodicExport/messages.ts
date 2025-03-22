@@ -23,4 +23,25 @@ export default defineMessages({
   cautionExportTiming:
     '実際にエクスポートファイルのリンクがメールで送信されるのは、処理がすべて完了した後になります。',
   cautionMacCc: '最大10名まで',
+
+  exportTypeNormal: '標準',
+  exportTypeCustom: 'カスタム',
+
+  sundayFull: '日曜日',
+  mondayFull: '月曜日',
+  tuesdayFull: '火曜日',
+  wednesdayFull: '水曜日',
+  thursdayFull: '木曜日',
+  fridayFull: '金曜日',
+  saturdayFull: '土曜日',
+  sundayShort: '日',
+  mondayShort: '月',
+  tuesdayShort: '火',
+  wednesdayShort: '水',
+  thursdayShort: '木',
+  fridayShort: '金',
+  saturdayShort: '土',
+
+  datePostfix: '日',
+  lastDay: '末日'
 });

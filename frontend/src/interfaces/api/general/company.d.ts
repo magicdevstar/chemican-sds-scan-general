@@ -689,7 +689,10 @@ export interface GetCompanyPeriodicExportSetting {
   export_file_format: string;
   export_format: string | undefined;
   export_character_code: string | undefined;
-  export_date: string;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
   last_execute_at: string | null;
   next_execute_at: string | null;
   created_by: string;
@@ -712,17 +715,17 @@ export interface GetCompanyPeriodicExportSettingsResponse {
   exportSettings: GetCompanyPeriodicExportSetting[];
 }
 export interface CreateCompanyPeriodicExportSettingRequest {
-  user_id: string;
+  user_id: string;  // TODO:サーバーで見るのでいらない。消す
   name: string;
   description: string | undefined;
   export_type: string;
   export_file_format: string;
   export_format: string | undefined;
   export_character_code: string | undefined;
+  export_time: string;
   export_frequency: string;
   export_date_pattern: string | undefined;
   export_day_of_week: string | undefined;
-  export_time: string;
   cc_user_ids: string | undefined;
 }
 export interface UpdateCompanyPeriodicExportSettingRequest {
@@ -732,9 +735,9 @@ export interface UpdateCompanyPeriodicExportSettingRequest {
   export_file_format: string;
   export_format: string | undefined;
   export_character_code: string | undefined;
+  export_time: string;
   export_frequency: string;
   export_date_pattern: string | undefined;
   export_day_of_week: string | undefined;
-  export_time: string;
   cc_user_ids: string | undefined;
 }

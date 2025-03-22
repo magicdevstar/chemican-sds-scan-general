@@ -8,9 +8,8 @@ from app.schemas.company_periodic_export_setting import (
     CompanyPeriodicExportSettingCreate,
 )
 from datetime import datetime
-
-from models.company import Company
-from models.user import User
+from app.models.company import Company
+from app.models.user import User
 
 
 class CRUDCompanyPeriodicExportSetting(
@@ -37,7 +36,34 @@ class CRUDCompanyPeriodicExportSetting(
             .all()
         )
 
-    def find_schedules(
+    def find_enabled_schedules(
+        self, db: Session, *, next_execute_at: datetime
+    ) -> List[CompanyPeriodicExportSetting]:
+        return (
+            db.query(CompanyPeriodicExportSetting)
+            .outerjoin(
+                Company,
+                and_(
+                    Company.uuid == CompanyPeriodicExportSetting.company_id,
+                    Company.deleted_at.is_(None),
+                ),
+            )
+            .outerjoin(
+                User,
+                and_(
+                    User.uuid == CompanyPeriodicExportSetting.user_id,
+                    User.deleted_at.is_(None),
+                ),
+            )
+            .filter(
+                CompanyPeriodicExportSetting.next_execute_at.isnot(None),
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .order_by(CompanyPeriodicExportSetting.created_at.asc())
+            .all()
+        )
+
+    def find_ready_schedules(
         self, db: Session, *, next_execute_at: datetime
     ) -> List[CompanyPeriodicExportSetting]:
         return (
@@ -64,6 +90,34 @@ class CRUDCompanyPeriodicExportSetting(
             .order_by(CompanyPeriodicExportSetting.created_at.asc())
             .all()
         )
+
+    def delete_by_company_id(
+        self, db: Session, *, id: int, company_id: str
+    ) -> CompanyPeriodicExportSetting:
+        setting = (
+            db.query(CompanyPeriodicExportSetting)
+            .join(
+                Company,
+                and_(
+                    Company.uuid == company_id,
+                    Company.deleted_at.is_(None),
+                ),
+            )
+            .filter(
+                and_(
+                    CompanyPeriodicExportSetting.id == id,
+                    CompanyPeriodicExportSetting.deleted_at.is_(None),
+                )
+            )
+            .first()
+        )
+        if setting is None:
+            raise Exception
+        setting.deleted_at = datetime.now()
+
+        db.flush()
+
+        return setting
 
 
 company_periodic_export_setting = CRUDCompanyPeriodicExportSetting(

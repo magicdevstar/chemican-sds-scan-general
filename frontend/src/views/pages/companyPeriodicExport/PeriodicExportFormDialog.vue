@@ -322,16 +322,16 @@ export type ExportDayOfWeek =
 export type ExportSettingForm = {
   id?: number;
   name: string;
-  description: string;
+  description: string | undefined;
   exportType: ExportSdsesType;
   exportFileFormat: string;
   exportFormat: string;
   exportCharacterCode: string;
-  exportFrequency: ExportFrequency; // 頻度
-  exportDatePattern?: ExportDatePattern; // 日付
-  exportDayOfWeek?: ExportDayOfWeek; // 曜日
   exportTime: string; // 0:00~23:00
-  recipientCc?: string[];
+  exportFrequency: ExportFrequency; // 頻度
+  exportDatePattern: ExportDatePattern | undefined; // 日付
+  exportDayOfWeek: ExportDayOfWeek | undefined; // 曜日
+  recipientCc: string[] | undefined;
 };
 
 const FREQUENCY = [
@@ -419,20 +419,20 @@ const resetForm = () => {
 };
 
 const limit20 = (value: string): boolean | string => {
-  return value.length < 20 || $t(m.maxLengthMessage, { target: 20 }).toString();
+  return value.length <= 20 || $t(m.maxLengthMessage, { target: 20 }).toString();
 };
 const limit100 = (value: string): boolean | string => {
   return (
-    value.length < 100 || $t(m.maxLengthMessage, { target: 100 }).toString()
+    value.length <= 100 || $t(m.maxLengthMessage, { target: 100 }).toString()
   );
 };
 
 const validateForm = (): string | null => {
   if (!name.value) {
-    return $t(m.requiredMessage, { target: sharedMessages.name }).toString(); //'名前を指定してください';  // Name is requried
+    return $t(m.requiredMessage, { target: $t(sharedMessages.name) }).toString(); //'名前を指定してください';  // Name is requried
   }
   if (!exportType.value) {
-    return $t(m.requiredMessage, { target: messages.exportType }).toString();
+    return $t(m.requiredMessage, { target: $t(messages.exportType) }).toString();
   }
   if (!exportFileFormat.value) {
     return $t(m.requiredMessage, {
@@ -444,7 +444,7 @@ const validateForm = (): string | null => {
     exportFileFormat.value !== '標準CREATE SIMPLE 製品DB CSV' &&
     !exportFormat.value
   ) {
-    return $t(m.requiredMessage, { target: messages.exportFormat }).toString();
+    return $t(m.requiredMessage, { target: $t(messages.exportFormat) }).toString();
   }
   if (exportFileFormat.value !== 'Excel' && !exportCharacterCode.value) {
     return $t(m.requiredMessage, {
@@ -544,9 +544,10 @@ const handleSubmit = async () => {
         exportFileFormat: exportFileFormat.value,
         exportFormat: exportFormat.value,
         exportCharacterCode: exportCharacterCode.value,
+        exportTime: exportTime.value,
         exportFrequency: exportFrequency.value,
         exportDatePattern: exportDatePattern.value,
-        exportTime: exportTime.value,
+        exportDayOfWeek: exportDayOfWeek.value,
         recipientCc: recipientCc.value,
       };
       emits('update', form);
@@ -559,9 +560,10 @@ const handleSubmit = async () => {
         exportFileFormat: exportFileFormat.value,
         exportFormat: exportFormat.value,
         exportCharacterCode: exportCharacterCode.value,
+        exportTime: exportTime.value,
         exportFrequency: exportFrequency.value,
         exportDatePattern: exportDatePattern.value,
-        exportTime: exportTime.value,
+        exportDayOfWeek: exportDayOfWeek.value,
         recipientCc: recipientCc.value,
       };
       emits('create', form);
