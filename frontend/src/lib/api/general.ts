@@ -348,7 +348,7 @@ export const generalApi = {
 
   async getCompanyExportOperations(token: string, companyId: string) {
     return axios.get<GetCompanyExportOperationsResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export/operations`,
       authHeaders(token)
     );
   },
