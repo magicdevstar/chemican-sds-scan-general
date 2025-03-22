@@ -1277,6 +1277,12 @@ export default defineComponent({
           pdfName.normalize('NFC').trim() !==
           storedSds[0]['name'].normalize('NFC').trim()
         ) {
+          console.log(
+            'csvPdfName:',
+            pdfName.normalize('NFC').trim(),
+            'databasePdfName:',
+            storedSds[0]['name'].normalize('NFC').trim()
+          );
           nameChangedNumber.value += 1;
         }
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
