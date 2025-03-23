@@ -7,9 +7,7 @@ from fastapi import (
     APIRouter,
     BackgroundTasks,
     Depends,
-    Body,
     HTTPException,
-    Path,
     status,
 )
 from fastapi.encoders import jsonable_encoder
@@ -27,8 +25,11 @@ from app.models.company import Company
 from app.models.user import User
 from app.schemas.company_periodic_export_setting import (
     CompanyPeriodicExportSettingCreate,
+    CompanyPeriodicExportSettingUpdate,
     CreateCompanyPeriodicExportSettingBody,
+    GetCompanyPeriodicExportSettingDetailResponse,
     GetCompanyPeriodicExportSettingResponse,
+    UpdateCompanyPeriodicExportSettingBody,
 )
 from app.utils.translator import Translator
 
@@ -148,21 +149,19 @@ def get_next_export_date(
     return next_export_time
 
 
-# エクスポート設定時刻の文字列を作成する
-def get_export_date(
-    export_time, export_frequency, export_date_pattern, export_day_of_week
-):
-    return "TODO"
-
-
 @router.get("/settings", response_model=List[GetCompanyPeriodicExportSettingResponse])
 def get_settings(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     _company: Company = Depends(deps.is_company_user),
-    _current_user: User = Depends(deps.get_current_active_user),
+    current_user: User = Depends(deps.get_current_active_user),
 ):
+    if company_id != current_user.company_id:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="アクセス対象外のデータへのアクセス",
+        )
     try:
         settings = crud.company_periodic_export_setting.get_by_company_id(
             db=db,
@@ -209,6 +208,11 @@ def create_setting(
     current_user: User = Depends(deps.get_current_active_user),
 ):
     # TODO パラメータのパースとチェック
+    if company_id != current_user.company_id:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="アクセス対象外のデータへのアクセス",
+        )
 
     try:
         now = datetime.now(timezone(timedelta(hours=+9), "JST"))
@@ -219,8 +223,8 @@ def create_setting(
         )
         if len(schedules) > 10:
             return JSONResponse(
-                status_code=400,
-                content={"detail": "作成可能なスケジュール設定を超えています"},
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={"detail": "作成可能な定期エクスポート設定を超えています"},
             )
 
         export_character_code = (
@@ -267,23 +271,139 @@ def create_setting(
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
-@router.get("/settings/{setting_id}")
-def get_setting_detail():
-    pass
+@router.get(
+    "/settings/{setting_id}",
+    response_model=GetCompanyPeriodicExportSettingDetailResponse,
+)
+def get_setting_detail(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    setting_id: int,
+    _company: Company = Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+):
+    if company_id != current_user.company_id:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="アクセス対象外のデータへのアクセス",
+        )
+
+    try:
+        setting = crud.company_periodic_export_setting.get_detail(
+            db=db,
+            id=setting_id,
+            company_id=company_id,
+        )
+        response = GetCompanyPeriodicExportSettingDetailResponse(
+            id=setting.id,
+            name=setting.name,
+            description=setting.description,
+            export_type=setting.export_type,
+            export_file_format=setting.export_file_format,
+            export_format=setting.export_format,
+            export_character_code=setting.export_character_code,
+            export_time=setting.export_time,
+            export_frequency=setting.export_frequency,
+            export_date_pattern=setting.export_date_pattern,
+            export_day_of_week=setting.export_day_of_week,
+            created_by=f"{setting.user.last_name} {setting.user.middle_name} {setting.user.first_name}",
+            cc_user_ids=[
+                user_id.strip()
+                for user_id in setting.cc_user_ids.split(",")
+                if not user_id.strip() == ""
+            ],
+        )
+        return response
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content="Internal Server Error",
+        )
 
 
-@router.patch("/settings/{setting_id}")
-def update_setting():
-    pass
+@router.patch("/settings/{setting_id}", response_model=str)
+def update_setting(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    setting_id: int,
+    body: UpdateCompanyPeriodicExportSettingBody,
+    _company: Company = Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+):
+    if company_id != current_user.company_id:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="アクセス対象外のデータへのアクセス",
+        )
+
+    try:
+        setting_obj = crud.company_periodic_export_setting.get_detail(
+            db=db,
+            id=setting_id,
+            company_id=company_id,
+        )
+
+        export_character_code = (
+            body.export_character_code if body.export_file_format != "Excel" else None
+        )
+        export_date_pattern = (
+            body.export_date_pattern if body.export_frequency == "monthly" else None
+        )
+        export_day_of_week = (
+            body.export_day_of_week if body.export_frequency == "weekly" else None
+        )
+        next_export_date = get_next_export_date(
+            body.export_time,
+            body.export_frequency,
+            body.export_date_pattern,
+            body.export_day_of_week,
+        )
+
+        setting_in = CompanyPeriodicExportSettingUpdate(
+            name=body.name,
+            description=body.description,
+            export_type=body.export_type,
+            export_file_format=body.export_file_format,
+            export_format=body.export_format,
+            export_character_code=export_character_code,
+            export_time=body.export_time,
+            export_frequency=body.export_frequency,
+            export_date_pattern=export_date_pattern,
+            export_day_of_week=export_day_of_week,
+            cc_user_ids=body.cc_user_ids,
+            next_execute_at=next_export_date,
+        )
+        crud.company_periodic_export_setting.update(
+            db, db_obj=setting_obj, obj_in=setting_in
+        )
+        db.commit()
+
+        return "ok"
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
 @router.delete("/settings/{setting_id}")
 def delete_setting(
     *,
     db: Session = Depends(deps.get_db),
+    company_id: str,
     setting_id: int,
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
+    if company_id != current_user.company_id:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="アクセス対象外のデータへのアクセス",
+        )
+
     try:
         crud.company_periodic_export_setting.delete_by_company_id(
             db=db, id=setting_id, company_id=current_user.company_id

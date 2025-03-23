@@ -41,12 +41,12 @@ const m = defineMessages({
 
 const props = defineProps<{
   value: boolean;
-  exportSetting: GetCompanyPeriodicExportSetting | null;
+  exportSetting: GetCompanyPeriodicExportSetting | undefined;
 }>();
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
-  (e: 'delete', exportSetting: GetCompanyPeriodicExportSetting | null): void;
+  (e: 'delete', exportSetting: GetCompanyPeriodicExportSetting | undefined): void;
 }>();
 
 const localValue = ref(props.value);

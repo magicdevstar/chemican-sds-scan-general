@@ -17,12 +17,16 @@
       </template>
       <v-card-title class="header">
         <span class="header-title">
-          {{ props.exportSettingId ? $t(m.editTitle) : $t(m.createTitle) }}
+          {{ props.exportSettingDetail ? $t(m.editTitle) : $t(m.createTitle) }}
         </span>
       </v-card-title>
 
       <v-card-text class="contents py-5">
-        <v-form ref="exportForm" class="mt-2 export-form">
+        <v-form
+          ref="formRef"
+          class="mt-2 export-form"
+          style="scroll-margin-top: 20px"
+        >
           <div class="mb-n6">
             <v-text-field
               v-model="name"
@@ -202,7 +206,7 @@
               label="頻度"
               name="frequency"
               :value="exportFrequency"
-              :options="FREQUENCY"
+              :options="frequencyOptions"
               @change="handleChangeFrequency"
             />
             <SingleSelect
@@ -210,7 +214,7 @@
               label="曜日"
               name="dayOfWeek"
               :value="exportDayOfWeek"
-              :options="DAY_OF_WEEK"
+              :options="dayOfWeekOptions"
               @change="handleChangeDayOfWeek"
             />
             <SingleSelect
@@ -218,7 +222,7 @@
               label="日付"
               name="dayPattern"
               :value="exportDatePattern"
-              :options="DAY_PETTERN"
+              :options="datePatternOptions"
               @change="handleChangeDayPattern"
             />
             <v-autocomplete
@@ -278,7 +282,9 @@
           :loading="isSubmitting"
           @click="handleSubmit"
         >
-          {{ props.exportSettingId ? $t(m.editButton) : $t(m.createButton) }}
+          {{
+            props.exportSettingDetail ? $t(m.editButton) : $t(m.createButton)
+          }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -286,7 +292,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, watch } from 'vue';
 import store from '@/store';
 import {
   ExportSdsesType,
@@ -303,10 +309,11 @@ import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import messages from './messages';
 import { readUserProfile } from '@/store/main/getters';
+import { GetCompanyPeriodicExportSettingDetail } from '@/interfaces/api/general/company';
+import Vue from 'vue/types/umd';
 
 const $t = i18n.t.bind(i18n);
 const userProfile = readUserProfile(store);
-
 export type ExportFrequency = 'daily' | 'weekly' | 'monthly';
 export type ExportDatePattern = '1' | '5' | '10' | '15' | '20' | '25' | 'end';
 export type ExportDayOfWeek =
@@ -334,29 +341,29 @@ export type ExportSettingForm = {
   recipientCc: string[] | undefined;
 };
 
-const FREQUENCY = [
-  { label: '毎日', value: 'daily' },
-  { label: '毎週', value: 'weekly' },
-  { label: '毎月', value: 'monthly' },
+const frequencyOptions = [
+  { label: $t(messages.everyDay).toString(), value: 'daily' },
+  { label: $t(messages.everyWeek).toString(), value: 'weekly' },
+  { label: $t(messages.everyMonth).toString(), value: 'monthly' },
 ];
 
-const DAY_OF_WEEK = [
-  { label: '日', value: 'sunday' },
-  { label: '月', value: 'monday' },
-  { label: '火', value: 'tuesday' },
-  { label: '水', value: 'wednesday' },
-  { label: '木', value: 'thursday' },
-  { label: '金', value: 'friday' },
-  { label: '土', value: 'saturday' },
+const dayOfWeekOptions = [
+  { label: $t(messages.sundayShort).toString(), value: 'sunday' },
+  { label: $t(messages.mondayShort).toString(), value: 'monday' },
+  { label: $t(messages.tuesdayShort).toString(), value: 'tuesday' },
+  { label: $t(messages.wednesdayShort).toString(), value: 'wednesday' },
+  { label: $t(messages.thursdayShort).toString(), value: 'thursday' },
+  { label: $t(messages.fridayShort).toString(), value: 'friday' },
+  { label: $t(messages.saturdayShort).toString(), value: 'saturday' },
 ];
 
-const DAY_PETTERN = [
-  { label: '1日', value: '1' },
-  { label: '5日', value: '5' },
-  { label: '10日', value: '10' },
-  { label: '15日', value: '15' },
-  { label: '20日', value: '20' },
-  { label: '25日', value: '25' },
+const datePatternOptions = [
+  { label: `1${$t(messages.datePostfix).toString()}`, value: '1' },
+  { label: `5${$t(messages.datePostfix).toString()}`, value: '5' },
+  { label: `10${$t(messages.datePostfix).toString()}`, value: '10' },
+  { label: `15${$t(messages.datePostfix).toString()}`, value: '15' },
+  { label: `20${$t(messages.datePostfix).toString()}`, value: '20' },
+  { label: `25${$t(messages.datePostfix).toString()}`, value: '25' },
 ];
 
 const SELECTABLE_TIME = [...Array(24)].map((_, i) => ({
@@ -375,8 +382,7 @@ const m = defineMessages({
 
 const props = defineProps<{
   isOpen: boolean;
-  exportSettingId?: number;
-
+  exportSettingDetail?: GetCompanyPeriodicExportSettingDetail;
   operations: ExportOperations;
 }>();
 
@@ -392,15 +398,14 @@ const exportType = ref<ExportSdsesType>('normal');
 const exportFileFormat = ref();
 const exportFormat = ref();
 const exportCharacterCode = ref('shift-jis');
+const exportTime = ref('0:00');
 const exportFrequency = ref<ExportFrequency>('daily');
 const exportDayOfWeek = ref<ExportDayOfWeek>();
 const exportDatePattern = ref<ExportDatePattern>();
-const exportTime = ref('0:00');
 const recipientCc = ref([]);
-
 const selectableCharacterCode = ref(false);
-// const isDialogOpen = ref<boolean>(props.isOpen);
 const isSubmitting = ref<boolean>(false);
+const formRef = ref<Vue | null>(null);
 
 const { generateInactiveMessage } = useCompanyFeatureComposable();
 
@@ -411,15 +416,39 @@ const resetForm = () => {
   exportFileFormat.value = undefined;
   exportFormat.value = undefined;
   exportCharacterCode.value = 'shift-jis';
+  exportTime.value = '0:00';
   exportFrequency.value = 'daily';
   exportDayOfWeek.value = undefined;
   exportDatePattern.value = undefined;
-  exportTime.value = '0:00';
   selectableCharacterCode.value = false;
 };
 
+const convertForm = (data: GetCompanyPeriodicExportSettingDetail) => {
+  name.value = data.name;
+  description.value = data.description ?? '';
+  exportType.value = data.export_type as ExportSdsesType;
+  exportFileFormat.value = data.export_file_format;
+  exportFormat.value = data.export_format;
+  exportCharacterCode.value = data.export_character_code ?? 'shift-jis';
+  exportTime.value = data.export_time;
+  exportFrequency.value = data.export_frequency as ExportFrequency;
+  exportDayOfWeek.value = data.export_day_of_week as
+    | ExportDayOfWeek
+    | undefined;
+  exportDatePattern.value = data.export_date_pattern as
+    | ExportDatePattern
+    | undefined;
+  selectableCharacterCode.value = false;
+  selectableCharacterCode.value =
+    props.operations[exportType.value]?.find(
+      (value) => value.name === exportFileFormat.value
+    )?.selectable_character_code ?? false;
+};
+
 const limit20 = (value: string): boolean | string => {
-  return value.length <= 20 || $t(m.maxLengthMessage, { target: 20 }).toString();
+  return (
+    value.length <= 20 || $t(m.maxLengthMessage, { target: 20 }).toString()
+  );
 };
 const limit100 = (value: string): boolean | string => {
   return (
@@ -429,10 +458,14 @@ const limit100 = (value: string): boolean | string => {
 
 const validateForm = (): string | null => {
   if (!name.value) {
-    return $t(m.requiredMessage, { target: $t(sharedMessages.name) }).toString(); //'名前を指定してください';  // Name is requried
+    return $t(m.requiredMessage, {
+      target: $t(sharedMessages.name),
+    }).toString(); //'名前を指定してください';  // Name is requried
   }
   if (!exportType.value) {
-    return $t(m.requiredMessage, { target: $t(messages.exportType) }).toString();
+    return $t(m.requiredMessage, {
+      target: $t(messages.exportType),
+    }).toString();
   }
   if (!exportFileFormat.value) {
     return $t(m.requiredMessage, {
@@ -444,7 +477,9 @@ const validateForm = (): string | null => {
     exportFileFormat.value !== '標準CREATE SIMPLE 製品DB CSV' &&
     !exportFormat.value
   ) {
-    return $t(m.requiredMessage, { target: $t(messages.exportFormat) }).toString();
+    return $t(m.requiredMessage, {
+      target: $t(messages.exportFormat),
+    }).toString();
   }
   if (exportFileFormat.value !== 'Excel' && !exportCharacterCode.value) {
     return $t(m.requiredMessage, {
@@ -472,7 +507,6 @@ const handleChangeFrequency = (value: string) => {
     default:
       break;
   }
-
   exportFrequency.value = value as ExportFrequency;
 };
 
@@ -534,10 +568,10 @@ const handleSubmit = async () => {
   isSubmitting.value = true;
   try {
     // TODO: 登録・更新処理の呼び出し
-    if (props.exportSettingId) {
+    if (props.exportSettingDetail) {
       // 更新
       const form: ExportSettingForm = {
-        id: props.exportSettingId,
+        id: props.exportSettingDetail.id,
         name: name.value,
         description: description.value,
         exportType: exportType.value,
@@ -577,22 +611,17 @@ const handleSubmit = async () => {
   handleCloseDialog();
 };
 
-// watch(
-//   () => props.isOpen,
-//   (isOpen) => {
-//     isDialogOpen.value = isOpen;
-//   }
-// );
-
-onMounted(async (): Promise<void> => {
-  if (props.exportSettingId) {
-    // TODO: exportSettingIdがあればフォームに設定する情報を取得する
-    // const ret = await doFetchExportSettingDetail(props.exportSettingId);
-    // form.value = {};
-  } else {
-    resetForm();
+watch(
+  () => props.exportSettingDetail,
+  (newValue, oldValue) => {
+    if (!newValue) {
+      resetForm();
+    } else if (newValue !== oldValue) {
+      convertForm(newValue);
+      formRef.value?.$el.scrollIntoView(true);
+    }
   }
-});
+);
 </script>
 
 <style lang="scss">

@@ -43,7 +43,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import {
   CreateCompanyPeriodicExportSettingRequest,
   GetCompanyPeriodicExportSetting,
-  GetCompanyPeriodicExportSettingDetail,
+  UpdateCompanyPeriodicExportSettingRequest,
 } from '@/interfaces/api/general/company';
 import PeriodicExportFormDialog, {
   ExportSettingForm,
@@ -56,6 +56,7 @@ import {
   dispatchCreateCompanyPeriodicExportSetting,
   dispatchDeleteCompanyPeriodicExportSetting,
   dispatchGetCompanyPeriodicExportSettings,
+  dispatchUpdateCompanyPeriodicExportSetting,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 
@@ -124,13 +125,44 @@ const createExportSetting = async (form: ExportSettingForm) => {
 };
 
 // TODO: useに移動
-const updateExportSetting = (form: ExportSettingForm) => {
-  // TODO
-  console.log('test');
+const updateExportSetting = async (form: ExportSettingForm) => {
+  if (!form.id) {
+    console.error('不正な呼び出し');
+    return;
+  }
+
+  // TODO: 設定値の判定（Excelならコードは渡さないとか）
+  const body: UpdateCompanyPeriodicExportSettingRequest = {
+    name: form.name,
+    description: form.description,
+    export_type: form.exportType,
+    export_file_format: form.exportFileFormat,
+    export_format: form.exportFormat,
+    export_character_code: form.exportCharacterCode,
+    export_time: form.exportTime,
+    export_frequency: form.exportFrequency,
+    export_date_pattern: form.exportDatePattern,
+    export_day_of_week: form.exportDayOfWeek,
+    cc_user_ids: form.recipientCc?.join(','),
+  };
+
+  const response: AxiosResponse =
+    await dispatchUpdateCompanyPeriodicExportSetting(store, {
+      companyId,
+      settingId: form.id,
+      body,
+    });
+  if (response?.data) {
+    commitAddNotification(store, {
+      messageKey: m.createSuccess,
+      color: 'success',
+    });
+    await fetchCompanyPeriodicExportSettings(companyId);
+  }
 };
 // TODO: useに移動
 const deleleExportSetting = async (
-  exportSetting: GetCompanyPeriodicExportSetting | null
+  exportSetting: GetCompanyPeriodicExportSetting | undefined
 ) => {
   if (exportSetting) {
     await dispatchDeleteCompanyPeriodicExportSetting(store, {

@@ -1,13 +1,13 @@
+from datetime import datetime
 from sqlalchemy import and_
-from app.crud.base import CRUDBase
 from sqlalchemy.orm import Session
 from typing import List, Optional
+from app.crud.base import CRUDBase
 from app.models.company_periodic_export_setting import CompanyPeriodicExportSetting
 from app.schemas.company_periodic_export_setting import (
     CompanyPeriodicExportSettingBase,
     CompanyPeriodicExportSettingCreate,
 )
-from datetime import datetime
 from app.models.company import Company
 from app.models.user import User
 
@@ -21,7 +21,7 @@ class CRUDCompanyPeriodicExportSetting(
 ):
     def get_by_company_id(
         self, db: Session, *, company_id: str
-    ) -> Optional[CompanyPeriodicExportSetting]:
+    ) -> List[CompanyPeriodicExportSetting]:
         return (
             db.query(CompanyPeriodicExportSetting)
             .outerjoin(
@@ -34,6 +34,20 @@ class CRUDCompanyPeriodicExportSetting(
             )
             .order_by(CompanyPeriodicExportSetting.created_at.asc())
             .all()
+        )
+
+    def get_detail(
+        self, db: Session, *, id: int, company_id: str
+    ) -> Optional[CompanyPeriodicExportSetting]:
+        return (
+            db.query(CompanyPeriodicExportSetting)
+            .filter(
+                CompanyPeriodicExportSetting.id == id,
+                CompanyPeriodicExportSetting.company_id == company_id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .order_by(CompanyPeriodicExportSetting.created_at.asc())
+            .first()
         )
 
     def find_enabled_schedules(
@@ -104,10 +118,8 @@ class CRUDCompanyPeriodicExportSetting(
                 ),
             )
             .filter(
-                and_(
-                    CompanyPeriodicExportSetting.id == id,
-                    CompanyPeriodicExportSetting.deleted_at.is_(None),
-                )
+                CompanyPeriodicExportSetting.id == id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
             .first()
         )

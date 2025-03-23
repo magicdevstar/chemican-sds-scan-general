@@ -707,9 +707,12 @@ export interface GetCompanyPeriodicExportSettingDetail {
   export_file_format: string;
   export_format: string | undefined;
   export_character_code: string | undefined;
-  // TODO 必要な情報を足す
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
   created_by: string;
-  cc_users: string[] | undefined;
+  cc_user_ids: string[] | undefined;
 }
 export interface GetCompanyPeriodicExportSettingsResponse {
   exportSettings: GetCompanyPeriodicExportSetting[];

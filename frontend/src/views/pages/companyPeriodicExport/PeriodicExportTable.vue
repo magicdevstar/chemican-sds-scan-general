@@ -27,30 +27,31 @@
             v-for="exportSetting in exportSettings"
             :key="exportSetting.id"
             class="hover-row"
+            :class="{ disabled: !exportSetting.enabled }"
             @mouseover="highlightRow = exportSetting.id"
             @mouseleave="highlightRow = 0"
           >
-            <td class="first-two-cols">{{ exportSetting.name }}</td>
-            <td class="first-two-cols">{{ exportSetting.description }}</td>
-            <td class="first-two-cols">
+            <td>{{ exportSetting.name }}</td>
+            <td>{{ exportSetting.description }}</td>
+            <td>
               {{ getExportTypeString(exportSetting.export_type) }}
             </td>
-            <td class="first-two-cols">
+            <td>
               {{ exportSetting.export_file_format }}
             </td>
-            <td class="first-two-cols">{{ exportSetting.export_format }}</td>
-            <td class="first-two-cols">
+            <td>{{ exportSetting.export_format }}</td>
+            <td>
               {{
                 getExportCharacterCodeString(
                   exportSetting.export_character_code
                 )
               }}
             </td>
-            <td class="first-two-cols">{{ exportSetting.created_by }}</td>
-            <td class="first-two-cols">
+            <td>{{ exportSetting.created_by }}</td>
+            <td>
               {{ formatToDate(exportSetting.created_at) }}
             </td>
-            <td class="first-two-cols">
+            <td>
               {{
                 getExportDateString(
                   exportSetting.export_time,
@@ -60,29 +61,42 @@
                 )
               }}
             </td>
-            <td class="first-two-cols">
+            <td>
               {{
                 exportSetting.last_execute_at &&
                 formatToDateTime(exportSetting.last_execute_at, { zone: 'UTC' })
               }}
             </td>
-            <td class="first-two-cols">
+            <td>
               {{
                 exportSetting.next_execute_at &&
                 formatToDateTime(exportSetting.next_execute_at, { zone: 'UTC' })
               }}
             </td>
             <div class="hover-buttons-overlay">
-              <div class="row-buttons">
-                <template v-if="!exportSetting.enabled">
+              <template v-if="!exportSetting.enabled">
+                <div class="overlay-container">
+                  <div class="alert-message-container">
+                    <img
+                      class="alert-icon"
+                      src="/img/icons/icon_alert.svg"
+                      width="24"
+                      height="24"
+                    />
+                    <span class="alert-message"
+                      >作成者が削除されたため、この定期エクスポートは無効化されています。</span
+                    >
+                  </div>
                   <button
                     class="action-btn red-btn"
                     @click.stop="showDeleteDialog(exportSetting)"
                   >
                     {{ $t(m.deletePeriodicExportSetting) }}
                   </button>
-                </template>
-                <template v-else>
+                </div>
+              </template>
+              <template v-else>
+                <div class="row-buttons">
                   <button
                     class="action-btn green-btn"
                     @click.stop="showUpdateModal(exportSetting)"
@@ -95,8 +109,8 @@
                   >
                     {{ $t(m.deletePeriodicExportSetting) }}
                   </button>
-                </template>
-              </div>
+                </div>
+              </template>
             </div>
           </tr>
         </template>
@@ -104,33 +118,39 @@
     </v-simple-table>
     <PeriodicExportFormDialog
       :is-open="isOpenUpdateModal"
+      :export-setting-detail="editTarget"
       :operations="exportOperations"
       @update="updateExportSetting"
       @onClose="closeUpdateModal"
     />
     <PeriodicExportDeleteDialog
       v-model="isOpenDeleteModal"
-      :exportSetting="target"
+      :exportSetting="deleteTarget"
       @delete="deleleExportSetting"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { PropType, ref } from 'vue';
+import { onMounted, PropType, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { formatToDate, formatToDateTime } from '@/utils/datetime';
-import { GetCompanyPeriodicExportSetting } from '@/interfaces/api/general/company';
+import {
+  GetCompanyPeriodicExportSetting,
+  GetCompanyPeriodicExportSettingDetail,
+} from '@/interfaces/api/general/company';
 import sharedMessages from '@/lib/shared-messages';
 import messages from './messages';
 import { i18n } from '@/plugins/vue-i18n';
-import { readUserLocale } from '@/store/main/getters';
+import { readCompanyId, readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
 import PeriodicExportFormDialog, {
   ExportSettingForm,
 } from '@/views/pages/companyPeriodicExport/PeriodicExportFormDialog.vue';
 import PeriodicExportDeleteDialog from '@/views/pages/companyPeriodicExport/PeriodicExportDeleteDialog.vue';
 import { useSdsesExport } from '@/composables/useSdsesExport';
+import { AxiosResponse } from 'axios';
+import { dispatchGetCompanyPeriodicExportSettingDetail } from '@/store/main/actionsMain';
 
 const m = defineMessages({
   editPeriodicExportSetting: '定期エクスポートの編集',
@@ -148,17 +168,18 @@ const emits = defineEmits<{
   (e: 'updateExportSetting', form: ExportSettingForm): void;
   (
     e: 'deleleExportSetting',
-    exportSetting: GetCompanyPeriodicExportSetting | null
+    exportSetting: GetCompanyPeriodicExportSetting | undefined
   ): void;
 }>();
 
-const tc = i18n.tc.bind(i18n);
-const target = ref<GetCompanyPeriodicExportSetting | null>(null);
+const $t = i18n.t.bind(i18n);
+const editTarget = ref<GetCompanyPeriodicExportSettingDetail>();
+const deleteTarget = ref<GetCompanyPeriodicExportSetting>();
 const highlightRow = ref(0);
 const isOpenUpdateModal = ref(false);
 const isOpenDeleteModal = ref(false);
-// MEMO: 親コンポーネントでfetchしているので、このコンポーネントでfetchはしない（してもいいが無駄）
-const { exportOperations } = useSdsesExport();
+const companyId = readCompanyId(store);
+const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 
 const updateExportSetting = (form: ExportSettingForm) => {
   emits('updateExportSetting', form);
@@ -168,9 +189,9 @@ const updateExportSetting = (form: ExportSettingForm) => {
 const getExportTypeString = (exportType: string): string => {
   switch (exportType) {
     case 'normal':
-      return tc(messages.exportTypeNormal);
+      return $t(messages.exportTypeNormal).toString();
     case 'custom':
-      return tc(messages.exportTypeCustom);
+      return $t(messages.exportTypeCustom).toString();
     default:
       return '';
   }
@@ -191,19 +212,19 @@ const getExportCharacterCodeString = (
 const getWeekdayFullString = (exportDayOfWeek: string): string => {
   switch (exportDayOfWeek) {
     case 'sunday':
-      return tc(messages.sundayFull);
+      return $t(messages.sundayFull).toString();
     case 'monday':
-      return tc(messages.mondayFull);
+      return $t(messages.mondayFull).toString();
     case 'tuesday':
-      return tc(messages.tuesdayFull);
+      return $t(messages.tuesdayFull).toString();
     case 'wednesday':
-      return tc(messages.wednesdayFull);
+      return $t(messages.wednesdayFull).toString();
     case 'thursday':
-      return tc(messages.thursdayFull);
+      return $t(messages.thursdayFull).toString();
     case 'friday':
-      return tc(messages.fridayFull);
+      return $t(messages.fridayFull).toString();
     case 'saturday':
-      return tc(messages.saturdayFull);
+      return $t(messages.saturdayFull).toString();
     default:
       return '';
   }
@@ -216,9 +237,9 @@ const getDatePatternString = (exportDatePattern: string): string => {
     case '15':
     case '20':
     case '25':
-      return `${exportDatePattern}${tc(messages.datePostfix)}`;
+      return `${exportDatePattern}${$t(messages.datePostfix)}`;
     case 'end':
-      return tc(messages.lastDay);
+      return $t(messages.lastDay).toString();
     default:
       return '';
   }
@@ -266,28 +287,40 @@ const getExportDateString = (
 };
 
 const deleleExportSetting = async (
-  e: GetCompanyPeriodicExportSetting | null
+  e: GetCompanyPeriodicExportSetting | undefined
 ) => {
   emits('deleleExportSetting', e);
+  deleteTarget.value = undefined;
 };
 
-const showUpdateModal = (exportSetting: GetCompanyPeriodicExportSetting) => {
+const showUpdateModal = async (
+  exportSetting: GetCompanyPeriodicExportSetting
+) => {
   isOpenUpdateModal.value = true;
-  target.value = { ...exportSetting }; // TODO: そもそもこの値自体を変更するコードが良くないので、そのまま入れれるように実装する
+
+  const response: AxiosResponse<GetCompanyPeriodicExportSettingDetail> =
+    await dispatchGetCompanyPeriodicExportSettingDetail(store, {
+      companyId,
+      settingId: exportSetting.id,
+    });
+  if (response?.data) {
+    editTarget.value = response.data;
+  }
 };
 
 const closeUpdateModal = () => {
   isOpenUpdateModal.value = false;
+  editTarget.value = undefined;
 };
 
 const showDeleteDialog = (exportSetting: GetCompanyPeriodicExportSetting) => {
   isOpenDeleteModal.value = true;
-  target.value = { ...exportSetting }; // TODO
+  deleteTarget.value = { ...exportSetting };
 };
 
-const closeDeleteModal = () => {
-  isOpenDeleteModal.value = false;
-};
+onMounted(async () => {
+  await fetchCompanyExportOperations(companyId);
+});
 </script>
 
 <style lang="scss">

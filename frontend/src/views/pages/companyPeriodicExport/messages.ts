@@ -43,5 +43,10 @@ export default defineMessages({
   saturdayShort: '土',
 
   datePostfix: '日',
-  lastDay: '末日'
+  lastDay: '末日',
+
+  everyDay: '毎日',
+  everyWeek: '毎週',
+  everyMonth: '毎月',
+
 });
