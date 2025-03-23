@@ -14,15 +14,16 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-from typing import Any, List
+from typing import Any, List, Optional
 
 from app import crud
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies.sdses_export import export_sds
 from app.plugin.cloud_logger import CloudLogger
-from app.constant.enum import PlanId, StatusId
+from app.constant.enum import PlanId, RoleId, StatusId
 from app.models.company import Company
 from app.models.user import User
+from app.schemas.base import BaseSchema
 from app.schemas.company_periodic_export_setting import (
     CompanyPeriodicExportSettingCreate,
     CompanyPeriodicExportSettingUpdate,
@@ -37,9 +38,86 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
+class GetCompanyPeriodicExportSendableUserResponse(BaseSchema):
+    user_id: str
+    user_name: str
+    enabled: bool
+
+
+@router.get(
+    "/sendable-users", response_model=List[GetCompanyPeriodicExportSendableUserResponse]
+)
+def get_sendable_users(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str,
+    _company: Company = Depends(deps.is_company_user),
+    _client_ip: str = Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
+    _admin_user: User = Depends(deps.is_user_admin),
+):
+    """自分自身を除いた企業所属のユーザーがCCに設定できるかどうかの情報を返却する
+
+    ・権限が「ダウンロード閲覧者」以上であれば送信可
+    ・権限が「閲覧者」は送信不可
+    """
+    if company_id != current_user.company_id:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="アクセス対象外のデータへのアクセス",
+        )
+    try:
+        users = crud.company.get_company_users(db=db, company_id=company_id)
+        for i, user in enumerate(users):
+            if user.uuid == current_user.uuid:
+                del users[i]
+                break
+
+        response = [
+            GetCompanyPeriodicExportSendableUserResponse(
+                user_id=user.uuid,
+                user_name=" ".join(
+                    [
+                        name
+                        for name in [
+                            user.last_name,
+                            user.middle_name,
+                            user.first_name,
+                        ]
+                        if len(name) != 0
+                    ]
+                ),
+                enabled=(
+                    True if user.role_id >= RoleId.USER_DOWNLOADABLE_VIEWER else False
+                ),
+            )
+            for user in users
+        ]
+        return response
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content="Internal Server Error",
+        )
+
+
 def get_next_export_date_from_weekday(
     now: datetime, check_time: datetime, target_weekday: int
 ) -> datetime:
+    """曜日と時刻から次回エクスポート日時を計算する
+
+    次回エクスポート日時は、
+    ・指定の曜日が本日の場合、check_timeが現在時刻より未来なら当日、過去なら翌週とする
+    ・指定の曜日が過去の場合、翌週の当該曜日とする
+    ・指定の曜日が未来の場合、次回の曜日とする
+
+    Args:
+        now (datetime): 現在時刻(JST)。設定する時刻の基準がJSTのため
+        check_time (datetime): 現在時刻(JST)の時刻をエクスポート時刻に変更した値
+        target_weekday (int): エクスポートする曜日(月曜始まりの日曜終わりで、0-6)
+    """
     MIN_WEEKDAY = 0
     MAX_WEEKDAY = 6
     now_weekday = now.weekday()
@@ -77,13 +155,31 @@ def get_next_export_date_from_weekday(
 
 
 def get_next_export_date(
-    export_time, export_frequency, export_date_pattern, export_day_of_week
+    export_time: str,
+    export_frequency: str,
+    export_date_pattern: Optional[str],
+    export_day_of_week: Optional[str],
 ):
+    """定期エクスポート設定の情報から、次回エクスポート日時を計算する
+
+    定期エクスポートの時刻はJST基準で設定されているため、現在時刻もJSTで計算する
+
+    次回エクスポート日時は、
+    ・頻度が毎日の場合、export_timeが現在時刻より未来なら当日、過去なら翌日とする
+    ・頻度が毎週の場合、get_next_export_date_from_weekday関数で計算する
+    ・頻度が毎月の場合、export_date_patternが現在日より過去なら翌月、現在日より未来なら当月とする
+
+    Args:
+        export_time (str): エクスポート時刻
+        export_frequency (str): エクスポート頻度
+        export_date_pattern (Optional[str]): エクスポート日。頻度が毎月の場合のみ利用
+        export_day_of_week (Optional[str]): エクスポート曜日。頻度が毎週の場合のみ利用
+    """
     # export_timeのフォーマットチェック
     if not re.match(r"^\d{1,2}:\d{2}$", export_time):
         raise ValueError("Invalid export_time")
 
-    now = datetime.now()
+    now = datetime.now(timezone(timedelta(hours=+9), "JST"))
     next_export_time = None
     temp_export_time = datetime.strptime(
         f"{now.strftime('%Y-%m-%d')} {export_time}", "%Y-%m-%d %H:%M"
@@ -155,8 +251,14 @@ def get_settings(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     _company: Company = Depends(deps.is_company_user),
+    _client_ip: str = Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    _admin_user: User = Depends(deps.is_user_admin),
 ):
+    """定期エクスポート設定の一覧情報を取得する
+
+    次回エクスポート日時が設定されていないデータは無効な設定として返却する
+    """
     if company_id != current_user.company_id:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -182,7 +284,17 @@ def get_settings(
                 export_day_of_week=setting.export_day_of_week,
                 last_execute_at=setting.last_execute_at,
                 next_execute_at=setting.next_execute_at,
-                created_by=f"{setting.user.last_name} {setting.user.middle_name} {setting.user.first_name}",
+                created_by=" ".join(
+                    [
+                        name
+                        for name in [
+                            setting.user.last_name,
+                            setting.user.middle_name,
+                            setting.user.first_name,
+                        ]
+                        if len(name) != 0
+                    ]
+                ),
                 created_at=setting.created_at,
                 enabled=True if setting.next_execute_at else False,
             )
@@ -205,8 +317,14 @@ def create_setting(
     company_id: str = "",
     body: CreateCompanyPeriodicExportSettingBody,
     _company: Company = Depends(deps.is_company_user),
+    _client_ip: str = Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    _admin_user: User = Depends(deps.is_user_admin),
 ):
+    """定期エクスポート設定を新規作成する
+
+    設定の作成上限に達していた場合は、エラーを返却する
+    """
     # TODO パラメータのパースとチェック
     if company_id != current_user.company_id:
         return JSONResponse(
@@ -281,8 +399,14 @@ def get_setting_detail(
     company_id: str,
     setting_id: int,
     _company: Company = Depends(deps.is_company_user),
+    _client_ip: str = Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    _admin_user: User = Depends(deps.is_user_admin),
 ):
+    """定期エクスポート設定の詳細情報を取得する
+
+    設定の編集を行う際に必要な情報を返却する
+    """
     if company_id != current_user.company_id:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -307,7 +431,17 @@ def get_setting_detail(
             export_frequency=setting.export_frequency,
             export_date_pattern=setting.export_date_pattern,
             export_day_of_week=setting.export_day_of_week,
-            created_by=f"{setting.user.last_name} {setting.user.middle_name} {setting.user.first_name}",
+            created_by=" ".join(
+                [
+                    name
+                    for name in [
+                        setting.user.last_name,
+                        setting.user.middle_name,
+                        setting.user.first_name,
+                    ]
+                    if len(name) != 0
+                ]
+            ),
             cc_user_ids=[
                 user_id.strip()
                 for user_id in setting.cc_user_ids.split(",")
@@ -332,8 +466,11 @@ def update_setting(
     setting_id: int,
     body: UpdateCompanyPeriodicExportSettingBody,
     _company: Company = Depends(deps.is_company_user),
+    _client_ip: str = Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    _admin_user: User = Depends(deps.is_user_admin),
 ):
+    """指定の定期エクスポート設定を更新する"""
     if company_id != current_user.company_id:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -396,8 +533,12 @@ def delete_setting(
     db: Session = Depends(deps.get_db),
     company_id: str,
     setting_id: int,
+    _company: Company = Depends(deps.is_company_user),
+    _client_ip: str = Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
-) -> Any:
+    _admin_user: User = Depends(deps.is_user_admin),
+):
+    """指定の定期エクスポート設定を削除する"""
     if company_id != current_user.company_id:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -429,7 +570,7 @@ async def execute_periodic_export(
     authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
-) -> Any:
+):
     try:
         access_payload = {
             "token_type": "access_token",
@@ -445,7 +586,7 @@ async def execute_periodic_export(
 
         # TODO: API呼び出し元の整合性チェック
 
-        now = datetime.now()
+        now = datetime.now(timezone(timedelta(hours=+9), "JST"))
 
         schedules = crud.company_periodic_export_setting.find_ready_schedules(
             db=db,
