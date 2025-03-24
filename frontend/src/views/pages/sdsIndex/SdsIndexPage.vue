@@ -1164,15 +1164,24 @@ export default defineComponent({
     }
 
     function fixStr(str: string) {
-      return str
-        .replace(/\uFFFD\uFF42\u0052/g, '\u2116\uFF13')
-        .replace(/\uFFFD\u57A3/g, '\u3231_')
-        .replace(/\uFFFD/g, '\u2116')
-        .replace(/\u2212/g, '\u002D')
-        .replace(/\s+/g, ' ')
-        .replace(/ _/g, '_')
-        .normalize('NFC')
-        .trim();
+      return (
+        str
+          .replace(/\uFFFD\uFF42\u0052/g, '\u2116\uFF13') // �ｂR → №３
+          .replace(/\uFFFD\u57A3/g, '\u3231_') // �垣 → ㈱_
+          // Replace ? or � with ㈱ or 株 based on context
+          .replace(/([\u003F\uFFFD])活/g, '\u682A活') // ?活 or �活 → 株活 (株式会社)
+          .replace(/([\u003F\uFFFD]{2,})/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
+          .replace(/([\u003F\uFFFD])梶/g, '\u3231梶') // ?梶 or �梶 → ㈱梶
+          .replace(/([\u003F\uFFFD])旧/g, '\u682A旧') // ?旧 or �旧 → 株旧
+          .replace(/([\u003F\uFFFD])/g, '\u3231') // Default: ? or � → ㈱
+          // Normalize dashes
+          .replace(/[\u2212\uFF0D]/g, '\u002D') // − or － → -
+          // Normalize spaces
+          .replace(/\s+/g, ' ') // Collapse multiple spaces
+          .replace(/ _/g, '_') // Remove space before underscore
+          .normalize('NFC') // Unicode normalization
+          .trim()
+      );
     }
 
     const csvFileValidate = async (csvDatas: csvItem[]) => {
