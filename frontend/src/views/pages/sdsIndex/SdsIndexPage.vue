@@ -1163,22 +1163,28 @@ export default defineComponent({
       return true;
     }
 
-    function fixStr(str: string) {
+    function fixStr(str: string): string {
       return (
         str
+          // Handle specific corruption patterns
           .replace(/\uFFFD\uFF42\u0052/g, '\u2116\uFF13') // �ｂR → №３
-          .replace(/\uFFFD\u57A3/g, '\u3231_') // �垣 → ㈱_
+          .replace(/[\u003F\uFFFD]\u57A3/g, '\u3231_') // ?垣 or �垣 → ㈱_
           // Replace ? or � with ㈱ or 株 based on context
-          .replace(/([\u003F\uFFFD])活/g, '\u682A活') // ?活 or �活 → 株活 (株式会社)
-          .replace(/([\u003F\uFFFD]{2,})/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
-          .replace(/([\u003F\uFFFD])梶/g, '\u3231梶') // ?梶 or �梶 → ㈱梶
-          .replace(/([\u003F\uFFFD])旧/g, '\u682A旧') // ?旧 or �旧 → 株旧
-          .replace(/([\u003F\uFFFD])/g, '\u3231') // Default: ? or � → ㈱
-          // Normalize dashes
+          .replace(/[\u003F\uFFFD]活/g, '\u682A活') // ?活 or �活 → 株活 (株式会社)
+          .replace(/[\u003F\uFFFD]{2,}/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
+          .replace(/[\u003F\uFFFD]梶G/g, '\u3231；') // ?梶G or �梶G → ㈱；
+          .replace(/[\u003F\uFFFD]梶/g, '\u3231梶') // ?梶 or �梶 → ㈱梶 (without G)
+          .replace(/[\u003F\uFFFD]旧o由/g, '\u682A由来') // ?旧o由 or �旧o由 → 株由来
+          .replace(/[\u003F\uFFFD]旧/g, '\u682A旧') // ?旧 or �旧 → 株旧
+          .replace(/[\u003F\uFFFD]樺[\u003F\uFFFD]外/g, '株外') // ?樺?外 or �樺�外 → 株外
+          .replace(/[\u003F\uFFFD]/g, '\u3231') // Default: ? or � → ㈱
+          // Normalize dashes and separators
           .replace(/[\u2212\uFF0D]/g, '\u002D') // − or － → -
-          // Normalize spaces
+          .replace(/[\uFF1B\u003B]/g, '\uFF1B') // ; (U+003B) → ； (U+FF1B, full-width)
+          // Normalize spaces and parentheses
           .replace(/\s+/g, ' ') // Collapse multiple spaces
           .replace(/ _/g, '_') // Remove space before underscore
+          .replace(/のコピー\s*\((\d+)\)/g, 'のコピー ($1)') // Normalize "のコピー (1)" format
           .normalize('NFC') // Unicode normalization
           .trim()
       );
