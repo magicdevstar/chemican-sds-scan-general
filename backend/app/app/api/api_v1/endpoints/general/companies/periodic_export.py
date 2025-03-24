@@ -1,4 +1,5 @@
 import os
+from zoneinfo import ZoneInfo
 import jwt
 import re
 from datetime import datetime, timedelta, timezone
@@ -14,7 +15,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-from typing import Any, List, Optional
+from typing import List, Optional
 
 from app import crud
 from app.api import deps
@@ -41,7 +42,7 @@ cloud_logger = CloudLogger()
 class GetCompanyPeriodicExportSendableUserResponse(BaseSchema):
     user_id: str
     user_name: str
-    enabled: bool
+    disabled: bool
 
 
 @router.get(
@@ -57,6 +58,8 @@ def get_sendable_users(
     _admin_user: User = Depends(deps.is_user_admin),
 ):
     """自分自身を除いた企業所属のユーザーがCCに設定できるかどうかの情報を返却する
+
+    ユーザー一覧は名前で昇順ソートしたものを返却する
 
     ・権限が「ダウンロード閲覧者」以上であれば送信可
     ・権限が「閲覧者」は送信不可
@@ -87,13 +90,13 @@ def get_sendable_users(
                         if len(name) != 0
                     ]
                 ),
-                enabled=(
-                    True if user.role_id >= RoleId.USER_DOWNLOADABLE_VIEWER else False
+                disabled=(
+                    False if user.role_id >= RoleId.USER_DOWNLOADABLE_VIEWER else True
                 ),
             )
             for user in users
         ]
-        return response
+        return sorted(response, key=lambda x: x.user_name)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -122,7 +125,7 @@ def get_next_export_date_from_weekday(
     MAX_WEEKDAY = 6
     now_weekday = now.weekday()
 
-    if target_weekday == MAX_WEEKDAY:
+    if now_weekday == MAX_WEEKDAY:
         if now_weekday == target_weekday:
             if check_time < now:
                 return check_time + timedelta(days=MAX_WEEKDAY + 1)
@@ -130,7 +133,7 @@ def get_next_export_date_from_weekday(
                 return check_time
         else:
             return check_time + timedelta(days=target_weekday + 1)
-    elif target_weekday == MIN_WEEKDAY:
+    elif now_weekday == MIN_WEEKDAY:
         if now_weekday == target_weekday:
             if check_time < now:
                 return check_time + timedelta(days=MAX_WEEKDAY + 1)
@@ -138,18 +141,18 @@ def get_next_export_date_from_weekday(
                 return check_time
         else:
             return check_time + timedelta(days=now_weekday)
-    elif target_weekday > MIN_WEEKDAY and target_weekday < MAX_WEEKDAY:
+    elif now_weekday > MIN_WEEKDAY and now_weekday < MAX_WEEKDAY:
         if now_weekday == target_weekday:
             if check_time < now:
                 return check_time + timedelta(days=MAX_WEEKDAY + 1)
             else:
                 return check_time
-        elif now_weekday < target_weekday:
+        elif target_weekday < now_weekday:
             return check_time + timedelta(
-                days=(MAX_WEEKDAY + 1) - (target_weekday - now_weekday)
+                days=((MAX_WEEKDAY + 1) - (now_weekday - target_weekday))
             )
         else:
-            return check_time + timedelta(days=now_weekday - target_weekday)
+            return check_time + timedelta(days=target_weekday - now_weekday)
     else:
         raise ValueError("Invalid target_weekday")
 
@@ -184,6 +187,7 @@ def get_next_export_date(
     temp_export_time = datetime.strptime(
         f"{now.strftime('%Y-%m-%d')} {export_time}", "%Y-%m-%d %H:%M"
     )
+    temp_export_time = temp_export_time.replace(tzinfo=ZoneInfo("Asia/Tokyo"))
 
     if export_frequency == "daily":
         # 時刻設定が現在の時刻より前なら翌日、後なら当日
@@ -197,17 +201,17 @@ def get_next_export_date(
             if export_day_of_week == "sunday":
                 target_weekday = 6
             elif export_day_of_week == "monday":
-                target_weekday = 1
+                target_weekday = 0
             elif export_day_of_week == "tuesday":
-                target_weekday = 2
+                target_weekday = 1
             elif export_day_of_week == "wednesday":
-                target_weekday = 3
+                target_weekday = 2
             elif export_day_of_week == "thursday":
-                target_weekday = 4
+                target_weekday = 3
             elif export_day_of_week == "friday":
-                target_weekday = 5
+                target_weekday = 4
             elif export_day_of_week == "saturday":
-                target_weekday = 6
+                target_weekday = 5
             next_export_time = get_next_export_date_from_weekday(
                 now, temp_export_time, target_weekday
             )
@@ -242,7 +246,8 @@ def get_next_export_date(
     if next_export_time is None:
         raise ValueError("Invalid next_export_time")
 
-    return next_export_time
+    # タイムゾーン情報を削除して返却
+    return next_export_time.replace(tzinfo=None)
 
 
 @router.get("/settings", response_model=List[GetCompanyPeriodicExportSettingResponse])
@@ -333,7 +338,7 @@ def create_setting(
         )
 
     try:
-        now = datetime.now(timezone(timedelta(hours=+9), "JST"))
+        now = datetime.now()
         # 登録状態のチェック（有効な設定が10件を超えていたらエラーにする）
         schedules = crud.company_periodic_export_setting.find_enabled_schedules(
             db=db,
@@ -586,7 +591,7 @@ async def execute_periodic_export(
 
         # TODO: API呼び出し元の整合性チェック
 
-        now = datetime.now(timezone(timedelta(hours=+9), "JST"))
+        now = datetime.now()
 
         schedules = crud.company_periodic_export_setting.find_ready_schedules(
             db=db,
