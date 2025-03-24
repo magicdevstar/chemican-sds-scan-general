@@ -25,7 +25,7 @@
         <v-form
           ref="formRef"
           class="mt-2 export-form"
-          style="scroll-margin-top: 20px"
+          style="scroll-margin-top: 30px"
         >
           <div class="mb-n6">
             <v-text-field
@@ -157,7 +157,7 @@
                 "
                 class="selectable-card"
               >
-                <p class="mb-2">{{ $t(m.exportFormat) }}</p>
+                <p class="mb-2">{{ $t(messages.exportFormat) }}</p>
                 <v-radio-group
                   :value="exportFormat"
                   class="mt-0 d-flex ga-2"
@@ -253,7 +253,10 @@
             <v-autocomplete
               v-model="recipientCc"
               class="mt-2"
-              :items="[]"
+              :items="sendableUsers"
+              item-text="user_name"
+              item-value="user_id"
+              item-disable="disabled"
               chips
               clearable
               deletable-chips
@@ -309,11 +312,13 @@ import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import messages from './messages';
 import { readUserProfile } from '@/store/main/getters';
-import { GetCompanyPeriodicExportSettingDetail } from '@/interfaces/api/general/company';
+import {
+  GetCompanyPeriodicExportSettingDetail,
+  GetSendableCompanyUser,
+} from '@/interfaces/api/general/company';
 import Vue from 'vue/types/umd';
+import { AxiosError } from 'axios';
 
-const $t = i18n.t.bind(i18n);
-const userProfile = readUserProfile(store);
 export type ExportFrequency = 'daily' | 'weekly' | 'monthly';
 export type ExportDatePattern = '1' | '5' | '10' | '15' | '20' | '25' | 'end';
 export type ExportDayOfWeek =
@@ -340,6 +345,22 @@ export type ExportSettingForm = {
   exportDayOfWeek: ExportDayOfWeek | undefined; // 曜日
   recipientCc: string[] | undefined;
 };
+
+const props = defineProps<{
+  isOpen: boolean;
+  exportSettingDetail?: GetCompanyPeriodicExportSettingDetail;
+  operations: ExportOperations;
+  sendableUsers: GetSendableCompanyUser[];
+}>();
+
+const emits = defineEmits<{
+  (e: 'create', form: ExportSettingForm): void;
+  (e: 'update', form: ExportSettingForm): void;
+  (e: 'onClose'): void;
+}>();
+
+const $t = i18n.t.bind(i18n);
+const userProfile = readUserProfile(store);
 
 const frequencyOptions = [
   { label: $t(messages.everyDay).toString(), value: 'daily' },
@@ -377,20 +398,10 @@ const m = defineMessages({
   requiredMessage: '{target}を指定してください',
   createButton: '作成する',
   editButton: '更新する',
-  maxLengthMessage: '{target}文字以内で入力してください',
+  maxLengthMessage: '{count}文字以内で入力してください',
+  maxLimitMessage: '{count}件以内にしてください',
+  maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
 });
-
-const props = defineProps<{
-  isOpen: boolean;
-  exportSettingDetail?: GetCompanyPeriodicExportSettingDetail;
-  operations: ExportOperations;
-}>();
-
-const emits = defineEmits<{
-  (e: 'create', form: ExportSettingForm): void;
-  (e: 'update', form: ExportSettingForm): void;
-  (e: 'onClose'): void;
-}>();
 
 const name = ref('');
 const description = ref('');
@@ -402,7 +413,7 @@ const exportTime = ref('0:00');
 const exportFrequency = ref<ExportFrequency>('daily');
 const exportDayOfWeek = ref<ExportDayOfWeek>();
 const exportDatePattern = ref<ExportDatePattern>();
-const recipientCc = ref([]);
+const recipientCc = ref<string[]>([]);
 const selectableCharacterCode = ref(false);
 const isSubmitting = ref<boolean>(false);
 const formRef = ref<Vue | null>(null);
@@ -421,6 +432,7 @@ const resetForm = () => {
   exportDayOfWeek.value = undefined;
   exportDatePattern.value = undefined;
   selectableCharacterCode.value = false;
+  recipientCc.value = [];
 };
 
 const convertForm = (data: GetCompanyPeriodicExportSettingDetail) => {
@@ -443,16 +455,17 @@ const convertForm = (data: GetCompanyPeriodicExportSettingDetail) => {
     props.operations[exportType.value]?.find(
       (value) => value.name === exportFileFormat.value
     )?.selectable_character_code ?? false;
+  recipientCc.value = data.cc_user_ids ?? [];
 };
 
 const limit20 = (value: string): boolean | string => {
   return (
-    value.length <= 20 || $t(m.maxLengthMessage, { target: 20 }).toString()
+    value.length <= 20 || $t(m.maxLengthMessage, { count: 20 }).toString()
   );
 };
 const limit100 = (value: string): boolean | string => {
   return (
-    value.length <= 100 || $t(m.maxLengthMessage, { target: 100 }).toString()
+    value.length <= 100 || $t(m.maxLengthMessage, { count: 100 }).toString()
   );
 };
 
@@ -460,16 +473,18 @@ const validateForm = (): string | null => {
   if (!name.value) {
     return $t(m.requiredMessage, {
       target: $t(sharedMessages.name),
-    }).toString(); //'名前を指定してください';  // Name is requried
+    }).toString();
   }
+
   if (!exportType.value) {
     return $t(m.requiredMessage, {
       target: $t(messages.exportType),
     }).toString();
   }
+
   if (!exportFileFormat.value) {
     return $t(m.requiredMessage, {
-      target: messages.exportFileFormat,
+      target: $t(messages.exportFileFormat),
     }).toString();
   }
   if (
@@ -483,9 +498,17 @@ const validateForm = (): string | null => {
   }
   if (exportFileFormat.value !== 'Excel' && !exportCharacterCode.value) {
     return $t(m.requiredMessage, {
-      target: messages.exportCharacterCode,
+      target: $t(messages.exportCharacterCode),
     }).toString();
   }
+
+  if (recipientCc.value.length > 10) {
+    return $t(m.maxLimitMessageWithItem, {
+      target: $t(messages.recipientCc),
+      count: 10,
+    }).toString();
+  }
+
   return null;
 };
 
@@ -567,7 +590,6 @@ const handleSubmit = async () => {
 
   isSubmitting.value = true;
   try {
-    // TODO: 登録・更新処理の呼び出し
     if (props.exportSettingDetail) {
       // 更新
       const form: ExportSettingForm = {
@@ -603,7 +625,11 @@ const handleSubmit = async () => {
       emits('create', form);
     }
   } catch (e) {
-    console.error(e);
+    commitAddNotification(store, {
+      messageKey: (e as AxiosError).message,
+      color: 'error',
+    });
+    // サーバーエラー時にダイアログ閉じるのかどうか
     return;
   } finally {
     isSubmitting.value = false;
@@ -612,13 +638,18 @@ const handleSubmit = async () => {
 };
 
 watch(
+  () => props.isOpen,
+  () => {
+    formRef.value?.$el.scrollIntoView(true);
+  }
+);
+watch(
   () => props.exportSettingDetail,
   (newValue, oldValue) => {
     if (!newValue) {
       resetForm();
     } else if (newValue !== oldValue) {
       convertForm(newValue);
-      formRef.value?.$el.scrollIntoView(true);
     }
   }
 );

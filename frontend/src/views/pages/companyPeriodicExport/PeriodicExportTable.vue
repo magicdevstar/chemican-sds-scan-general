@@ -120,6 +120,7 @@
       :is-open="isOpenUpdateModal"
       :export-setting-detail="editTarget"
       :operations="exportOperations"
+      :sendable-users="sendableUsers"
       @update="updateExportSetting"
       @onClose="closeUpdateModal"
     />
@@ -138,6 +139,7 @@ import { formatToDate, formatToDateTime } from '@/utils/datetime';
 import {
   GetCompanyPeriodicExportSetting,
   GetCompanyPeriodicExportSettingDetail,
+  GetSendableCompanyUser,
 } from '@/interfaces/api/general/company';
 import sharedMessages from '@/lib/shared-messages';
 import messages from './messages';
@@ -150,7 +152,10 @@ import PeriodicExportFormDialog, {
 import PeriodicExportDeleteDialog from '@/views/pages/companyPeriodicExport/PeriodicExportDeleteDialog.vue';
 import { useSdsesExport } from '@/composables/useSdsesExport';
 import { AxiosResponse } from 'axios';
-import { dispatchGetCompanyPeriodicExportSettingDetail } from '@/store/main/actionsMain';
+import {
+  dispatchGetCompanyPeriodicExportSettingDetail,
+  dispatchGetSendableCompanyUsers,
+} from '@/store/main/actionsMain';
 
 const m = defineMessages({
   editPeriodicExportSetting: '定期エクスポートの編集',
@@ -173,6 +178,7 @@ const emits = defineEmits<{
 }>();
 
 const $t = i18n.t.bind(i18n);
+const sendableUsers = ref<GetSendableCompanyUser[]>([]);
 const editTarget = ref<GetCompanyPeriodicExportSettingDetail>();
 const deleteTarget = ref<GetCompanyPeriodicExportSetting>();
 const highlightRow = ref(0);
@@ -318,8 +324,21 @@ const showDeleteDialog = (exportSetting: GetCompanyPeriodicExportSetting) => {
   deleteTarget.value = { ...exportSetting };
 };
 
+const fetchSendableCompanyUsers = async (companyId: string) => {
+  const response: AxiosResponse<GetSendableCompanyUser[]> =
+    await dispatchGetSendableCompanyUsers(store, {
+      companyId,
+    });
+  if (response?.data) {
+    sendableUsers.value = response.data;
+  }
+};
+
 onMounted(async () => {
-  await fetchCompanyExportOperations(companyId);
+  await Promise.all([
+    fetchCompanyExportOperations(companyId),
+    fetchSendableCompanyUsers(companyId),
+  ]);
 });
 </script>
 

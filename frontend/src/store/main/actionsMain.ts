@@ -916,6 +916,24 @@ export const actionsMain = {
     }
   },
 
+  async actionGetSendableCompanyUsers(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }) {
+    try {
+      const response = await generalApi.getSendableCompanyUsers(
+        context.state.token,
+        payload.companyId
+      );
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError<any>;
+      throw axiosError;
+    }
+  },
+
   async actionGetCompanyPeriodicExportSettings(
     context: MainContext,
     payload: {
@@ -929,7 +947,6 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      // TODO
       const axiosError = error as AxiosError<any>;
       throw axiosError;
     }
@@ -949,7 +966,6 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // TODO
       const axiosError = error as AxiosError<any>;
       throw axiosError;
     }
@@ -969,7 +985,6 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // TODO
       const axiosError = error as AxiosError<any>;
       throw axiosError;
     }
@@ -991,7 +1006,6 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // TODO
       const axiosError = error as AxiosError<any>;
       throw axiosError;
     }
@@ -1011,7 +1025,6 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      // TODO
       const axiosError = error as AxiosError<any>;
       throw axiosError;
     }
@@ -1886,6 +1899,9 @@ export const dispatchCreateCompanyWhitelistIp = dispatch(
 );
 export const dispatchDeleteCompanyWhitelistIp = dispatch(
   actionsMain.actionDeleteCompanyWhitelistIp
+);
+export const dispatchGetSendableCompanyUsers = dispatch(
+  actionsMain.actionGetSendableCompanyUsers
 );
 export const dispatchGetCompanyPeriodicExportSettings = dispatch(
   actionsMain.actionGetCompanyPeriodicExportSettings

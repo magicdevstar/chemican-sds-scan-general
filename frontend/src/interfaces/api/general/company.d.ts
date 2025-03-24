@@ -681,6 +681,11 @@ export interface SdsFiltersAndIncludes
     SdsAttributeIncludes {}
 
 // PeriodicExport
+export interface GetSendableCompanyUser {
+  user_id: string;
+  user_name: string;
+  disabled: boolean;
+}
 export interface GetCompanyPeriodicExportSetting {
   id: number;
   name: string;
@@ -718,7 +723,6 @@ export interface GetCompanyPeriodicExportSettingsResponse {
   exportSettings: GetCompanyPeriodicExportSetting[];
 }
 export interface CreateCompanyPeriodicExportSettingRequest {
-  user_id: string;  // TODO:サーバーで見るのでいらない。消す
   name: string;
   description: string | undefined;
   export_type: string;
@@ -729,7 +733,7 @@ export interface CreateCompanyPeriodicExportSettingRequest {
   export_frequency: string;
   export_date_pattern: string | undefined;
   export_day_of_week: string | undefined;
-  cc_user_ids: string | undefined;
+  cc_user_ids: string[] | undefined;
 }
 export interface UpdateCompanyPeriodicExportSettingRequest {
   name: string;
@@ -742,5 +746,5 @@ export interface UpdateCompanyPeriodicExportSettingRequest {
   export_frequency: string;
   export_date_pattern: string | undefined;
   export_day_of_week: string | undefined;
-  cc_user_ids: string | undefined;
+  cc_user_ids: string[] | undefined;
 }

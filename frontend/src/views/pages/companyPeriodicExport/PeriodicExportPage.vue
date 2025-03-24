@@ -7,6 +7,7 @@
       <PeriodicExportFormDialog
         :is-open="isOpenCreateDialog"
         :operations="exportOperations"
+        :sendable-users="sendableUsers"
         @create="createExportSetting"
         @onClose="closeCreateDialog"
       />
@@ -39,10 +40,10 @@ import { defineMessages } from '@/lib/i18n';
 import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
 import { readUserProfile } from '@/store/main/getters';
-import { usePermissionComposable } from '@/composables/usePermission';
 import {
   CreateCompanyPeriodicExportSettingRequest,
   GetCompanyPeriodicExportSetting,
+  GetSendableCompanyUser,
   UpdateCompanyPeriodicExportSettingRequest,
 } from '@/interfaces/api/general/company';
 import PeriodicExportFormDialog, {
@@ -56,6 +57,7 @@ import {
   dispatchCreateCompanyPeriodicExportSetting,
   dispatchDeleteCompanyPeriodicExportSetting,
   dispatchGetCompanyPeriodicExportSettings,
+  dispatchGetSendableCompanyUsers,
   dispatchUpdateCompanyPeriodicExportSetting,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
@@ -70,11 +72,9 @@ const m = defineMessages({
 
 const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 const isOpenCreateDialog = ref(false);
-const exportSettings = ref<GetCompanyPeriodicExportSetting[]>([]); // TODO: useに移動
+const exportSettings = ref<GetCompanyPeriodicExportSetting[]>([]);
+const sendableUsers = ref<GetSendableCompanyUser[]>([]);
 const role = readUserProfile(store).role.id;
-// const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
-// const isValidForm = ref<boolean>(false);
-const userProfile = readUserProfile(store);
 const companyId = readCompanyId(store);
 
 const showCreateDialog = () => {
@@ -92,22 +92,21 @@ const isLimitSettings = (
 };
 
 const createExportSetting = async (form: ExportSettingForm) => {
-  // TODO: form値のチェック
-  console.log(form);
-  // TODO: 設定値の判定（Excelならコードは渡さないとか）
   const body: CreateCompanyPeriodicExportSettingRequest = {
-    user_id: userProfile.uuid,
     name: form.name,
     description: form.description,
     export_type: form.exportType,
     export_file_format: form.exportFileFormat,
     export_format: form.exportFormat,
-    export_character_code: form.exportCharacterCode,
+    export_character_code:
+      form.exportFileFormat !== 'Excel' ? form.exportCharacterCode : undefined,
     export_time: form.exportTime,
     export_frequency: form.exportFrequency,
-    export_date_pattern: form.exportDatePattern,
-    export_day_of_week: form.exportDayOfWeek,
-    cc_user_ids: form.recipientCc?.join(','),
+    export_date_pattern:
+      form.exportFrequency === 'monthly' ? form.exportDatePattern : undefined,
+    export_day_of_week:
+      form.exportFrequency === 'weekly' ? form.exportDayOfWeek : undefined,
+    cc_user_ids: form.recipientCc,
   };
 
   const response: AxiosResponse =
@@ -124,26 +123,27 @@ const createExportSetting = async (form: ExportSettingForm) => {
   }
 };
 
-// TODO: useに移動
 const updateExportSetting = async (form: ExportSettingForm) => {
   if (!form.id) {
     console.error('不正な呼び出し');
     return;
   }
 
-  // TODO: 設定値の判定（Excelならコードは渡さないとか）
   const body: UpdateCompanyPeriodicExportSettingRequest = {
     name: form.name,
     description: form.description,
     export_type: form.exportType,
     export_file_format: form.exportFileFormat,
     export_format: form.exportFormat,
-    export_character_code: form.exportCharacterCode,
+    export_character_code:
+      form.exportFileFormat !== 'Excel' ? form.exportCharacterCode : undefined,
     export_time: form.exportTime,
     export_frequency: form.exportFrequency,
-    export_date_pattern: form.exportDatePattern,
-    export_day_of_week: form.exportDayOfWeek,
-    cc_user_ids: form.recipientCc?.join(','),
+    export_date_pattern:
+      form.exportFrequency === 'monthly' ? form.exportDatePattern : undefined,
+    export_day_of_week:
+      form.exportFrequency === 'weekly' ? form.exportDayOfWeek : undefined,
+    cc_user_ids: form.recipientCc,
   };
 
   const response: AxiosResponse =
@@ -160,7 +160,7 @@ const updateExportSetting = async (form: ExportSettingForm) => {
     await fetchCompanyPeriodicExportSettings(companyId);
   }
 };
-// TODO: useに移動
+
 const deleleExportSetting = async (
   exportSetting: GetCompanyPeriodicExportSetting | undefined
 ) => {
@@ -186,11 +186,22 @@ const fetchCompanyPeriodicExportSettings = async (companyId: string) => {
   }
 };
 
+const fetchSendableCompanyUsers = async (companyId: string) => {
+  const response: AxiosResponse<GetSendableCompanyUser[]> =
+    await dispatchGetSendableCompanyUsers(store, {
+      companyId,
+    });
+  if (response?.data) {
+    sendableUsers.value = response.data;
+  }
+};
+
 onMounted(async () => {
   // ダイアログ表示用の情報を取得
   await Promise.all([
     fetchCompanyPeriodicExportSettings(companyId),
     fetchCompanyExportOperations(companyId),
+    fetchSendableCompanyUsers(companyId),
   ]);
 });
 </script>

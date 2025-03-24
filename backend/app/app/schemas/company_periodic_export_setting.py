@@ -74,32 +74,31 @@ class GetCompanyPeriodicExportSettingResponse(BaseSchema):
 
 
 class CreateCompanyPeriodicExportSettingBody(BaseSchema):
-    user_id: str
     name: str
     description: Optional[str] = None
     export_type: str  # normal, custom
-    export_file_format: str  # excel, csv, create_simple
-    export_format: Optional[str] = None # sds, product, chemical, sumi/1
-    export_character_code: Optional[str] = None
+    export_file_format: str  # Excel, 標準CSV, 標準CREATE SIMPLE 製品DB CSV, etc...
+    export_format: Optional[str] = None  # SDS単位, SumibeCustomCsv1, etc...
+    export_character_code: Optional[str] = None # shift-jis, utf-8
     export_time: str
     export_frequency: str
     export_date_pattern: Optional[str] = None
     export_day_of_week: Optional[str] = None
-    cc_user_ids: Optional[str] = None
+    cc_user_ids: Optional[List[str]] = None
 
 
 class UpdateCompanyPeriodicExportSettingBody(BaseSchema):
     name: str
     description: Optional[str] = None
-    export_type: str  # normal, custom
-    export_file_format: str  # excel, csv, create_simple
-    export_format: Optional[str] = None # sds, product, chemical, sumi/1
+    export_type: str
+    export_file_format: str
+    export_format: Optional[str] = None
     export_character_code: Optional[str] = None
     export_time: str
     export_frequency: str
     export_date_pattern: Optional[str] = None
     export_day_of_week: Optional[str] = None
-    cc_user_ids: Optional[str] = None
+    cc_user_ids: Optional[List[str]] = None
 
 
 class GetCompanyPeriodicExportSettingDetailResponse(BaseSchema):

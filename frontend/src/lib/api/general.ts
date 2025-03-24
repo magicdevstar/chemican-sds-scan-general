@@ -41,6 +41,7 @@ import {
   GetCompanyPeriodicExportSettingDetail,
   CreateCompanyPeriodicExportSettingRequest,
   UpdateCompanyPeriodicExportSettingRequest,
+  GetSendableCompanyUser,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -525,6 +526,13 @@ export const generalApi = {
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ipAddress}`,
+      authHeaders(token)
+    );
+  },
+
+  async getSendableCompanyUsers(token: string, companyId: string) {
+    return axios.get<GetSendableCompanyUser[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/sendable-users`,
       authHeaders(token)
     );
   },

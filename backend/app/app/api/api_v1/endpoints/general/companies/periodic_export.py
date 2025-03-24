@@ -26,6 +26,7 @@ from app.models.company import Company
 from app.models.company_periodic_export_setting import CompanyPeriodicExportSetting
 from app.models.user import User
 from app.schemas.base import BaseSchema
+from app.schemas.company_periodic_export_log import CompanyPeriodicExportLogCreate
 from app.schemas.company_periodic_export_setting import (
     CompanyPeriodicExportSettingCreate,
     CompanyPeriodicExportSettingUpdate,
@@ -36,7 +37,6 @@ from app.schemas.company_periodic_export_setting import (
     UpdateNextExecuteAtCompanyPeriodicExportSetting,
 )
 from app.utils.translator import Translator
-from schemas.company_periodic_export_log import CompanyPeriodicExportLogCreate
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -46,6 +46,10 @@ class GetCompanyPeriodicExportSendableUserResponse(BaseSchema):
     user_id: str
     user_name: str
     disabled: bool
+
+
+EXPORT_TYPES = ["normal", "custom"]
+EXPORT_FREQUENCIES = ["daily", "weekly", "monthly"]
 
 
 @router.get(
@@ -117,6 +121,9 @@ def get_next_export_date_from_weekday(
         now (datetime): 現在時刻(JST)。設定する時刻の基準がJSTのため
         check_time (datetime): 現在時刻(JST)の時刻をエクスポート時刻に変更した値
         target_weekday (int): エクスポートする曜日(月曜始まりの日曜終わりで、0-6)
+
+    Return:
+        次回エクスポート日時
     """
     MIN_WEEKDAY = 0
     MAX_WEEKDAY = 6
@@ -174,6 +181,9 @@ def get_next_export_date(
         export_frequency (str): エクスポート頻度
         export_date_pattern (Optional[str]): エクスポート日。頻度が毎月の場合のみ利用
         export_day_of_week (Optional[str]): エクスポート曜日。頻度が毎週の場合のみ利用
+
+    Return:
+        次回エクスポート日時(JST時刻でタイムゾーン情報なし)
     """
     # export_timeのフォーマットチェック
     if not re.match(r"^\d{1,2}:\d{2}$", export_time):
@@ -257,7 +267,7 @@ def get_settings(
     current_user: User = Depends(deps.get_current_active_user),
     _admin_user: User = Depends(deps.is_user_admin),
 ):
-    """定期エクスポート設定の一覧情報を取得する
+    """定期エクスポート設定の一覧情報を返却する
 
     次回エクスポート日時が設定されていないデータは無効な設定として返却する
     """
@@ -321,21 +331,51 @@ def create_setting(
 
     設定の作成上限に達していた場合は、エラーを返却する
     """
-    # TODO パラメータのパースとチェック
     if company_id != current_user.company_id:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content="アクセス対象外のデータへのアクセス",
         )
 
+    if len(body.name) == 0:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="名前が設定されていません",
+        )
+    if len(body.name) > 20:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="名前の文字数が20文字を超えています",
+        )
+    if body.description is not None and len(body.description) > 100:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="説明の文字数が100文字を超えています",
+        )
+    if body.export_type not in EXPORT_TYPES:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="不正なエクスポート種別です",
+        )
+    if body.export_frequency not in EXPORT_FREQUENCIES:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            conten="不正な頻度です",
+        )
+    if body.cc_user_ids is not None and len(body.cc_user_ids) > 10:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            conten="CCに追加する受信者の数が10件を超えています",
+        )
+
     try:
         now = datetime.now()
         # 登録状態のチェック（有効な設定が10件を超えていたらエラーにする）
-        schedules = crud.company_periodic_export_setting.find_enabled_schedules(
+        settings = crud.company_periodic_export_setting.find_enabled_schedules(
             db=db,
             next_execute_at=now,
         )
-        if len(schedules) > 10:
+        if len(settings) > 10:
             return JSONResponse(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 content={"detail": "作成可能な定期エクスポート設定を超えています"},
@@ -344,7 +384,6 @@ def create_setting(
         export_character_code = (
             body.export_character_code if body.export_file_format != "Excel" else None
         )
-        # export_date_patternとexport_day_of_weekは同一カラムでも良いかも
         export_date_pattern = (
             body.export_date_pattern if body.export_frequency == "monthly" else None
         )
@@ -371,7 +410,11 @@ def create_setting(
             export_frequency=body.export_frequency,
             export_date_pattern=export_date_pattern,
             export_day_of_week=export_day_of_week,
-            cc_user_ids=body.cc_user_ids,
+            cc_user_ids=(
+                " ".join(body.cc_user_ids)
+                if body.cc_user_ids is not None and len(body.cc_user_ids) > 0
+                else None
+            ),
             next_execute_at=next_export_date,
         )
         crud.company_periodic_export_setting.create(db, obj_in=setting_in)
@@ -415,6 +458,13 @@ def get_setting_detail(
             id=setting_id,
             company_id=company_id,
         )
+        cc_user_ids = []
+        if setting.cc_user_ids is not None and len(setting.cc_user_ids) > 0:
+            cc_user_ids = [
+                user_id.strip()
+                for user_id in setting.cc_user_ids.split(",")
+                if not user_id.strip() == ""
+            ]
         response = GetCompanyPeriodicExportSettingDetailResponse(
             id=setting.id,
             name=setting.name,
@@ -432,11 +482,7 @@ def get_setting_detail(
                 setting.user.middle_name,
                 setting.user.first_name,
             ),
-            cc_user_ids=[
-                user_id.strip()
-                for user_id in setting.cc_user_ids.split(",")
-                if not user_id.strip() == ""
-            ],
+            cc_user_ids=cc_user_ids,
         )
         return response
     except Exception as e:
@@ -465,6 +511,37 @@ def update_setting(
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content="アクセス対象外のデータへのアクセス",
+        )
+
+    if len(body.name) == 0:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="名前が設定されていません",
+        )
+    if len(body.name) > 20:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="名前の文字数が20文字を超えています",
+        )
+    if body.description is not None and len(body.description) > 100:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="説明の文字数が100文字を超えています",
+        )
+    if body.export_type not in EXPORT_TYPES:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="不正なエクスポート種別です",
+        )
+    if body.export_frequency not in EXPORT_FREQUENCIES:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            conten="不正な頻度です",
+        )
+    if body.cc_user_ids is not None and len(body.cc_user_ids) > 10:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            conten="CCに追加する受信者の数が10件を超えています",
         )
 
     try:
@@ -501,7 +578,11 @@ def update_setting(
             export_frequency=body.export_frequency,
             export_date_pattern=export_date_pattern,
             export_day_of_week=export_day_of_week,
-            cc_user_ids=body.cc_user_ids,
+            cc_user_ids=(
+                " ".join(body.cc_user_ids)
+                if body.cc_user_ids is not None and len(body.cc_user_ids) > 0
+                else None
+            ),
             next_execute_at=next_export_date,
         )
         crud.company_periodic_export_setting.update(
@@ -635,25 +716,33 @@ def periodic_export(
         return
 
     # CCユーザーに権限がなければ無効にする
-    cc_user_ids = setting.cc_user_ids.split(",")
-    cc_users = crud.company.get_company_users_by_user_ids(
-        db=db, company_id=company_id, user_ids=cc_user_ids
-    )
-    if len(cc_user_ids) != len(cc_users):
-        crud.company_periodic_export_setting.disable(
-            db=db, id=setting.id, company_id=company_id
+    cc_user_ids = []
+    if setting.cc_user_ids is not None and len(setting.cc_user_ids) > 0:
+        cc_user_ids = [
+            user_id.strip()
+            for user_id in setting.cc_user_ids.split(",")
+            if not user_id.strip() == ""
+        ]
+    cc_users = []
+    if len(cc_user_ids) > 0:
+        cc_users = crud.company.get_company_users_by_user_ids(
+            db=db, company_id=company_id, user_ids=cc_user_ids
         )
-        return
-    is_invalid_cc_user = False
-    for cc_user in cc_users:
-        if cc_user.role_id < RoleId.USER_DOWNLOADABLE_VIEWER:
-            is_invalid_cc_user = True
-            break
-    if is_invalid_cc_user:
-        crud.company_periodic_export_setting.disable(
-            db=db, id=setting.id, company_id=company_id
-        )
-        return
+        if len(cc_user_ids) != len(cc_users):
+            crud.company_periodic_export_setting.disable(
+                db=db, id=setting.id, company_id=company_id
+            )
+            return
+        is_invalid_cc_user = False
+        for cc_user in cc_users:
+            if cc_user.role_id < RoleId.USER_DOWNLOADABLE_VIEWER:
+                is_invalid_cc_user = True
+                break
+        if is_invalid_cc_user:
+            crud.company_periodic_export_setting.disable(
+                db=db, id=setting.id, company_id=company_id
+            )
+            return
 
     # エクスポート処理の呼び出し
     status_id_list = [StatusId.SECOND_CHECK_DONE]
