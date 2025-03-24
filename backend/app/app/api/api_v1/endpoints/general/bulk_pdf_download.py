@@ -53,7 +53,7 @@ def send_email_with_pdf_download_link(
             subject=Translator.t('messages.pdf_download_subject'),
             mime_type="html",
             files=[],
-            content=Translator.t('messages.send_pdf_download_email').format(user_first_name, user_last_name, download_link)
+            content=Translator.t('messages.send_pdf_download_email').format(user_first_name, download_link)
             )
     except Exception as e:
         cloud_logger.log_exception(e)

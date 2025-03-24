@@ -58,7 +58,7 @@ locale = {
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'send_pdf_download_email':"""
       [Chemican] SDS data download completed,
-      Mx.{} {}<br>
+      Mx.{}<br>
       <br>
       Thank you for your help. This is Chemican. <br>
       SDS data download completed. <br>
