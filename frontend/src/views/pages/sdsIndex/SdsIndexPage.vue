@@ -1164,17 +1164,15 @@ export default defineComponent({
     }
 
     function fixStr(str: string): string {
-      return (
-        str
-          .replace(/[\u003F\uFFFD]{2,}/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
-          .replace(/[\u003F\uFFFD]/g, '\u3231') // Default: ? or � → ㈱
-          .replace(/[\u2212\uFF0D]/g, '\u002D') // − or － → -
-          .replace(/[\uFF1B\u003B]/g, '\uFF1B') // ; (U+003B) → ； (U+FF1B, full-width)
-          .replace(/\s+/g, ' ') // Collapse multiple spaces
-          .replace(/ _/g, '_') // Remove space before underscore
-          .normalize('NFC') // Unicode normalization
-          .trim()
-      );
+      return str
+        .replace(/[\u003F\uFFFD]{2,}/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
+        .replace(/[\u003F\uFFFD]/g, '\u3231') // Default: ? or � → ㈱
+        .replace(/[\u2212\uFF0D]/g, '\u002D') // − or － → -
+        .replace(/[\uFF1B\u003B]/g, '\uFF1B') // ; (U+003B) → ； (U+FF1B, full-width)
+        .replace(/\s+/g, ' ') // Collapse multiple spaces
+        .replace(/ _/g, '_') // Remove space before underscore
+        .normalize('NFC') // Unicode normalization
+        .trim();
     }
 
     const csvFileValidate = async (csvDatas: csvItem[]) => {
