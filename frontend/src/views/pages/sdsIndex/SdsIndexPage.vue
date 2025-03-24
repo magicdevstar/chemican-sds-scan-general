@@ -1164,17 +1164,15 @@ export default defineComponent({
     }
 
     function fixStr(str: string) {
-      return (
-        str
-          .replace(/\uFFFD\uFF42\u0052/g, '\u2116\uFF13')
-          .replace(/\uFFFD\u57A3/g, '\u3231_')
-          .replace(/\uFFFD/g, '\u2116')
-          .replace(/\u2212/g, '\u002D') 
-          .replace(/\s+/g, ' ')
-          .replace(/ _/g, '_')
-          .normalize('NFC')
-          .trim()
-      );
+      return str
+        .replace(/\uFFFD\uFF42\u0052/g, '\u2116\uFF13')
+        .replace(/\uFFFD\u57A3/g, '\u3231_')
+        .replace(/\uFFFD/g, '\u2116')
+        .replace(/\u2212/g, '\u002D')
+        .replace(/\s+/g, ' ')
+        .replace(/ _/g, '_')
+        .normalize('NFC')
+        .trim();
     }
 
     const csvFileValidate = async (csvDatas: csvItem[]) => {
