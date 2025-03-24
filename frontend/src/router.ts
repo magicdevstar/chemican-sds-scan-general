@@ -2,21 +2,33 @@ import Vue from 'vue';
 import Router, { NavigationGuardNext, Route } from 'vue-router';
 
 import { usePermissionComposable } from '@/composables/usePermission';
-import clerk from './lib/clerk';
+import store from './store';
+import { readInitialized, readUserProfile } from './store/main/getters';
 
 Vue.use(Router);
 
-const isLogin = async (): Promise<boolean> => {
-  return clerk.isSignedIn;
-};
+const waitUntilInitialized = () =>
+  new Promise((resolve) => {
+    if (readInitialized(store)) {
+      resolve(true);
+    } else {
+      store.watch(
+        (state) => state.main.initialized,
+        (initialized) => {
+          if (initialized) {
+            resolve(true);
+          }
+        }
+      );
+    }
+  });
 
 const ensureLoggedIn = async (
   _: Route,
   to: Route,
   next: NavigationGuardNext
 ) => {
-  const isLoggedIn = await isLogin();
-  if (isLoggedIn) {
+  if (readUserProfile(store) !== null) {
     next();
   } else {
     next({ name: 'login', query: { redirect: to.fullPath } });
@@ -28,8 +40,7 @@ const ensureLoggedOut = async (
   __: Route,
   next: NavigationGuardNext
 ) => {
-  const isLoggedIn = await isLogin();
-  if (isLoggedIn) {
+  if (readUserProfile(store) !== null) {
     next({ name: 'sdsUpload' });
   } else {
     next();
@@ -405,9 +416,9 @@ const router = new Router({
   },
 });
 
-// Make sure that clerk is loaded before executing any routing.
-router.beforeEach(async (to, from, next) => {
-  await Vue.prototype.$isClerkReady;
+// Make sure that the app is initialized before executing any routing.
+router.beforeEach(async (to, _, next) => {
+  await waitUntilInitialized();
   next();
 });
 

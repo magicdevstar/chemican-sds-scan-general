@@ -6,22 +6,16 @@ import { State } from '../state';
 import { AppNotification, MainState } from './state';
 
 export const mutations = {
-  setToken(state: MainState, payload: string) {
-    state.token = payload;
-  },
-  setLoggedIn(state: MainState, payload: boolean) {
-    state.isLoggedIn = payload;
-  },
   setInitialized(state: MainState, payload: boolean) {
     state.initialized = payload;
   },
-  setCompany(state: MainState, payload: Company) {
+  setCompany(state: MainState, payload: Company | null) {
     state.company = payload;
   },
-  setDepartments(state: MainState, payload: DepartmentsState) {
+  setDepartments(state: MainState, payload: DepartmentsState | null) {
     state.departments = payload;
   },
-  setCurrentUserProfile(state: MainState, payload: User) {
+  setCurrentUserProfile(state: MainState, payload: User | null) {
     state.userProfile = payload;
   },
   setDashboardMiniDrawer(state: MainState, payload: boolean) {
@@ -59,9 +53,7 @@ export const commitSetDashboardMiniDrawer = commit(
 export const commitSetDashboardShowDrawer = commit(
   mutations.setDashboardShowDrawer
 );
-export const commitSetLoggedIn = commit(mutations.setLoggedIn);
 export const commitSetInitialized = commit(mutations.setInitialized);
-export const commitSetToken = commit(mutations.setToken);
 export const commitSetCompany = commit(mutations.setCompany);
 export const commitSetDepartments = commit(mutations.setDepartments);
 export const commitSetCurrentUser = commit(mutations.setCurrentUserProfile);

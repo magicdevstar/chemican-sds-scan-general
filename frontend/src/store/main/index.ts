@@ -8,8 +8,8 @@ import { getDefaultLocale } from '@/lib/locales';
 
 const defaultState: MainState = {
   initialized: false,
-  company: { ...initialCompanyState },
-  departments: [],
+  company: null,
+  departments: null,
   userProfile: null,
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,

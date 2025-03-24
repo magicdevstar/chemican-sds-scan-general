@@ -41,6 +41,7 @@ const showLoading = ref(false);
 
 onMounted(async function () {
   dispatchInit(store);
+  // Delaying the rendering of the loading spinner to avoid flickering.
   setTimeout(() => {
     showLoading.value = true;
   }, 500);

@@ -11,11 +11,26 @@ export interface AppNotification {
 
 export interface MainState {
   userProfile: User | null;
-  company: Company;
-  departments: DepartmentsState;
+  company: Company | null;
+  departments: DepartmentsState | null;
   dashboardMiniDrawer: boolean;
   dashboardShowDrawer: boolean;
   notifications: AppNotification[];
   nonLoggedInUserLocale: string;
-  initialized: boolean;
+  initialized: boolean; // Do not persist this key.
 }
+
+type MainStateKeys = keyof MainState;
+
+// These keys are used to determine which keys get persisted in local storage.
+// It is important to keep this list in sync with the keys in MainState to
+// avoid persisting outdated keys, which might also pose a security risk.
+export const mainStateKeys: MainStateKeys[] = [
+  'userProfile',
+  'company',
+  'departments',
+  'dashboardMiniDrawer',
+  'dashboardShowDrawer',
+  'notifications',
+  'nonLoggedInUserLocale',
+];

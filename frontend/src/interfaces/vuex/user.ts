@@ -8,7 +8,7 @@ export interface User {
   middle_name: string;
   email: string;
   phone: string;
-  departments: Department[];
+  departments: Department[] | null;
   position: string;
   company_id: string;
   is_active: boolean;

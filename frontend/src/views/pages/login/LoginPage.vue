@@ -3,10 +3,16 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
-          <v-alert v-if="messageKey" :type="messageType" dismissible>
+          <v-alert
+            v-if="!messageKey && !messageType && comingFromLogout"
+            type="success"
+          >
+            {{ $t(m.logoutSuccessful) }}
+          </v-alert>
+          <v-alert v-if="messageKey" :type="messageType">
             {{ $t(messageKey) }}
           </v-alert>
-          <v-alert v-if="messageText" :type="messageType" dismissible>
+          <v-alert v-if="messageText" :type="messageType">
             {{ messageText }}
           </v-alert>
           <BaseFormCard :header="$t(sharedMessages.login)">
@@ -62,6 +68,7 @@ import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import LoginForm from '@/views/pages/login/LoginForm.vue';
+import router from '@/router';
 
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -70,6 +77,7 @@ const m = defineMessages({
   forgotPassword: 'パスワードを忘れた方はこちら',
   noAccount: 'アカウントをお持ちでない方は',
   signUpFree: '新規登録(無料)',
+  logoutSuccessful: 'ログアウトしました',
 });
 defineProps<{ messageText: string; messageKey: string; messageType: string }>();
 
@@ -81,6 +89,11 @@ const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 
 const signupUrl = computed(() => {
   return `${chemicanUrl}/signup`;
+});
+
+const comingFromLogout = computed(() => {
+  const query = router.history.current.query;
+  return query && query.logout === 'true';
 });
 
 const submit = async (): Promise<void> => {

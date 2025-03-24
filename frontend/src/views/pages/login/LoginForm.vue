@@ -8,6 +8,7 @@
       data-cy="email-input"
       outlined
       dense
+      autofocus
       @input="updateEmail"
     />
     <p class="mb-0">{{ $t(sharedMessages.password) }}</p>

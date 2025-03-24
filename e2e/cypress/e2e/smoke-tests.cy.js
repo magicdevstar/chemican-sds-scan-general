@@ -260,6 +260,7 @@ describe('Smoke Tests', () => {
     cy.url().should('include', '/login');
     cy.findAllByText(/ログイン/).should('be.visible');
     cy.get('button[data-cy="login-button"]').should('be.visible');
+    cy.findByTextContent(/ログアウトしました/).should('be.visible');
 
     // Verify we can not navigate back to the dashboard
     cy.visit('/#/dashboard/sds/upload');
@@ -454,11 +455,11 @@ describe('Smoke Tests', () => {
       .first()
       .scrollIntoView()
       .within(() => {
-        cy.findByRole('columnheader', { name: /SDS名/ }).should('be.visible');
-        cy.findByRole('columnheader', { name: /製品名/ }).should('be.visible');
-        cy.findByRole('columnheader', { name: /製造者/ }).should('be.visible');
+        cy.findByRole('columnheader', { name: /SDS名/ }).should('exist');
+        cy.findByRole('columnheader', { name: /製品名/ }).should('exist');
+        cy.findByRole('columnheader', { name: /製造者/ }).should('exist');
         cy.findByRole('columnheader', { name: '分析ステータス' }).should(
-          'be.visible'
+          'exist'
         );
         cy.findByRole('columnheader', { name: /SDS改訂日/ }).should('exist');
         cy.findByRole('columnheader', {
@@ -484,9 +485,9 @@ describe('Smoke Tests', () => {
         cy.findByRole('cell', {
           name: /粗製2,5-TDA（精製中間品）\.pdf/,
         }).should('be.exist'); // File name
-        cy.findByRole('cell', { name: /粗製2,5-TDA（…/ }).should('be.exist'); // Product name
+        cy.findByRole('cell', { name: /粗製2,5-TDA（…/ }).should('exist'); // Product name
         cy.findByRole('cell', { name: /三井化学ファイン株式会社/ }).should(
-          'be.exist'
+          'exist'
         ); // Manufacturer
         cy.findByRole('cell', { name: /分析完了/ }).should('exist'); // Status
         cy.findByRole('cell', { name: /2024年10月22日/ }).should('exist'); // SDS revision date

@@ -82,8 +82,6 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
-  commitSetLoggedIn,
-  commitSetToken,
   commitSetUserLocale,
   commitSetCurrentUser,
   commitSetDepartments,
@@ -94,6 +92,7 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { Locale } from '@/interfaces/api/general/language';
 import clerk, { isClerkReady } from '@/lib/clerk';
+import { readCompany, readDepartments, readUserProfile } from './getters';
 
 const m = defineMessages({
   documentSent:
@@ -160,10 +159,47 @@ export const actionsMain = {
   async actionInit(context: MainContext) {
     await isClerkReady;
     if (clerk.session && clerk.session.status === 'active') {
-      await dispatchGetCurrentUser(context);
-      await dispatchGetCompany(context, {
-        companyId: context.state.userProfile?.company_id ?? '',
-      });
+      let user = readUserProfile(context);
+
+      // Fetch the user if it wasn't in the persisted state.
+      if (!user) {
+        await dispatchGetCurrentUser(context);
+        user = readUserProfile(context);
+      }
+
+      // Fetch the company and departments if they weren't in the persisted state.
+      const company = readCompany(context);
+      const departments = readDepartments(context);
+      const toFetch: Array<Promise<void>> = [];
+      if (user) {
+        if (!company || company.uuid !== user.company_id) {
+          toFetch.push(
+            dispatchGetCompany(context, { companyId: user.company_id })
+          );
+        }
+        if (!departments) {
+          toFetch.push(
+            dispatchGetCompanyDepartments(context, {
+              companyId: user.company_id,
+            })
+          );
+        }
+      }
+      await Promise.all(toFetch);
+    } else {
+      // When logged out, check if there is persisted user data and remove it, just in case.
+      const user = readUserProfile(context);
+      const company = readCompany(context);
+      const departments = readDepartments(context);
+      if (user) {
+        commitSetCurrentUser(context, null);
+      }
+      if (company) {
+        commitSetCompany(context, null);
+      }
+      if (departments) {
+        commitSetDepartments(context, null);
+      }
     }
     commitSetInitialized(context, true);
   },
@@ -252,17 +288,8 @@ export const actionsMain = {
             throw new Error('Clerk session not found');
           }
 
-          // The user has signed in successfully.
-          commitSetLoggedIn(context, true);
-          await dispatchGetCurrentUser(context);
-          await dispatchGetCompany(context, {
-            companyId: context.state.userProfile?.company_id ?? '',
-          });
-          await dispatchRouteLoggedIn(context);
-          commitAddNotification(context, {
-            messageKey: m.loginSuccess,
-            color: 'success',
-          });
+          // Refresh the page to reinitialize cleanly.
+          window.location.reload();
         } else {
           await dispatchRemoveLogIn(context);
           const messageText = 'temp';
@@ -281,6 +308,18 @@ export const actionsMain = {
           messageType: 'error',
         });
       }
+    }
+  },
+  async actionClerkLogOut() {
+    if (clerk.session && clerk.session.status === 'active') {
+      await clerk.signOut();
+
+      // Clear persisted state, but keep the local state until the page is refreshed.
+      localStorage.removeItem('vuex');
+
+      // Refresh the page to reinitialize cleanly.
+      window.location.href = '/#/login?logout=true';
+      window.location.reload();
     }
   },
   async actionLogIn(
@@ -313,8 +352,8 @@ export const actionsMain = {
       const token = response.data.access_token;
       if (token) {
         saveLocalToken(token);
-        commitSetToken(context, token);
-        commitSetLoggedIn(context, true);
+        // commitSetToken(context, token);
+        // commitSetLoggedIn(context, true);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
@@ -348,8 +387,8 @@ export const actionsMain = {
       );
       if (response.data) {
         saveLocalToken(response.data.access_token);
-        commitSetToken(context, response.data.access_token);
-        commitSetLoggedIn(context, true);
+        // commitSetToken(context, response.data.access_token);
+        // commitSetLoggedIn(context, true);
         await dispatchGetCurrentUser(context);
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
@@ -376,7 +415,9 @@ export const actionsMain = {
       const response = await generalApi.getCompany(payload.companyId);
       if (response.data) {
         commitSetCompany(context, {
-          uploaded_file_number: context.state.company.uploaded_file_number,
+          uploaded_file_number: context.state.company
+            ? context.state.company.uploaded_file_number
+            : 0,
           name: response.data.name,
           uuid: response.data.uuid,
           phone: response.data.phone,
@@ -1807,7 +1848,6 @@ export const dispatchPostInquiry = dispatch(actionsMain.actionPostInquiry);
 export const dispatchPostInquiryEn = dispatch(actionsMain.actionPostInquiryEn);
 export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
-export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
 export const dispatchGetCompanyDepartments = dispatch(
   actionsMain.actionGetCompanyDepartments
@@ -1831,7 +1871,7 @@ export const dispatchGetCurrentUser = dispatch(
 );
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
 export const dispatchLogIn = dispatch(actionsMain.actionClerkLogIn);
-export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
+export const dispatchLogOut = dispatch(actionsMain.actionClerkLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
   actionsMain.actionRegenerateActivationMail
 );

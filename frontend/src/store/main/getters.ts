@@ -11,10 +11,10 @@ export const getters = {
   isLoggedin: (state: MainState) => Boolean(state.userProfile),
   company: (state: MainState) => state.company,
   companyId: (state: MainState) => {
-    const companyId = state.company.uuid;
-    if (!companyId) {
-      throw new Error('Company ID is not set');
+    if (!state.company) {
+      return null;
     }
+    const companyId = state.company.uuid;
     return companyId;
   },
   isCompanySubscription: (state: MainState): boolean => {
