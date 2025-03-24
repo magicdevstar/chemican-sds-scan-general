@@ -1,7 +1,7 @@
 <template>
   <v-form v-model="isValidForm" @blur="updateIsValidForm">
     <p class="mb-4">
-      {{ $t(m.enterOtpMessage, { phoneNumber: hiddenPhoneNumber }) }}<br />
+      {{ $t(m.enterOtpMessage, { phoneNumber }) }}<br />
       ({{ $t(m.otpValidity) }})
     </p>
     <p class="mb-0">{{ $t(m.otpLabel) }}</p>
@@ -55,14 +55,6 @@ const emits = defineEmits<{
 
 const isValidForm = ref<boolean>(false);
 const otpInput = ref<HTMLInputElement | null>(null);
-
-// Generate a partially hidden phone number for display
-const hiddenPhoneNumber = computed(() => {
-  const phoneNumber = props.phoneNumber;
-  const hidden = phoneNumber.slice(0, 3);
-  const visible = phoneNumber.slice(3);
-  return `${hidden}****${visible.slice(-4)}`;
-});
 
 const updateIsValidForm = (e: boolean) => {
   emits('update:isValidForm', e);

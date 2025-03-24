@@ -150,6 +150,7 @@ const router = new Router({
         {
           path: '/login/verify/:mode(totp|sms)',
           name: 'loginVerify',
+          beforeEnter: ensureLoggedOut,
           component: () =>
             import(
               /* webpackChunkName: "two-factor-verify" */ './views/main/general/LoginVerifyPageComponent.vue'
@@ -157,7 +158,6 @@ const router = new Router({
           props: (route) => ({
             mode: route.params.mode,
             tfaPhoneNumber: route.params.tfaPhoneNumber,
-            tfaToken: route.params.tfaToken,
           }),
         },
         {

@@ -77,7 +77,6 @@
               </div>
             </template>
           </BaseFormCard>
-          <div id="recaptcha-container"><div id="recaptcha-element"></div></div>
         </v-flex>
       </v-layout>
     </v-container>
@@ -86,8 +85,10 @@
 
 <script setup lang="ts">
 import { store } from '@/store/index';
-import { ref, onMounted, defineProps, onBeforeUnmount } from 'vue';
+import Vue, { ref, onMounted, defineProps, onBeforeUnmount } from 'vue';
 import { auth } from '@/lib/firebase';
+import clerk from '@/lib/clerk';
+import { SignInResource } from '@/lib/clerk';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -95,7 +96,7 @@ import {
   dispatchVerify2Fa,
   dispatchRouteLogOut,
 } from '@/store/main/actionsMain';
-import { RecaptchaVerifier, signInWithPhoneNumber } from '@firebase/auth';
+import { signInWithPhoneNumber } from '@firebase/auth';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
@@ -122,91 +123,45 @@ const m = defineMessages({
 });
 
 const props = defineProps<{
-  tfaPhoneNumber: string;
+  tfaPhoneNumber?: string;
   tfaToken: string;
 }>();
-
-// Redirect to login if essential props are missing
-if (!props.tfaPhoneNumber || !props.tfaToken) {
-  dispatchRouteLogOut(store);
-}
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const verificationPending = ref(false);
 const totp = ref('');
-const codeSent = ref(false);
 const errorAlert = ref('');
 const waitForCooldown = ref(false);
 const resendingCode = ref(false);
 const codeResent = ref(false);
 const cooldownInterval = ref<number | null>(null);
 const cooldownTimeLeft = ref(RESEND_DELAY / 1000);
+const signInAttempt = ref<SignInResource>(null);
 
 let resendCooldown = false;
 const RESEND_DELAY = 30000;
 
-const setupRecaptcha = () => {
-  window.recaptchaVerifier?.clear();
-  document.getElementById('recaptcha-container').innerHTML =
-    '<div id="recaptcha-element"></div>';
-  window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-element', {
-    size: 'invisible',
-  });
-};
-
-const verifyTotp = () => {
+const verifyTotp = async () => {
   isLoading.value = true;
   codeResent.value = false;
-  window.confirmationResult
-    .confirm(totp.value)
-    .then((result) => {
-      const idToken = result._tokenResponse.idToken;
-      const tfaToken = props.tfaToken;
-      dispatchVerify2Fa(store, { idToken, tfaToken });
-    })
-    .catch((error) => {
-      if (error.code === 'auth/invalid-verification-code') {
-        errorAlert.value = $t(m.invalidCode);
-      } else if (error.code === 'auth/code-expired') {
-        errorAlert.value = $t(m.expiredCode);
-      } else {
-        errorAlert.value = $t(sharedMessages.genericError);
-      }
-    })
-    .finally(() => {
-      isLoading.value = false;
-    });
+  const signIn = await clerk.client.signIn.attemptSecondFactor({
+    strategy: 'phone_code',
+    code: totp.value,
+  });
+  signIn.value = signIn;
+  if (signIn.status === 'complete') {
+    await clerk.setActive({ session: signIn.createdSessionId });
+    location.reload;
+  } else {
+    console.error(signInAttempt);
+    // TODO: distinguish errors and show appropriate messages
+    errorAlert.value = $t(m.invalidCode);
+    isLoading.value = false;
+  }
 };
 
-const startPhoneVerification = (phoneNumber: string) => {
-  errorAlert.value = '';
-  verificationPending.value = true;
-  setupRecaptcha();
-  const appVerifier = window.recaptchaVerifier;
-
-  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
-    .then((confirmationResult) => {
-      window.confirmationResult = confirmationResult;
-      codeSent.value = true;
-      verificationPending.value = false;
-    })
-    .catch((error) => {
-      if (error.code === 'auth/invalid-phone-number') {
-        errorAlert.value = $t(m.invalidPhoneNumber);
-      } else if (error.code === 'auth/too-many-requests') {
-        errorAlert.value = $t(m.tooManyRequests);
-      } else {
-        errorAlert.value = $t(sharedMessages.genericError);
-      }
-      dispatchRouteLogOut(store, {
-        messageText: errorAlert.value,
-        messageType: 'error',
-      });
-    });
-};
-
-const resendCode = () => {
+const resendCode = async () => {
   if (resendCooldown) {
     alert($t(m.resendCooldown));
     return;
@@ -216,25 +171,25 @@ const resendCode = () => {
   resendingCode.value = true;
   codeResent.value = false;
 
-  setupRecaptcha();
-  const appVerifier = window.recaptchaVerifier;
+  const signIn = signInAttempt.value;
+  if (!signIn) {
+    return;
+  }
 
-  signInWithPhoneNumber(auth, props.tfaPhoneNumber, appVerifier)
-    .then((confirmationResult) => {
-      window.confirmationResult = confirmationResult;
-      codeResent.value = true;
-      startResendCooldown();
-    })
-    .catch((error) => {
-      if (error.code === 'auth/invalid-verification-code') {
-        errorAlert.value = $t(m.invalidCode);
-      } else {
-        errorAlert.value = $t(sharedMessages.genericError);
-      }
-    })
-    .finally(() => {
-      resendingCode.value = false;
+  startResendCooldown();
+
+  try {
+    // Resend the SMS by starting the second factor process again
+    await signIn.prepareSecondFactor({
+      strategy: 'phone_code',
+      phoneNumberId: signIn.supportedSecondFactors?.[0]?.phoneNumberId,
     });
+  } catch (error) {
+    // TODO: distinguish errors and show appropriate messages
+    errorAlert.value = $t(m.invalidCode);
+  }
+  resendingCode.value = false;
+  codeResent.value = true;
 };
 
 const startResendCooldown = () => {
@@ -250,18 +205,4 @@ const startResendCooldown = () => {
     }
   }, 1000);
 };
-
-onMounted(() => {
-  startPhoneVerification(props.tfaPhoneNumber);
-});
-
-onBeforeUnmount(() => {
-  if (window.recaptchaVerifier) {
-    window.recaptchaVerifier.clear();
-    window.recaptchaVerifier = null;
-    if (document.getElementById('recaptcha-container')) {
-      document.getElementById('recaptcha-container').innerHTML = '';
-    }
-  }
-});
 </script>

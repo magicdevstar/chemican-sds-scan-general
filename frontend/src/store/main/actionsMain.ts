@@ -290,6 +290,24 @@ export const actionsMain = {
 
           // Refresh the page to reinitialize cleanly.
           window.location.reload();
+        } else if (signIn.status === 'needs_second_factor') {
+          console.log(signIn);
+          // Redirect to 2FA verification page.
+          const safePhoneNumber = signIn.supportedSecondFactors?.find(
+            (f) => f.strategy === 'phone_code'
+          )?.safeIdentifier;
+
+          // Prepare the second factor
+          await signIn.prepareSecondFactor({
+            strategy: 'phone_code',
+            phoneNumberId: signIn.supportedSecondFactors?.[0]?.phoneNumberId,
+          });
+          console.log(signIn.supportedSecondFactors[0]);
+          await dispatchRoute2FaVerify(context, {
+            mode: 'sms',
+            tfaPhoneNumber: safePhoneNumber,
+          });
+          return;
         } else {
           await dispatchRemoveLogIn(context);
           const messageText = 'temp';
@@ -645,53 +663,8 @@ export const actionsMain = {
       throw axiosError;
     }
   },
-  async actionCheckLoggedIn(context: MainContext) {
-    if (!context.state.isLoggedIn) {
-      let token = context.state.token;
-      if (!token) {
-        const localToken = getLocalToken();
-        if (localToken) {
-          commitSetToken(context, localToken);
-          token = localToken;
-        }
-      }
-      if (token) {
-        try {
-          const response = await generalApi.getMe();
-          commitSetLoggedIn(context, true);
-          commitSetCurrentUser(context, {
-            uuid: response.data.uuid,
-            first_name: response.data.first_name,
-            last_name: response.data.last_name,
-            middle_name: response.data.middle_name,
-            email: response.data.email,
-            phone: response.data.phone,
-            departments: response.data.departments,
-            position: response.data.position,
-            company_id: response.data.company_id,
-            is_active: response.data.is_active,
-            is_subscribe: response.data.is_subscribe,
-            role_id: response.data.role_id,
-            role: response.data.role,
-            created_at: response.data.created_at,
-            tfa_phone_number: response.data.tfa_phone_number,
-            locale: response.data.locale,
-          });
-          await dispatchGetCompany(context, {
-            companyId: context.state.userProfile?.company_id ?? '',
-          });
-        } catch (error) {
-          await dispatchRemoveLogIn(context);
-        }
-      } else {
-        await dispatchRemoveLogIn(context);
-      }
-    }
-  },
   async actionRemoveLogIn(context: MainContext) {
     removeLocalToken();
-    commitSetToken(context, '');
-    commitSetLoggedIn(context, false);
     commitSetCurrentUser(context, { ...NewUser });
     commitSetCompany(context, { ...initialCompanyState });
     commitSetDepartments(context, []);
@@ -869,10 +842,7 @@ export const actionsMain = {
       }
     }
   },
-  actionRoute2FaVerify(
-    _: MainContext,
-    payload: { tfaToken: string; tfaPhoneNumber: string; mode: string }
-  ) {
+  actionRoute2FaVerify(_: MainContext, payload: { mode: string }) {
     router.push({ name: 'loginVerify', params: payload });
   },
   async removeNotification(
