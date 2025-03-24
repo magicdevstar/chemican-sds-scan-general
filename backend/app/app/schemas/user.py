@@ -27,7 +27,7 @@ class UserBase(BaseSchema):
     phone: Optional[str] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
-    locale: Optional[str] = None
+    locale: str = Field(default="ja-JP")
 
     @field_validator("locale")
     def validate_language_code(cls, value):
@@ -57,8 +57,6 @@ def is_valid_email(email):
 
 
 def is_valid_language_code(value):
-    if value is None:
-        return value
     allowed_values = AVAILABLE_LOCALES
     if value not in allowed_values:
         raise ValueError(f"Invalid locale. Allowed values: {allowed_values}")
@@ -88,7 +86,7 @@ class UserRequest(BaseSchema):
     phone: Optional[SanitizedStr] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
-    locale: Optional[str] = None
+    locale: str = Field(default="ja-JP")
 
     @field_validator("phone")
     def validate_and_transform_phone(cls, input_value):
