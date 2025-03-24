@@ -12,7 +12,7 @@ from fastapi import (
     status,
 )
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -23,6 +23,7 @@ from app.api.api_v1.endpoints.general.companies.sdses_export import export_sds
 from app.plugin.cloud_logger import CloudLogger
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.models.company import Company
+from app.models.company_periodic_export_setting import CompanyPeriodicExportSetting
 from app.models.user import User
 from app.schemas.base import BaseSchema
 from app.schemas.company_periodic_export_setting import (
@@ -32,8 +33,10 @@ from app.schemas.company_periodic_export_setting import (
     GetCompanyPeriodicExportSettingDetailResponse,
     GetCompanyPeriodicExportSettingResponse,
     UpdateCompanyPeriodicExportSettingBody,
+    UpdateNextExecuteAtCompanyPeriodicExportSetting,
 )
 from app.utils.translator import Translator
+from schemas.company_periodic_export_log import CompanyPeriodicExportLogCreate
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -79,16 +82,10 @@ def get_sendable_users(
         response = [
             GetCompanyPeriodicExportSendableUserResponse(
                 user_id=user.uuid,
-                user_name=" ".join(
-                    [
-                        name
-                        for name in [
-                            user.last_name,
-                            user.middle_name,
-                            user.first_name,
-                        ]
-                        if len(name) != 0
-                    ]
+                user_name=get_user_name(
+                    user.last_name,
+                    user.middle_name,
+                    user.first_name,
                 ),
                 disabled=(
                     False if user.role_id >= RoleId.USER_DOWNLOADABLE_VIEWER else True
@@ -289,16 +286,10 @@ def get_settings(
                 export_day_of_week=setting.export_day_of_week,
                 last_execute_at=setting.last_execute_at,
                 next_execute_at=setting.next_execute_at,
-                created_by=" ".join(
-                    [
-                        name
-                        for name in [
-                            setting.user.last_name,
-                            setting.user.middle_name,
-                            setting.user.first_name,
-                        ]
-                        if len(name) != 0
-                    ]
+                created_by=get_user_name(
+                    setting.user.last_name,
+                    setting.user.middle_name,
+                    setting.user.first_name,
                 ),
                 created_at=setting.created_at,
                 enabled=True if setting.next_execute_at else False,
@@ -436,16 +427,10 @@ def get_setting_detail(
             export_frequency=setting.export_frequency,
             export_date_pattern=setting.export_date_pattern,
             export_day_of_week=setting.export_day_of_week,
-            created_by=" ".join(
-                [
-                    name
-                    for name in [
-                        setting.user.last_name,
-                        setting.user.middle_name,
-                        setting.user.first_name,
-                    ]
-                    if len(name) != 0
-                ]
+            created_by=get_user_name(
+                setting.user.last_name,
+                setting.user.middle_name,
+                setting.user.first_name,
             ),
             cc_user_ids=[
                 user_id.strip()
@@ -568,7 +553,6 @@ def delete_setting(
         )
 
 
-# スケジューラーからの呼び出し
 @router.patch("/execute")
 async def execute_periodic_export(
     *,
@@ -576,6 +560,13 @@ async def execute_periodic_export(
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
 ):
+    """実行対象になっている定期エクスポート処理を行う
+
+    本処理はCloud Run JobからJST基準のスケジュールで呼び出され、
+    次回エクスポート日時がJST基準の現在時刻よりも過去のものを処理対象とする
+
+    詳細な処理はperiodic_exportに移譲する
+    """
     try:
         access_payload = {
             "token_type": "access_token",
@@ -589,49 +580,24 @@ async def execute_periodic_export(
                 content={"detail": "トークン不一致です"}, status_code=401
             )
 
-        # TODO: API呼び出し元の整合性チェック
+        # チェック対象カラムがタイムゾーン情報なしのJST時刻なため、nowもそれに合わせる
+        now = datetime.now(timezone(timedelta(hours=+9), "JST")).replace(tzinfo=None)
 
-        now = datetime.now()
-
-        schedules = crud.company_periodic_export_setting.find_ready_schedules(
+        settings = crud.company_periodic_export_setting.find_ready_schedules(
             db=db,
             next_execute_at=now,
         )
-        if len(schedules) == 0:
-            return Response()
-
-        for schedule in schedules:
-            company_id = schedule.company_id
-
-            # TODO: userやcompanyがない、またはユーザーとCCユーザーの権限がなければ無効にする
-
-            status_id_list = [StatusId.SECOND_CHECK_DONE]
-            sdses = crud.sds.get_sdses(
-                db,
-                company_id=company_id,
-                status_id_list=status_id_list,
-                is_order_by_desc=True,
-                limit=None,
+        if len(settings) == 0:
+            return JSONResponse(
+                status_code=200,
+                content="No target data",
             )
-            sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
 
-            response = export_sds(
-                background_tasks,
-                db,
-                company_id,
-                schedule.company.name,
-                PlanId(schedule.company.plan_id).to_string(),
-                schedule.user,
-                sds_uuid_list,
-                schedule.export_type,
-                schedule.export_file_format,
-                schedule.export_format,
-                schedule.export_character_code,
-            )
-            # TODO update schedule and create log
+        for setting in settings:
+            periodic_export(db=db, background_tasks=background_tasks, setting=setting)
             db.commit()
 
-        return JSONResponse(content=jsonable_encoder({"result count": len(schedules)}))
+        return JSONResponse(content=jsonable_encoder({"result count": len(settings)}))
 
     except Exception as e:
         db.rollback()
@@ -639,3 +605,115 @@ async def execute_periodic_export(
         return JSONResponse(
             content={"detail": "定期エスクスポート失敗"}, status_code=400
         )
+
+
+def periodic_export(
+    db: Session,
+    background_tasks: BackgroundTasks,
+    setting: CompanyPeriodicExportSetting,
+):
+    """定期エクスポート処理を行う
+
+    定期エクスポート設定の状態が以下の場合、設定を無効にする
+    ・定期エクスポート設定に紐づく企業とユーザーが削除されている
+    ・定期エクスポート設定を作成したユーザーの権限が管理者でない
+    ・定期エクスポート設定の「CCで選択したユーザー」に権限が「ダウンロード閲覧者」未満のものがある
+
+    エクスポート処理が正常に呼び出せた場合、ログを保存する
+    """
+    company_id = setting.company_id
+
+    # userやcompanyがない、またはユーザーに管理者権限がなければ無効にする
+    if (
+        setting.company is None
+        or setting.user is None
+        or setting.user.role_id not in RoleId.get_user_admin()
+    ):
+        crud.company_periodic_export_setting.disable(
+            db=db, id=setting.id, company_id=company_id
+        )
+        return
+
+    # CCユーザーに権限がなければ無効にする
+    cc_user_ids = setting.cc_user_ids.split(",")
+    cc_users = crud.company.get_company_users_by_user_ids(
+        db=db, company_id=company_id, user_ids=cc_user_ids
+    )
+    if len(cc_user_ids) != len(cc_users):
+        crud.company_periodic_export_setting.disable(
+            db=db, id=setting.id, company_id=company_id
+        )
+        return
+    is_invalid_cc_user = False
+    for cc_user in cc_users:
+        if cc_user.role_id < RoleId.USER_DOWNLOADABLE_VIEWER:
+            is_invalid_cc_user = True
+            break
+    if is_invalid_cc_user:
+        crud.company_periodic_export_setting.disable(
+            db=db, id=setting.id, company_id=company_id
+        )
+        return
+
+    # エクスポート処理の呼び出し
+    status_id_list = [StatusId.SECOND_CHECK_DONE]
+    sdses = crud.sds.get_sdses(
+        db,
+        company_id=company_id,
+        status_id_list=status_id_list,
+        is_order_by_desc=True,
+        limit=None,
+    )
+    sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
+    response = export_sds(
+        background_tasks,
+        db,
+        company_id,
+        setting.company.name,
+        PlanId(setting.company.plan_id).to_string(),
+        setting.user,
+        sds_uuid_list,
+        setting.export_type,
+        setting.export_file_format,
+        setting.export_format,
+        setting.export_character_code,
+        cc_emails=[user.email for user in cc_users],
+    )
+
+    error_message = None
+    if response.status_code != 200:
+        error_message = response.body
+
+    next_export_date = get_next_export_date(
+        setting.export_time,
+        setting.export_frequency,
+        setting.export_date_pattern,
+        setting.export_day_of_week,
+    )
+    setting_in = UpdateNextExecuteAtCompanyPeriodicExportSetting(
+        next_execute_at=next_export_date,
+    )
+    crud.company_periodic_export_setting.update(db, db_obj=setting, obj_in=setting_in)
+
+    log_in = CompanyPeriodicExportLogCreate(
+        company_periodic_export_setting_id=setting.id,
+        company_id=company_id,
+        execute_at=datetime.now(),
+        error=error_message,
+    )
+    crud.company_periodic_export_log.create(db, obj_in=log_in)
+
+
+def get_user_name(last_name: str, middle_name: str, first_name: str):
+    """ユーザー名の組み立てて返却する"""
+    return " ".join(
+        [
+            name
+            for name in [
+                last_name,
+                middle_name,
+                first_name,
+            ]
+            if len(name) != 0
+        ]
+    )

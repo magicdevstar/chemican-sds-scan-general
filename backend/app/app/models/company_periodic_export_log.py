@@ -18,7 +18,6 @@ class CompanyPeriodicExportLog(BaseModel):
     )
     company_periodic_export_setting_id = Column(Integer, ForeignKey("company_periodic_export_setting.id"), nullable=False)
     company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
-    user_id = Column(String, ForeignKey("user.uuid"), nullable=False)
     execute_at = Column(DateTime)
     error = Column(String)
     deleted_at = Column(DateTime)
@@ -28,7 +27,4 @@ class CompanyPeriodicExportLog(BaseModel):
     )
     company = relationship(
         "Company", back_populates="periodic_export_logs", uselist=False
-    )
-    user = relationship(
-        "User", back_populates="company_periodic_export_logs", uselist=False
     )

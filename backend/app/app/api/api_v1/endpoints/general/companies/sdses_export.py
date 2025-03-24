@@ -46,7 +46,11 @@ NORMAL_OPERATIONS = [
 
 # TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
 def request_sds_export_api(
-    url: str, sds_uuid_list: Optional[List[str]], user_id: str, company_id: str
+    url: str,
+    sds_uuid_list: Optional[List[str]],
+    user_id: str,
+    company_id: str,
+    cc_emails: Optional[List[str]],
 ):
     res = requests.post(
         url,
@@ -55,6 +59,7 @@ def request_sds_export_api(
             "sds_uuid_list": sds_uuid_list,
             "user_id": user_id,
             "company_id": company_id,
+            "cc_emails": cc_emails,
         },
     )
     return res
@@ -73,6 +78,7 @@ def request_create_simple_api(
     export_format: Optional[str],
     custom_format_key: Optional[str],
     character_code: str,
+    cc_emails: Optional[List[str]],
 ):
     """SDS_EXPORT_CREATE_SIMPLE_APIへのエクスポート要求を行う
 
@@ -87,9 +93,10 @@ def request_create_simple_api(
         company_name (str): 企業名
         company_plan (str): 企業の契約プラン
         sds_uuid_list (List[str]): エクスポート対象SDSのUUID一覧
-        export_format: (Optional[str]): エクスポート種別
-        custom_format_key: (Optional[str]): カスタムエクスポートの判定キー
+        export_format (Optional[str]): エクスポート種別
+        custom_format_key (Optional[str]): カスタムエクスポートの判定キー
         character_code (str): エクスポート文字コード
+        cc_emails (Optional[List[str]]): エクスポート結果を送信するCCのアドレス
     """
     res = requests.post(
         url,
@@ -105,6 +112,7 @@ def request_create_simple_api(
             "exportFormat": export_format,
             "customFormatKey": custom_format_key,
             "characterCode": character_code,
+            "ccEmails": cc_emails,
         },
     )
     return res
@@ -122,6 +130,7 @@ def export_sds(
     export_file_format: str,
     export_format: Optional[str],
     character_code: Optional[str],
+    cc_emails: Optional[List[str]],
 ) -> JSONResponse:
     """SDSエクスポート処理を呼び出す
 
@@ -133,6 +142,7 @@ def export_sds(
         export_format (Optional[str]): エクスポート種別
         custom_format_key (Optional[str]): カスタムエクスポートの判定キー
         character_code (Optional[str]): エクスポート文字コード
+        cc_emails (Optional[List[str]]): エクスポート結果を送信するCCのアドレス
     """
     if export_type == "normal":
         # Excelエクスポート
@@ -143,6 +153,7 @@ def export_sds(
                 sds_uuid_list,
                 export_user.uuid,
                 company_id,
+                cc_emails,
             )
         # 通常CSVエクスポート
         elif export_file_format == "標準CSV":
@@ -169,6 +180,7 @@ def export_sds(
                 export_format,
                 None,
                 character_code,
+                cc_emails,
             )
         # 標準CREATE SIMPLEエクスポート
         elif export_file_format == "標準CREATE SIMPLE 製品DB CSV":
@@ -190,6 +202,7 @@ def export_sds(
                 None,
                 None,
                 character_code,
+                cc_emails,
             )
         else:
             return JSONResponse(
@@ -228,6 +241,7 @@ def export_sds(
                 export_format,
                 export_query.custom_format_key,
                 character_code,
+                cc_emails,
             )
         # カスタムCREATE SIMPLEエクスポート
         elif export_file_format == "カスタムCREATE SIMPLE":
@@ -249,6 +263,7 @@ def export_sds(
                 export_format,
                 export_query.custom_format_key,
                 character_code,
+                cc_emails,
             )
         else:
             return JSONResponse(

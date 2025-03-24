@@ -7,7 +7,6 @@ class CompanyPeriodicExportLogBase(BaseSchema):
     id: int
     company_periodic_export_setting_id: int
     company_id: str
-    user_id: str
     execute_at: Optional[datetime] = None
     error: Optional[str]
     deleted_at: Optional[datetime] = None

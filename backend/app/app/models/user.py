@@ -47,4 +47,3 @@ class User(BaseModel):
     locale = Column(String, nullable=False, default="ja-JP")
     assigned_sdses = relationship("Sds", secondary="sds_assignee", back_populates="assignee_users", lazy="noload")
     company_periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="user")
-    company_periodic_export_logs = relationship("CompanyPeriodicExportLog", back_populates="user")

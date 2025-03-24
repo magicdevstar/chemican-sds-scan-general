@@ -43,6 +43,10 @@ class CompanyPeriodicExportSettingUpdate(BaseSchema):
     deleted_at: Optional[datetime] = None
 
 
+class UpdateNextExecuteAtCompanyPeriodicExportSetting(BaseSchema):
+    next_execute_at: datetime
+
+
 class CompanyPeriodicExportSettingInDBBase(CompanyPeriodicExportSettingBase):
     id: Optional[int] = None
 

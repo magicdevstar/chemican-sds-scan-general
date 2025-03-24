@@ -131,6 +131,34 @@ class CRUDCompanyPeriodicExportSetting(
 
         return setting
 
+    def disable(self, db: Session, *, id: int, company_id: str):
+        """定期エクスポート設定を無効にする
+
+        次回エクスポート日時がない場合を無効とする
+        """
+        setting = (
+            db.query(CompanyPeriodicExportSetting)
+            .join(
+                Company,
+                and_(
+                    Company.uuid == company_id,
+                    Company.deleted_at.is_(None),
+                ),
+            )
+            .filter(
+                CompanyPeriodicExportSetting.id == id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .first()
+        )
+        if setting is None:
+            raise Exception
+        setting.next_execute_at = None
+
+        db.flush()
+
+        return setting
+
 
 company_periodic_export_setting = CRUDCompanyPeriodicExportSetting(
     CompanyPeriodicExportSetting
