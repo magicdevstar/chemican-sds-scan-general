@@ -11,7 +11,6 @@ class CRUDBulkDownloadLog(CRUDBase[BulkDownloadLog, BulkDownloadLogCreate, BulkD
             db_obj = BulkDownloadLog(company_id=obj_in.company_id)
             db.add(db_obj)
             db.flush()
-            db.commit()
             return db_obj
         except Exception as e:
             db.rollback()

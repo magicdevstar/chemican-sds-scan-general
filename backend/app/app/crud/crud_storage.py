@@ -33,7 +33,7 @@ def get_signed_url(filepath, bucket_name, expiration):
     # Cloud Storageから署名付きURLを取得
     url = blob.generate_signed_url(
         version="v4",
-        expiration=datetime.timedelta(seconds=expiration),
+        expiration=datetime.timedelta(minutes=expiration),
         method="GET",
     )
     return url

@@ -3370,7 +3370,7 @@ async def request_bulk_pdf_download_api(
 
         is_upload = upload_to_bucket(bucket_name, zip_path, destination_blob_name)
         if is_upload:
-            download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60 * 60)
+            download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60)
             send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
             asyncio.create_task(delay(delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
 

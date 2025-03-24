@@ -132,7 +132,7 @@ const m = defineMessages({
   saving: '保存中',
   resettingPassword: 'パスワードをリセットしています',
   pdfDownloadSuccess:
-    '選択されたSDSのダウンロードのリクエストを受け付けました?',
+    '選択されたSDSのダウンロードのリクエストを受け付けました',
 });
 
 export type MainContext = ActionContext<MainState, State>;

@@ -71,23 +71,13 @@ locale = {
       This is a send-only address, so we cannot respond to replies. <br>
       Please be aware of this in advance. <br>
       <br>
-      -----<br>
-      Also, this is Chemican Online. <br>
-      Please choose a convenient date and time from the schedule adjustment tool below. <br>
-      <br>
-      https://timerex.net/s/t-shimizu_3545_314c/20de3168<br>
-      <br>
-      If you have any questions, please contact us at the following contact point. <br>
-      <br>
-      We appreciate your cooperation. <br>
-      <br>
       ===================================================<br>
-      Chemikan Co., Ltd.<br>
+      Chemican Co., Ltd.<br>
       〒104-0045<br>
       3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
       <br>
       Company website: https://chemican.net/<br>
-      Chemikan website: https://sdsocr.com/<br>
+      Chemican website: https://sdsocr.com/<br>
       Inquiries: https://support.chemican.com/hc/ja/requests/new<br>
       ==================================================<br>
     """,
