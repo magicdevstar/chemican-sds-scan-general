@@ -1289,7 +1289,7 @@ export const actionsMain = {
 
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError;
+      const axiosError = error as AxiosError<ApiErrorResponse>;;
       await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
