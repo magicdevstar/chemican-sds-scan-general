@@ -100,7 +100,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
     def delete(self, db: Session, *, id: int) -> Optional[DynamicList]:
         obj = db.query(DynamicList).get(id)
         db.delete(obj)
-        db_obj = db.commit()
+        db_obj = db.flush()
         return db_obj
 
     def count(self, db: Session, *, company_id: Optional[str] = None) -> int:

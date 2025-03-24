@@ -16,6 +16,7 @@ import {
   DownloadCompanySdsesCSVRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   DownloadCompanySdsesPDFRequestQuery,
+  UploadCompanySdsesCSVResponse,
 } from '@/interfaces/api/general/company';
 import {
   dispatchDeleteCompanySdses,
@@ -129,7 +130,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   };
 
   const fetchCompanySdses = async (data: {
-    companyId: number;
+    companyId: string;
     data: GetCompanySdsesRequestQuery;
   }): Promise<void> => {
     sdses.value.splice(0);
@@ -537,23 +538,12 @@ export const useSdsComposable = (): UseSdsComposable => {
   }): Promise<void> => {
     await dispatchDeleteCompanySdses(store, data);
   };
-  interface DownloadCompanySdsesCSVResponse {
-    success: boolean;
-    fileUrl?: string;
-    error?: string;
-  }
-
-  interface UploadCompanySdsesCSVResponse {
-    success: boolean;
-    message?: string;
-    error?: string;
-  }
   const downloadSelectedSdsesCSV = async (data: {
     companyId: string;
     data: DownloadCompanySdsesCSVRequestQuery;
-  }): Promise<DownloadCompanySdsesCSVResponse> => {
+  }): Promise<Blob> => {
     const response = await dispatchDownloadCompanySdsesCSV(store, data);
-    const responseData: DownloadCompanySdsesCSVResponse = response.data;
+    const responseData: Blob = response.data;
     return responseData;
   };
 

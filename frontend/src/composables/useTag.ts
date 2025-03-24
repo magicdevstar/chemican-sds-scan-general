@@ -29,7 +29,7 @@ export const useTagComposable = () => {
     });
     if (response) {
       tags.value.push(
-        ...response.data.map((x) => {
+        ...response.data.map((x: Tag) => {
           return {
             name: x.name,
             id: x.id,

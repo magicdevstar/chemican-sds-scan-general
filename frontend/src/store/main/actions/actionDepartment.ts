@@ -14,6 +14,7 @@ import {
 } from '@/store/main/mutations';
 import { defineMessages } from '@/lib/i18n';
 import { AxiosError } from 'axios';
+import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 
 const m = defineMessages({
   companyDepartmentCreated: '部署を作成しました',
@@ -34,7 +35,7 @@ export const actionGetCompanyDepartments = async (
       commitSetDepartments(context, [...response.data]);
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -63,7 +64,7 @@ export const actionCreateCompanyDepartment = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -94,7 +95,7 @@ export const actionUpdateCompanyDepartment = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -123,7 +124,7 @@ export const actionDeleteCompanyDepartment = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);

@@ -8,7 +8,7 @@ from zenpy.lib.api_objects import Ticket, Organization, User, Comment
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, POSITION_PATTERN)
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, INTERNATIONAL_PHONE_NUMBER_REGEX, POSITION_PATTERN)
 from app.utils.sanatizer import escape_html
 import re
 
@@ -23,7 +23,7 @@ class SubmitInquiryFormBody(BaseModel):
     company_name: str = Field(None, min_length=1)
     department: str = Field(None, min_length=1, pattern=disallow_characters([","]))
     position: str = Field(None, pattern=POSITION_PATTERN)
-    phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
+    phone: Optional[str] = Field(None, pattern=INTERNATIONAL_PHONE_NUMBER_REGEX)
     subject: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = Field(None, min_length=1, max_length=2000)
 

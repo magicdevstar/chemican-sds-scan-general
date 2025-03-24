@@ -1,7 +1,7 @@
 import re
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Depends, Body
+from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN, PHONE_NUMBER_PATTERN_REQUIRED, POSITION_PATTERN)
+from app.constant.regex import (PHONE_NUMBER_PATTERN, PHONE_NUMBER_PATTERN_REQUIRED, POSITION_PATTERN)
 from app.plugin.cloud_logger import CloudLogger
 from app.utils.regex import disallow_characters
 from app.utils.sanatizer import escape_html
@@ -24,20 +24,11 @@ class UpdateUserMeBody(BaseModel):
     first_name: Optional[str] = Field(None, min_length=1, pattern=disallow_characters([","]))
     last_name: Optional[str] = Field(None, min_length=1, pattern=disallow_characters([","]))
     middle_name: Optional[str] = Field(None, pattern=disallow_characters([","]))
-    email: Optional[EmailStr] = Field(None)
     departments: Optional[List[str]] = Field(default=None)
     position: Optional[str] = Field(None, pattern=POSITION_PATTERN)
     phone: Optional[str] = Field(None, pattern=PHONE_NUMBER_PATTERN)
     is_subscribe: Optional[bool] = Field(None)
     tfa_phone_number: Optional[str] = Field(default=None, pattern=PHONE_NUMBER_PATTERN_REQUIRED)
-
-    @field_validator("email")
-    def email_validator(cls, value):
-        regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
-        if not regex.match(value):
-            raise ValueError("invalid email")
-        value = escape_html(value)
-        return value
 
     @field_validator("first_name")
     def first_name_validator(cls, value):

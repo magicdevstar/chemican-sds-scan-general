@@ -492,6 +492,20 @@ def has_sds_upload_permission(
     return current_user
 
 
+def has_sds_download_permission(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    permission = "SDS_DOWNLOAD"
+    permissions = [p.id for p in current_user.role.permissions]
+    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=Translator.t('messages.unauthorized_role'),
+        )
+    return current_user
+
+
 def has_tag_create_permission(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),

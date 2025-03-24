@@ -802,6 +802,7 @@
   "views.pages.signUpComplete.SignUpCompletePage.emailSentMessage2": "メールボックスをご確認いただき、24時間以内にメール本文のリンクにアクセスしてアカウント登録完了をお願いいたします。",
   "views.pages.signUpComplete.SignUpCompletePage.emailSentTitle": "登録用メールが送信されました",
   "views.pages.unregister.UnregisterPage.thankYouMessage": "アクセスいただきありがとうございます。10秒後にトップページに移動します。",
+  "views.pages.user.UserProfileEditForm.changeEmailSupport": "メールアドレスの変更はサポートにお問い合わせください",
   "views.pages.user.UserProfileEditForm.newsletterPreference": "分析結果メールの配信希望",
   "views.pages.user.UserProfileEditForm.subscribe": "配信する",
   "views.pages.user.UserProfileEditForm.unsubscribe": "配信しない"

@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional, Union, Type
 import requests
 from app import schemas
 from app.constant.enum import PlanId
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PHONE_NUMBER_PATTERN,
+from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, INTERNATIONAL_PHONE_NUMBER_REGEX,
                                 POSITION_PATTERN)
 from app.core.config import settings
 from app.crud.zendesk import SubmitInquiryFormBody, submit_form
@@ -36,7 +36,7 @@ class SendDocumentBody(BaseModel):
     last_name: str = Field(..., min_length=1, pattern=disallow_characters([","]))
     department: Optional[str] = Field(..., min_length=1, pattern=disallow_characters([","]))
     position: Optional[str] = Field(..., pattern=POSITION_PATTERN)
-    phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
+    phone: str = Field(..., pattern=INTERNATIONAL_PHONE_NUMBER_REGEX)
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
@@ -243,12 +243,13 @@ async def inquiry_contact(
     company_name: str = Form(..., min_length=1),
     department: Optional[str] = Form(None, min_length=1),
     position: Optional[str] = Form(None),
-    phone: Optional[str] = Form(None),
+    phone: Optional[str] = Form(..., pattern=INTERNATIONAL_PHONE_NUMBER_REGEX),
     subject: Optional[str] = Form(..., min_length=1, max_length=100),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
 ) -> Any:
+
     hubspot_url = "Error：詳細を確認してください"
     department = "なし"
     position = "なし"
@@ -387,6 +388,7 @@ async def inquiry_contact(
 - お名前: {body.last_name} {body.first_name}<br>
 - 会社名: {body.company_name or 'なし'}<br>
 - メールアドレス: {body.email}<br>
+- 電話番号: {body.phone or 'なし'}<br>
 - 件名: {body.subject or 'なし'}<br>
 - 問い合わせ内容: {body.description or 'なし'}<br>
 {attachment_message}
@@ -429,11 +431,12 @@ async def inquiry_estimate(
     company_name: str = Form(..., min_length=1),
     department: Optional[str] = Form(None, min_length=1),
     position: Optional[str] = Form(None),
-    phone: Optional[str] = Form(None),
+    phone: Optional[str] = Form(..., pattern=INTERNATIONAL_PHONE_NUMBER_REGEX),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
 ) -> Any:
+
     hubspot_url = "Error：詳細を確認してください"
     department = "なし"
     position = "なし"

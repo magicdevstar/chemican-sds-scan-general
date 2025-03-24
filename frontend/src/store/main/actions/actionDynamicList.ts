@@ -9,6 +9,7 @@ import { SortState } from '@/composables/useSds';
 import { AxiosError } from 'axios';
 import { GetDynamicListResultsRequestBody } from '@/interfaces/api/general/dynamicList';
 import { defineMessages } from '@/lib/i18n';
+import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 
 const m = defineMessages({
   requestDynamicListSuccess: 'リスト作成を依頼しました',
@@ -29,7 +30,7 @@ export const actionGetDynamicList = async (
       payload.dynamicListId
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
   }
 };
@@ -50,7 +51,7 @@ export const actionGetDynamicLists = async (
       payload.showAll
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
   }
 };
@@ -80,7 +81,7 @@ export const actionGetDynamicListResults = async (
       }
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
   }
 };
@@ -97,7 +98,7 @@ export const actionGetExportDynamicListResults = async (
       payload.dynamicListId
     );
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
   }
 };
@@ -127,7 +128,7 @@ export const actionRequestDynamicList = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
   }
 };
@@ -155,7 +156,7 @@ export const actionCreateDynamicList = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -181,7 +182,7 @@ export const actionResumeDynamicLists = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);
@@ -207,7 +208,7 @@ export const actionSuspendDynamicLists = async (
       });
     }
   } catch (error) {
-    const axiosError = error as AxiosError;
+    const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
     if (axiosError?.response?.status === 403) {
       await dispatchLogOut(context);

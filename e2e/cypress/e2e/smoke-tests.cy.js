@@ -446,12 +446,10 @@ describe('Smoke Tests', () => {
     cy.findAllByRole('row')
       .eq(2) // Assuming the first row is the header
       .within(() => {
-        cy.findByRole('cell', { name: /粗製2,5-TDA（精製中間品）\.pdf/ }).should(
-          'be.exist'
-        ); // File name
-        cy.findByRole('cell', { name: /粗製2,5-TDA（…/ }).should(
-          'be.exist'
-        ); // Product name
+        cy.findByRole('cell', {
+          name: /粗製2,5-TDA（精製中間品）\.pdf/,
+        }).should('be.exist'); // File name
+        cy.findByRole('cell', { name: /粗製2,5-TDA（…/ }).should('be.exist'); // Product name
         cy.findByRole('cell', { name: /三井化学ファイン株式会社/ }).should(
           'be.exist'
         ); // Manufacturer
@@ -657,7 +655,8 @@ describe('Smoke Tests', () => {
     // Verify the user page
     cy.findByTextElementThatActsAsLabel('姓')
       .should('be.visible')
-      .and('have.value', 'ユーザー');
+      .and('have.value', 'ユーザー')
+      .type('{selectall}クライアント');
 
     cy.findByTextElementThatActsAsLabel('名')
       .should('be.visible')
@@ -665,8 +664,7 @@ describe('Smoke Tests', () => {
 
     cy.findByTextElementThatActsAsLabel('メールアドレス')
       .should('be.visible')
-      .and('have.value', 'test+client@example.com')
-      .type('{selectall}test2@example.com');
+      .and('have.value', 'test+client@example.com');
 
     cy.findByText('部署')
       .next()
@@ -702,10 +700,9 @@ describe('Smoke Tests', () => {
     // Verify the updated user info
     cy.reload();
 
-    cy.findByTextElementThatActsAsLabel('メールアドレス').should(
-      'have.value',
-      'test2@example.com'
-    );
+    cy.findByTextElementThatActsAsLabel('姓')
+      .should('be.visible')
+      .and('have.value', 'クライアント');
   });
 
   it('handles basic tag management', () => {

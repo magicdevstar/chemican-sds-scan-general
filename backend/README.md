@@ -1,5 +1,11 @@
 # SDS スキャン(仮): サーバーサイド
 
+## 開発手順
+
+### Docker セットアップ（推奨）
+
+Docker セットアップの一部としてバックエンドを実行する方法については、ルートディレクトリの [README.md](/README.md) を参照してください。
+
 ## バージョン
 
 | パッケージ名 | バージョン |
@@ -41,17 +47,14 @@ cd /backend/app/scripts
 
 ### テスト実行方法
 
-1. テストのパッケージには[pytest](https://docs.pytest.org/en/latest/)を使用
-2. ローカルの postgreSQL を起動。`brew services start postgresql`等
-3. `.test-db.env`の DB の環境変数をローカルの PostgreSQL に接続できるように設定
-4. postgreSQL に`app_test`のデータベースを作成しておく
-5. `poetry shell`で仮想環境を起動
-6. テスト起動用のシェルスクリプトを実行すると、テストが自動的に実行される
+ルートディレクトリから、次のコマンドを実行してください:
 
-```terminal:sh
-cd /backend/app/scripts
-./test.sh
+```sh
+npm run pytest
 ```
+
+> [!NOTE]
+> これは、テストを分離された Docker セットアップで実行します。これを実行する前に、他の実行中の Docker サービスやポートをブロックしているプロセスを停止する必要があるかもしれません。
 
 ### Stripe CLI による Webhook のローカル検証
 

@@ -257,6 +257,17 @@ export interface UpdateCompanySdsSdsRequestBody {
   sds_id: string;
 }
 
+interface ExportOperation {
+  name: string;
+  formats?: string[];
+  selectable_character_code: boolean;
+}
+
+interface GetCompanyExportOperationsResponse {
+  normal: ExportOperation[];
+  custom?: ExportOperation[];
+}
+
 export interface DownloadCompanySdsesCSVRequestQuery {
   filters: SdsFilters;
   sds_uuid_list: Array<string>;
@@ -273,6 +284,24 @@ export interface UploadCompanySdsesCSVRequestBody {
   sds_data: string;
   isApproved: boolean;
 }
+
+export interface UploadCompanySdsesCSVPreviewResponse {
+  total_number: number;
+  name_changed_number: number;
+  risk_assess_date_changed_number: number;
+  supplier_confirmation_date_changed_number: number;
+  department_changed_number: number;
+  tag_changed_number: number;
+  product_code_changed_number: number;
+  status_code: number;
+  error: {
+    msg: string;
+  };
+}
+
+export type UploadCompanySdsesCSVResponse =
+  | 'success'
+  | UploadCompanySdsesCSVPreviewResponse;
 
 export interface UpdateCompanySdsRequestBody {
   name: string;

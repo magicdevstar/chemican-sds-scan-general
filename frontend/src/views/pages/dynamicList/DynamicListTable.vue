@@ -271,6 +271,8 @@ const props = defineProps({
   },
 });
 
+const totalLength = ref<number>(props.total);
+
 const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
@@ -283,6 +285,9 @@ const emits = defineEmits<{
 const filteredDynamicLists = ref<DynamicList[]>([...props.dynamicLists]);
 const updateFilteredDynamicLists = (dynamicLists) => {
   filteredDynamicLists.value = dynamicLists;
+  isFilterPanelVisible.value = false;
+  emits('update:isFilterPanelVisible', false);
+  totalLength.value = dynamicLists.value.length;
 };
 const { isFeatureActive, COMPANY_FEATURES, EXCLUDE_CHECKLISTS } =
   useCompanyFeatureComposable();
@@ -414,17 +419,18 @@ const navigate = (id) => {
 };
 
 const pageSelectItems = computed((): Array<FormItem> => {
-  return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
-    (i) => {
-      return {
-        value: i + 1,
-        text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)} (${$t(
-          sharedMessages.totalItems,
-          { total: props.total.toLocaleString() }
-        )})`,
-      };
-    }
-  );
+  return [
+    ...Array(Math.ceil(totalLength.value / props.itemsPerPage)).keys(),
+  ].map((i) => {
+    return {
+      value: i + 1,
+      text: `${i + 1} / ${Math.ceil(
+        totalLength.value / props.itemsPerPage
+      )} (${$t(sharedMessages.totalItems, {
+        total: totalLength.value.toLocaleString(),
+      })})`,
+    };
+  });
 });
 
 const isWithinTwoWeeks = (date: string) => {
