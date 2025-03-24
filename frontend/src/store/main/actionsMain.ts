@@ -1592,7 +1592,7 @@ export const actionsMain = {
           locale: locale,
         });
       } catch (error) {
-        const axiosError = error as AxiosError;
+        const axiosError = error as AxiosError<ApiErrorResponse>;
         await dispatchCheckApiError(context, axiosError);
         commitAddNotification(context, {
           messageKey: m.processFailed,
