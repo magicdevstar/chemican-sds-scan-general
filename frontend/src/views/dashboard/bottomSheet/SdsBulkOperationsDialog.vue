@@ -81,11 +81,13 @@
                   style="margin-bottom: 2px; font-size: 15px; color: gray"
                 >
                   ({{ csvFile?.size }}kb)
-                  {{
-                    uploadProgress < 100
-                      ? $t(m.csvHandleLoading)
-                      : $t(m.csvHandleFinish)
-                  }}
+                  <span :style="uploadProgress === 100 ? 'color: green' : ''">
+                    {{
+                      uploadProgress < 100
+                        ? $t(m.csvHandleLoading)
+                        : $t(m.csvHandleFinish)
+                    }}
+                  </span>
                 </p>
                 <p
                   v-else
@@ -163,7 +165,7 @@ const m = defineMessages({
   csvDownloading: 'CSV をダウンロードしています...',
   csvHandleLoading: 'アップロード中......',
   csvFileUploadFailed: 'アップロード失敗',
-  csvHandleFinish: '完了',
+  csvHandleFinish: 'アップロード完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 
