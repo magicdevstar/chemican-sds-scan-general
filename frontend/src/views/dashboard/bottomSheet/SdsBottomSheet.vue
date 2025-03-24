@@ -18,7 +18,7 @@
           </v-icon>
         </v-btn>
         <v-tooltip v-if="!hasPermission(P.SDS_DOWNLOAD)" bottom color="error">
-          <template v-slot:activator="{ on, attrs }">
+          <template #activator="{ on, attrs }">
             <v-btn
               elevation="0"
               class="ml-3"
