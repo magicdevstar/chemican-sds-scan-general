@@ -1,7 +1,15 @@
-import datetime
 from io import BytesIO
 from typing import Any
+import os
+import random
+import datetime
 import urllib.parse
+import zipfile
+import re
+import shutil
+import tempfile
+import time
+import uuid
 
 from google.cloud import storage
 
@@ -73,3 +81,28 @@ def get_file(
 
     content = blob.download_as_bytes()
     return content
+
+
+def upload_to_bucket(bucket_name, source_file_name, destination_blob_name):  
+    storage_client = storage.Client()  
+    bucket = storage_client.bucket(bucket_name)  
+    blob = bucket.blob(destination_blob_name)  
+
+    blob.upload_from_filename(source_file_name)
+
+    return True
+
+def delete_blob(bucket_name, blob_name):  
+    storage_client = storage.Client()  
+    bucket = storage_client.bucket(bucket_name)  
+    blob = bucket.blob(blob_name)  
+    blob.delete()  
+
+def create_zip_file(directory, zip_filename):
+    with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
+        for root, _, files in os.walk(directory):
+            for file in files:
+                if file != os.path.basename(zip_filename):
+                    file_path = os.path.join(root, file)
+                    encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
+                    zipf.write(file_path, encoded_file_name)
