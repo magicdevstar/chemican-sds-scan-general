@@ -7,7 +7,7 @@ from typing import List, Optional
 
 from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
-from app.constant.constant import AVAILABLE_LOCALES
+from app.constant.constant import AVAILABLE_LOCALES, DEFAULT_LOCALE
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.sanitized_form import SanitizedEmailStr, SanitizedStr
@@ -27,7 +27,7 @@ class UserBase(BaseSchema):
     phone: Optional[str] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
-    locale: str = Field(default="ja-JP")
+    locale: str = Field(default=DEFAULT_LOCALE)
 
     @field_validator("locale")
     def validate_language_code(cls, value):
@@ -86,7 +86,11 @@ class UserRequest(BaseSchema):
     phone: Optional[SanitizedStr] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
-    locale: str = Field(default="ja-JP")
+    locale: str = Field(default=DEFAULT_LOCALE)
+
+    @field_validator("locale")
+    def validate_language_code(cls, value):
+        return is_valid_language_code(value)
 
     @field_validator("phone")
     def validate_and_transform_phone(cls, input_value):
