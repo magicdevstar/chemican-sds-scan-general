@@ -1163,6 +1163,15 @@ export default defineComponent({
       return true;
     }
 
+    function fixStr(str: string) {
+      return str
+        .replace(/\?/g, '株')
+        .replace(/�/g, '株')
+        .replace(/\u2212/g, '\u002D')
+        .normalize('NFC')
+        .trim();
+    }
+
     const csvFileValidate = async (csvDatas: csvItem[]) => {
       const validationMsg: ValidationResult = {
         isError: false,
@@ -1273,10 +1282,7 @@ export default defineComponent({
           uploadProgress.value = 0;
           return validationMsg;
         }
-        if (
-          pdfName.normalize('NFC').trim() !==
-          storedSds[0]['name'].normalize('NFC').trim()
-        ) {
+        if (fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
           console.log(
             'csvPdfName:',
             pdfName.normalize('NFC').trim(),
