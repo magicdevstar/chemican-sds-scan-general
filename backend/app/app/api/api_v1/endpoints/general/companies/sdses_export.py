@@ -279,7 +279,7 @@ def export_sds(
     return JSONResponse(status_code=200, content="Success")
 
 
-@router.get("/")
+@router.get("")
 async def get_sds_export(
     *,
     background_tasks: BackgroundTasks,
@@ -440,6 +440,7 @@ async def get_sds_export(
             file_format,
             export_format,
             character_code,
+            None,
         )
 
     except Exception as e:

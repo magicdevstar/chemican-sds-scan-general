@@ -45,6 +45,7 @@ class CompanyPeriodicExportSettingUpdate(BaseSchema):
 
 class UpdateNextExecuteAtCompanyPeriodicExportSetting(BaseSchema):
     next_execute_at: datetime
+    last_execute_at: datetime
 
 
 class CompanyPeriodicExportSettingInDBBase(CompanyPeriodicExportSettingBase):
