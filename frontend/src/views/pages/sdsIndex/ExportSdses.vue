@@ -70,7 +70,7 @@
               </v-radio-group>
             </div>
             <div class="selectable-card">
-              <p class="mb-2">{{ $t(m.exportType) }}</p>
+              <p class="mb-2">{{ $t(sharedMessages.exportType) }}</p>
               <v-radio-group
                 :value="exportSdsesType"
                 class="mt-0"
@@ -86,7 +86,7 @@
                     :disabled="!operations.custom"
                     active-class="selected"
                     value="custom"
-                    :label="$t(m.custom)"
+                    :label="$t(sharedMessages.custom)"
                   ></v-radio>
                   <v-tooltip v-if="!operations.custom" right>
                     <template #activator="{ on, attrs }">
@@ -94,7 +94,7 @@
                         v-bind="attrs"
                         class="help-icon"
                         src="/img/icons/icon_help.svg"
-                        :alt="$t(m.whatIsCustom)"
+                        :alt="$t(sharedMessages.whatIsCustom)"
                         width="30"
                         height="30"
                         v-on="on"
@@ -102,7 +102,7 @@
                     </template>
                     <span class="tooltip-message">
                       {{
-                        generateInactiveMessage($tc(m.dataFormatCustomization))
+                        generateInactiveMessage($tc(sharedMessages.dataFormatCustomization))
                       }}
                     </span>
                   </v-tooltip>
@@ -111,7 +111,7 @@
             </div>
             <template v-if="exportSdsesType === 'normal'">
               <div class="selectable-card">
-                <p class="mb-2">{{ $t(m.fileFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.fileFormat) }}</p>
                 <v-radio-group
                   :value="exportFileType"
                   class="mt-0"
@@ -135,7 +135,7 @@
                 "
                 class="selectable-card"
               >
-                <p class="mb-2">{{ $t(m.exportFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.exportFormat) }}</p>
                 <v-radio-group
                   :value="exportSdsesFormat"
                   class="mt-0 d-flex ga-2"
@@ -155,7 +155,7 @@
             </template>
             <template v-if="exportSdsesType === 'custom' && operations.custom">
               <div class="selectable-card">
-                <p class="mb-2">{{ $t(m.fileFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.fileFormat) }}</p>
                 <v-radio-group
                   :value="exportFileType"
                   class="mt-0"
@@ -178,7 +178,7 @@
                 "
                 class="selectable-card"
               >
-                <p class="mb-2">{{ $t(m.exportFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.exportFormat) }}</p>
                 <v-radio-group
                   :value="exportSdsesFormat"
                   class="mt-0 d-flex ga-2"
@@ -200,7 +200,7 @@
               v-if="exportFileType && selectableCharacterCode"
               class="selectable-card"
             >
-              <p class="mb-2">{{ $t(m.exportCharacterCode) }}</p>
+              <p class="mb-2">{{ $t(sharedMessages.exportCharacterCode) }}</p>
               <v-radio-group
                 :value="exportSdsesCharacterCode"
                 class="mt-0"
@@ -209,7 +209,7 @@
                 <v-radio
                   active-class="selected"
                   value="shift-jis"
-                  :label="$t(m.formatShiftJis)"
+                  :label="$t(sharedMessages.formatShiftJis)"
                 ></v-radio>
                 <v-radio
                   active-class="selected"
@@ -287,17 +287,9 @@ const m = defineMessages({
   exportTarget: 'エクスポート対象',
   allSds: '全てのSDS',
   selectedSds: '選択した{count}件のSDS',
-  exportType: 'エクスポート種別',
-  exportCharacterCode: 'エクスポート文字コード',
-  formatShiftJis: 'Shift-JIS (Windows推奨)',
   exportSuccess:
     'エクスポートを受け付けました。お客様のメールアドレスにエクスポートしたファイルのURLが記載されたメールが届きますので、そちらのURLからファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります。',
   executeExport: 'エクスポートを実行',
-  custom: 'カスタム',
-  whatIsCustom: 'カスタムとは？',
-  dataFormatCustomization: 'データ形式カスタマイズ',
-  fileFormat: 'ファイル形式',
-  exportFormat: 'エクスポート形式',
   cautionCompletedOnly:
     'ステータスが「分析完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）',
   cautionTime: 'データ出力には最大で60分程度かかる可能性があります。',

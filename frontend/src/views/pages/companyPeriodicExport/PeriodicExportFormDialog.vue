@@ -17,7 +17,7 @@
       </template>
       <v-card-title class="header">
         <span class="header-title">
-          {{ props.exportSettingDetail ? $t(m.editTitle) : $t(m.createTitle) }}
+          {{ props.exportSettingDetail ? $t(sharedMessages.editPeriodicExportSetting) : $t(m.createTitle) }}
         </span>
       </v-card-title>
 
@@ -30,7 +30,7 @@
           <div class="mb-n6">
             <v-text-field
               v-model="name"
-              :rules="[required, limit20]"
+              :rules="[required, isValidLength(20)]"
               :label="$t(sharedMessages.name)"
               name="name"
               type="text"
@@ -38,7 +38,7 @@
             />
             <v-text-field
               v-model="description"
-              :rules="[limit100]"
+              :rules="[isValidLength(100)]"
               :label="$t(sharedMessages.description)"
               name="description"
               type="text"
@@ -47,7 +47,7 @@
           </div>
           <div class="export-settings">
             <div class="selectable-card">
-              <p class="mb-2">{{ $t(messages.exportType) }}</p>
+              <p class="mb-2">{{ $t(sharedMessages.exportType) }}</p>
               <v-radio-group
                 :value="exportType"
                 class="mt-0"
@@ -63,7 +63,7 @@
                     :disabled="!operations.custom"
                     active-class="selected"
                     value="custom"
-                    :label="$t(messages.custom)"
+                    :label="$t(sharedMessages.custom)"
                   ></v-radio>
                   <v-tooltip v-if="!operations.custom" right>
                     <template #activator="{ on, attrs }">
@@ -71,7 +71,7 @@
                         v-bind="attrs"
                         class="help-icon"
                         src="/img/icons/icon_help.svg"
-                        :alt="$t(messages.whatIsCustom)"
+                        :alt="$t(sharedMessages.whatIsCustom)"
                         width="30"
                         height="30"
                         v-on="on"
@@ -80,7 +80,7 @@
                     <span class="tooltip-message">
                       {{
                         generateInactiveMessage(
-                          $tc(messages.dataFormatCustomization)
+                          $tc(sharedMessages.dataFormatCustomization)
                         )
                       }}
                     </span>
@@ -90,7 +90,7 @@
             </div>
             <template v-if="exportType === 'normal'">
               <div class="selectable-card">
-                <p class="mb-2">{{ $t(messages.exportFileFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.fileFormat) }}</p>
                 <v-radio-group
                   :value="exportFileFormat"
                   class="mt-0"
@@ -114,7 +114,7 @@
                 "
                 class="selectable-card"
               >
-                <p class="mb-2">{{ $t(messages.exportFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.exportFormat) }}</p>
                 <v-radio-group
                   :value="exportFormat"
                   class="mt-0 d-flex ga-2"
@@ -134,7 +134,7 @@
             </template>
             <template v-if="exportType === 'custom' && operations.custom">
               <div class="selectable-card">
-                <p class="mb-2">{{ $t(messages.exportFileFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.fileFormat) }}</p>
                 <v-radio-group
                   :value="exportFileFormat"
                   class="mt-0"
@@ -157,7 +157,7 @@
                 "
                 class="selectable-card"
               >
-                <p class="mb-2">{{ $t(messages.exportFormat) }}</p>
+                <p class="mb-2">{{ $t(sharedMessages.exportFormat) }}</p>
                 <v-radio-group
                   :value="exportFormat"
                   class="mt-0 d-flex ga-2"
@@ -179,7 +179,7 @@
               v-if="exportFileFormat && selectableCharacterCode"
               class="selectable-card"
             >
-              <p class="mb-2">{{ $t(messages.exportCharacterCode) }}</p>
+              <p class="mb-2">{{ $t(sharedMessages.exportCharacterCode) }}</p>
               <v-radio-group
                 :value="exportCharacterCode"
                 class="mt-0"
@@ -188,7 +188,7 @@
                 <v-radio
                   active-class="selected"
                   value="shift-jis"
-                  :label="$t(messages.formatShiftJis)"
+                  :label="$t(sharedMessages.formatShiftJis)"
                 ></v-radio>
                 <v-radio
                   active-class="selected"
@@ -200,10 +200,10 @@
           </div>
           <div>
             <p class="item-label mb-2">
-              {{ $t(messages.scheduledExportDate) }}
+              {{ $t(sharedMessages.scheduledExportDate) }}
             </p>
             <SingleSelect
-              label="頻度"
+              :label="$tc(sharedMessages.frequency)"
               name="frequency"
               :value="exportFrequency"
               :options="frequencyOptions"
@@ -211,7 +211,7 @@
             />
             <SingleSelect
               v-show="exportFrequency === 'weekly'"
-              label="曜日"
+              :label="$tc(sharedMessages.weekday)"
               name="dayOfWeek"
               :value="exportDayOfWeek"
               :options="dayOfWeekOptions"
@@ -219,7 +219,7 @@
             />
             <SingleSelect
               v-show="exportFrequency === 'monthly'"
-              label="日付"
+              :label="$tc(sharedMessages.date)"
               name="dayPattern"
               :value="exportDatePattern"
               :options="datePatternOptions"
@@ -231,23 +231,23 @@
               :items="SELECTABLE_TIME"
               deletable-chips
               outlined
-              label="時間"
+              :label="$t(sharedMessages.time)"
               clearable
             />
             <p class="caution mt-0">
-              {{ $t(messages.cautionExportDate) }}
+              {{ $t(sharedMessages.cautionExportDate) }}
               <br />
-              {{ $t(messages.cautionExportTiming) }}
+              {{ $t(sharedMessages.cautionExportTiming) }}
             </p>
           </div>
           <div>
-            <p class="item-label mb-2">{{ $t(messages.recipient) }}</p>
+            <p class="item-label mb-2">{{ $t(sharedMessages.recipient) }}</p>
             {{ getFullName(userProfile) }}
           </div>
           <div>
-            <p class="item-label mb-2">{{ $t(messages.recipientCc) }}</p>
+            <p class="item-label mb-2">{{ $t(sharedMessages.recipientCc) }}</p>
             <p class="caution mt-n2">
-              {{ $t(messages.cautionMacCc) }}
+              {{ $t(sharedMessages.cautionMacCc) }}
             </p>
             <!-- TODO: 新規タグ作成-->
             <v-autocomplete
@@ -286,7 +286,7 @@
           @click="handleSubmit"
         >
           {{
-            props.exportSettingDetail ? $t(m.editButton) : $t(m.createButton)
+            props.exportSettingDetail ? $t(sharedMessages.update) : $t(sharedMessages.create)
           }}
         </v-btn>
       </v-card-actions>
@@ -307,10 +307,9 @@ import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { getFullName } from '@/utils/string';
 import SingleSelect from '@/views/pages/companyPeriodicExport/SingleSelect.vue';
 import { defineMessages } from '@/lib/i18n';
-import { required } from '@/lib/rule';
+import { isValidLength, required } from '@/lib/rule';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
-import messages from './messages';
 import { readUserProfile } from '@/store/main/getters';
 import {
   GetCompanyPeriodicExportSettingDetail,
@@ -363,28 +362,28 @@ const $t = i18n.t.bind(i18n);
 const userProfile = readUserProfile(store);
 
 const frequencyOptions = [
-  { label: $t(messages.everyDay).toString(), value: 'daily' },
-  { label: $t(messages.everyWeek).toString(), value: 'weekly' },
-  { label: $t(messages.everyMonth).toString(), value: 'monthly' },
+  { label: $t(sharedMessages.everyDay).toString(), value: 'daily' },
+  { label: $t(sharedMessages.everyWeek).toString(), value: 'weekly' },
+  { label: $t(sharedMessages.everyMonth).toString(), value: 'monthly' },
 ];
 
 const dayOfWeekOptions = [
-  { label: $t(messages.sundayShort).toString(), value: 'sunday' },
-  { label: $t(messages.mondayShort).toString(), value: 'monday' },
-  { label: $t(messages.tuesdayShort).toString(), value: 'tuesday' },
-  { label: $t(messages.wednesdayShort).toString(), value: 'wednesday' },
-  { label: $t(messages.thursdayShort).toString(), value: 'thursday' },
-  { label: $t(messages.fridayShort).toString(), value: 'friday' },
-  { label: $t(messages.saturdayShort).toString(), value: 'saturday' },
+  { label: $t(sharedMessages.sundayShort).toString(), value: 'sunday' },
+  { label: $t(sharedMessages.mondayShort).toString(), value: 'monday' },
+  { label: $t(sharedMessages.tuesdayShort).toString(), value: 'tuesday' },
+  { label: $t(sharedMessages.wednesdayShort).toString(), value: 'wednesday' },
+  { label: $t(sharedMessages.thursdayShort).toString(), value: 'thursday' },
+  { label: $t(sharedMessages.fridayShort).toString(), value: 'friday' },
+  { label: $t(sharedMessages.saturdayShort).toString(), value: 'saturday' },
 ];
 
 const datePatternOptions = [
-  { label: `1${$t(messages.datePostfix).toString()}`, value: '1' },
-  { label: `5${$t(messages.datePostfix).toString()}`, value: '5' },
-  { label: `10${$t(messages.datePostfix).toString()}`, value: '10' },
-  { label: `15${$t(messages.datePostfix).toString()}`, value: '15' },
-  { label: `20${$t(messages.datePostfix).toString()}`, value: '20' },
-  { label: `25${$t(messages.datePostfix).toString()}`, value: '25' },
+  { label: `1${$t(sharedMessages.datePostfix).toString()}`, value: '1' },
+  { label: `5${$t(sharedMessages.datePostfix).toString()}`, value: '5' },
+  { label: `10${$t(sharedMessages.datePostfix).toString()}`, value: '10' },
+  { label: `15${$t(sharedMessages.datePostfix).toString()}`, value: '15' },
+  { label: `20${$t(sharedMessages.datePostfix).toString()}`, value: '20' },
+  { label: `25${$t(sharedMessages.datePostfix).toString()}`, value: '25' },
 ];
 
 const SELECTABLE_TIME = [...Array(24)].map((_, i) => ({
@@ -394,11 +393,7 @@ const SELECTABLE_TIME = [...Array(24)].map((_, i) => ({
 
 const m = defineMessages({
   createTitle: '定期エクスポート設定の新規作成',
-  editTitle: '定期エクスポート設定の編集',
   requiredMessage: '{target}を指定してください',
-  createButton: '作成する',
-  editButton: '更新する',
-  maxLengthMessage: '{count}文字以内で入力してください',
   maxLimitMessage: '{count}件以内にしてください',
   maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
 });
@@ -458,17 +453,6 @@ const convertForm = (data: GetCompanyPeriodicExportSettingDetail) => {
   recipientCc.value = data.cc_user_ids ?? [];
 };
 
-const limit20 = (value: string): boolean | string => {
-  return (
-    value.length <= 20 || $t(m.maxLengthMessage, { count: 20 }).toString()
-  );
-};
-const limit100 = (value: string): boolean | string => {
-  return (
-    value.length <= 100 || $t(m.maxLengthMessage, { count: 100 }).toString()
-  );
-};
-
 const validateForm = (): string | null => {
   if (!name.value) {
     return $t(m.requiredMessage, {
@@ -478,13 +462,13 @@ const validateForm = (): string | null => {
 
   if (!exportType.value) {
     return $t(m.requiredMessage, {
-      target: $t(messages.exportType),
+      target: $t(sharedMessages.exportType),
     }).toString();
   }
 
   if (!exportFileFormat.value) {
     return $t(m.requiredMessage, {
-      target: $t(messages.exportFileFormat),
+      target: $t(sharedMessages.fileFormat),
     }).toString();
   }
   if (
@@ -493,18 +477,18 @@ const validateForm = (): string | null => {
     !exportFormat.value
   ) {
     return $t(m.requiredMessage, {
-      target: $t(messages.exportFormat),
+      target: $t(sharedMessages.exportFormat),
     }).toString();
   }
   if (exportFileFormat.value !== 'Excel' && !exportCharacterCode.value) {
     return $t(m.requiredMessage, {
-      target: $t(messages.exportCharacterCode),
+      target: $t(sharedMessages.exportCharacterCode),
     }).toString();
   }
 
   if (recipientCc.value.length > 10) {
     return $t(m.maxLimitMessageWithItem, {
-      target: $t(messages.recipientCc),
+      target: $t(sharedMessages.recipientCc),
       count: 10,
     }).toString();
   }

@@ -5,15 +5,17 @@
         <tr>
           <th class="text-left">{{ $t(sharedMessages.name) }}</th>
           <th class="text-left">{{ $t(sharedMessages.description) }}</th>
-          <th class="text-left">{{ $t(messages.exportType) }}</th>
-          <th class="text-left">{{ $t(messages.exportFileFormat) }}</th>
-          <th class="text-left">{{ $t(messages.exportFormat) }}</th>
-          <th class="text-left">{{ $t(messages.exportCharacterCode) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.exportType) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.fileFormat) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.exportFormat) }}</th>
+          <th class="text-left">
+            {{ $t(sharedMessages.exportCharacterCode) }}
+          </th>
           <th class="text-left">{{ $t(sharedMessages.creator) }}</th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
-          <th class="text-left">{{ $t(messages.exportDate) }}</th>
-          <th class="text-left">{{ $t(messages.lastExecutionDate) }}</th>
-          <th class="text-left">{{ $t(messages.nextScheduleDate) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.periodicExportDate) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.lastExecutionDate) }}</th>
+          <th class="text-left">{{ $t(sharedMessages.nextScheduleDate) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -83,15 +85,15 @@
                       width="24"
                       height="24"
                     />
-                    <span class="alert-message"
-                      >作成者が削除されたため、この定期エクスポートは無効化されています。</span
+                    <span class="alert-message">
+                      {{ $t(m.disabledMessage) }}</span
                     >
                   </div>
                   <button
                     class="action-btn red-btn"
                     @click.stop="showDeleteDialog(exportSetting)"
                   >
-                    {{ $t(m.deletePeriodicExportSetting) }}
+                    {{ $t(sharedMessages.deletePeriodicExportSetting) }}
                   </button>
                 </div>
               </template>
@@ -101,13 +103,13 @@
                     class="action-btn green-btn"
                     @click.stop="showUpdateModal(exportSetting)"
                   >
-                    {{ $t(m.editPeriodicExportSetting) }}
+                    {{ $t(sharedMessages.editPeriodicExportSetting) }}
                   </button>
                   <button
                     class="action-btn red-btn"
                     @click.stop="showDeleteDialog(exportSetting)"
                   >
-                    {{ $t(m.deletePeriodicExportSetting) }}
+                    {{ $t(sharedMessages.deletePeriodicExportSetting) }}
                   </button>
                 </div>
               </template>
@@ -142,7 +144,6 @@ import {
   GetSendableCompanyUser,
 } from '@/interfaces/api/general/company';
 import sharedMessages from '@/lib/shared-messages';
-import messages from './messages';
 import { i18n } from '@/plugins/vue-i18n';
 import { readCompanyId, readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
@@ -158,8 +159,8 @@ import {
 } from '@/store/main/actionsMain';
 
 const m = defineMessages({
-  editPeriodicExportSetting: '定期エクスポートの編集',
-  deletePeriodicExportSetting: '定期エクスポートの削除',
+  disabledMessage:
+    '作成者が削除されたため、この定期エクスポートは無効化されています。',
 });
 
 defineProps({
@@ -195,9 +196,9 @@ const updateExportSetting = (form: ExportSettingForm) => {
 const getExportTypeString = (exportType: string): string => {
   switch (exportType) {
     case 'normal':
-      return $t(messages.exportTypeNormal).toString();
+      return $t(sharedMessages.default).toString();
     case 'custom':
-      return $t(messages.exportTypeCustom).toString();
+      return $t(sharedMessages.custom).toString();
     default:
       return '';
   }
@@ -218,19 +219,19 @@ const getExportCharacterCodeString = (
 const getWeekdayFullString = (exportDayOfWeek: string): string => {
   switch (exportDayOfWeek) {
     case 'sunday':
-      return $t(messages.sundayFull).toString();
+      return $t(sharedMessages.sundayFull).toString();
     case 'monday':
-      return $t(messages.mondayFull).toString();
+      return $t(sharedMessages.mondayFull).toString();
     case 'tuesday':
-      return $t(messages.tuesdayFull).toString();
+      return $t(sharedMessages.tuesdayFull).toString();
     case 'wednesday':
-      return $t(messages.wednesdayFull).toString();
+      return $t(sharedMessages.wednesdayFull).toString();
     case 'thursday':
-      return $t(messages.thursdayFull).toString();
+      return $t(sharedMessages.thursdayFull).toString();
     case 'friday':
-      return $t(messages.fridayFull).toString();
+      return $t(sharedMessages.fridayFull).toString();
     case 'saturday':
-      return $t(messages.saturdayFull).toString();
+      return $t(sharedMessages.saturdayFull).toString();
     default:
       return '';
   }
@@ -243,9 +244,9 @@ const getDatePatternString = (exportDatePattern: string): string => {
     case '15':
     case '20':
     case '25':
-      return `${exportDatePattern}${$t(messages.datePostfix)}`;
+      return `${exportDatePattern}${$t(sharedMessages.datePostfix)}`;
     case 'end':
-      return $t(messages.lastDay).toString();
+      return $t(sharedMessages.lastDay).toString();
     default:
       return '';
   }
