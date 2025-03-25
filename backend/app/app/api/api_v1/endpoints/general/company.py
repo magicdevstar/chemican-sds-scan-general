@@ -3257,11 +3257,11 @@ async def get_sds_pdf_download(
                 content={'detail':Translator.t('messages.pdf_download_plan_limit')}
             )
 
-        # if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
-        #     return JSONResponse(
-        #         status_code=402,
-        #         content={'detail':Translator.t('messages.pdf_download_count_limit')}
-        #     )
+        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
+            return JSONResponse(
+                status_code=402,
+                content={'detail':Translator.t('messages.pdf_download_count_limit')}
+            )
 
         if not is_selected_whole_sdses and not sds_uuid_list:
             return JSONResponse(status_code=400, content="Bad Request",)
@@ -3325,8 +3325,8 @@ async def get_sds_pdf_download(
             sdses,
         )
 
-        # obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
-        # crud.bulk_download_log.create(db=db, obj_in=obj_in)
+        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
+        crud.bulk_download_log.create(db=db, obj_in=obj_in)
 
         return JSONResponse(status_code=200, content="Success")
         
@@ -3364,7 +3364,7 @@ async def request_bulk_pdf_download_api(
 
         crud.crud_storage.create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        destination_blob_name = f"bulk-pdf-downloads/{pdf_downlaod_temp_dir}/{zip_filename}"
+        destination_blob_name = f"bulk-pdf-downloads/{company_id}/{timestamp}"
         bucket_name = settings.GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD
 
         is_upload = crud.crud_storage.upload_to_bucket(bucket_name, zip_path, destination_blob_name)

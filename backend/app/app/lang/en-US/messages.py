@@ -57,13 +57,13 @@ locale = {
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'send_pdf_download_email':"""
-      [Chemican] SDS data download completed,
+      SDS data download completed,
       Mx.{}<br>
       <br>
       Thank you for your help. This is Chemican. <br>
       SDS data download completed. <br>
       <br>
-      Click {} this link to download. <br>
+      Click <a href='{}'>this link</a> to download. <br>
       The link will expire in 24 hours. <br>
       Once the deadline has passed, the file will be deleted and you will no longer be able to access it from this link. <br>
       <br>
