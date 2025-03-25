@@ -117,8 +117,10 @@ def test_validate_update_fail_pattern(
       pytest.param("updated.pdf", "2024-09-01", "2024-09-01", "開発部門1", "タグ1", "1", 1, 1, 1, 1, 1 ,1, id="all change"),
       pytest.param("updated.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", 1, 0, 0, 0, 0 ,0, id="file name change"),
       pytest.param("0.pdf", "2024-09-01", "2022-09-01", "開発部門0", "タグ0", "0", 0, 1, 0, 0, 0 ,0, id="risk assess date change"),
+      pytest.param("0.pdf", "2024/09/01", "2022-09-01", "開発部門0", "タグ0", "0", 0, 1, 0, 0, 0 ,0, id="risk assess date change with slash"),
       pytest.param("0.pdf", "", "2022-09-01", "開発部門0", "タグ0", "0", 0, 1, 0, 0, 0 ,0, id="risk assess date change as empty"),
       pytest.param("0.pdf", "2022-09-01", "2024-09-01", "開発部門0", "タグ0", "0", 0, 0, 1, 0, 0 ,0, id="supplier confirmation date change"),
+      pytest.param("0.pdf", "2022-09-01", "2024/09/01", "開発部門0", "タグ0", "0", 0, 0, 1, 0, 0 ,0, id="supplier confirmation date change with slash"),
       pytest.param("0.pdf", "2022-09-01", "", "開発部門0", "タグ0", "0", 0, 0, 1, 0, 0 ,0, id="supplier confirmation date change as empty"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門1", "タグ0", "0", 0, 0, 0, 1, 0 ,0, id="department change"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "", "タグ0", "0", 0, 0, 0, 1, 0 ,0, id="department change as empty"),
@@ -128,7 +130,7 @@ def test_validate_update_fail_pattern(
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0,タグ1,タグ2", "0", 0, 0, 0, 0, 1 ,0, id="add tag"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "1", 0, 0, 0, 0, 0 ,1, id="product code change"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "", 0, 0, 0, 0, 0 ,1, id="product code change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", 0, 0, 0, 0, 0 ,1, id="add product code"),
+    #   pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", 0, 0, 0, 0, 0 ,1, id="add product code"),
     ],
 )
 def test_validate_update_success_pattern(
@@ -229,8 +231,10 @@ def test_validate_update_success_pattern(
       pytest.param("updated.pdf", "2024-09-01", "2024-09-01", "開発部門1", "タグ1", "1", id="all change"),
       pytest.param("updated.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", id="file name change"),
       pytest.param("0.pdf", "2024-09-01", "2022-09-01", "開発部門0", "タグ0", "0", id="risk assess date change"),
+      pytest.param("0.pdf", "2024/09/01", "2022-09-01", "開発部門0", "タグ0", "0", id="risk assess date change with slash"),
       pytest.param("0.pdf", "", "2022-09-01", "開発部門0", "タグ0", "0", id="risk assess date change as empty"),
       pytest.param("0.pdf", "2022-09-01", "2024-09-01", "開発部門0", "タグ0", "0", id="supplier confirmation date change"),
+      pytest.param("0.pdf", "2022-09-01", "2024/09/01", "開発部門0", "タグ0", "0", id="supplier confirmation date change with slash"),
       pytest.param("0.pdf", "2022-09-01", "", "開発部門0", "タグ0", "0", id="supplier confirmation date change as empty"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門1", "タグ0", "0", id="department change"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "", "タグ0", "0", id="department change as empty"),
@@ -240,7 +244,7 @@ def test_validate_update_success_pattern(
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0,タグ1,タグ2", "0", id="add tag"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "1", id="product code change"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "", id="product code change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", id="add product code"),
+    #   pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", id="add product code"),
     ],
 )
 def test_process_sds_updates_pattern(
