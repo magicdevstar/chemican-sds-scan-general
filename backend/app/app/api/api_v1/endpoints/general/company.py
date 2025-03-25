@@ -3359,12 +3359,12 @@ async def request_bulk_pdf_download_api(
         
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
 
-        zip_filename = f"{timestamp}-{company_name}-bulk-pdf-download.zip"
+        zip_filename = f"{timestamp}.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
         crud.crud_storage.create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        destination_blob_name = f"bulk-pdf-downloads/{company_id}/{timestamp}"
+        destination_blob_name = f"bulk-pdf-downloads/{company_id}/{zip_filename}"
         bucket_name = settings.GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD
 
         is_upload = crud.crud_storage.upload_to_bucket(bucket_name, zip_path, destination_blob_name)
