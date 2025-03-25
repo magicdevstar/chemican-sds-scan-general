@@ -2,6 +2,7 @@ import { generalApi } from '@/lib/api/general';
 import { MainContext } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { defineMessages } from '@/lib/i18n';
+import { getDefaultLocale } from '@/lib/locales';
 
 const m = defineMessages({
   signUpSuccess:
@@ -26,7 +27,11 @@ export const actionSignUp = async (
   }
 ) => {
   try {
-    await generalApi.signUp(payload);
+    const signupData = {
+      ...payload,
+      locale: getDefaultLocale(),
+    };
+    await generalApi.signUp(signupData);
     commitAddNotification(context, {
       messageKey: m.signUpSuccess,
       color: 'success',

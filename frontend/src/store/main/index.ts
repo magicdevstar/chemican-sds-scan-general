@@ -1,6 +1,5 @@
 import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { NewUser } from '@/lib/constructor/vuex/user';
-import { getPreferredLocale } from '@/lib/locales';
 import { actionsMain } from './actionsMain';
 import { getters } from './getters';
 import { mutations } from './mutations';
@@ -15,7 +14,6 @@ const defaultState: MainState = {
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,
   notifications: [],
-  locale: getPreferredLocale(),
 };
 
 export const mainModule = {

@@ -2,6 +2,7 @@ import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
 import { MainState } from './state';
 import { PlanId } from '@/lib/enum';
+import { getDefaultLocale } from '@/lib/locales';
 
 export const getters = {
   dashboardShowDrawer: (state: MainState) => state.dashboardShowDrawer,
@@ -24,7 +25,9 @@ export const getters = {
   firstNotification: (state: MainState) =>
     state.notifications.length > 0 && state.notifications[0],
   userLocale: (state: MainState) =>
-    state.locale === 'ja' ? 'ja-JP' : state.locale,
+    state.isLoggedIn
+      ? state.userProfile?.locale || getDefaultLocale()
+      : getDefaultLocale(),
 };
 
 const { read } = getStoreAccessors<MainState, State>('');

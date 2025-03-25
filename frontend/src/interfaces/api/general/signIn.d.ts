@@ -8,6 +8,7 @@ export interface SignUpRequestBody {
   department: string;
   position: string;
   phone: string;
+  locale: string;
 }
 
 export interface SignUpResponse {

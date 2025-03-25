@@ -17,4 +17,5 @@ export interface User {
   role: Role;
   created_at: string | null;
   tfa_phone_number?: string | null;
+  locale: string;
 }
