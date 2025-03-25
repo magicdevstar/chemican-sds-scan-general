@@ -46,7 +46,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
-  (e: 'delete', exportSetting: GetCompanyPeriodicExportSetting | undefined): void;
+  (
+    e: 'delete',
+    exportSetting: GetCompanyPeriodicExportSetting | undefined
+  ): void;
 }>();
 
 const localValue = ref(props.value);

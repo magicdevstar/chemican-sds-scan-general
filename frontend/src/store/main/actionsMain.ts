@@ -920,7 +920,8 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-    }) {
+    }
+  ) {
     try {
       const response = await generalApi.getSendableCompanyUsers(
         context.state.token,
@@ -928,7 +929,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -937,7 +938,8 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-    }) {
+    }
+  ) {
     try {
       const response = await generalApi.getCompanyPeriodicExportSettings(
         context.state.token,
@@ -945,7 +947,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -955,16 +957,17 @@ export const actionsMain = {
     payload: {
       companyId: string;
       settingId: number;
-    }) {
+    }
+  ) {
     try {
       const response = await generalApi.getCompanyPeriodicExportSettingDetail(
         context.state.token,
         payload.companyId,
-        payload.settingId,
+        payload.settingId
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -974,16 +977,17 @@ export const actionsMain = {
     payload: {
       companyId: string;
       body: CreateCompanyPeriodicExportSettingRequest;
-    }) {
+    }
+  ) {
     try {
       const response = await generalApi.createCompanyPeriodicExportSetting(
         context.state.token,
         payload.companyId,
-        payload.body,
+        payload.body
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -994,17 +998,18 @@ export const actionsMain = {
       companyId: string;
       settingId: number;
       body: UpdateCompanyPeriodicExportSettingRequest;
-    }) {
+    }
+  ) {
     try {
       const response = await generalApi.updateCompanyPeriodicExportSetting(
         context.state.token,
         payload.companyId,
         payload.settingId,
-        payload.body,
+        payload.body
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -1014,16 +1019,17 @@ export const actionsMain = {
     payload: {
       companyId: string;
       settingId: number;
-    }) {
+    }
+  ) {
     try {
       const response = await generalApi.deleteCompanyPeriodicExportSetting(
         context.state.token,
         payload.companyId,
-        payload.settingId,
+        payload.settingId
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const axiosError = error as AxiosError;
       throw axiosError;
     }
   },
@@ -1119,14 +1125,27 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = axiosError.response
           .data as ApiErrorResponse;
-        commitAddNotification(context, {
-          messageKey: m.pleaseCheck,
-          messageValues: {
-            detail: detail ?? '',
-            issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
-          },
-          color: 'error',
-        });
+        if (detail) {
+          commitAddNotification(context, {
+            messageKey: m.pleaseCheck,
+            messageValues: {
+              detail: detail ?? '',
+              issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
+            },
+            color: 'error',
+          });
+        } else {
+          const errorData = (error as AxiosError).response?.data;
+          const errorMessage =
+            typeof errorData === 'string'
+              ? errorData
+              : (error as AxiosError).message;
+          commitAddNotification(context, {
+            messageKey: m.unknownError,
+            messageValues: { details: errorMessage },
+            color: 'error',
+          });
+        }
       }
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1347,16 +1366,29 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = axiosError.response
           .data as ApiErrorResponse;
-        commitAddNotification(context, {
-          messageKey: m.pleaseCheck,
-          messageValues: {
-            detail: detail ?? '',
-            issues: (deniedSdsList ?? []) // Fallback to an empty array
-              .map((s) => s.name)
-              .join(', '),
-          },
-          color: 'error',
-        });
+        if (detail) {
+          commitAddNotification(context, {
+            messageKey: m.pleaseCheck,
+            messageValues: {
+              detail: detail ?? '',
+              issues: (deniedSdsList ?? []) // Fallback to an empty array
+                .map((s) => s.name)
+                .join(', '),
+            },
+            color: 'error',
+          });
+        } else {
+          const errorData = (error as AxiosError).response?.data;
+          const errorMessage =
+            typeof errorData === 'string'
+              ? errorData
+              : (error as AxiosError).message;
+          commitAddNotification(context, {
+            messageKey: m.unknownError,
+            messageValues: { details: errorMessage },
+            color: 'error',
+          });
+        }
       }
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);

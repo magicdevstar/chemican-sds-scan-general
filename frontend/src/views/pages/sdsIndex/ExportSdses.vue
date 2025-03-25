@@ -102,7 +102,9 @@
                     </template>
                     <span class="tooltip-message">
                       {{
-                        generateInactiveMessage($tc(sharedMessages.dataFormatCustomization))
+                        generateInactiveMessage(
+                          $tc(sharedMessages.dataFormatCustomization)
+                        )
                       }}
                     </span>
                   </v-tooltip>

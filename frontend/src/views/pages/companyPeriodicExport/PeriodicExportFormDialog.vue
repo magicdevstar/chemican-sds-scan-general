@@ -17,7 +17,11 @@
       </template>
       <v-card-title class="header">
         <span class="header-title">
-          {{ props.exportSettingDetail ? $t(sharedMessages.editPeriodicExportSetting) : $t(m.createTitle) }}
+          {{
+            props.exportSettingDetail
+              ? $t(sharedMessages.editPeriodicExportSetting)
+              : $t(m.createTitle)
+          }}
         </span>
       </v-card-title>
 
@@ -286,7 +290,9 @@
           @click="handleSubmit"
         >
           {{
-            props.exportSettingDetail ? $t(sharedMessages.update) : $t(sharedMessages.create)
+            props.exportSettingDetail
+              ? $t(sharedMessages.update)
+              : $t(sharedMessages.create)
           }}
         </v-btn>
       </v-card-actions>

@@ -51,7 +51,12 @@
             >
               <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
             </v-list-item>
-            <v-tooltip v-else-if="page.paidPlanName" :key="page.to.name" bottom close-delay="1000">
+            <v-tooltip
+              v-else-if="page.paidPlanName"
+              :key="page.to.name"
+              bottom
+              close-delay="1000"
+            >
               <template #activator="tooltipActivator">
                 <span
                   v-bind="{ ...tooltipActivator.attrs }"

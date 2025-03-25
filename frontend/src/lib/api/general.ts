@@ -583,7 +583,7 @@ export const generalApi = {
   async deleteCompanyPeriodicExportSetting(
     token: string,
     companyId: string,
-    settingId: number,
+    settingId: number
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
