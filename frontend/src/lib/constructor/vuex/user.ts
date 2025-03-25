@@ -1,6 +1,5 @@
 import { User } from '@/interfaces/vuex/user';
 import { RoleId } from '@/lib/enum';
-import { getDefaultLocale } from '@/lib/locales';
 
 export const NewUser: User = {
   uuid: '',
@@ -22,5 +21,5 @@ export const NewUser: User = {
   position: '',
   created_at: '',
   tfa_phone_number: null,
-  locale: getDefaultLocale(),
+  locale: null,
 };
