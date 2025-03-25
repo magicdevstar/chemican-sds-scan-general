@@ -926,10 +926,9 @@ export const actionsMain = {
         context.state.token,
         payload.companyId
       );
-
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -944,10 +943,9 @@ export const actionsMain = {
         context.state.token,
         payload.companyId
       );
-
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -966,7 +964,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -985,7 +983,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -1006,7 +1004,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },
@@ -1025,7 +1023,7 @@ export const actionsMain = {
       );
       return response;
     } catch (error) {
-      const axiosError = error as AxiosError<any>;
+      const axiosError = error as AxiosError<ApiErrorResponse>;
       throw axiosError;
     }
   },

@@ -128,7 +128,7 @@
     />
     <PeriodicExportDeleteDialog
       v-model="isOpenDeleteModal"
-      :exportSetting="deleteTarget"
+      :export-setting="deleteTarget"
       @delete="deleleExportSetting"
     />
   </div>
