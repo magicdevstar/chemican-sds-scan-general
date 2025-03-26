@@ -37,7 +37,7 @@ jobs:
         run: mkdir -p /tmp/.buildx-cache-frontend /tmp/.buildx-cache-backend
 
       - name: Add SSH private key for database repo
-        uses: webfactory/ssh-agent@v0.9.0
+        uses: webfactory/ssh-agent@v0.9.1
         with:
           ssh-private-key: |
             ${{ secrets.DATABASE_REPO_DEPLOYMENT_KEY }}
