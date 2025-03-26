@@ -130,7 +130,7 @@ def test_validate_update_fail_pattern(
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0,タグ1,タグ2", "0", 0, 0, 0, 0, 1 ,0, id="add tag"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "1", 0, 0, 0, 0, 0 ,1, id="product code change"),
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "", 0, 0, 0, 0, 0 ,1, id="product code change as empty"),
-    #   pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", 0, 0, 0, 0, 0 ,1, id="add product code"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", 0, 0, 0, 0, 0 ,1, id="add product code"),
     ],
 )
 def test_validate_update_success_pattern(
