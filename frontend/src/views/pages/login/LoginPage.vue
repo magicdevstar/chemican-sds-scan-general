@@ -79,12 +79,14 @@ const m = defineMessages({
   signUpFree: '新規登録(無料)',
   logoutSuccessful: 'ログアウトしました',
 });
-defineProps<{ messageText: string; messageKey: string; messageType: string }>();
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const email = ref<string>('');
 const password = ref<string>('');
+const messageKey = ref<string>('');
+const messageText = ref<string>('');
+const messageType = ref<string>('');
 const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
 
 const signupUrl = computed(() => {
@@ -99,15 +101,26 @@ const comingFromLogout = computed(() => {
 const submit = async (): Promise<void> => {
   isLoading.value = true;
 
+  messageKey.value = '';
+  messageText.value = '';
+  messageType.value = '';
+
   try {
     const data = {
       username: email.value,
       password: password.value,
     };
 
-    await dispatchLogIn(store, data);
+    const res = await dispatchLogIn(store, data);
+    if (res && res.error) {
+      messageText.value = res.messageText;
+      messageKey.value = res.messageKey;
+      messageType.value = 'error';
+    }
   } catch (e) {
     console.log(e);
+    messageText.value = sharedMessages.genericError;
+    messageType.value = 'error';
   } finally {
     isLoading.value = false;
   }

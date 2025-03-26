@@ -152,6 +152,7 @@ export default defineMessages({
   greaterThanOrEqualLess: '以上(≧)、未満(<)',
   greaterThanOrEqualLessOrEqual: '以上(≧)、以下(≦)',
   hasNewerSdsRevision: 'このSDSには改訂日の新しいものが登録されています',
+  invalidEmail: 'メールアドレスが正しくありません。',
   invite: '招待',
   itemsPerPageText: '行/ページ:',
   lastExecutionDate: '最終実行日時',

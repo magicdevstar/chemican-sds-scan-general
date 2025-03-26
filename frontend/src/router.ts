@@ -158,6 +158,7 @@ const router = new Router({
           props: (route) => ({
             mode: route.params.mode,
             tfaPhoneNumber: route.params.tfaPhoneNumber,
+            resolver: route.params.resolver,
           }),
         },
         {
@@ -392,6 +393,7 @@ const router = new Router({
     {
       path: '/2fa/enroll/:mode(totp|sms)',
       name: 'twoFactorSetup',
+      beforeEnter: ensureLoggedIn,
       component: () =>
         import(
           /* webpackChunkName: "two-factor-setup" */ './views/main/general/TwoFactorSetup.vue'

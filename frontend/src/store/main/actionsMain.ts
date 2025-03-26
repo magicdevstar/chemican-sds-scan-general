@@ -91,7 +91,7 @@ import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { Locale } from '@/interfaces/api/general/language';
-import clerk, { isClerkReady } from '@/lib/clerk';
+import clerk, { getMessageKeyByClerkError, isClerkReady } from '@/lib/clerk';
 import { readCompany, readDepartments, readUserProfile } from './getters';
 
 const m = defineMessages({
@@ -104,7 +104,6 @@ const m = defineMessages({
   companyInfoUpdated: '企業情報の更新が完了しました',
   companySdsExpirationYearsUpdated: '要改訂になる条件の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
-  tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
   logoutFailed: '正常にログアウトできませんでした。',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
@@ -118,7 +117,6 @@ const m = defineMessages({
   checkingEmail: '入力されたメールアドレスをチェックしています。',
   passwordRecoveryEmailSent:
     '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
-  invalidEmail: 'メールアドレスが正しくありません。',
   passwordResetComplete: 'パスワードのリセット処理が完了しました',
   passwordResetFailed:
     'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
@@ -291,7 +289,6 @@ export const actionsMain = {
           // Refresh the page to reinitialize cleanly.
           window.location.reload();
         } else if (signIn.status === 'needs_second_factor') {
-          console.log(signIn);
           // Redirect to 2FA verification page.
           const safePhoneNumber = signIn.supportedSecondFactors?.find(
             (f) => f.strategy === 'phone_code'
@@ -302,29 +299,19 @@ export const actionsMain = {
             strategy: 'phone_code',
             phoneNumberId: signIn.supportedSecondFactors?.[0]?.phoneNumberId,
           });
-          console.log(signIn.supportedSecondFactors[0]);
           await dispatchRoute2FaVerify(context, {
             mode: 'sms',
             tfaPhoneNumber: safePhoneNumber,
           });
           return;
         } else {
-          await dispatchRemoveLogIn(context);
-          const messageText = 'temp';
-          console.log(signIn.status);
-          // TODO: Add appropriate error message based on signIn.status.
-          await dispatchRouteLogOut(context, {
-            messageText,
-            messageType: 'error',
-          });
+          throw new Error('Clerk login failed');
         }
       } catch (error) {
-        console.log(error);
-        await dispatchRemoveLogIn(context);
-        await dispatchRouteLogOut(context, {
-          messageKey: sharedMessages.genericError,
-          messageType: 'error',
-        });
+        return {
+          error: true,
+          messageText: getMessageKeyByClerkError(error as Error),
+        };
       }
     }
   },
@@ -877,7 +864,7 @@ export const actionsMain = {
       const axiosError = error as AxiosError<ApiErrorResponse>;
       commitAddNotification(context, {
         color: 'error',
-        messageKey: m.invalidEmail,
+        messageKey: sharedMessages.invalidEmail,
       });
       throw axiosError;
     }

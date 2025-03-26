@@ -16,7 +16,9 @@
 
       <div class="text-title display-2">
         <span v-if="mode === 'totp'">{{ $t(m.checkAuthApp) }}</span>
-        <span v-else-if="mode === 'sms'">{{ $t(m.enterPhoneNumber) }}</span>
+        <span v-else-if="mode === 'phone_code'">{{
+          $t(m.enterPhoneNumber)
+        }}</span>
         <span v-else-if="mode === 'email'">{{ $t(m.checkEmail) }}</span>
         <span v-else-if="confirm">{{ $t(m.saveRecoveryCode) }}</span>
       </div>
@@ -64,7 +66,7 @@ const m = defineMessages({
 });
 
 defineProps<{
-  mode: 'app' | 'sms' | 'email';
+  mode: 'totp' | 'phone_code' | 'email';
 }>();
 
 const confirm = ref(false);

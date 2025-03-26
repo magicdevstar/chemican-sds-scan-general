@@ -1,4 +1,3 @@
-import { initialCompanyState } from '@/lib/constructor/vuex/company';
 import { getPreferredLocale } from '@/lib/locales';
 import { actionsMain } from './actionsMain';
 import { getters } from './getters';

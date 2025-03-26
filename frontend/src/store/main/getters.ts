@@ -18,7 +18,9 @@ export const getters = {
     return companyId;
   },
   isCompanySubscription: (state: MainState): boolean => {
-    return state.company.plan_id > PlanId.FREE.value;
+    return state?.company?.plan_id
+      ? state.company.plan_id > PlanId.FREE.value
+      : false;
   },
   departments: (state: MainState) => state.departments,
   firstNotification: (state: MainState) =>

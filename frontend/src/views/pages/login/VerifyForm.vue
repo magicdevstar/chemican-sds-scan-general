@@ -15,6 +15,7 @@
       data-cy="totp-input"
       outlined
       autofocus
+      :disabled="disabled"
       :rules="[required, isValidOtp]"
       @input="updateTotpCode"
       @keypress="allowOnlyNumbers"
@@ -44,6 +45,10 @@ const props = defineProps({
   phoneNumber: {
     type: String,
     required: true,
+  },
+  disabled: {
+    type: Boolean,
+    default: false,
   },
 });
 

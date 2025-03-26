@@ -33,7 +33,9 @@
                   <div v-else class="text mt-2">
                     {{ $t(m.registeredPhoneNumber) }}:
                     {{
-                      formatInternationalPhoneNumber(user.tfa_phone_number)
+                      formatInternationalPhoneNumber(
+                        mfaPhoneNumbers[0]?.phoneNumber
+                      )
                     }}（{{ $t(m.changePhoneInstruction) }}）
                   </div>
                 </div>
@@ -58,9 +60,9 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import clerk from '@/lib/clerk';
 import ConfirmDialog from './ConfirmDialog.vue';
 import router from '@/router';
-import { useUserComposable } from '@/composables/useUser';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
@@ -80,18 +82,25 @@ const m = defineMessages({
   changePhoneInstruction: '変更する場合は機能をオフにして再登録してください',
   smsAuth: 'SMS認証',
   disableSmsAuth: 'SMS認証を無効にする',
+  tfaUpdated: '2段階認証の設定を更新しました',
 });
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
-const { user, updateCurrentUser2Fa } = useUserComposable();
 const isOpenDialog = ref(false);
-const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
 const title = ref('');
 const currentType = ref('');
+const clerkUser = ref(clerk.user);
 const mayUse2FA = computed(() =>
   isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
 );
+const mfaPhoneNumbers = computed(() =>
+  clerkUser.value.phoneNumbers
+    .filter((ph) => ph.verification.status === 'verified')
+    .filter((ph) => ph.reservedForSecondFactor)
+    .sort((ph) => (ph.reservedForSecondFactor ? -1 : 1))
+);
+const isSmsAuthEnabled = computed(() => mfaPhoneNumbers.value.length > 0);
 
 const formatInternationalPhoneNumber = (
   phoneNumber: string | undefined
@@ -132,13 +141,24 @@ const handleConfirmation = async (): void => {
       moveToNext();
     } else {
       try {
-        await updateCurrentUser2Fa({
-          patch: { tfa_phone_number: null },
-          noNotification: false,
+        const tfaPhoneNumber = clerk.user.phoneNumbers.find(
+          (a) => a.reservedForSecondFactor
+        );
+        if (!tfaPhoneNumber) {
+          throw new Error(
+            'User requested tfa phone number deletion but no phone number found in Clerk'
+          );
+        }
+        await tfaPhoneNumber.destroy();
+        commitAddNotification(store, {
+          messageKey: m.tfaUpdated,
+          color: 'success',
         });
         isOpenDialog.value = false;
-        isSmsAuthEnabled.value = false;
+        // Reload user data
+        clerkUser.value = clerk.user;
       } catch (error) {
+        console.log(error);
         commitAddNotification(store, {
           content: $t(sharedMessages.genericError),
           color: 'error',
