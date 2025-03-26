@@ -18,4 +18,5 @@ export interface MainState {
   dashboardMiniDrawer: boolean;
   dashboardShowDrawer: boolean;
   notifications: AppNotification[];
+  nonLoggedInUserLocale: string;
 }

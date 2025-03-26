@@ -365,4 +365,70 @@ describe('Language Setting Tests', () => {
       testLanguageSwitching('en-US', 'ja-JP');
     });
   });
+
+  // Test language switching on login screen (before logging in)
+  describe('Test language switching on login screen', () => {
+    it('Should be able to switch languages on the login screen before logging in', () => {
+      const defaultLanguage = 'ja-JP'; // Assuming Japanese is the default
+      const targetLanguage = 'en-US'; // Target to switch to English
+
+      // Visit the login page
+      cy.visit('/#/login');
+      cy.log('[STEP] Visiting login page with default language');
+
+      // Verify default language content is visible
+      const defaultLanguageUI = getExpectedUITextForLanguage(defaultLanguage);
+      cy.findByTextElementThatActsAsLabel('メールアドレス').should(
+        'be.visible'
+      );
+      cy.findByRole('button', { name: /ログイン/ }).should('be.visible');
+      cy.log(
+        '[INFO] Verified default language (Japanese) is initially displayed'
+      );
+
+      // Find and click the language switcher
+      cy.log('[STEP] Switching language to English on login screen');
+      cy.get('button').find('.mdi-translate').click();
+
+      // Select the target language (English)
+      const targetLanguageUI = getExpectedUITextForLanguage(targetLanguage);
+      cy.findByText(targetLanguageUI.languageOption).click();
+      cy.log('[INFO] Clicked on English language option');
+
+      // Verify that the UI has changed to the target language
+      cy.findByTextElementThatActsAsLabel('Email Address').should('be.visible');
+      cy.findByRole('button', { name: /Login/ }).should('be.visible');
+      cy.log('[SUCCESS] Verified UI switched to English successfully');
+
+      // Switch back to default language to verify both directions work
+      cy.log('[STEP] Switching language back to Japanese');
+      cy.get('button').find('.mdi-translate').click();
+      cy.findByText(defaultLanguageUI.languageOption).click();
+      cy.log('[INFO] Clicked on Japanese language option');
+
+      // Verify that the UI has changed back to the default language
+      cy.findByTextElementThatActsAsLabel('メールアドレス').should(
+        'be.visible'
+      );
+      cy.findByRole('button', { name: /ログイン/ }).should('be.visible');
+      cy.log('[SUCCESS] Verified UI switched back to Japanese successfully');
+
+      // Test that the language selection persists after page refresh
+      cy.log(
+        '[STEP] Switching to English and then refreshing page to test persistence'
+      );
+      cy.get('button').find('.mdi-translate').click();
+      cy.findByText(targetLanguageUI.languageOption).click();
+
+      // Refresh the page
+      cy.reload();
+
+      // Verify the language selection persisted through the refresh
+      cy.findByTextElementThatActsAsLabel('Email Address').should('be.visible');
+      cy.findByRole('button', { name: /Login/ }).should('be.visible');
+      cy.log(
+        '[SUCCESS] Verified language selection persisted after page refresh'
+      );
+    });
+  });
 });

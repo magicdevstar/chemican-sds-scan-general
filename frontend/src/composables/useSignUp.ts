@@ -3,7 +3,7 @@ import { store } from '@/store/index';
 import router from '@/router';
 
 import { dispatchSignUp } from '@/store/main/actionsMain';
-import { getDefaultLocale } from '@/lib/locales';
+import { readUserLocale } from '@/store/main/getters';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useSignUpComposable = (): any => {
@@ -34,7 +34,7 @@ export const useSignUpComposable = (): any => {
         password: password.value,
         company_name: companyName.value,
         g_recaptcha_response: recaptchaToken.value,
-        locale: getDefaultLocale(),
+        locale: readUserLocale(store),
       };
       await dispatchSignUp(store, data);
       await router.push({ name: 'signUpComplete' });

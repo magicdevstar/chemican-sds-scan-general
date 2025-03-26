@@ -2,7 +2,6 @@ import { generalApi } from '@/lib/api/general';
 import { MainContext } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { defineMessages } from '@/lib/i18n';
-import { getDefaultLocale } from '@/lib/locales';
 
 const m = defineMessages({
   signUpSuccess:
@@ -24,14 +23,11 @@ export const actionSignUp = async (
     position: string;
     phone: string;
     g_recaptcha_response: string;
+    locale: string;
   }
 ) => {
   try {
-    const signupData = {
-      ...payload,
-      locale: getDefaultLocale(),
-    };
-    await generalApi.signUp(signupData);
+    await generalApi.signUp(payload);
     commitAddNotification(context, {
       messageKey: m.signUpSuccess,
       color: 'success',
