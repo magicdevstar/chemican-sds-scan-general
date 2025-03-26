@@ -28,4 +28,4 @@ echo "■    ■■          ■■■■■■■■    ■■  ■■■■   
 echo "■                                                      ■"
 echo "■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■"
 
-exec uvicorn app.main:app --host 0.0.0.0 --reload
+exec uvicorn app.main:app --host 0.0.0.0 --reload --timeout-keep-alive 300 --timeout-graceful-shutdown 300

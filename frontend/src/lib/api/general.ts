@@ -450,7 +450,9 @@ export const generalApi = {
     return axios.patch<UploadCompanySdsesCSVResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
       data,
-      authHeaders(token)
+      {
+        ...authHeaders(token),
+      }
     );
   },
 
