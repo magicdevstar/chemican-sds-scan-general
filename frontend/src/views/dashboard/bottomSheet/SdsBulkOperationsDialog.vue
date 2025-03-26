@@ -1,10 +1,5 @@
 <template>
-  <v-dialog
-    v-model="model"
-    width="500"
-    @keydown.esc="closeDialog"
-    @click:outside="closeDialog"
-  >
+  <v-dialog v-model="model" width="500" persistent>
     <BaseFormCard :header="$t(sharedMessages.bulkEditWithCsv)">
       <template #content>
         <v-container>
@@ -23,7 +18,7 @@
               @drop.prevent="handleFileUpload"
               @click.stop="triggerFileInput"
             >
-              <div v-if="!isLoadingUpdate">
+              <div>
                 <input
                   ref="fileInputRef"
                   type="file"
@@ -32,7 +27,7 @@
                   data-cy="file-input"
                   @change="handleFileUpload"
                 />
-                <div class="text-center my-10">
+                <div v-if="!isDownloadable" class="text-center my-10">
                   <v-btn
                     outlined
                     data-cy="add-file-button"
@@ -41,16 +36,83 @@
                     {{ $t(sharedMessages.uploadCsvFile) }}
                   </v-btn>
                 </div>
-              </div>
-              <div v-else class="text-center my-10">
-                <v-progress-circular
-                  indeterminate
-                  color="primary"
-                  data-cy="loading-spinner"
-                ></v-progress-circular>
-                <p>{{ $t(m.csvHandleLoading) }}</p>
+                <div
+                  v-else
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    justify-content: center;
+                    padding: 50px;
+                  "
+                >
+                  <v-progress-circular
+                    indeterminate
+                    color="primary"
+                    size="20"
+                    width="2"
+                  ></v-progress-circular>
+                  <span>{{ $t(m.csvDownloading) }}</span>
+                </div>
               </div>
             </v-card>
+            <v-card-text
+              v-if="csvFile"
+              style="
+                width: 90%;
+                padding: 2px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+              "
+            >
+              <div style="width: 92%">
+                <p
+                  :style="{
+                    marginBottom: '2px',
+                    fontSize: '18px',
+                    color: isValidFile ? '' : 'red',
+                  }"
+                >
+                  {{ csvFile?.name }}
+                </p>
+                <p
+                  v-if="isValidFile"
+                  style="margin-bottom: 2px; font-size: 15px; color: gray"
+                >
+                  ({{ csvFile?.size }}kb)
+                  <span :style="uploadProgress === 100 ? 'color: green' : ''">
+                    {{
+                      uploadProgress < 100
+                        ? $t(m.csvHandleLoading)
+                        : $t(m.csvHandleFinish)
+                    }}
+                  </span>
+                </p>
+                <p
+                  v-else
+                  style="margin-bottom: 2px; font-size: 15px; color: red"
+                >
+                  {{ $t(m.csvFileUploadFailed) }}
+                </p>
+                <v-progress-linear
+                  :color="isValidFile ? 'primary' : 'error'"
+                  :value="uploadProgress"
+                  height="5"
+                  style="width: 60%"
+                ></v-progress-linear>
+              </div>
+              <div style="width: 8%">
+                <v-btn
+                  color="dark-grey"
+                  icon
+                  class="mt-2"
+                  @click="removeCSVFile"
+                >
+                  <v-icon>mdi-delete</v-icon>
+                </v-btn>
+              </div>
+            </v-card-text>
             <v-card-text>
               <a
                 href="#"
@@ -70,6 +132,7 @@
             color="cancel"
             text
             data-cy="cancel-button"
+            :disabled="isLoadingUpdate"
             @click="handleCancelClick"
           >
             {{ $t(sharedMessages.cancel) }}
@@ -79,6 +142,7 @@
             text
             data-cy="execute-button"
             :disabled="!disableExecutButton"
+            :loading="isLoadingUpdate"
             @click="handleExecuteClick"
           >
             {{ $t(sharedMessages.execute) }}
@@ -90,7 +154,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
@@ -98,19 +162,28 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  csvHandleLoading: 'CSV ファイルの操作が完了するまでお待ちください...',
+  csvDownloading: 'CSV をダウンロードしています...',
+  csvHandleLoading: 'アップロード中......',
+  csvFileUploadFailed: 'アップロード失敗',
+  csvHandleFinish: 'アップロード完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
 
 const props = defineProps<{
   value: boolean;
   isLoadingUpdate: boolean;
+  uploadProgress: number;
+  isDownloadable: boolean;
+  isPassValidation: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'downloadCSV'): void;
   (e: 'uploadCSV', file: File, hideParentModal: boolean): void;
+  (e: 'upDateUploadProgress'): void;
+  (e: 'updateisVisibleCSVValidationDialog'): void;
+  (e: 'updateIsPassValidation'): void;
 }>();
 
 const model = computed({
@@ -118,11 +191,30 @@ const model = computed({
   set: (value) => emit('input', value),
 });
 
+const csvFile = ref<File | null>(null);
 const disableExecutButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
-const csvFile = ref<File | null>(null);
+const isValidFile = ref<boolean>(true);
+
+watch(
+  () => model.value,
+  (newValue) => {
+    if (newValue) {
+      csvFile.value = null;
+      disableExecutButton.value = false;
+    }
+  }
+);
+
+watch(
+  () => props.isPassValidation,
+  (newValue) => {
+    disableExecutButton.value = newValue;
+  }
+);
 
 const closeDialog = () => {
+  csvFile.value = null;
   model.value = false;
 };
 
@@ -135,11 +227,12 @@ const handleDownloadClick = () => {
 };
 
 const handleExecuteClick = () => {
-  if (csvFile.value) {
-    emit('uploadCSV', csvFile.value, true);
+  if (disableExecutButton.value && csvFile) {
+    emit('updateisVisibleCSVValidationDialog');
   } else {
     commitAddNotification(store, {
-      messageKey: 'No file selected!',
+      messageKey:
+        'CSV ファイルをアップロードし、検証に合格する必要があります。',
       color: 'error',
     });
   }
@@ -148,6 +241,8 @@ const handleExecuteClick = () => {
 const triggerFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.click();
+    // disableCancelButton.value = true;
+    emit('updateIsPassValidation');
   } else {
     commitAddNotification(store, {
       messageKey: 'CSVファイル以外アップロード不可にする。',
@@ -163,23 +258,38 @@ const handleFileUpload = (e: Event | DragEvent) => {
   } else if (target.files && target.files.length > 0) {
     csvFile.value = target.files[0];
   }
-
-  // Check if file exists and validate file type
-  if (csvFile.value) {
-    if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
-      commitAddNotification(store, {
-        messageKey: 'CSVファイル以外アップロード不可にする。',
-        color: 'error',
-      });
-
-      // Clear the input if it's from file input
-      if (fileInputRef.value) {
-        fileInputRef.value.value = '';
-      }
-      return;
-    }
-    disableExecutButton.value = true;
-    emit('uploadCSV', csvFile.value, true);
+  if (fileInputRef.value) {
+    fileInputRef.value.value = '';
   }
+  if (csvFile.value) {
+    if (csvFile.value) {
+      if (!csvFile.value.name.toLowerCase().endsWith('.csv')) {
+        isValidFile.value = false;
+        commitAddNotification(store, {
+          messageKey: 'CSVファイル以外アップロード不可にする。',
+          color: 'error',
+        });
+
+        if (fileInputRef.value) {
+          fileInputRef.value.value = '';
+        }
+        return;
+      }
+      isValidFile.value = true;
+      emit('uploadCSV', csvFile.value, true);
+    }
+  } else {
+    commitAddNotification(store, {
+      messageKey: 'No file selected!',
+      color: 'error',
+    });
+  }
+  emit('upDateUploadProgress');
+};
+
+const removeCSVFile = () => {
+  csvFile.value = null;
+  disableExecutButton.value = false;
+  emit('upDateUploadProgress');
 };
 </script>

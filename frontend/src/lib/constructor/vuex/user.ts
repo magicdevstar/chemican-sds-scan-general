@@ -21,4 +21,5 @@ export const NewUser: User = {
   position: '',
   created_at: '',
   tfa_phone_number: null,
+  locale: null,
 };

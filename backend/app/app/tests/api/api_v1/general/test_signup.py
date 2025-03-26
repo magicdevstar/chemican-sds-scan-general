@@ -43,6 +43,7 @@ def test_signup_success(
         "position": customer_company_user_position,
         "department": customer_company_user_department,
         "g_recaptcha_response": customer_company_user_recaptcha_token,
+        "locale": "ja-JP",
     }
     
     # Mock the `create_recaptcha_assessment` function to simulate a successful reCAPTCHA verification

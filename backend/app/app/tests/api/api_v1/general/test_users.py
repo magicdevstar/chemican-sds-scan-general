@@ -27,17 +27,15 @@ def test_get_users_normal_user_me(
 
 
 @pytest.mark.parametrize(
-    ["first_name", "last_name", "middle_name", "email", "phone", "position"],
+    ["first_name", "last_name", "middle_name", "phone", "position"],
     [
-        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name is empty"),
-        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name has comma"),
-        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", id="last_name is empty"),
-        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", id="last_name has comma"),
-        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", id="middle_name has comma"),
-        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", id="email is empty"),
-        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", id="email is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", id="phone is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", id="position is invalid"),
+        pytest.param("", "last_name", "middle_name", "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "+819012345678", "~aaa", id="position is invalid"),
     ],
 )
 def test_update_user_me_validation_error(
@@ -45,7 +43,6 @@ def test_update_user_me_validation_error(
     teardown_before_test,
     db: Session,
     teardown,
-    email,
     first_name,
     last_name,
     middle_name,
@@ -59,7 +56,6 @@ def test_update_user_me_validation_error(
         "first_name": first_name,
         "last_name": last_name,
         "middle_name": middle_name,
-        "email": email,
         "phone": phone,
         "position": position,
         "departments": [],
@@ -68,3 +64,56 @@ def test_update_user_me_validation_error(
         f"{settings.API_SERVER_PATH_PREFIX}/users/me", headers=user_info["token_headers"], json=data
     )
     assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+def test_get_user_language(client: TestClient, normal_user_token_headers: dict) -> None:
+    """Test getting user language preference."""
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert "locale" in response
+    assert "allowed_values" in response
+    assert response["allowed_values"] == ['ja-JP', 'en-US']
+
+
+@pytest.mark.parametrize("locale", ['ja-JP', 'en-US'])
+def test_update_user_language(
+    client: TestClient, normal_user_token_headers: dict, locale: str
+) -> None:
+    """Test updating user language preference."""
+    data = {"locale": locale}
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+        json=data,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert response["locale"] == locale
+    assert response["allowed_values"] == ['ja-JP', 'en-US']
+
+    # Verify the change persisted
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert response["locale"] == locale
+
+
+def test_update_user_language_invalid(
+    client: TestClient,
+    normal_user_token_headers: dict,
+) -> None:
+    """Test updating user language with invalid value."""
+    data = {"locale": "invalid"}
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 422

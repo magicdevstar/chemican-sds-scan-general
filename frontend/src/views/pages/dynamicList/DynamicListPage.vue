@@ -295,8 +295,10 @@ const toggleSort = (column: string): void => {
 };
 
 onMounted(async (): Promise<void> => {
+  isLoadingSdses.value = true;
   await fetchDynamicLists();
   await fetchCompanySdsesCountWithAll();
+  isLoadingSdses.value = false;
 });
 </script>
 

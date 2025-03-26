@@ -23,6 +23,7 @@ export const actionSignUp = async (
     position: string;
     phone: string;
     g_recaptcha_response: string;
+    locale: string;
   }
 ) => {
   try {

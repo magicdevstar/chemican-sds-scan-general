@@ -31,6 +31,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.constant.constant import DEFAULT_LOCALE
 
 from app.utils.translator import Translator
 
@@ -51,6 +52,7 @@ class CreateCompanyWithUserBody(BaseModel):
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
     password: str = Field(...)
+    locale: str = Field(default=DEFAULT_LOCALE)
 
     @field_validator('first_name')
     def first_name_validator(cls, value):
@@ -154,6 +156,7 @@ async def create_company_with_user(
             role_id=RoleId.USER_ADMIN,
             position=body.position,
             phone=body.phone,
+            locale=body.locale,
         )
 
         company = crud.company.create_with_user(
