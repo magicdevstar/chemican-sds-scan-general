@@ -47,7 +47,10 @@ def test_download_company_sdses_csv_by_user_role(
         headers=user["token_headers"],
     )
 
-    assert r.status_code == expected_status
+    assert r.status_code == expected_status, (
+        f"Expected status {expected_status}, got {response.status_code}. "
+        f"Response: {response.text}"
+    )
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
