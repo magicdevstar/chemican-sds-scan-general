@@ -48,8 +48,8 @@ def test_download_company_sdses_csv_by_user_role(
     )
 
     assert r.status_code == expected_status, (
-        f"Expected status {expected_status}, got {response.status_code}. "
-        f"Response: {response.text}"
+        f"Expected status {expected_status}, got {r.status_code}. "
+        f"Response: {r.text}"
     )
 
 
