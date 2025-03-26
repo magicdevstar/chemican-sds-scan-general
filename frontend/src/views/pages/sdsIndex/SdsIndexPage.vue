@@ -1009,6 +1009,8 @@ export default defineComponent({
             messageKey: '選択したSDSを更新しました。',
             color: 'success',
           });
+          selectedSdses.value = [];
+          await fetchSdses();
           isVisibleCsvBulkUpdateProcessingDialog.value = true;
         }
       } catch (error) {
