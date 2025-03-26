@@ -26,12 +26,31 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         db.add(db_obj)
         db.flush()
         return db_obj
+    
+    def update_bulk(self, db: Session, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> None:
+        try:
+            if not db.is_active:
+                raise RuntimeError("Database session is closed.")
+            db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete()
 
-    def update(self, db: Session, *, sds_id: str, obj_in: list[SdsProductCodeCreate]) -> SdsProductCode:
-        db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete(synchronize_session=False)
-        db_create_obj = self.create_sds_product_code(db=db, obj_in=obj_in)
-        db.flush()
-        return db_create_obj
+            list_db_obj = [
+                SdsProductCode(
+                    uuid=obj_in_item.uuid,
+                    sds_id=obj_in_item.sds_id,
+                    product_code=obj_in_item.product_code,
+                )
+                for obj_in_item in obj_in
+            ]
+            db.add_all(list_db_obj)
+            db.flush()
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            print(f'Error occurred: {e}')
+
+    def delete_all_by_sds_id(self, db: Session, sds_id: str) -> SdsProductCode:
+        db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).delete()
+        db.commit()
     
     def delete_by_sds_id(self, db: Session, sds_id: str) -> SdsProductCode:
         sds_product_code = db.query(SdsProductCode).filter(SdsProductCode.sds_id == sds_id).first()

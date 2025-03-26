@@ -37,7 +37,14 @@ export const mutations = {
     );
   },
   setUserLocale(state: MainState, payload: string) {
-    state.locale = payload;
+    // Update the userProfile if it exists (for logged-in users)
+    if (state.isLoggedIn && state.userProfile) {
+      state.userProfile.locale = payload;
+    } else {
+      // update nonLoggedInUserLocale in the store to trigger the watcher in main.ts
+      // This is critical for non-logged-in users where userProfile.locale might not be used
+      state.nonLoggedInUserLocale = payload;
+    }
   },
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

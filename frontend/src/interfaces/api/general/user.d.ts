@@ -33,6 +33,7 @@ export type UserResponse = {
   deleted_at: string | null;
   tfa_phone_number?: string | null;
   hashed_password: string;
+  locale: string;
 };
 
 export type UserShowResponse = Omit<UserResponse, 'hashed_password'>;
@@ -41,7 +42,6 @@ export interface UserUpdateRequestBody {
   first_name: string;
   last_name: string;
   middle_name: string;
-  email: string;
   phone: string;
   is_subscribe: boolean;
   departments: string[];

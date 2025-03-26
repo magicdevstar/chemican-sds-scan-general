@@ -1,6 +1,8 @@
-export const availableLocales: string[] = ['ja-JP', 'en-US'];
+import { Locale } from '@/interfaces/api/general/language';
 
-export const getPreferredLocale = (): string => {
+export const availableLocales: Locale[] = ['ja-JP', 'en-US'];
+
+export const getDefaultLocale = (): Locale => {
   // Get the array of preferred languages or fallback to an empty array
   const userLocales: string[] = [
     ...(navigator.languages || [navigator.language]),
@@ -14,8 +16,8 @@ export const getPreferredLocale = (): string => {
   // Check for an exact match or base language match
   for (const locale of userLocales) {
     // Exact match
-    if (availableLocales.includes(locale)) {
-      return locale;
+    if (availableLocales.includes(locale as Locale)) {
+      return locale as Locale;
     }
 
     // Base language match (e.g., "zh" matches "zh-CN")

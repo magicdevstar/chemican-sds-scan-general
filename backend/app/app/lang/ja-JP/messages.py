@@ -14,7 +14,7 @@ locale = {
   'wrong_department': "他部門のデータはダウンロードできません。",
   'tag_name_invalid': "タグ名が無効です。",  
   'department_name_invalid': "部署名が無効です。",
-  'sds_department_non_edit': "入力された部署は存在しません。",
+  'sds_department_non_edit': "自分が所属していない部署のSDSは編集できません。",
   'sds_id_is_not_null': "SDS IDは空にできません。",  
   'sds_id_is_not_exist': "SDS IDに該当するSDSが存在しません。",  
   'sds_name_is_not_null': "SDS名は空にできません。",  
@@ -24,6 +24,29 @@ locale = {
   'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",  
   'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",  
   'sds_department_non_exist': "部署名が無効です。",
+  'sds_department_edit_permison': "SDS を編集する権限がありません。",
+  'send_csv_download_email_subject': "[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
+  'send_csv_download_email_body': """
+**{}様** <br/>
+お世話になります。ケミカンです。<br/>
+CSVファイルでのSDS一括編集が完了いたしました。<br/>
+編集に成功したSDSの件数: {}件 <br/>
+編集に失敗したSDSの件数: {}件 <br/>
+SDS一覧から結果のご確認ができるようになっております。<br/>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
+あらかじめご了承ください。<br/>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
+=================================== <br/>
+株式会社ケミカン <br/>
+〒104-0045 <br/>
+東京都中央区築地 3-7-1 <br/>
+会社ウェブサイト： https://chemican.net/ <br/>
+ケミカンウェブサイト： https://sdsocr.com/ <br/>
+お問い合わせ： <br/>
+https://chemican.com/ja/contact <br/>
+===================================
+  """,
   'username_already_exists': "このユーザー名のユーザーはすでにシステムに存在しています。",
   'phone_already_used': "こちらの電話番号は既に別のアカウントに紐づけられています。別の番号をご利用いただくか、既存のアカウントにログインしてください。",
   'user_invitation_message': "[ケミカン]{}様からケミカンに招待されています",

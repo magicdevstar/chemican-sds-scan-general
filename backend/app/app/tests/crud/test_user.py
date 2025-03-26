@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.constant.enum import RoleId
 from app.core.security import verify_password
-from app.schemas.user import UserCreate, UserUpdatePassword
+from app.schemas.user import UserCreate, UserUpdatePassword, UserLanguageUpdate
 from app.tests.constant.seed import (
     customer_company_second_user_uuid,
     customer_company_user_first_name,
@@ -181,3 +181,58 @@ def test_delete_user_success(
 
     assert response.deleted_at is not None
     assert updated_user is None
+
+
+def test_create_user_with_language_code(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_superuser,
+    teardown,
+) -> None:
+    email = random_email()
+    password = random_lower_string()
+    user_in = UserCreate(
+        uuid=customer_company_second_user_uuid,
+        first_name=customer_company_user_first_name,
+        last_name=customer_company_user_last_name,
+        middle_name=customer_company_user_middle_name,
+        company_id=create_company.uuid,
+        email=email,
+        password=password,
+        role_id=RoleId.USER_VIEWER,
+        is_active=True,
+        phone=customer_company_user_phone,
+        position=customer_company_user_position,
+        locale="ja-JP",
+    )
+    user = crud.user.create(db, obj_in=user_in)
+    db.commit()
+    assert user.email == email
+    assert user.locale == "ja-JP"
+
+
+def test_update_user_language_code(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_superuser,
+    teardown,
+) -> None:
+    user = crud.user.get_by_email(db, email=create_user.email)
+    if user is None:
+        pytest.fail(f"Failed to get user (got: {user})")
+    assert user is not None
+
+    # Test updating language
+    user_update = UserLanguageUpdate(locale="en-US")
+    updated_user = crud.user.update(db, db_obj=user, obj_in=user_update)
+    db.commit()
+
+    assert updated_user.locale == "en-US"
+
+    # Test language is preserved in get operations
+    retrieved_user = crud.user.get(db, uuid=user.uuid)
+    assert retrieved_user is not None
+    assert retrieved_user.locale == "en-US"
