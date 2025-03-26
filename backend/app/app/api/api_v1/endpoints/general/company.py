@@ -2774,12 +2774,11 @@ async def download_company_sdses_csv(
         user_permissions = [p.id for p in current_user.role.permissions]
         if verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions) and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             user_departments = {dept.uuid for dept in current_user.departments}
-            unauthorized_sds = [
-                sds for sds in sdses if not set([d.uuid for d in sds.departments]).issubset(user_departments)
-            ]
-
-            if unauthorized_sds:
-                return JSONResponse(status_code=402, content={'detail': Translator.t('messages.sds_department_edit_permison')})
+            for sds in sdses:
+                sds_departments = [d.uuid  for d in sds.departments]
+                if len(sds_departments) > 0:
+                    if not set(user_departments).intersection(sds_departments):
+                        return JSONResponse(status_code=402, content={'detail': Translator.t('messages.sds_department_edit_permison')})
 
         csv_data = [{
             "ファイルの固有ID": sds.uuid,
