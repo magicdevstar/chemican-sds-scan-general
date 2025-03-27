@@ -1142,7 +1142,8 @@ export default defineComponent({
         }
 
         if (
-          updateChangeDateType(riskAssessDate) !== storedSds[0]['assessed_at']
+          updateChangeDateType(riskAssessDate) !==
+          updateChangeDateType(storedSds[0]['assessed_at'])
         ) {
           riskAssessDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
@@ -1163,7 +1164,7 @@ export default defineComponent({
 
         if (
           updateChangeDateType(supplierConfirmationDate) !==
-          storedSds[0]['supplier_confirmed_at']
+          updateChangeDateType(storedSds[0]['supplier_confirmed_at'])
         ) {
           supplierConfirmationDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
