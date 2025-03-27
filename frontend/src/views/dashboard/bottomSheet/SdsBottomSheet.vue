@@ -2,7 +2,22 @@
   <div>
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
-        <div>
+        <v-btn
+          v-if="isEditable"
+          elevation="0"
+          class="ml-3"
+          :loading="isLoadingUpdate"
+          :disabled="
+            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
+          "
+          @click="toggleVisible"
+        >
+          {{ $t(sharedMessages.bulkOperations) }}
+          <v-icon v-if="isVisible" color="white" right>
+            mdi-close-circle
+          </v-icon>
+        </v-btn>
+        <div v-if="isVisible">
           <v-btn
             v-if="isEditable"
             elevation="0"
@@ -228,9 +243,9 @@ const updateIsPassValidation = (): void => {
   emits('updateIsPassValidation');
 };
 
-// const toggleVisible = () => {
-//   isVisible.value = !isVisible.value;
-// };
+const toggleVisible = () => {
+  isVisible.value = !isVisible.value;
+};
 
 const updateSelectedSdses = (
   form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
