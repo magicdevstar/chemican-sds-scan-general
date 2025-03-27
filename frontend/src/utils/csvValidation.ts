@@ -12,6 +12,11 @@ export interface csvItem {
   製品コード: string;
 }
 
+interface parseData {
+  data: csvItem[];
+  error: [];
+}
+
 // Helper function to compare two sets
 export const areSetsEqual = (set1: Set<string>, set2: Set<unknown>) => {
   if (set1.size !== set2.size) return false;
@@ -56,17 +61,15 @@ export const parseCSV = (file: File): Promise<csvItem[]> => {
           header: true,
           skipEmptyLines: true,
           encoding: 'UTF-8',
-          complete: function (results: ParseResult) {
-            const normalizedData = results.data.map(
-              (row: { [s: string]: unknown } | ArrayLike<unknown>) => {
-                const normalizedRow = {};
-                for (const [key, value] of Object.entries(row)) {
-                  normalizedRow[key] =
-                    typeof value === 'string' ? value.normalize('NFC') : value;
-                }
-                return normalizedRow;
+          complete: function (results: ParseResult<parseData>) {
+            const normalizedData = results.data.map((row) => {
+              const normalizedRow = {} as csvItem;
+              for (const [key, value] of Object.entries(row)) {
+                normalizedRow[key as keyof csvItem] =
+                  typeof value === 'string' ? value.normalize('NFC') : value;
               }
-            );
+              return normalizedRow;
+            });
             resolve(normalizedData);
           },
           error: function (error: Error) {
