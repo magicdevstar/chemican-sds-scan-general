@@ -369,6 +369,7 @@ export default defineComponent({
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
     const uploadProgress = ref<number>(0);
     const isPassValidation = ref<boolean>(false);
+    const changedCsvData = ref<Array<csvItem>>([]);
 
     const {
       sds,
@@ -946,7 +947,7 @@ export default defineComponent({
       }
     };
 
-    const chunkArray = (array: Sds[], chunkSize: number) => {
+    const chunkArray = (array: csvItem[], chunkSize: number) => {
       const result = [];
       for (let i = 0; i < array.length; i += chunkSize) {
         result.push(array.slice(i, i + chunkSize));
@@ -961,26 +962,17 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       let response = null;
       try {
-        if (isSelectedWholeSdses.value) {
-          const chunkedSdsList = chunkArray(wholeSds.value, 500);
-
+        if (changedCsvData.value.length > 500) {
+          const chunkedSdsList = chunkArray(changedCsvData.value, 500);
           for (let chunk of chunkedSdsList) {
-            const chunkedParsedCSVData = parsedCSVData.value.map(
-              (csvItem: csvItem) => {
-                const filterSds = chunk.filter(
-                  (sds) => sds.uuid === csvItem.ファイルの固有ID
-                );
-                if (filterSds.length) return csvItem;
-              }
-            );
             response = await uploadSelectedSdsesCSV({
               companyId: store.state.main.company.uuid,
               data: {
                 ...convertFilterParamsToRequest(currentFilterParams.value),
-                sds_uuid_list: chunk.map((sds) => sds.uuid),
+                sds_uuid_list: chunk.map((sds) => sds.ファイルの固有ID),
                 is_selected_whole_sdses: false,
                 keyword_list: keywordList.value,
-                sds_data: JSON.stringify(chunkedParsedCSVData),
+                sds_data: JSON.stringify(chunk),
                 limit: chunk.length,
                 page: page.value - 1,
                 isApproved,
@@ -992,10 +984,12 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+              sds_uuid_list: changedCsvData.value.map(
+                (sds) => sds.ファイルの固有ID
+              ),
               is_selected_whole_sdses: false,
               keyword_list: keywordList.value,
-              sds_data: JSON.stringify(parsedCSVData.value),
+              sds_data: JSON.stringify(changedCsvData.value),
               limit: isSelectedWholeSdses.value
                 ? limit.value
                 : selectedSdses.value.length,
@@ -1042,8 +1036,7 @@ export default defineComponent({
     ): Promise<void> => {
       isLoading.value = true;
       const parsedData = await parseCSV(file);
-      const changedDateTypeCSVData = updateCSVFileDateFormatType(parsedData);
-      const isValidateMsg = await csvFileValidate(changedDateTypeCSVData);
+      const isValidateMsg = await csvFileValidate(parsedData);
       if (isValidateMsg.isError) {
         isPassValidation.value = false;
         const errorMessage = isValidateMsg.errorMessages;
@@ -1054,6 +1047,9 @@ export default defineComponent({
       } else {
         isLoading.value = false;
         isPassValidation.value = true;
+        const changedDateTypeCSVData = updateCSVFileDateFormatType(
+          changedCsvData.value
+        );
         parsedCSVData.value = changedDateTypeCSVData;
         isDisableSdsBulkCsvDialog.value = hideParentModal;
       }
@@ -1218,6 +1214,8 @@ export default defineComponent({
       uploadProgress.value = 30;
 
       for (const csvData of csvDatas) {
+        let isAdded = false;
+
         if (!('ファイルの固有ID' in csvData)) {
           validationMsg.isError = true;
           validationMsg.errorMessages = `${$t(m.encodeTypeInvalid)}`;
@@ -1295,14 +1293,20 @@ export default defineComponent({
             storedSds[0]['name'].normalize('NFC').trim()
           );
           nameChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
           riskAssessDateChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
         if (
           supplierConfirmationDate !== storedSds[0]['supplier_confirmed_at']
         ) {
           supplierConfirmationDateChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
 
         uploadProgress.value = 50;
@@ -1363,6 +1367,8 @@ export default defineComponent({
           )
         ) {
           departmentChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
 
         uploadProgress.value = 60;
@@ -1396,6 +1402,8 @@ export default defineComponent({
         );
         if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
           tagChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
 
         uploadProgress.value = 70;
@@ -1412,6 +1420,8 @@ export default defineComponent({
           )
         ) {
           productCodeChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
         uploadProgress.value = 100;
       }
