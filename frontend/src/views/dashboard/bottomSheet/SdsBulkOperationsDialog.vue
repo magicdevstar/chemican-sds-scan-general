@@ -130,7 +130,7 @@
               v-if="!csvFile"
               style="display: flex; flex-direction: column; padding-left: 24px"
             >
-              <span style="color: red">{{ $t(m.csvSDSUploadLimitCount) }}</span>
+              <span style="color: red; margin-bottom: 5px;">{{ $t(m.csvSDSUploadLimitCount) }}</span>
               <a
                 href="#"
                 style="text-decoration: none"

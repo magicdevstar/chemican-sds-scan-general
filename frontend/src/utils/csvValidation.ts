@@ -123,7 +123,7 @@ export const updateChangeDateType = (dateString: string | null) => {
       String(date.getDate()).padStart(2, '0');
 
     return changedDateString;
-  }
+  } else return null;
 };
 
 export const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
