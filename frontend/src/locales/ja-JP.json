@@ -748,7 +748,7 @@
   "views.pages.sdsIndex.ExportSdses.formatShiftJis": "Shift-JIS (Windows推奨)",
   "views.pages.sdsIndex.ExportSdses.selectedSds": "選択した{count}件のSDS",
   "views.pages.sdsIndex.ExportSdses.whatIsCustom": "カスタムとは？",
-  "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "5000以上のデータをアップロードできません。",
+  "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "10000以上のデータをアップロードできません。",
   "views.pages.sdsIndex.SdsIndexPage.encodeTypeInvalid": "フィールド内の文字エンコードが無効です。",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentCharatorIssue": "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentNonEdit": "自分が所属していない部署のSDSは編集できません。",

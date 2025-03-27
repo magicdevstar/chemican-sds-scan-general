@@ -278,7 +278,7 @@ const statusList = getStatusList();
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
   totalCount: '全 {total}件',
-  csvDateLimit: '5000以上のデータをアップロードできません。',
+  csvDateLimit: '10000以上のデータをアップロードできません。',
   encodeTypeInvalid: 'フィールド内の文字エンコードが無効です。',
   sdsIdIsNotNull: 'SDS IDは空にできません。',
   sdsIdIsNotExist: 'SDS IDに該当するSDSが存在しません。',
@@ -1034,7 +1034,7 @@ export default defineComponent({
         isError: false,
         errorMessages: '',
       };
-      if (csvDataArray.length > 5000) {
+      if (csvDataArray.length > 10000) {
         validationMsg.isError = true;
         showErrorMessageForCsvValidation($t(m.csvDateLimit));
         return false;
@@ -1059,7 +1059,7 @@ export default defineComponent({
               ...requestFilterParams,
               sortState: sortState.value,
               keyword_list: keywordList.value,
-              limit: 5000,
+              limit: 10000,
             },
           });
         } catch (error) {
@@ -1210,7 +1210,6 @@ export default defineComponent({
             csvDepartmentsSet.has(dept.name)
           );
           if (!isBelongIntoUserDepartments.length) {
-            console.log('here');
             validationMsg.isError = true;
             showErrorMessageForCsvValidation($t(m.sdsDepartmentNonEdit));
             return false;

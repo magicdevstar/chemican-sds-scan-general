@@ -748,7 +748,7 @@
   "views.pages.sdsIndex.ExportSdses.formatShiftJis": "Shift-JIS (Windows Recommended)",
   "views.pages.sdsIndex.ExportSdses.selectedSds": "Selected {count} SDS",
   "views.pages.sdsIndex.ExportSdses.whatIsCustom": "What is custom",
-  "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "You cannot upload more than 5000 data items.",
+  "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "You cannot upload more than 10000 data items.",
   "views.pages.sdsIndex.SdsIndexPage.encodeTypeInvalid": "The character encoding in the field is invalid.",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentCharatorIssue": "Department name is invalid. Please use Japanese, alphabet, numbers, etc. for the department name (special characters, etc. cannot be used at the beginning of a sentence",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentNonEdit": "You cannot edit SDS for departments to which you do not belong.",
