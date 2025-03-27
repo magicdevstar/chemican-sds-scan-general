@@ -1210,6 +1210,7 @@ export default defineComponent({
             csvDepartmentsSet.has(dept.name)
           );
           if (!isBelongIntoUserDepartments.length) {
+            console.log('here');
             validationMsg.isError = true;
             showErrorMessageForCsvValidation($t(m.sdsDepartmentNonEdit));
             return false;
