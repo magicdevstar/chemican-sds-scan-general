@@ -1370,7 +1370,7 @@ export default defineComponent({
         csvDepartments.forEach((department) => {
           if (department) {
             if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
-              console.log(department)
+              console.log(department);
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(
                 m.sdsDepartmentCharatorIssue
