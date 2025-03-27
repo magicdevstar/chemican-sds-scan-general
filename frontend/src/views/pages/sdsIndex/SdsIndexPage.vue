@@ -1517,13 +1517,11 @@ export default defineComponent({
       isLoading.value = true;
 
       try {
-        await Promise.all([
-          getCompanyDepartments(),
-          fetchDynamicLists(),
-          getCompanyUsers(),
-          getCompanyTag(),
-          fetchCompanyExportOperations(readCompanyId(store)),
-        ]);
+        await getCompanyDepartments();
+        await fetchDynamicLists();
+        await getCompanyUsers();
+        await getCompanyTag();
+        await fetchCompanyExportOperations(readCompanyId(store));
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {

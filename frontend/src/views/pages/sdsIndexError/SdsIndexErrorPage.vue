@@ -887,13 +887,11 @@ export default defineComponent({
 
     onMounted(async (): Promise<void> => {
       window.onbeforeunload = confirmSave;
-      await Promise.all([
-        fetchCompanySdses(),
-        fetchCompanySdsesCount(),
-        fetchCompanySdsesCountWithCondition(),
-        getCompanyDepartments(),
-        getCompanyUsers(),
-      ]);
+      await fetchCompanySdses();
+      await fetchCompanySdsesCount();
+      await fetchCompanySdsesCountWithCondition();
+      await getCompanyDepartments();
+      await getCompanyUsers();
     });
 
     return {
