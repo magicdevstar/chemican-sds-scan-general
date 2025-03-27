@@ -316,7 +316,7 @@ const handleFileUpload = async (e: Event | DragEvent) => {
 };
 
 const handleExecuteClick = () => {
-  if (parseCSVData) {
+  if (parseCSVData.value) {
     emit('csvFileValidate', parseCSVData.value, true);
   } else {
     commitAddNotification(store, {
