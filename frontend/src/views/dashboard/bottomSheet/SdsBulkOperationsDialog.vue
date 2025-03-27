@@ -193,11 +193,7 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-import {
-  parseCSV,
-  updateCSVFileDateFormatType,
-  csvItem,
-} from '@/utils/csvValidation';
+import { parseCSV, csvItem } from '@/utils/csvValidation';
 
 const m = defineMessages({
   csvDownloading: 'CSV をダウンロードしています...',
@@ -296,10 +292,9 @@ const handleFileUpload = async (e: Event | DragEvent) => {
         isValidFile.value = true;
         uploadProgress.value = 0;
         const parsedData = await parseCSV(csvFile.value);
-        const changedDateTypeCSVData = updateCSVFileDateFormatType(parsedData);
-        if (changedDateTypeCSVData) {
+        if (parsedData) {
           uploadProgress.value = 100;
-          parseCSVData.value = changedDateTypeCSVData;
+          parseCSVData.value = parsedData;
         }
       }
     }

@@ -266,6 +266,8 @@ import {
   csvItem,
   areSetsEqual,
   isValidDateFormat,
+  updateChangeDateType,
+  updateCSVFileDateFormatType,
 } from '@/utils/csvValidation';
 
 const locale = computed(() => readUserLocale(store));
@@ -952,8 +954,11 @@ export default defineComponent({
       let response = null;
       try {
         isVisibleCsvBulkUpdateProcessingDialog.value = true;
-        if (changedCsvData.value.length > 500) {
-          const chunkedSdsList = chunkArray(changedCsvData.value, 500);
+        const dateTypeChangedCsvData = updateCSVFileDateFormatType(
+          changedCsvData.value
+        );
+        if (dateTypeChangedCsvData.length > 500) {
+          const chunkedSdsList = chunkArray(dateTypeChangedCsvData, 500);
           for (let chunk of chunkedSdsList) {
             response = await uploadSelectedSdsesCSV({
               companyId: store.state.main.company.uuid,
@@ -974,12 +979,12 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: changedCsvData.value.map(
+              sds_uuid_list: dateTypeChangedCsvData.map(
                 (sds) => sds.ファイルの固有ID
               ),
               is_selected_whole_sdses: false,
               keyword_list: keywordList.value,
-              sds_data: JSON.stringify(changedCsvData.value),
+              sds_data: JSON.stringify(dateTypeChangedCsvData),
               limit: isSelectedWholeSdses.value
                 ? limit.value
                 : selectedSdses.value.length,
@@ -1136,7 +1141,9 @@ export default defineComponent({
           return false;
         }
 
-        if (riskAssessDate !== storedSds[0]['assessed_at']) {
+        if (
+          updateChangeDateType(riskAssessDate) !== storedSds[0]['assessed_at']
+        ) {
           riskAssessDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
@@ -1155,7 +1162,8 @@ export default defineComponent({
         }
 
         if (
-          supplierConfirmationDate !== storedSds[0]['supplier_confirmed_at']
+          updateChangeDateType(supplierConfirmationDate) !==
+          storedSds[0]['supplier_confirmed_at']
         ) {
           supplierConfirmationDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);

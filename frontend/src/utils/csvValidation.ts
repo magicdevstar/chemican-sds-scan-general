@@ -112,6 +112,20 @@ export const parseCSV = (file: File): Promise<csvItem[]> => {
   });
 };
 
+export const updateChangeDateType = (dateString: string | null) => {
+  if (dateString) {
+    const date = new Date(dateString);
+    const changedDateString =
+      date.getFullYear() +
+      '-' +
+      String(date.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(date.getDate()).padStart(2, '0');
+
+    return changedDateString;
+  }
+};
+
 export const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
   return csvDatas.map((data) => {
     let {
