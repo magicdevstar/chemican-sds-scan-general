@@ -751,7 +751,7 @@
   "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "You cannot upload more than 10000 data items.",
   "views.pages.sdsIndex.SdsIndexPage.encodeTypeInvalid": "The character encoding in the field is invalid.",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentCharatorIssue": "Department name is invalid. Please use Japanese, alphabet, numbers, etc. for the department name (special characters, etc. cannot be used at the beginning of a sentence",
-  "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentNonEdit": "You cannot edit SDS for departments to which you do not belong.",
+  "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentNonEdit": "Non-administrators cannot edit SDS from other departments.",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentNonExist": "The department you entered does not exist.",
   "views.pages.sdsIndex.SdsIndexPage.sdsFileIsNotPdf": "The extension is not .pdf",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotExist": "Can't be non-existing ID",

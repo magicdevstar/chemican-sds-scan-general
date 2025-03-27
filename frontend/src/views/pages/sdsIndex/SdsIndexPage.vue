@@ -287,7 +287,7 @@ const m = defineMessages({
   sdsDepartmentCharatorIssue:
     '部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。',
   sdsDepartmentNonExist: '部署名が無効です。',
-  sdsDepartmentNonEdit: '自分が所属していない部署のSDSは編集できません。',
+  sdsDepartmentNonEdit: '管理者以外は、他部署のSDSを編集することはできません。',
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
   sdsTagNameInvalid: 'タグ名が無効です。',
   sdsRiskAssessDateType:
@@ -956,7 +956,7 @@ export default defineComponent({
       let response = null;
       try {
         isVisibleCsvBulkUpdateProcessingDialog.value = true;
-        if (isSelectedWholeSdses.value) {
+        if (changedCsvData.value.length > 500) {
           const chunkedSdsList = chunkArray(changedCsvData.value, 500);
           for (let chunk of chunkedSdsList) {
             response = await uploadSelectedSdsesCSV({
@@ -1142,9 +1142,10 @@ export default defineComponent({
         // riskAssessDate validation
         if (riskAssessDate && !isValidDateFormat(riskAssessDate)) {
           validationMsg.isError = true;
-          validationMsg.errorMessages = `${$t(m.sdsRiskAssessDateType)}`;
-          isLoading.value = false;
-          return validationMsg;
+          showErrorMessageForCsvValidation(
+            $t(m.sdsRiskAssessDateType)
+          );
+          return false;
         }
 
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
@@ -1159,11 +1160,10 @@ export default defineComponent({
           !isValidDateFormat(supplierConfirmationDate)
         ) {
           validationMsg.isError = true;
-          validationMsg.errorMessages = `${$t(
-            m.sdsSupplierConfirmationDateType
-          )}`;
-          isLoading.value = false;
-          return validationMsg;
+          showErrorMessageForCsvValidation(
+            $t(m.sdsSupplierConfirmationDateType)
+          );
+          return false;
         }
 
         if (
@@ -1178,7 +1178,6 @@ export default defineComponent({
         csvDepartments.forEach((department) => {
           if (department) {
             if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
-              console.log(department);
               validationMsg.isError = true;
               showErrorMessageForCsvValidation(
                 $t(m.sdsDepartmentCharatorIssue)
