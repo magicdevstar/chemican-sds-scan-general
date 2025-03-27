@@ -87,7 +87,7 @@ jobs:
 
       # Netlify CLIのインストール
       - name: Install Netlify CLI
-        run: npm install -g netlify-cli
+        run: npm install netlify-cli@18.1.0
 
       # 環境変数の設定（プロダクション用）
       - name: Set environment variables
