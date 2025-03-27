@@ -1196,23 +1196,25 @@ export default defineComponent({
               showErrorMessageForCsvValidation($t(m.sdsDepartmentNonExist));
               return false;
             }
-
-            if (
-              hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
-              !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
-            ) {
-              const userDepartments = store.state.main.userProfile.departments;
-              const isBelongIntoUserDepartments = userDepartments.filter(
-                (userDepartment) => userDepartment.name === department
-              );
-              if (!isBelongIntoUserDepartments.length) {
-                validationMsg.isError = true;
-                showErrorMessageForCsvValidation($t(m.sdsDepartmentNonEdit));
-                return false;
-              }
-            }
           }
         });
+
+        if (
+          hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
+          !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
+        ) {
+          const csvDepartmentsSet = new Set(csvDepartments);
+          const userDepartments = store.state.main.userProfile.departments;
+
+          const isBelongIntoUserDepartments = userDepartments.filter((dept) =>
+            csvDepartmentsSet.has(dept.name)
+          );
+          if (!isBelongIntoUserDepartments.length) {
+            validationMsg.isError = true;
+            showErrorMessageForCsvValidation($t(m.sdsDepartmentNonEdit));
+            return false;
+          }
+        }
 
         const currentDepartmentsNameArray = storedSds[0].departments.map(
           (currDepartment: Department) =>
