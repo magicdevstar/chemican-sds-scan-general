@@ -1317,18 +1317,6 @@ export default defineComponent({
             keyword_list: keywordList.value,
           },
         }),
-
-        (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
-          companyId: readCompanyId(store),
-          data: {
-            ...requestFilterParams,
-            sortState: sortState.value,
-            keyword_list: keywordList.value,
-            limit: 10000,
-            page: 0,
-          },
-        }),
-
         (
           fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
         )({
