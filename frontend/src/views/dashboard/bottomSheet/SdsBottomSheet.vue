@@ -92,12 +92,9 @@
       v-model="isCsvUploadDownloadDialogVisible"
       :is-loading-update="isLoadingUpdate"
       :is-downloadable="isDownloadable"
-      :upload-progress="uploadProgress"
       :is-pass-validation="isPassValidation"
       @downloadCSV="downloadSelectedSdsesCSV"
-      @uploadCSV="uploadSelectedSdsesCSV"
-      @upDateUploadProgress="upDateUploadProgress"
-      @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
+      @csvFileValidate="csvFileValidate"
       @updateIsPassValidation="updateIsPassValidation"
     />
     <BulkDeleteDialog
@@ -119,6 +116,7 @@ import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperat
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { csvItem } from '@/utils/csvValidation';
 
 const m = defineMessages({
   selectedAllSdsInList: 'SDS一覧内の{total}件のすべてが選択されています。',
@@ -136,7 +134,6 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
-  uploadProgress: { type: Number, default: 0 },
   isPassValidation: {
     type: Boolean,
     default: false,
@@ -201,9 +198,11 @@ const emits = defineEmits<{
     form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
   ): void;
   (e: 'downloadCSV'): void;
-  (e: 'uploadCSV', file: File, hideModal: boolean): void;
-  (e: 'upDateUploadProgress'): void;
-  (e: 'updateisVisibleCSVValidationDialog'): void;
+  (
+    e: 'csvFileValidate',
+    csvDataArray: csvItem[],
+    hideParentModal: boolean
+  ): void;
   (e: 'updateIsPassValidation'): void;
 }>();
 
@@ -217,12 +216,11 @@ const downloadSelectedSdsesCSV = (): void => {
   emits('downloadCSV');
 };
 
-const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
-  emits('uploadCSV', file, hideParentModal);
-};
-
-const upDateUploadProgress = (): void => {
-  emits('upDateUploadProgress');
+const csvFileValidate = (
+  csvDataArray: csvItem[],
+  hideParentModal: boolean
+): void => {
+  emits('csvFileValidate', csvDataArray, hideParentModal);
 };
 
 const updateIsPassValidation = (): void => {
@@ -237,10 +235,6 @@ const updateSelectedSdses = (
   form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
 ): void => {
   emits('update', form);
-};
-
-const updateisVisibleCSVValidationDialog = (): void => {
-  emits('updateisVisibleCSVValidationDialog');
 };
 
 const isDeleteDialogVisible = ref(false);

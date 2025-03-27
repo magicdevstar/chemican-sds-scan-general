@@ -426,6 +426,7 @@
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvFileUploadFailed": "Upload failed.",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleFinish": "Complete",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleLoading": "Uploading...",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvSDSUploadLimitCount": "*Please note that the maximum number of SDS data items that can be handled is 10,000.",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "Download a CSV file for bulk editing from the selected SDS",
   "views.dashboard.sdsDrawer.SdsTableDrawer.acgihOel": "ACGIH / ACGIH OEL",
   "views.dashboard.sdsDrawer.SdsTableDrawer.applicableLaws": "15. Applicable Laws",

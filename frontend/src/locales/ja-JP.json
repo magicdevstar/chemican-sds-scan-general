@@ -426,6 +426,7 @@
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvFileUploadFailed": "アップロード失敗",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleFinish": "アップロード完了",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvHandleLoading": "アップロード中......",
+  "views.dashboard.bottomSheet.SdsBulkOperationsDialog.csvSDSUploadLimitCount": "※注意事項を必ずSDSのデータ取扱数が10,000件が上限です。",
   "views.dashboard.bottomSheet.SdsBulkOperationsDialog.downloadCsvFile": "選択中のSDSから一括編集用のCSVファイルをダウンロードする",
   "views.dashboard.sdsDrawer.SdsTableDrawer.acgihOel": "ACGIH・ACGIH OEL",
   "views.dashboard.sdsDrawer.SdsTableDrawer.applicableLaws": "15. 適用法令",

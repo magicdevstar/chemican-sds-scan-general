@@ -1,0 +1,126 @@
+import Papa, { ParseResult } from 'papaparse';
+import chardet from 'chardet';
+import iconv from 'iconv-lite';
+
+export interface csvItem {
+  ファイルの固有ID: string;
+  PDFのファイル名: string;
+  リスクアセスメント実施日: string;
+  サプライヤーへの確認日: string;
+  担当部署: string;
+  タグ: string;
+  製品コード: string;
+}
+
+// Helper function to compare two sets
+export const areSetsEqual = (set1: Set<string>, set2: Set<unknown>) => {
+  if (set1.size !== set2.size) return false;
+  for (const item of set1) {
+    if (!set2.has(item)) return false;
+  }
+  return true;
+};
+
+export const fixStr = (str: string): string => {
+  return str
+    .replace(/[\u003F\uFFFD]{2,}/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
+    .replace(/[\u003F\uFFFD]/g, '\u3231') // Default: ? or � → ㈱
+    .replace(/[\u2212\uFF0D]/g, '\u002D') // − or － → -
+    .replace(/[\uFF1B\u003B]/g, '\uFF1B') // ; (U+003B) → ； (U+FF1B, full-width)
+    .replace(/\s+/g, ' ') // Collapse multiple spaces
+    .replace(/ _/g, '_') // Remove space before underscore
+    .normalize('NFC') // Unicode normalization
+    .trim();
+};
+
+export const parseCSV = (file: File): Promise<csvItem[]> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const csvResult = e?.target?.result as ArrayBuffer;
+      const uint8Array = new Uint8Array(csvResult);
+
+      let detectedEncoding = chardet.detect(uint8Array);
+
+      if (!detectedEncoding || detectedEncoding === 'ISO-8859-1') {
+        detectedEncoding = 'UTF-8';
+      }
+
+      let decodedData = iconv.decode(Buffer.from(csvResult), detectedEncoding);
+      if (decodedData.charCodeAt(0) === 0xfeff) {
+        decodedData = decodedData.slice(1);
+      }
+
+      try {
+        Papa.parse(decodedData, {
+          header: true,
+          skipEmptyLines: true,
+          encoding: 'UTF-8',
+          complete: function (results: ParseResult) {
+            const normalizedData = results.data.map(
+              (row: { [s: string]: unknown } | ArrayLike<unknown>) => {
+                const normalizedRow = {};
+                for (const [key, value] of Object.entries(row)) {
+                  normalizedRow[key] =
+                    typeof value === 'string' ? value.normalize('NFC') : value;
+                }
+                return normalizedRow;
+              }
+            );
+            resolve(normalizedData);
+          },
+          error: function (error: Error) {
+            reject(error);
+          },
+        });
+      } catch (error) {
+        reject(error);
+      }
+    };
+    reader.onerror = function () {
+      reject(new Error('Failed to read file'));
+    };
+    reader.readAsArrayBuffer(file);
+  });
+};
+
+export const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
+  return csvDatas.map((data) => {
+    let {
+      リスクアセスメント実施日: risk_assess_date,
+      サプライヤーへの確認日: supplier_confirmation_date,
+    } = data;
+
+    // Format リスクアセスメント実施日 if it exists and is not already in YYYY-MM-DD format
+    if (risk_assess_date && !/^\d{4}-\d{2}-\d{2}$/.test(risk_assess_date)) {
+      const date = new Date(risk_assess_date);
+      risk_assess_date =
+        date.getFullYear() +
+        '-' +
+        String(date.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(date.getDate()).padStart(2, '0');
+    }
+
+    // Format サプライヤーへの確認日 if it exists and is not already in YYYY-MM-DD format
+    if (
+      supplier_confirmation_date &&
+      !/^\d{4}-\d{2}-\d{2}$/.test(supplier_confirmation_date)
+    ) {
+      const date = new Date(supplier_confirmation_date);
+      supplier_confirmation_date =
+        date.getFullYear() +
+        '-' +
+        String(date.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(date.getDate()).padStart(2, '0');
+    }
+
+    // Return the updated data object
+    return {
+      ...data,
+      リスクアセスメント実施日: risk_assess_date,
+      サプライヤーへの確認日: supplier_confirmation_date,
+    };
+  });
+};
