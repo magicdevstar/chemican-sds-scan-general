@@ -39,8 +39,29 @@ export const fixStr = (str: string): string => {
 };
 
 export const isValidDateFormat = (dateString: string) => {
-  return false;
-}
+  // Regular expression to match YYYY-MM-DD, YYYY/MM/DD, or YYYY/M/D formats
+  const dateRegex = /^\d{4}([-/])(0?[1-9]|1[0-2])\1(0?[1-9]|[12][0-9]|3[01])$/;
+
+  // Test if the string matches the pattern
+  if (!dateRegex.test(dateString)) {
+    return false;
+  }
+
+  // Additional check for valid dates (like February 30th)
+  const separator = dateString.includes('-') ? '-' : '/';
+  const parts = dateString.split(separator);
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
+
+  // Create a date object and check if components match
+  const date = new Date(year, month - 1, day);
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+};
 
 export const parseCSV = (file: File): Promise<csvItem[]> => {
   return new Promise((resolve, reject) => {

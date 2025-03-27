@@ -958,7 +958,6 @@ export default defineComponent({
         isVisibleCsvBulkUpdateProcessingDialog.value = true;
         if (isSelectedWholeSdses.value) {
           const chunkedSdsList = chunkArray(changedCsvData.value, 500);
-
           for (let chunk of chunkedSdsList) {
             response = await uploadSelectedSdsesCSV({
               companyId: store.state.main.company.uuid,
