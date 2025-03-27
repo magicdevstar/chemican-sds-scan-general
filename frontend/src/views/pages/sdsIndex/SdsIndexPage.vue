@@ -1392,25 +1392,27 @@ export default defineComponent({
               uploadProgress.value = 0;
               return validationMsg;
             }
-
-            if (
-              hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
-              !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
-            ) {
-              const userDepartments = store.state.main.userProfile.departments;
-              const isBelongIntoUserDepartments = userDepartments.filter(
-                (userDepartment) => userDepartment.name === department
-              );
-              if (!isBelongIntoUserDepartments.length) {
-                validationMsg.isError = true;
-                validationMsg.errorMessages = `${$t(m.sdsDepartmentNonEdit)}`;
-                isLoading.value = false;
-                uploadProgress.value = 0;
-                return validationMsg;
-              }
-            }
           }
         });
+
+        if (
+          hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
+          !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
+        ) {
+          const csvDepartmentsSet = new Set(csvDepartments);
+          const userDepartments = store.state.main.userProfile.departments;
+
+          const isBelongIntoUserDepartments = userDepartments.filter((dept) =>
+            csvDepartmentsSet.has(dept.name)
+          );
+          if (!isBelongIntoUserDepartments.length) {
+            validationMsg.isError = true;
+            validationMsg.errorMessages = `${$t(m.sdsDepartmentNonEdit)}`;
+            isLoading.value = false;
+            uploadProgress.value = 0;
+            return validationMsg;
+          }
+        }
 
         const currentDepartmentsNameArray = storedSds[0].departments.map(
           (currDepartment: Department) =>
