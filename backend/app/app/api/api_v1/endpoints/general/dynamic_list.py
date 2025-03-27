@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.utils.translator import Translator
+from app.plugin.asana import create_checklist_request_task
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -409,22 +410,35 @@ def request_dynamic_list(
         ))
         db.commit()
 
-        hubspot_url = "Error：詳細を確認してください"
-        # HubSpot関連処理（業務エラーにしない）
+        # Asanaにタスクを作成
+        asana_task_url = "Error：詳細を確認してください"
         try:
-            contact = api_search_contact_by_email(current_user.email)
-            contact_exists = contact.total > 0
-
-            if contact_exists:
-                contact_id = contact.results[0].id
-                hubspot_url = (
-                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-                )
-        except:
+            department_names = []
+            for d in current_user.departments:
+                department_names.append(d.name)
+            
+            law_regulation = "\n".join(body.law_regulation_text)
+            
+            task = create_checklist_request_task(
+                company_name=body.company_name,
+                user_name=f"{current_user.last_name} {current_user.first_name}",
+                user_email=current_user.email,
+                departments=' / '.join(department_names),
+                position=current_user.position,
+                phone=current_user.phone,
+                list_name=name,
+                description=body.description,
+                law_regulation_text=law_regulation
+            )
+            
+            # タスクのURLを生成
+            asana_task_url = f"https://app.asana.com/0/{task['projects'][0]['gid']}/{task['gid']}"
+        except Exception as e:
+            cloud_logger.log_exception(e)
             sendError(
                 url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
                 text=(
-                    f"HubSpot APIの呼び出しに失敗しました"
+                    f"Asana APIの呼び出しに失敗しました"
                     + "\n処理: チェックリスト作成依頼"
                     + f"\n企業名: {body.company_name}"
                     + f"\nユーザー名: {current_user.last_name} {current_user.first_name}"
@@ -432,13 +446,14 @@ def request_dynamic_list(
                 ),
             )
 
+        # Slackにも通知を送信
         department_names = []
         for d in current_user.departments:
             department_names.append(d.name)
         law_regulation = "\n".join(body.law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nAsana URL: {asana_task_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         return dynamic_list
