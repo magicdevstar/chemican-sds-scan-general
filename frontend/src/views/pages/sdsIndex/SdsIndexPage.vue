@@ -290,6 +290,10 @@ const m = defineMessages({
   sdsDepartmentNonEdit: '自分が所属していない部署のSDSは編集できません。',
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
   sdsTagNameInvalid: 'タグ名が無効です。',
+  sdsRiskAssessDateType:
+    "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",
+  sdsSupplierConfirmationDateType:
+    "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",
 });
 
 interface ValidationResult {
@@ -1173,6 +1177,32 @@ export default defineComponent({
         .trim();
     }
 
+    function isValidDateFormat(dateString: string) {
+      // Regular expression to match YYYY-MM-DD, YYYY/MM/DD, or YYYY/M/D formats
+      const dateRegex =
+        /^\d{4}([-/])(0?[1-9]|1[0-2])\1(0?[1-9]|[12][0-9]|3[01])$/;
+
+      // Test if the string matches the pattern
+      if (!dateRegex.test(dateString)) {
+        return false;
+      }
+
+      // Additional check for valid dates (like February 30th)
+      const separator = dateString.includes('-') ? '-' : '/';
+      const parts = dateString.split(separator);
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+      const day = parseInt(parts[2], 10);
+
+      // Create a date object and check if components match
+      const date = new Date(year, month - 1, day);
+      return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+      );
+    }
+
     const csvFileValidate = async (csvDatas: csvItem[]) => {
       const validationMsg: ValidationResult = {
         isError: false,
@@ -1252,11 +1282,11 @@ export default defineComponent({
         const pdfName = csvData?.PDFのファイル名 ?? '';
         const riskAssessDate =
           csvData?.リスクアセスメント実施日 === ''
-            ? null
+            ? ''
             : csvData?.リスクアセスメント実施日;
         const supplierConfirmationDate =
           csvData?.サプライヤーへの確認日 === ''
-            ? null
+            ? ''
             : csvData?.サプライヤーへの確認日;
         const csvTags =
           csvData?.タグ === ''
@@ -1296,11 +1326,36 @@ export default defineComponent({
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
         }
+
+        // riskAssessDate validation
+        if (riskAssessDate && !isValidDateFormat(riskAssessDate)) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.sdsRiskAssessDateType)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
+        }
+
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
           riskAssessDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
         }
+
+        // supplierConfirmationDate validation
+        if (
+          supplierConfirmationDate &&
+          !isValidDateFormat(supplierConfirmationDate)
+        ) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(
+            m.sdsSupplierConfirmationDateType
+          )}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
+        }
+
         if (
           supplierConfirmationDate !== storedSds[0]['supplier_confirmed_at']
         ) {

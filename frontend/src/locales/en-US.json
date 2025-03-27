@@ -756,6 +756,8 @@
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotExist": "Can't be non-existing ID",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotNull": "SDS Id can't be null",
   "views.pages.sdsIndex.SdsIndexPage.sdsNameIsNotNull": "SDS Name can't be null",
+  "views.pages.sdsIndex.SdsIndexPage.sdsRiskAssessDateType": "The Risk assess date needs to be in 'YYYY-MM-DD' format.",
+  "views.pages.sdsIndex.SdsIndexPage.sdsSupplierConfirmationDateType": "The Supplier confirmation date needs to be in 'YYYY-MM-DD' format.",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameInvalid": "Tag name is not valid.",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameIsNotOver45": "Tag: Please enter 45 characters or less.",
   "views.pages.sdsIndex.SdsIndexPage.totalCount": "Total count: {total} documents",

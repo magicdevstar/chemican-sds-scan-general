@@ -756,6 +756,8 @@
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotExist": "SDS IDに該当するSDSが存在しません。",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotNull": "SDS IDは空にできません。",
   "views.pages.sdsIndex.SdsIndexPage.sdsNameIsNotNull": "SDS名は空にできません。",
+  "views.pages.sdsIndex.SdsIndexPage.sdsRiskAssessDateType": "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",
+  "views.pages.sdsIndex.SdsIndexPage.sdsSupplierConfirmationDateType": "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameInvalid": "タグ名が無効です。",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameIsNotOver45": "タグ名は45文字以内で入力してください。",
   "views.pages.sdsIndex.SdsIndexPage.totalCount": "全 {total}件",
