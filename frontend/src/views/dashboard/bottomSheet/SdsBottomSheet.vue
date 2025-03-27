@@ -2,22 +2,7 @@
   <div>
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
-        <v-btn
-          v-if="isEditable"
-          elevation="0"
-          class="ml-3"
-          :loading="isLoadingUpdate"
-          :disabled="
-            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
-          "
-          @click="isBulkUpdateDialogVisible = true"
-        >
-          {{ $t(sharedMessages.bulkOperations) }}
-          <v-icon v-if="isVisible" color="white" right>
-            mdi-close-circle
-          </v-icon>
-        </v-btn>
-        <div v-if="isVisible">
+        <div>
           <v-btn
             v-if="isEditable"
             elevation="0"
