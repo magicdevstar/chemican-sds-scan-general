@@ -1,9 +1,10 @@
 <template>
   <v-form v-model="isValidForm" @blur="updateIsValidForm">
-    <p class="mb-4">
-      {{ $t(m.enterOtpMessage, { phoneNumber }) }}<br />
+    <p v-if="mode === 'phone_code'" class="mb-4">
+      {{ $t(m.enterPhoneOtpMessage, { phoneNumber }) }}<br />
       ({{ $t(m.otpValidity) }})
     </p>
+    <p v-else-if="mode === 'totp'" class="mb-4">{{ $t(m.enterTotpMessage) }}</p>
     <p class="mb-0">{{ $t(m.otpLabel) }}</p>
     <v-otp-input
       ref="otpInput"
@@ -32,12 +33,14 @@ import { i18n } from '@/plugins/vue-i18n';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  enterOtpMessage: '{phoneNumber} に送信された認証コードを入力してください',
+  enterPhoneOtpMessage:
+    '{phoneNumber} に送信された認証コードを入力してください',
+  enterTotpMessage: '認証コードを入力してください',
   otpValidity: '認証コードは15分間有効です',
   otpLabel: '認証コード',
 });
 
-const props = defineProps({
+defineProps({
   totp: {
     type: String,
     required: true,
@@ -49,6 +52,10 @@ const props = defineProps({
   disabled: {
     type: Boolean,
     default: false,
+  },
+  mode: {
+    type: String,
+    required: true,
   },
 });
 

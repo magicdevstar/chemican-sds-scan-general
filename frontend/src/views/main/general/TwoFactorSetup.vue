@@ -5,12 +5,11 @@
         class="top-logo"
         :src="logoUrl"
         :alt="$t(sharedMessages.chemican)"
-        width="130"
-        height="38"
+        :width="locale ? 180 : 140"
       />
 
       <v-btn class="back-button" text color="#FFFFFF" @click="goBack">
-        <v-icon left>mdi-less-than</v-icon>
+        <v-icon left>mdi-arrow-left</v-icon>
         {{ $t(sharedMessages.back) }}
       </v-btn>
 
@@ -24,7 +23,7 @@
       </div>
 
       <div class="description subtitle-1">
-        <span v-if="mode === 'sms'">
+        <span v-if="mode === 'phone_code'">
           {{ $t(m.receiveCodeText) }}
         </span>
         <span v-else-if="mode === 'email'">
@@ -37,7 +36,8 @@
     </div>
 
     <div class="auth-right">
-      <SmsAuth if="mode === 'sms'" @sendCode="moveToRecoveryCode()" />
+      <SmsAuth v-if="mode === 'phone_code'" @sendCode="moveToRecoveryCode()" />
+      <TotpAuth v-if="mode === 'totp'" @sendCode="moveToRecoveryCode()" />
     </div>
   </div>
 </template>
@@ -45,11 +45,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import SmsAuth from '@/views/components/views/twoFactorAuth/SmsAuth.vue';
+import TotpAuth from '@/views/components/views/twoFactorAuth/TotpAuth.vue';
 import router from '@/router';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import { readUserLocale } from '@/store/main/getters';
+
+const locale = computed(() => readUserLocale(store));
 const logoUrl = computed(() => {
   return readUserLocale(store) === 'ja-JP'
     ? '/img/top/logo_white.min.svg'

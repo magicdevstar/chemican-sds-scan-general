@@ -18,11 +18,43 @@
             v-on="{ ...tooltipActivator.on }"
           >
             <v-switch
+              v-model="isTotpEnabled"
+              inset
+              readonly
+              :disabled="!mayUse2FA"
+              @click="mayUse2FA && handleToggle('totp')"
+            >
+              <template #label>
+                <div>
+                  <div class="sub-title">{{ $t(m.useTotp) }}</div>
+                  <div v-if="!isTotpEnabled" class="text mt-2">
+                    {{ $t(m.totpTwoFactorDescription) }}
+                  </div>
+                  <div v-else class="text mt-2">
+                    {{ $t(m.authenticatorEnabledInfo) }}
+                  </div>
+                </div>
+              </template>
+            </v-switch>
+          </span>
+        </template>
+        <div class="text-pre-line">
+          {{ generateInactiveMessage($t(m.totpAuth)) }}
+        </div>
+      </v-tooltip>
+      <v-divider />
+      <v-tooltip bottom close-delay="1000" :disabled="mayUse2FA">
+        <template #activator="tooltipActivator">
+          <span
+            v-bind="{ ...tooltipActivator.attrs }"
+            v-on="{ ...tooltipActivator.on }"
+          >
+            <v-switch
               v-model="isSmsAuthEnabled"
               inset
               readonly
               :disabled="!mayUse2FA"
-              @click="mayUse2FA && handleToggle('sms')"
+              @click="mayUse2FA && handleToggle('phone_code')"
             >
               <template #label>
                 <div>
@@ -50,7 +82,8 @@
     </v-col>
     <ConfirmDialog
       :is-open="isOpenDialog"
-      :title-text="title"
+      :title-key="dialogTitle"
+      :message-key="dialogMessage"
       :for-activation="!isSmsAuthEnabled"
       @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
@@ -77,18 +110,32 @@ const m = defineMessages({
   securityEnhancement:
     'パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。',
   useSMS: 'SMSを使う',
+  useTotp: 'Authenticator Appを使う',
+  totpTwoFactorDescription:
+    'Authenticator Appで生成されるコードで二要素認証を行います。',
   smsTwoFactorDescription: 'SMSで送信されるコードで二要素認証を行います。',
   registeredPhoneNumber: '登録済みの2要素認証用電話番号',
   changePhoneInstruction: '変更する場合は機能をオフにして再登録してください',
   smsAuth: 'SMS認証',
+  totpAuth: 'Authenticator App認証',
   disableSmsAuth: 'SMS認証を無効にする',
+  disableTotpAuth: 'Authenticator App認証を無効にする',
   tfaUpdated: '2段階認証の設定を更新しました',
+  dialogActivationMessage: '二要素認証を設定完了した後に、{loginInfo}',
+  dialogDeactivateTfa:
+    '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  dialogDeactivateSmsAuth:
+    'SMS認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  dialogDeactivateTotpAuth:
+    'Authenticator App認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  authenticatorEnabledInfo: 'Authenticator App認証が有効になっています。',
 });
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
 const isOpenDialog = ref(false);
-const title = ref('');
+const dialogTitle = ref('');
+const dialogMessage = ref('');
 const currentType = ref('');
 const clerkUser = ref(clerk.user);
 const mayUse2FA = computed(() =>
@@ -101,6 +148,7 @@ const mfaPhoneNumbers = computed(() =>
     .sort((ph) => (ph.reservedForSecondFactor ? -1 : 1))
 );
 const isSmsAuthEnabled = computed(() => mfaPhoneNumbers.value.length > 0);
+const isTotpEnabled = computed(() => clerkUser.value.totpEnabled);
 
 const formatInternationalPhoneNumber = (
   phoneNumber: string | undefined
@@ -117,14 +165,34 @@ const resetToggle = (): void => {
   isOpenDialog.value = false;
 };
 
-const handleToggle = (type: 'app' | 'sms' | 'email') => {
+const handleToggle = (type: 'totp' | 'phone_code' | 'email') => {
   currentType.value = type;
-  if (type === 'sms') {
+  if (type === 'phone_code') {
     if (!isSmsAuthEnabled.value) {
-      title.value = $t(sharedMessages.enableSmsAuth);
+      dialogTitle.value = sharedMessages.enableSmsAuth;
+      dialogMessage.value = m.dialogActivationMessage;
       isOpenDialog.value = true;
     } else {
-      title.value = $t(m.disableSmsAuth);
+      dialogTitle.value = m.disableSmsAuth;
+      if (!isTotpEnabled.value) {
+        dialogMessage.value = m.dialogDeactivateTfa;
+      } else {
+        dialogMessage.value = m.dialogDeactivateSmsAuth;
+      }
+      isOpenDialog.value = true;
+    }
+  } else if (type === 'totp') {
+    if (!isTotpEnabled.value) {
+      dialogTitle.value = sharedMessages.enableTotpAuth;
+      dialogMessage.value = m.dialogActivationMessage;
+      isOpenDialog.value = true;
+    } else {
+      dialogTitle.value = m.disableTotpAuth;
+      if (!isSmsAuthEnabled.value) {
+        dialogMessage.value = m.dialogDeactivateTfa;
+      } else {
+        dialogMessage.value = m.dialogDeactivateTotpAuth;
+      }
       isOpenDialog.value = true;
     }
   }
@@ -136,7 +204,7 @@ const moveToNext = async (): Promise<void> => {
 };
 
 const handleConfirmation = async (): void => {
-  if (currentType.value === 'sms') {
+  if (currentType.value === 'phone_code') {
     if (!isSmsAuthEnabled.value) {
       moveToNext();
     } else {
@@ -150,6 +218,27 @@ const handleConfirmation = async (): void => {
           );
         }
         await tfaPhoneNumber.destroy();
+        commitAddNotification(store, {
+          messageKey: m.tfaUpdated,
+          color: 'success',
+        });
+        isOpenDialog.value = false;
+        // Reload user data
+        clerkUser.value = clerk.user;
+      } catch (error) {
+        console.log(error);
+        commitAddNotification(store, {
+          content: $t(sharedMessages.genericError),
+          color: 'error',
+        });
+      }
+    }
+  } else if (currentType.value === 'totp') {
+    if (!isTotpEnabled.value) {
+      moveToNext();
+    } else {
+      try {
+        await clerk.user.disableTOTP();
         commitAddNotification(store, {
           messageKey: m.tfaUpdated,
           color: 'success',

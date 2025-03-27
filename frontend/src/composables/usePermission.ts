@@ -16,7 +16,6 @@ const m = defineMessages({
   upload: 'アップロード',
   requestOwnDepartment: '再データ化依頼(自部署)',
   requestOtherDepartment: '再データ化依頼(他部署)',
-  download: 'ダウンロード',
   companyEdit: '会社編集',
   sds: 'SDS',
   createSimple: '簡易作成',
@@ -81,7 +80,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: 'CREATE SIMPLE',
-      actions: [m.download],
+      actions: [sharedMessages.download],
     },
   ],
   [RoleId.USER_EDITOR.value]: [
@@ -102,7 +101,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: m.createSimple,
-      actions: [m.download],
+      actions: [sharedMessages.download],
     },
     {
       feature: sharedMessages.tag,
@@ -133,7 +132,7 @@ const ROLE_PERMISSIONS_DESCRIPTION = {
     },
     {
       feature: m.createSimple,
-      actions: [m.download],
+      actions: [sharedMessages.download],
     },
     {
       feature: sharedMessages.tag,

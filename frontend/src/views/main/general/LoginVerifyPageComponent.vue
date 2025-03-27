@@ -33,6 +33,7 @@
                   :totp="totp"
                   :phone-number="props.tfaPhoneNumber"
                   :disabled="resendRequired"
+                  :mode="props.mode"
                   @update:totp="totp = $event"
                   @update:isValidForm="isValidForm = $event"
                   @submit="verifyTotp"
@@ -52,6 +53,7 @@
               </v-card-actions>
               <v-card-actions>
                 <BaseButtonText
+                  v-if="mode === 'phone_code'"
                   class="mt-2"
                   color="primary"
                   :text="
@@ -113,7 +115,7 @@ const m = defineMessages({
 
 const props = defineProps<{
   tfaPhoneNumber?: string;
-  tfaToken: string;
+  mode: 'phone_code' | 'totp';
 }>();
 
 const isValidForm = ref<boolean>(false);
@@ -137,7 +139,7 @@ const verifyTotp = async () => {
   codeResent.value = false;
   try {
     const signIn = await clerk.client.signIn.attemptSecondFactor({
-      strategy: 'phone_code',
+      strategy: props.mode,
       code: totp.value,
     });
     signInAttempt.value = signIn;
@@ -173,7 +175,7 @@ const resendCode = async () => {
   try {
     // Resend the SMS by starting the second factor process again
     await clerk.client.signIn.prepareSecondFactor({
-      strategy: 'phone_code',
+      strategy: props.mode,
       phoneNumberId:
         clerk.client.signIn.supportedSecondFactors?.[0]?.phoneNumberId,
     });

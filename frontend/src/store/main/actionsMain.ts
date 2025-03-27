@@ -294,13 +294,21 @@ export const actionsMain = {
             (f) => f.strategy === 'phone_code'
           )?.safeIdentifier;
 
-          // Prepare the second factor
-          await signIn.prepareSecondFactor({
-            strategy: 'phone_code',
-            phoneNumberId: signIn.supportedSecondFactors?.[0]?.phoneNumberId,
-          });
+          console.log(signIn);
+          const tfaStrategy = signIn.supportedSecondFactors?.[0]?.strategy;
+          if (!tfaStrategy) {
+            throw new Error('Clerk 2FA strategy not found');
+          }
+
+          // Prepare the second factor if necessary
+          if (tfaStrategy === 'phone_code') {
+            await signIn.prepareSecondFactor({
+              strategy: tfaStrategy,
+              phoneNumberId: signIn.supportedSecondFactors?.[0]?.phoneNumberId,
+            });
+          }
           await dispatchRoute2FaVerify(context, {
-            mode: 'sms',
+            mode: tfaStrategy,
             tfaPhoneNumber: safePhoneNumber,
           });
           return;

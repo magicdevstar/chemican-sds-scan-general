@@ -148,7 +148,7 @@ const router = new Router({
           }),
         },
         {
-          path: '/login/verify/:mode(totp|sms)',
+          path: '/login/verify/:mode(totp|phone_code)',
           name: 'loginVerify',
           beforeEnter: ensureLoggedOut,
           component: () =>
@@ -158,7 +158,6 @@ const router = new Router({
           props: (route) => ({
             mode: route.params.mode,
             tfaPhoneNumber: route.params.tfaPhoneNumber,
-            resolver: route.params.resolver,
           }),
         },
         {

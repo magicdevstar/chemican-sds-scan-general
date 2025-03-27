@@ -1,0 +1,433 @@
+<template>
+  <v-col class="totp-auth-board">
+    <!-- Error Alert -->
+    <v-row v-if="errorAlert" class="error-row">
+      <v-alert type="error" class="error-alert">{{ errorAlert }}</v-alert>
+    </v-row>
+
+    <!-- Step 1: Add TOTP -->
+    <v-row v-if="currentStep === 'add'" class="totp-setup">
+      <span class="instruction-text">{{ $t(m.addStepInstruction) }}</span>
+
+      <div class="qr-code-container">
+        <qrcode-vue :value="totpUri" :size="150" level="L"></qrcode-vue>
+      </div>
+
+      <div class="secret-container">
+        <v-text-field
+          v-model="totpSecret"
+          readonly
+          :label="$t(m.secretKey)"
+          underlined
+          dense
+          type="text"
+          class="uri-display"
+        ></v-text-field>
+        <v-btn
+          color="primary"
+          small
+          text
+          class="copy-button"
+          @click="copySecretKey"
+        >
+          <v-icon small>mdi-content-copy</v-icon>
+          {{ $t(sharedMessages.copy) }}</v-btn
+        >
+      </div>
+
+      <hr class="separator" />
+
+      <div class="otp-container">
+        <p>{{ $t(m.setupInstructions) }}</p>
+        <v-otp-input
+          ref="totpInput"
+          v-model="totpCode"
+          type="number"
+          inputmode="numeric"
+          length="6"
+          plain
+          autofocus
+          @input="validateCode"
+          @keydown="handleKeydownOtp"
+        ></v-otp-input>
+      </div>
+
+      <div class="button-container">
+        <v-btn
+          color="primary"
+          :disabled="totpCode.length < 6"
+          :loading="verificationPending"
+          @click="verifyTotpCode"
+        >
+          {{ $t(m.verifyCode) }}
+        </v-btn>
+      </div>
+    </v-row>
+
+    <!-- Step 2: Backup Codes -->
+    <v-row v-if="currentStep === 'backupcodes'" class="backup-codes">
+      <div class="backup-codes-container">
+        <p>{{ $t(m.backupCodesInstructions) }}</p>
+        <div class="codes-list">
+          <div v-for="(code, index) in backupCodes" :key="index">
+            {{ code }}
+          </div>
+        </div>
+        <div class="retrieval-buttons">
+          <!-- download, copy, print buttons -->
+          <v-btn small @click="downloadBackupCodes">
+            <v-icon small>mdi-download</v-icon>
+            {{ $t(sharedMessages.download) }}
+          </v-btn>
+          <v-btn small @click="copyBackupCodes">
+            <v-icon small>mdi-content-copy</v-icon>
+            {{ $t(sharedMessages.copy) }}
+          </v-btn>
+          <v-btn small @click="printBackupCodes">
+            <v-icon small>mdi-printer</v-icon>
+            {{ $t(m.print) }}
+          </v-btn>
+        </div>
+      </div>
+
+      <div class="button-container">
+        <v-btn color="primary" @click="completeTotpSetup">
+          {{ $t(m.finishSetup) }}
+        </v-btn>
+      </div>
+    </v-row>
+
+    <!-- Logout Confirmation Dialog -->
+    <LogoutConfirmDialog
+      :is-open="showLogoutConfirmDialog"
+      :title-text="$t(sharedMessages.loggingOut)"
+      @openDialog="handleLogoutConfirmation"
+    />
+
+    <!-- Recovery code warning dialog -->
+    <v-dialog v-model="showRecoveryCodeWarningDialog" max-width="500">
+      <v-card>
+        <v-card-title class="text-h5 lighten-2 title">{{
+          $t(m.recoveryCodeTitle)
+        }}</v-card-title>
+        <v-card-text class="py-5">
+          <p>{{ $t(m.recoveryCodeMessage) }}</p>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="cancel"
+            text
+            @click="showRecoveryCodeWarningDialog = false"
+          >
+            {{ $t(sharedMessages.back) }}
+          </v-btn>
+          <v-btn color="primary" @click="handleRecoveryCodeAction">
+            {{ $t(m.recoveryCodeButton) }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </v-col>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import QrcodeVue from 'qrcode.vue';
+import { isClerkAPIResponseError } from '@clerk/clerk-js';
+import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
+import { dispatchLogOut } from '@/store/main/actionsMain';
+import { store } from '@/store/index';
+import { defineMessages } from '@/lib/i18n';
+import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
+import LogoutConfirmDialog from './LogoutConfirmDialog.vue';
+
+const $t = i18n.t.bind(i18n);
+
+const m = defineMessages({
+  addStepInstruction:
+    'QRコードをスキャンするか、キーを認証アプリに入力して6桁のコードを取得し、以下に入力してください',
+  setupInstructions: '認証アプリに表示される6桁のコードを入力してください',
+  verifyCode: 'コードを確認',
+  backupCodesInstructions:
+    'アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください。すべての認証手段が失われた場合、バックアップコードを使用してユーザーアカウントを復元できます。',
+  finishSetup: 'セットアップを完了',
+  recoveryCodeTitle: 'リカバリーコードを保存しましたか？',
+  recoveryCodeMessage:
+    '回復キーを安全な場所に保存してください。この画面の後、再取得はできません。',
+  recoveryCodeButton: 'コードを保存しました',
+  totpEnabledMessage: 'アプリ認証が有効になりました',
+  secretKey: 'シークレットキー',
+  print: '印刷',
+});
+
+type AddTotpSteps = 'add' | 'backupcodes';
+type DisplayFormat = 'qr' | 'uri';
+
+const currentStep = ref<AddTotpSteps>('add');
+const displayFormat = ref<DisplayFormat>('qr');
+const totpUri = ref<string | null>(null);
+const totpSecret = ref<string | null>(null);
+const totpCode = ref('');
+const verificationPending = ref(false);
+const errorAlert = ref('');
+const showLogoutConfirmDialog = ref(false);
+const showRecoveryCodeWarningDialog = ref(false);
+const backupCodes = ref<string[]>([]);
+
+const createTotp = async () => {
+  try {
+    const totp = await clerk.user.createTOTP();
+    totpUri.value = totp.uri || null;
+    totpSecret.value = totp.secret || null;
+  } catch (error) {
+    console.error(error);
+    if (
+      isClerkAPIResponseError(error) &&
+      error.errors[0].code === 'totp_already_enabled'
+    ) {
+      currentStep.value = 'backupcodes';
+      const codeRes = await clerk.user.createBackupCode();
+      if (!codeRes.codes) {
+        throw new Error('No backup codes returned from Clerk');
+      }
+      backupCodes.value = codeRes.codes;
+    } else {
+      errorAlert.value = $t(getMessageKeyByClerkError(error));
+    }
+  }
+};
+
+const validateCode = () => {
+  totpCode.value = totpCode.value.replace(/[^0-9]/g, '');
+};
+
+const handleKeydownOtp = (event: KeyboardEvent) => {
+  const charCode = event.charCode ? event.charCode : event.keyCode;
+  if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+};
+
+const copySecretKey = () => {
+  if (totpSecret.value) {
+    navigator.clipboard.writeText(totpSecret.value);
+  }
+};
+
+const downloadBackupCodes = () => {
+  const blob = new Blob([backupCodes.value.join('\n')], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'backup-codes.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+const copyBackupCodes = () => {
+  navigator.clipboard.writeText(backupCodes.value.join('\n'));
+};
+
+const printBackupCodes = () => {
+  const printWindow = window.open('', '_blank');
+  if (printWindow) {
+    printWindow.document.write(`<pre>${backupCodes.value.join('\n')}</pre>`);
+    printWindow.print();
+  }
+};
+
+const verifyTotpCode = async () => {
+  errorAlert.value = '';
+  verificationPending.value = true;
+
+  try {
+    await clerk.user.verifyTOTP({ code: totpCode.value });
+
+    // Generate backup codes
+    const codeRes = await clerk.user.createBackupCode();
+    if (!codeRes.codes) {
+      throw new Error('No backup codes returned from Clerk');
+    }
+    backupCodes.value = codeRes.codes;
+
+    currentStep.value = 'backupcodes';
+  } catch (error) {
+    console.error(error);
+    errorAlert.value =
+      $t(getMessageKeyByClerkError(error)) || $t(sharedMessages.tfaInvalidCode);
+  } finally {
+    verificationPending.value = false;
+  }
+};
+
+const completeTotpSetup = () => {
+  showRecoveryCodeWarningDialog.value = true;
+};
+
+const handleRecoveryCodeAction = () => {
+  console.log('Recovery code action');
+  showRecoveryCodeWarningDialog.value = false;
+  showLogoutConfirmDialog.value = true;
+};
+
+const handleLogoutConfirmation = (): void => {
+  dispatchLogOut(store, {
+    messageKey: m.totpEnabledMessage,
+    messageType: 'success',
+  });
+};
+
+// Initialize TOTP creation when the component is mounted
+createTotp();
+</script>
+
+<style scoped lang="scss">
+.retrieval-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.separator {
+  background-color: #e9e9e9;
+  height: 1px;
+  border: none;
+}
+
+.secret-container {
+  display: flex;
+  gap: 10px;
+}
+
+.totp-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  flex: 0 0 auto;
+}
+
+.instruction-text {
+  font-size: 16px;
+  color: #363636;
+}
+
+.totp-auth-board {
+  max-width: 500px;
+  margin: 0 auto;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.totp-uri-container {
+  width: 100%;
+}
+
+.qr-code-container {
+  margin-bottom: 20px;
+  border: 1px solid #d5d5d5;
+  padding: 10px;
+  line-height: 0;
+  width: fit-content;
+}
+
+.button-container {
+  display: flex;
+  gap: 10px;
+}
+
+.backup-codes {
+  flex: 0 0 auto;
+  gap: 40px;
+}
+
+.backup-codes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  .codes-list {
+    background-color: #f0f0f0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    div {
+      padding: 15px 10px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 14px;
+    }
+  }
+}
+.phone-auth-board {
+  margin-top: 14vh;
+  display: flex;
+  flex-direction: column;
+  flex-direction: column;
+  align-items: center;
+  padding: 0px;
+}
+
+.phone-number-input {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+
+.phone-input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.phone {
+  width: 358px;
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.country-code-dropdown {
+  width: 121px;
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.v-select__selections > span,
+.v-list-item__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selection-flag-emoji {
+  font-size: 1.5em;
+  margin-left: 8px;
+}
+
+.item-flag-emoji {
+  font-size: 1.5em;
+  margin-right: 8px;
+}
+
+.disclaimer {
+  margin-top: 20px;
+  font-size: 14px;
+  color: rgba(153, 154, 154, 1);
+}
+
+.auth-submit {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.phone-auth-board > .row,
+.phone-auth-board > .row > .col {
+  padding: 0px !important;
+  margin: 0px !important;
+  flex: 0;
+}
+.error-alert {
+  margin-top: 10px;
+}
+.error-row {
+  flex: 0 0 auto;
+}
+</style>

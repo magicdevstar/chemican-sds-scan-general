@@ -124,7 +124,7 @@
     </v-row>
     <LogoutConfirmDialog
       :is-open="isOpenDialog"
-      :title-text="$t(m.logoutTitle)"
+      :title-text="$t(sharedMessages.loggingOut)"
       @openDialog="handleLogoutConfirmation"
     />
   </v-col>
@@ -153,13 +153,7 @@ const m = defineMessages({
     'お客様のアカウントに関連付けられている電話番号に送信した認証コードを入力してください。(認証コードは15分間有効です)',
   changePhoneNumber: '電話番号を変更',
   codeResentSuccess: 'コードが再送信されました',
-  logoutTitle: 'ログアウト中です',
   smsEnabledMessage: '2要素認証が有効化されました。再度ログインしてください。',
-  invalidCode: '無効なコードです。もう一度お試しください',
-  expiredCode:
-    'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください',
-  genericError: 'エラーが発生しました。もう一度お試しください',
-  tooManyRequests: 'リクエストが多すぎます。しばらくしてから再試行してください',
   resendCooldownMessage: '再送信は30秒後に可能です',
   seconds: '秒',
 });
