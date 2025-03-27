@@ -101,12 +101,10 @@
     />
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
-      :is-loading-update="isLoadingUpdate"
       :is-downloadable="isDownloadable"
-      :is-pass-validation="isPassValidation"
+      :is-uploadable="isUploadable"
       @downloadCSV="downloadSelectedSdsesCSV"
       @csvFileValidate="csvFileValidate"
-      @updateIsPassValidation="updateIsPassValidation"
     />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
@@ -146,11 +144,6 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
-  isPassValidation: {
-    type: Boolean,
-    default: false,
-    required: false,
-  },
   isSelectedAllSdses: {
     type: Boolean,
     default: false,
@@ -171,6 +164,11 @@ const props = defineProps({
     required: false,
   },
   isDownloadable: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isUploadable: {
     type: Boolean,
     default: false,
     required: false,
@@ -215,7 +213,6 @@ const emits = defineEmits<{
     csvDataArray: csvItem[],
     hideParentModal: boolean
   ): void;
-  (e: 'updateIsPassValidation'): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -237,10 +234,6 @@ const csvFileValidate = (
   hideParentModal: boolean
 ): void => {
   emits('csvFileValidate', csvDataArray, hideParentModal);
-};
-
-const updateIsPassValidation = (): void => {
-  emits('updateIsPassValidation');
 };
 
 const toggleVisible = () => {

@@ -164,7 +164,7 @@
             text
             data-cy="cancel-button"
             style="font-weight: bold"
-            :disabled="isLoadingUpdate"
+            :disabled="isUploadable"
             @click="handleCancelClick"
           >
             {{ $t(sharedMessages.cancel) }}
@@ -175,7 +175,7 @@
             data-cy="execute-button"
             style="font-weight: bold"
             :disabled="!csvFile || !isValidFile"
-            :loading="isLoadingUpdate"
+            :loading="isUploadable"
             @click="handleExecuteClick"
           >
             {{ $t(sharedMessages.execute) }}
@@ -211,9 +211,8 @@ const m = defineMessages({
 
 const props = defineProps<{
   value: boolean;
-  isLoadingUpdate: boolean;
   isDownloadable: boolean;
-  isPassValidation: boolean;
+  isUploadable: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -224,7 +223,6 @@ const emit = defineEmits<{
     csvDataArray: csvItem[],
     hideParentModal: boolean
   ): void;
-  (e: 'updateIsPassValidation'): void;
 }>();
 
 const model = computed({
@@ -233,7 +231,6 @@ const model = computed({
 });
 
 const csvFile = ref<File | null>(null);
-const disableExecutButton = ref<boolean>(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isValidFile = ref<boolean>(true);
 const uploadProgress = ref<number>(0);
@@ -244,15 +241,7 @@ watch(
   (newValue) => {
     if (newValue) {
       csvFile.value = null;
-      disableExecutButton.value = false;
     }
-  }
-);
-
-watch(
-  () => props.isPassValidation,
-  (newValue) => {
-    disableExecutButton.value = newValue;
   }
 );
 
@@ -272,7 +261,6 @@ const handleDownloadClick = () => {
 const triggerFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.click();
-    emit('updateIsPassValidation');
   } else {
     commitAddNotification(store, {
       messageKey: 'CSVファイル以外アップロード不可にする。',
@@ -331,7 +319,6 @@ const handleExecuteClick = () => {
 
 const removeCSVFile = () => {
   csvFile.value = null;
-  disableExecutButton.value = false;
   uploadProgress.value = 0;
 };
 </script>

@@ -107,18 +107,17 @@
         :is-loading-delete="isLoading"
         :selected-sdses="selectedSdses"
         :is-downloadable="isDownloadable"
+        :is-uploadable="isUploadable"
         :reset-selected-sdses="resetSelectedSdses"
         :is-selected-all-sdses="isSelectedAllSdses"
         :is-selected-whole-sdses="isSelectedWholeSdses"
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :is-visible-csv-validation-dialog="isVisibleCSVValidationDialog"
-        :is-pass-validation="isPassValidation"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
         @csvFileValidate="csvFileValidate"
-        @updateIsPassValidation="updateIsPassValidation"
       />
 
       <CsvValidationDialog
@@ -338,6 +337,7 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const isLoading = ref<boolean>(false);
     const isDownloadable = ref<boolean>(false);
+    const isUploadable = ref<boolean>(false);
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
@@ -361,7 +361,6 @@ export default defineComponent({
     const productCodeChangedNumber = ref<number>(0);
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
-    const isPassValidation = ref<boolean>(false);
     const changedCsvData = ref<Array<csvItem>>([]);
 
     const {
@@ -902,7 +901,6 @@ export default defineComponent({
       }
     };
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
-      isLoading.value = true;
       isDownloadable.value = true;
       try {
         const response = await downloadSelectedSdsesCSV({
@@ -935,7 +933,6 @@ export default defineComponent({
           color: 'error',
         });
       } finally {
-        isLoading.value = false;
         isDownloadable.value = false;
       }
     };
@@ -951,7 +948,6 @@ export default defineComponent({
       isApproved: boolean,
       hideParentModal: boolean
     ): Promise<void> => {
-      isLoading.value = true;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       let response = null;
       try {
@@ -998,7 +994,6 @@ export default defineComponent({
             color: 'success',
           });
           selectedSdses.value = [];
-          await fetchSdses();
         }
       } catch (error) {
         isLoading.value = false;
@@ -1011,15 +1006,10 @@ export default defineComponent({
       }
     };
 
-    const updateIsPassValidation = () => {
-      isPassValidation.value = false;
-    };
-
     const showErrorMessageForCsvValidation = (
       errMsg: VueI18n.TranslateResult
     ) => {
-      isLoading.value = false;
-      isPassValidation.value = false;
+      isUploadable.value = false;
       commitAddNotification(store, {
         messageKey: `${errMsg}`,
         color: 'error',
@@ -1039,7 +1029,7 @@ export default defineComponent({
         showErrorMessageForCsvValidation($t(m.csvDateLimit));
         return false;
       }
-      isLoading.value = true;
+      isUploadable.value = true;
       totalChangedNumber.value = csvDataArray.length;
       nameChangedNumber.value = 0;
       riskAssessDateChangedNumber.value = 0;
@@ -1275,8 +1265,7 @@ export default defineComponent({
       }
 
       if (!validationMsg.isError) {
-        isLoading.value = false;
-        isPassValidation.value = true;
+        isUploadable.value = false;
         isDisableSdsBulkCsvDialog.value = hideParentModal;
         parsedCSVData.value = csvDataArray;
         isVisibleCSVValidationDialog.value = true;
@@ -1318,6 +1307,17 @@ export default defineComponent({
             page: page.value - 1,
             sortState: sortState.value,
             keyword_list: keywordList.value,
+          },
+        }),
+
+        (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
+          companyId: readCompanyId(store),
+          data: {
+            ...requestFilterParams,
+            sortState: sortState.value,
+            keyword_list: keywordList.value,
+            limit: 10000,
+            page: 0,
           },
         }),
 
@@ -1446,6 +1446,7 @@ export default defineComponent({
       resetSelectedSdses,
       isLoading,
       isEditing,
+      isUploadable,
       isDownloadable,
       showSdsDetailView,
       isVisibleCSVValidationDialog,
@@ -1491,8 +1492,6 @@ export default defineComponent({
       isSdsFilterOpen,
       toggleSdsFilter,
       isChange,
-      isPassValidation,
-      updateIsPassValidation,
       updateSelectedSdses,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
