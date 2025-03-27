@@ -291,9 +291,9 @@ const m = defineMessages({
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
   sdsTagNameInvalid: 'タグ名が無効です。',
   sdsRiskAssessDateType:
-    "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",
+    'リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。',
   sdsSupplierConfirmationDateType:
-    "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",
+    'サプライヤーへの確認日は YYYY-MM-DD 形式である必要があります。',
 });
 
 interface ValidationResult {
@@ -1282,11 +1282,11 @@ export default defineComponent({
         const pdfName = csvData?.PDFのファイル名 ?? '';
         const riskAssessDate =
           csvData?.リスクアセスメント実施日 === ''
-            ? ''
+            ? null
             : csvData?.リスクアセスメント実施日;
         const supplierConfirmationDate =
           csvData?.サプライヤーへの確認日 === ''
-            ? ''
+            ? null
             : csvData?.サプライヤーへの確認日;
         const csvTags =
           csvData?.タグ === ''
@@ -1370,6 +1370,7 @@ export default defineComponent({
         csvDepartments.forEach((department) => {
           if (department) {
             if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
+              console.log(department)
               validationMsg.isError = true;
               validationMsg.errorMessages = `${$t(
                 m.sdsDepartmentCharatorIssue
