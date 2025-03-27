@@ -351,7 +351,6 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
-    const parsedCSVData = ref<Array<csvItem>>([]);
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
@@ -1025,6 +1024,7 @@ export default defineComponent({
       csvDataArray: csvItem[],
       hideParentModal: boolean
     ) => {
+      changedCsvData.value = [];
       const validationMsg: ValidationResult = {
         isError: false,
         errorMessages: '',
@@ -1276,7 +1276,6 @@ export default defineComponent({
       if (!validationMsg.isError) {
         isUploadable.value = false;
         isDisableSdsBulkCsvDialog.value = hideParentModal;
-        parsedCSVData.value = csvDataArray;
         isVisibleCSVValidationDialog.value = true;
       }
     };
