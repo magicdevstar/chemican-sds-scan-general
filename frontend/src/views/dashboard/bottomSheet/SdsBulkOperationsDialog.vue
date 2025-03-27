@@ -204,7 +204,7 @@ const m = defineMessages({
   csvHandleLoading: 'アップロード中......',
   csvFileUploadFailed: 'アップロード失敗',
   csvSDSUploadLimitCount:
-    '※注意事項を必ずSDSのデータ取扱数が10,000件が上限です。',
+    '※一括編集できるSDSのファイル数は10,000件が上限です。',
   csvHandleFinish: 'アップロード完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
 });
@@ -326,12 +326,6 @@ const handleFileUpload = async (e: Event | DragEvent) => {
 const handleExecuteClick = () => {
   if (parseCSVData.value) {
     emit('csvFileValidate', parseCSVData.value, true);
-  } else {
-    commitAddNotification(store, {
-      messageKey:
-        'CSV ファイルをアップロードし、検証に合格する必要があります。',
-      color: 'error',
-    });
   }
 };
 
