@@ -1142,9 +1142,7 @@ export default defineComponent({
         // riskAssessDate validation
         if (riskAssessDate && !isValidDateFormat(riskAssessDate)) {
           validationMsg.isError = true;
-          showErrorMessageForCsvValidation(
-            $t(m.sdsRiskAssessDateType)
-          );
+          showErrorMessageForCsvValidation($t(m.sdsRiskAssessDateType));
           return false;
         }
 
