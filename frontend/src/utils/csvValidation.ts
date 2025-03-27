@@ -38,6 +38,10 @@ export const fixStr = (str: string): string => {
     .trim();
 };
 
+export const isValidDateFormat = (dateString: string) => {
+  return false;
+}
+
 export const parseCSV = (file: File): Promise<csvItem[]> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

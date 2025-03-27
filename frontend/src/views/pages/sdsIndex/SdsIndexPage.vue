@@ -262,7 +262,12 @@ import { readUserLocale } from '@/store/main/getters';
 import Encoding from 'encoding-japanese';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import VueI18n from 'vue-i18n';
-import { fixStr, areSetsEqual, csvItem } from '@/utils/csvValidation';
+import {
+  fixStr,
+  csvItem,
+  areSetsEqual,
+  isValidDateFormat,
+} from '@/utils/csvValidation';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -285,6 +290,10 @@ const m = defineMessages({
   sdsDepartmentNonEdit: '自分が所属していない部署のSDSは編集できません。',
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
   sdsTagNameInvalid: 'タグ名が無効です。',
+  sdsRiskAssessDateType:
+    'リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。',
+  sdsSupplierConfirmationDateType:
+    'サプライヤーへの確認日は YYYY-MM-DD 形式である必要があります。',
 });
 
 interface ValidationResult {
@@ -353,6 +362,7 @@ export default defineComponent({
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
     const isPassValidation = ref<boolean>(false);
+    const changedCsvData = ref<Array<csvItem>>([]);
 
     const {
       sds,
@@ -930,7 +940,7 @@ export default defineComponent({
       }
     };
 
-    const chunkArray = (array: Sds[], chunkSize: number) => {
+    const chunkArray = (array: csvItem[], chunkSize: number) => {
       const result = [];
       for (let i = 0; i < array.length; i += chunkSize) {
         result.push(array.slice(i, i + chunkSize));
@@ -947,25 +957,17 @@ export default defineComponent({
       try {
         isVisibleCsvBulkUpdateProcessingDialog.value = true;
         if (isSelectedWholeSdses.value) {
-          const chunkedSdsList = chunkArray(wholeSds.value, 500);
+          const chunkedSdsList = chunkArray(changedCsvData.value, 500);
 
           for (let chunk of chunkedSdsList) {
-            const chunkedParsedCSVData = parsedCSVData.value.map(
-              (csvItem: csvItem) => {
-                const filterSds = chunk.filter(
-                  (sds) => sds.uuid === csvItem.ファイルの固有ID
-                );
-                if (filterSds.length) return csvItem;
-              }
-            );
             response = await uploadSelectedSdsesCSV({
               companyId: store.state.main.company.uuid,
               data: {
                 ...convertFilterParamsToRequest(currentFilterParams.value),
-                sds_uuid_list: chunk.map((sds) => sds.uuid),
+                sds_uuid_list: chunk.map((sds) => sds.ファイルの固有ID),
                 is_selected_whole_sdses: false,
                 keyword_list: keywordList.value,
-                sds_data: JSON.stringify(chunkedParsedCSVData),
+                sds_data: JSON.stringify(chunk),
                 limit: chunk.length,
                 page: page.value - 1,
                 isApproved,
@@ -977,10 +979,12 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+              sds_uuid_list: changedCsvData.value.map(
+                (sds) => sds.ファイルの固有ID
+              ),
               is_selected_whole_sdses: false,
               keyword_list: keywordList.value,
-              sds_data: JSON.stringify(parsedCSVData.value),
+              sds_data: JSON.stringify(changedCsvData.value),
               limit: isSelectedWholeSdses.value
                 ? limit.value
                 : selectedSdses.value.length,
@@ -1067,6 +1071,7 @@ export default defineComponent({
       }
 
       for (const csvData of csvDataArray) {
+        let isAdded = false;
         if (!('ファイルの固有ID' in csvData)) {
           validationMsg.isError = true;
           showErrorMessageForCsvValidation($t(m.encodeTypeInvalid));
@@ -1131,20 +1136,50 @@ export default defineComponent({
             storedSds[0]['name'].normalize('NFC').trim()
           );
           nameChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
+
+        // riskAssessDate validation
+        if (riskAssessDate && !isValidDateFormat(riskAssessDate)) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.sdsRiskAssessDateType)}`;
+          isLoading.value = false;
+          return validationMsg;
+        }
+
         if (riskAssessDate !== storedSds[0]['assessed_at']) {
           riskAssessDateChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
+
+        // supplierConfirmationDate validation
+        if (
+          supplierConfirmationDate &&
+          !isValidDateFormat(supplierConfirmationDate)
+        ) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(
+            m.sdsSupplierConfirmationDateType
+          )}`;
+          isLoading.value = false;
+          return validationMsg;
+        }
+
         if (
           supplierConfirmationDate !== storedSds[0]['supplier_confirmed_at']
         ) {
           supplierConfirmationDateChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
 
         // department validation
         csvDepartments.forEach((department) => {
           if (department) {
             if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
+              console.log(department);
               validationMsg.isError = true;
               showErrorMessageForCsvValidation(
                 $t(m.sdsDepartmentCharatorIssue)
@@ -1191,6 +1226,8 @@ export default defineComponent({
           )
         ) {
           departmentChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
 
         // tag validation
@@ -1218,6 +1255,8 @@ export default defineComponent({
         );
         if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
           tagChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
 
         // product code validation
@@ -1232,6 +1271,8 @@ export default defineComponent({
           )
         ) {
           productCodeChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
         }
       }
 
