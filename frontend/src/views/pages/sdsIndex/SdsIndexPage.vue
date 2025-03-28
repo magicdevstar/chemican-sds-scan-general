@@ -963,7 +963,7 @@ export default defineComponent({
               companyId: store.state.main.company.uuid,
               data: {
                 ...convertFilterParamsToRequest(currentFilterParams.value),
-                sds_uuid_list: chunk.map((sds) => sds.ファイルの固有ID),
+                sds_uuid_list: chunk.map((sds) => sds.sdsID),
                 is_selected_whole_sdses: false,
                 keyword_list: keywordList.value,
                 sds_data: JSON.stringify(chunk),
@@ -979,7 +979,7 @@ export default defineComponent({
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
               sds_uuid_list: dateTypeChangedCsvData.map(
-                (sds) => sds.ファイルの固有ID
+                (sds) => sds.sdsID
               ),
               is_selected_whole_sdses: false,
               keyword_list: keywordList.value,
@@ -1066,51 +1066,45 @@ export default defineComponent({
 
       for (const csvData of csvDataArray) {
         let isAdded = false;
-        if (!('ファイルの固有ID' in csvData)) {
+        if (!('sdsID' in csvData)) {
           validationMsg.isError = true;
           showErrorMessageForCsvValidation($t(m.encodeTypeInvalid));
           return false;
         }
-        if (!csvData?.ファイルの固有ID) {
+        if (!csvData?.sdsID) {
           validationMsg.isError = true;
           showErrorMessageForCsvValidation($t(m.sdsIdIsNotNull));
           return false;
         }
 
         const storedSds = isSelectedWholeSdses.value
-          ? wholeSds.value.filter(
-              (sds: Sds) => sds.uuid === csvData?.ファイルの固有ID
-            )
-          : sdses.value.filter(
-              (sds: Sds) => sds.uuid === csvData?.ファイルの固有ID
-            );
+          ? wholeSds.value.filter((sds: Sds) => sds.uuid === csvData?.sdsID)
+          : sdses.value.filter((sds: Sds) => sds.uuid === csvData?.sdsID);
         if (!storedSds.length) {
           validationMsg.isError = true;
           showErrorMessageForCsvValidation($t(m.sdsIdIsNotExist));
           return false;
         }
 
-        const pdfName = csvData?.PDFのファイル名 ?? '';
+        const pdfName = csvData?.pdfName ?? '';
         const riskAssessDate =
-          csvData?.リスクアセスメント実施日 === ''
-            ? null
-            : csvData?.リスクアセスメント実施日;
+          csvData?.riskAssessDate === '' ? null : csvData?.riskAssessDate;
         const supplierConfirmationDate =
-          csvData?.サプライヤーへの確認日 === ''
+          csvData?.supplierConfirmationDate === ''
             ? null
-            : csvData?.サプライヤーへの確認日;
+            : csvData?.supplierConfirmationDate;
         const csvTags =
-          csvData?.タグ === ''
+          csvData?.tag === ''
             ? []
-            : csvData?.タグ.normalize('NFC').trim().split(',');
+            : csvData?.tag?.normalize('NFC').trim().split(',');
         const csvDepartments =
-          csvData?.担当部署 === ''
+          csvData?.department === ''
             ? []
-            : csvData?.担当部署.normalize('NFC').trim().split(',');
+            : csvData?.department?.normalize('NFC').trim().split(',');
         const csvProdutCodes =
-          csvData?.製品コード === ''
+          csvData?.productCode === ''
             ? []
-            : csvData?.製品コード.normalize('NFC').trim().split(',');
+            : csvData?.productCode?.normalize('NFC').trim().split(',');
 
         if (!pdfName || pdfName.trim() === '') {
           validationMsg.isError = true;
@@ -1123,12 +1117,6 @@ export default defineComponent({
           return false;
         }
         if (fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
-          console.log(
-            'csvPdfName:',
-            pdfName.normalize('NFC').trim(),
-            'databasePdfName:',
-            storedSds[0]['name'].normalize('NFC').trim()
-          );
           nameChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;

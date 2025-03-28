@@ -2,14 +2,26 @@ import Papa, { ParseResult } from 'papaparse';
 import chardet from 'chardet';
 import iconv from 'iconv-lite';
 
+// Define the column mapping (Japanese to English)
+const COLUMN_MAPPING: Record<string, keyof csvItem> = {
+  ファイルの固有ID: 'sdsID',
+  PDFのファイル名: 'pdfName',
+  リスクアセスメント実施日: 'riskAssessDate',
+  サプライヤーへの確認日: 'supplierConfirmationDate',
+  担当部署: 'department',
+  タグ: 'tag',
+  製品コード: 'productCode',
+} as const;
+
+// Define the csvItem type (ensure this matches your actual type)
 export interface csvItem {
-  ファイルの固有ID: string;
-  PDFのファイル名: string;
-  リスクアセスメント実施日: string;
-  サプライヤーへの確認日: string;
-  担当部署: string;
-  タグ: string;
-  製品コード: string;
+  sdsID?: string;
+  pdfName?: string;
+  riskAssessDate?: string;
+  supplierConfirmationDate?: string;
+  department?: string;
+  tag?: string;
+  productCode?: string;
 }
 
 interface parseData {
@@ -66,53 +78,83 @@ export const isValidDateFormat = (dateString: string) => {
 export const parseCSV = (file: File): Promise<csvItem[]> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = function (e) {
-      const csvResult = e?.target?.result as ArrayBuffer;
-      const uint8Array = new Uint8Array(csvResult);
 
-      let detectedEncoding = chardet.detect(uint8Array);
-
-      if (!detectedEncoding || detectedEncoding === 'ISO-8859-1') {
-        detectedEncoding = 'UTF-8';
-      }
-
-      let decodedData = iconv.decode(Buffer.from(csvResult), detectedEncoding);
-      if (decodedData.charCodeAt(0) === 0xfeff) {
-        decodedData = decodedData.slice(1);
-      }
-
+    reader.onload = (e) => {
       try {
+        // Read the file as an ArrayBuffer
+        const csvResult = e?.target?.result as ArrayBuffer;
+        if (!csvResult) {
+          throw new Error('Failed to read file content');
+        }
+
+        // Detect encoding
+        const uint8Array = new Uint8Array(csvResult);
+        let detectedEncoding = chardet.detect(uint8Array) || 'UTF-8';
+        if (detectedEncoding === 'ISO-8859-1') {
+          detectedEncoding = 'UTF-8';
+        }
+
+        // Decode the data
+        let decodedData = iconv.decode(
+          Buffer.from(csvResult),
+          detectedEncoding
+        );
+        if (decodedData.charCodeAt(0) === 0xfeff) {
+          decodedData = decodedData.slice(1); // Remove BOM
+        }
+
+        // Parse the CSV
         Papa.parse(decodedData, {
           header: true,
           skipEmptyLines: true,
-          encoding: 'UTF-8',
-          complete: function (results: ParseResult<parseData>) {
-            const normalizedData = results.data.map((row) => {
-              const normalizedRow = {} as csvItem;
-              for (const [key, value] of Object.entries(row)) {
-                normalizedRow[key as keyof csvItem] =
-                  typeof value === 'string' ? value.normalize('NFC') : value;
+          complete: (results: ParseResult<Record<string, string>>) => {
+            try {
+              // Validate headers
+              const expectedHeaders = Object.keys(COLUMN_MAPPING);
+              const actualHeaders = results.meta.fields || [];
+              const missingHeaders = expectedHeaders.filter(
+                (header) => !actualHeaders.includes(header)
+              );
+              if (missingHeaders.length > 0) {
+                throw new Error(
+                  `Missing required headers: ${missingHeaders.join(', ')}`
+                );
               }
-              return normalizedRow;
-            });
-            resolve(normalizedData);
+
+              // Map and normalize the data
+              const normalizedData = results.data.map((row) => {
+                const normalizedRow: csvItem = {};
+                for (const [jpKey, enKey] of Object.entries(COLUMN_MAPPING)) {
+                  const value = row[jpKey];
+                  normalizedRow[enKey] =
+                    typeof value === 'string' ? value.normalize('NFC') : '';
+                }
+                return normalizedRow;
+              });
+
+              resolve(normalizedData);
+            } catch (error) {
+              reject(error instanceof Error ? error : new Error(String(error)));
+            }
           },
-          error: function (error: Error) {
+          error: (error: Error) => {
             reject(error);
           },
         });
       } catch (error) {
-        reject(error);
+        reject(error instanceof Error ? error : new Error(String(error)));
       }
     };
-    reader.onerror = function () {
+
+    reader.onerror = () => {
       reject(new Error('Failed to read file'));
     };
+
     reader.readAsArrayBuffer(file);
   });
 };
 
-export const updateChangeDateType = (dateString: string | null) => {
+export const updateChangeDateType = (dateString: string | null | undefined) => {
   if (dateString) {
     const date = new Date(dateString);
     const changedDateString =
@@ -129,8 +171,8 @@ export const updateChangeDateType = (dateString: string | null) => {
 export const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
   return csvDatas.map((data) => {
     let {
-      リスクアセスメント実施日: risk_assess_date,
-      サプライヤーへの確認日: supplier_confirmation_date,
+      riskAssessDate: risk_assess_date,
+      supplierConfirmationDate: supplier_confirmation_date,
     } = data;
 
     // Format リスクアセスメント実施日 if it exists and is not already in YYYY-MM-DD format
@@ -161,8 +203,8 @@ export const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
     // Return the updated data object
     return {
       ...data,
-      リスクアセスメント実施日: risk_assess_date,
-      サプライヤーへの確認日: supplier_confirmation_date,
+      riskAssessDate: risk_assess_date,
+      supplierConfirmationDate: supplier_confirmation_date,
     };
   });
 };
