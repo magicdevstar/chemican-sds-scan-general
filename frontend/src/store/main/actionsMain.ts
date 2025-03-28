@@ -551,6 +551,9 @@ export const actionsMain = {
     }
   ) {
     try {
+      if (!context.state.token) {
+        return;
+      }
       await generalApi.logout(context.state.token);
     } catch (e) {
       if (axios.isAxiosError(e)) {
