@@ -157,6 +157,7 @@ import {
   dispatchGetCompanyPeriodicExportSettingDetail,
   dispatchGetSendableCompanyUsers,
 } from '@/store/main/actionsMain';
+import { datePatterns, dayOfWeeks } from './constants';
 
 const m = defineMessages({
   disabledMessage:
@@ -216,41 +217,29 @@ const getExportCharacterCodeString = (
       return '';
   }
 };
+
+const weekdayMap = new Map<string, string>();
+const weekdayStrings = $t(sharedMessages.weekdayFullSundayToSaturday)
+  .toString()
+  .split(',');
+dayOfWeeks.forEach((day, index) => {
+  weekdayMap.set(day, weekdayStrings[index]);
+});
 const getWeekdayFullString = (exportDayOfWeek: string): string => {
-  switch (exportDayOfWeek) {
-    case 'sunday':
-      return $t(sharedMessages.sundayFull).toString();
-    case 'monday':
-      return $t(sharedMessages.mondayFull).toString();
-    case 'tuesday':
-      return $t(sharedMessages.tuesdayFull).toString();
-    case 'wednesday':
-      return $t(sharedMessages.wednesdayFull).toString();
-    case 'thursday':
-      return $t(sharedMessages.thursdayFull).toString();
-    case 'friday':
-      return $t(sharedMessages.fridayFull).toString();
-    case 'saturday':
-      return $t(sharedMessages.saturdayFull).toString();
-    default:
-      return '';
-  }
+  return weekdayMap.get(exportDayOfWeek) || '';
 };
+
+const datePatternMap = new Map<string, string>();
+const datePatternStrings = $t(sharedMessages.exportDatePatternList)
+  .toString()
+  .split(',');
+datePatterns.forEach((day, index) => {
+  datePatternMap.set(day, datePatternStrings[index]);
+});
 const getDatePatternString = (exportDatePattern: string): string => {
-  switch (exportDatePattern) {
-    case '1':
-    case '5':
-    case '10':
-    case '15':
-    case '20':
-    case '25':
-      return `${exportDatePattern}${$t(sharedMessages.datePostfix)}`;
-    case 'end':
-      return $t(sharedMessages.lastDay).toString();
-    default:
-      return '';
-  }
+  return datePatternMap.get(exportDatePattern) || '';
 };
+
 // 定期エクスポート日時の文字列取得
 const getExportDateString = (
   exportTime: string,

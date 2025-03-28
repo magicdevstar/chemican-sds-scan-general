@@ -323,17 +323,11 @@ import {
 } from '@/interfaces/api/general/company';
 import Vue from 'vue/types/umd';
 import { AxiosError } from 'axios';
+import { datePatterns, dayOfWeeks, frequencies } from './constants';
 
-export type ExportFrequency = 'daily' | 'weekly' | 'monthly';
-export type ExportDatePattern = '1' | '5' | '10' | '15' | '20' | '25' | 'end';
-export type ExportDayOfWeek =
-  | 'sunday'
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday';
+export type ExportFrequency = (typeof frequencies)[number];
+export type ExportDatePattern = (typeof datePatterns)[number];
+export type ExportDayOfWeek = (typeof dayOfWeeks)[number];
 
 // MEMO: 現時点で新規と編集に差がないため同じ型にしている
 export type ExportSettingForm = {
@@ -364,6 +358,12 @@ const emits = defineEmits<{
   (e: 'onClose'): void;
 }>();
 
+const m = defineMessages({
+  createTitle: '定期エクスポート設定の新規作成',
+  requiredMessage: '{target}を指定してください',
+  maxLimitMessage: '{count}件以内にしてください',
+  maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
+});
 const $t = i18n.t.bind(i18n);
 const userProfile = readUserProfile(store);
 
@@ -373,36 +373,27 @@ const frequencyOptions = [
   { label: $t(sharedMessages.everyMonth).toString(), value: 'monthly' },
 ];
 
-const dayOfWeekOptions = [
-  { label: $t(sharedMessages.sundayShort).toString(), value: 'sunday' },
-  { label: $t(sharedMessages.mondayShort).toString(), value: 'monday' },
-  { label: $t(sharedMessages.tuesdayShort).toString(), value: 'tuesday' },
-  { label: $t(sharedMessages.wednesdayShort).toString(), value: 'wednesday' },
-  { label: $t(sharedMessages.thursdayShort).toString(), value: 'thursday' },
-  { label: $t(sharedMessages.fridayShort).toString(), value: 'friday' },
-  { label: $t(sharedMessages.saturdayShort).toString(), value: 'saturday' },
-];
+const dayOfWeekOptions = $t(sharedMessages.weekdayShortSundayToSaturday)
+  .toString()
+  .split(',')
+  .map((weekdayShort, index) => ({
+    label: weekdayShort,
+    value: dayOfWeeks[index],
+  }));
 
-const datePatternOptions = [
-  { label: `1${$t(sharedMessages.datePostfix).toString()}`, value: '1' },
-  { label: `5${$t(sharedMessages.datePostfix).toString()}`, value: '5' },
-  { label: `10${$t(sharedMessages.datePostfix).toString()}`, value: '10' },
-  { label: `15${$t(sharedMessages.datePostfix).toString()}`, value: '15' },
-  { label: `20${$t(sharedMessages.datePostfix).toString()}`, value: '20' },
-  { label: `25${$t(sharedMessages.datePostfix).toString()}`, value: '25' },
-];
+const datePatternOptions = $t(sharedMessages.exportDatePatternList)
+  .toString()
+  .split(',')
+  .map((date, index) => ({
+    label: date,
+    value: datePatterns[index],
+  }));
+datePatternOptions.splice(datePatterns.length - 1, 1); // 末日はまだ使わないので削除
 
 const SELECTABLE_TIME = [...Array(24)].map((_, i) => ({
   text: `${i}:00`,
   value: `${i}:00`,
 }));
-
-const m = defineMessages({
-  createTitle: '定期エクスポート設定の新規作成',
-  requiredMessage: '{target}を指定してください',
-  maxLimitMessage: '{count}件以内にしてください',
-  maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
-});
 
 const name = ref('');
 const description = ref('');
@@ -411,7 +402,7 @@ const exportFileFormat = ref();
 const exportFormat = ref();
 const exportCharacterCode = ref('shift-jis');
 const exportTime = ref('0:00');
-const exportFrequency = ref<ExportFrequency>('daily');
+const exportFrequency = ref<ExportFrequency>(frequencies[0]);
 const exportDayOfWeek = ref<ExportDayOfWeek>();
 const exportDatePattern = ref<ExportDatePattern>();
 const recipientCc = ref<string[]>([]);
@@ -429,7 +420,7 @@ const resetForm = () => {
   exportFormat.value = undefined;
   exportCharacterCode.value = 'shift-jis';
   exportTime.value = '0:00';
-  exportFrequency.value = 'daily';
+  exportFrequency.value = frequencies[0];
   exportDayOfWeek.value = undefined;
   exportDatePattern.value = undefined;
   selectableCharacterCode.value = false;
