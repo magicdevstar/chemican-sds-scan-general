@@ -286,6 +286,7 @@ export default defineMessages({
   uploadCsvFile: 'ファイルを追加',
   uploadUser: 'アップロードユーザー',
   usageGuide: '使い方ガイド',
+  useTotp: 'Authenticator Appを使う',
   valuesBetweenExclusive:
     '{minValue}{unit}より大きい(>), {maxValue}{unit}以下(≦)',
   valuesBetweenExclusiveExclusive:

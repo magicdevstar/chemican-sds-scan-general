@@ -148,7 +148,7 @@ const router = new Router({
           }),
         },
         {
-          path: '/login/verify/:mode(totp|phone_code)',
+          path: '/login/verify/:mode(totp|phone_code|backup_code)',
           name: 'loginVerify',
           beforeEnter: ensureLoggedOut,
           component: () =>

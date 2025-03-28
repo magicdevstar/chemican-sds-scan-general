@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -72,6 +72,15 @@ const m = defineMessages({
   enable: '有効にする',
   disable: '無効にする',
   reloginRequired: 'ログアウトされ、再度ログインする必要があります',
+  dialogActivationMessage: '二要素認証を設定完了した後に、{loginInfo}',
+  dialogDeactivateTfa:
+    '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  dialogDeactivateSmsAuth:
+    'SMS認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  dialogDeactivateTotpAuth:
+    'Authenticator App認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  disableSmsAuth: 'SMS認証を無効にする',
+  disableTotpAuth: 'Authenticator App認証を無効にする',
 });
 
 const props = defineProps({
@@ -83,17 +92,48 @@ const props = defineProps({
     type: Boolean,
     required: true,
   },
-  titleKey: {
-    type: String,
-    required: true,
-  },
-  messageKey: {
+  mode: {
     type: String,
     required: true,
   },
 });
 
-console.log(props.messageKey);
+const titleKey = ref('');
+const messageKey = ref('');
+
+watch(
+  () => props.isOpen,
+  (isOpen) => {
+    if (!isOpen) return;
+
+    if (props.mode === 'phone_code') {
+      titleKey.value = props.forActivation
+        ? sharedMessages.enableSmsAuth
+        : m.disableSmsAuth;
+
+      if (props.forActivation) {
+        messageKey.value = m.dialogActivationMessage;
+      } else {
+        messageKey.value = props.forActivation
+          ? m.dialogDeactivateTfa
+          : m.dialogDeactivateSmsAuth;
+      }
+    } else if (props.mode === 'totp') {
+      titleKey.value = props.forActivation
+        ? sharedMessages.enableTotpAuth
+        : m.disableTotpAuth;
+
+      if (props.forActivation) {
+        messageKey.value = m.dialogActivationMessage;
+      } else {
+        messageKey.value = props.forActivation
+          ? m.dialogDeactivateTfa
+          : m.dialogDeactivateTotpAuth;
+      }
+    }
+  },
+  { immediate: true }
+);
 
 const emits = defineEmits(['closeDialog', 'openDialog']);
 

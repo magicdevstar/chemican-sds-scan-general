@@ -31,7 +31,7 @@
               <v-card-text>
                 <VerifyForm
                   :totp="totp"
-                  :phone-number="props.tfaPhoneNumber"
+                  :phone-number="tfaPhoneNumber"
                   :disabled="resendRequired"
                   :mode="props.mode"
                   @update:totp="totp = $event"
@@ -51,9 +51,8 @@
                   @click="verifyTotp"
                 />
               </v-card-actions>
-              <v-card-actions>
+              <v-card-actions v-if="mode === 'phone_code'">
                 <BaseButtonText
-                  v-if="mode === 'phone_code'"
                   class="mt-2"
                   color="primary"
                   :text="
@@ -66,20 +65,74 @@
                   @click="resendCode"
                 />
               </v-card-actions>
-              <div class="text-center my-4 mx-4 text-subtitle-2 text-grey">
-                <strong>{{ $t(m.needSupport) }}</strong
-                ><br />
-                {{ $t(m.contactSupport) }}
-                <a
-                  href="https://chemican.com/contact"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <v-card-actions v-if="showAlternatives">
+                <v-btn
+                  v-if="mode === 'totp'"
+                  color="primary"
+                  text
+                  small
+                  width="100%"
+                  @click="
+                    () =>
+                      router.push({
+                        name: 'loginVerify',
+                        params: { mode: 'phone_code' },
+                      })
+                  "
                 >
-                  {{ $t(m.supportLink) }}
+                  {{ $t(m.useSmsCode) }}
+                </v-btn>
+                <v-btn
+                  v-if="mode === 'phone_code'"
+                  text
+                  small
+                  color="primary"
+                  width="100%"
+                  @click="
+                    () =>
+                      router.push({
+                        name: 'loginVerify',
+                        params: { mode: 'totp' },
+                      })
+                  "
+                >
+                  {{ $t(sharedMessages.useTotp) }}
+                </v-btn>
+              </v-card-actions>
+              <p
+                v-if="canUseBackupCodes && mode !== 'backup_code'"
+                class="text-center small mb-2"
+              >
+                {{ $t(m.lostAccessToDevice) }}
+                <a href="/#/login/verify/backup_code">
+                  {{ $t(m.useBackupCode) }}
                 </a>
-              </div>
+              </p>
+              <p v-if="mode === 'backup_code'" class="text-center small mb-2">
+                <a href="#" @click="() => router.go(-1)">
+                  {{ $t(m.goBackToNormalTfa) }}
+                </a>
+              </p>
             </template>
           </BaseFormCard>
+          <div class="text-center my-4 mx-4 text-subtitle-2 text-grey">
+            <strong>{{ $t(m.needSupport) }}</strong
+            ><br />
+            {{
+              $t(
+                mode === 'phone_code'
+                  ? m.contactSupportSms
+                  : m.contactSupportPlain
+              )
+            }}
+            <a
+              href="https://chemican.com/contact"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ $t(m.supportLink) }}
+            </a>
+          </div>
         </v-flex>
       </v-layout>
     </v-container>
@@ -87,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, onMounted } from 'vue';
+import { ref, defineProps, onMounted, watch } from 'vue';
 import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
 import router from '@/router';
 import { SignInResource } from '@/lib/clerk';
@@ -108,14 +161,18 @@ const m = defineMessages({
   verify: '認証',
   resendWait: '再送信まで {seconds} 秒',
   needSupport: 'サポートが必要ですか？',
-  contactSupport:
+  contactSupportSms:
     'アカウントの確認がうまくいかない場合や、SMSコードが届かない場合は、',
+  contactSupportPlain: 'アカウントにサインインできない場合は、',
   supportLink: 'サポートに連絡してください。',
+  useSmsCode: 'SMSコードを使う',
+  lostAccessToDevice: 'デバイスへのアクセスを失いましたか？',
+  useBackupCode: 'バックアップコードを使う',
+  goBackToNormalTfa: '通常の2要素認証に戻る',
 });
 
 const props = defineProps<{
-  tfaPhoneNumber?: string;
-  mode: 'phone_code' | 'totp';
+  mode: 'phone_code' | 'totp' | 'backup_code';
 }>();
 
 const isValidForm = ref<boolean>(false);
@@ -130,6 +187,9 @@ const codeResent = ref(false);
 const cooldownInterval = ref<number | null>(null);
 const cooldownTimeLeft = ref(RESEND_DELAY / 1000);
 const signInAttempt = ref<SignInResource>(null);
+const showAlternatives = ref(false);
+const canUseBackupCodes = ref(false);
+const tfaPhoneNumber = ref('');
 
 let resendCooldown = false;
 const RESEND_DELAY = 30000;
@@ -202,13 +262,58 @@ const startResendCooldown = () => {
   }, 1000);
 };
 
-onMounted(() => {
-  console.log(clerk.client.signIn);
-  if (
-    !clerk.client.signIn ||
-    clerk.client.signIn.status !== 'needs_second_factor'
-  ) {
-    router.push({ name: 'login' });
-  }
-});
+watch(
+  () => props.mode,
+  async (mode) => {
+    totp.value = '';
+    isValidForm.value = false;
+    errorAlert.value = '';
+    resendRequired.value = false;
+    codeResent.value = false;
+
+    const signIn = clerk.client.signIn;
+    const firstFactorCompleteAt = clerk.client.updatedAt;
+    const secondFactorExpireAt = firstFactorCompleteAt
+      ? new Date(firstFactorCompleteAt.getTime() + 10 * 60 * 1000)
+      : null; // Clerk's TFA timeout is 10 minutes
+    if (
+      !signIn ||
+      signIn.status !== 'needs_second_factor' ||
+      !signIn.supportedSecondFactors ||
+      !signIn.supportedSecondFactors.length ||
+      secondFactorExpireAt < new Date()
+    ) {
+      router.push({ name: 'login' });
+      return;
+    }
+
+    if (!signIn.supportedSecondFactors?.find((sf) => sf.strategy === mode)) {
+      router.push({
+        name: 'loginVerify',
+        params: { mode: signIn.supportedSecondFactors[0].strategy },
+      });
+      return;
+    }
+
+    const availableMethods = signIn.supportedSecondFactors.map(
+      (sf) => sf.strategy
+    );
+    showAlternatives.value =
+      availableMethods.filter((m) => m !== 'backup_code').length > 1;
+    canUseBackupCodes.value = availableMethods.includes('backup_code');
+
+    // Prepare the second factor if necessary
+    if (mode === 'phone_code') {
+      const phoneNumberFactor = signIn.supportedSecondFactors.find(
+        (sf) => sf.strategy === 'phone_code'
+      );
+      tfaPhoneNumber.value = phoneNumberFactor.safeIdentifier;
+      await signIn.prepareSecondFactor({
+        strategy: mode,
+        phoneNumberId: phoneNumberFactor.phoneNumberId,
+      });
+    }
+  },
+  { immediate: true }
+);
 </script>

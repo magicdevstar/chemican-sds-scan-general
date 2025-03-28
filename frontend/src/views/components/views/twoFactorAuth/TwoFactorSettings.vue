@@ -26,7 +26,7 @@
             >
               <template #label>
                 <div>
-                  <div class="sub-title">{{ $t(m.useTotp) }}</div>
+                  <div class="sub-title">{{ $t(sharedMessages.useTotp) }}</div>
                   <div v-if="!isTotpEnabled" class="text mt-2">
                     {{ $t(m.totpTwoFactorDescription) }}
                   </div>
@@ -81,10 +81,9 @@
       </v-tooltip>
     </v-col>
     <ConfirmDialog
-      :is-open="isOpenDialog"
-      :title-key="dialogTitle"
-      :message-key="dialogMessage"
-      :for-activation="!isSmsAuthEnabled"
+      :is-open="isOpenDialog.isOpen"
+      :for-activation="isOpenDialog.forActivation"
+      :mode="isOpenDialog.mode"
       @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
     />
@@ -110,7 +109,6 @@ const m = defineMessages({
   securityEnhancement:
     'パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。',
   useSMS: 'SMSを使う',
-  useTotp: 'Authenticator Appを使う',
   totpTwoFactorDescription:
     'Authenticator Appで生成されるコードで二要素認証を行います。',
   smsTwoFactorDescription: 'SMSで送信されるコードで二要素認証を行います。',
@@ -118,24 +116,13 @@ const m = defineMessages({
   changePhoneInstruction: '変更する場合は機能をオフにして再登録してください',
   smsAuth: 'SMS認証',
   totpAuth: 'Authenticator App認証',
-  disableSmsAuth: 'SMS認証を無効にする',
-  disableTotpAuth: 'Authenticator App認証を無効にする',
   tfaUpdated: '2段階認証の設定を更新しました',
-  dialogActivationMessage: '二要素認証を設定完了した後に、{loginInfo}',
-  dialogDeactivateTfa:
-    '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
-  dialogDeactivateSmsAuth:
-    'SMS認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
-  dialogDeactivateTotpAuth:
-    'Authenticator App認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
   authenticatorEnabledInfo: 'Authenticator App認証が有効になっています。',
 });
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
-const isOpenDialog = ref(false);
-const dialogTitle = ref('');
-const dialogMessage = ref('');
+const isOpenDialog = ref({});
 const currentType = ref('');
 const clerkUser = ref(clerk.user);
 const mayUse2FA = computed(() =>
@@ -162,45 +149,30 @@ const formatInternationalPhoneNumber = (
 };
 
 const resetToggle = (): void => {
-  isOpenDialog.value = false;
+  isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
 };
 
 const handleToggle = (type: 'totp' | 'phone_code' | 'email') => {
   currentType.value = type;
+
   if (type === 'phone_code') {
-    if (!isSmsAuthEnabled.value) {
-      dialogTitle.value = sharedMessages.enableSmsAuth;
-      dialogMessage.value = m.dialogActivationMessage;
-      isOpenDialog.value = true;
-    } else {
-      dialogTitle.value = m.disableSmsAuth;
-      if (!isTotpEnabled.value) {
-        dialogMessage.value = m.dialogDeactivateTfa;
-      } else {
-        dialogMessage.value = m.dialogDeactivateSmsAuth;
-      }
-      isOpenDialog.value = true;
-    }
+    isOpenDialog.value = {
+      isOpen: true,
+      forActivation: !isSmsAuthEnabled.value,
+      mode: 'phone_code',
+    };
   } else if (type === 'totp') {
-    if (!isTotpEnabled.value) {
-      dialogTitle.value = sharedMessages.enableTotpAuth;
-      dialogMessage.value = m.dialogActivationMessage;
-      isOpenDialog.value = true;
-    } else {
-      dialogTitle.value = m.disableTotpAuth;
-      if (!isSmsAuthEnabled.value) {
-        dialogMessage.value = m.dialogDeactivateTfa;
-      } else {
-        dialogMessage.value = m.dialogDeactivateTotpAuth;
-      }
-      isOpenDialog.value = true;
-    }
+    isOpenDialog.value = {
+      isOpen: true,
+      forActivation: !isTotpEnabled.value,
+      mode: 'totp',
+    };
   }
 };
 
 const moveToNext = async (): Promise<void> => {
   router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
-  isOpenDialog.value = false;
+  isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
 };
 
 const handleConfirmation = async (): void => {
@@ -222,7 +194,7 @@ const handleConfirmation = async (): void => {
           messageKey: m.tfaUpdated,
           color: 'success',
         });
-        isOpenDialog.value = false;
+        isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
         // Reload user data
         clerkUser.value = clerk.user;
       } catch (error) {
@@ -243,7 +215,7 @@ const handleConfirmation = async (): void => {
           messageKey: m.tfaUpdated,
           color: 'success',
         });
-        isOpenDialog.value = false;
+        isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
         // Reload user data
         clerkUser.value = clerk.user;
       } catch (error) {

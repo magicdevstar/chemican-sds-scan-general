@@ -5,8 +5,9 @@
       ({{ $t(m.otpValidity) }})
     </p>
     <p v-else-if="mode === 'totp'" class="mb-4">{{ $t(m.enterTotpMessage) }}</p>
-    <p class="mb-0">{{ $t(m.otpLabel) }}</p>
+    <p v-else class="mb-4">{{ $t(m.enterBackupCodeMessage) }}</p>
     <v-otp-input
+      v-if="mode !== 'backup_code'"
       ref="otpInput"
       length="6"
       inputmode="numeric"
@@ -16,17 +17,32 @@
       data-cy="totp-input"
       outlined
       autofocus
+      :value="totp"
       :disabled="disabled"
       :rules="[required, isValidOtp]"
       @input="updateTotpCode"
       @keypress="allowOnlyNumbers"
     />
+    <v-text-field
+      v-else
+      ref="otpInput"
+      :rules="[required, isValidLength(8)]"
+      :disabled="disabled"
+      :label="$t(m.recoveryCodeLabel)"
+      :hint="$t(m.onlyOnce)"
+      :value="totp"
+      persistent-hint
+      data-cy="backup-code-input"
+      outlined
+      autofocus
+      @input="updateTotpCode"
+    />
   </v-form>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import { required, isValidOtp } from '@/lib/rule';
+import { ref, onMounted } from 'vue';
+import { required, isValidOtp, isValidLength } from '@/lib/rule';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 
@@ -35,12 +51,16 @@ const $t = i18n.t.bind(i18n);
 const m = defineMessages({
   enterPhoneOtpMessage:
     '{phoneNumber} に送信された認証コードを入力してください',
-  enterTotpMessage: '認証コードを入力してください',
+  enterTotpMessage:
+    '認証コードを生成するためにAuthenticator Appを使用してください',
   otpValidity: '認証コードは15分間有効です',
-  otpLabel: '認証コード',
+  recoveryCodeLabel: 'リカバリーコード',
+  enterBackupCodeMessage:
+    '2段階認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
+  onlyOnce: '各バックアップコードは1回のみ使用できます',
 });
 
-defineProps({
+const props = defineProps({
   totp: {
     type: String,
     required: true,
@@ -73,8 +93,9 @@ const updateIsValidForm = (e: boolean) => {
 };
 
 const updateTotpCode = (e: string) => {
+  const completeLength = props.mode === 'backup_code' ? 8 : 6;
   emits('update:totp', e);
-  if (e && e.length === 6) {
+  if (e && e.length === completeLength) {
     emits('submit');
   }
 };

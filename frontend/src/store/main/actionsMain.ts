@@ -300,13 +300,6 @@ export const actionsMain = {
             throw new Error('Clerk 2FA strategy not found');
           }
 
-          // Prepare the second factor if necessary
-          if (tfaStrategy === 'phone_code') {
-            await signIn.prepareSecondFactor({
-              strategy: tfaStrategy,
-              phoneNumberId: signIn.supportedSecondFactors?.[0]?.phoneNumberId,
-            });
-          }
           await dispatchRoute2FaVerify(context, {
             mode: tfaStrategy,
             tfaPhoneNumber: safePhoneNumber,
