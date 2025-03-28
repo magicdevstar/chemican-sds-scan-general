@@ -102,7 +102,7 @@ export const isValidDateFormat = (input: string): boolean => {
   const allowedFormats = [
     'yyyy-MM-dd', // YYYY-MM-DD
     'yyyy/MM/dd', // YYYY/MM/DD
-    'yyyy/M/d',   // YYYY/M/D
+    'yyyy/M/d', // YYYY/M/D
   ];
 
   const datePattern = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/;
