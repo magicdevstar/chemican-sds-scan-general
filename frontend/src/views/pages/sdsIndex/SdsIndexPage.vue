@@ -265,10 +265,10 @@ import {
   fixStr,
   csvItem,
   areSetsEqual,
-  isValidDateFormat,
   updateChangeDateType,
   updateCSVFileDateFormatType,
 } from '@/utils/csvValidation';
+import { isValidDateFormat } from '@/utils/datetime';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -978,9 +978,7 @@ export default defineComponent({
             companyId: store.state.main.company.uuid,
             data: {
               ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: dateTypeChangedCsvData.map(
-                (sds) => sds.sdsID
-              ),
+              sds_uuid_list: dateTypeChangedCsvData.map((sds) => sds.sdsID),
               is_selected_whole_sdses: false,
               keyword_list: keywordList.value,
               sds_data: JSON.stringify(dateTypeChangedCsvData),
