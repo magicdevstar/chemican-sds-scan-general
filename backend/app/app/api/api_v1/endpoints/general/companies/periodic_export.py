@@ -68,7 +68,7 @@ def get_sendable_users(
             content="アクセス対象外のデータへのアクセス",
         )
     try:
-        users = crud.company.get_company_users(db=db, company_id=company_id)
+        users = crud.company.get_active_company_users(db=db, company_id=company_id)
         for i, user in enumerate(users):
             if user.uuid == current_user.uuid:
                 del users[i]
@@ -402,7 +402,7 @@ def create_setting(
             export_date_pattern=export_date_pattern,
             export_day_of_week=export_day_of_week,
             cc_user_ids=(
-                " ".join(body.cc_user_ids)
+                ",".join(body.cc_user_ids)
                 if body.cc_user_ids is not None and len(body.cc_user_ids) > 0
                 else None
             ),
@@ -570,7 +570,7 @@ def update_setting(
             export_date_pattern=export_date_pattern,
             export_day_of_week=export_day_of_week,
             cc_user_ids=(
-                " ".join(body.cc_user_ids)
+                ",".join(body.cc_user_ids)
                 if body.cc_user_ids is not None and len(body.cc_user_ids) > 0
                 else None
             ),

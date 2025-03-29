@@ -93,24 +93,27 @@ def periodic_export(
     定期エクスポート設定の状態が以下の場合、設定を無効にする
     ・定期エクスポート設定に紐づく企業とユーザーが削除されている
     ・定期エクスポート設定を作成したユーザーの権限が管理者でない
+    ・定期エクスポート設定を作成したユーザーのis_activeがFalse
     ・定期エクスポート設定の「CCで選択したユーザー」に権限が「ダウンロード閲覧者」未満のものがある
+    ・定期エクスポート設定の「CCで選択したユーザー」にis_activeがFalseのものがある
 
     エクスポート処理が正常に呼び出せた場合、ログを保存する
     """
     company_id = setting.company_id
 
-    # userやcompanyがない、またはユーザーに管理者権限がなければ無効にする
+    # 設定の作成ユーザーをチェック
     if (
         setting.company is None
         or setting.user is None
         or setting.user.role_id not in RoleId.get_user_admin()
+        or setting.user.is_active == False
     ):
         crud.company_periodic_export_setting.disable(
             db=db, id=setting.id, company_id=company_id
         )
         return
 
-    # CCユーザーに権限がなければ無効にする
+    # CCユーザーをチェック
     cc_user_ids = []
     if setting.cc_user_ids is not None and len(setting.cc_user_ids) > 0:
         cc_user_ids = [
@@ -130,7 +133,10 @@ def periodic_export(
             return
         is_invalid_cc_user = False
         for cc_user in cc_users:
-            if cc_user.role_id < RoleId.USER_DOWNLOADABLE_VIEWER:
+            if (
+                cc_user.role_id < RoleId.USER_DOWNLOADABLE_VIEWER
+                or cc_user.is_active == False
+            ):
                 is_invalid_cc_user = True
                 break
         if is_invalid_cc_user:
