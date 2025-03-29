@@ -244,12 +244,17 @@
             </v-chip>
           </div>
         </div>
-
-        <v-spacer></v-spacer>
-
-        <v-btn text class="text-decoration-underline" @click="resetFilters">
+      </div>
+      <div class="mt-2">
+        <v-btn class="mr-2" outlined color="cancel" @click="resetFilters">
+          <v-icon>mdi-minus</v-icon>
           {{ $t(sharedMessages.clearFilters) }}
         </v-btn>
+        <v-btn outlined color="primary" @click="showSaveMyFilterDialog = true">
+          <v-icon>mdi-plus</v-icon>
+          {{ $t(m.saveToMyFilter) }}
+        </v-btn>
+        <SaveMyFilterDialog v-model="showSaveMyFilterDialog" />
       </div>
     </div>
   </div>
@@ -269,8 +274,10 @@ import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { Department } from '@/interfaces/model/general/department';
 import { Tag } from '@/interfaces/model/general/tag';
 import { User } from '@/interfaces/vuex/user';
+import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-import { UnwrapRef } from 'vue';
+import SaveMyFilterDialog from '@/views/pages/sdsIndex/SaveMyFilterDialog.vue';
+import { ref, UnwrapRef } from 'vue';
 
 const props = defineProps<{
   companyUsers: User[];
@@ -289,6 +296,11 @@ const emits = defineEmits<{
     value: SdsesFilterParamsValue
   ): void;
 }>();
+
+const showSaveMyFilterDialog = ref(false);
+const m = defineMessages({
+  saveToMyFilter: 'マイフィルターに保存する',
+});
 
 const handleDeleteFilterFromArrayParam = (
   key: SdsesFilterParamsKeys,

@@ -36,6 +36,7 @@ import {
   UploadCompanySdsesCSVRequestBody,
   GetCompanyExportOperationsResponse,
   UploadCompanySdsesCSVResponse,
+  GetUserSearchCriteriaResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -284,6 +285,16 @@ export const generalApi = {
     );
   },
 
+  async getUserSearchCriteria(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.get<GetUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/search-criteria`,
+      authHeaders(token)
+    );
+  },
   async postUserSearchCriteria(
     token: string,
     data: {
@@ -297,7 +308,7 @@ export const generalApi = {
       `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria`,
       {
         name: data.name,
-        criteria: data.criteria
+        criteria: data.criteria,
       },
       authHeaders(token)
     );

@@ -674,3 +674,11 @@ export interface GetCompanySdsesCountRequestQuery extends SdsFilters {}
 export interface SdsFiltersAndIncludes
   extends SdsFilters,
     SdsAttributeIncludes {}
+
+type UserSearchCriteria = {
+  uuid: string;
+  name: string;
+  criteria: Record<string, any>; // TODO: fix types
+};
+
+export type GetUserSearchCriteriaResponse = UserSearchCriteria[];

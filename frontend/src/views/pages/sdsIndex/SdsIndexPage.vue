@@ -30,38 +30,11 @@
             {{ $t(sharedMessages.filter) }}
           </v-btn>
 
-          <template
-            v-if="isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)"
-          >
-            <v-btn
-              outlined
-              class="ml-5 custom-form-item primary--text"
-              @click="showSaveMyFilterDialog = true"
-            >
-              <MyFilterIcon class="mr-2" :size="21" />
-              {{ $t(sharedMessages.myFilter) }}
-            </v-btn>
-            <SaveMyFilterDialog v-model="showSaveMyFilterDialog" />
-          </template>
-          <template v-else>
-            <v-tooltip bottom>
-              <template #activator="tooltipActivator">
-                <v-btn
-                  outlined
-                  class="ml-5 custom-form-item primary--text my-filter-disabled"
-                  :ripple="false"
-                  v-bind="{ ...tooltipActivator.attrs }"
-                  v-on="{ ...tooltipActivator.on }"
-                >
-                  <MyFilterIcon class="mr-2" :size="21" />
-                  {{ $t(sharedMessages.myFilter) }}
-                </v-btn>
-              </template>
-              <div class="text-pre-line">
-                {{ generateInactiveMessage($t(sharedMessages.myFilter)) }}
-              </div>
-            </v-tooltip>
-          </template>
+          <MyFilterSelector
+            :user-search-criteria-list="userSearchCriteriaList"
+            @updated="fetchUserSearchCriteriaList"
+            @deleted="fetchUserSearchCriteriaList"
+          />
 
           <v-spacer></v-spacer>
           <ExportSdses
@@ -234,7 +207,7 @@
 </template>
 
 <script lang="ts">
-import { readCompanyId } from '@/store/main/getters';
+import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
@@ -257,6 +230,7 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
+  dispatchGetUserSearchCriteria,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
@@ -274,7 +248,10 @@ import {
 } from '@/composables/useSds';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
-import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
+import {
+  UpdateCompanySdsesRequestBody,
+  UserSearchCriteria,
+} from '@/interfaces/api/general/company';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useUserComposable } from '@/composables/useUser';
 import { useDepartmentComposable } from '@/composables/useDepartment';
@@ -307,8 +284,7 @@ import {
 import { isValidDateFormat } from '@/utils/datetime';
 import { departmentNamePattern } from '@/lib/regex';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
-import SaveMyFilterDialog from '@/views/pages/sdsIndex/SaveMyFilterDialog.vue';
-import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
+import MyFilterSelector from '@/views/pages/sdsIndex/MyFilterSelector.vue';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -369,8 +345,7 @@ export default defineComponent({
     SdsCurrentFilter,
     DownloadProgress,
     ExportSdses,
-    SaveMyFilterDialog,
-    MyFilterIcon,
+    MyFilterSelector,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -431,7 +406,7 @@ export default defineComponent({
       productCode: [],
     });
 
-    const showSaveMyFilterDialog = ref<boolean>(false);
+    const userSearchCriteriaList = ref<UserSearchCriteria[]>([]);
 
     const {
       sds,
@@ -1559,6 +1534,8 @@ export default defineComponent({
         await getCompanyTag();
         await fetchCompanyExportOperations(readCompanyId(store));
 
+        await fetchUserSearchCriteriaList();
+
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
           await filterSdsesAndShowSdsDetail(uuid);
@@ -1569,6 +1546,16 @@ export default defineComponent({
         isLoading.value = false;
       }
     });
+
+    const fetchUserSearchCriteriaList = async () => {
+      const response = await dispatchGetUserSearchCriteria(store, {
+        companyId: readCompanyId(store),
+        userId: readUserProfile(store).uuid,
+      });
+      if (response?.data) {
+        userSearchCriteriaList.value = response.data;
+      }
+    };
 
     return {
       resetFilters,
@@ -1675,18 +1662,9 @@ export default defineComponent({
       isFeatureActive,
       COMPANY_FEATURES,
       generateInactiveMessage,
-      showSaveMyFilterDialog,
+      userSearchCriteriaList,
+      fetchUserSearchCriteriaList,
     };
   },
 });
 </script>
-<style lang="scss" scoped>
-.v-btn.custom-form-item {
-  &.my-filter-disabled {
-    cursor: default;
-    opacity: 0.5;
-    border-color: #0f8277 !important;
-    background-color: #eee !important;
-  }
-}
-</style>

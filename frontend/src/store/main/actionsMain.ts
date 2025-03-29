@@ -57,7 +57,10 @@ import {
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
-import { actionCreateUserSearchCriteria } from '@/store/main/actions/actionUserSearchCriteria';
+import {
+  actionCreateUserSearchCriteria,
+  actionGetUserSearchCriteria,
+} from '@/store/main/actions/actionUserSearchCriteria';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -381,6 +384,7 @@ export const actionsMain = {
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
 
+  actionGetUserSearchCriteria,
   actionCreateUserSearchCriteria,
 
   async actionGetCurrentUser(context: MainContext) {
@@ -1791,6 +1795,9 @@ export const dispatchUpdateCompanyTag = dispatch(
   actionsMain.actionUpdateCompanyTag
 );
 
+export const dispatchGetUserSearchCriteria = dispatch(
+  actionsMain.actionGetUserSearchCriteria
+);
 export const dispatchCreateUserSearchCriteria = dispatch(
   actionsMain.actionCreateUserSearchCriteria
 );

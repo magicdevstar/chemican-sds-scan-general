@@ -760,6 +760,7 @@
   "views.pages.sdsIndex.SaveMyFilterDialog.formLabel": "フィルター条件名（必須）",
   "views.pages.sdsIndex.SaveMyFilterDialog.modalDescription": "フィルター条件を保存することで、ワンクリックで適用することができるようになります。",
   "views.pages.sdsIndex.SaveMyFilterDialog.modalTitle": "現在のフィルター条件に名前をつけて保存する",
+  "views.pages.sdsIndex.SdsCurrentFilter.saveToMyFilter": "マイフィルター条件を保存",
   "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "10000以上のデータをアップロードできません。",
   "views.pages.sdsIndex.SdsIndexPage.encodeTypeInvalid": "フィールド内の文字エンコードが無効です。",
   "views.pages.sdsIndex.SdsIndexPage.sdsDateNonChanged": "csvデータには変更はありません。",
