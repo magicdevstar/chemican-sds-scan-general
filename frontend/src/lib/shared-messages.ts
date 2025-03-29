@@ -254,7 +254,8 @@ export default defineMessages({
   valuesLessThan: '{value}{unit}未満(<)',
   valuesLessThanOrEqual: '{value}{unit}以下(≦)',
   weekday: '曜日',
-  weekdayFullSundayToSaturday: '日曜日,月曜日,火曜日,水曜日,木曜日,金曜日,土曜日',
+  weekdayFullSundayToSaturday:
+    '日曜日,月曜日,火曜日,水曜日,木曜日,金曜日,土曜日',
   weekdayShortSundayToSaturday: '日,月,火,水,木,金,土',
   whatIsCustom: 'カスタムとは？',
   whitelistIpAddress: 'ホワイトリストIPアドレス',

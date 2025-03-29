@@ -112,3 +112,14 @@
     background-color: #c7cccb;
   }
 }
+
+.sendable-users-list {
+  padding: 0 !important;
+
+  input[type="text"] {
+    display: none;
+  }
+  div[role="combobox"] {
+    padding: 0 !important;
+  }
+}

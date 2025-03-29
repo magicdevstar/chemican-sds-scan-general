@@ -253,20 +253,52 @@
             <p class="caution mt-n2">
               {{ $t(sharedMessages.cautionMacCc) }}
             </p>
-            <!-- TODO: 新規タグ作成-->
             <v-autocomplete
               v-model="recipientCc"
               class="mt-2"
-              :items="sendableUsers"
+              :items="sendableUsersList"
               item-text="user_name"
               item-value="user_id"
               item-disable="disabled"
               chips
-              clearable
+              disable-lookup
               deletable-chips
               multiple
               :placeholder="$t(sharedMessages.selectPlease)"
-            />
+            >
+              <template #selection="data"></template>
+              <template #prepend-item>
+                <v-list-item>
+                  <v-list-item-content>
+                    <v-text-field
+                      label=""
+                      placeholder="受信者を検索"
+                      prepend-inner-icon="mdi-magnify"
+                      hide-details="auto"
+                      outlined
+                      @input="updateSendableUsers"
+                    ></v-text-field>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-divider class="mt-2"></v-divider>
+              </template>
+            </v-autocomplete>
+            <v-autocomplete
+              v-model="recipientCc"
+              :items="sendableUsersList"
+              class="mb-4 sendable-users-list"
+              item-text="user_name"
+              item-value="user_id"
+              append-icon=""
+              chips
+              :readonly="recipientCc.length == 0"
+              deletable-chips
+              multiple
+              rounded
+            >
+              <template #item="data"></template>
+              <template #no-data="data"></template>
+            </v-autocomplete>
           </div>
         </v-form>
       </v-card-text>
@@ -407,6 +439,7 @@ const exportDayOfWeek = ref<ExportDayOfWeek>();
 const exportDatePattern = ref<ExportDatePattern>();
 const recipientCc = ref<string[]>([]);
 const selectableCharacterCode = ref(false);
+const sendableUsersList = ref<GetSendableCompanyUser[]>([]);
 const isSubmitting = ref<boolean>(false);
 const formRef = ref<Vue | null>(null);
 
@@ -558,6 +591,20 @@ const handleChangeExportCharacterCode = (
   exportCharacterCode.value = value;
 };
 
+const updateSendableUsers = (e: string) => {
+  const queryText = e.trim();
+  if (queryText.length === 0) {
+    sendableUsersList.value = props.sendableUsers;
+    return;
+  }
+  sendableUsersList.value = props.sendableUsers.filter(
+    (item) =>
+      item.user_name
+        .toLocaleLowerCase()
+        .indexOf(queryText.toLocaleLowerCase()) > -1
+  );
+};
+
 const handleSubmit = async () => {
   const errorMessage = validateForm();
 
@@ -622,6 +669,7 @@ watch(
   () => props.isOpen,
   () => {
     formRef.value?.$el.scrollIntoView(true);
+    sendableUsersList.value = props.sendableUsers;
   }
 );
 watch(
