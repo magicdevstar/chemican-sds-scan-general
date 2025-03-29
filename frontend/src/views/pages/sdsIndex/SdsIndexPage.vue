@@ -30,6 +30,39 @@
             {{ $t(sharedMessages.filter) }}
           </v-btn>
 
+          <template
+            v-if="isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)"
+          >
+            <v-btn
+              outlined
+              class="ml-5 custom-form-item primary--text"
+              @click="showSaveMyFilterDialog = true"
+            >
+              <MyFilterIcon class="mr-2" :size="21" />
+              {{ $t(sharedMessages.myFilter) }}
+            </v-btn>
+            <SaveMyFilterDialog v-model="showSaveMyFilterDialog" />
+          </template>
+          <template v-else>
+            <v-tooltip bottom>
+              <template #activator="tooltipActivator">
+                <v-btn
+                  outlined
+                  class="ml-5 custom-form-item primary--text my-filter-disabled"
+                  :ripple="false"
+                  v-bind="{ ...tooltipActivator.attrs }"
+                  v-on="{ ...tooltipActivator.on }"
+                >
+                  <MyFilterIcon class="mr-2" :size="21" />
+                  {{ $t(sharedMessages.myFilter) }}
+                </v-btn>
+              </template>
+              <div class="text-pre-line">
+                {{ generateInactiveMessage($t(sharedMessages.myFilter)) }}
+              </div>
+            </v-tooltip>
+          </template>
+
           <v-spacer></v-spacer>
           <ExportSdses
             :operations="exportOperations"
@@ -273,6 +306,9 @@ import {
 } from '@/utils/csvValidation';
 import { isValidDateFormat } from '@/utils/datetime';
 import { departmentNamePattern } from '@/lib/regex';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import SaveMyFilterDialog from '@/views/pages/sdsIndex/SaveMyFilterDialog.vue';
+import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -333,6 +369,8 @@ export default defineComponent({
     SdsCurrentFilter,
     DownloadProgress,
     ExportSdses,
+    SaveMyFilterDialog,
+    MyFilterIcon,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -393,6 +431,8 @@ export default defineComponent({
       productCode: [],
     });
 
+    const showSaveMyFilterDialog = ref<boolean>(false);
+
     const {
       sds,
       sdses,
@@ -439,6 +479,8 @@ export default defineComponent({
       tagOptions,
       hasFilterParams,
     } = useSdsFilter(users, tags, companyDepartments, dynamicLists);
+    const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
+      useCompanyFeatureComposable();
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -1630,7 +1672,21 @@ export default defineComponent({
       sharedMessages,
       m,
       users,
+      isFeatureActive,
+      COMPANY_FEATURES,
+      generateInactiveMessage,
+      showSaveMyFilterDialog,
     };
   },
 });
 </script>
+<style lang="scss" scoped>
+.v-btn.custom-form-item {
+  &.my-filter-disabled {
+    cursor: default;
+    opacity: 0.5;
+    border-color: #0f8277 !important;
+    background-color: #eee !important;
+  }
+}
+</style>

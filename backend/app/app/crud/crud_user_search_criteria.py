@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
@@ -9,10 +11,11 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
 
     def create(self, db: Session, *, obj_in: UserSearchCriteriaCreate) -> UserSearchCriteria:
         db_obj = UserSearchCriteria(
+            uuid=str(uuid.uuid4()),
             user_id=obj_in.user_id,
             company_id=obj_in.company_id,
             name=obj_in.name,
-            conditions=obj_in.conditions
+            criteria=obj_in.criteria
         )
         db.add(db_obj)
         db.flush()

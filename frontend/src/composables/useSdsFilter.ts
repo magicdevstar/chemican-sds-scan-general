@@ -9,7 +9,7 @@ import { i18n } from '@/plugins/vue-i18n';
 
 const $t = i18n.tc.bind(i18n);
 
-const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
+export const SDS_FILTER_LOCAL_STORAGE_KEY = 'sdsesFilterParams';
 
 export type SdsesFilterParams = {
   statusGroupId: string[];
@@ -123,7 +123,7 @@ export const useSdsFilter = (
 
     try {
       localStorage.setItem(
-        LOCAL_STRAGE_KEY,
+        SDS_FILTER_LOCAL_STORAGE_KEY,
         JSON.stringify(formFilterParams.value)
       );
     } catch (e) {
@@ -195,7 +195,9 @@ export const useSdsFilter = (
 
   onMounted(() => {
     try {
-      const savedFilterParams = localStorage.getItem(LOCAL_STRAGE_KEY);
+      const savedFilterParams = localStorage.getItem(
+        SDS_FILTER_LOCAL_STORAGE_KEY
+      );
 
       if (savedFilterParams) {
         const params = {

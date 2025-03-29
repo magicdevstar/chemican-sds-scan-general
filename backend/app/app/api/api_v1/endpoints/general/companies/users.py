@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
 from app.models.company import Company
 from app.models.user import User
+from app.schemas.user_search_criteria import UserSearchCriteriaCreate, UserSearchCriteriaResponse
 from app.utils.sanatizer import escape_html
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
@@ -877,3 +878,63 @@ def generate_create_user_mail_body(
     activation_token: str,
 ) -> str:
     return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL))
+
+
+
+class UserSearchCriteriaDetail(BaseModel):
+    createdAtStartDate: str
+    createdAtEndDate: str
+    departmentUuids: List[str]
+    dynamicListIds: List[int]
+    isLatestOnly: bool
+    manufacturerName: str
+    productCode: str
+    productName: str
+    revisedAtStartDate: str
+    revisedAtEndDate: str
+    sdsName: str
+    statusGroupId: List[str] # フロントエンドのi18nのkeyで渡される
+    tagIds: List[int]
+    uploadUsers: List[str]
+
+
+class CreateUserSearchCriteriaBody(BaseModel):
+    name: str
+    criteria: UserSearchCriteriaDetail
+
+
+@router.post("/{user_id}/search-criteria", response_model=UserSearchCriteriaResponse)
+def create_user_search_criteria(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    user_id: str = "",
+    body: CreateUserSearchCriteriaBody,
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
+):
+    try:
+        if current_user.company_id != company_id or current_user.uuid != user_id:
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # TODO:各項目を精査
+        json = jsonable_encoder(body.criteria)
+        crud.user_search_criteria.create(db, obj_in=UserSearchCriteriaCreate(
+            company_id=company_id,
+            user_id=user_id,
+            name=body.name,
+            criteria=json,
+        ))
+
+        db.commit()
+        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=500, content=Translator.t('messages.internal_server_error'),)

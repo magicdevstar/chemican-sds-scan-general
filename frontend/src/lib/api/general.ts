@@ -283,6 +283,26 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+
+  async postUserSearchCriteria(
+    token: string,
+    data: {
+      userId: string;
+      companyId: string;
+      name: string;
+      criteria: Record<string, never>;
+    }
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria`,
+      {
+        name: data.name,
+        criteria: data.criteria
+      },
+      authHeaders(token)
+    );
+  },
+
   async getCompanySdses(
     token: string,
     companyId: string,
