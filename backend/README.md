@@ -47,38 +47,15 @@ cd /backend/app/scripts
 
 ### テスト実行方法
 
-ルートディレクトリから、次のコマンドを実行してください:
+ルートディレクトリで`npm run pytest`を実行するとテスト用のコンテナが立ち上がるので、それを使ってテストを行う
 
-```sh
+```terminal:sh
 npm run pytest
 ```
 
 > [!NOTE]
 > これは、テストを分離された Docker セットアップで実行します。これを実行する前に、他の実行中の Docker サービスやポートをブロックしているプロセスを停止する必要があるかもしれません。
 
-### Stripe CLI による Webhook のローカル検証
-
-1. Stripe は支払完了などのイベントが発生したら、ユーザーのエンドポイントにイベントを伝えることができる
-2. Webhook は Stripe の dashboard 上で作成するが、ローカルで検証できないため、Stripe CLI が提供している Webhook のトリガーを使用する
-3. イベントのトリガー一覧: <https://stripe.com/docs/cli/trigger>
-
-```sh
-# stripe cliにログイン
-stripe login
-# stripeのダッシュボードに移動し、開発者→APIキー→WEBHOOKのテストキーを取得する
-
-# stripe loginをしている状態でリッスン
-# localhost/api/v1/をprefixにつけ忘れるとイベントをリッスンできないので注意！
-# stripe listen --forward-to <トリガー発火後にRequestを飛ばすURL>
-stripe listen --forward-to localhost/api/v1/api_url
-
-# 別のタブで以下のコマンドを起動
-# stripe trigger <トリガー>
-stripe trigger payment_intent.succeeded
-```
-
 ### リリース手順
 
 ルートディレクトリの[README.md](/README.md)を参照。
-
----
