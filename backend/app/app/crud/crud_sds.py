@@ -23,7 +23,7 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
-                        SdsType)
+                        SdsType, SdsAssignee)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
@@ -116,6 +116,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> Optional[Sds]:
         query = (db.query(Sds)
                  .options(joinedload(Sds.departments))
+                 .options(joinedload(Sds.assignee_users))
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
                  .options(joinedload(Sds.dynamic_list_result))
@@ -310,7 +311,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
 
         if len(user_id_list) > 0:
-            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
+            subquery = subquery.filter(
+                exists()
+                .where(
+                    SdsAssignee.sds_id == Sds.uuid
+                ).where(
+                    SdsAssignee.user_id.in_(user_id_list)
+                )
+            )
 
         if keyword_list:
             for keyword in keyword_list:
@@ -465,6 +473,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         getQuery = (db.query(Sds)
                     .join(Sds.company)
+                    .options(joinedload(Sds.assignee_users))
                     .options(joinedload(Sds.created_user))
                     .options(joinedload(Sds.updated_user))
                     .options(joinedload(Sds.departments))
@@ -729,7 +738,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.filter(Sds.id.in_(no_same_name_ids))
 
         if user_id_list:
-            query = query.filter(Sds.created_by.in_(user_id_list))
+            query = query.filter(
+                exists()
+                .where(
+                    SdsAssignee.sds_id == Sds.uuid
+                ).where(
+                    SdsAssignee.user_id.in_(user_id_list)
+                )
+            )
 
         if keyword_list:
             for _, keyword in enumerate(keyword_list):
@@ -849,7 +865,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             supplier_confirmed_at=obj_in.supplier_confirmed_at,
             deleted_at=obj_in.deleted_at,
             assessed_at=obj_in.assessed_at,
-            revision_group_uuid=obj_in.revision_group_uuid,
+            # revision_group_uuid implementation
+            # revision_group_uuid=obj_in.revision_group_uuid,
             sds_products=[
                 SdsProduct(
                     name=p.name,

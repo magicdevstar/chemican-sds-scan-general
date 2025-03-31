@@ -15,6 +15,7 @@ from app.schemas.sds_type import (SdsTypeBase, SdsTypeCreate, SdsTypeResponse,
 from pydantic import ConfigDict, Field
 
 from .tag import TagBase, TagWithSds
+from .user import UserSimpleResponse
 
 
 # Shared properties
@@ -33,7 +34,8 @@ class SdsBase(BaseSchema):
     supplier_confirmed_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
     assessed_at: Optional[date] = None
-    revision_group_uuid: Optional[str] = None
+    # revision_group_uuid implementation
+    # revision_group_uuid: Optional[str] = None
     tag_ids: Optional[List[int]] = Field(
         default=[], description="List of tag IDs associated with the SDS")
 
@@ -185,6 +187,7 @@ class SdsForUser(BaseSchema):
     company_id: str
     departments: List[DepartmentResponse]
     tags: Optional[List[Tag]] = None
+    assignee_users: list[UserSimpleResponse] = []
     created_user: Optional[CreatedUser] = None
     dynamic_list_result: Optional[List[DynamicListResult]] = None
     updated_by: Optional[str] = None

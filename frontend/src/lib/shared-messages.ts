@@ -73,6 +73,7 @@ export default defineMessages({
     '追加できるのは自分が所属している部署のみです。{br}管理者はすべての部署が選択できます。',
   departmentName: '部署名',
   departments: '部署',
+  assignee: '担当者',
   documentCounter: '{count}件',
   edit: '編集',
   editManufacturerData: '第1章製造者のデータを編集してください',
@@ -175,6 +176,7 @@ export default defineMessages({
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
+  searchAssigneeUsers: '担当者を検索',
   searchDepartment: '部署を検索',
   searchTags: 'タグを検索',
   selectPlease: '選択してください',
@@ -202,7 +204,6 @@ export default defineMessages({
   update: '更新する',
   updateTag: 'タグを更新する',
   uploadCsvFile: 'ファイルを追加',
-  uploadUser: 'アップロードユーザー',
   usageGuide: '使い方ガイド',
   valuesEqual: '{value}{unit}と等しい(=)',
   valuesGreaterThanOrEqual: '{value}{unit}以上(≧)',

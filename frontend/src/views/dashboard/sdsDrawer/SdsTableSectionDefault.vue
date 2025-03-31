@@ -39,18 +39,6 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">
-            {{ $t(sharedMessages.uploadUser) }}
-          </td>
-          <td>
-            <div>
-              {{ uploadUser?.last_name }}
-              {{ uploadUser?.middle_name }}
-              {{ uploadUser?.first_name }}
-            </div>
-          </td>
-        </tr>
-        <tr>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -114,6 +102,62 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">
+            {{ $t(sharedMessages.assignee) }}
+          </td>
+          <td>
+            <div class="mt-3 mb-3">
+              <v-card>
+                <v-container>
+                  <v-row>
+                    <v-col class="py-0" cols="12">
+                      <template v-if="isEditing">
+                        <SelectInTextField
+                          class="mb-3"
+                          is-chip-item-label-type
+                          :text-field-placeholder="
+                            $t(sharedMessages.searchAssigneeUsers)
+                          "
+                          :options="
+                            companyUsers.map((u) => ({
+                              value: u.uuid,
+                              title: `${u.last_name} ${u.middle_name} ${u.first_name}`,
+                            }))
+                          "
+                          :selected-values="assigneeUsers.map((u) => u.uuid)"
+                          @onChange="handleChangeAssigneeUsers($event)"
+                        />
+                      </template>
+                      <template v-else>
+                        <v-alert
+                          v-if="assigneeUsers.length === 0"
+                          width="100%"
+                          height="100%"
+                          style="margin-bottom: 0px !important"
+                          >{{ $t(m.noAssignees) }}</v-alert
+                        >
+                        <template v-else>
+                          <v-chip
+                            v-for="assignee in assigneeUsers"
+                            :key="assignee.uuid"
+                            class="ma-1"
+                            small
+                            label
+                          >
+                            {{ assignee?.last_name }}
+                            {{ assignee?.middle_name }}
+                            {{ assignee?.first_name }}
+                          </v-chip>
+                        </template>
+                      </template>
+                    </v-col>
+                  </v-row>
+                </v-container>
+              </v-card>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">
             {{ $t(sharedMessages.department) }}
           </td>
           <td>
@@ -140,25 +184,17 @@
                         "
                         class="mb-3 select-component"
                         :no-data-text="$t(m.noDepartmentFound)"
-                        :select-list="
+                        :options="
                           convertAnyListToSelectList(
                             companyDepartments,
                             'uuid',
                             'name'
                           )
                         "
-                        :select-value="
+                        :selected-values="
                           departments.map((department) => department.uuid)
                         "
-                        :current-filtered-items="
-                          convertAnyListToSelectList(
-                            departments,
-                            'uuid',
-                            'name'
-                          )
-                        "
-                        @handleInput="updateSelectDepartments($event)"
-                        @handleRemove="removeDepartmentId($event)"
+                        @onChange="updateSelectDepartments($event)"
                       />
                     </v-col>
                     <v-col style="padding: 0 0 0 12px !important" cols="12">
@@ -174,11 +210,6 @@
                               ? 'teal lighten-5'
                               : ''
                           "
-                          :close="
-                            isEditing &&
-                            !handleDepartmentItemDisabled(department)
-                          "
-                          @click:close="removeDepartmentId(department.uuid)"
                         >
                           {{ department.name }}
                         </v-chip>
@@ -473,7 +504,7 @@ import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 
 import { Attachment } from '@/interfaces/model/general/attachment';
 import { ProductCode } from '@/interfaces/model/general/product_code';
-import { User } from '@/interfaces/model/general/user';
+import { User } from '@/interfaces/vuex/user';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { patternExtractFileExtension } from '@/lib/regex';
 import { hasPdfExtension } from '@/lib/rule';
@@ -492,6 +523,7 @@ import sharedMessages from '@/lib/shared-messages';
 import SelectTags from '@/components/SelectTags.vue';
 import TagChip from '@/components/TagChip.vue';
 import StateChip from '@/components/StateChip.vue';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 import DepartmentSelectInTextField from '@/components/DepartmentSelectInTextField.vue';
 import { convertAnyListToSelectList } from '@/lib/formItem';
 import { splitTextWithLinks } from '@/utils/splitTextWithLinks';
@@ -502,6 +534,7 @@ const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
   analysisCompletionDate: '分析完了日時',
+  noAssignees: '担当者はいません。',
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
   noTags: 'タグはありません。',
@@ -550,9 +583,13 @@ const props = defineProps({
     type: String,
     default: null,
   },
-  uploadUser: {
-    type: Object as PropType<User | null>,
-    default: null,
+  assigneeUsers: {
+    type: Array as PropType<User[]>,
+    default: () => [],
+  },
+  companyUsers: {
+    type: Array as PropType<User[]>,
+    default: () => [],
   },
   lastCrossCheckEndedAt: {
     type: String,
@@ -686,6 +723,7 @@ const emits = defineEmits<{
   (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:productCodes', data: ProductCode[]): void;
   (e: 'update:fileTags', data: TagResponse[]): void;
+  (e: 'update:assigneeUsers', data: User[]): void;
   (e: 'update:departments', data: Department[]): void;
   (e: 'update:attachments', data: Array<Attachment>): void;
   (e: 'exportCreateSimple', data: string): void;
@@ -830,13 +868,6 @@ const updateSelectDepartments = (updateValues: string[]) => {
   emits('update:departments', formattedSelectDepartment);
 };
 
-const removeDepartmentId = (uuid: string) => {
-  const departments = structuredClone(props.departments);
-  const index = departments.findIndex((department) => department.uuid === uuid);
-  if (index > -1) departments.splice(index, 1);
-  emits('update:departments', departments);
-};
-
 const currentSettingsTags = computed(() =>
   tags.value.filter((tag) =>
     props.fileTags.map((fileTag) => fileTag.id).includes(tag.id)
@@ -854,12 +885,6 @@ const exportCreateSimple = (sdsId: string) => {
 
 const exportCreateSimpleV3 = (sdsId: string) => {
   emits('exportCreateSimpleV3', sdsId);
-};
-
-const handleDepartmentItemDisabled = (item: Department) => {
-  return (
-    !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
-  );
 };
 
 const fileInputRef = ref(null);
@@ -1010,6 +1035,13 @@ const downloadFile = async (uuid: string, fileName: string) => {
   } catch (error) {
     console.error('Error:', error);
   }
+};
+
+const handleChangeAssigneeUsers = (uuids: string[]) => {
+  const users = uuids
+    .map((id) => props.companyUsers.find((user) => user.uuid === id))
+    .filter((u) => !!u);
+  emits('update:assigneeUsers', users);
 };
 
 watch(

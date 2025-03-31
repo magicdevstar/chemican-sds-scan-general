@@ -35,7 +35,8 @@ class Sds(BaseModel):
     )
     note = Column(Text, nullable=False, default="")
     admin_note = Column(Text, nullable=False, default="")
-    revision_group_uuid = Column(String, nullable=True, default=None)
+    # revision_group_uuid implementation
+    # revision_group_uuid = Column(String, nullable=True, default=None)
 
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
@@ -48,6 +49,13 @@ class Sds(BaseModel):
         "UserReanalysisComment", back_populates="sds", uselist=True, lazy="noload",
         foreign_keys="[UserReanalysisComment.sds_id]",
         primaryjoin="and_(Sds.uuid==UserReanalysisComment.sds_id)",
+    )
+    assignee_users = relationship(
+        "User",
+        secondary="sds_assignee",
+        back_populates="assigned_sdses",
+        uselist=True,
+        lazy="noload"
     )
     created_user = relationship("User", back_populates="created_sdses",
                                 uselist=False, foreign_keys=[created_by], lazy="noload")
@@ -125,8 +133,79 @@ class Sds(BaseModel):
         "SdsProductCode",
         primaryjoin="and_(Sds.uuid==SdsProductCode.sds_id)",
         lazy='joined'
-    )   
+    )
 
+    def get_revisions(
+        self,
+        include_self: Optional[bool] = False
+    ) -> List[SdsRevision]:
+        models = importlib.import_module("app.models")
+        SdsProduct = models.SdsProduct
+        SdsSection1Manufacturer = models.SdsSection1Manufacturer
+        db = object_session(self)
+        if db is None:
+            raise ValueError("No session bound to the object.")
+        current_sds_info = db.query(
+            SdsSection1Manufacturer.name, SdsProduct.name
+        ).join(SdsProduct).filter(SdsProduct.sds_id == self.uuid).first()
+
+        if current_sds_info:
+            current_sds_manufacturer_name, current_sds_product_name = current_sds_info
+
+            # 同じ製造元名と製品名を持ち現在のsdsを省いてcompanyIDが一致しているSDSのリストを取得してフィルタリング
+            filtered_sds_list = (
+                db.query(Sds)
+                .join(SdsProduct)
+                .join(SdsSection1Manufacturer)
+                .filter(
+                    Sds.company_id == self.company_id,
+                    True if include_self else Sds.uuid != self.uuid,
+                    Sds.deleted_at.is_(None),
+                    SdsSection1Manufacturer.name == current_sds_manufacturer_name,
+                    SdsProduct.name == current_sds_product_name,
+                )
+                .all()
+            )
+
+            filtered_sds_list_sorted = sorted(
+                filtered_sds_list,
+                key=(
+                    lambda s: s.revised_at if s.revised_at else date.min
+                ),
+                reverse=True
+            )
+
+            return [
+                {"uuid": s.uuid, "revised_at": s.revised_at, "name": s.name}
+                for s in filtered_sds_list_sorted
+            ]
+        return []
+
+    def get_revision_status(self) -> Optional[RevisionStatus]:
+        if not self.revised_at:
+            return None
+
+        revisions = self.get_revisions(include_self=True)
+        has_revision = len(revisions) > 0
+        # treat sds that doesn't have revision to be latest
+        is_latest = not has_revision or self.uuid == revisions[0].get("uuid")
+        if not is_latest:
+            return RevisionStatus.OLD
+
+        five_years_ago = (datetime.now() - relativedelta(years=5)).date()
+        if self.revised_at <= five_years_ago:  # revision expired
+            # TODO: also check output when supplier_confirmed_at is None
+            if (
+                not self.supplier_confirmed_at
+                or
+                self.supplier_confirmed_at < five_years_ago  # confirmation expired
+            ):
+                return RevisionStatus.NEED_REVISION
+            return RevisionStatus.SUPPLIER_CONFIRMED
+        return RevisionStatus.REVISED
+
+    # use these get_revisions and get_revision_status functions for revision_group_uuid implemntation
+    '''
     def get_revisions(
         self,
         include_self: Optional[bool] = False
@@ -184,3 +263,4 @@ class Sds(BaseModel):
                 return RevisionStatus.NEED_REVISION
             return RevisionStatus.SUPPLIER_CONFIRMED
         return RevisionStatus.REVISED
+    '''
