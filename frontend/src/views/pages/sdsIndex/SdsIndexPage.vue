@@ -1099,6 +1099,7 @@ export default defineComponent({
           });
           return false;
         }
+
         if (!csvData?.sdsID) {
           const validationMsg: ErrorMsg = {
             rowIndex: rowIndex + 1,
@@ -1111,7 +1112,8 @@ export default defineComponent({
         const storedSds = isSelectedWholeSdses.value
           ? wholeSds.value.filter((sds: Sds) => sds.uuid === csvData?.sdsID)
           : sdses.value.filter((sds: Sds) => sds.uuid === csvData?.sdsID);
-        if (!storedSds.length) {
+
+        if (!storedSds.length && csvData?.sdsID) {
           const validationMsg: ErrorMsg = {
             rowIndex: rowIndex + 1,
             message: `${$t(m.sdsIdIsNotExist)}`,
@@ -1149,7 +1151,7 @@ export default defineComponent({
           validationMsgs.errorCount += 1;
           validationMsgs.pdfName.push(validationMsg);
         }
-        if (pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
+        if (pdfName && pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
           const validationMsg: ErrorMsg = {
             rowIndex: rowIndex + 1,
             message: `${$t(m.sdsFileIsNotPdf)}`,

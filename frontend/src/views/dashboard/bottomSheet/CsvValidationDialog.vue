@@ -59,7 +59,9 @@
                   <v-icon middle color="error" class="mr-2"
                     >mdi-alert-outline</v-icon
                   >
-                  {{ $t(sharedMessages.rowIndex) }} {{ error.rowIndex }}:
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
                   {{ error.message }}
                 </div>
               </v-card-text>
@@ -79,7 +81,9 @@
                   <v-icon middle color="error" class="mr-2"
                     >mdi-alert-outline</v-icon
                   >
-                  {{ $t(sharedMessages.rowIndex) }} {{ error.rowIndex }}:
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
                   {{ error.message }}
                 </div>
               </v-card-text>
@@ -102,7 +106,9 @@
                   <v-icon middle color="error" class="mr-2"
                     >mdi-alert-outline</v-icon
                   >
-                  {{ $t(sharedMessages.rowIndex) }} {{ error.rowIndex }}:
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
                   {{ error.message }}
                 </div>
               </v-card-text>
@@ -128,7 +134,9 @@
                   <v-icon middle color="error" class="mr-2"
                     >mdi-alert-outline</v-icon
                   >
-                  {{ $t(sharedMessages.rowIndex) }} {{ error.rowIndex }}:
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
                   {{ error.message }}
                 </div>
               </v-card-text>
@@ -149,7 +157,9 @@
                   <v-icon middle color="error" class="mr-2"
                     >mdi-alert-outline</v-icon
                   >
-                  {{ $t(sharedMessages.rowIndex) }} {{ error.rowIndex }}:
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
                   {{ error.message }}
                 </div>
               </v-card-text>
@@ -170,7 +180,9 @@
                   <v-icon middle color="error" class="mr-2"
                     >mdi-alert-outline</v-icon
                   >
-                  {{ $t(sharedMessages.rowIndex) }} {{ error.rowIndex }}:
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
                   {{ error.message }}
                 </div>
               </v-card-text>

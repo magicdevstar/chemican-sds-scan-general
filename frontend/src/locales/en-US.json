@@ -241,7 +241,7 @@
   "lib.shared-messages.revisionStatus": "Revision Status",
   "lib.shared-messages.riskAssessmentDate": "Risk Assessment Date",
   "lib.shared-messages.role": "Role",
-  "lib.shared-messages.rowIndex": "Row",
+  "lib.shared-messages.rowIndex": "Row {rowIndex}",
   "lib.shared-messages.sdsName": "SDS Name",
   "lib.shared-messages.sdsRevisedAt": "SDS Revision Date",
   "lib.shared-messages.sdsTotalRegistered": "Out of the total registered SDS, only those with completed data are subject to checks",
