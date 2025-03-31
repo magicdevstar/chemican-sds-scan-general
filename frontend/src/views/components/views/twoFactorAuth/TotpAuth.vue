@@ -47,7 +47,7 @@
           length="6"
           plain
           autofocus
-          @input="validateCode"
+          @input="submitIfComplete"
           @keydown="handleKeydownOtp"
         ></v-otp-input>
       </div>
@@ -163,10 +163,8 @@ const m = defineMessages({
 });
 
 type AddTotpSteps = 'add' | 'backupcodes';
-type DisplayFormat = 'qr' | 'uri';
 
 const currentStep = ref<AddTotpSteps>('add');
-const displayFormat = ref<DisplayFormat>('qr');
 const totpUri = ref<string | null>(null);
 const totpSecret = ref<string | null>(null);
 const totpCode = ref('');
@@ -199,8 +197,13 @@ const createTotp = async () => {
   }
 };
 
-const validateCode = () => {
-  totpCode.value = totpCode.value.replace(/[^0-9]/g, '');
+const submitIfComplete = () => {
+  if (!totpCode.value.match(/^[0-9]*$/)) {
+    totpCode.value = totpCode.value.replace(/[^0-9]/g, '');
+  }
+  if (totpCode.value.length === 6) {
+    verifyTotpCode();
+  }
 };
 
 const handleKeydownOtp = (event: KeyboardEvent) => {

@@ -289,20 +289,33 @@ export const actionsMain = {
           // Refresh the page to reinitialize cleanly.
           window.location.reload();
         } else if (signIn.status === 'needs_second_factor') {
-          // Redirect to 2FA verification page.
-          const safePhoneNumber = signIn.supportedSecondFactors?.find(
-            (f) => f.strategy === 'phone_code'
-          )?.safeIdentifier;
-
-          console.log(signIn);
-          const tfaStrategy = signIn.supportedSecondFactors?.[0]?.strategy;
+          const tfaStrategy = signIn.supportedSecondFactors?.filter(
+            (f) => f.strategy !== 'backup_code'
+          )[0]?.strategy;
           if (!tfaStrategy) {
             throw new Error('Clerk 2FA strategy not found');
           }
 
+          const phoneNumberFactor = signIn?.supportedSecondFactors?.find(
+            (sf) => sf.strategy === 'phone_code'
+          );
+          const phoneNumberId = phoneNumberFactor?.safeIdentifier;
+
+          if (!phoneNumberId) {
+            throw new Error('Clerk phone number not found');
+          }
+
+          // Instead of launching the 2FA preparation on the view level
+          // we will do it here to avoid SMS spamming via page refreshs.
+          if (tfaStrategy === 'phone_code' && phoneNumberId) {
+            await signIn.prepareSecondFactor({
+              strategy: 'phone_code',
+              phoneNumberId,
+            });
+          }
+
           await dispatchRoute2FaVerify(context, {
             mode: tfaStrategy,
-            tfaPhoneNumber: safePhoneNumber,
           });
           return;
         } else {

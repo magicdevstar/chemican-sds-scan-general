@@ -54,7 +54,7 @@
               <v-card-actions v-if="mode === 'phone_code'">
                 <BaseButtonText
                   class="mt-2"
-                  color="primary"
+                  :color="waitForCooldown ? 'grey' : 'primary'"
                   :text="
                     waitForCooldown
                       ? $t(m.resendWait, { seconds: cooldownTimeLeft })
@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, onMounted, watch } from 'vue';
+import { ref, defineProps, watch } from 'vue';
 import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
 import router from '@/router';
 import { SignInResource } from '@/lib/clerk';
@@ -190,6 +190,7 @@ const signInAttempt = ref<SignInResource>(null);
 const showAlternatives = ref(false);
 const canUseBackupCodes = ref(false);
 const tfaPhoneNumber = ref('');
+const initialRender = ref(true);
 
 let resendCooldown = false;
 const RESEND_DELAY = 30000;
@@ -233,12 +234,17 @@ const resendCode = async () => {
   startResendCooldown();
 
   try {
+    const phoneNumberFactor = clerk.client.signIn.supportedSecondFactors.find(
+      (sf) => sf.strategy === 'phone_code'
+    );
+    tfaPhoneNumber.value = phoneNumberFactor.safeIdentifier;
+
     // Resend the SMS by starting the second factor process again
     await clerk.client.signIn.prepareSecondFactor({
-      strategy: props.mode,
-      phoneNumberId:
-        clerk.client.signIn.supportedSecondFactors?.[0]?.phoneNumberId,
+      strategy: 'phone_code',
+      phoneNumberId: phoneNumberFactor.phoneNumberId,
     });
+    codeResent.value = true;
   } catch (error) {
     errorAlert.value = getMessageKeyByClerkError(error);
   } finally {
@@ -300,7 +306,11 @@ watch(
     );
     showAlternatives.value =
       availableMethods.filter((m) => m !== 'backup_code').length > 1;
-    canUseBackupCodes.value = availableMethods.includes('backup_code');
+
+    // Backup codes are automatically generated also when setting up phone code TFA, 
+    // However, we haven't added the required UI yet, so we will only show it when totp is enabled.
+    // TODO: Add UI for backup codes during phone code setup
+    canUseBackupCodes.value = availableMethods.includes('totp') && availableMethods.includes('backup_code');
 
     // Prepare the second factor if necessary
     if (mode === 'phone_code') {
@@ -308,11 +318,18 @@ watch(
         (sf) => sf.strategy === 'phone_code'
       );
       tfaPhoneNumber.value = phoneNumberFactor.safeIdentifier;
-      await signIn.prepareSecondFactor({
-        strategy: mode,
-        phoneNumberId: phoneNumberFactor.phoneNumberId,
-      });
+
+      // Ensure the code only gets sent when switching and not initially.
+      // The preparation is done in the login action, this is to prevent
+      // code spamming when refreshing.
+      if (!initialRender.value) {
+        await signIn.prepareSecondFactor({
+          strategy: mode,
+          phoneNumberId: phoneNumberFactor.phoneNumberId,
+        });
+      }
     }
+    initialRender.value = false;
   },
   { immediate: true }
 );

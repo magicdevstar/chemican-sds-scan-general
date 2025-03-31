@@ -878,7 +878,7 @@
   "views.pages.login.VerifyForm.enterPhoneOtpMessage": "{phoneNumber} に送信された認証コードを入力してください",
   "views.pages.login.VerifyForm.enterTotpMessage": "認証コードを生成するためにAuthenticator Appを使用してください",
   "views.pages.login.VerifyForm.onlyOnce": "各バックアップコードは1回のみ使用できます",
-  "views.pages.login.VerifyForm.otpValidity": "認証コードは15分間有効です",
+  "views.pages.login.VerifyForm.otpValidity": "認証コードは10分間有効です",
   "views.pages.login.VerifyForm.recoveryCodeLabel": "リカバリーコード",
   "views.pages.passwordRecovery.PasswordRecoveryPage.passwordRecoveryTitle": "パスワード再発行",
   "views.pages.resetPassword.ResetPasswordPage.changePassword": "パスワードを変更",

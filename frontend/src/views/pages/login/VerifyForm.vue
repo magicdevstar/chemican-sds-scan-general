@@ -53,7 +53,7 @@ const m = defineMessages({
     '{phoneNumber} に送信された認証コードを入力してください',
   enterTotpMessage:
     '認証コードを生成するためにAuthenticator Appを使用してください',
-  otpValidity: '認証コードは15分間有効です',
+  otpValidity: '認証コードは10分間有効です',
   recoveryCodeLabel: 'リカバリーコード',
   enterBackupCodeMessage:
     '2段階認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
