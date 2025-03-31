@@ -387,10 +387,6 @@ def request_dynamic_list(
     has_permission=Depends(deps.has_check_list_request_permission),
     is_active_create_checklist_feature=Depends(deps.is_active_create_checklist_feature),
 ) -> Any:
-    """
-
-    """
-
     try:
         if not is_active_create_checklist_feature:
             return JSONResponse(
@@ -409,6 +405,20 @@ def request_dynamic_list(
             created_by=current_user.uuid,
         ))
         db.commit()
+
+        # HubSpot関連処理（業務エラーにしない）
+        hubspot_url = "Error：詳細を確認してください"
+        try:
+            contact = api_search_contact_by_email(current_user.email)
+            contact_exists = contact.total > 0
+
+            if contact_exists:
+                contact_id = contact.results[0].id
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+        except Exception as e:
+            cloud_logger.log_exception(e)
 
         # Asanaにタスクを作成
         asana_task_url = "Error：詳細を確認してください"
@@ -431,7 +441,6 @@ def request_dynamic_list(
                 law_regulation_text=law_regulation
             )
             
-            # タスクのURLを生成
             asana_task_url = f"https://app.asana.com/0/{task['projects'][0]['gid']}/{task['gid']}"
         except Exception as e:
             cloud_logger.log_exception(e)
@@ -453,7 +462,7 @@ def request_dynamic_list(
         law_regulation = "\n".join(body.law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nAsana URL: {asana_task_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\nAsana URL: {asana_task_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         return dynamic_list
