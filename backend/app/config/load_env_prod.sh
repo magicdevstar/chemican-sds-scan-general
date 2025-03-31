@@ -70,4 +70,7 @@ export ZENDESK_API_TOKEN=$(gcloud secrets versions access latest --secret="PROD_
 export ZENDESK_EMAIL=$(gcloud secrets versions access latest --secret="ZENDESK_EMAIL")
 export EMAIL_RECIPIENTS=$(gcloud secrets versions access latest --secret="PROD_ZENDESK_EMAIL_RECIPIENTS")
 
+export ASANA_ACCESS_TOKEN=$(gcloud secrets versions access latest --secret="ASANA_ACCESS_TOKEN")
+export ASANA_CHECKLIST_PROJECT_ID=$(gcloud secrets versions access latest --secret="ASANA_CHECKLIST_PROJECT_ID")
+
 export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="PROD_GENERAL_ACCESS_LOG_PUBSUB_TOPIC_ID")

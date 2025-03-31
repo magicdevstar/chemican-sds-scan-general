@@ -119,4 +119,8 @@ class Settings(BaseSettings):
     # OpenTelemetry
     OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
 
+    ASANA_ACCESS_TOKEN: str
+    ASANA_CHECKLIST_PROJECT_ID: str
+
+
 settings = Settings()
