@@ -18,12 +18,12 @@
         <template #content>
           <v-container>
             <v-alert
+              v-if="props.validationErrorMsgs.rowIndex === 0"
               dense
               outlined
               prominent
               icon="mdi-alert-octagon-outline"
               type="error"
-              v-if="props.validationErrorMsgs.rowIndex === 0"
             >
               {{ $t(m.csvValidateWarningFMsg) }}<br />
               {{ $t(m.csvValidateWarningSMsg) }}
@@ -320,11 +320,11 @@ const props = defineProps({
   },
   validationErrorMsgs: {
     type: Object as () => ErrorMsg,
-    default: {
+    default: () => ({
       rowIndex: 0,
       keyIndex: '',
       message: '',
-    },
+    }),
     required: false,
   },
 });

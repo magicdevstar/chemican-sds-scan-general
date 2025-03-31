@@ -1030,7 +1030,7 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       isVisibleCSVValidationDialog.value = true;
       validationErrorMsgs.value = {
-        rowIndex: rowIndex,
+        rowIndex: rowIndex + 1,
         keyIndex: keyIndex,
         message: errorMessage,
       };
