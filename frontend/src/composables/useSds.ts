@@ -76,6 +76,7 @@ export type ActualUseSdsComposable = UseSdsComposable & {
 export const useSdsComposable = (): UseSdsComposable => {
   const sds = ref<Sds>({ ...NewSds });
   const sdses = ref<Array<Sds>>([]);
+  const wholeSds = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const companyUploadUsers = ref<Array<User>>([]);
@@ -133,10 +134,38 @@ export const useSdsComposable = (): UseSdsComposable => {
     companyId: string;
     data: GetCompanySdsesRequestQuery;
   }): Promise<void> => {
-    sdses.value.splice(0);
+    if (data.data.limit > 4999) {
+      const limit = 500;
+      let offset = 0;
+      let hasMoreData = true;
 
-    const res = await dispatchGetCompanySdses(store, data);
-    if (res) {
+      wholeSds.value.splice(0);
+
+      while (hasMoreData) {
+        data.data.limit = limit;
+        data.data.page = offset;
+
+        const res = await dispatchGetCompanySdses(store, data);
+
+        if (res && res.data.sdses && res.data.sdses.length > 0) {
+          wholeSds.value.push(
+            ...res.data.sdses.map((x) => {
+              return { ...x };
+            })
+          );
+
+          offset += 1;
+        } else {
+          hasMoreData = false;
+        }
+
+        if (limit * offset > 4999) {
+          hasMoreData = false;
+        }
+      }
+    } else {
+      sdses.value.splice(0);
+      const res = await dispatchGetCompanySdses(store, data);
       sdses.value.push(
         ...res.data.sdses.map((x) => {
           return { ...x };
@@ -551,7 +580,9 @@ export const useSdsComposable = (): UseSdsComposable => {
     companyId: string;
     data: UploadCompanySdsesCSVRequestBody;
   }): Promise<UploadCompanySdsesCSVResponse> => {
-    const response = await dispatchUploadCompanySdsesCSV(store, data);
+    const response = await dispatchUploadCompanySdsesCSV(store, {
+      ...data,
+    });
     const responseData: UploadCompanySdsesCSVResponse = response.data;
     return responseData;
   };
@@ -568,6 +599,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     sdses,
     total,
     pdfBlob,
+    wholeSds,
     companyUploadUsers,
     fetchCompanyUploadUsers,
     fetchCompanySds,

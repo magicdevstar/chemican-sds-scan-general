@@ -44,3 +44,5 @@ class User(BaseModel):
     )
     blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
+    locale = Column(String, nullable=False, default="ja-JP")
+    

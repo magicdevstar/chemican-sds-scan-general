@@ -64,3 +64,56 @@ def test_update_user_me_validation_error(
         f"{settings.API_SERVER_PATH_PREFIX}/users/me", headers=user_info["token_headers"], json=data
     )
     assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+def test_get_user_language(client: TestClient, normal_user_token_headers: dict) -> None:
+    """Test getting user language preference."""
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert "locale" in response
+    assert "allowed_values" in response
+    assert response["allowed_values"] == ['ja-JP', 'en-US']
+
+
+@pytest.mark.parametrize("locale", ['ja-JP', 'en-US'])
+def test_update_user_language(
+    client: TestClient, normal_user_token_headers: dict, locale: str
+) -> None:
+    """Test updating user language preference."""
+    data = {"locale": locale}
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+        json=data,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert response["locale"] == locale
+    assert response["allowed_values"] == ['ja-JP', 'en-US']
+
+    # Verify the change persisted
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+    assert r.status_code == 200
+    assert response["locale"] == locale
+
+
+def test_update_user_language_invalid(
+    client: TestClient,
+    normal_user_token_headers: dict,
+) -> None:
+    """Test updating user language with invalid value."""
+    data = {"locale": "invalid"}
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me/language",
+        headers=normal_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 422

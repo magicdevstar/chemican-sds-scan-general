@@ -2,11 +2,12 @@ import re
 from datetime import datetime
 
 from phonenumbers import PhoneNumberFormat, format_number, parse
-from pydantic import ConfigDict, EmailStr, Field, field_validator, ValidationInfo
+from pydantic import ConfigDict, EmailStr, Field, field_validator
 from typing import List, Optional
 
 from app.constant.enum import RoleId
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
+from app.constant.constant import AVAILABLE_LOCALES, DEFAULT_LOCALE
 from app.schemas.base import BaseSchema
 from app.schemas.department import DepartmentResponse
 from app.schemas.sanitized_form import SanitizedEmailStr, SanitizedStr
@@ -26,6 +27,11 @@ class UserBase(BaseSchema):
     phone: Optional[str] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
+    locale: str = Field(default=DEFAULT_LOCALE)
+
+    @field_validator("locale")
+    def validate_language_code(cls, value):
+        return is_valid_language_code(value)
 
     @field_validator("email")
     def validate_email(cls, value):
@@ -48,6 +54,13 @@ def is_valid_email(email):
     # 例えば、正規表現を使用して検証することができます
     email_regex = re.compile(r"[^@]+@[^@]+\.[^@]+")
     return bool(re.match(email_regex, email))
+
+
+def is_valid_language_code(value):
+    allowed_values = AVAILABLE_LOCALES
+    if value not in allowed_values:
+        raise ValueError(f"Invalid locale. Allowed values: {allowed_values}")
+    return value
 
 
 # Shared properties
@@ -73,6 +86,12 @@ class UserRequest(BaseSchema):
     phone: Optional[SanitizedStr] = Field("")
     role_id: int
     deleted_at: Optional[datetime] = None
+    locale: str = Field(default=DEFAULT_LOCALE)
+
+    @field_validator("locale")
+    def validate_language_code(cls, value):
+        return is_valid_language_code(value)
+
     @field_validator("phone")
     def validate_and_transform_phone(cls, input_value):
         try:
@@ -82,6 +101,10 @@ class UserRequest(BaseSchema):
             return output_value
         except Exception:
             raise ValueError("Invalid phone number")
+
+    @field_validator("locale")
+    def validate_language_code(cls, value):
+        return is_valid_language_code(value)
 
 
 # Properties to receive via API on creation
@@ -122,3 +145,11 @@ class User(UserInDBBase):
 # Additional properties stored in DB
 class UserInDB(UserInDBBase):
     hashed_password: str
+
+
+class UserLanguageUpdate(BaseSchema):
+    locale: str = Field(...)
+
+    @field_validator("locale")
+    def validate_language_code(cls, value):
+        return is_valid_language_code(value)

@@ -14,7 +14,7 @@ locale = {
   'wrong_department': "Other departments' data cannot be downloaded.",
   'tag_name_invalid': "Tag name is not valid.",
   'department_name_invalid':"Department name is not valid.",
-  'sds_department_non_edit': "The department you entered does not exist.",
+  'sds_department_non_edit': "You cannot edit SDS for departments to which you do not belong.",
   'sds_id_is_not_null': "SDS Id can't be null",
   'sds_id_is_not_exist': "Can't be non-existing ID",
   'sds_name_is_not_null': "SDS Name can't be null",
@@ -23,12 +23,30 @@ locale = {
   'sds_risk_assess_date_type': "The Risk assess date needs to be in 'YYYY-MM-DD' format.",
   'sds_supplier_confirmation_date_type': "The Supplier confirmation date needs to be in 'YYYY-MM-DD' format.",
   'sds_department_charator_issue': "Department name is invalid. Please use Japanese, alphabet, numbers, etc. for the department name (special characters, etc. cannot be used at the beginning of a sentence",
-  'sds_department_edit_user': "The department you entered does not exist.",
-  'pdf_download_plan_limit': "This feature is only available to customers with a paid plan. If you would like to use this feature, please contact us by clicking 'Contact Us' on the top right of the Kemikan menu bar.",
-  'pdf_download_count_limit': "You have exceeded your monthly download limit.",
-  'pdf_download_file_limit': "The number of SDS files exceeds the maximum allowed limit of 1000",
-  'pdf_download_subject': "SDS data download completed",
+  'sds_department_edit_permison': "You do not have permission to edit the SDS.",
   'sds_department_non_exist': "The department you entered does not exist.",
+  'send_csv_download_email_subject':"[Chemican] Bulk editing of SDS using CSV files has been completed.",
+  'send_csv_download_email_body': """
+**Dear {}** <br/>
+Thank you for your support. This is Chemican.<br/>
+We have completed the bulk editing of SDS using CSV files.<br/>
+Number of SDS successfully edited: {} items <br/>
+Number of SDS unsuccessfully edited: {} items <br/>
+You can check the results from the SDS list.<br/>
+* This email is sent to customers who use Chemican.<br/>
+As this is a send-only address, we will not be able to reply to your reply.<br/>
+We appreciate your understanding.<br/>
+If you have any questions, please contact the following inquiry desk.<br/>
+====================================== <br/>
+Chemican Co., Ltd. <br/>
+〒104-0045 <br/>
+3-7-1 Tsukiji, Chuo-ku, Tokyo <br/>
+Company website: https://chemican.net/ <br/>
+Chemican website: https://sdsocr.com/ <br/>
+Contact us: <br/>
+https://chemican.com/ja/contact <br/>
+====================================
+  """,
   'username_already_exists': "The user with this username already exists in the system.",
   'phone_already_used': "This phone number is already tied to another account. Please use a different number or log in to your existing account.",
   'user_invitation_message': "[Chemican] {} has invited you to Chemican.",

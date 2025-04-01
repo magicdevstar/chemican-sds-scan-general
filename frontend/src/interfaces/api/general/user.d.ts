@@ -33,6 +33,7 @@ export type UserResponse = {
   deleted_at: string | null;
   tfa_phone_number?: string | null;
   hashed_password: string;
+  locale: string;
 };
 
 export type UserShowResponse = Omit<UserResponse, 'hashed_password'>;

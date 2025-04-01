@@ -115,6 +115,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             role_id=obj_in_user.role_id,
             hashed_password=get_password_hash(obj_in_user.password),
             is_active=obj_in_user.is_active,
+            locale=obj_in_user.locale,
         )
         db_obj_company.users = [db_obj_user]
         db.add(db_obj_company)

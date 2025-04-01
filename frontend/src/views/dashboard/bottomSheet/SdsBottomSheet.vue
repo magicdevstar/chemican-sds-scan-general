@@ -59,7 +59,9 @@
             elevation="0"
             class="ml-3"
             :loading="isLoadingUpdate"
-            :disabled="isLoadingUpdate"
+            :disabled="
+              isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
+            "
             @click="isCsvUploadDownloadDialogVisible = true"
           >
             {{ $t(sharedMessages.bulkEditWithCsv) }}
@@ -124,8 +126,14 @@
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
       :is-loading-update="isLoadingUpdate"
+      :is-downloadable="isDownloadable"
+      :upload-progress="uploadProgress"
+      :is-pass-validation="isPassValidation"
       @downloadCSV="downloadSelectedSdsesCSV"
       @uploadCSV="uploadSelectedSdsesCSV"
+      @upDateUploadProgress="upDateUploadProgress"
+      @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
+      @updateIsPassValidation="updateIsPassValidation"
     />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
@@ -161,7 +169,6 @@ const m = defineMessages({
   // selectAllSdsInList: '一覧のSDS{total}件をすべて選択',
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
-  bulkPDFDownload: 'SDSダウンロード',
   allSelectSDS: '全SDS{total}件をすべて選択',
 });
 
@@ -169,6 +176,12 @@ const props = defineProps({
   total: {
     type: Number,
     default: 0,
+  },
+  uploadProgress: { type: Number, default: 0 },
+  isPassValidation: {
+    type: Boolean,
+    default: false,
+    required: false,
   },
   isSelectedAllSdses: {
     type: Boolean,
@@ -231,6 +244,9 @@ const emits = defineEmits<{
   ): void;
   (e: 'downloadCSV'): void;
   (e: 'uploadCSV', file: File, hideModal: boolean): void;
+  (e: 'upDateUploadProgress'): void;
+  (e: 'updateisVisibleCSVValidationDialog'): void;
+  (e: 'updateIsPassValidation'): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -251,6 +267,14 @@ const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
   emits('uploadCSV', file, hideParentModal);
 };
 
+const upDateUploadProgress = (): void => {
+  emits('upDateUploadProgress');
+};
+
+const updateIsPassValidation = (): void => {
+  emits('updateIsPassValidation');
+};
+
 // const toggleVisible = () => {
 //   isVisible.value = !isVisible.value;
 // };
@@ -261,8 +285,8 @@ const updateSelectedSdses = (
   emits('update', form);
 };
 
-const downloadSelectedSdsesPDF = (): void => {
-  emits('downloadPDF');
+const updateisVisibleCSVValidationDialog = (): void => {
+  emits('updateisVisibleCSVValidationDialog');
 };
 
 const isDeleteDialogVisible = ref(false);

@@ -101,21 +101,27 @@
       </div>
 
       <SdsBottomSheet
+        :total="total"
         :is-editable="true"
-        :selected-sdses="selectedSdses"
-        :is-selected-all-sdses="isSelectedAllSdses"
-        :is-selected-whole-sdses="isSelectedWholeSdses"
         :is-loading-update="isLoading"
         :is-loading-delete="isLoading"
-        :total="total"
-        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
-        :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
+        :selected-sdses="selectedSdses"
+        :is-downloadable="isDownloadable"
+        :upload-progress="uploadProgress"
         :reset-selected-sdses="resetSelectedSdses"
+        :is-selected-all-sdses="isSelectedAllSdses"
+        :is-selected-whole-sdses="isSelectedWholeSdses"
+        :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
+        :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
+        :is-visible-csv-validation-dialog="isVisibleCSVValidationDialog"
+        :is-pass-validation="isPassValidation"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
         @uploadCSV="handleFileUpload"
-        @downloadPDF="doDownloadSelectedSdsesPDF"
+        @upDateUploadProgress="handleUploadProgressUpdate"
+        @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
+        @updateIsPassValidation="updateIsPassValidation"
       />
 
       <CsvValidationDialog
@@ -236,7 +242,7 @@ import {
   ActualUseSdsComposable,
 } from '@/composables/useSds';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
-import { TagResponse } from '@/interfaces/model/general/tag';
+import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useDepartmentComposable } from '@/composables/useDepartment';
@@ -258,6 +264,10 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
 import Encoding from 'encoding-japanese';
+import chardet from 'chardet';
+import iconv from 'iconv-lite';
+import { ProductCode } from '@/interfaces/model/general/product_code';
+import VueI18n from 'vue-i18n';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -268,11 +278,33 @@ const statusList = getStatusList();
 const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
   totalCount: '全 {total}件',
+  csvDateLimit: '5000以上のデータをアップロードできません。',
+  encodeTypeInvalid: 'フィールド内の文字エンコードが無効です。',
+  sdsIdIsNotNull: 'SDS IDは空にできません。',
+  sdsIdIsNotExist: 'SDS IDに該当するSDSが存在しません。',
+  sdsNameIsNotNull: 'SDS名は空にできません。',
+  sdsFileIsNotPdf: 'ファイルがpdfではありません。',
+  sdsDepartmentCharatorIssue:
+    '部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。',
+  sdsDepartmentNonExist: '部署名が無効です。',
+  sdsDepartmentNonEdit: '自分が所属していない部署のSDSは編集できません。',
+  sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
+  sdsTagNameInvalid: 'タグ名が無効です。',
 });
 
 interface ValidationResult {
   isError: boolean;
-  errorMessages: Array<string>;
+  errorMessages: string;
+}
+
+interface csvItem {
+  ファイルの固有ID: string;
+  PDFのファイル名: string;
+  リスクアセスメント実施日: string;
+  サプライヤーへの確認日: string;
+  担当部署: string;
+  タグ: string;
+  製品コード: string;
 }
 
 export default defineComponent({
@@ -311,6 +343,7 @@ export default defineComponent({
     const limit = ref<number>(50);
     const isEditing = ref<boolean>(false);
     const isLoading = ref<boolean>(false);
+    const isDownloadable = ref<boolean>(false);
     const canExportCreateSimpleCount = ref<number>(0);
     const canExportCreateSimpleCountV3 = ref<number>(0);
     const dialogShow = ref<boolean>(false);
@@ -322,7 +355,7 @@ export default defineComponent({
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
-    const parsedCSVData = ref<string>('');
+    const parsedCSVData = ref<Array<csvItem>>([]);
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
@@ -334,12 +367,15 @@ export default defineComponent({
     const productCodeChangedNumber = ref<number>(0);
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
+    const uploadProgress = ref<number>(0);
+    const isPassValidation = ref<boolean>(false);
 
     const {
       sds,
       sdses,
       total,
       pdfBlob,
+      wholeSds,
       companyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
@@ -672,14 +708,17 @@ export default defineComponent({
       }
     };
 
-    const confirmSave = (event): void => {
+    const confirmSave = (event: {
+      preventDefault: () => void;
+      returnValue: VueI18n.TranslateResult;
+    }): void => {
       if (isEditing.value) {
         event.preventDefault();
         event.returnValue = $t(sharedMessages.confirmLeave);
       }
     };
 
-    const exportCreateSimple = async (sdsId): Promise<void> => {
+    const exportCreateSimple = async (sdsId: string): Promise<void> => {
       try {
         dialogShow.value = true;
 
@@ -729,7 +768,7 @@ export default defineComponent({
       }
     };
 
-    const exportCreateSimpleV3 = async (sdsId): Promise<void> => {
+    const exportCreateSimpleV3 = async (sdsId: string): Promise<void> => {
       try {
         dialogShow.value = true;
 
@@ -857,7 +896,7 @@ export default defineComponent({
         });
         if (res && res.data) {
           commitAddNotification(store, {
-            messageKey: $t(m.updateSuccess),
+            messageKey: `${$t(m.updateSuccess)}`,
             color: 'success',
           });
         }
@@ -871,7 +910,7 @@ export default defineComponent({
     };
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isLoading.value = true;
-
+      isDownloadable.value = true;
       try {
         const response = await downloadSelectedSdsesCSV({
           companyId: store.state.main.company.uuid,
@@ -899,12 +938,21 @@ export default defineComponent({
         URL.revokeObjectURL(link.href);
       } catch (error) {
         commitAddNotification(store, {
-          messageKey: `${error}`,
-          color: 'success',
+          messageKey: `${error?.response?.data?.detail}`,
+          color: 'error',
         });
       } finally {
         isLoading.value = false;
+        isDownloadable.value = false;
       }
+    };
+
+    const chunkArray = (array: Sds[], chunkSize: number) => {
+      const result = [];
+      for (let i = 0; i < array.length; i += chunkSize) {
+        result.push(array.slice(i, i + chunkSize));
+      }
+      return result;
     };
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
@@ -912,50 +960,64 @@ export default defineComponent({
     ): Promise<void> => {
       isLoading.value = true;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
+      let response = null;
       try {
-        const response = await uploadSelectedSdsesCSV({
-          companyId: store.state.main.company.uuid,
-          data: {
-            ...convertFilterParamsToRequest(currentFilterParams.value),
-            sds_uuid_list: hasFilterParams.value
-              ? []
-              : selectedSdses.value.map((sds) => sds.uuid),
-            is_selected_whole_sdses: isSelectedWholeSdses.value,
-            keyword_list: keywordList.value,
-            sds_data: parsedCSVData.value,
-            limit: isSelectedWholeSdses.value
-              ? limit.value
-              : selectedSdses.value.length,
-            page: page.value - 1,
-            isApproved,
-          },
-        });
-        if (isApproved) {
-          if (response) {
-            commitAddNotification(store, {
-              messageKey: '選択したSDSを更新しました。',
-              color: 'success',
+        if (isSelectedWholeSdses.value) {
+          const chunkedSdsList = chunkArray(wholeSds.value, 500);
+
+          for (let chunk of chunkedSdsList) {
+            const chunkedParsedCSVData = parsedCSVData.value.map(
+              (csvItem: csvItem) => {
+                const filterSds = chunk.filter(
+                  (sds) => sds.uuid === csvItem.ファイルの固有ID
+                );
+                if (filterSds.length) return csvItem;
+              }
+            );
+            response = await uploadSelectedSdsesCSV({
+              companyId: store.state.main.company.uuid,
+              data: {
+                ...convertFilterParamsToRequest(currentFilterParams.value),
+                sds_uuid_list: chunk.map((sds) => sds.uuid),
+                is_selected_whole_sdses: false,
+                keyword_list: keywordList.value,
+                sds_data: JSON.stringify(chunkedParsedCSVData),
+                limit: chunk.length,
+                page: page.value - 1,
+                isApproved,
+              },
             });
-            isVisibleCsvBulkUpdateProcessingDialog.value = true;
           }
         } else {
-          if (response) {
-            isVisibleCSVValidationDialog.value = true;
-            totalChangedNumber.value = response.total_number;
-            nameChangedNumber.value = response.name_changed_number;
-            riskAssessDateChangedNumber.value =
-              response.risk_assess_date_changed_number;
-            supplierConfirmationDateChangedNumber.value =
-              response.supplier_confirmation_date_changed_number;
-            departmentChangedNumber.value = response.department_changed_number;
-            tagChangedNumber.value = response.tag_changed_number;
-            productCodeChangedNumber.value =
-              response.product_code_changed_number;
-          }
+          response = await uploadSelectedSdsesCSV({
+            companyId: store.state.main.company.uuid,
+            data: {
+              ...convertFilterParamsToRequest(currentFilterParams.value),
+              sds_uuid_list: selectedSdses.value.map((sds) => sds.uuid),
+              is_selected_whole_sdses: false,
+              keyword_list: keywordList.value,
+              sds_data: JSON.stringify(parsedCSVData.value),
+              limit: isSelectedWholeSdses.value
+                ? limit.value
+                : selectedSdses.value.length,
+              page: page.value - 1,
+              isApproved,
+            },
+          });
+        }
+        if (response) {
+          commitAddNotification(store, {
+            messageKey: '選択したSDSを更新しました。',
+            color: 'success',
+          });
+          selectedSdses.value = [];
+          await fetchSdses();
+          isVisibleCsvBulkUpdateProcessingDialog.value = true;
         }
       } catch (error) {
+        isLoading.value = false;
         commitAddNotification(store, {
-          messageKey: `${error.response.data.error.msg}`,
+          messageKey: 'SDS の更新に失敗しました。',
           color: 'error ',
         });
       } finally {
@@ -963,126 +1025,81 @@ export default defineComponent({
       }
     };
 
+    const handleUploadProgressUpdate = () => {
+      uploadProgress.value = 0;
+    };
+
+    const updateisVisibleCSVValidationDialog = () => {
+      isVisibleCSVValidationDialog.value = true;
+    };
+
+    const updateIsPassValidation = () => {
+      isPassValidation.value = false;
+    };
+
     const handleFileUpload = async (
       file: File,
       hideParentModal: boolean
     ): Promise<void> => {
-      const parsedData = await readCSVWithEncodingDetection(file);
-      const isValidateMsg = csvFileValidate(parsedData);
+      isLoading.value = true;
+      const parsedData = await parseCSV(file);
+      const changedDateTypeCSVData = updateCSVFileDateFormatType(parsedData);
+      const isValidateMsg = await csvFileValidate(changedDateTypeCSVData);
       if (isValidateMsg.isError) {
-        const errorMessage = isValidateMsg.errorMessages.join('\n');
+        isPassValidation.value = false;
+        const errorMessage = isValidateMsg.errorMessages;
         commitAddNotification(store, {
           messageKey: errorMessage,
           color: 'error',
         });
       } else {
-        parsedCSVData.value = JSON.stringify(parsedData);
-        await doUploadSelectedSdsesCSV(false, hideParentModal);
+        isLoading.value = false;
+        isPassValidation.value = true;
+        parsedCSVData.value = changedDateTypeCSVData;
+        isDisableSdsBulkCsvDialog.value = hideParentModal;
       }
     };
 
-    /**
-     * Detects if a file is likely encoded in Shift-JIS
-     * @param buffer - ArrayBuffer containing the file data
-     * @returns boolean - true if likely Shift-JIS, false if likely UTF-8
-     */
-    function isLikelyShiftJIS(buffer: ArrayBuffer): boolean {
-      const bytes = new Uint8Array(buffer);
-
-      // Check for UTF-8 BOM
-      if (
-        bytes.length >= 3 &&
-        bytes[0] === 0xef &&
-        bytes[1] === 0xbb &&
-        bytes[2] === 0xbf
-      ) {
-        return false;
-      }
-
-      // Basic heuristic to detect Shift-JIS
-      // Look for characteristic byte patterns of Shift-JIS
-      let shiftJISScore = 0;
-      let utf8Score = 0;
-
-      for (let i = 0; i < bytes.length - 1; i++) {
-        // Check for potential Shift-JIS characters
-        if (
-          (bytes[i] >= 0x81 && bytes[i] <= 0x9f) ||
-          (bytes[i] >= 0xe0 && bytes[i] <= 0xfc)
-        ) {
-          if (bytes[i + 1] >= 0x40 && bytes[i + 1] <= 0xfc) {
-            shiftJISScore++;
-          }
-        }
-
-        // Check for UTF-8 multi-byte sequences
-        if (bytes[i] >= 0xc2 && bytes[i] <= 0xdf) {
-          if (
-            i + 1 < bytes.length &&
-            bytes[i + 1] >= 0x80 &&
-            bytes[i + 1] <= 0xbf
-          ) {
-            utf8Score++;
-          }
-        } else if (bytes[i] >= 0xe0 && bytes[i] <= 0xef) {
-          if (
-            i + 2 < bytes.length &&
-            bytes[i + 1] >= 0x80 &&
-            bytes[i + 1] <= 0xbf &&
-            bytes[i + 2] >= 0x80 &&
-            bytes[i + 2] <= 0xbf
-          ) {
-            utf8Score += 2;
-          }
-        }
-      }
-
-      // If we have strong evidence of Shift-JIS patterns and they outweigh UTF-8 patterns
-      return shiftJISScore > utf8Score && shiftJISScore > 5;
-    }
-
-    /**
-     * Reads and parses a CSV file with automatic encoding detection (UTF-8 or Shift-JIS)
-     * @param file - The File object to read
-     * @returns Promise resolving to the parsed CSV data
-     */
-    const readCSVWithEncodingDetection = (file: File): Promise<unknown[]> => {
+    const parseCSV = (file: File): Promise<csvItem[]> => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        reader.onload = function (e) {
+          const csvResult = e?.target?.result as ArrayBuffer;
+          const uint8Array = new Uint8Array(csvResult);
 
-        reader.onload = function (e: ProgressEvent<FileReader>) {
+          let detectedEncoding = chardet.detect(uint8Array);
+
+          if (!detectedEncoding || detectedEncoding === 'ISO-8859-1') {
+            detectedEncoding = 'UTF-8';
+          }
+
+          let decodedData = iconv.decode(
+            Buffer.from(csvResult),
+            detectedEncoding
+          );
+          if (decodedData.charCodeAt(0) === 0xfeff) {
+            decodedData = decodedData.slice(1);
+          }
+
           try {
-            if (!e.target || !e.target.result) {
-              throw new Error('Failed to read file');
-            }
-
-            const arrayBuffer = e.target.result as ArrayBuffer;
-
-            // Detect if file is likely Shift-JIS
-            const isShiftJIS = isLikelyShiftJIS(arrayBuffer);
-
-            let text: string;
-
-            if (isShiftJIS) {
-              // Convert from Shift-JIS to Unicode
-              const sjisBytes = new Uint8Array(arrayBuffer);
-              const unicodeArray = Encoding.convert(sjisBytes, {
-                to: 'UNICODE',
-                from: 'SJIS',
-              });
-              text = Encoding.codeToString(unicodeArray);
-            } else {
-              // Assume UTF-8
-              const decoder = new TextDecoder('utf-8');
-              text = decoder.decode(arrayBuffer);
-            }
-
-            // Parse the CSV text with PapaParse
-            Papa.parse(text, {
+            Papa.parse(decodedData, {
               header: true,
               skipEmptyLines: true,
+              encoding: 'UTF-8',
               complete: function (results: ParseResult) {
-                resolve(results.data);
+                const normalizedData = results.data.map(
+                  (row: { [s: string]: unknown } | ArrayLike<unknown>) => {
+                    const normalizedRow = {};
+                    for (const [key, value] of Object.entries(row)) {
+                      normalizedRow[key] =
+                        typeof value === 'string'
+                          ? value.normalize('NFC')
+                          : value;
+                    }
+                    return normalizedRow;
+                  }
+                );
+                resolve(normalizedData);
               },
               error: function (error: Error) {
                 reject(error);
@@ -1092,36 +1109,313 @@ export default defineComponent({
             reject(error);
           }
         };
-
         reader.onerror = function () {
-          reject(new Error('Error reading file'));
+          reject(new Error('Failed to read file'));
         };
-
-        // Always read as ArrayBuffer to enable encoding detection
         reader.readAsArrayBuffer(file);
       });
     };
 
-    const csvFileValidate = (csvDatas) => {
+    const updateCSVFileDateFormatType = (csvDatas: csvItem[]) => {
+      return csvDatas.map((data) => {
+        let {
+          リスクアセスメント実施日: risk_assess_date,
+          サプライヤーへの確認日: supplier_confirmation_date,
+        } = data;
+
+        // Format リスクアセスメント実施日 if it exists and is not already in YYYY-MM-DD format
+        if (risk_assess_date && !/^\d{4}-\d{2}-\d{2}$/.test(risk_assess_date)) {
+          const date = new Date(risk_assess_date);
+          risk_assess_date =
+            date.getFullYear() +
+            '-' +
+            String(date.getMonth() + 1).padStart(2, '0') +
+            '-' +
+            String(date.getDate()).padStart(2, '0');
+        }
+
+        // Format サプライヤーへの確認日 if it exists and is not already in YYYY-MM-DD format
+        if (
+          supplier_confirmation_date &&
+          !/^\d{4}-\d{2}-\d{2}$/.test(supplier_confirmation_date)
+        ) {
+          const date = new Date(supplier_confirmation_date);
+          supplier_confirmation_date =
+            date.getFullYear() +
+            '-' +
+            String(date.getMonth() + 1).padStart(2, '0') +
+            '-' +
+            String(date.getDate()).padStart(2, '0');
+        }
+
+        // Return the updated data object
+        return {
+          ...data,
+          リスクアセスメント実施日: risk_assess_date,
+          サプライヤーへの確認日: supplier_confirmation_date,
+        };
+      });
+    };
+
+    // Helper function to compare two sets
+    function areSetsEqual(set1: Set<string>, set2: Set<unknown>) {
+      if (set1.size !== set2.size) return false;
+      for (const item of set1) {
+        if (!set2.has(item)) return false;
+      }
+      return true;
+    }
+
+    function fixStr(str: string): string {
+      return str
+        .replace(/[\u003F\uFFFD]{2,}/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
+        .replace(/[\u003F\uFFFD]/g, '\u3231') // Default: ? or � → ㈱
+        .replace(/[\u2212\uFF0D]/g, '\u002D') // − or － → -
+        .replace(/[\uFF1B\u003B]/g, '\uFF1B') // ; (U+003B) → ； (U+FF1B, full-width)
+        .replace(/\s+/g, ' ') // Collapse multiple spaces
+        .replace(/ _/g, '_') // Remove space before underscore
+        .normalize('NFC') // Unicode normalization
+        .trim();
+    }
+
+    const csvFileValidate = async (csvDatas: csvItem[]) => {
       const validationMsg: ValidationResult = {
         isError: false,
-        errorMessages: [],
+        errorMessages: '',
       };
+      uploadProgress.value = 0;
 
-      csvDatas.forEach(({ 担当部署: department, タグ: tag }, index) => {
-        if (department === '' || department === null) {
-          validationMsg.isError = false;
-          validationMsg.errorMessages.push(
-            `Row ${index + 1}: 担当部署 (department) is required.`
-          );
+      if (csvDatas.length > 5000) {
+        validationMsg.isError = true;
+        validationMsg.errorMessages = `${$t(m.csvDateLimit)}`;
+        isLoading.value = false;
+        return validationMsg;
+      }
+
+      totalChangedNumber.value = csvDatas.length;
+      nameChangedNumber.value = 0;
+      riskAssessDateChangedNumber.value = 0;
+      supplierConfirmationDateChangedNumber.value = 0;
+      departmentChangedNumber.value = 0;
+      tagChangedNumber.value = 0;
+      productCodeChangedNumber.value = 0;
+      uploadProgress.value = 10;
+
+      if (isSelectedWholeSdses.value) {
+        const requestFilterParams = convertFilterParamsToRequest(
+          currentFilterParams.value
+        );
+        await fetchCompanySdses({
+          companyId: readCompanyId(store),
+          data: {
+            ...requestFilterParams,
+            sortState: sortState.value,
+            keyword_list: keywordList.value,
+            limit: 5000,
+          },
+        });
+      }
+
+      uploadProgress.value = 30;
+
+      for (const csvData of csvDatas) {
+        if (!('ファイルの固有ID' in csvData)) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.encodeTypeInvalid)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
         }
-        if (tag === '' || tag === null) {
-          validationMsg.isError = false;
-          validationMsg.errorMessages.push(
-            `Row ${index + 1}: タグ (tag) is required.`
-          );
+        if (!csvData?.ファイルの固有ID) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.sdsIdIsNotNull)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
         }
-      });
+
+        const storedSds = isSelectedWholeSdses.value
+          ? wholeSds.value.filter(
+              (sds: Sds) => sds.uuid === csvData?.ファイルの固有ID
+            )
+          : sdses.value.filter(
+              (sds: Sds) => sds.uuid === csvData?.ファイルの固有ID
+            );
+
+        if (!storedSds.length) {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.sdsIdIsNotExist)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
+        }
+
+        uploadProgress.value = 40;
+
+        const pdfName = csvData?.PDFのファイル名 ?? '';
+        const riskAssessDate =
+          csvData?.リスクアセスメント実施日 === ''
+            ? null
+            : csvData?.リスクアセスメント実施日;
+        const supplierConfirmationDate =
+          csvData?.サプライヤーへの確認日 === ''
+            ? null
+            : csvData?.サプライヤーへの確認日;
+        const csvTags =
+          csvData?.タグ === ''
+            ? []
+            : csvData?.タグ.normalize('NFC').trim().split(',');
+        const csvDepartments =
+          csvData?.担当部署 === ''
+            ? []
+            : csvData?.担当部署.normalize('NFC').trim().split(',');
+        const csvProdutCodes =
+          csvData?.製品コード === ''
+            ? []
+            : csvData?.製品コード.normalize('NFC').trim().split(',');
+
+        if (!pdfName || pdfName.trim() === '') {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.sdsNameIsNotNull)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
+        }
+        if (pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
+          validationMsg.isError = true;
+          validationMsg.errorMessages = `${$t(m.sdsFileIsNotPdf)}`;
+          isLoading.value = false;
+          uploadProgress.value = 0;
+          return validationMsg;
+        }
+        if (fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
+          console.log(
+            'csvPdfName:',
+            pdfName.normalize('NFC').trim(),
+            'databasePdfName:',
+            storedSds[0]['name'].normalize('NFC').trim()
+          );
+          nameChangedNumber.value += 1;
+        }
+        if (riskAssessDate !== storedSds[0]['assessed_at']) {
+          riskAssessDateChangedNumber.value += 1;
+        }
+        if (
+          supplierConfirmationDate !== storedSds[0]['supplier_confirmed_at']
+        ) {
+          supplierConfirmationDateChangedNumber.value += 1;
+        }
+
+        uploadProgress.value = 50;
+
+        // department validation
+        csvDepartments.forEach((department) => {
+          if (department) {
+            if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
+              validationMsg.isError = true;
+              validationMsg.errorMessages = `${$t(
+                m.sdsDepartmentCharatorIssue
+              )}`;
+              isLoading.value = false;
+              uploadProgress.value = 0;
+              return validationMsg;
+            }
+
+            const isDepartmetns = companyDepartments.value.filter(
+              (companyDepartment) =>
+                companyDepartment.name.normalize('NFC').trim() ===
+                department.normalize('NFC').trim()
+            );
+            if (!isDepartmetns.length) {
+              validationMsg.isError = true;
+              validationMsg.errorMessages = `${$t(m.sdsDepartmentNonExist)}`;
+              isLoading.value = false;
+              uploadProgress.value = 0;
+              return validationMsg;
+            }
+
+            if (
+              hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
+              !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
+            ) {
+              const userDepartments = store.state.main.userProfile.departments;
+              const isBelongIntoUserDepartments = userDepartments.filter(
+                (userDepartment) => userDepartment.name === department
+              );
+              if (!isBelongIntoUserDepartments.length) {
+                validationMsg.isError = true;
+                validationMsg.errorMessages = `${$t(m.sdsDepartmentNonEdit)}`;
+                isLoading.value = false;
+                uploadProgress.value = 0;
+                return validationMsg;
+              }
+            }
+          }
+        });
+
+        const currentDepartmentsNameArray = storedSds[0].departments.map(
+          (currDepartment: Department) =>
+            currDepartment.name.normalize('NFC').trim()
+        );
+        if (
+          !areSetsEqual(
+            new Set(csvDepartments),
+            new Set(currentDepartmentsNameArray)
+          )
+        ) {
+          departmentChangedNumber.value += 1;
+        }
+
+        uploadProgress.value = 60;
+
+        // tag validation
+        csvTags.forEach((tag) => {
+          if (tag) {
+            if (tag.length > 45) {
+              validationMsg.isError = true;
+              validationMsg.errorMessages = `${$t(m.sdsTagNameIsNotOver45)}`;
+              isLoading.value = false;
+              uploadProgress.value = 0;
+              return validationMsg;
+            }
+            const isTags = tags.value.filter(
+              (companyTag) =>
+                companyTag.name.normalize('NFC').trim() ===
+                tag.normalize('NFC').trim()
+            );
+            if (!isTags.length) {
+              validationMsg.isError = true;
+              validationMsg.errorMessages = `${$t(m.sdsTagNameInvalid)}`;
+              isLoading.value = false;
+              uploadProgress.value = 0;
+              return validationMsg;
+            }
+          }
+        });
+        const currentTagsNameArray = storedSds[0].tags.map((currTag: Tag) =>
+          currTag.name.normalize('NFC').trim()
+        );
+        if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
+          tagChangedNumber.value += 1;
+        }
+
+        uploadProgress.value = 70;
+
+        // product code validation
+        const currentProductCodesNameArray = storedSds[0].product_codes.map(
+          (currProdCode: ProductCode) =>
+            currProdCode.product_code.normalize('NFC').trim()
+        );
+        if (
+          !areSetsEqual(
+            new Set(csvProdutCodes),
+            new Set(currentProductCodesNameArray)
+          )
+        ) {
+          productCodeChangedNumber.value += 1;
+        }
+        uploadProgress.value = 100;
+      }
 
       return validationMsg;
     };
@@ -1281,6 +1575,7 @@ export default defineComponent({
       pdfName,
       limit,
       total,
+      uploadProgress,
       page,
       statusList,
       pdfDisplayOptions,
@@ -1299,6 +1594,7 @@ export default defineComponent({
       applyFilterParams,
       handleChangeKeywords,
       sdses,
+      wholeSds,
       selectedSdses,
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
@@ -1309,6 +1605,7 @@ export default defineComponent({
       resetSelectedSdses,
       isLoading,
       isEditing,
+      isDownloadable,
       showSdsDetailView,
       isVisibleCSVValidationDialog,
       isVisibleCsvBulkUpdateProcessingDialog,
@@ -1353,11 +1650,15 @@ export default defineComponent({
       isSdsFilterOpen,
       toggleSdsFilter,
       isChange,
+      isPassValidation,
+      updateIsPassValidation,
       updateSelectedSdses,
       doDownloadSelectedSdsesPDF,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
       handleFileUpload,
+      handleUploadProgressUpdate,
+      updateisVisibleCSVValidationDialog,
       hasPermission,
       P,
       handleClickProductName,

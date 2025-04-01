@@ -87,7 +87,7 @@ jobs:
 
       # Netlify CLIのインストール
       - name: Install Netlify CLI
-        run: npm install -g netlify-cli
+        run: npm install netlify-cli@18.1.0
 
       # 環境変数の設定（プロダクション用）
       - name: Set environment variables
@@ -124,8 +124,8 @@ jobs:
       # Netlifyデプロイ
       - name: Deploy to Netlify
         run: |
-          netlify link --id ${{ secrets.PROD_NETLIFY_SITE_ID }}  # サイトIDを指定してリンク
-          netlify deploy --dir=frontend/dist --prod
+          npx netlify link --id ${{ secrets.PROD_NETLIFY_SITE_ID }}  # サイトIDを指定してリンク
+          npx netlify deploy --dir=frontend/dist --prod
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.PROD_NETLIFY_AUTH_TOKEN }}
 

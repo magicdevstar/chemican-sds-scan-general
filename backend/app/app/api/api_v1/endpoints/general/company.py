@@ -57,7 +57,6 @@ from typing_extensions import TypedDict
 from app.utils.translator import Translator
 from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 from app.utils.convert_character import normalize_for_comparison
-import chardet
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -2703,10 +2702,6 @@ def get_company_sds(
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
-# ************ SDS LIST UPLOAD AND DOWNLOAD *******************
-#
-#**************************************************************
-
 # Download file as CSV
 @router.get("/{company_id}/sdses/download/csv")
 async def download_company_sdses_csv(
@@ -2719,6 +2714,7 @@ async def download_company_sdses_csv(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
     status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    dynamic_list_id_list: List[int] = Query(default=[]),
     # filter
     keyword_list: List[str] = Query(default=[]),
     order_by_created_at: str = Query(default=""),
@@ -2758,6 +2754,7 @@ async def download_company_sdses_csv(
                 user_id_list=user_id_list,
                 department_id_list=department_id_list,
                 tag_id_list=tag_id_list,
+                dynamic_list_id_list=dynamic_list_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_assessed_at=order_by_assessed_at,
@@ -2778,15 +2775,13 @@ async def download_company_sdses_csv(
 
         db.refresh(current_user)
         user_permissions = [p.id for p in current_user.role.permissions]
-
         if verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions) and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
             user_departments = {dept.uuid for dept in current_user.departments}
-            unauthorized_sds = [
-                sds for sds in sdses if not set([d.uuid for d in sds.departments]).issubset(user_departments)
-            ]
-
-            if unauthorized_sds:
-                return HTTPException(status_code=403, content=Translator.t('messages.wrong_department'))
+            for sds in sdses:
+                sds_departments = [d.uuid  for d in sds.departments]
+                if len(sds_departments) > 0:
+                    if not set(user_departments).intersection(sds_departments):
+                        return JSONResponse(status_code=402, content={'detail': Translator.t('messages.sds_department_edit_permison')})
 
         csv_data = [{
             "ファイルの固有ID": sds.uuid,
@@ -2817,29 +2812,6 @@ async def download_company_sdses_csv(
         # cloud_logger.log_exception(e)
         raise HTTPException(status_code=400, detail=Translator.t('messages.bad_request'))
 
-# Create CSV file for Download
-def create_csv_response(csv_data: List[dict], filename: str) -> FileResponse:
-    headers = list(csv_data[0].keys()) if csv_data else []
-    
-    # Create a temporary directory  
-    temp_dir = mkdtemp(dir=gettempdir())
-    os.makedirs(temp_dir, exist_ok=True)  
-
-    # Define the path for the temporary CSV file  
-    temp_file_path = os.path.join(temp_dir, filename)
-
-    # Write the data to the CSV file inside the temporary directory  
-    with open(temp_file_path, mode='w', newline='', encoding='utf-8-sig') as temp_file:  
-        csv_writer = csv.DictWriter(temp_file, fieldnames=headers, quoting=csv.QUOTE_MINIMAL)  
-        csv_writer.writeheader()  
-        csv_writer.writerows(csv_data)
-    
-    return FileResponse(
-        temp_file.name,
-        media_type="text/csv",
-        headers={"Content-Type": "text/csv", "Content-Disposition": f"attachment; filename={filename}"},
-    )
-
 # Bulk Edit With CSV File.
 @router.patch("/{company_id}/sdses/batch_patch")
 async def batch_patch_sdses_csv(
@@ -2853,6 +2825,7 @@ async def batch_patch_sdses_csv(
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_own_department_sds_edit_permission),
+    dynamic_list_id_list: List[int] = Body(default=[]),
     sds_data: str = Body(default=""),
     isApproved: bool = Body(default=False),
     # filter data
@@ -2877,6 +2850,7 @@ async def batch_patch_sdses_csv(
 ) -> Any:
     try:
         parsed_data = json.loads(sds_data)
+
         if not status_id_list:
             status_id_list = StatusId.to_list()
 
@@ -2895,6 +2869,7 @@ async def batch_patch_sdses_csv(
                 user_id_list=user_id_list,
                 department_id_list=department_id_list,
                 tag_id_list=tag_id_list,
+                dynamic_list_id_list=dynamic_list_id_list,
                 order_by_created_at=order_by_created_at,
                 order_by_revised_at=order_by_revised_at,
                 order_by_assessed_at=order_by_assessed_at,
@@ -2916,9 +2891,7 @@ async def batch_patch_sdses_csv(
         db.refresh(current_user)   
         user_permissions = [p.id for p in current_user.role.permissions]
 
-        if not isApproved:
-            return handle_preview(db, parsed_data, sdses, company_id, user_permissions, current_user)
-        else:
+        if isApproved:
             background_tasks.add_task(
                 process_background_updates,
                 db=db,
@@ -2946,7 +2919,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     supplier_confirmation_date = update_data['サプライヤーへの確認日']
     department_names = update_data['担当部署'].split(',')
     tag_names = update_data['タグ'].split(',')
-    product_codes = update_data['製品コード'].split(',')
+    product_codes = update_data['製品コード'].split(',') or []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -2984,7 +2957,6 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
 
     # Update Tag
-
     for m_tag in tag_names:
         if m_tag:
             tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
@@ -3000,25 +2972,15 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
 
     # Update Productcode
-    for product_code in product_codes:
-        if product_code:
-            prod_obj_in = SdsProductCodeCreate(
-                uuid=str(uuid_lib.uuid4()),
-                sds_id=uuid,
-                product_code=product_code,
-            )
-            crud.sds_product_code.update(db=db, sds_id=uuid, obj_in=prod_obj_in)
-        else:
-            crud.sds_product_code.delete_by_sds_id(db=db, sds_id=uuid)
-
-def validate_encoding(item):
-    for key, value in item.items():
-        if isinstance(value, str):
-            try:
-                value.encode('utf-8')
-            except UnicodeEncodeError:
-                return f"Invalid character encoding in field: {key}"
-    return None
+    prod_objs_in = [
+        SdsProductCodeCreate(
+            uuid=str(uuid_lib.uuid4()),
+            sds_id=uuid,
+            product_code=product_code.strip(),
+        )
+        for product_code in product_codes if product_code
+    ]
+    crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
@@ -3096,6 +3058,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
         response['supplier_confirmation_date_changed_number'] += 1
 
     # validate departments.
+    valid_pass_department_ids = []
     for department in departments:
         if department:
             if re.match(r'^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]', department):
@@ -3103,8 +3066,11 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
             stored_department = crud.department.get_by_name(db=db, name=department, company_id=company_id)
             if not stored_department:
                 raise ValueError(f"{Translator.t('messages.sds_department_non_exist')} {department}")
-            if stored_department.uuid not in user_departments:
-                raise ValueError(f"{Translator.t('messages.sds_department_non_edit')} {department}")
+            valid_pass_department_ids.append(stored_department.uuid)
+
+    if len(valid_pass_department_ids) > 0 and verify_permission([Permission.SDS_EDIT_OWN_DEPARTMENT], user_permissions) and not verify_permission([Permission.SDS_EDIT_OTHER_DEPARTMENT], user_permissions):
+        if not set(user_departments).intersection(valid_pass_department_ids):
+            raise ValueError(f"{Translator.t('messages.sds_department_non_edit')}")
 
     # increase the different department count
     posted_departments_set = set(departments)
@@ -3177,7 +3143,7 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
 
 def send_notification_email(current_user: User, success_num: int, failed_num: int):
     email_content = f"""
-        **{current_user.first_name}様** <br/>
+        {current_user.last_name}様<br/>
         お世話になります。ケミカンです。<br/>
         CSVファイルでのSDS一括編集が完了いたしました。<br/>
         編集に成功したSDSの件数: {success_num}件 <br/>
@@ -3196,7 +3162,6 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         お問い合わせ： <br/>
         https://chemican.com/ja/contact <br/>
         ===================================
-        >
     """
     send_email(
         toList=[current_user.email],
