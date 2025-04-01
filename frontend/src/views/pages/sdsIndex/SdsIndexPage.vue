@@ -122,6 +122,7 @@
         @upDateUploadProgress="handleUploadProgressUpdate"
         @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
         @updateIsPassValidation="updateIsPassValidation"
+        @downloadPDF="doDownloadSelectedSdsesPDF"
       />
 
       <CsvValidationDialog

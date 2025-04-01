@@ -170,6 +170,7 @@ const m = defineMessages({
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
   allSelectSDS: '全SDS{total}件をすべて選択',
+  bulkPDFDownload: 'SDSダウンロード',
 });
 
 const props = defineProps({
@@ -287,6 +288,10 @@ const updateSelectedSdses = (
 
 const updateisVisibleCSVValidationDialog = (): void => {
   emits('updateisVisibleCSVValidationDialog');
+};
+
+const downloadSelectedSdsesPDF = (): void => {
+  emits('downloadPDF');
 };
 
 const isDeleteDialogVisible = ref(false);

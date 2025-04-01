@@ -3292,6 +3292,7 @@ async def get_sds_pdf_download(
 
         obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
         crud.bulk_download_log.create(db=db, obj_in=obj_in)
+        db.commit()
 
         return JSONResponse(status_code=200, content="Success")
         
@@ -3329,7 +3330,7 @@ async def request_bulk_pdf_download_api(
 
         crud.crud_storage.create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        destination_blob_name = f"bulk-pdf-downloads/{company_id}/{zip_filename}"
+        destination_blob_name = f"{company_id}/{zip_filename}"
         bucket_name = settings.GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD
 
         is_upload = crud.crud_storage.upload_to_bucket(bucket_name, zip_path, destination_blob_name)
