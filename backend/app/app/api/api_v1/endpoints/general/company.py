@@ -1337,7 +1337,7 @@ async def update_sds(
         ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
 
-        # 紐づく担当者を更新
+        # 紐づく担当ユーザーを更新
         sds_assignee_in_list = [SdsAssigneeCreate(
             sds_id=sds_id,
             user_id=u,

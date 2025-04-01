@@ -534,7 +534,7 @@ const m = defineMessages({
   sdsId: 'SDS ID',
   lastUpdatedAt: '最終更新日時',
   analysisCompletionDate: '分析完了日時',
-  noAssignees: '担当者はいません。',
+  noAssignees: '担当ユーザーはいません。',
   noDepartment: '部署はありません。',
   noDepartmentFound: '部署が見つかりませんでした。',
   noTags: 'タグはありません。',

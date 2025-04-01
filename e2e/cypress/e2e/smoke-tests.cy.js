@@ -401,7 +401,7 @@ describe('Smoke Tests', () => {
           'SDS改訂日',
           'PDFアップロード日',
           '分析ステータス',
-          '担当者',
+          '担当ユーザー',
           'タグ',
           '部署',
         ];
@@ -436,7 +436,7 @@ describe('Smoke Tests', () => {
         cy.findByRole('columnheader', { name: /PDFアップロード日/ }).should(
           'exist'
         );
-        cy.findByRole('columnheader', { name: /担当者/ }).should(
+        cy.findByRole('columnheader', { name: /担当ユーザー/ }).should(
           'exist'
         );
         cy.findByRole('columnheader', { name: /担当部署/ }).should('exist');
