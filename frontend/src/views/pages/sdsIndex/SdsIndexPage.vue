@@ -1243,17 +1243,17 @@ export default defineComponent({
           hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
           !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
         ) {
-          const csvDepartmentsSet = new Set(csvDepartments);
-          const userDepartments = store.state.main.userProfile.departments;
-
-          const isBelongIntoUserDepartments = userDepartments.filter((dept) =>
-            csvDepartmentsSet.has(dept.name)
+          const isValidDepartmentMsg = validationMsgs.department.filter(
+            (msg) => msg.rowIndex === rowIndex + 1
           );
-          if (!isBelongIntoUserDepartments.length) {
-            const isValidDepartmentMsg = validationMsgs.department.filter(
-              (msg) => msg.rowIndex === rowIndex + 1
+          if (!isValidDepartmentMsg.length) {
+            const csvDepartmentsSet = new Set(csvDepartments);
+            const userDepartments = store.state.main.userProfile.departments;
+
+            const isBelongIntoUserDepartments = userDepartments.filter((dept) =>
+              csvDepartmentsSet.has(dept.name)
             );
-            if (!isValidDepartmentMsg.length) {
+            if (!isBelongIntoUserDepartments.length) {
               const validationMsg: ErrorMsg = {
                 rowIndex: rowIndex + 1,
                 message: `${$t(m.sdsDepartmentNonEdit)}`,
@@ -1288,23 +1288,28 @@ export default defineComponent({
               if (tag.length > 45) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
-                  message: `${$t(m.sdsTagNameIsNotOver45)}`,
+                  message: `[${tag}] ${$t(m.sdsTagNameIsNotOver45)}`,
                 };
                 validationMsgs.errorCount += 1;
                 validationMsgs.tag.push(validationMsg);
               }
-              const isTags = tags.value.filter(
-                (companyTag) =>
-                  companyTag.name.normalize('NFC').trim() ===
-                  tag.normalize('NFC').trim()
+              const isValidTagMsg = validationMsgs.tag.filter(
+                (msg) => msg.rowIndex === rowIndex + 1
               );
-              if (!isTags.length) {
-                const validationMsg: ErrorMsg = {
-                  rowIndex: rowIndex + 1,
-                  message: `[${tag}] ${$t(m.sdsTagNameInvalid)}`,
-                };
-                validationMsgs.errorCount += 1;
-                validationMsgs.tag.push(validationMsg);
+              if (!isValidTagMsg.length) {
+                const isTags = tags.value.filter(
+                  (companyTag) =>
+                    companyTag.name.normalize('NFC').trim() ===
+                    tag.normalize('NFC').trim()
+                );
+                if (!isTags.length) {
+                  const validationMsg: ErrorMsg = {
+                    rowIndex: rowIndex + 1,
+                    message: `[${tag}] ${$t(m.sdsTagNameInvalid)}`,
+                  };
+                  validationMsgs.errorCount += 1;
+                  validationMsgs.tag.push(validationMsg);
+                }
               }
             }
           }
