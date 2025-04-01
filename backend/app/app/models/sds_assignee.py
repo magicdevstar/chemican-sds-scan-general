@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, String
+from sqlalchemy import Column, ForeignKey, String, Integer
 from sqlalchemy.ext.declarative import declared_attr
 
 from app.models.base_model import BaseModel
@@ -9,5 +9,6 @@ class SdsAssignee(BaseModel):
     def __tablename__(cls):
         return "sds_assignee"
 
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     sds_id = Column(String, ForeignKey("sds.uuid"), primary_key=True, nullable=False)
     user_id = Column(String, ForeignKey("user.uuid"), primary_key=True, nullable=False)
