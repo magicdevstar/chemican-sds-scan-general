@@ -267,6 +267,7 @@ import {
   csvItem,
   areSetsEqual,
   updateChangeDateType,
+  filterDuplicateTextInArray,
   updateCSVFileDateFormatType,
 } from '@/utils/csvValidation';
 import { isValidDateFormat } from '@/utils/datetime';
@@ -296,6 +297,9 @@ const m = defineMessages({
     'リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。',
   sdsSupplierConfirmationDateType:
     'サプライヤーへの確認日は YYYY-MM-DD 形式である必要があります。',
+  sdsDepartmentDuplicated: '部署名が複数入力されています。',
+  sdsTagDuplicated: 'タグ名が複数入力されました。',
+  sdsProductCodeDuplicated: '製品コード名が複数入力されました。',
 });
 
 interface ErrorMsg {
@@ -1210,8 +1214,20 @@ export default defineComponent({
         }
 
         // department validation
-        if (csvDepartments) {
-          for (const department of csvDepartments) {
+        if (csvDepartments?.length) {
+          const { seen, duplicates } =
+            filterDuplicateTextInArray(csvDepartments);
+          if (duplicates.length) {
+            for (const department of duplicates) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `[${department}] ${$t(m.sdsDepartmentDuplicated)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.department.push(validationMsg);
+            }
+          }
+          for (const department of seen) {
             if (department) {
               if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
                 const validationMsg: ErrorMsg = {
@@ -1284,8 +1300,19 @@ export default defineComponent({
         }
 
         // tag validation
-        if (csvTags) {
-          for (const tag of csvTags) {
+        if (csvTags?.length) {
+          const { seen, duplicates } = filterDuplicateTextInArray(csvTags);
+          if (duplicates.length) {
+            for (const tag of duplicates) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `[${tag}] ${$t(m.sdsTagDuplicated)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.tag.push(validationMsg);
+            }
+          }
+          for (const tag of seen) {
             if (tag) {
               if (tag.length > 45) {
                 const validationMsg: ErrorMsg = {
@@ -1332,6 +1359,20 @@ export default defineComponent({
         }
 
         // product code validation
+        if (csvProdutCodes?.length) {
+          const { duplicates } = filterDuplicateTextInArray(csvProdutCodes);
+          if (duplicates.length) {
+            for (const productCode of duplicates) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `[${productCode}] ${$t(m.sdsProductCodeDuplicated)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.productCode.push(validationMsg);
+            }
+          }
+        }
+
         const currentProductCodesNameArray = storedSds[0]
           ? storedSds[0].product_codes.map((currProdCode: ProductCode) =>
               currProdCode.product_code.normalize('NFC').trim()

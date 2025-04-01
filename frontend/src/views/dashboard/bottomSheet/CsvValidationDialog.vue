@@ -191,7 +191,24 @@
               <v-card-text>
                 <strong>{{ $t(sharedMessages.productCode) }}</strong
                 ><br />
-                {{ props.productCodeChangedNumber }} {{ $t(m.sdsCountBody) }}
+                <div v-if="!props.validationErrorMsgs.productCode.length">
+                  {{ props.productCodeChangedNumber }}
+                  {{ $t(m.sdsCountBody) }}
+                </div>
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs
+                    .productCode"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
               </v-card-text>
               <v-divider></v-divider>
             </div>

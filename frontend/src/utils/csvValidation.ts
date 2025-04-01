@@ -33,6 +33,26 @@ export const areSetsEqual = (set1: Set<string>, set2: Set<unknown>) => {
   return true;
 };
 
+export const filterDuplicateTextInArray = (
+  stringArray: string[]
+): { seen: string[]; duplicates: string[] } => {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+
+  stringArray.forEach((item) => {
+    if (seen.has(item)) {
+      duplicates.add(item);
+    } else {
+      seen.add(item);
+    }
+  });
+
+  return {
+    seen: Array.from(seen),
+    duplicates: Array.from(duplicates),
+  };
+};
+
 export const fixStr = (str: string): string => {
   return str
     .replace(/[\u003F\uFFFD]{2,}/g, '\u3231') // ?? or �� → ㈱ (multiple ?/�)
