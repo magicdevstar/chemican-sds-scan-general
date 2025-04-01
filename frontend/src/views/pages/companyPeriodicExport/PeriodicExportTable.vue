@@ -79,12 +79,7 @@
               <template v-if="!exportSetting.enabled">
                 <div class="overlay-container">
                   <div class="alert-message-container">
-                    <img
-                      class="alert-icon"
-                      src="/img/icons/icon_alert.svg"
-                      width="24"
-                      height="24"
-                    />
+                    <v-icon class="alert-icon" color="error">mdi-alert-outline</v-icon>
                     <span class="alert-message">
                       {{ $t(m.disabledMessage) }}</span
                     >
