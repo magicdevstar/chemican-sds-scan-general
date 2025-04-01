@@ -1250,12 +1250,17 @@ export default defineComponent({
             csvDepartmentsSet.has(dept.name)
           );
           if (!isBelongIntoUserDepartments.length) {
-            const validationMsg: ErrorMsg = {
-              rowIndex: rowIndex + 1,
-              message: `${$t(m.sdsDepartmentNonEdit)}`,
-            };
-            validationMsgs.errorCount += 1;
-            validationMsgs.department.push(validationMsg);
+            const isValidDepartmentMsg = validationMsgs.department.filter(
+              (msg) => msg.rowIndex === rowIndex + 1
+            );
+            if (!isValidDepartmentMsg.length) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `${$t(m.sdsDepartmentNonEdit)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.department.push(validationMsg);
+            }
           }
         }
 
