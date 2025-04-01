@@ -131,6 +131,7 @@
         :department-changed-number="departmentChangedNumber"
         :tag-changed-number="tagChangedNumber"
         :product-code-changed-number="productCodeChangedNumber"
+        :validation-error-msgs="validationErrorMsgs"
         @uploadCSV="doUploadSelectedSdsesCSV"
       />
 
@@ -287,19 +288,30 @@ const m = defineMessages({
   sdsFileIsNotPdf: 'ファイルがpdfではありません。',
   sdsDepartmentCharatorIssue:
     '部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。',
-  sdsDepartmentNonExist: '部署名が無効です。',
+  sdsDepartmentNonExist: '存在しない部署名が含まれています。',
   sdsDepartmentNonEdit: '管理者以外は、他部署のSDSを編集することはできません。',
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
-  sdsTagNameInvalid: 'タグ名が無効です。',
+  sdsTagNameInvalid: '存在しないタグが含まれています。',
   sdsRiskAssessDateType:
     'リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。',
   sdsSupplierConfirmationDateType:
     'サプライヤーへの確認日は YYYY-MM-DD 形式である必要があります。',
 });
 
+interface ErrorMsg {
+  rowIndex: number;
+  message: string;
+}
+
 interface ValidationResult {
-  isError: boolean;
-  errorMessages: string;
+  errorCount: number;
+  sdsID: ErrorMsg[];
+  pdfName: ErrorMsg[];
+  riskAssessDate: ErrorMsg[];
+  supplierConfirmationDate: ErrorMsg[];
+  tag: ErrorMsg[];
+  department: ErrorMsg[];
+  productCode: ErrorMsg[];
 }
 
 export default defineComponent({
@@ -363,6 +375,16 @@ export default defineComponent({
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
     const changedCsvData = ref<Array<csvItem>>([]);
+    const validationErrorMsgs = ref<ValidationResult>({
+      errorCount: 0,
+      sdsID: [],
+      pdfName: [],
+      riskAssessDate: [],
+      supplierConfirmationDate: [],
+      tag: [],
+      department: [],
+      productCode: [],
+    });
 
     const {
       sds,
@@ -1008,28 +1030,29 @@ export default defineComponent({
       }
     };
 
-    const showErrorMessageForCsvValidation = (
-      errMsg: VueI18n.TranslateResult
-    ) => {
-      isUploadable.value = false;
-      commitAddNotification(store, {
-        messageKey: `${errMsg}`,
-        color: 'error',
-      });
-    };
-
     const csvFileValidate = async (
       csvDataArray: csvItem[],
       hideParentModal: boolean
     ) => {
       changedCsvData.value = [];
-      const validationMsg: ValidationResult = {
-        isError: false,
-        errorMessages: '',
+      const validationMsgs: ValidationResult = {
+        errorCount: 0,
+        sdsID: [],
+        pdfName: [],
+        riskAssessDate: [],
+        supplierConfirmationDate: [],
+        tag: [],
+        department: [],
+        productCode: [],
       };
+      validationErrorMsgs.value = validationMsgs;
+
       if (csvDataArray.length > 10000) {
-        validationMsg.isError = true;
-        showErrorMessageForCsvValidation($t(m.csvDateLimit));
+        isUploadable.value = false;
+        commitAddNotification(store, {
+          messageKey: `${$t(m.csvDateLimit)}`,
+          color: 'error',
+        });
         return false;
       }
       isUploadable.value = true;
@@ -1056,32 +1079,47 @@ export default defineComponent({
             },
           });
         } catch (error) {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation('Fetch SDS failed');
+          isUploadable.value = false;
+          commitAddNotification(store, {
+            messageKey: 'Fetch SDS failed',
+            color: 'error',
+          });
           return false;
         }
       }
 
+      let rowIndex = 1;
       for (const csvData of csvDataArray) {
         let isAdded = false;
         if (!('sdsID' in csvData)) {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation($t(m.encodeTypeInvalid));
+          isUploadable.value = false;
+          commitAddNotification(store, {
+            messageKey: `${$t(m.encodeTypeInvalid)}`,
+            color: 'error',
+          });
           return false;
         }
+
         if (!csvData?.sdsID) {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation($t(m.sdsIdIsNotNull));
-          return false;
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsIdIsNotNull)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.sdsID.push(validationMsg);
         }
 
         const storedSds = isSelectedWholeSdses.value
           ? wholeSds.value.filter((sds: Sds) => sds.uuid === csvData?.sdsID)
           : sdses.value.filter((sds: Sds) => sds.uuid === csvData?.sdsID);
-        if (!storedSds.length) {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation($t(m.sdsIdIsNotExist));
-          return false;
+
+        if (!storedSds.length && csvData?.sdsID) {
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsIdIsNotExist)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.sdsID.push(validationMsg);
         }
 
         const pdfName = csvData?.pdfName ?? '';
@@ -1104,17 +1142,25 @@ export default defineComponent({
             ? []
             : csvData?.productCode?.normalize('NFC').trim().split(',');
 
+        // validation sdsName
         if (!pdfName || pdfName.trim() === '') {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation($t(m.sdsNameIsNotNull));
-          return false;
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsNameIsNotNull)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.pdfName.push(validationMsg);
         }
-        if (pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation($t(m.sdsFileIsNotPdf));
-          return false;
+        if (pdfName && pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsFileIsNotPdf)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.pdfName.push(validationMsg);
         }
-        if (fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
+
+        if (storedSds[0] && fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
           nameChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
@@ -1122,14 +1168,18 @@ export default defineComponent({
 
         // riskAssessDate validation
         if (riskAssessDate && !isValidDateFormat(riskAssessDate)) {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation($t(m.sdsRiskAssessDateType));
-          return false;
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsRiskAssessDateType)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.riskAssessDate.push(validationMsg);
         }
 
         if (
+          storedSds[0] &&
           updateChangeDateType(riskAssessDate) !==
-          updateChangeDateType(storedSds[0]['assessed_at'])
+            updateChangeDateType(storedSds[0]['assessed_at'])
         ) {
           riskAssessDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
@@ -1141,16 +1191,18 @@ export default defineComponent({
           supplierConfirmationDate &&
           !isValidDateFormat(supplierConfirmationDate)
         ) {
-          validationMsg.isError = true;
-          showErrorMessageForCsvValidation(
-            $t(m.sdsSupplierConfirmationDateType)
-          );
-          return false;
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsSupplierConfirmationDateType)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.supplierConfirmationDate.push(validationMsg);
         }
 
         if (
+          storedSds[0] &&
           updateChangeDateType(supplierConfirmationDate) !==
-          updateChangeDateType(storedSds[0]['supplier_confirmed_at'])
+            updateChangeDateType(storedSds[0]['supplier_confirmed_at'])
         ) {
           supplierConfirmationDateChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
@@ -1158,51 +1210,69 @@ export default defineComponent({
         }
 
         // department validation
-        csvDepartments.forEach((department) => {
-          if (department) {
-            if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
-              validationMsg.isError = true;
-              showErrorMessageForCsvValidation(
-                $t(m.sdsDepartmentCharatorIssue)
-              );
-              return false;
-            }
+        if (csvDepartments) {
+          for (const department of csvDepartments) {
+            if (department) {
+              if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
+                const validationMsg: ErrorMsg = {
+                  rowIndex: rowIndex + 1,
+                  message: `[${department}] ${$t(
+                    m.sdsDepartmentCharatorIssue
+                  )}`,
+                };
+                validationMsgs.errorCount += 1;
+                validationMsgs.department.push(validationMsg);
+              }
 
-            const isDepartmetns = companyDepartments.value.filter(
-              (companyDepartment) =>
-                companyDepartment.name.normalize('NFC').trim() ===
-                department.normalize('NFC').trim()
-            );
-            if (!isDepartmetns.length) {
-              validationMsg.isError = true;
-              showErrorMessageForCsvValidation($t(m.sdsDepartmentNonExist));
-              return false;
+              const isDepartmetns = companyDepartments.value.filter(
+                (companyDepartment) =>
+                  companyDepartment.name.normalize('NFC').trim() ===
+                  department.normalize('NFC').trim()
+              );
+              if (!isDepartmetns.length) {
+                const validationMsg: ErrorMsg = {
+                  rowIndex: rowIndex + 1,
+                  message: `[${department}] ${$t(m.sdsDepartmentNonExist)}`,
+                };
+                validationMsgs.errorCount += 1;
+                validationMsgs.department.push(validationMsg);
+              }
             }
           }
-        });
+        }
 
         if (
           hasPermission(P.SDS_EDIT_OWN_DEPARTMENT) &&
           !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
         ) {
-          const csvDepartmentsSet = new Set(csvDepartments);
-          const userDepartments = store.state.main.userProfile.departments;
-
-          const isBelongIntoUserDepartments = userDepartments.filter((dept) =>
-            csvDepartmentsSet.has(dept.name)
+          const isValidDepartmentMsg = validationMsgs.department.filter(
+            (msg) => msg.rowIndex === rowIndex + 1
           );
-          if (!isBelongIntoUserDepartments.length) {
-            validationMsg.isError = true;
-            showErrorMessageForCsvValidation($t(m.sdsDepartmentNonEdit));
-            return false;
+          if (!isValidDepartmentMsg.length) {
+            const csvDepartmentsSet = new Set(csvDepartments);
+            const userDepartments = store.state.main.userProfile.departments;
+
+            const isBelongIntoUserDepartments = userDepartments.filter((dept) =>
+              csvDepartmentsSet.has(dept.name)
+            );
+            if (!isBelongIntoUserDepartments.length) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `${$t(m.sdsDepartmentNonEdit)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.department.push(validationMsg);
+            }
           }
         }
 
-        const currentDepartmentsNameArray = storedSds[0].departments.map(
-          (currDepartment: Department) =>
-            currDepartment.name.normalize('NFC').trim()
-        );
+        const currentDepartmentsNameArray = storedSds[0]
+          ? storedSds[0].departments.map((currDepartment: Department) =>
+              currDepartment.name.normalize('NFC').trim()
+            )
+          : [];
         if (
+          storedSds[0] &&
           !areSetsEqual(
             new Set(csvDepartments),
             new Set(currentDepartmentsNameArray)
@@ -1214,40 +1284,61 @@ export default defineComponent({
         }
 
         // tag validation
-        csvTags.forEach((tag) => {
-          if (tag) {
-            if (tag.length > 45) {
-              validationMsg.isError = true;
-              showErrorMessageForCsvValidation($t(m.sdsTagNameIsNotOver45));
-              return false;
-            }
-            const isTags = tags.value.filter(
-              (companyTag) =>
-                companyTag.name.normalize('NFC').trim() ===
-                tag.normalize('NFC').trim()
-            );
-            if (!isTags.length) {
-              validationMsg.isError = true;
-              showErrorMessageForCsvValidation($t(m.sdsTagNameInvalid));
-              return false;
+        if (csvTags) {
+          for (const tag of csvTags) {
+            if (tag) {
+              if (tag.length > 45) {
+                const validationMsg: ErrorMsg = {
+                  rowIndex: rowIndex + 1,
+                  message: `[${tag}] ${$t(m.sdsTagNameIsNotOver45)}`,
+                };
+                validationMsgs.errorCount += 1;
+                validationMsgs.tag.push(validationMsg);
+              }
+              const isValidTagMsg = validationMsgs.tag.filter(
+                (msg) => msg.rowIndex === rowIndex + 1
+              );
+              if (!isValidTagMsg.length) {
+                const isTags = tags.value.filter(
+                  (companyTag) =>
+                    companyTag.name.normalize('NFC').trim() ===
+                    tag.normalize('NFC').trim()
+                );
+                if (!isTags.length) {
+                  const validationMsg: ErrorMsg = {
+                    rowIndex: rowIndex + 1,
+                    message: `[${tag}] ${$t(m.sdsTagNameInvalid)}`,
+                  };
+                  validationMsgs.errorCount += 1;
+                  validationMsgs.tag.push(validationMsg);
+                }
+              }
             }
           }
-        });
-        const currentTagsNameArray = storedSds[0].tags.map((currTag: Tag) =>
-          currTag.name.normalize('NFC').trim()
-        );
-        if (!areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))) {
+        }
+
+        const currentTagsNameArray = storedSds[0]
+          ? storedSds[0].tags.map((currTag: Tag) =>
+              currTag.name.normalize('NFC').trim()
+            )
+          : [];
+        if (
+          storedSds[0] &&
+          !areSetsEqual(new Set(csvTags), new Set(currentTagsNameArray))
+        ) {
           tagChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
         }
 
         // product code validation
-        const currentProductCodesNameArray = storedSds[0].product_codes.map(
-          (currProdCode: ProductCode) =>
-            currProdCode.product_code.normalize('NFC').trim()
-        );
+        const currentProductCodesNameArray = storedSds[0]
+          ? storedSds[0].product_codes.map((currProdCode: ProductCode) =>
+              currProdCode.product_code.normalize('NFC').trim()
+            )
+          : [];
         if (
+          storedSds[0] &&
           !areSetsEqual(
             new Set(csvProdutCodes),
             new Set(currentProductCodesNameArray)
@@ -1257,13 +1348,14 @@ export default defineComponent({
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
         }
+
+        rowIndex++;
       }
 
-      if (!validationMsg.isError) {
-        isUploadable.value = false;
-        isDisableSdsBulkCsvDialog.value = hideParentModal;
-        isVisibleCSVValidationDialog.value = true;
-      }
+      isUploadable.value = false;
+      isDisableSdsBulkCsvDialog.value = hideParentModal;
+      isVisibleCSVValidationDialog.value = true;
+      validationErrorMsgs.value = validationMsgs;
     };
 
     const resetStatuses = () => {
@@ -1440,6 +1532,7 @@ export default defineComponent({
       departmentChangedNumber,
       tagChangedNumber,
       productCodeChangedNumber,
+      validationErrorMsgs,
       isDisableSdsBulkCsvDialog,
       productFormItems,
       materialFormItems,

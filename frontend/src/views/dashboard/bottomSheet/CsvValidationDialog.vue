@@ -8,14 +8,17 @@
     >
       <BaseFormCard
         :header="
-          $t(m.csvValidateModalHeaderTitle) +
-          `${props.totalChangedNumber}` +
-          $t(m.csvValidateModalHeaderSubTitle)
+          !props.validationErrorMsgs.errorCount
+            ? `${$t(m.csvValidateModalHeaderTitle)}` +
+              `${props.totalChangedNumber}` +
+              `${$t(m.csvValidateModalHeaderSubTitle)}`
+            : `${$t(m.csvFileNeedUpdate)}`
         "
       >
         <template #content>
           <v-container>
             <v-alert
+              v-if="!props.validationErrorMsgs.errorCount"
               dense
               outlined
               prominent
@@ -25,49 +28,172 @@
               {{ $t(m.csvValidateWarningFMsg) }}<br />
               {{ $t(m.csvValidateWarningSMsg) }}
             </v-alert>
-            <v-card-text>
+            <v-alert
+              v-else
+              dense
+              outlined
+              prominent
+              type="error"
+              icon="mdi mdi-alert-outline"
+            >
+              {{ $t(m.csvFileHasError) }}
+            </v-alert>
+            <v-card-text v-if="!props.validationErrorMsgs.errorCount">
               {{ $t(m.csvValidateRefMainFMsg) }} {{ props.totalChangedNumber }}
               {{ $t(m.csvValidateRefMainSMsg) }}<br />
               {{ $t(m.csvValidateRefSubMsg) }}
             </v-card-text>
+            <v-card-text v-else>
+              {{ $t(m.csvFileUploadAgain) }}
+            </v-card-text>
             <v-divider></v-divider>
             <div>
+              <!-- sds id -->
+              <v-card-text v-if="props.validationErrorMsgs.sdsID.length">
+                <strong>SDS ID</strong><br />
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs.sdsID"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
+              </v-card-text>
+              <v-divider></v-divider>
+              <!-- sds name -->
               <v-card-text>
                 <strong>{{ $t(sharedMessages.sdsName) }}</strong
                 ><br />
-                {{ props.nameChangedNumber }} {{ $t(m.sdsCountBody) }}
+                <div v-if="!props.validationErrorMsgs.pdfName.length">
+                  {{ props.nameChangedNumber }} {{ $t(m.sdsCountBody) }}
+                </div>
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs.pdfName"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
               </v-card-text>
               <v-divider></v-divider>
+              <!-- sds risk access date-->
               <v-card-text>
                 <strong>{{ $t(sharedMessages.riskAssessmentDate) }}</strong
                 ><br />
-                {{ props.riskAssessDateChangedNumber }} {{ $t(m.sdsCountBody) }}
+                <div v-if="!props.validationErrorMsgs.riskAssessDate.length">
+                  {{ props.riskAssessDateChangedNumber }}
+                  {{ $t(m.sdsCountBody) }}
+                </div>
+
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs
+                    .riskAssessDate"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
               </v-card-text>
               <v-divider></v-divider>
+              <!-- sds supplier confirmation date access date-->
               <v-card-text>
                 <strong>{{ $t(sharedMessages.supplierConfirmedAt) }}</strong
                 ><br />
-                {{ props.supplierConfirmationDateChangedNumber }}
-                {{ $t(m.sdsCountBody) }}
+                <div
+                  v-if="
+                    !props.validationErrorMsgs.supplierConfirmationDate.length
+                  "
+                >
+                  {{ props.supplierConfirmationDateChangedNumber }}
+                  {{ $t(m.sdsCountBody) }}
+                </div>
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs
+                    .supplierConfirmationDate"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
               </v-card-text>
               <v-divider></v-divider>
-              <v-card-text>
-                <strong>{{ $t(sharedMessages.tag) }}</strong
-                ><br />
-                {{ props.tagChangedNumber }} {{ $t(m.sdsCountBody) }}
-              </v-card-text>
-              <v-divider></v-divider>
+              <!-- sds department-->
               <v-card-text>
                 <strong>{{ $t(sharedMessages.departments) }}</strong
                 ><br />
-                {{ props.departmentChangedNumber }} {{ $t(m.sdsCountBody) }}
+                <div v-if="!props.validationErrorMsgs.department.length">
+                  {{ props.departmentChangedNumber }}
+                  {{ $t(m.sdsCountBody) }}
+                </div>
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs.department"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
               </v-card-text>
               <v-divider></v-divider>
+              <!-- sds tag-->
+              <v-card-text>
+                <strong>{{ $t(sharedMessages.tag) }}</strong
+                ><br />
+                <div v-if="!props.validationErrorMsgs.tag.length">
+                  {{ props.tagChangedNumber }}
+                  {{ $t(m.sdsCountBody) }}
+                </div>
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs.tag"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
+              </v-card-text>
+              <v-divider></v-divider>
+              <!-- sds product code-->
               <v-card-text>
                 <strong>{{ $t(sharedMessages.productCode) }}</strong
                 ><br />
                 {{ props.productCodeChangedNumber }} {{ $t(m.sdsCountBody) }}
               </v-card-text>
+              <v-divider></v-divider>
             </div>
           </v-container>
         </template>
@@ -81,9 +207,13 @@
               <v-btn color="cancel" text @click="showCancelConfirmation">{{
                 $t(sharedMessages.back)
               }}</v-btn>
-              <v-btn color="primary" text @click="handleExecuteClick">{{
-                $t(sharedMessages.execute)
-              }}</v-btn>
+              <v-btn
+                color="primary"
+                text
+                :disabled="props.validationErrorMsgs.errorCount > 0"
+                @click="handleExecuteClick"
+                >{{ $t(sharedMessages.execute) }}</v-btn
+              >
             </div>
           </v-card-actions>
         </template>
@@ -121,6 +251,22 @@ import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
+interface ErrorMsg {
+  rowIndex: number;
+  message: string;
+}
+
+interface ValidationResult {
+  errorCount: number;
+  sdsID: ErrorMsg[];
+  pdfName: ErrorMsg[];
+  riskAssessDate: ErrorMsg[];
+  supplierConfirmationDate: ErrorMsg[];
+  tag: ErrorMsg[];
+  department: ErrorMsg[];
+  productCode: ErrorMsg[];
+}
+
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
@@ -139,6 +285,9 @@ const m = defineMessages({
     '更新プロセスをキャンセルすると、変更内容は適用されません。続行しますか？',
   sdsValidateModalCancelConfirm: '更新を続ける',
   sdsValidateModalCancel: '更新を中止する',
+  csvFileNeedUpdate: 'このCSVファイルは修正が必要です。',
+  csvFileHasError: 'CSVファイルにエラーがあります。',
+  csvFileUploadAgain: 'CSVファイルを修正し、再度アップロードしてください。',
 });
 
 const props = defineProps({
@@ -178,6 +327,20 @@ const props = defineProps({
   productCodeChangedNumber: {
     type: Number,
     default: 0,
+    required: false,
+  },
+  validationErrorMsgs: {
+    type: Object as () => ValidationResult,
+    default: () => ({
+      errorCount: 0,
+      sdsID: [],
+      pdfName: [],
+      riskAssessDate: [],
+      supplierConfirmationDate: [],
+      tag: [],
+      department: [],
+      productCode: [],
+    }),
     required: false,
   },
 });
