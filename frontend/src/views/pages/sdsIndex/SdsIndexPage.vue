@@ -1216,7 +1216,7 @@ export default defineComponent({
               if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
-                  message: `${$t(m.sdsDepartmentCharatorIssue)}`,
+                  message: `[${department}] ${$t(m.sdsDepartmentCharatorIssue)}`,
                 };
                 validationMsgs.errorCount += 1;
                 validationMsgs.department.push(validationMsg);
