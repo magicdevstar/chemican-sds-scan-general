@@ -216,21 +216,22 @@
         </template>
         <template #action>
           <v-card-actions>
-            <v-btn color="cancel" text @click="showCancelConfirmation">{{
-              $t(sharedMessages.cancel)
-            }}</v-btn>
-            <v-spacer></v-spacer>
+            <v-btn color="cancel" text @click="showCancelConfirmation">
+              <strong>{{ $t(sharedMessages.back) }}</strong>
+            </v-btn>
+            <v-spacer> </v-spacer>
             <div>
-              <v-btn color="cancel" text @click="showCancelConfirmation">{{
-                $t(sharedMessages.back)
-              }}</v-btn>
+              <v-btn color="cancel" text @click="showCancelConfirmation">
+                <strong>{{ $t(sharedMessages.cancel) }}</strong>
+              </v-btn>
               <v-btn
                 color="primary"
                 text
-                :disabled="props.validationErrorMsgs.errorCount > 0"
+                v-if="props.validationErrorMsgs.errorCount === 0"
                 @click="handleExecuteClick"
-                >{{ $t(sharedMessages.execute) }}</v-btn
               >
+                <strong>{{ $t(sharedMessages.execute) }}</strong>
+              </v-btn>
             </div>
           </v-card-actions>
         </template>
