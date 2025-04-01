@@ -288,10 +288,10 @@ const m = defineMessages({
   sdsFileIsNotPdf: 'ファイルがpdfではありません。',
   sdsDepartmentCharatorIssue:
     '部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。',
-  sdsDepartmentNonExist: '部署名が無効です。',
+  sdsDepartmentNonExist: '存在しない部署名が含まれています。',
   sdsDepartmentNonEdit: '管理者以外は、他部署のSDSを編集することはできません。',
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
-  sdsTagNameInvalid: 'タグ名が無効です。',
+  sdsTagNameInvalid: '存在しないタグが含まれています。',
   sdsRiskAssessDateType:
     'リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。',
   sdsSupplierConfirmationDateType:
@@ -1230,7 +1230,7 @@ export default defineComponent({
               if (!isDepartmetns.length) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
-                  message: `${$t(m.sdsDepartmentNonExist)}`,
+                  message: `${department}: ${$t(m.sdsDepartmentNonExist)}`,
                 };
                 validationMsgs.errorCount += 1;
                 validationMsgs.department.push(validationMsg);
@@ -1296,7 +1296,7 @@ export default defineComponent({
               if (!isTags.length) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
-                  message: `${$t(m.sdsTagNameInvalid)}`,
+                  message: `${tag}: ${$t(m.sdsTagNameInvalid)}`,
                 };
                 validationMsgs.errorCount += 1;
                 validationMsgs.tag.push(validationMsg);
