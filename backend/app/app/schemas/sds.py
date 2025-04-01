@@ -136,7 +136,7 @@ class SdsFile(BaseSchema):
     timestamp: int
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
-
+    hash_value: str
 
 class SdsFileWithTag(SdsFile):
     tags: Optional[List[TagWithSds]] = None

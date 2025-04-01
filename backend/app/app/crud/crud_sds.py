@@ -1774,7 +1774,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
             )
 
-    def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds) -> Tuple[Tuple[str, ...], Optional[str]]:
+    def get_by_hash(self, db: Session, *, hash_value: str) -> Optional[Sds]:
+        """
+        Get an SDS record by its hash value.
+        """
+        return db.query(Sds).filter(
+            Sds.hash_value == hash_value,
+            Sds.deleted_at.is_(None)
+        ).first()
+
+    def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds):
         current_sds_info = db.execute(text("""
             SELECT s.id AS sds_id,
                 s.uuid AS sds_uuid,

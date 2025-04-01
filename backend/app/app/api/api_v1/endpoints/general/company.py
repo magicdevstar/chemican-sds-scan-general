@@ -652,11 +652,19 @@ async def post_sdses(
 
         obj_in_list: list[SdsCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
+        hash_matches = {}  # Store matches to process after initial creation
+
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
             sds_uuid: str = sdsItem.sds_uuid
             timestamp: int = sdsItem.timestamp
             note: str = sdsItem.note
+            
+            # Check for hash match if hash_value is provided
+            if hasattr(sdsItem, 'hash_value') and sdsItem.hash_value:
+                matching_sds = crud.sds.get_by_hash(db=db, hash_value=sdsItem.hash_value)
+                if matching_sds:
+                    hash_matches[sds_uuid] = matching_sds
 
             # DBに保存
             sds = SdsCreate(
@@ -731,6 +739,86 @@ async def post_sdses(
                 ]
                 crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
+        # Process hash matches
+        for sds_uuid, matching_sds in hash_matches.items():
+            matching_sdses = [s for s in sdses if s.uuid == sds_uuid]
+            for sds in matching_sdses:
+                # Copy basic metadata fields
+                sds.name = matching_sds.name
+                sds.replaced_name = matching_sds.replaced_name
+                sds.published_at = matching_sds.published_at
+                sds.revised_at = matching_sds.revised_at
+                sds.status_id = matching_sds.status_id
+                
+                # Deep copy products
+                if matching_sds.sds_products:
+                    crud.sds_product.remove_by_sds_id(db=db, sds_id=sds.uuid)
+                    for product in matching_sds.sds_products:
+                        product_copy = SdsProductCreate(
+                            sds_id=sds.uuid,
+                            name=product.name,
+                            cas_no=product.cas_no,
+                            concentration_lower=product.concentration_lower,
+                            concentration_upper=product.concentration_upper,
+                            concentration_text=product.concentration_text,
+                            ec_no=product.ec_no,
+                            status_id=product.status_id
+                        )
+                        crud.sds_product.create(db=db, obj_in=product_copy)
+                
+                # Deep copy section8 data
+                if matching_sds.sds_section8_list:
+                    crud.sds_section8.remove_by_sds_id(db=db, sds_id=sds.uuid)
+                    for section8 in matching_sds.sds_section8_list:
+                        section8_copy = SdsSection8Create(
+                            sds_id=sds.uuid,
+                            occupational_exposure_limit_value=section8.occupational_exposure_limit_value,
+                            limit_value_type_id=section8.limit_value_type_id,
+                            substance_name=section8.substance_name,
+                            country_id=section8.country_id,
+                            cas_no=section8.cas_no,
+                            source_id=section8.source_id
+                        )
+                        crud.sds_section8.create(db=db, obj_in=section8_copy)
+                
+                # Deep copy section14 data
+                if matching_sds.sds_section14:
+                    crud.sds_section14.remove_by_sds_id(db=db, sds_id=sds.uuid)
+                    section14_copy = SdsSection14Create(
+                        sds_id=sds.uuid,
+                        land_transport_un_dangerous_goods=matching_sds.sds_section14.land_transport_un_dangerous_goods,
+                        land_transport_un_number=matching_sds.sds_section14.land_transport_un_number,
+                        land_transport_transport_hazard_class=matching_sds.sds_section14.land_transport_transport_hazard_class,
+                        land_transport_packing_group=matching_sds.sds_section14.land_transport_packing_group,
+                        sea_transport_un_dangerous_goods=matching_sds.sds_section14.sea_transport_un_dangerous_goods,
+                        sea_transport_un_number=matching_sds.sds_section14.sea_transport_un_number,
+                        sea_transport_transport_hazard_class=matching_sds.sds_section14.sea_transport_transport_hazard_class,
+                        sea_transport_packing_group=matching_sds.sds_section14.sea_transport_packing_group,
+                        air_transport_un_dangerous_goods=matching_sds.sds_section14.air_transport_un_dangerous_goods,
+                        air_transport_un_number=matching_sds.sds_section14.air_transport_un_number,
+                        air_transport_transport_hazard_class=matching_sds.sds_section14.air_transport_transport_hazard_class,
+                        air_transport_packing_group=matching_sds.sds_section14.air_transport_packing_group
+                    )
+                    crud.sds_section14.create(db=db, obj_in=section14_copy)
+                
+                # Copy sds_type if it exists
+                if matching_sds.sds_type:
+                    sds.sds_type = matching_sds.sds_type
+                
+                # Copy tags from the matching SDS
+                matching_tags = crud.sds_tag.get_by_sds_id(db=db, sds_id=matching_sds.uuid)
+                if matching_tags:
+                    for tag in matching_tags:
+                        # Check if tag belongs to the company
+                        if crud.tag.is_company_tag(db=db, tag_id=tag.tag_id, company_id=company_id):
+                            # Create new tag association
+                            new_tag = SdsTagCreate(
+                                company_id=company_id,
+                                sds_id=sds.uuid,
+                                tag_id=tag.tag_id
+                            )
+                            # Add to database
+                            crud.sds_tag.create(db=db, obj_in=new_tag)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
@@ -902,7 +990,6 @@ class UpdateCompanySdsesBody(BaseModel):
     is_selected_whole_sdses: bool = Field(default=False)
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
-    order_by_assessed_at: str = Field(default='')
     order_by_name: str = Field(default='')
     order_by_status: str = Field(default='')
     is_selected_whole_sdses: bool = Field(default=False)
@@ -911,6 +998,7 @@ class UpdateCompanySdsesBody(BaseModel):
     status_id_list: List[int] = Field(default=[])
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
+    order_by_assessed_at: str = Field(default='')
     order_by_name: str = Field(default='')
     order_by_status: str = Field(default='')
     user_id_list: List[str] = Field(default=[])
