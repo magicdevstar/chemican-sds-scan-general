@@ -216,7 +216,7 @@
         </template>
         <template #action>
           <v-card-actions>
-            <v-btn color="cancel" text @click="showCancelConfirmation">
+            <v-btn color="cancel" text @click="confirmCancel">
               <strong>{{ $t(sharedMessages.back) }}</strong>
             </v-btn>
             <v-spacer> </v-spacer>
@@ -252,7 +252,7 @@
           <v-btn color="primary" text @click="cancelConfirmationDialog = false">
             {{ $t(m.sdsValidateModalCancelConfirm) }}
           </v-btn>
-          <v-btn color="error" text @click="confirmCancel">
+          <v-btn color="error" text @click="cancelCsvBulkUpdate">
             {{ $t(m.sdsValidateModalCancel) }}
           </v-btn>
         </v-card-actions>
@@ -366,6 +366,7 @@ const props = defineProps({
 const emit = defineEmits<{
   (e: 'input', value: boolean): void;
   (e: 'uploadCSV', value: boolean, hideParentModal: boolean): void;
+  (e: 'closeCsvUploadForm'): void;
 }>();
 
 const model = computed({
@@ -385,6 +386,12 @@ const showCancelConfirmation = () => {
 const confirmCancel = () => {
   cancelConfirmationDialog.value = false;
   model.value = false;
+};
+
+const cancelCsvBulkUpdate = () => {
+  cancelConfirmationDialog.value = false;
+  model.value = false;
+  emit('closeCsvUploadForm');
 };
 
 const handleExecuteClick = () => {

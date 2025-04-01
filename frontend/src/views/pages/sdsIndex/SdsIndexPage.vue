@@ -133,6 +133,7 @@
         :product-code-changed-number="productCodeChangedNumber"
         :validation-error-msgs="validationErrorMsgs"
         @uploadCSV="doUploadSelectedSdsesCSV"
+        @closeCsvUploadForm="closeBulkCsvUploadForm"
       />
 
       <CsvBulkUpdateProcessingDialog
@@ -1399,6 +1400,10 @@ export default defineComponent({
       validationErrorMsgs.value = validationMsgs;
     };
 
+    const closeBulkCsvUploadForm = () => {
+      isDisableSdsBulkCsvDialog.value = false;
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -1609,6 +1614,7 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      closeBulkCsvUploadForm,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
       csvFileValidate,
