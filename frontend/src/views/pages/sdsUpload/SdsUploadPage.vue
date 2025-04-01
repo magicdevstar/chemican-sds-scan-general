@@ -623,6 +623,28 @@ const isPDFEncrypted = (file: File): Promise<boolean> => {
   });
 };
 
+const calculateFileHash = async (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const arrayBuffer = e.target?.result as ArrayBuffer;
+        const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        resolve(hashHex);
+      } catch (error) {
+        console.error('Hash calculation error:', error);
+        reject(error);
+      }
+    };
+    reader.onerror = (error) => reject(error);
+    reader.readAsArrayBuffer(file);
+  });
+};
+
 const showUploadDialog = () => {
   uploadDialog.value = true;
 };
@@ -712,6 +734,7 @@ const selectFile = async (e: Event): Promise<void> => {
         gcs_signed_url: '',
         note: '',
         tags: [],
+        hash_value: '', // Add hash_value field to interface
       };
       return obj;
     }
@@ -725,6 +748,7 @@ const selectFile = async (e: Event): Promise<void> => {
 interface Metadata {
   sds_uuid: string;
   timestamp: number;
+  hash_value?: string; // Add hash_value field to metadata interface
 }
 
 const createFiles = async () => {
@@ -733,6 +757,15 @@ const createFiles = async () => {
   }
   isUploading.value = true;
   try {
+    // Calculate hashes for all files
+    const hashPromises = files.value.map((file) => calculateFileHash(file));
+    const fileHashes = await Promise.all(hashPromises);
+
+    // Add hash values to file metadata
+    fileHashes.forEach((hash, index) => {
+      fileMetas.value[index].hash_value = hash;
+    });
+
     const res = await dispatchGetGcsSignedUrl(store, {
       companyId: readCompanyId(store),
       sdsList: fileMetas.value,
@@ -744,6 +777,7 @@ const createFiles = async () => {
           'x-goog-meta-sds_uuid': metadata.sds_uuid,
           'x-goog-meta-timestamp': metadata.timestamp,
           'x-goog-meta-company_id': readCompanyId(store),
+          'x-goog-meta-hash_value': metadata.hash_value || '', // Include hash in GCS metadata
         },
         method: 'PUT',
         body: file,
