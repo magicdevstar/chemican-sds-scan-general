@@ -623,7 +623,13 @@ const isPDFEncrypted = (file: File): Promise<boolean> => {
   });
 };
 
-const calculateFileHash = async (file: File): Promise<string> => {
+const calculateFileHash = async (file: File): Promise<string | null> => {
+  // Check if crypto API is available
+  if (!window.crypto || !window.crypto.subtle) {
+    console.warn('Crypto API is not available in this browser');
+    return null;
+  }
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -637,7 +643,8 @@ const calculateFileHash = async (file: File): Promise<string> => {
         resolve(hashHex);
       } catch (error) {
         console.error('Hash calculation error:', error);
-        reject(error);
+        // In case of any other crypto-related errors, also return null
+        resolve(null);
       }
     };
     reader.onerror = (error) => reject(error);
@@ -748,7 +755,7 @@ const selectFile = async (e: Event): Promise<void> => {
 interface Metadata {
   sds_uuid: string;
   timestamp: number;
-  hash_value?: string; // Add hash_value field to metadata interface
+  hash_value?: string | null; // Allow null values for hash_value
 }
 
 const createFiles = async () => {
@@ -777,7 +784,7 @@ const createFiles = async () => {
           'x-goog-meta-sds_uuid': metadata.sds_uuid,
           'x-goog-meta-timestamp': metadata.timestamp,
           'x-goog-meta-company_id': readCompanyId(store),
-          'x-goog-meta-hash_value': metadata.hash_value || '', // Include hash in GCS metadata
+          'x-goog-meta-hash_value': metadata.hash_value || '', // Handle null hash values
         },
         method: 'PUT',
         body: file,

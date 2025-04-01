@@ -742,14 +742,7 @@ async def post_sdses(
         # Process hash matches
         for sds_uuid, matching_sds in hash_matches.items():
             matching_sdses = [s for s in sdses if s.uuid == sds_uuid]
-            for sds in matching_sdses:
-                # Copy basic metadata fields
-                sds.name = matching_sds.name
-                sds.replaced_name = matching_sds.replaced_name
-                sds.published_at = matching_sds.published_at
-                sds.revised_at = matching_sds.revised_at
-                sds.status_id = matching_sds.status_id
-                
+            for sds in matching_sdses:               
                 # Deep copy products
                 if matching_sds.sds_products:
                     crud.sds_product.remove_by_sds_id(db=db, sds_id=sds.uuid)
@@ -805,20 +798,6 @@ async def post_sdses(
                 if matching_sds.sds_type:
                     sds.sds_type = matching_sds.sds_type
                 
-                # Copy tags from the matching SDS
-                matching_tags = crud.sds_tag.get_by_sds_id(db=db, sds_id=matching_sds.uuid)
-                if matching_tags:
-                    for tag in matching_tags:
-                        # Check if tag belongs to the company
-                        if crud.tag.is_company_tag(db=db, tag_id=tag.tag_id, company_id=company_id):
-                            # Create new tag association
-                            new_tag = SdsTagCreate(
-                                company_id=company_id,
-                                sds_id=sds.uuid,
-                                tag_id=tag.tag_id
-                            )
-                            # Add to database
-                            crud.sds_tag.create(db=db, obj_in=new_tag)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）

@@ -43,7 +43,7 @@ class Sds(BaseModel):
     supplier_confirmed_at = Column(Date, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
     assessed_at = Column(Date, default=None, nullable=True)
-    hash_value = Column(String(64), index=True, nullable=False)  # SHA-256 hash
+    hash_value = Column(String(64), index=True, nullable=True)  # SHA-256 hash
 
     company = relationship("Company", back_populates="sdses")
     user_reanalysis_comment = relationship(
