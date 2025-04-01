@@ -28,8 +28,10 @@
           <tr
             v-for="exportSetting in exportSettings"
             :key="exportSetting.id"
-            class="hover-row"
-            :class="{ disabled: !exportSetting.enabled }"
+            :class="[
+              $style.hoverRow,
+              !exportSetting.enabled && $style.disabled,
+            ]"
             @mouseover="highlightRow = exportSetting.id"
             @mouseleave="highlightRow = 0"
           >
@@ -75,17 +77,19 @@
                 formatToDateTime(exportSetting.next_execute_at, { zone: 'UTC' })
               }}
             </td>
-            <div class="hover-buttons-overlay">
+            <div :class="$style.hoverButtonsOverlay">
               <template v-if="!exportSetting.enabled">
-                <div class="overlay-container">
-                  <div class="alert-message-container">
-                    <v-icon class="alert-icon" color="error">mdi-alert-outline</v-icon>
-                    <span class="alert-message">
+                <div :class="$style.overlayContainer">
+                  <div :class="$style.alertMessageContainer">
+                    <v-icon :class="$style.alertIcon" color="error"
+                      >mdi-alert-outline</v-icon
+                    >
+                    <span :class="$style.alertMessage">
                       {{ $t(m.disabledMessage) }}</span
                     >
                   </div>
                   <button
-                    class="action-btn red-btn"
+                    :class="[$style.actionBtn, $style.redBtn]"
                     @click.stop="showDeleteDialog(exportSetting)"
                   >
                     {{ $t(sharedMessages.deletePeriodicExportSetting) }}
@@ -93,15 +97,15 @@
                 </div>
               </template>
               <template v-else>
-                <div class="row-buttons">
+                <div :class="$style.rowButtons">
                   <button
-                    class="action-btn green-btn"
+                    :class="[$style.actionBtn, $style.greenBtn]"
                     @click.stop="showUpdateModal(exportSetting)"
                   >
                     {{ $t(sharedMessages.editPeriodicExportSetting) }}
                   </button>
                   <button
-                    class="action-btn red-btn"
+                    :class="[$style.actionBtn, $style.redBtn]"
                     @click.stop="showDeleteDialog(exportSetting)"
                   >
                     {{ $t(sharedMessages.deletePeriodicExportSetting) }}
@@ -327,6 +331,6 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
+<style module lang="scss">
 @import './PeriodicExportTable.scss';
 </style>

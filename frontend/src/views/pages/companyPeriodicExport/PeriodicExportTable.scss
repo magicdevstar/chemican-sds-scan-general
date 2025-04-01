@@ -1,4 +1,4 @@
-.hover-row {
+.hoverRow {
   position: relative;
   height: 60px;
 
@@ -8,7 +8,7 @@
   }
 
   &:hover {
-    .hover-buttons-overlay {
+    .hoverButtonsOverlay {
       visibility: visible;
     }
     td:nth-child(n + 3) {
@@ -32,7 +32,7 @@
   }
 }
 
-.hover-buttons-overlay {
+.hoverButtonsOverlay {
   position: absolute;
   top: 0;
   left: 0;
@@ -44,14 +44,14 @@
   padding-right: 20px;
   visibility: hidden;
 
-  .overlay-container {
+  .overlayContainer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
   }
 
-  .row-buttons {
+  .rowButtons {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -59,19 +59,19 @@
   }
 }
 
-.alert-message-container {
+.alertMessageContainer {
   display: flex;
   align-items: center;
-  .alert-icon {
+  .alertIcon {
     margin-left: 16px;
   }
-  .alert-message {
+  .alertMessage {
     margin-left: 10px;
     color: #ff5252;
   }
 }
 
-.action-btn {
+.actionBtn {
   font-size: 14px;
   padding: 7px 15px;
   border: none;
@@ -79,12 +79,12 @@
   cursor: pointer;
   transition: transform 0.3s ease, background-color 0.3s ease;
 
-  &.green-btn {
+  &.greenBtn {
     background-color: #0f8277;
     color: white;
   }
 
-  &.red-btn {
+  &.redBtn {
     background-color: #ff5252;
     color: white;
   }
