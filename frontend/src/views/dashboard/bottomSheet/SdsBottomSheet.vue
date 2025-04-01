@@ -3,13 +3,10 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
-          v-if="isEditable"
-          elevation="0"
-          class="ml-3"
-          :loading="isLoadingUpdate"
-          :disabled="
-            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
-          "
+          :color="isVisible ? 'transparent' : ''"
+          :borderless="isVisible"
+          :depressed="isVisible"
+          :class="isVisible ? 'white--text' : ''"
           @click="toggleVisible"
         >
           {{ $t(sharedMessages.bulkOperations) }}
