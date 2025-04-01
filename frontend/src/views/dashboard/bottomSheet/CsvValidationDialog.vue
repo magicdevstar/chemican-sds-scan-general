@@ -225,9 +225,9 @@
                 <strong>{{ $t(sharedMessages.cancel) }}</strong>
               </v-btn>
               <v-btn
+                v-if="props.validationErrorMsgs.errorCount === 0"
                 color="primary"
                 text
-                v-if="props.validationErrorMsgs.errorCount === 0"
                 @click="handleExecuteClick"
               >
                 <strong>{{ $t(sharedMessages.execute) }}</strong>
