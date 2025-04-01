@@ -25,9 +25,9 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsSection15Material, SdsSectionUpdatedByAi, SdsTag,
                         SdsType)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
-from sqlalchemy import func, text
+from sqlalchemy import asc, desc, func, text
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
-from sqlalchemy.sql.expression import and_, case, or_
+from sqlalchemy.sql.expression import and_, case, collate, or_
 from sqlalchemy.sql import exists
 
 
@@ -414,9 +414,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         order_conditions = []
 
         if order_by_name == 'asc':
-            order_conditions.append(Sds.name.asc())
+            order_conditions.append(asc(collate(Sds.name, "ja")))
         elif order_by_name == 'desc':
-            order_conditions.append(Sds.name.desc())
+            order_conditions.append(desc(collate(Sds.name, "ja")))
 
         if order_by_status == 'asc':
             order_conditions.append(Sds.status_id.asc())
