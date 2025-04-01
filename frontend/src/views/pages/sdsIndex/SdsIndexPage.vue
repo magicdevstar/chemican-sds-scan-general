@@ -1230,7 +1230,7 @@ export default defineComponent({
               if (!isDepartmetns.length) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
-                  message: `${department}: ${$t(m.sdsDepartmentNonExist)}`,
+                  message: `[${department}] ${$t(m.sdsDepartmentNonExist)}`,
                 };
                 validationMsgs.errorCount += 1;
                 validationMsgs.department.push(validationMsg);
@@ -1296,7 +1296,7 @@ export default defineComponent({
               if (!isTags.length) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
-                  message: `${tag}: ${$t(m.sdsTagNameInvalid)}`,
+                  message: `[${tag}] ${$t(m.sdsTagNameInvalid)}`,
                 };
                 validationMsgs.errorCount += 1;
                 validationMsgs.tag.push(validationMsg);
